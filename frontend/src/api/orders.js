@@ -1,0 +1,63 @@
+import axios from './axios';
+
+export const ordersApi = {
+  // Create order
+  createOrder: async (orderData) => {
+    const response = await axios.post('/orders', orderData);
+    return response.data;
+  },
+
+  // Get my orders
+  getMyOrders: async (params = {}) => {
+    const response = await axios.get('/orders/my-orders', { params });
+    return response.data;
+  },
+
+  // Get shop orders
+  getShopOrders: async (shopId, params = {}) => {
+    const response = await axios.get(`/orders/shop/${shopId}`, { params });
+    return response.data;
+  },
+
+  // Get order by ID
+  getOrderById: async (id) => {
+    const response = await axios.get(`/orders/${id}`);
+    return response.data;
+  },
+
+  // Accept order
+  acceptOrder: async (orderId, shopId) => {
+    const response = await axios.patch(`/orders/${orderId}/shop/${shopId}/accept`);
+    return response.data;
+  },
+
+  // Reject order
+  rejectOrder: async (orderId, shopId, reason) => {
+    const response = await axios.patch(`/orders/${orderId}/shop/${shopId}/reject`, { reason });
+    return response.data;
+  },
+
+  // Complete order
+  completeOrder: async (orderId, shopId) => {
+    const response = await axios.patch(`/orders/${orderId}/shop/${shopId}/complete`);
+    return response.data;
+  },
+
+  // Cancel order
+  cancelOrder: async (orderId, reason) => {
+    const response = await axios.patch(`/orders/${orderId}/cancel`, { reason });
+    return response.data;
+  },
+
+  // Get order statistics
+  getOrderStatistics: async (shopId, period) => {
+    const response = await axios.get(`/orders/shop/${shopId}/statistics`, { params: { period } });
+    return response.data;
+  },
+
+  // Rate order
+  rateOrder: async (orderId, rating, review) => {
+    const response = await axios.post(`/orders/${orderId}/rate`, { rating, review });
+    return response.data;
+  },
+};

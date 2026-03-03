@@ -1,0 +1,231 @@
+import mongoose from 'mongoose';
+import { SHOP_STATUS } from '../config/constants.js';
+
+const shopSchema = new mongoose.Schema(
+  {
+    owner: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+      index: true,
+    },
+    name: {
+      type: String,
+      required: [true, 'Shop name is required'],
+      trim: true,
+      minlength: [3, 'Shop name must be at least 3 characters'],
+      maxlength: [100, 'Shop name cannot exceed 100 characters'],
+      index: true,
+    },
+    description: {
+      type: String,
+      maxlength: [500, 'Description cannot exceed 500 characters'],
+    },
+    address: {
+      street: {
+        type: String,
+        required: [true, 'Street address is required'],
+      },
+      city: {
+        type: String,
+        required: [true, 'City is required'],
+        index: true,
+      },
+      state: {
+        type: String,
+        required: [true, 'State is required'],
+      },
+      pincode: {
+        type: String,
+        required: [true, 'Pincode is required'],
+        match: [/^[1-9][0-9]{5}$/, 'Please provide a valid 6-digit pincode'],
+      },
+      country: {
+        type: String,
+        default: 'India',
+      },
+      fullAddress: String,
+    },
+    location: {
+      type: {
+        type: String,
+        enum: ['Point'],
+        default: 'Point',
+      },
+      coordinates: {
+        type: [Number], // [longitude, latitude]
+        required: true,
+        index: false, // Use the schema-level index instead
+      },
+    },
+    contactNumber: {
+      type: String,
+      required: [true, 'Contact number is required'],
+      match: [/^\+?[0-9]{10,15}$/, 'Please provide a valid phone number'],
+    },
+    alternateNumber: {
+      type: String,
+      match: [/^\+?[0-9]{10,15}$/, 'Please provide a valid phone number'],
+    },
+    email: {
+      type: String,
+      lowercase: true,
+      match: [
+        /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/,
+        'Please provide a valid email',
+      ],
+    },
+    gstNumber: {
+      type: String,
+      required: [true, 'GST number is required'],
+      unique: true,
+      match: [
+        /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/,
+        'Please provide a valid GST number',
+      ],
+    },
+    businessCategory: {
+      type: String,
+      required: [true, 'Business category is required'],
+      enum: [
+        'grocery',
+        'electronics',
+        'fashion',
+        'pharmacy',
+        'restaurant',
+        'bakery',
+        'stationery',
+        'hardware',
+        'furniture',
+        'other',
+      ],
+    },
+    status: {
+      type: String,
+      enum: Object.values(SHOP_STATUS),
+      default: SHOP_STATUS.PENDING,
+      index: true,
+    },
+    statusReason: String,
+    verifiedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+    },
+    verifiedAt: Date,
+    images: [
+      {
+        url: String,
+        contentType: String,
+        isPrimary: {
+          type: Boolean,
+          default: false,
+        },
+        uploadedAt: {
+          type: Date,
+          default: Date.now,
+        },
+      },
+    ],
+    businessHours: {
+      monday: { open: String, close: String, closed: { type: Boolean, default: false } },
+      tuesday: { open: String, close: String, closed: { type: Boolean, default: false } },
+      wednesday: { open: String, close: String, closed: { type: Boolean, default: false } },
+      thursday: { open: String, close: String, closed: { type: Boolean, default: false } },
+      friday: { open: String, close: String, closed: { type: Boolean, default: false } },
+      saturday: { open: String, close: String, closed: { type: Boolean, default: false } },
+      sunday: { open: String, close: String, closed: { type: Boolean, default: true } },
+    },
+    rating: {
+      type: Number,
+      min: 0,
+      max: 5,
+      default: 0,
+    },
+    totalRatings: {
+      type: Number,
+      default: 0,
+    },
+    isDeliveryAvailable: {
+      type: Boolean,
+      default: false,
+    },
+    deliveryRadius: {
+      type: Number, // in kilometers
+      min: 0,
+      max: 50,
+      default: 5,
+    },
+    minOrderAmount: {
+      type: Number,
+      min: 0,
+      default: 0,
+    },
+    isActive: {
+      type: Boolean,
+      default: true,
+      index: true,
+    },
+    meta: {
+      type: Map,
+      of: mongoose.Schema.Types.Mixed,
+    },
+  },
+  {
+    timestamps: true,
+    toJSON: { virtuals: true },
+    toObject: { virtuals: true },
+  }
+);
+
+// Indexes
+shopSchema.index({ location: '2dsphere' });
+shopSchema.index({ name: 'text', description: 'text' });
+shopSchema.index({ status: 1, isActive: 1 });
+shopSchema.index({ 'address.city': 1, 'address.pincode': 1 });
+shopSchema.index({ businessCategory: 1, status: 1 });
+
+// Virtual for products
+shopSchema.virtual('products', {
+  ref: 'Product',
+  localField: '_id',
+  foreignField: 'shop',
+});
+
+// Virtual for inventory
+shopSchema.virtual('inventory', {
+  ref: 'Inventory',
+  localField: '_id',
+  foreignField: 'shop',
+});
+
+// Pre-save middleware to generate full address
+shopSchema.pre('save', function (next) {
+  this.address.fullAddress = `${this.address.street}, ${this.address.city}, ${this.address.state} - ${this.address.pincode}, ${this.address.country}`;
+  next();
+});
+
+// Method to check if shop is open
+shopSchema.methods.isOpen = function () {
+  const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+  const today = days[new Date().getDay()];
+  const hours = this.businessHours[today];
+  
+  if (!hours || hours.closed) return false;
+  
+  const now = new Date();
+  const currentTime = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+  
+  return currentTime >= hours.open && currentTime <= hours.close;
+};
+
+// Method to update rating
+shopSchema.methods.updateRating = async function (newRating) {
+  const total = this.totalRatings * this.rating + newRating;
+  this.totalRatings += 1;
+  this.rating = total / this.totalRatings;
+  await this.save();
+};
+
+const Shop = mongoose.model('Shop', shopSchema);
+
+export default Shop;

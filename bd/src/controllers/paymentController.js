@@ -1,0 +1,94 @@
+import catchAsync from '../utils/catchAsync.js';
+import AppError from '../utils/AppError.js';
+import PaymentService from '../services/paymentService.js';
+import crypto from 'crypto';
+
+export const verifyPayment = catchAsync(async (req, res, next) => {
+  const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
+
+  if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+    return next(new AppError('Please provide all payment details', 400));
+  }
+
+  const payment = await PaymentService.verifyPayment(
+    razorpay_order_id,
+    razorpay_payment_id,
+    razorpay_signature
+  );
+
+  res.status(200).json({
+    status: 'success',
+    message: 'Payment verified successfully',
+    data: { payment },
+  });
+});
+
+export const handleWebhook = catchAsync(async (req, res, next) => {
+  const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
+  
+  // Verify webhook signature
+  const shasum = crypto.createHmac('sha256', webhookSecret);
+  shasum.update(JSON.stringify(req.body));
+  const digest = shasum.digest('hex');
+
+  if (digest !== req.headers['x-razorpay-signature']) {
+    return next(new AppError('Invalid webhook signature', 400));
+  }
+
+  const { event, payload } = req.body;
+  
+  await PaymentService.handleWebhook(event, payload);
+
+  res.status(200).json({ status: 'ok' });
+});
+
+export const getPayment = catchAsync(async (req, res, next) => {
+  const payment = await PaymentService.getPaymentById(req.params.id);
+
+  res.status(200).json({
+    status: 'success',
+    data: { payment },
+  });
+});
+
+export const getMyPayments = catchAsync(async (req, res, next) => {
+  const result = await PaymentService.getUserPayments(req.user.id, req.query);
+
+  res.status(200).json({
+    status: 'success',
+    data: result,
+  });
+});
+
+export const getPaymentStatistics = catchAsync(async (req, res, next) => {
+  const { shopId } = req.params;
+  const { period } = req.query;
+  
+  const statistics = await PaymentService.getPaymentStatistics(shopId, period);
+
+  res.status(200).json({
+    status: 'success',
+    data: { statistics },
+  });
+});
+
+export const processRefund = catchAsync(async (req, res, next) => {
+  const { paymentId } = req.params;
+  const { reason } = req.body;
+
+  if (!reason) {
+    return next(new AppError('Please provide refund reason', 400));
+  }
+  
+  const payment = await PaymentService.processRefund(
+    paymentId,
+    req.user.id,
+    reason
+  );
+
+  res.status(200).json({
+    status: 'success',
+    message: 'Refund initiated successfully',
+    data: { payment },
+  });
+});

@@ -1,0 +1,178 @@
+import catchAsync from '../utils/catchAsync.js';
+import User from '../models/User.js';
+import Shop from '../models/Shop.js';
+import Order from '../models/Order.js';
+import AuditService from '../services/auditService.js';
+import AppError from '../utils/AppError.js';
+import { USER_ROLES, SHOP_STATUS } from '../config/constants.js';
+
+export const getDashboardStats = catchAsync(async (req, res, next) => {
+  const [
+    totalUsers,
+    totalShops,
+    totalOrders,
+    pendingShops,
+    totalRevenue,
+    recentOrders,
+  ] = await Promise.all([
+    User.countDocuments({ isActive: true }),
+    Shop.countDocuments({ isActive: true }),
+    Order.countDocuments(),
+    Shop.countDocuments({ status: SHOP_STATUS.PENDING }),
+    Order.aggregate([
+      { $match: { status: 'completed' } },
+      { $group: { _id: null, total: { $sum: '$totalAmount' } } },
+    ]),
+    Order.find()
+      .sort({ createdAt: -1 })
+      .limit(5)
+      .populate('customer', 'fullName email')
+      .populate('shop', 'name')
+      .lean(),
+  ]);
+
+  res.status(200).json({
+    status: 'success',
+    data: {
+      stats: {
+        totalUsers,
+        totalShops,
+        totalOrders,
+        pendingShops,
+        totalRevenue: totalRevenue[0]?.total || 0,
+        recentOrders,
+      },
+    },
+  });
+});
+
+export const getUsers = catchAsync(async (req, res, next) => {
+  const { page = 1, limit = 20, role, search } = req.query;
+  const skip = (page - 1) * limit;
+
+  const filter = {};
+  
+  if (role) {
+    filter.role = role;
+  }
+
+  if (search) {
+    filter.$or = [
+      { fullName: { $regex: search, $options: 'i' } },
+      { email: { $regex: search, $options: 'i' } },
+      { phone: { $regex: search, $options: 'i' } },
+    ];
+  }
+
+  const [users, total] = await Promise.all([
+    User.find(filter)
+      .select('-password -refreshToken -emailOTP')
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(parseInt(limit))
+      .lean(),
+    User.countDocuments(filter),
+  ]);
+
+  res.status(200).json({
+    status: 'success',
+    data: {
+      users,
+      pagination: {
+        page: parseInt(page),
+        limit: parseInt(limit),
+        total,
+        pages: Math.ceil(total / limit),
+      },
+    },
+  });
+});
+
+export const updateUserStatus = catchAsync(async (req, res, next) => {
+  const { userId } = req.params;
+  const { isActive } = req.body;
+
+  if (isActive === undefined) {
+    return next(new AppError('Please provide isActive status', 400));
+  }
+
+  const user = await User.findByIdAndUpdate(
+    userId,
+    { isActive },
+    { new: true }
+  ).select('-password -refreshToken -emailOTP');
+
+  if (!user) {
+    return next(new AppError('User not found', 404));
+  }
+
+  res.status(200).json({
+    status: 'success',
+    message: `User ${isActive ? 'activated' : 'deactivated'} successfully`,
+    data: { user },
+  });
+});
+
+export const getAuditLogs = catchAsync(async (req, res, next) => {
+  const result = await AuditService.getSystemActivity(req.query);
+
+  res.status(200).json({
+    status: 'success',
+    data: result,
+  });
+});
+
+export const getAuditSummary = catchAsync(async (req, res, next) => {
+  const { period } = req.query;
+  
+  const summary = await AuditService.getActivitySummary(period);
+
+  res.status(200).json({
+    status: 'success',
+    data: { summary },
+  });
+});
+
+export const getSystemHealth = catchAsync(async (req, res, next) => {
+  // This would typically include more comprehensive health checks
+  const health = {
+    status: 'healthy',
+    timestamp: new Date(),
+    services: {
+      database: await checkDatabaseHealth(),
+      storage: 'healthy',
+      api: 'healthy',
+    },
+    metrics: {
+      activeUsers: await User.countDocuments({ isActive: true, lastLoginAt: { $gte: new Date(Date.now() - 24*60*60*1000) } }),
+      activeShops: await Shop.countDocuments({ isActive: true, status: SHOP_STATUS.APPROVED }),
+      pendingOrders: await Order.countDocuments({ status: 'requested' }),
+    },
+  };
+
+  res.status(200).json({
+    status: 'success',
+    data: health,
+  });
+});
+
+async function checkDatabaseHealth() {
+  try {
+    await mongoose.connection.db.admin().ping();
+    return 'healthy';
+  } catch (error) {
+    return 'unhealthy';
+  }
+}
+
+export const cleanupOldLogs = catchAsync(async (req, res, next) => {
+  const { days = 90 } = req.query;
+  
+  const result = await AuditService.cleanOldLogs(parseInt(days));
+
+  res.status(200).json({
+    status: 'success',
+    message: `Cleaned up ${result.deletedCount} old log entries`,
+    data: result,
+  });
+});

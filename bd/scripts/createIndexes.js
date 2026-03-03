@@ -1,0 +1,73 @@
+import mongoose from 'mongoose';
+import dotenv from 'dotenv';
+import User from '../src/models/User.js';
+import Shop from '../src/models/Shop.js';
+import Product from '../src/models/Product.js';
+import Inventory from '../src/models/Inventory.js';
+import Order from '../src/models/Order.js';
+import Payment from '../src/models/Payment.js';
+import AuditLog from '../src/models/AuditLog.js';
+
+dotenv.config();
+
+async function createIndexes() {
+  try {
+    await mongoose.connect(process.env.MONGODB_URI);
+    console.log('Connected to MongoDB');
+
+    // User indexes
+    await User.collection.createIndex({ email: 1 }, { unique: true });
+    await User.collection.createIndex({ role: 1, isActive: 1 });
+    console.log('✓ User indexes created');
+
+    // Shop indexes
+    // await Shop.collection.createIndex({ location: '2dsphere' }); // Handled by model
+    await Shop.collection.createIndex({ name: 'text', description: 'text' });
+    await Shop.collection.createIndex({ status: 1, isActive: 1 });
+    await Shop.collection.createIndex({ owner: 1 });
+    await Shop.collection.createIndex({ businessCategory: 1 });
+    console.log('✓ Shop indexes created');
+
+    // Product indexes
+    await Product.collection.createIndex({ name: 'text', description: 'text', tags: 'text' });
+    await Product.collection.createIndex({ shop: 1, category: 1 });
+    await Product.collection.createIndex({ shop: 1, isActive: 1 });
+    await Product.collection.createIndex({ price: 1 });
+    await Product.collection.createIndex({ createdAt: -1 });
+    console.log('✓ Product indexes created');
+
+    // Inventory indexes
+    await Inventory.collection.createIndex({ shop: 1, product: 1 }, { unique: true });
+    await Inventory.collection.createIndex({ quantity: 1, lowStockThreshold: 1 });
+    await Inventory.collection.createIndex({ expiryDate: 1 }, { sparse: true });
+    console.log('✓ Inventory indexes created');
+
+    // Order indexes
+    await Order.collection.createIndex({ orderNumber: 1 }, { unique: true });
+    await Order.collection.createIndex({ customer: 1, createdAt: -1 });
+    await Order.collection.createIndex({ shop: 1, status: 1, createdAt: -1 });
+    await Order.collection.createIndex({ status: 1, createdAt: 1 });
+    console.log('✓ Order indexes created');
+
+    // Payment indexes
+    await Payment.collection.createIndex({ paymentNumber: 1 }, { unique: true });
+    await Payment.collection.createIndex({ order: 1 });
+    await Payment.collection.createIndex({ user: 1, createdAt: -1 });
+    await Payment.collection.createIndex({ 'gatewayDetails.razorpayOrderId': 1 }, { unique: true, sparse: true });
+    console.log('✓ Payment indexes created');
+
+    // AuditLog indexes
+    await AuditLog.collection.createIndex({ createdAt: -1 });
+    await AuditLog.collection.createIndex({ user: 1, createdAt: -1 });
+    await AuditLog.collection.createIndex({ entityType: 1, entityId: 1, createdAt: -1 });
+    console.log('✓ AuditLog indexes created');
+
+    console.log('\n✅ All indexes created successfully');
+    process.exit(0);
+  } catch (error) {
+    console.error('Error creating indexes:', error);
+    process.exit(1);
+  }
+}
+
+createIndexes();

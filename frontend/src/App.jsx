@@ -1,0 +1,244 @@
+import React from 'react';
+import { Routes, Route, Navigate } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
+import Layout from './components/layout/Layout';
+
+// Auth Pages
+import Login from './pages/auth/Login';
+import Register from './pages/auth/Register';
+import VerifyOTP from './pages/auth/VerifyOTP';
+import ForgotPassword from './pages/auth/ForgotPassword';
+import ResetPassword from './pages/auth/ResetPassword';
+
+// Public Pages
+import Home from './pages/Home';
+import About from './pages/About';
+import Contact from './pages/Contact';
+import FAQ from './pages/shop/FAQ';
+import PrivacyPolicy from './pages/Privacy';
+import TermsOfService from './pages/TermsOfService';
+
+// Error Pages
+import NotFound from './pages/NotFound';
+import Unauthorized from './pages/Unauthorized';
+
+// Shop Pages
+import ShopList from './pages/shop/ShopList';
+import ShopDetails from './pages/shop/ShopDetails';
+import CreateShop from './pages/shop/CreateShop';
+import EditShop from './pages/shop/EditShop';
+import MyShops from './pages/shop/MyShops';
+
+// Product Pages
+import ProductList from './pages/product/ProductList';
+import ProductDetails from './pages/product/ProductDetails';
+import CreateProduct from './pages/product/CreateProduct';
+import EditProduct from './pages/product/EditProduct';
+import BulkUpload from './pages/product/BulkUpload';
+
+// Inventory Pages
+import InventoryList from './pages/inventory/InventoryList';
+import UpdateInventory from './pages/inventory/UpdateInventory';
+import LowStockAlerts from './pages/inventory/LowStockAlerts';
+import BulkUpdateInventory from './pages/inventory/BulkUpdateInventory';
+
+// Search Pages
+import SearchResults from './pages/search/SearchResults';
+
+// Order Pages
+import Cart from './pages/order/Cart';
+import Checkout from './pages/order/Checkout';
+import OrderConfirmation from './pages/order/OrderConfirmation';
+import MyOrders from './pages/order/MyOrders';
+import OrderDetails from './pages/order/OrderDetails';
+import ShopOrders from './pages/order/ShopOrders';
+
+// Payment Pages
+import PaymentCallback from './pages/payment/PaymentCallback';
+
+// Profile Pages
+import Profile from './pages/profile/Profile';
+import ChangePassword from './pages/profile/ChangePassword';
+
+// Admin Pages
+import AdminDashboard from './pages/admin/Dashboard';
+import UsersList from './pages/admin/UsersList';
+import ShopsVerification from './pages/admin/ShopsVerification';
+import AuditLogs from './pages/admin/AuditLogs';
+import SystemHealth from './pages/admin/SystemHealth';
+
+// Protected Route Component
+import ProtectedRoute from './components/layout/ProtectedRoute';
+
+function App() {
+  return (
+    <>
+      <Helmet>
+        <title>ShopNear - Local Commerce Discovery Platform</title>
+        <meta name="description" content="Discover local shops near you, check real-time inventory, and shop with confidence." />
+      </Helmet>
+
+      <Layout>
+        <Routes>
+          {/* Public Routes */}
+          <Route path="/" element={<Home />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/faq" element={<FAQ />} />
+          <Route path="/privacy" element={<PrivacyPolicy />} />
+          <Route path="/terms" element={<TermsOfService />} />
+          <Route path="/search" element={<SearchResults />} />
+          <Route path="/shops/:id" element={<ShopDetails />} />
+          <Route path="/products/:id" element={<ProductDetails />} />
+
+          {/* Auth Routes */}
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/verify-otp" element={<VerifyOTP />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
+
+          {/* Protected Customer Routes */}
+          <Route path="/cart" element={
+            <ProtectedRoute>
+              <Cart />
+            </ProtectedRoute>
+          } />
+          <Route path="/checkout" element={
+            <ProtectedRoute>
+              <Checkout />
+            </ProtectedRoute>
+          } />
+          <Route path="/order-confirmation/:id" element={
+            <ProtectedRoute>
+              <OrderConfirmation />
+            </ProtectedRoute>
+          } />
+          <Route path="/orders" element={
+            <ProtectedRoute>
+              <MyOrders />
+            </ProtectedRoute>
+          } />
+          <Route path="/orders/:id" element={
+            <ProtectedRoute>
+              <OrderDetails />
+            </ProtectedRoute>
+          } />
+          <Route path="/profile" element={
+            <ProtectedRoute>
+              <Profile />
+            </ProtectedRoute>
+          } />
+          <Route path="/change-password" element={
+            <ProtectedRoute>
+              <ChangePassword />
+            </ProtectedRoute>
+          } />
+          <Route path="/payment/callback" element={
+            <ProtectedRoute>
+              <PaymentCallback />
+            </ProtectedRoute>
+          } />
+
+          {/* Protected Shop Owner Routes */}
+          <Route path="/my-shops" element={
+            <ProtectedRoute requiredRole="shop_owner">
+              <MyShops />
+            </ProtectedRoute>
+          } />
+          <Route path="/create-shop" element={
+            <ProtectedRoute requiredRole="shop_owner">
+              <CreateShop />
+            </ProtectedRoute>
+          } />
+          <Route path="/edit-shop/:id" element={
+            <ProtectedRoute requiredRole="shop_owner">
+              <EditShop />
+            </ProtectedRoute>
+          } />
+          <Route path="/shop/:shopId/products" element={
+            <ProtectedRoute requiredRole="shop_owner">
+              <ProductList />
+            </ProtectedRoute>
+          } />
+          <Route path="/shop/:shopId/create-product" element={
+            <ProtectedRoute requiredRole="shop_owner">
+              <CreateProduct />
+            </ProtectedRoute>
+          } />
+          <Route path="/shop/:shopId/edit-product/:productId" element={
+            <ProtectedRoute requiredRole="shop_owner">
+              <EditProduct />
+            </ProtectedRoute>
+          } />
+          <Route path="/shop/:shopId/bulk-upload" element={
+            <ProtectedRoute requiredRole="shop_owner">
+              <BulkUpload />
+            </ProtectedRoute>
+          } />
+          <Route path="/shop/:shopId/inventory" element={
+            <ProtectedRoute requiredRole="shop_owner">
+              <InventoryList />
+            </ProtectedRoute>
+          } />
+          <Route path="/shop/:shopId/update-inventory/:productId" element={
+            <ProtectedRoute requiredRole="shop_owner">
+              <UpdateInventory />
+            </ProtectedRoute>
+          } />
+          <Route path="/shop/:shopId/low-stock" element={
+            <ProtectedRoute requiredRole="shop_owner">
+              <LowStockAlerts />
+            </ProtectedRoute>
+          } />
+          <Route path="/shop/:shopId/bulk-update-inventory" element={
+            <ProtectedRoute requiredRole="shop_owner">
+              <BulkUpdateInventory />
+            </ProtectedRoute>
+          } />
+          <Route path="/shop/:shopId/orders" element={
+            <ProtectedRoute requiredRole="shop_owner">
+              <ShopOrders />
+            </ProtectedRoute>
+          } />
+
+          {/* Protected Admin Routes */}
+          <Route path="/admin/dashboard" element={
+            <ProtectedRoute requiredRole="admin">
+              <AdminDashboard />
+            </ProtectedRoute>
+          } />
+          <Route path="/admin/users" element={
+            <ProtectedRoute requiredRole="admin">
+              <UsersList />
+            </ProtectedRoute>
+          } />
+          <Route path="/admin/shops-verification" element={
+            <ProtectedRoute requiredRole="admin">
+              <ShopsVerification />
+            </ProtectedRoute>
+          } />
+          <Route path="/admin/audit-logs" element={
+            <ProtectedRoute requiredRole="admin">
+              <AuditLogs />
+            </ProtectedRoute>
+          } />
+          <Route path="/admin/system-health" element={
+            <ProtectedRoute requiredRole="admin">
+              <SystemHealth />
+            </ProtectedRoute>
+          } />
+
+          {/* Error Routes */}
+          <Route path="/401" element={<Unauthorized />} />
+          <Route path="/404" element={<NotFound />} />
+          
+          {/* Catch-all Route - Must be last */}
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Layout>
+    </>
+  );
+}
+
+export default App;

@@ -1,0 +1,63 @@
+import express from 'express';
+import {
+  createProduct,
+  getShopProducts,
+  getProduct,
+  updateProduct,
+  deleteProduct,
+  bulkUpsertProducts,
+  searchProducts,
+} from '../../controllers/productController.js';
+import { protect, restrictTo, checkShopOwnership } from '../../middleware/auth.js';
+import { USER_ROLES } from '../../config/constants.js';
+import {
+  createProductValidation,
+  validate,
+  objectIdValidation,
+} from '../../middleware/validation.js';
+
+const router = express.Router();
+
+// Public routes
+router.get('/search', searchProducts);
+router.get('/:id', validate(objectIdValidation), getProduct);
+
+// Protected routes
+router.use(protect);
+
+// Shop owner routes
+router.use(restrictTo(USER_ROLES.SHOP_OWNER));
+
+router.get(
+  '/shop/:shopId',
+  validate(objectIdValidation),
+  getShopProducts
+);
+
+router.post(
+  '/shop/:shopId',
+  validate(objectIdValidation),
+  checkShopOwnership,
+  validate(createProductValidation),
+  createProduct
+);
+
+router.post(
+  '/shop/:shopId/bulk',
+  validate(objectIdValidation),
+  checkShopOwnership,
+  bulkUpsertProducts
+);
+
+router
+  .route('/:id')
+  .patch(
+    validate(objectIdValidation),
+    updateProduct
+  )
+  .delete(
+    validate(objectIdValidation),
+    deleteProduct
+  );
+
+export default router;

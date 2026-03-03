@@ -1,0 +1,382 @@
+import Shop from '../models/Shop.js';
+import User from '../models/User.js';
+import AppError from '../utils/AppError.js';
+import { getCoordinatesFromAddress } from '../utils/geocoding.js';
+import { SHOP_STATUS, USER_ROLES } from '../config/constants.js';
+import AuditLog from '../models/AuditLog.js';
+import mongoose from 'mongoose';
+
+class ShopService {
+  // Create a new shop
+  async createShop(ownerId, shopData) {
+    const useTransaction = process.env.ENABLE_TRANSACTIONS === 'true';
+    const session = useTransaction ? await mongoose.startSession() : null;
+    if (session) session.startTransaction();
+
+    try {
+      // Check if user exists and is shop owner
+      const user = await User.findById(ownerId);
+      if (!user) {
+        throw new AppError('User not found', 404);
+      }
+
+      if (user.role !== USER_ROLES.SHOP_OWNER) {
+        throw new AppError('Only shop owners can create shops', 403);
+      }
+
+      // Check GST uniqueness
+      const existingShop = await Shop.findOne({ gstNumber: shopData.gstNumber });
+      if (existingShop) {
+        throw new AppError('Shop with this GST number already exists', 400);
+      }
+
+      // Get coordinates if not provided
+      if (!shopData.location || !shopData.location.coordinates) {
+        const address = `${shopData.address.street}, ${shopData.address.city}, ${shopData.address.state} - ${shopData.address.pincode}`;
+        const location = await getCoordinatesFromAddress(address);
+        shopData.location = location;
+      }
+
+      // Create shop
+      const shop = await Shop.create([{
+        ...shopData,
+        owner: ownerId,
+        status: SHOP_STATUS.PENDING,
+      }], { session });
+
+      // Audit log
+      await AuditLog.log({
+        user,
+        action: 'create',
+        entityType: 'Shop',
+        entityId: shop[0]._id,
+        changes: { after: shopData },
+        metadata: { method: 'createShop' },
+        shop: shop[0]._id,
+      }, session);
+
+      if (session) await session.commitTransaction();
+      return shop[0];
+    } catch (error) {
+      if (session) await session.abortTransaction();
+      throw error;
+    } finally {
+      if (session) session.endSession();
+    }
+  }
+
+  // Get shops by owner
+  async getShopsByOwner(ownerId, query = {}) {
+    const { page = 1, limit = 10, status } = query;
+    const skip = (page - 1) * limit;
+
+    const filter = { owner: ownerId };
+    if (status) {
+      filter.status = status;
+    }
+
+    const [shops, total] = await Promise.all([
+      Shop.find(filter)
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(parseInt(limit))
+        .lean(),
+      Shop.countDocuments(filter),
+    ]);
+
+    return {
+      shops,
+      pagination: {
+        page: parseInt(page),
+        limit: parseInt(limit),
+        total,
+        pages: Math.ceil(total / limit),
+      },
+    };
+  }
+
+  // Get shop by ID
+  async getShopById(shopId, includeProducts = false) {
+    const query = Shop.findById(shopId);
+    
+    if (includeProducts) {
+      query.populate('products');
+    }
+
+    const shop = await query.lean();
+    if (!shop) {
+      throw new AppError('Shop not found', 404);
+    }
+
+    return shop;
+  }
+
+  // Update shop
+  async updateShop(shopId, ownerId, updateData, isAdmin = false) {
+    const useTransaction = process.env.ENABLE_TRANSACTIONS === 'true';
+    const session = useTransaction ? await mongoose.startSession() : null;
+    if (session) session.startTransaction();
+
+    try {
+      const shop = await Shop.findById(shopId).session(session);
+      if (!shop) {
+        throw new AppError('Shop not found', 404);
+      }
+
+      // Check ownership unless admin
+      if (!isAdmin && shop.owner.toString() !== ownerId) {
+        throw new AppError('You do not own this shop', 403);
+      }
+
+      const before = shop.toObject();
+
+      // If status is being changed, add verification details
+      if (updateData.status && isAdmin) {
+        updateData.verifiedBy = ownerId;
+        updateData.verifiedAt = new Date();
+      }
+
+      // Update shop
+      Object.assign(shop, updateData);
+      await shop.save({ session });
+
+      // Audit log
+      await AuditLog.log({
+        user: { _id: ownerId },
+        action: 'update',
+        entityType: 'Shop',
+        entityId: shop._id,
+        changes: { before, after: shop.toObject() },
+        metadata: { method: 'updateShop' },
+        shop: shop._id,
+      }, session);
+
+      if (session) await session.commitTransaction();
+      return shop;
+    } catch (error) {
+      if (session) await session.abortTransaction();
+      throw error;
+    } finally {
+      if (session) session.endSession();
+    }
+  }
+
+  // Delete shop
+  async deleteShop(shopId, ownerId, isAdmin = false) {
+    const useTransaction = process.env.ENABLE_TRANSACTIONS === 'true';
+    const session = useTransaction ? await mongoose.startSession() : null;
+    if (session) session.startTransaction();
+
+    try {
+      const shop = await Shop.findById(shopId).session(session);
+      if (!shop) {
+        throw new AppError('Shop not found', 404);
+      }
+
+      // Check ownership unless admin
+      if (!isAdmin && shop.owner.toString() !== ownerId) {
+        throw new AppError('You do not own this shop', 403);
+      }
+
+      // Check if shop has active orders
+      const Order = (await import('../models/Order.js')).default;
+      const activeOrders = await Order.findOne({
+        shop: shopId,
+        status: { $in: ['requested', 'accepted'] },
+      }).session(session);
+
+      if (activeOrders) {
+        throw new AppError('Cannot delete shop with active orders', 400);
+      }
+
+      // Soft delete - just mark as inactive
+      shop.isActive = false;
+      shop.status = SHOP_STATUS.SUSPENDED;
+      await shop.save({ session });
+
+      // Audit log
+      await AuditLog.log({
+        user: { _id: ownerId },
+        action: 'delete',
+        entityType: 'Shop',
+        entityId: shop._id,
+        changes: { before: { isActive: true }, after: { isActive: false } },
+        metadata: { method: 'deleteShop' },
+        shop: shop._id,
+      }, session);
+
+      if (session) await session.commitTransaction();
+      return true;
+    } catch (error) {
+      if (session) await session.abortTransaction();
+      throw error;
+    } finally {
+      if (session) session.endSession();
+    }
+  }
+
+  // Verify shop (admin only)
+  async verifyShop(shopId, adminId, status, reason = '') {
+    const useTransaction = process.env.ENABLE_TRANSACTIONS === 'true';
+    const session = useTransaction ? await mongoose.startSession() : null;
+    if (session) session.startTransaction();
+
+    try {
+      const shop = await Shop.findById(shopId).session(session);
+      if (!shop) {
+        throw new AppError('Shop not found', 404);
+      }
+
+      const before = shop.toObject();
+
+      shop.status = status;
+      shop.verifiedBy = adminId;
+      shop.verifiedAt = new Date();
+      if (reason) {
+        shop.statusReason = reason;
+      }
+
+      await shop.save({ session });
+
+      // Notify shop owner (implement notification service)
+      // await notificationService.sendShopVerificationNotification(shop.owner, status);
+
+      // Audit log
+      await AuditLog.log({
+        user: { _id: adminId },
+        action: status === SHOP_STATUS.APPROVED ? 'approve' : 'reject',
+        entityType: 'Shop',
+        entityId: shop._id,
+        changes: { before, after: shop.toObject() },
+        metadata: { method: 'verifyShop', reason },
+        shop: shop._id,
+      }, session);
+
+      if (session) await session.commitTransaction();
+      return shop;
+    } catch (error) {
+      if (session) await session.abortTransaction();
+      throw error;
+    } finally {
+      if (session) session.endSession();
+    }
+  }
+
+  // Search nearby shops
+  async searchNearbyShops(lat, lng, radius = 10, filter = {}) {
+    const { category, search, page = 1, limit = 20 } = filter;
+    const skip = (page - 1) * limit;
+
+    // Build query
+    const query = {
+      location: {
+        $near: {
+          $geometry: {
+            type: 'Point',
+            coordinates: [lng, lat],
+          },
+          $maxDistance: radius * 1000, // Convert to meters
+        },
+      },
+      status: SHOP_STATUS.APPROVED,
+      isActive: true,
+    };
+
+    if (category) {
+      query.businessCategory = category;
+    }
+
+    if (search) {
+      query.$text = { $search: search };
+    }
+
+    const [shops, total] = await Promise.all([
+      Shop.find(query)
+        .select('name address location businessCategory rating images isDeliveryAvailable')
+        .skip(skip)
+        .limit(parseInt(limit))
+        .lean(),
+      Shop.countDocuments({
+        ...query,
+        location: {
+          $geoWithin: {
+            $centerSphere: [[lng, lat], radius / 6371],
+          },
+        },
+      }),
+    ]);
+
+    // Calculate distance for each shop
+    shops.forEach(shop => {
+      const [shopLng, shopLat] = shop.location.coordinates;
+      shop.distance = this.calculateDistance(lat, lng, shopLat, shopLng);
+    });
+
+    return {
+      shops,
+      pagination: {
+        page: parseInt(page),
+        limit: parseInt(limit),
+        total,
+        pages: Math.ceil(total / limit),
+      },
+    };
+  }
+
+  // Calculate distance between two points (Haversine formula)
+  calculateDistance(lat1, lon1, lat2, lon2) {
+    const R = 6371; // Earth's radius in km
+    const dLat = this.deg2rad(lat2 - lat1);
+    const dLon = this.deg2rad(lon2 - lon1);
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(this.deg2rad(lat1)) * Math.cos(this.deg2rad(lat2)) *
+      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return Math.round(R * c * 10) / 10; // Round to 1 decimal
+  }
+
+  deg2rad(deg) {
+    return deg * (Math.PI / 180);
+  }
+
+  // Get shop statistics
+  async getShopStatistics(shopId) {
+    const Order = (await import('../models/Order.js')).default;
+    const Product = (await import('../models/Product.js')).default;
+    const Inventory = (await import('../models/Inventory.js')).default;
+
+    const [
+      totalProducts,
+      totalOrders,
+      pendingOrders,
+      completedOrders,
+      lowStockItems,
+      totalRevenue,
+    ] = await Promise.all([
+      Product.countDocuments({ shop: shopId, isActive: true }),
+      Order.countDocuments({ shop: shopId }),
+      Order.countDocuments({ shop: shopId, status: 'requested' }),
+      Order.countDocuments({ shop: shopId, status: 'completed' }),
+      Inventory.find({
+        shop: shopId,
+        $expr: { $lte: ['$quantity', '$lowStockThreshold'] },
+      }).countDocuments(),
+      Order.aggregate([
+        { $match: { shop: mongoose.Types.ObjectId(shopId), status: 'completed' } },
+        { $group: { _id: null, total: { $sum: '$totalAmount' } } },
+      ]),
+    ]);
+
+    return {
+      totalProducts,
+      totalOrders,
+      pendingOrders,
+      completedOrders,
+      lowStockItems,
+      totalRevenue: totalRevenue[0]?.total || 0,
+    };
+  }
+}
+
+export default new ShopService();

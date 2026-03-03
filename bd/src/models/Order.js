@@ -1,0 +1,274 @@
+import mongoose from 'mongoose';
+import { ORDER_STATUS } from '../config/constants.js';
+import { nanoid } from 'nanoid';
+
+const orderItemSchema = new mongoose.Schema({
+  product: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Product',
+    required: true,
+  },
+  name: {
+    type: String,
+    required: true,
+  },
+  quantity: {
+    type: Number,
+    required: true,
+    min: 1,
+  },
+  price: {
+    type: Number,
+    required: true,
+    min: 0,
+  },
+  mrp: Number,
+  unit: String,
+  totalPrice: {
+    type: Number,
+    required: true,
+    min: 0,
+  },
+  taxRate: {
+    type: Number,
+    default: 0,
+  },
+  taxAmount: {
+    type: Number,
+    default: 0,
+  },
+});
+
+const orderSchema = new mongoose.Schema(
+  {
+    orderNumber: {
+      type: String,
+      unique: true,
+      default: () => `ORD-${nanoid(10).toUpperCase()}`,
+    },
+    customer: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+      index: true,
+    },
+    shop: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Shop',
+      required: true,
+      index: true,
+    },
+    items: [orderItemSchema],
+    status: {
+      type: String,
+      enum: Object.values(ORDER_STATUS),
+      default: ORDER_STATUS.REQUESTED,
+      index: true,
+    },
+    statusHistory: [
+      {
+        status: String,
+        reason: String,
+        updatedBy: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: 'User',
+        },
+        updatedAt: {
+          type: Date,
+          default: Date.now,
+        },
+      },
+    ],
+    subtotal: {
+      type: Number,
+      required: true,
+      min: 0,
+    },
+    taxTotal: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    deliveryCharge: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    discountAmount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    totalAmount: {
+      type: Number,
+      required: true,
+      min: 0,
+    },
+    paymentMethod: {
+      type: String,
+      enum: ['razorpay', 'cash'],
+      required: true,
+    },
+    paymentStatus: {
+      type: String,
+      enum: ['pending', 'success', 'failed', 'refunded'],
+      default: 'pending',
+      index: true,
+    },
+    paymentDetails: {
+      razorpayOrderId: String,
+      razorpayPaymentId: String,
+      razorpaySignature: String,
+    },
+    deliveryDetails: {
+      address: {
+        street: String,
+        city: String,
+        state: String,
+        pincode: String,
+        fullAddress: String,
+      },
+      contactNumber: String,
+      alternateNumber: String,
+      instructions: String,
+      estimatedTime: Date,
+      deliveredAt: Date,
+    },
+    cancellationReason: String,
+    rejectionReason: String,
+    notes: String,
+    acceptedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+    },
+    acceptedAt: Date,
+    rejectedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+    },
+    rejectedAt: Date,
+    completedAt: Date,
+    cancelledBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+    },
+    cancelledAt: Date,
+    isRated: {
+      type: Boolean,
+      default: false,
+    },
+    rating: {
+      value: Number,
+      review: String,
+      ratedAt: Date,
+    },
+    meta: {
+      type: Map,
+      of: mongoose.Schema.Types.Mixed,
+    },
+  },
+  {
+    timestamps: true,
+    toJSON: { virtuals: true },
+    toObject: { virtuals: true },
+  }
+);
+
+// Indexes
+orderSchema.index({ customer: 1, createdAt: -1 });
+orderSchema.index({ shop: 1, status: 1, createdAt: -1 });
+
+orderSchema.index({ 'paymentDetails.razorpayOrderId': 1 }, { sparse: true });
+orderSchema.index({ status: 1, createdAt: 1 });
+
+// Pre-save middleware
+orderSchema.pre('save', function (next) {
+  // Add to status history when status changes
+  if (this.isModified('status')) {
+    this.statusHistory.push({
+      status: this.status,
+      updatedBy: this.acceptedBy || this.rejectedBy || this.cancelledBy || this.customer,
+      updatedAt: new Date(),
+    });
+  }
+  next();
+});
+
+// Method to calculate totals
+orderSchema.methods.calculateTotals = function () {
+  this.subtotal = this.items.reduce((sum, item) => sum + item.totalPrice, 0);
+  this.taxTotal = this.items.reduce((sum, item) => sum + (item.taxAmount || 0), 0);
+  this.totalAmount = this.subtotal + this.taxTotal + this.deliveryCharge - this.discountAmount;
+};
+
+// Method to accept order
+orderSchema.methods.accept = async function (userId) {
+  if (this.status !== ORDER_STATUS.REQUESTED) {
+    throw new Error('Order cannot be accepted in current status');
+  }
+  
+  this.status = ORDER_STATUS.ACCEPTED;
+  this.acceptedBy = userId;
+  this.acceptedAt = new Date();
+  await this.save();
+  
+  return this;
+};
+
+// Method to reject order
+orderSchema.methods.reject = async function (userId, reason) {
+  if (this.status !== ORDER_STATUS.REQUESTED) {
+    throw new Error('Order cannot be rejected in current status');
+  }
+  
+  this.status = ORDER_STATUS.REJECTED;
+  this.rejectionReason = reason;
+  this.rejectedBy = userId;
+  this.rejectedAt = new Date();
+  await this.save();
+  
+  return this;
+};
+
+// Method to complete order
+orderSchema.methods.complete = async function () {
+  if (this.status !== ORDER_STATUS.ACCEPTED) {
+    throw new Error('Order cannot be completed in current status');
+  }
+  
+  this.status = ORDER_STATUS.COMPLETED;
+  this.completedAt = new Date();
+  await this.save();
+  
+  return this;
+};
+
+// Method to cancel order
+orderSchema.methods.cancel = async function (userId, reason) {
+  if (![ORDER_STATUS.REQUESTED, ORDER_STATUS.ACCEPTED].includes(this.status)) {
+    throw new Error('Order cannot be cancelled in current status');
+  }
+  
+  this.status = ORDER_STATUS.CANCELLED;
+  this.cancellationReason = reason;
+  this.cancelledBy = userId;
+  this.cancelledAt = new Date();
+  await this.save();
+  
+  return this;
+};
+
+// Method to update payment status
+orderSchema.methods.updatePaymentStatus = async function (status, paymentDetails) {
+  this.paymentStatus = status;
+  if (paymentDetails) {
+    this.paymentDetails = { ...this.paymentDetails, ...paymentDetails };
+  }
+  await this.save();
+  
+  return this;
+};
+
+const Order = mongoose.model('Order', orderSchema);
+
+export default Order;

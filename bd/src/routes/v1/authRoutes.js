@@ -1,0 +1,43 @@
+import express from 'express';
+import {
+  register,
+  login,
+  verifyEmail,
+  resendOTP,
+  refreshToken,
+  logout,
+  forgotPassword,
+  resetPassword,
+  changePassword,
+  getMe,
+  updateProfile,
+} from '../../controllers/authController.js';
+import { protect } from '../../middleware/auth.js';
+import {
+  registerValidation,
+  loginValidation,
+  verifyOTPValidation,
+  forgotPasswordValidation,
+  resetPasswordValidation,
+  validate,
+} from '../../middleware/validation.js';
+
+const router = express.Router();
+
+// Public routes
+router.post('/register', validate(registerValidation), register);
+router.post('/login', validate(loginValidation), login);
+router.post('/verify-email', validate(verifyOTPValidation), verifyEmail);
+router.post('/resend-otp', resendOTP);
+router.post('/refresh-token', refreshToken);
+router.post('/forgot-password', validate(forgotPasswordValidation), forgotPassword);
+router.post('/reset-password', validate(resetPasswordValidation), resetPassword);
+
+// Protected routes
+router.use(protect);
+router.post('/logout', logout);
+router.post('/change-password', changePassword);
+router.get('/me', getMe);
+router.patch('/profile', updateProfile);
+
+export default router;

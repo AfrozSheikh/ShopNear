@@ -1,0 +1,442 @@
+import Shop from '../models/Shop.js';
+import Product from '../models/Product.js';
+import { SHOP_STATUS, MAX_DISTANCE_KM } from '../config/constants.js';
+
+class SearchService {
+  // Search shops
+  async searchShops(query, lat, lng, filters = {}) {
+    const {
+      page = 1,
+      limit = 20,
+      category,
+      radius = MAX_DISTANCE_KM,
+      sortBy = 'distance',
+      inStock,
+      minRating,
+    } = filters;
+
+    const skip = (page - 1) * limit;
+
+    // Build pipeline
+    const pipeline = [
+      {
+        $geoNear: {
+          near: { type: 'Point', coordinates: [lng, lat] },
+          distanceField: 'distance',
+          maxDistance: radius * 1000,
+          spherical: true,
+          query: {
+            status: SHOP_STATUS.APPROVED,
+            isActive: true,
+          },
+        },
+      },
+    ];
+
+    // Text search if query provided
+    if (query && typeof query === 'string' && query.trim() !== '') {
+      pipeline.push({
+        $match: {
+          $or: [
+            { name: { $regex: query, $options: 'i' } },
+            { description: { $regex: query, $options: 'i' } },
+            { 'address.city': { $regex: query, $options: 'i' } },
+          ],
+        },
+      });
+    }
+
+    // Category filter
+    if (category) {
+      pipeline.push({
+        $match: { businessCategory: category },
+      });
+    }
+
+    // Rating filter
+    if (minRating) {
+      pipeline.push({
+        $match: { rating: { $gte: parseFloat(minRating) } },
+      });
+    }
+
+    // Get products for in-stock filter
+    if (inStock === 'true') {
+      pipeline.push({
+        $lookup: {
+          from: 'inventories',
+          let: { shopId: '$_id' },
+          pipeline: [
+            {
+              $match: {
+                $expr: { $eq: ['$shop', '$$shopId'] },
+                availableQuantity: { $gt: 0 },
+              },
+            },
+            { $limit: 1 },
+          ],
+          as: 'inStockItems',
+        },
+      });
+      pipeline.push({
+        $match: { 'inStockItems.0': { $exists: true } },
+      });
+    }
+
+    // Add sorting
+    const sortStage = {};
+    switch (sortBy) {
+      case 'rating':
+        sortStage.rating = -1;
+        break;
+      case 'name':
+        sortStage.name = 1;
+        break;
+      case 'distance':
+      default:
+        sortStage.distance = 1;
+        break;
+    }
+    pipeline.push({ $sort: sortStage });
+
+    // Add pagination
+    pipeline.push(
+      { $skip: skip },
+      { $limit: parseInt(limit) },
+      {
+        $project: {
+          name: 1,
+          address: 1,
+          location: 1,
+          businessCategory: 1,
+          rating: 1,
+          images: 1,
+          isDeliveryAvailable: 1,
+          distance: 1,
+          businessHours: 1,
+        },
+      }
+    );
+
+    const shops = await Shop.aggregate(pipeline);
+
+    // Get total count
+    const countPipeline = [...pipeline];
+    countPipeline.splice(-3, 3); // Remove sort, skip, limit, project
+    countPipeline.push({ $count: 'total' });
+    const countResult = await Shop.aggregate(countPipeline);
+    const total = countResult[0]?.total || 0;
+
+    return {
+      shops,
+      pagination: {
+        page: parseInt(page),
+        limit: parseInt(limit),
+        total,
+        pages: Math.ceil(total / limit),
+      },
+    };
+  }
+
+  // Search products
+  async searchProducts(query, lat, lng, filters = {}) {
+    const {
+      page = 1,
+      limit = 20,
+      category,
+      minPrice,
+      maxPrice,
+      radius = MAX_DISTANCE_KM,
+      sortBy = 'relevance',
+      shopId,
+    } = filters;
+
+    const skip = (page - 1) * limit;
+
+    // Build pipeline
+    const pipeline = [];
+
+    // Match products
+    const matchStage = { isActive: true };
+    
+    if (query && typeof query === 'string' && query.trim() !== '') {
+      matchStage.$text = { $search: query };
+    }
+
+    if (category) {
+      matchStage.category = category;
+    }
+
+    if (minPrice || maxPrice) {
+      matchStage.price = {};
+      if (minPrice) matchStage.price.$gte = parseFloat(minPrice);
+      if (maxPrice) matchStage.price.$lte = parseFloat(maxPrice);
+    }
+
+    if (shopId) {
+      matchStage.shop = mongoose.Types.ObjectId(shopId);
+    }
+
+    pipeline.push({ $match: matchStage });
+
+    // Add text score if text search
+    if (query && typeof query === 'string' && query.trim() !== '') {
+      pipeline.push({
+        $addFields: {
+          score: { $meta: 'textScore' },
+        },
+      });
+    }
+
+    // Lookup shop details
+    pipeline.push(
+      {
+        $lookup: {
+          from: 'shops',
+          localField: 'shop',
+          foreignField: '_id',
+          as: 'shopDetails',
+        },
+      },
+      { $unwind: '$shopDetails' },
+      {
+        $match: {
+          'shopDetails.status': SHOP_STATUS.APPROVED,
+          'shopDetails.isActive': true,
+        },
+      }
+    );
+
+    // Add distance calculation if coordinates provided
+    if (lat && lng) {
+      pipeline.push({
+        $addFields: {
+          distance: {
+            $function: {
+              body: function(lat1, lon1, lat2, lon2) {
+                const R = 6371;
+                const dLat = (lat2 - lat1) * Math.PI / 180;
+                const dLon = (lon2 - lon1) * Math.PI / 180;
+                const a = 
+                  Math.sin(dLat/2) * Math.sin(dLat/2) +
+                  Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
+                  Math.sin(dLon/2) * Math.sin(dLon/2);
+                const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+                return R * c;
+              },
+              args: [
+                lat,
+                lng,
+                { $arrayElemAt: ['$shopDetails.location.coordinates', 1] },
+                { $arrayElemAt: ['$shopDetails.location.coordinates', 0] },
+              ],
+              lang: 'js',
+            },
+          },
+        },
+      });
+
+      // Filter by radius
+      if (radius) {
+        pipeline.push({
+          $match: {
+            distance: { $lte: radius },
+          },
+        });
+      }
+    }
+
+    // Lookup inventory
+    pipeline.push(
+      {
+        $lookup: {
+          from: 'inventories',
+          localField: '_id',
+          foreignField: 'product',
+          as: 'inventory',
+        },
+      },
+      {
+        $addFields: {
+          inventory: { $arrayElemAt: ['$inventory', 0] },
+        },
+      },
+      {
+        $addFields: {
+          availableQuantity: { $ifNull: ['$inventory.availableQuantity', 0] },
+          isInStock: { $gt: [{ $ifNull: ['$inventory.availableQuantity', 0] }, 0] },
+        },
+      }
+    );
+
+    // Add sorting
+    const sortStage = {};
+    switch (sortBy) {
+      case 'price_low':
+        sortStage.price = 1;
+        break;
+      case 'price_high':
+        sortStage.price = -1;
+        break;
+      case 'distance':
+        if (lat && lng) {
+          sortStage.distance = 1;
+        }
+        break;
+      case 'relevance':
+      default:
+        if (query && typeof query === 'string' && query.trim() !== '') {
+          sortStage.score = { $meta: 'textScore' };
+        } else {
+          sortStage.createdAt = -1;
+        }
+        break;
+    }
+    pipeline.push({ $sort: sortStage });
+
+    // Add pagination
+    pipeline.push(
+      { $skip: skip },
+      { $limit: parseInt(limit) },
+      {
+        $project: {
+          name: 1,
+          description: 1,
+          price: 1,
+          mrp: 1,
+          unit: 1,
+          category: 1,
+          images: 1,
+          availableQuantity: 1,
+          isInStock: 1,
+          shopDetails: {
+            _id: 1,
+            name: 1,
+            address: 1,
+            rating: 1,
+          },
+          distance: 1,
+          score: 1,
+        },
+      }
+    );
+
+    const products = await Product.aggregate(pipeline);
+
+    // Get total count
+    const countPipeline = [...pipeline];
+    countPipeline.splice(-3, 3); // Remove sort, skip, limit, project
+    countPipeline.push({ $count: 'total' });
+    const countResult = await Product.aggregate(countPipeline);
+    const total = countResult[0]?.total || 0;
+
+    return {
+      products,
+      pagination: {
+        page: parseInt(page),
+        limit: parseInt(limit),
+        total,
+        pages: Math.ceil(total / limit),
+      },
+    };
+  }
+
+  // Combined search (shops + products)
+  async combinedSearch(query, lat, lng, filters = {}) {
+    const [shops, products] = await Promise.all([
+      this.searchShops(query, lat, lng, { ...filters, limit: 5 }),
+      this.searchProducts(query, lat, lng, { ...filters, limit: 10 }),
+    ]);
+
+    return {
+      shops: shops.shops,
+      products: products.products,
+      totalShops: shops.pagination.total,
+      totalProducts: products.pagination.total,
+    };
+  }
+
+  // Get autocomplete suggestions
+  async getSuggestions(query, lat, lng, limit = 5) {
+    const suggestions = await Product.aggregate([
+      {
+        $match: {
+          name: { $regex: query || '', $options: 'i' },
+          isActive: true,
+        },
+      },
+      {
+        $group: {
+          _id: '$name',
+          count: { $sum: 1 },
+        },
+      },
+      { $sort: { count: -1 } },
+      { $limit: limit },
+      {
+        $project: {
+          text: '$_id',
+          type: 'product',
+          _id: 0,
+        },
+      },
+    ]);
+
+    if (suggestions.length < limit) {
+      const shopSuggestions = await Shop.aggregate([
+        {
+        $geoNear: {
+          near: { type: 'Point', coordinates: [lng, lat] },
+          distanceField: 'distance',
+          spherical: true,
+        },
+      },
+      {
+        $match: {
+          name: { $regex: query || '', $options: 'i' },
+          status: SHOP_STATUS.APPROVED,
+          isActive: true,
+        },
+      },
+        { $sort: { distance: 1 } },
+        { $limit: limit - suggestions.length },
+        {
+          $project: {
+            text: '$name',
+            type: 'shop',
+            _id: 0,
+          },
+        },
+      ]);
+
+      suggestions.push(...shopSuggestions);
+    }
+
+    return suggestions;
+  }
+
+  // Get popular searches
+  async getPopularSearches(limit = 10) {
+    // This would typically come from a search analytics collection
+    // For now, return some default categories
+    const popularCategories = [
+      'grocery',
+      'vegetables',
+      'fruits',
+      'dairy',
+      'bakery',
+      'electronics',
+      'mobile',
+      'fashion',
+      'medicine',
+      'stationery',
+    ];
+
+    return popularCategories.slice(0, limit).map(cat => ({
+      text: cat,
+      type: 'category',
+    }));
+  }
+}
+
+export default new SearchService();

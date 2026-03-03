@@ -1,0 +1,458 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useForm } from 'react-hook-form';
+import { motion } from 'framer-motion';
+import {
+  BuildingStorefrontIcon,
+  MapPinIcon,
+  PhoneIcon,
+  EnvelopeIcon,
+  DocumentTextIcon,
+  PhotoIcon,
+  XMarkIcon,
+} from '@heroicons/react/24/outline';
+import { shopsApi } from '../../api/shops';
+import { BUSINESS_CATEGORIES } from '../../utils/constants';
+import { useLocation } from '../../context/LocationContext';
+import PhoneInput from 'react-phone-input-2';
+import 'react-phone-input-2/lib/style.css';
+import toast from 'react-hot-toast';
+
+const CreateShop = () => {
+  const navigate = useNavigate();
+  const { location: userLocation, getCurrentLocation } = useLocation();
+  const [loading, setLoading] = useState(false);
+  const [images, setImages] = useState([]);
+  const [imagePreviews, setImagePreviews] = useState([]);
+  const [phone, setPhone] = useState('');
+  const [alternatePhone, setAlternatePhone] = useState('');
+  
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    watch,
+    formState: { errors },
+  } = useForm();
+
+  const handleImageChange = (e) => {
+    const files = Array.from(e.target.files);
+    if (files.length + images.length > 5) {
+      toast.error('Maximum 5 images allowed');
+      return;
+    }
+
+    setImages([...images, ...files]);
+
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreviews(prev => [...prev, reader.result]);
+      };
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const removeImage = (index) => {
+    setImages(images.filter((_, i) => i !== index));
+    setImagePreviews(imagePreviews.filter((_, i) => i !== index));
+  };
+
+  const handleLocationDetect = () => {
+    getCurrentLocation();
+  };
+
+  const onSubmit = async (data) => {
+    try {
+      setLoading(true);
+
+      // Validate location
+      if (!userLocation) {
+        toast.error('Please set your shop location');
+        return;
+      }
+
+      const formData = new FormData();
+      
+      // Append form fields
+      Object.keys(data).forEach(key => {
+        if (key === 'address') {
+          Object.keys(data[key]).forEach(addressKey => {
+            formData.append(`address[${addressKey}]`, data[key][addressKey]);
+          });
+        } else {
+          formData.append(key, data[key]);
+        }
+      });
+
+      // Append location
+      formData.append('location[lat]', userLocation.lat);
+      formData.append('location[lng]', userLocation.lng);
+
+      // Append phone numbers
+      formData.append('contactNumber', phone);
+      if (alternatePhone) {
+        formData.append('alternateNumber', alternatePhone);
+      }
+
+      // Append images
+      images.forEach(image => {
+        formData.append('images', image);
+      });
+
+      const response = await shopsApi.createShop(formData);
+      
+      toast.success('Shop created successfully! Pending admin approval.');
+      navigate(`/my-shops`);
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Failed to create shop');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-secondary-50 py-12">
+      <div className="container-custom">
+        <div className="max-w-3xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="card p-8"
+          >
+            {/* Header */}
+            <div className="text-center mb-8">
+              <div className="bg-primary-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
+                <BuildingStorefrontIcon className="h-10 w-10 text-primary-600" />
+              </div>
+              <h1 className="text-3xl font-bold mb-2">Register Your Shop</h1>
+              <p className="text-secondary-600">
+                Fill in the details below to list your shop on ShopNear
+              </p>
+            </div>
+
+            {/* Form */}
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+              {/* Basic Information */}
+              <div className="border-b pb-6">
+                <h2 className="text-xl font-semibold mb-4">Basic Information</h2>
+                
+                {/* Shop Name */}
+                <div className="mb-4">
+                  <label className="block text-sm font-medium text-secondary-700 mb-2">
+                    Shop Name *
+                  </label>
+                  <input
+                    type="text"
+                    {...register('name', {
+                      required: 'Shop name is required',
+                      minLength: {
+                        value: 3,
+                        message: 'Shop name must be at least 3 characters',
+                      },
+                    })}
+                    className={`input-field ${errors.name ? 'border-red-500' : ''}`}
+                    placeholder="Enter your shop name"
+                  />
+                  {errors.name && (
+                    <p className="mt-1 text-sm text-red-600">{errors.name.message}</p>
+                  )}
+                </div>
+
+                {/* Description */}
+                <div className="mb-4">
+                  <label className="block text-sm font-medium text-secondary-700 mb-2">
+                    Description
+                  </label>
+                  <textarea
+                    {...register('description')}
+                    rows="4"
+                    className="input-field"
+                    placeholder="Describe your shop, products, and services..."
+                  ></textarea>
+                </div>
+
+                {/* Business Category */}
+                <div className="mb-4">
+                  <label className="block text-sm font-medium text-secondary-700 mb-2">
+                    Business Category *
+                  </label>
+                  <select
+                    {...register('businessCategory', {
+                      required: 'Please select a category',
+                    })}
+                    className={`input-field ${errors.businessCategory ? 'border-red-500' : ''}`}
+                  >
+                    <option value="">Select a category</option>
+                    {BUSINESS_CATEGORIES.map((category) => (
+                      <option key={category.value} value={category.value}>
+                        {category.label}
+                      </option>
+                    ))}
+                  </select>
+                  {errors.businessCategory && (
+                    <p className="mt-1 text-sm text-red-600">{errors.businessCategory.message}</p>
+                  )}
+                </div>
+              </div>
+
+              {/* Contact Information */}
+              <div className="border-b pb-6">
+                <h2 className="text-xl font-semibold mb-4">Contact Information</h2>
+
+                {/* Phone Number */}
+                <div className="mb-4">
+                  <label className="block text-sm font-medium text-secondary-700 mb-2">
+                    Phone Number *
+                  </label>
+                  <PhoneInput
+                    country={'in'}
+                    value={phone}
+                    onChange={setPhone}
+                    inputProps={{
+                      required: true,
+                    }}
+                    containerClass="w-full"
+                    inputClass="!w-full !h-12 !pl-12 !border-secondary-300 !rounded-lg focus:!border-primary-500 focus:!ring-1 focus:!ring-primary-500"
+                    buttonClass="!border-secondary-300 !rounded-l-lg"
+                    dropdownClass="!rounded-lg"
+                  />
+                  {!phone && (
+                    <p className="mt-1 text-sm text-red-600">Phone number is required</p>
+                  )}
+                </div>
+
+                {/* Alternate Phone */}
+                <div className="mb-4">
+                  <label className="block text-sm font-medium text-secondary-700 mb-2">
+                    Alternate Phone (Optional)
+                  </label>
+                  <PhoneInput
+                    country={'in'}
+                    value={alternatePhone}
+                    onChange={setAlternatePhone}
+                    containerClass="w-full"
+                    inputClass="!w-full !h-12 !pl-12 !border-secondary-300 !rounded-lg focus:!border-primary-500 focus:!ring-1 focus:!ring-primary-500"
+                    buttonClass="!border-secondary-300 !rounded-l-lg"
+                    dropdownClass="!rounded-lg"
+                  />
+                </div>
+
+                {/* Email */}
+                <div className="mb-4">
+                  <label className="block text-sm font-medium text-secondary-700 mb-2">
+                    Email Address (Optional)
+                  </label>
+                  <div className="relative">
+                    <EnvelopeIcon className="absolute left-3 top-3 h-5 w-5 text-secondary-400" />
+                    <input
+                      type="email"
+                      {...register('email')}
+                      className="input-field pl-10"
+                      placeholder="Enter email address"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Location */}
+              <div className="border-b pb-6">
+                <h2 className="text-xl font-semibold mb-4">Shop Location</h2>
+
+                {/* Location Detection */}
+                <div className="mb-4">
+                  <button
+                    type="button"
+                    onClick={handleLocationDetect}
+                    className="flex items-center space-x-2 text-primary-600 hover:text-primary-700"
+                  >
+                    <MapPinIcon className="h-5 w-5" />
+                    <span>Detect Current Location</span>
+                  </button>
+                  {userLocation && (
+                    <p className="mt-2 text-sm text-green-600">
+                      ✓ Location detected: {userLocation.lat}, {userLocation.lng}
+                    </p>
+                  )}
+                </div>
+
+                {/* Address Fields */}
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-secondary-700 mb-2">
+                      Street Address *
+                    </label>
+                    <input
+                      type="text"
+                      {...register('address.street', {
+                        required: 'Street address is required',
+                      })}
+                      className={`input-field ${errors.address?.street ? 'border-red-500' : ''}`}
+                      placeholder="Enter street address"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-secondary-700 mb-2">
+                      City *
+                    </label>
+                    <input
+                      type="text"
+                      {...register('address.city', {
+                        required: 'City is required',
+                      })}
+                      className={`input-field ${errors.address?.city ? 'border-red-500' : ''}`}
+                      placeholder="Enter city"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-secondary-700 mb-2">
+                      State *
+                    </label>
+                    <input
+                      type="text"
+                      {...register('address.state', {
+                        required: 'State is required',
+                      })}
+                      className={`input-field ${errors.address?.state ? 'border-red-500' : ''}`}
+                      placeholder="Enter state"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-secondary-700 mb-2">
+                      Pincode *
+                    </label>
+                    <input
+                      type="text"
+                      {...register('address.pincode', {
+                        required: 'Pincode is required',
+                        pattern: {
+                          value: /^[1-9][0-9]{5}$/,
+                          message: 'Enter a valid 6-digit pincode',
+                        },
+                      })}
+                      className={`input-field ${errors.address?.pincode ? 'border-red-500' : ''}`}
+                      placeholder="Enter pincode"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* GST Information */}
+              <div className="border-b pb-6">
+                <h2 className="text-xl font-semibold mb-4">GST Information</h2>
+
+                <div>
+                  <label className="block text-sm font-medium text-secondary-700 mb-2">
+                    GST Number *
+                  </label>
+                  <div className="relative">
+                    <DocumentTextIcon className="absolute left-3 top-3 h-5 w-5 text-secondary-400" />
+                    <input
+                      type="text"
+                      {...register('gstNumber', {
+                        required: 'GST number is required',
+                        pattern: {
+                          value: /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/,
+                          message: 'Enter a valid GST number',
+                        },
+                      })}
+                      className={`input-field pl-10 ${errors.gstNumber ? 'border-red-500' : ''}`}
+                      placeholder="Enter GST number"
+                    />
+                  </div>
+                  <p className="mt-1 text-xs text-secondary-500">
+                    Format: 27AAPFU1234F1ZV (15 characters)
+                  </p>
+                </div>
+              </div>
+
+              {/* Shop Images */}
+              <div>
+                <h2 className="text-xl font-semibold mb-4">Shop Images</h2>
+
+                {/* Image Upload */}
+                <div className="mb-4">
+                  <label className="block text-sm font-medium text-secondary-700 mb-2">
+                    Upload Photos (Max 5)
+                  </label>
+                  <div className="flex items-center justify-center w-full">
+                    <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-secondary-300 rounded-lg cursor-pointer hover:bg-secondary-50">
+                      <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                        <PhotoIcon className="h-8 w-8 text-secondary-400 mb-2" />
+                        <p className="text-sm text-secondary-500">
+                          Click to upload or drag and drop
+                        </p>
+                        <p className="text-xs text-secondary-400 mt-1">
+                          PNG, JPG up to 5MB each
+                        </p>
+                      </div>
+                      <input
+                        type="file"
+                        multiple
+                        accept="image/*"
+                        onChange={handleImageChange}
+                        className="hidden"
+                      />
+                    </label>
+                  </div>
+                </div>
+
+                {/* Image Previews */}
+                {imagePreviews.length > 0 && (
+                  <div className="grid grid-cols-3 gap-4 mt-4">
+                    {imagePreviews.map((preview, index) => (
+                      <div key={index} className="relative">
+                        <img
+                          src={preview}
+                          alt={`Preview ${index + 1}`}
+                          className="w-full h-24 object-cover rounded-lg"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removeImage(index)}
+                          className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600"
+                        >
+                          <XMarkIcon className="h-4 w-4" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Submit Button */}
+              <div className="flex space-x-4 pt-6">
+                <button
+                  type="button"
+                  onClick={() => navigate(-1)}
+                  className="flex-1 btn-secondary"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={loading || !userLocation}
+                  className="flex-1 btn-primary"
+                >
+                  {loading ? (
+                    <div className="flex items-center justify-center">
+                      <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
+                      Creating...
+                    </div>
+                  ) : (
+                    'Create Shop'
+                  )}
+                </button>
+              </div>
+            </form>
+          </motion.div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default CreateShop;

@@ -1,0 +1,350 @@
+import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import {
+  ShoppingBagIcon,
+  ClockIcon,
+  CheckCircleIcon,
+  XCircleIcon,
+  TruckIcon,
+  EyeIcon,
+  StarIcon,
+} from '@heroicons/react/24/outline';
+import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
+import { ordersApi } from '../../api/orders';
+import { formatCurrency, formatDate, formatRelativeTime } from '../../utils/helpers';
+import { ORDER_STATUS, ORDER_STATUS_COLORS } from '../../utils/constants';
+import toast from 'react-hot-toast';
+
+const MyOrders = () => {
+  const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState('all');
+  const [stats, setStats] = useState({
+    total: 0,
+    pending: 0,
+    completed: 0,
+    cancelled: 0,
+  });
+
+  useEffect(() => {
+    fetchOrders();
+  }, [activeTab]);
+
+  const fetchOrders = async () => {
+    try {
+      setLoading(true);
+      const params = {
+        page: 1,
+        limit: 50,
+      };
+
+      if (activeTab !== 'all') {
+        params.status = activeTab;
+      }
+
+      const response = await ordersApi.getMyOrders(params);
+      setOrders(response.data.orders);
+      
+      // Calculate stats
+      const total = response.data.pagination.total;
+      const pending = response.data.orders.filter(o => 
+        [ORDER_STATUS.REQUESTED, ORDER_STATUS.ACCEPTED].includes(o.status)
+      ).length;
+      const completed = response.data.orders.filter(o => o.status === ORDER_STATUS.COMPLETED).length;
+      const cancelled = response.data.orders.filter(o => 
+        [ORDER_STATUS.CANCELLED, ORDER_STATUS.REJECTED].includes(o.status)
+      ).length;
+
+      setStats({ total, pending, completed, cancelled });
+    } catch (error) {
+      toast.error('Failed to load orders');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getStatusIcon = (status) => {
+    switch (status) {
+      case ORDER_STATUS.REQUESTED:
+        return <ClockIcon className="h-5 w-5 text-yellow-500" />;
+      case ORDER_STATUS.ACCEPTED:
+        return <CheckCircleIcon className="h-5 w-5 text-blue-500" />;
+      case ORDER_STATUS.COMPLETED:
+        return <CheckCircleIcon className="h-5 w-5 text-green-500" />;
+      case ORDER_STATUS.REJECTED:
+      case ORDER_STATUS.CANCELLED:
+        return <XCircleIcon className="h-5 w-5 text-red-500" />;
+      default:
+        return null;
+    }
+  };
+
+  const handleRateOrder = (orderId) => {
+    // Navigate to rating page or open modal
+    toast.success('Rating feature coming soon!');
+  };
+
+  const handleReorder = async (order) => {
+    try {
+      // Create new order with same items
+      const orderData = {
+        shopId: order.shop._id,
+        items: order.items.map(item => ({
+          productId: item.product,
+          quantity: item.quantity,
+        })),
+        paymentMethod: order.paymentMethod,
+        deliveryDetails: order.deliveryDetails,
+      };
+
+      await ordersApi.createOrder(orderData);
+      toast.success('Order placed successfully!');
+      fetchOrders();
+    } catch (error) {
+      toast.error('Failed to reorder');
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-secondary-50 py-12">
+        <div className="container-custom">
+          <div className="max-w-4xl mx-auto">
+            <div className="animate-pulse space-y-6">
+              <div className="h-8 bg-secondary-200 rounded w-1/4"></div>
+              <div className="grid grid-cols-4 gap-4">
+                {[1, 2, 3, 4].map(i => (
+                  <div key={i} className="h-20 bg-secondary-200 rounded"></div>
+                ))}
+              </div>
+              <div className="space-y-4">
+                {[1, 2, 3].map(i => (
+                  <div key={i} className="h-32 bg-secondary-200 rounded"></div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-secondary-50 py-12">
+      <div className="container-custom">
+        <div className="max-w-4xl mx-auto">
+          {/* Header */}
+          <div className="mb-8">
+            <h1 className="text-3xl font-bold mb-2">My Orders</h1>
+            <p className="text-secondary-600">
+              Track and manage your orders
+            </p>
+          </div>
+
+          {/* Stats Cards */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 }}
+              className="card p-4"
+            >
+              <p className="text-sm text-secondary-600 mb-1">Total Orders</p>
+              <p className="text-2xl font-bold">{stats.total}</p>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+              className="card p-4 bg-yellow-50 border-yellow-100"
+            >
+              <p className="text-sm text-yellow-600 mb-1">Pending</p>
+              <p className="text-2xl font-bold text-yellow-700">{stats.pending}</p>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+              className="card p-4 bg-green-50 border-green-100"
+            >
+              <p className="text-sm text-green-600 mb-1">Completed</p>
+              <p className="text-2xl font-bold text-green-700">{stats.completed}</p>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4 }}
+              className="card p-4 bg-red-50 border-red-100"
+            >
+              <p className="text-sm text-red-600 mb-1">Cancelled</p>
+              <p className="text-2xl font-bold text-red-700">{stats.cancelled}</p>
+            </motion.div>
+          </div>
+
+          {/* Tabs */}
+          <div className="bg-white rounded-lg shadow-sm mb-6">
+            <div className="border-b">
+              <nav className="flex space-x-8 px-6">
+                {['all', 'requested', 'accepted', 'completed', 'cancelled'].map((tab) => (
+                  <button
+                    key={tab}
+                    onClick={() => setActiveTab(tab)}
+                    className={`py-4 px-2 border-b-2 font-medium capitalize transition-colors ${
+                      activeTab === tab
+                        ? 'border-primary-600 text-primary-600'
+                        : 'border-transparent text-secondary-500 hover:text-secondary-700'
+                    }`}
+                  >
+                    {tab}
+                  </button>
+                ))}
+              </nav>
+            </div>
+          </div>
+
+          {/* Orders List */}
+          {orders.length === 0 ? (
+            <div className="bg-white rounded-lg shadow-sm p-12 text-center">
+              <ShoppingBagIcon className="h-16 w-16 text-secondary-300 mx-auto mb-4" />
+              <h3 className="text-xl font-semibold mb-2">No orders found</h3>
+              <p className="text-secondary-600 mb-6">
+                {activeTab === 'all' 
+                  ? "You haven't placed any orders yet"
+                  : `No ${activeTab} orders found`}
+              </p>
+              <Link to="/" className="btn-primary inline-flex items-center">
+                Start Shopping
+              </Link>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {orders.map((order, index) => (
+                <motion.div
+                  key={order._id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.05 }}
+                  className="bg-white rounded-lg shadow-sm overflow-hidden hover:shadow-md transition-shadow"
+                >
+                  {/* Order Header */}
+                  <div className="p-4 bg-secondary-50 border-b flex flex-wrap items-center justify-between gap-4">
+                    <div className="flex items-center space-x-4">
+                      {getStatusIcon(order.status)}
+                      <div>
+                        <p className="text-sm text-secondary-600">Order #{order.orderNumber}</p>
+                        <p className="text-xs text-secondary-500">
+                          Placed {formatRelativeTime(order.createdAt)}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-4">
+                      <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${ORDER_STATUS_COLORS[order.status]}`}>
+                        {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
+                      </span>
+                      <span className="font-bold text-primary-600">
+                        {formatCurrency(order.totalAmount)}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Shop Info */}
+                  <div className="p-4 border-b">
+                    <Link 
+                      to={`/shops/${order.shop._id}`}
+                      className="flex items-center space-x-3 hover:text-primary-600"
+                    >
+                      <img
+                        src={order.shop.images?.[0]?.url || '/images/shop-placeholder.jpg'}
+                        alt={order.shop.name}
+                        className="w-10 h-10 object-cover rounded-lg"
+                      />
+                      <div>
+                        <p className="font-semibold">{order.shop.name}</p>
+                        <p className="text-xs text-secondary-500">{order.shop.address?.city}</p>
+                      </div>
+                    </Link>
+                  </div>
+
+                  {/* Order Items Preview */}
+                  <div className="p-4 border-b">
+                    <div className="space-y-2">
+                      {order.items.slice(0, 2).map((item, idx) => (
+                        <div key={idx} className="flex justify-between text-sm">
+                          <span className="text-secondary-600">
+                            {item.quantity}x {item.name}
+                          </span>
+                          <span>{formatCurrency(item.totalPrice)}</span>
+                        </div>
+                      ))}
+                      {order.items.length > 2 && (
+                        <p className="text-xs text-secondary-500">
+                          +{order.items.length - 2} more items
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Order Footer */}
+                  <div className="p-4 flex flex-wrap items-center justify-between gap-4">
+                    <div className="flex items-center space-x-4">
+                      {order.status === ORDER_STATUS.COMPLETED && !order.isRated && (
+                        <button
+                          onClick={() => handleRateOrder(order._id)}
+                          className="flex items-center space-x-1 text-yellow-600 hover:text-yellow-700"
+                        >
+                          <StarIcon className="h-4 w-4" />
+                          <span className="text-sm">Rate Order</span>
+                        </button>
+                      )}
+                      {order.status === ORDER_STATUS.COMPLETED && order.isRated && (
+                        <div className="flex items-center space-x-1 text-green-600">
+                          <StarIconSolid className="h-4 w-4" />
+                          <span className="text-sm">Rated</span>
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex items-center space-x-3">
+                      {order.status === ORDER_STATUS.REQUESTED && (
+                        <button
+                          onClick={() => handleReorder(order)}
+                          className="text-sm text-primary-600 hover:text-primary-700"
+                        >
+                          Reorder
+                        </button>
+                      )}
+                      <Link
+                        to={`/orders/${order._id}`}
+                        className="inline-flex items-center space-x-1 text-primary-600 hover:text-primary-700"
+                      >
+                        <EyeIcon className="h-4 w-4" />
+                        <span className="text-sm">View Details</span>
+                      </Link>
+                    </div>
+                  </div>
+
+                  {/* Delivery Status */}
+                  {order.status === ORDER_STATUS.ACCEPTED && (
+                    <div className="px-4 pb-4">
+                      <div className="bg-blue-50 p-3 rounded-lg flex items-center space-x-2">
+                        <TruckIcon className="h-4 w-4 text-blue-600" />
+                        <p className="text-sm text-blue-700">
+                          Your order has been accepted and is being prepared
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </motion.div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default MyOrders;

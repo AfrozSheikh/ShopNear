@@ -1,0 +1,236 @@
+import { body, validationResult, param, query } from 'express-validator';
+import AppError from '../utils/AppError.js';
+
+export const validate = (validations) => {
+  return async (req, res, next) => {
+    await Promise.all(validations.map((validation) => validation.run(req)));
+
+    const errors = validationResult(req);
+    if (errors.isEmpty()) {
+      return next();
+    }
+
+    const extractedErrors = errors.array().map((err) => ({
+      field: err.path,
+      message: err.msg,
+    }));
+
+    return next(new AppError(JSON.stringify(extractedErrors), 400));
+  };
+};
+
+// Auth validations
+export const registerValidation = [
+  body('email').isEmail().withMessage('Please provide a valid email').normalizeEmail(),
+  body('password')
+    .isLength({ min: 8 })
+    .withMessage('Password must be at least 8 characters long')
+    .matches(/[A-Z]/)
+    .withMessage('Password must contain at least one uppercase letter')
+    .matches(/[a-z]/)
+    .withMessage('Password must contain at least one lowercase letter')
+    .matches(/[0-9]/)
+    .withMessage('Password must contain at least one number')
+    .matches(/[!@#$%^&*(),.?":{}|<>]/)
+    .withMessage('Password must contain at least one special character'),
+  body('fullName')
+    .isLength({ min: 2, max: 50 })
+    .withMessage('Name must be between 2 and 50 characters')
+    .trim()
+    .escape(),
+  body('phone')
+    .matches(/^\+?[0-9]{10,15}$/)
+    .withMessage('Please provide a valid phone number (10-15 digits, optional +)'),
+  body('role')
+    .optional()
+    .isIn(['customer', 'shop_owner'])
+    .withMessage('Role must be either customer or shop_owner'),
+];
+
+export const loginValidation = [
+  body('email').isEmail().withMessage('Please provide a valid email').normalizeEmail(),
+  body('password').notEmpty().withMessage('Password is required'),
+];
+
+export const verifyOTPValidation = [
+  body('email').isEmail().withMessage('Please provide a valid email').normalizeEmail(),
+  body('otp')
+    .isLength({ min: 6, max: 6 })
+    .isNumeric()
+    .withMessage('OTP must be a 6-digit number'),
+];
+
+export const forgotPasswordValidation = [
+  body('email').isEmail().withMessage('Please provide a valid email').normalizeEmail(),
+];
+
+export const resetPasswordValidation = [
+  body('token').notEmpty().withMessage('Reset token is required'),
+  body('password')
+    .isLength({ min: 8 })
+    .withMessage('Password must be at least 8 characters long')
+    .matches(/[A-Z]/)
+    .withMessage('Password must contain at least one uppercase letter')
+    .matches(/[a-z]/)
+    .withMessage('Password must contain at least one lowercase letter')
+    .matches(/[0-9]/)
+    .withMessage('Password must contain at least one number')
+    .matches(/[!@#$%^&*(),.?":{}|<>]/)
+    .withMessage('Password must contain at least one special character'),
+];
+
+// Shop validations
+export const createShopValidation = [
+  body('name')
+    .isLength({ min: 3, max: 100 })
+    .withMessage('Shop name must be between 3 and 100 characters')
+    .trim()
+    .escape(),
+  body('description')
+    .optional({ checkFalsy: true })
+    .isLength({ max: 500 })
+    .withMessage('Description cannot exceed 500 characters')
+    .trim()
+    .escape(),
+  body('address.street')
+    .notEmpty()
+    .withMessage('Street address is required')
+    .trim()
+    .escape(),
+  body('address.city').notEmpty().withMessage('City is required').trim().escape(),
+  body('address.state').notEmpty().withMessage('State is required').trim().escape(),
+  body('address.pincode')
+    .matches(/^[1-9][0-9]{5}$/)
+    .withMessage('Please provide a valid 6-digit pincode'),
+  body('contactNumber')
+    .matches(/^\+?[0-9]{10,15}$/)
+    .withMessage('Please provide a valid phone number (10-15 digits, optional +)'),
+  body('alternateNumber')
+    .optional({ checkFalsy: true })
+    .matches(/^\+?[0-9]{10,15}$/)
+    .withMessage('Please provide a valid phone number (10-15 digits, optional +)'),
+  body('email')
+    .optional({ checkFalsy: true })
+    .isEmail()
+    .withMessage('Please provide a valid email')
+    .normalizeEmail(),
+  body('gstNumber')
+    .matches(/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/)
+    .withMessage('Please provide a valid GST number'),
+  body('businessCategory')
+    .isIn([
+      'grocery',
+      'electronics',
+      'fashion',
+      'pharmacy',
+      'restaurant',
+      'bakery',
+      'stationery',
+      'hardware',
+      'furniture',
+      'other',
+    ])
+    .withMessage('Please select a valid business category'),
+  body('location.latitude')
+    .optional({ checkFalsy: true })
+    .isFloat({ min: -90, max: 90 })
+    .withMessage('Invalid latitude'),
+  body('location.longitude')
+    .optional({ checkFalsy: true })
+    .isFloat({ min: -180, max: 180 })
+    .withMessage('Invalid longitude'),
+];
+
+// Product validations
+export const createProductValidation = [
+  body('name')
+    .isLength({ min: 2, max: 200 })
+    .withMessage('Product name must be between 2 and 200 characters')
+    .trim()
+    .escape(),
+  body('description')
+    .optional()
+    .isLength({ max: 1000 })
+    .withMessage('Description cannot exceed 1000 characters')
+    .trim()
+    .escape(),
+  body('category').notEmpty().withMessage('Category is required').trim().escape(),
+  body('price')
+    .isFloat({ min: 0 })
+    .withMessage('Price must be a positive number'),
+  body('mrp')
+    .optional()
+    .isFloat({ min: 0 })
+    .withMessage('MRP must be a positive number'),
+  body('unit')
+    .isIn(['piece', 'kg', 'g', 'liter', 'ml', 'dozen', 'box', 'packet', 'bottle'])
+    .withMessage('Please select a valid unit'),
+  body('quantity')
+    .isFloat({ min: 0.01 })
+    .withMessage('Quantity must be greater than 0'),
+];
+
+// Inventory validations
+export const updateInventoryValidation = [
+  body('quantity')
+    .isInt({ min: 0 })
+    .withMessage('Quantity must be a non-negative integer'),
+];
+
+// Search validations
+export const searchValidation = [
+  query('q').optional().trim().escape(),
+  query('lat')
+    .optional()
+    .isFloat({ min: -90, max: 90 })
+    .withMessage('Invalid latitude'),
+  query('lng')
+    .optional()
+    .isFloat({ min: -180, max: 180 })
+    .withMessage('Invalid longitude'),
+  query('radius')
+    .optional()
+    .isInt({ min: 1, max: 50 })
+    .withMessage('Radius must be between 1 and 50 km'),
+  query('category').optional().trim().escape(),
+  query('page')
+    .optional()
+    .isInt({ min: 1 })
+    .withMessage('Page must be a positive integer'),
+  query('limit')
+    .optional()
+    .isInt({ min: 1, max: 100 })
+    .withMessage('Limit must be between 1 and 100'),
+];
+
+// Order validations
+export const createOrderValidation = [
+  body('shopId')
+    .isMongoId()
+    .withMessage('Invalid shop ID'),
+  body('items')
+    .isArray({ min: 1 })
+    .withMessage('At least one item is required'),
+  body('items.*.productId')
+    .isMongoId()
+    .withMessage('Invalid product ID'),
+  body('items.*.quantity')
+    .isInt({ min: 1 })
+    .withMessage('Quantity must be at least 1'),
+  body('paymentMethod')
+    .isIn(['razorpay', 'cash'])
+    .withMessage('Invalid payment method'),
+  body('deliveryDetails.address')
+    .if(body('paymentMethod').equals('razorpay'))
+    .notEmpty()
+    .withMessage('Delivery address is required for paid orders'),
+  body('deliveryDetails.contactNumber')
+    .if(body('paymentMethod').equals('razorpay'))
+    .isMobilePhone('en-IN')
+    .withMessage('Please provide a valid contact number'),
+];
+
+// Common validations
+export const objectIdValidation = [
+  param('id').isMongoId().withMessage('Invalid ID format'),
+];
