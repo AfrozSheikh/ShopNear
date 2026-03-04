@@ -33,7 +33,7 @@ class InventoryService {
     const skip = (page - 1) * limit;
 
     // Build filter
-    const filter = { shop: shopId, isActive: true };
+    const filter = { shop: new mongoose.Types.ObjectId(shopId), isActive: true };
 
     if (lowStock === 'true') {
       filter.$expr = { $lte: ['$quantity', '$lowStockThreshold'] };
@@ -105,7 +105,7 @@ class InventoryService {
 
     // Get total count
     const countPipeline = [...pipeline];
-    countPipeline.splice(-3, 3); // Remove sort, skip, limit, project
+    countPipeline.splice(-4, 4); // Remove sort, skip, limit, project
     countPipeline.push({ $count: 'total' });
     const countResult = await Inventory.aggregate(countPipeline);
     const total = countResult[0]?.total || 0;
@@ -128,18 +128,20 @@ class InventoryService {
     if (session) session.startTransaction();
 
     try {
-      let inventory = await Inventory.findOne({ shop: shopId, product: productId })
-        .session(session);
+      const query = Inventory.findOne({ shop: shopId, product: productId });
+      if (session) query.session(session);
+      let inventory = await query;
 
       if (!inventory) {
         // Create inventory if it doesn't exist
+        const createOpts = session ? { session } : {};
         inventory = await Inventory.create([{
           shop: shopId,
           product: productId,
           quantity: 0,
           reservedQuantity: 0,
           lastUpdatedBy: userId,
-        }], { session });
+        }], createOpts);
         inventory = inventory[0];
       }
 
@@ -157,7 +159,7 @@ class InventoryService {
         },
         metadata: { method: 'updateInventory', quantityChange: updateResult.quantityChange },
         shop: shopId,
-      }, session);
+      }, session || undefined);
 
       if (session) await session.commitTransaction();
       return inventory;
@@ -185,17 +187,19 @@ class InventoryService {
         try {
           const { productId, quantity } = update;
           
-          let inventory = await Inventory.findOne({ shop: shopId, product: productId })
-            .session(session);
+          const bulkQuery = Inventory.findOne({ shop: shopId, product: productId });
+            if (session) bulkQuery.session(session);
+            let inventory = await bulkQuery;
 
           if (!inventory) {
+            const bulkCreateOpts = session ? { session } : {};
             inventory = await Inventory.create([{
               shop: shopId,
               product: productId,
               quantity: 0,
               reservedQuantity: 0,
               lastUpdatedBy: userId,
-            }], { session });
+            }], bulkCreateOpts);
             inventory = inventory[0];
           }
 
@@ -297,7 +301,7 @@ class InventoryService {
   // Get inventory value
   async getInventoryValue(shopId) {
     const result = await Inventory.aggregate([
-      { $match: { shop: mongoose.Types.ObjectId(shopId), isActive: true } },
+      { $match: { shop: new mongoose.Types.ObjectId(shopId), isActive: true } },
       {
         $lookup: {
           from: 'products',
@@ -344,28 +348,33 @@ class InventoryService {
     if (session) session.startTransaction();
 
     try {
-      const fromInventory = await Inventory.findOne({
+      const fromQuery = Inventory.findOne({
         shop: shopId,
         product: fromProductId,
-      }).session(session);
+      });
+      if (session) fromQuery.session(session);
+      const fromInventory = await fromQuery;
 
       if (!fromInventory || fromInventory.quantity < quantity) {
         throw new AppError('Insufficient source inventory', 400);
       }
 
-      let toInventory = await Inventory.findOne({
+      const toQuery = Inventory.findOne({
         shop: shopId,
         product: toProductId,
-      }).session(session);
+      });
+      if (session) toQuery.session(session);
+      let toInventory = await toQuery;
 
       if (!toInventory) {
+        const transferCreateOpts = session ? { session } : {};
         toInventory = await Inventory.create([{
           shop: shopId,
           product: toProductId,
           quantity: 0,
           reservedQuantity: 0,
           lastUpdatedBy: userId,
-        }], { session });
+        }], transferCreateOpts);
         toInventory = toInventory[0];
       }
 

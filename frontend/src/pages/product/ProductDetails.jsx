@@ -272,6 +272,10 @@ const ProductDetails = () => {
                   {product.quantity} {PRODUCT_UNITS.find(u => u.value === product.unit)?.label || product.unit}
                 </p>
               </div>
+              <div>
+                <p className="text-sm text-secondary-500">Initial Stock</p>
+                <p className="font-semibold">{product.stock || 0}</p>
+              </div>
               {product.sku && (
                 <div>
                   <p className="text-sm text-secondary-500">SKU</p>

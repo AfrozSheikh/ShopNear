@@ -135,9 +135,9 @@ function ProductDetails() {
             <p className="text-3xl text-gray-900 flex items-center">
               <CurrencyRupeeIcon className="h-6 w-6 text-gray-400" />
               {product.price}
-              {product.compareAtPrice && (
+              {product.mrp && product.mrp > product.price && (
                 <span className="ml-2 text-lg text-gray-500 line-through">
-                  ₹{product.compareAtPrice}
+                  ₹{product.mrp}
                 </span>
               )}
             </p>
@@ -212,24 +212,50 @@ function ProductDetails() {
             </div>
           </div>
 
-          {/* Product attributes */}
-          {product.attributes && Object.keys(product.attributes).length > 0 && (
-            <div className="mt-8 border-t border-gray-200 pt-8">
-              <h3 className="text-sm font-medium text-gray-900">Specifications</h3>
-              <div className="mt-4 prose prose-sm text-gray-500">
-                <ul className="space-y-2">
-                  {Object.entries(product.attributes).map(([key, value]) => (
-                    value && (
-                      <li key={key} className="flex">
-                        <span className="font-medium w-24 capitalize">{key}:</span>
-                        <span className="text-gray-700">{value}</span>
-                      </li>
-                    )
-                  ))}
-                </ul>
-              </div>
+          {/* Specifications */}
+          <div className="mt-8 border-t border-gray-200 pt-8">
+            <h3 className="text-sm font-medium text-gray-900">Specifications</h3>
+            <div className="mt-4 prose prose-sm text-gray-500">
+              <ul className="space-y-2">
+                {product.category && (
+                  <li className="flex">
+                    <span className="font-medium w-32 text-gray-900">Category:</span>
+                    <span className="text-gray-700">{product.category}</span>
+                  </li>
+                )}
+                {product.brand && (
+                  <li className="flex">
+                    <span className="font-medium w-32 text-gray-900">Brand:</span>
+                    <span className="text-gray-700">{product.brand}</span>
+                  </li>
+                )}
+                {product.quantity && product.unit && (
+                  <li className="flex">
+                    <span className="font-medium w-32 text-gray-900">Unit Size:</span>
+                    <span className="text-gray-700">{product.quantity} {product.unit}</span>
+                  </li>
+                )}
+                {product.sku && (
+                  <li className="flex">
+                    <span className="font-medium w-32 text-gray-900">SKU:</span>
+                    <span className="text-gray-700">{product.sku}</span>
+                  </li>
+                )}
+                {product.hsnCode && (
+                  <li className="flex">
+                    <span className="font-medium w-32 text-gray-900">HSN Code:</span>
+                    <span className="text-gray-700">{product.hsnCode}</span>
+                  </li>
+                )}
+                {product.taxRate > 0 && (
+                  <li className="flex">
+                    <span className="font-medium w-32 text-gray-900">Tax Rate:</span>
+                    <span className="text-gray-700">{product.taxRate}%</span>
+                  </li>
+                )}
+              </ul>
             </div>
-          )}
+          </div>
 
           {/* Quantity selector */}
           <div className="mt-8">

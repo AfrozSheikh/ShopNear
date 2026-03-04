@@ -45,6 +45,12 @@ const productSchema = new mongoose.Schema(
       required: [true, 'Quantity is required'],
       min: [0.01, 'Quantity must be greater than 0'],
     },
+    stock: {
+      type: Number,
+      required: [true, 'Initial stock is required'],
+      min: [0, 'Stock cannot be negative'],
+      default: 0,
+    },
     images: [
       {
         url: String,

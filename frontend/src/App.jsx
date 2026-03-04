@@ -88,6 +88,7 @@ function App() {
           <Route path="/privacy" element={<PrivacyPolicy />} />
           <Route path="/terms" element={<TermsOfService />} />
           <Route path="/search" element={<SearchResults />} />
+          <Route path="/shops" element={<ShopList />} />
           <Route path="/shops/:id" element={<ShopDetails />} />
           <Route path="/products/:id" element={<ProductDetails />} />
 

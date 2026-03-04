@@ -5,45 +5,39 @@ import { sanitizeObject } from '../utils/validators.js';
 import { uploadMultiple, processImage } from '../middleware/upload.js';
 
 export const createProduct = catchAsync(async (req, res, next) => {
-  uploadMultiple(req, res, async (err) => {
-    if (err) {
-      return next(new AppError(err.message, 400));
-    }
+  try {
+    const productData = sanitizeObject(req.body);
+    const { shopId } = req.params;
 
-    try {
-      const productData = sanitizeObject(req.body);
-      const { shopId } = req.params;
-
-      // Process images if uploaded
-      let processedImages = [];
-      if (req.files && req.files.length > 0) {
-        for (const file of req.files) {
-          const processed = await processImage(file, {
-            width: 500,
-            height: 500,
-            format: 'jpeg',
-            quality: 80,
-          });
-          processedImages.push(processed);
-        }
+    // Process images if uploaded
+    let processedImages = [];
+    if (req.files && req.files.length > 0) {
+      for (const file of req.files) {
+        const processed = await processImage(file, {
+          width: 500,
+          height: 500,
+          format: 'jpeg',
+          quality: 80,
+        });
+        processedImages.push(processed);
       }
-
-      const product = await ProductService.createProduct(
-        shopId,
-        req.user.id,
-        productData,
-        processedImages
-      );
-
-      res.status(201).json({
-        status: 'success',
-        message: 'Product created successfully',
-        data: { product },
-      });
-    } catch (error) {
-      next(error);
     }
-  });
+
+    const product = await ProductService.createProduct(
+      shopId,
+      req.user.id,
+      productData,
+      processedImages
+    );
+
+    res.status(201).json({
+      status: 'success',
+      message: 'Product created successfully',
+      data: { product },
+    });
+  } catch (error) {
+    next(error);
+  }
 });
 
 export const getShopProducts = catchAsync(async (req, res, next) => {
@@ -66,44 +60,38 @@ export const getProduct = catchAsync(async (req, res, next) => {
 });
 
 export const updateProduct = catchAsync(async (req, res, next) => {
-  uploadMultiple(req, res, async (err) => {
-    if (err) {
-      return next(new AppError(err.message, 400));
-    }
-
-    try {
-      const updateData = sanitizeObject(req.body);
-      
-      // Process new images if uploaded
-      let processedImages = [];
-      if (req.files && req.files.length > 0) {
-        for (const file of req.files) {
-          const processed = await processImage(file, {
-            width: 500,
-            height: 500,
-            format: 'jpeg',
-            quality: 80,
-          });
-          processedImages.push(processed);
-        }
+  try {
+    const updateData = sanitizeObject(req.body);
+    
+    // Process new images if uploaded
+    let processedImages = [];
+    if (req.files && req.files.length > 0) {
+      for (const file of req.files) {
+        const processed = await processImage(file, {
+          width: 500,
+          height: 500,
+          format: 'jpeg',
+          quality: 80,
+        });
+        processedImages.push(processed);
       }
-
-      const product = await ProductService.updateProduct(
-        req.params.id,
-        req.user.id,
-        updateData,
-        processedImages
-      );
-
-      res.status(200).json({
-        status: 'success',
-        message: 'Product updated successfully',
-        data: { product },
-      });
-    } catch (error) {
-      next(error);
     }
-  });
+
+    const product = await ProductService.updateProduct(
+      req.params.id,
+      req.user.id,
+      updateData,
+      processedImages
+    );
+
+    res.status(200).json({
+      status: 'success',
+      message: 'Product updated successfully',
+      data: { product },
+    });
+  } catch (error) {
+    next(error);
+  }
 });
 
 export const deleteProduct = catchAsync(async (req, res, next) => {

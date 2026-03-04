@@ -15,11 +15,13 @@ class ProductService {
 
     try {
       // Check if shop exists and user owns it
-      const shop = await Shop.findOne({
+      const shopQuery = Shop.findOne({
         _id: shopId,
         owner: userId,
         isActive: true,
-      }).session(session);
+      });
+      if (session) shopQuery.session(session);
+      const shop = await shopQuery;
 
       if (!shop) {
         throw new AppError('Shop not found or you do not own it', 404);
@@ -35,21 +37,23 @@ class ProductService {
       }
 
       // Create product
+      const createOpts = session ? { session } : {};
       const product = await Product.create([{
         ...productData,
         shop: shopId,
         createdBy: userId,
-      }], { session });
+      }], createOpts);
 
       // Create initial inventory record
+      const initialStock = parseInt(productData.stock) || 0;
       await Inventory.create([{
         shop: shopId,
         product: product[0]._id,
-        quantity: 0,
+        quantity: initialStock,
         reservedQuantity: 0,
-        availableQuantity: 0,
+        availableQuantity: initialStock,
         lastUpdatedBy: userId,
-      }], { session });
+      }], createOpts);
 
       // Audit log
       await AuditLog.log({
@@ -60,7 +64,7 @@ class ProductService {
         changes: { after: productData },
         metadata: { method: 'createProduct' },
         shop: shopId,
-      }, session);
+      }, session || undefined);
 
       if (session) await session.commitTransaction();
       return product[0];
@@ -87,7 +91,7 @@ class ProductService {
     const skip = (page - 1) * limit;
 
     // Build filter
-    const filter = { shop: shopId, isActive: true };
+    const filter = { shop: new mongoose.Types.ObjectId(shopId), isActive: true };
     
     if (category) {
       filter.category = category;
@@ -146,6 +150,8 @@ class ProductService {
     if (includeInventory) {
       const inventory = await Inventory.findOne({ product: productId }).lean();
       product.inventory = inventory || { quantity: 0, availableQuantity: 0 };
+      product.availableQuantity = product.inventory.availableQuantity || 0;
+      product.isInStock = product.availableQuantity > 0;
     }
 
     return product;
@@ -158,9 +164,10 @@ class ProductService {
     if (session) session.startTransaction();
 
     try {
-      const product = await Product.findById(productId)
-        .populate('shop')
-        .session(session);
+      const prodQuery = Product.findById(productId)
+        .populate('shop');
+      if (session) prodQuery.session(session);
+      const product = await prodQuery;
 
       if (!product) {
         throw new AppError('Product not found', 404);
@@ -186,7 +193,7 @@ class ProductService {
       // Update product
       Object.assign(product, updateData);
       product.updatedBy = userId;
-      await product.save({ session });
+      await product.save(session ? { session } : {});
 
       // Audit log
       await AuditLog.log({
@@ -197,7 +204,7 @@ class ProductService {
         changes: { before, after: product.toObject() },
         metadata: { method: 'updateProduct' },
         shop: product.shop._id,
-      }, session);
+      }, session || undefined);
 
       if (session) await session.commitTransaction();
       return product;
@@ -216,9 +223,10 @@ class ProductService {
     if (session) session.startTransaction();
 
     try {
-      const product = await Product.findById(productId)
-        .populate('shop')
-        .session(session);
+      const delQuery = Product.findById(productId)
+        .populate('shop');
+      if (session) delQuery.session(session);
+      const product = await delQuery;
 
       if (!product) {
         throw new AppError('Product not found', 404);
@@ -231,10 +239,12 @@ class ProductService {
 
       // Check if product has pending orders
       const Order = (await import('../models/Order.js')).default;
-      const pendingOrders = await Order.findOne({
+      const pendingQuery = Order.findOne({
         'items.product': productId,
         status: { $in: ['requested', 'accepted'] },
-      }).session(session);
+      });
+      if (session) pendingQuery.session(session);
+      const pendingOrders = await pendingQuery;
 
       if (pendingOrders) {
         throw new AppError('Cannot delete product with pending orders', 400);
@@ -242,13 +252,13 @@ class ProductService {
 
       // Soft delete
       product.isActive = false;
-      await product.save({ session });
+      await product.save(session ? { session } : {});
 
       // Also deactivate inventory
       await Inventory.findOneAndUpdate(
         { product: productId },
         { isActive: false },
-        { session }
+        session ? { session } : {}
       );
 
       // Audit log
@@ -260,7 +270,7 @@ class ProductService {
         changes: { before: { isActive: true }, after: { isActive: false } },
         metadata: { method: 'deleteProduct' },
         shop: product.shop._id,
-      }, session);
+      }, session || undefined);
 
       if (session) await session.commitTransaction();
       return true;

@@ -246,6 +246,27 @@ const CreateProduct = () => {
                   )}
                 </div>
               </div>
+              {/* Initial Stock */}
+              <div>
+                <label className="block text-sm font-medium text-secondary-700 mb-2">
+                  Initial Stock Quantity *
+                </label>
+                <input
+                  type="number"
+                  {...register('stock', {
+                    required: 'Initial stock is required',
+                    min: {
+                      value: 0,
+                      message: 'Stock cannot be negative',
+                    },
+                  })}
+                  className={`input-field ${errors.stock ? 'border-red-500' : ''}`}
+                  placeholder="0"
+                />
+                {errors.stock && (
+                  <p className="mt-1 text-sm text-red-600">{errors.stock.message}</p>
+                )}
+              </div>
 
               {/* SKU & Brand */}
               <div className="grid md:grid-cols-2 gap-4">

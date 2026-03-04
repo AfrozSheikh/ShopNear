@@ -14,6 +14,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { productsApi } from '../../api/products';
 import { inventoryApi } from '../../api/inventory';
+import { shopsApi } from '../../api/shops';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { PRODUCT_UNITS } from '../../utils/constants';
@@ -48,6 +49,7 @@ const ProductList = () => {
 
   useEffect(() => {
     fetchProducts();
+    fetchShopDetails();
   }, [shopId, filters]);
 
   const fetchProducts = async () => {
@@ -81,14 +83,19 @@ const ProductList = () => {
         lowStock,
       });
 
-      // Set shop info from first product
-      if (response.data.products.length > 0) {
-        setShop(response.data.products[0].shopDetails);
-      }
     } catch (error) {
       toast.error('Failed to load products');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchShopDetails = async () => {
+    try {
+      const response = await shopsApi.getShopById(shopId);
+      setShop(response.data.shop);
+    } catch (error) {
+      console.error('Failed to fetch shop details');
     }
   };
 
@@ -126,7 +133,7 @@ const ProductList = () => {
       <ArrowUpIcon className="h-4 w-4" />;
   };
 
-  const isShopOwner = user && shop && user._id === shop.owner;
+  const isShopOwner = user && shop && user._id === (shop.owner?._id || shop.owner);
 
   if (loading) {
     return (

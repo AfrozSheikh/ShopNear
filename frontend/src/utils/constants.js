@@ -54,6 +54,7 @@ export const PRODUCT_UNITS = [
   { value: 'box', label: 'Box' },
   { value: 'packet', label: 'Packet' },
   { value: 'bottle', label: 'Bottle' },
+  { value: 'plate', label: 'Plate' },
 ];
 
 export const SORT_OPTIONS = [

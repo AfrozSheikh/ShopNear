@@ -234,3 +234,11 @@ export const createOrderValidation = [
 export const objectIdValidation = [
   param('id').isMongoId().withMessage('Invalid ID format'),
 ];
+
+export const shopIdValidation = [
+  param('shopId').isMongoId().withMessage('Invalid shop ID format'),
+];
+
+export const productIdValidation = [
+  param('productId').isMongoId().withMessage('Invalid product ID format'),
+];

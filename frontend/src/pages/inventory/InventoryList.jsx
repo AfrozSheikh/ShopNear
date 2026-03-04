@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
+  PlusIcon,
   MagnifyingGlassIcon,
   FunnelIcon,
   XMarkIcon,
@@ -144,21 +145,7 @@ const InventoryList = () => {
     return { label: 'In Stock', color: 'text-green-600', bg: 'bg-green-100' };
   };
 
-  const isShopOwner = user && shop && user._id === shop.owner;
-
-  if (!isShopOwner) {
-    return (
-      <div className="min-h-screen bg-secondary-50 py-12">
-        <div className="container-custom text-center">
-          <h1 className="text-2xl font-bold text-red-600">Access Denied</h1>
-          <p className="text-secondary-600 mt-2">You don't have permission to view this page.</p>
-          <button onClick={() => navigate(-1)} className="btn-primary mt-4">
-            Go Back
-          </button>
-        </div>
-      </div>
-    );
-  }
+  const isShopOwner = user && shop && user._id === (shop.owner?._id || shop.owner);
 
   if (loading) {
     return (
@@ -182,15 +169,53 @@ const InventoryList = () => {
     );
   }
 
+  if (!isShopOwner) {
+    return (
+      <div className="min-h-screen bg-secondary-50 py-12">
+        <div className="container-custom text-center">
+          <h1 className="text-2xl font-bold text-red-600">Access Denied</h1>
+          <p className="text-secondary-600 mt-2">You don't have permission to view this page.</p>
+          <button onClick={() => navigate(-1)} className="btn-primary mt-4">
+            Go Back
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-secondary-50 py-12">
       <div className="container-custom">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2">Inventory Management</h1>
-          <p className="text-secondary-600">
-            {shop?.name} - Manage your stock levels and track inventory
-          </p>
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-4">
+            <div>
+              <h1 className="text-3xl font-bold mb-2">Inventory Management</h1>
+              <p className="text-secondary-600">
+                {shop?.name} - Manage your stock levels and track inventory
+              </p>
+            </div>
+            {isShopOwner && (
+              <div className="mt-4 md:mt-0 flex space-x-3">
+                <Link
+                  to={`/shop/${shopId}/bulk-upload`}
+                  className="inline-flex items-center px-4 py-2 border border-primary-600 text-primary-600 rounded-lg hover:bg-primary-50"
+                >
+                  <svg className="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                  </svg>
+                  Bulk Upload
+                </Link>
+                <Link
+                  to={`/shop/${shopId}/create-product`}
+                  className="inline-flex items-center px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700"
+                >
+                  <PlusIcon className="h-5 w-5 mr-2" />
+                  Add Product
+                </Link>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Stats Cards */}
