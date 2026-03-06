@@ -56,8 +56,9 @@ const EditShop = () => {
       const response = await shopsApi.getShopById(id);
       const shopData = response.data.shop;
       
-      // Check ownership
-      if (shopData.owner._id !== user?._id && user?.role !== 'admin') {
+      // Check ownership - owner may be a populated object or a raw ID string
+      const ownerId = typeof shopData.owner === 'object' ? shopData.owner._id : shopData.owner;
+      if (String(ownerId) !== String(user?._id) && user?.role !== 'admin') {
         toast.error('You do not have permission to edit this shop');
         navigate('/my-shops');
         return;

@@ -6,8 +6,6 @@ import {
   EnvelopeIcon,
   PhoneIcon,
   BuildingStorefrontIcon,
-  ShoppingBagIcon,
-  CreditCardIcon,
   PencilIcon,
   CheckCircleIcon,
 } from '@heroicons/react/24/outline';
@@ -51,29 +49,6 @@ const Profile = () => {
     }
   };
 
-  const stats = [
-    {
-      label: 'Total Orders',
-      value: '24',
-      icon: ShoppingBagIcon,
-      color: 'bg-blue-500',
-      link: '/orders',
-    },
-    {
-      label: 'Favorite Shops',
-      value: '12',
-      icon: BuildingStorefrontIcon,
-      color: 'bg-green-500',
-      link: '#',
-    },
-    {
-      label: 'Saved Cards',
-      value: '3',
-      icon: CreditCardIcon,
-      color: 'bg-purple-500',
-      link: '#',
-    },
-  ];
 
   return (
     <div className="min-h-screen bg-secondary-50 py-12">
@@ -283,24 +258,6 @@ const Profile = () => {
                 transition={{ delay: 0.3 }}
                 className="space-y-6"
               >
-                {/* Stats Cards */}
-                {stats.map((stat, index) => (
-                  <Link
-                    key={index}
-                    to={stat.link}
-                    className="block card p-4 hover:shadow-md transition-shadow"
-                  >
-                    <div className="flex items-center space-x-3">
-                      <div className={`${stat.color} p-3 rounded-lg`}>
-                        <stat.icon className="h-5 w-5 text-white" />
-                      </div>
-                      <div>
-                        <p className="text-2xl font-bold">{stat.value}</p>
-                        <p className="text-sm text-secondary-600">{stat.label}</p>
-                      </div>
-                    </div>
-                  </Link>
-                ))}
 
                 {/* Account Created */}
                 <div className="card p-4 bg-primary-50 border-primary-100">

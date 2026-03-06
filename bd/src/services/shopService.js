@@ -136,6 +136,20 @@ class ShopService {
         updateData.verifiedAt = new Date();
       }
 
+      // Preserve existing location if no valid new location is provided
+      if (updateData.location) {
+        if (updateData.location.lat && updateData.location.lng) {
+          // Convert lat/lng from frontend to GeoJSON format
+          updateData.location = {
+            type: 'Point',
+            coordinates: [parseFloat(updateData.location.lng), parseFloat(updateData.location.lat)],
+          };
+        } else if (!updateData.location.coordinates || !updateData.location.coordinates.length) {
+          // No valid location data — remove so existing location is preserved
+          delete updateData.location;
+        }
+      }
+
       // Update shop
       Object.assign(shop, updateData);
       await shop.save({ session });

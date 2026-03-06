@@ -17,6 +17,7 @@ import {
   createOrderValidation,
   validate,
   objectIdValidation,
+  shopIdValidation,
 } from '../../middleware/validation.js';
 
 const router = express.Router();
@@ -33,35 +34,35 @@ router.post('/:id/rate', validate(objectIdValidation), rateOrder);
 // Shop owner routes
 router.get(
   '/shop/:shopId',
-  validate(objectIdValidation),
+  validate(shopIdValidation),
   checkShopOwnership,
   getShopOrders
 );
 
 router.get(
   '/shop/:shopId/statistics',
-  validate(objectIdValidation),
+  validate(shopIdValidation),
   checkShopOwnership,
   getOrderStatistics
 );
 
 router.patch(
   '/:orderId/shop/:shopId/accept',
-  validate(objectIdValidation),
+  validate(shopIdValidation),
   checkShopOwnership,
   acceptOrder
 );
 
 router.patch(
   '/:orderId/shop/:shopId/reject',
-  validate(objectIdValidation),
+  validate(shopIdValidation),
   checkShopOwnership,
   rejectOrder
 );
 
 router.patch(
   '/:orderId/shop/:shopId/complete',
-  validate(objectIdValidation),
+  validate(shopIdValidation),
   checkShopOwnership,
   completeOrder
 );
