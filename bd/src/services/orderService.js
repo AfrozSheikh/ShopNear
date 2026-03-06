@@ -148,7 +148,11 @@ class OrderService {
     const filter = { customer: userId };
     
     if (status) {
-      filter.status = status;
+      if (status.includes(',')) {
+        filter.status = { $in: status.split(',') };
+      } else {
+        filter.status = status;
+      }
     }
 
     if (fromDate || toDate) {
@@ -194,7 +198,11 @@ class OrderService {
     const filter = { shop: shopId };
     
     if (status) {
-      filter.status = status;
+      if (status.includes(',')) {
+        filter.status = { $in: status.split(',') };
+      } else {
+        filter.status = status;
+      }
     }
 
     if (fromDate || toDate) {
@@ -228,7 +236,7 @@ class OrderService {
   async getOrderById(orderId, userId, userRole) {
     const order = await Order.findById(orderId)
       .populate('customer', 'fullName email phone')
-      .populate('shop', 'name address contactNumber')
+      .populate('shop', 'name address contactNumber owner')
       .populate('items.product', 'name price unit category images')
       .lean();
 

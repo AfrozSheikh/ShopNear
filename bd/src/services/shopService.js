@@ -97,7 +97,7 @@ class ShopService {
 
   // Get shop by ID
   async getShopById(shopId, includeProducts = false) {
-    const query = Shop.findById(shopId);
+    const query = Shop.findById(shopId).populate('owner', 'fullName');
     
     if (includeProducts) {
       query.populate('products');

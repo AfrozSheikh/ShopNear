@@ -30,6 +30,7 @@ const ShopOrders = () => {
   const [shop, setShop] = useState(null);
   const [loading, setLoading] = useState(true);
   const [processingId, setProcessingId] = useState(null);
+  const [activeTab, setActiveTab] = useState('requested'); // Default to pending (requested) orders
   const [showFilters, setShowFilters] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [filters, setFilters] = useState({
@@ -49,7 +50,7 @@ const ShopOrders = () => {
   useEffect(() => {
     fetchShopDetails();
     fetchOrders();
-  }, [shopId, filters]);
+  }, [shopId, filters, activeTab]);
 
   const fetchShopDetails = async () => {
     try {
@@ -69,6 +70,12 @@ const ShopOrders = () => {
         ...filters,
         search: searchTerm,
       };
+
+      if (activeTab === 'cancelled') {
+        params.status = 'cancelled,rejected';
+      } else if (activeTab !== 'all') {
+        params.status = activeTab;
+      }
 
       const response = await ordersApi.getShopOrders(shopId, params);
       setOrders(response.data.orders);
@@ -148,7 +155,7 @@ const ShopOrders = () => {
     );
   };
 
-  const isShopOwner = user && shop && user._id === shop.owner;
+  const isShopOwner = user && shop && (user._id === shop.owner || user._id === shop.owner?._id);
 
   if (!isShopOwner) {
     return (
@@ -251,6 +258,41 @@ const ShopOrders = () => {
             </motion.div>
           </div>
 
+          {/* Tabs */}
+          <div className="bg-white rounded-lg shadow-sm mb-6 overflow-hidden">
+            <div className="border-b overflow-x-auto">
+              <nav className="flex space-x-6 sm:space-x-8 px-4 sm:px-6 min-w-max">
+                {[
+                  { id: 'all', label: 'All Orders' },
+                  { id: 'requested', label: 'Pending Action' },
+                  { id: 'accepted', label: 'Processing' },
+                  { id: 'completed', label: 'Completed' },
+                  { id: 'cancelled', label: 'Cancelled/Rejected' }
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    onClick={() => {
+                      setActiveTab(tab.id);
+                      setFilters({ ...filters, status: '' });
+                    }}
+                    className={`py-4 px-2 border-b-2 font-medium capitalize transition-colors whitespace-nowrap ${
+                      activeTab === tab.id
+                        ? 'border-primary-600 text-primary-600'
+                        : 'border-transparent text-secondary-500 hover:text-secondary-700'
+                    }`}
+                  >
+                    {tab.label}
+                    {tab.id === 'requested' && stats.requested > 0 && (
+                      <span className="ml-2 bg-yellow-100 text-yellow-800 py-0.5 px-2.5 rounded-full text-xs">
+                        {stats.requested}
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </nav>
+            </div>
+          </div>
+
           {/* Search and Filters */}
           <div className="bg-white rounded-lg shadow-sm mb-6">
             <div className="p-4 border-b">
@@ -285,7 +327,10 @@ const ShopOrders = () => {
                     </label>
                     <select
                       value={filters.status}
-                      onChange={(e) => setFilters({ ...filters, status: e.target.value })}
+                      onChange={(e) => {
+                        setFilters({ ...filters, status: e.target.value });
+                        if (e.target.value) setActiveTab('all');
+                      }}
                       className="input-field"
                     >
                       <option value="">All Status</option>

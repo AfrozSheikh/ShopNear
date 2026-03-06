@@ -15,6 +15,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useLocation } from '../../context/LocationContext';
 import { ordersApi } from '../../api/orders';
 import { shopsApi } from '../../api/shops';
+import { paymentsApi } from '../../api/payments';
 import { formatCurrency } from '../../utils/helpers';
 import { PAYMENT_METHODS } from '../../utils/constants';
 import PhoneInput from 'react-phone-input-2';
@@ -110,7 +111,7 @@ const Checkout = () => {
       handler: async (response) => {
         try {
           // Verify payment
-          await ordersApi.verifyPayment({
+          await paymentsApi.verifyPayment({
             razorpay_order_id: response.razorpay_order_id,
             razorpay_payment_id: response.razorpay_payment_id,
             razorpay_signature: response.razorpay_signature,

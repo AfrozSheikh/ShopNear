@@ -194,16 +194,16 @@ const Navbar = () => {
                 <motion.div whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.95 }}>
                   <Link
                     to="/cart"
-                    className="relative p-2.5 rounded-xl text-secondary-500 hover:text-primary-600 hover:bg-primary-50 transition-all duration-200"
+                    className="relative flex items-center justify-center p-2 rounded-xl text-secondary-500 hover:text-primary-600 hover:bg-primary-50 transition-all duration-200"
                   >
-                    <ShoppingCartIcon className="h-5.5 w-5.5" />
+                    <ShoppingCartIcon className="h-6 w-6" />
                     <AnimatePresence>
                       {getCartCount() > 0 && (
                         <motion.span
                           initial={{ scale: 0 }}
                           animate={{ scale: 1 }}
                           exit={{ scale: 0 }}
-                          className="absolute -top-0.5 -right-0.5 bg-gradient-to-r from-primary-500 to-purple-600 text-white text-[10px] font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-lg shadow-primary-500/40"
+                          className="absolute top-0 right-0 transform translate-x-1/4 -translate-y-1/4 bg-gradient-to-r from-primary-500 to-purple-600 text-white text-[10px] font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-sm"
                         >
                           {getCartCount()}
                         </motion.span>

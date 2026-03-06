@@ -12,6 +12,7 @@ import {
   ClockIcon,
   MinusIcon,
   PlusIcon,
+  UserIcon,
 } from '@heroicons/react/24/outline';
 import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
 import { productsApi } from '../../api/products';
@@ -371,10 +372,18 @@ const ProductDetails = () => {
                 />
                 <div className="flex-1">
                   <h3 className="font-semibold hover:text-primary-600">{shop.name}</h3>
-                  <div className="flex items-center text-sm text-secondary-600 mt-1">
-                    <MapPinIcon className="h-4 w-4 mr-1" />
-                    {shop.address.city}, {shop.address.state}
-                  </div>
+                  {shop.owner?.fullName && (
+                    <div className="flex items-center text-sm text-secondary-600 mt-1">
+                      <UserIcon className="h-4 w-4 mr-1" />
+                      Owner: {shop.owner.fullName}
+                    </div>
+                  )}
+                  {shop.address && (
+                    <div className="flex items-center text-sm text-secondary-600 mt-1">
+                      <MapPinIcon className="h-4 w-4 mr-1" />
+                      {shop.address.fullAddress || `${shop.address.street}, ${shop.address.city}, ${shop.address.state} - ${shop.address.pincode}`}
+                    </div>
+                  )}
                   {distance && (
                     <p className="text-sm text-primary-600 mt-1">{distance} km away</p>
                   )}

@@ -156,6 +156,7 @@ const OrderDetails = () => {
   if (!order) return null;
 
   const isCustomer = order.customer._id === user?._id;
+  const isShopOwner = user && order.shop && (order.shop.owner === user._id || order.shop.owner?._id === user._id);
   const canCancel = [ORDER_STATUS.REQUESTED, ORDER_STATUS.ACCEPTED].includes(order.status) && isCustomer;
 
   return (
@@ -250,7 +251,7 @@ const OrderDetails = () => {
                   Cancel Order
                 </button>
               )}
-              {order.status === ORDER_STATUS.COMPLETED && (
+              {order.status === ORDER_STATUS.COMPLETED && isCustomer && (
                 <button
                   onClick={handleReorder}
                   className="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700"
@@ -258,12 +259,22 @@ const OrderDetails = () => {
                   Reorder
                 </button>
               )}
-              <button
-                onClick={handleContactShop}
-                className="px-4 py-2 border border-primary-600 text-primary-600 rounded-lg hover:bg-primary-50"
-              >
-                Contact Shop
-              </button>
+              {isCustomer && (
+                <button
+                  onClick={handleContactShop}
+                  className="px-4 py-2 border border-primary-600 text-primary-600 rounded-lg hover:bg-primary-50"
+                >
+                  Contact Shop
+                </button>
+              )}
+              {isShopOwner && (
+                <button
+                  onClick={() => window.location.href = `tel:${order.customer.phone}`}
+                  className="px-4 py-2 border border-primary-600 text-primary-600 rounded-lg hover:bg-primary-50"
+                >
+                  Contact Customer
+                </button>
+              )}
             </div>
           </motion.div>
 

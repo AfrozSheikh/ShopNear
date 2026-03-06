@@ -39,7 +39,9 @@ const MyOrders = () => {
         limit: 50,
       };
 
-      if (activeTab !== 'all') {
+      if (activeTab === 'cancelled') {
+        params.status = 'cancelled,rejected';
+      } else if (activeTab !== 'all') {
         params.status = activeTab;
       }
 
