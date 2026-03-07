@@ -66,6 +66,40 @@ const userSchema = new mongoose.Schema(
       default: 0,
     },
     lockUntil: Date,
+    addresses: [
+      {
+        label: {
+          type: String,
+          enum: ['Home', 'Work', 'Other'],
+          default: 'Home',
+        },
+        street: {
+          type: String,
+          required: true,
+          trim: true,
+        },
+        city: {
+          type: String,
+          required: true,
+          trim: true,
+        },
+        state: {
+          type: String,
+          required: true,
+          trim: true,
+        },
+        pincode: {
+          type: String,
+          required: true,
+          trim: true,
+          match: [/^[0-9]{6}$/, 'Please provide a valid 6-digit pincode'],
+        },
+        isDefault: {
+          type: Boolean,
+          default: false,
+        },
+      },
+    ],
   },
   {
     timestamps: true,

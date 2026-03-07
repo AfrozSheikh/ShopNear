@@ -1,277 +1,212 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import {
+  BuildingStorefrontIcon,
+  CubeIcon,
+  MapPinIcon,
+  UserGroupIcon,
+  ShieldCheckIcon,
+  BoltIcon,
+  HeartIcon,
+} from '@heroicons/react/24/outline';
+
+const Reveal = ({ children, delay = 0, className = '' }) => (
+  <motion.div
+    initial={{ opacity: 0, y: 30 }}
+    whileInView={{ opacity: 1, y: 0 }}
+    viewport={{ once: true, margin: '-50px' }}
+    transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
+    className={className}
+  >
+    {children}
+  </motion.div>
+);
+
+const stats = [
+  { icon: BuildingStorefrontIcon, value: '1,200+', label: 'Shops Onboarded', color: 'from-blue-500 to-indigo-600' },
+  { icon: CubeIcon, value: '25,000+', label: 'Products Listed', color: 'from-purple-500 to-pink-600' },
+  { icon: MapPinIcon, value: '12+', label: 'Cities Active', color: 'from-emerald-500 to-teal-600' },
+  { icon: UserGroupIcon, value: '80,000+', label: 'Happy Customers', color: 'from-orange-500 to-red-500' },
+];
+
+const team = [
+  { name: 'Rajesh Kumar', role: 'Founder & CEO', bio: 'Former retail exec. Believes local shops deserve a digital future.', gradient: 'from-blue-400 to-indigo-600' },
+  { name: 'Priya Sharma', role: 'CTO', bio: 'Ex-Amazon engineer. Building the tech that powers local commerce.', gradient: 'from-purple-400 to-pink-600' },
+  { name: 'Amit Patel', role: 'Head of Growth', bio: 'Obsessed with helping shop owners grow their customer base.', gradient: 'from-emerald-400 to-teal-600' },
+  { name: 'Neha Singh', role: 'Customer Success', bio: 'Makes sure every shop owner and customer feels supported.', gradient: 'from-amber-400 to-orange-500' },
+];
+
+const values = [
+  { icon: HeartIcon, title: 'Local First', desc: 'Every feature we build puts local shops and communities first.', color: 'text-pink-500', bg: 'bg-pink-50' },
+  { icon: ShieldCheckIcon, title: 'Trust & Transparency', desc: 'Verified shops, honest pricing, no hidden fees.', color: 'text-emerald-600', bg: 'bg-emerald-50' },
+  { icon: BoltIcon, title: 'Move Fast', desc: 'We are a startup. We ship, learn, and improve every week.', color: 'text-amber-500', bg: 'bg-amber-50' },
+];
 
 const About = () => {
-  const stats = [
-    { label: 'Active Shops', value: '10,000+' },
-    { label: 'Happy Customers', value: '500,000+' },
-    { label: 'Cities Covered', value: '50+' },
-    { label: 'Products Listed', value: '1M+' },
-  ];
-
-  const team = [
-    {
-      name: 'Rajesh Kumar',
-      role: 'Founder & CEO',
-      image: '/images/team/team-1.jpg',
-      bio: 'Former retail tech executive with 15+ years of experience'
-    },
-    {
-      name: 'Priya Sharma',
-      role: 'CTO',
-      image: '/images/team/team-2.jpg',
-      bio: 'Ex-Amazon, passionate about local commerce technology'
-    },
-    {
-      name: 'Amit Patel',
-      role: 'Head of Operations',
-      image: '/images/team/team-3.jpg',
-      bio: 'Building bridges between shops and customers'
-    },
-    {
-      name: 'Neha Singh',
-      role: 'Customer Success',
-      image: '/images/team/team-4.jpg',
-      bio: 'Dedicated to helping shops grow their business'
-    },
-  ];
-
   return (
     <div className="min-h-screen">
-      {/* Hero Section */}
-      <section className="bg-gradient-to-r from-primary-600 to-primary-800 text-white py-20">
-        <div className="container-custom text-center">
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-4xl md:text-5xl font-bold mb-6"
-          >
-            Empowering Local Commerce
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="text-xl opacity-90 max-w-3xl mx-auto"
-          >
-            We're on a mission to bridge the gap between local shops and customers,
-            making neighborhood shopping convenient and accessible for everyone.
-          </motion.p>
+      {/* ── Hero ── */}
+      <section className="relative bg-gradient-to-br from-secondary-900 via-primary-900 to-purple-900 text-white py-24 overflow-hidden">
+        <div className="absolute inset-0 opacity-[0.04]" style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '28px 28px' }} />
+        <div className="container-custom relative z-10 text-center">
+          <Reveal>
+            <span className="inline-block text-xs font-bold tracking-widest uppercase text-primary-400 mb-4">Our Story</span>
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold mb-6 leading-tight">
+              We believe your neighbourhood shop<br />
+              <span className="bg-gradient-to-r from-primary-300 via-purple-300 to-pink-300 bg-clip-text text-transparent">
+                deserves to be online
+              </span>
+            </h1>
+            <p className="text-lg md:text-xl text-white/60 max-w-3xl mx-auto">
+              ShopNear bridges the gap between offline local shops and online customers — so your kirana store, pharmacy, or fashion boutique is visible, discoverable, and open 24/7.
+            </p>
+          </Reveal>
         </div>
       </section>
 
-      {/* Stats Section */}
-      <section className="py-16">
+      {/* ── Problem → Solution ── */}
+      <section className="py-20 bg-white">
         <div className="container-custom">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {stats.map((stat, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1 }}
-                className="text-center"
-              >
-                <div className="text-3xl md:text-4xl font-bold text-primary-600 mb-2">
-                  {stat.value}
-                </div>
-                <div className="text-secondary-600">{stat.label}</div>
-              </motion.div>
+          <Reveal className="text-center mb-14">
+            <span className="text-xs font-bold tracking-widest uppercase text-primary-600">Why We Exist</span>
+            <h2 className="text-3xl md:text-4xl font-extrabold mt-2 text-secondary-900">The Problem We're Solving</h2>
+          </Reveal>
+          <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+            <Reveal delay={0.1}>
+              <div className="rounded-2xl p-8 bg-red-50 border border-red-100">
+                <div className="text-3xl mb-4">😟</div>
+                <h3 className="text-xl font-bold text-red-700 mb-3">The Old Reality</h3>
+                <ul className="space-y-2.5 text-secondary-600 text-sm">
+                  {[
+                    'Local shops are invisible online — no website, no listings',
+                    'Customers don\'t know what\'s in stock without calling or visiting',
+                    'Big e-commerce platforms ship from warehouses far away',
+                    'Shop owners lose sales to online-only competitors',
+                  ].map((item, i) => (
+                    <li key={i} className="flex items-start space-x-2">
+                      <span className="text-red-400 mt-0.5">✗</span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Reveal>
+            <Reveal delay={0.2}>
+              <div className="rounded-2xl p-8 bg-emerald-50 border border-emerald-100">
+                <div className="text-3xl mb-4">✅</div>
+                <h3 className="text-xl font-bold text-emerald-700 mb-3">The ShopNear Way</h3>
+                <ul className="space-y-2.5 text-secondary-600 text-sm">
+                  {[
+                    'Every local shop gets an online storefront in minutes',
+                    'Real-time inventory so customers know before they go',
+                    'Hyperlocal delivery in 30–60 mins from nearby shops',
+                    'Shop owners get orders, analytics & tools to grow',
+                  ].map((item, i) => (
+                    <li key={i} className="flex items-start space-x-2">
+                      <span className="text-emerald-500 mt-0.5">✓</span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Stats ── */}
+      <section className="py-16 bg-gradient-to-r from-primary-50 via-purple-50 to-pink-50">
+        <div className="container-custom">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+            {stats.map((stat, i) => (
+              <Reveal key={i} delay={i * 0.1}>
+                <motion.div whileHover={{ y: -4 }} className="bg-white rounded-2xl p-6 shadow-sm border border-secondary-100 text-center">
+                  <div className={`w-12 h-12 mx-auto mb-3 rounded-xl bg-gradient-to-br ${stat.color} flex items-center justify-center`}>
+                    <stat.icon className="h-6 w-6 text-white" />
+                  </div>
+                  <div className="text-2xl md:text-3xl font-extrabold text-secondary-900">{stat.value}</div>
+                  <p className="text-sm text-secondary-500 mt-1">{stat.label}</p>
+                </motion.div>
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Story Section */}
-      <section className="py-16 bg-secondary-50">
+      {/* ── Values ── */}
+      <section className="py-20 bg-white">
         <div className="container-custom">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-            >
-              <h2 className="text-3xl font-bold mb-6">Our Story</h2>
-              <div className="space-y-4 text-secondary-600">
-                <p>
-                  Founded in 2024, ShopNear was born out of a simple observation: 
-                  while e-commerce giants were thriving, local shops were struggling 
-                  to reach customers in the digital age.
-                </p>
-                <p>
-                  We realized that people love shopping locally - they just need a 
-                  convenient way to discover what's available nearby. That's why we 
-                  built ShopNear, a platform that brings the inventory of local shops 
-                  online while keeping the shopping experience personal and immediate.
-                </p>
-                <p>
-                  Today, we're proud to serve thousands of shops and hundreds of 
-                  thousands of customers across India, helping local businesses thrive 
-                  in the digital era.
-                </p>
-              </div>
-            </motion.div>
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              className="relative"
-            >
-              <img
-                src="/images/about-story.jpg"
-                alt="Our Story"
-                className="rounded-lg shadow-xl"
-              />
-              <div className="absolute -bottom-6 -left-6 bg-white p-4 rounded-lg shadow-lg">
-                <p className="text-primary-600 font-bold text-xl">2024</p>
-                <p className="text-sm text-secondary-600">Year Founded</p>
-              </div>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* Mission & Vision */}
-      <section className="py-16">
-        <div className="container-custom">
-          <div className="grid md:grid-cols-2 gap-8">
-            <motion.div
-              whileHover={{ y: -5 }}
-              className="card p-8"
-            >
-              <div className="bg-primary-100 w-16 h-16 rounded-full flex items-center justify-center mb-6">
-                <svg className="h-8 w-8 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                </svg>
-              </div>
-              <h3 className="text-2xl font-bold mb-4">Our Mission</h3>
-              <p className="text-secondary-600">
-                To empower local businesses with technology that helps them compete 
-                and thrive in the digital age, while providing customers with a 
-                seamless way to discover and shop from their neighborhood stores.
-              </p>
-            </motion.div>
-
-            <motion.div
-              whileHover={{ y: -5 }}
-              className="card p-8"
-            >
-              <div className="bg-primary-100 w-16 h-16 rounded-full flex items-center justify-center mb-6">
-                <svg className="h-8 w-8 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                </svg>
-              </div>
-              <h3 className="text-2xl font-bold mb-4">Our Vision</h3>
-              <p className="text-secondary-600">
-                To create a world where every local shop has a digital presence, 
-                and every customer can easily find and support businesses in their 
-              </p>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* Values Section */}
-      <section className="py-16 bg-secondary-50">
-        <div className="container-custom">
-          <h2 className="text-3xl font-bold text-center mb-12">Our Core Values</h2>
-          <div className="grid md:grid-cols-3 gap-8">
-            {[
-              {
-                title: 'Customer First',
-                description: 'Everything we do is focused on creating the best experience for our users',
-                icon: '❤️'
-              },
-              {
-                title: 'Empower Local',
-                description: 'We believe in the power of local businesses and communities',
-                icon: '🏪'
-              },
-              {
-                title: 'Innovation',
-                description: 'Constantly improving our platform with the latest technology',
-                icon: '💡'
-              },
-              {
-                title: 'Trust & Transparency',
-                description: 'Building trust through verified shops and transparent operations',
-                icon: '🤝'
-              },
-              {
-                title: 'Simplicity',
-                description: 'Making complex technology simple and accessible for everyone',
-                icon: '✨'
-              },
-              {
-                title: 'Growth Together',
-                description: 'When our shops grow, we grow. Success is shared.',
-                icon: '📈'
-              },
-            ].map((value, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1 }}
-                className="text-center"
-              >
-                <div className="text-4xl mb-4">{value.icon}</div>
-                <h3 className="text-xl font-semibold mb-2">{value.title}</h3>
-                <p className="text-secondary-600">{value.description}</p>
-              </motion.div>
+          <Reveal className="text-center mb-14">
+            <span className="text-xs font-bold tracking-widest uppercase text-primary-600">What Drives Us</span>
+            <h2 className="text-3xl md:text-4xl font-extrabold mt-2 text-secondary-900">Our Core Values</h2>
+          </Reveal>
+          <div className="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+            {values.map((val, i) => (
+              <Reveal key={i} delay={i * 0.12}>
+                <motion.div whileHover={{ y: -5 }} className="text-center p-8 rounded-2xl border border-secondary-100 shadow-sm hover:shadow-lg transition-all duration-300">
+                  <div className={`w-14 h-14 mx-auto mb-4 rounded-2xl ${val.bg} flex items-center justify-center`}>
+                    <val.icon className={`h-7 w-7 ${val.color}`} />
+                  </div>
+                  <h3 className="text-lg font-bold text-secondary-900 mb-2">{val.title}</h3>
+                  <p className="text-sm text-secondary-500 leading-relaxed">{val.desc}</p>
+                </motion.div>
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Team Section */}
-      <section className="py-16">
+      {/* ── Team ── */}
+      <section className="py-20 bg-secondary-50">
         <div className="container-custom">
-          <h2 className="text-3xl font-bold text-center mb-4">Meet Our Team</h2>
-          <p className="text-secondary-600 text-center mb-12 max-w-2xl mx-auto">
-            Passionate individuals working together to revolutionize local commerce
-          </p>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {team.map((member, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1 }}
-                className="text-center"
-              >
-                <div className="relative mb-4 mx-auto w-48 h-48">
-                  <img
-                    src={member.image}
-                    alt={member.name}
-                    className="w-full h-full rounded-full object-cover border-4 border-primary-100"
-                  />
-                </div>
-                <h3 className="text-xl font-semibold mb-1">{member.name}</h3>
-                <p className="text-primary-600 mb-2">{member.role}</p>
-                <p className="text-secondary-600 text-sm">{member.bio}</p>
-              </motion.div>
+          <Reveal className="text-center mb-14">
+            <span className="text-xs font-bold tracking-widest uppercase text-primary-600">The Team</span>
+            <h2 className="text-3xl md:text-4xl font-extrabold mt-2 text-secondary-900">Built by people who care</h2>
+            <p className="text-secondary-500 mt-3 max-w-xl mx-auto">A small, passionate team working to revolutionise how India shops locally.</p>
+          </Reveal>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-5xl mx-auto">
+            {team.map((member, i) => (
+              <Reveal key={i} delay={i * 0.1}>
+                <motion.div whileHover={{ y: -6 }} className="bg-white rounded-2xl p-6 border border-secondary-100 shadow-sm hover:shadow-lg transition-all duration-300 text-center">
+                  <div className={`w-20 h-20 mx-auto mb-4 rounded-full bg-gradient-to-br ${member.gradient} flex items-center justify-center text-white text-2xl font-extrabold shadow-lg`}>
+                    {member.name.charAt(0)}
+                  </div>
+                  <h3 className="font-bold text-secondary-900 text-lg">{member.name}</h3>
+                  <p className="text-sm text-primary-600 font-semibold mb-2">{member.role}</p>
+                  <p className="text-xs text-secondary-500 leading-relaxed">{member.bio}</p>
+                </motion.div>
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-16 bg-primary-600">
-        <div className="container-custom text-center text-white">
-          <h2 className="text-3xl font-bold mb-4">Join Us in Empowering Local Commerce</h2>
-          <p className="text-xl mb-8 opacity-90">
-            Whether you're a shop owner or a customer, be part of the local shopping revolution
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link to="/register?role=shop_owner" className="bg-white text-primary-600 px-8 py-3 rounded-lg font-semibold hover:bg-secondary-100 transition-colors">
-              Register Your Shop
-            </Link>
-            <Link to="/register" className="border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-primary-600 transition-colors">
-              Shop with Us
-            </Link>
-          </div>
+      {/* ── CTA ── */}
+      <section className="py-20 bg-gradient-to-br from-primary-600 via-primary-700 to-purple-800 text-white relative overflow-hidden">
+        <div className="absolute inset-0 pointer-events-none overflow-hidden">
+          <div className="absolute -top-20 -left-20 w-60 h-60 bg-white/5 rounded-full blur-2xl" />
+          <div className="absolute -bottom-20 -right-20 w-80 h-80 bg-white/5 rounded-full blur-2xl" />
+        </div>
+        <div className="container-custom text-center relative z-10">
+          <Reveal>
+            <h2 className="text-3xl md:text-4xl font-extrabold mb-4">Join the local commerce revolution</h2>
+            <p className="text-lg opacity-80 max-w-xl mx-auto mb-10">
+              Whether you're a customer looking for what's nearby, or a shop owner ready to go digital — ShopNear is for you.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.96 }}>
+                <Link to="/register?role=shop_owner" className="inline-block bg-white text-primary-700 px-8 py-4 rounded-xl font-bold text-lg shadow-2xl shadow-black/20 hover:shadow-white/20 transition-all duration-300">
+                  Register Your Shop — Free
+                </Link>
+              </motion.div>
+              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.96 }}>
+                <Link to="/shops" className="inline-block border-2 border-white/30 text-white px-8 py-4 rounded-xl font-bold text-lg hover:bg-white/10 transition-all duration-300">
+                  Explore Local Shops
+                </Link>
+              </motion.div>
+            </div>
+          </Reveal>
         </div>
       </section>
     </div>

@@ -407,7 +407,7 @@ const ProductDetails = () => {
 
             {/* Delivery Info */}
             {shop.isDeliveryAvailable && (
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="flex items-center space-x-2 text-sm text-secondary-600">
                   <TruckIcon className="h-5 w-5 text-primary-600" />
                   <span>Delivery within {shop.deliveryRadius} km</span>

@@ -304,7 +304,7 @@ function OrderDetailsModal({ order, onClose, onUpdateStatus }) {
           </div>
 
           {/* Customer Information */}
-          <div className="grid grid-cols-2 gap-6 mb-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
             <div>
               <h4 className="text-sm font-medium text-gray-700 mb-2">Customer Details</h4>
               <div className="bg-gray-50 rounded-lg p-4">
@@ -335,7 +335,7 @@ function OrderDetailsModal({ order, onClose, onUpdateStatus }) {
           {/* Order Items */}
           <div className="mb-6">
             <h4 className="text-sm font-medium text-gray-700 mb-2">Order Items</h4>
-            <div className="bg-gray-50 rounded-lg overflow-hidden">
+            <div className="bg-gray-50 rounded-lg overflow-hidden overflow-x-auto">
               <table className="min-w-full divide-y divide-gray-200">
                 <thead className="bg-gray-100">
                   <tr>
@@ -399,7 +399,7 @@ function OrderDetailsModal({ order, onClose, onUpdateStatus }) {
           <div className="mb-6">
             <h4 className="text-sm font-medium text-gray-700 mb-2">Payment Information</h4>
             <div className="bg-gray-50 rounded-lg p-4">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <p className="text-xs text-gray-500">Method</p>
                   <p className="text-sm font-medium text-gray-900">

@@ -66,4 +66,30 @@ export const authApi = {
     const response = await axios.patch('/auth/profile', data);
     return response.data;
   },
+
+  // ── Address Management ──
+
+  // Get saved addresses
+  getAddresses: async () => {
+    const response = await axios.get('/auth/addresses');
+    return response.data;
+  },
+
+  // Add a new address
+  addAddress: async (data) => {
+    const response = await axios.post('/auth/addresses', data);
+    return response.data;
+  },
+
+  // Update an address
+  updateAddress: async (addressId, data) => {
+    const response = await axios.patch(`/auth/addresses/${addressId}`, data);
+    return response.data;
+  },
+
+  // Delete an address
+  deleteAddress: async (addressId) => {
+    const response = await axios.delete(`/auth/addresses/${addressId}`);
+    return response.data;
+  },
 };

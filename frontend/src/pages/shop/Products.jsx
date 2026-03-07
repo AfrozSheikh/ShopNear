@@ -262,7 +262,7 @@ function ProductModal({ product, onClose, onSuccess }) {
 
         <form onSubmit={handleSubmit} className="px-6 py-4 space-y-4">
           {/* Basic Information */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700">
                 Product Name *
@@ -299,7 +299,7 @@ function ProductModal({ product, onClose, onSuccess }) {
           </div>
 
           {/* Pricing */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700">
                 Price (₹) *
@@ -330,7 +330,7 @@ function ProductModal({ product, onClose, onSuccess }) {
           </div>
 
           {/* Category */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700">
                 Category *
@@ -366,7 +366,7 @@ function ProductModal({ product, onClose, onSuccess }) {
           {/* Attributes */}
           <div>
             <h4 className="text-sm font-medium text-gray-700 mb-2">Attributes</h4>
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <label className="block text-xs text-gray-500">Brand</label>
                 <input
@@ -407,7 +407,7 @@ function ProductModal({ product, onClose, onSuccess }) {
           </div>
 
           {/* Tax Information */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700">
                 Tax Rate (%)

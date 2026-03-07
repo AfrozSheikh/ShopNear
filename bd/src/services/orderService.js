@@ -32,6 +32,30 @@ class OrderService {
         throw new AppError('Shop not found or inactive', 404);
       }
 
+      // Auto-fill delivery address from user's default saved address if not provided
+      if (!deliveryDetails?.address?.street) {
+        const customer = await User.findById(userId).select('addresses');
+        const defaultAddr = customer?.addresses?.find((a) => a.isDefault) || customer?.addresses?.[0];
+        if (defaultAddr) {
+          if (!deliveryDetails) {
+            orderData.deliveryDetails = { address: {} };
+          }
+          orderData.deliveryDetails.address = {
+            street: defaultAddr.street,
+            city: defaultAddr.city,
+            state: defaultAddr.state,
+            pincode: defaultAddr.pincode,
+            fullAddress: `${defaultAddr.street}, ${defaultAddr.city}, ${defaultAddr.state} - ${defaultAddr.pincode}`,
+          };
+        }
+      } else if (deliveryDetails?.address) {
+        // Build fullAddress string from structured fields
+        const a = deliveryDetails.address;
+        if (!a.fullAddress && a.street) {
+          deliveryDetails.address.fullAddress = `${a.street}, ${a.city || ''}, ${a.state || ''} - ${a.pincode || ''}`;
+        }
+      }
+
       // Validate and get product details
       const orderItems = [];
       let subtotal = 0;

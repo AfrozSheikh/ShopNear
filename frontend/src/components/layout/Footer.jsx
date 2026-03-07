@@ -1,120 +1,180 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { ShoppingBagIcon } from '@heroicons/react/24/outline';
 
 const Footer = () => {
+  const currentYear = new Date().getFullYear();
+
+  const columns = [
+    {
+      title: 'Discover',
+      links: [
+        { label: 'Browse Shops', to: '/shops' },
+        { label: 'Browse Products', to: '/search' },
+        { label: 'Nearby Grocery', to: '/search?category=grocery' },
+        { label: 'Electronics Near Me', to: '/search?category=electronics' },
+        { label: 'Restaurants', to: '/search?category=restaurant' },
+        { label: 'All Categories', to: '/search' },
+      ],
+    },
+    {
+      title: 'Customer Help',
+      links: [
+        { label: 'My Orders', to: '/orders' },
+        { label: 'Cart', to: '/cart' },
+        { label: 'Shipping & Returns', to: '/shipping-returns' },
+        { label: 'FAQs', to: '/faq' },
+        { label: 'Contact Support', to: '/contact' },
+      ],
+    },
+    {
+      title: 'For Shop Owners',
+      links: [
+        { label: 'Sell on ShopNear', to: '/sell' },
+        { label: 'Register Your Shop', to: '/register?role=shop_owner' },
+        { label: 'Owner Login', to: '/login' },
+        { label: 'Manage My Shops', to: '/my-shops' },
+        { label: 'FAQs for Owners', to: '/faq' },
+      ],
+    },
+    {
+      title: 'Company',
+      links: [
+        { label: 'About Us', to: '/about' },
+        { label: 'Contact Us', to: '/contact' },
+        { label: 'Privacy Policy', to: '/privacy' },
+        { label: 'Terms of Service', to: '/terms' },
+        { label: 'Shipping & Returns', to: '/shipping-returns' },
+      ],
+    },
+  ];
+
+  const socials = [
+    {
+      name: 'Facebook',
+      href: '#',
+      icon: (
+        <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" />
+        </svg>
+      ),
+    },
+    {
+      name: 'Instagram',
+      href: '#',
+      icon: (
+        <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z" />
+        </svg>
+      ),
+    },
+    {
+      name: 'Twitter / X',
+      href: '#',
+      icon: (
+        <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+        </svg>
+      ),
+    },
+    {
+      name: 'LinkedIn',
+      href: '#',
+      icon: (
+        <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+        </svg>
+      ),
+    },
+  ];
+
   return (
     <footer className="bg-secondary-900 text-white">
-      <div className="container-custom py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          {/* About */}
-          <div>
-            <h3 className="text-xl font-bold mb-4">ShopNear</h3>
-            <p className="text-secondary-300 mb-4">
-              Discover local shops near you, check real-time inventory, and shop with confidence.
+      {/* Main footer grid */}
+      <div className="container-custom py-14">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
+          {/* Brand column */}
+          <div className="lg:col-span-1">
+            {/* Logo */}
+            <Link to="/" className="inline-flex items-center space-x-2 mb-4">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary-500 to-purple-600 flex items-center justify-center shadow-lg">
+                <ShoppingBagIcon className="h-5 w-5 text-white" />
+              </div>
+              <span className="text-xl font-extrabold tracking-tight">
+                <span className="text-primary-400">Shop</span>
+                <span className="text-white">Near</span>
+              </span>
+            </Link>
+
+            <p className="text-secondary-400 text-sm leading-relaxed mb-5">
+              Your neighbourhood, online. Discover local shops, check real-time stock, and order from the stores around you.
             </p>
-            <div className="flex space-x-4">
-              <a href="#" className="text-secondary-300 hover:text-white transition-colors">
-                <span className="sr-only">Facebook</span>
-                <svg className="h-6 w-6" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" />
-                </svg>
-              </a>
-              <a href="#" className="text-secondary-300 hover:text-white transition-colors">
-                <span className="sr-only">Twitter</span>
-                <svg className="h-6 w-6" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84" />
-                </svg>
-              </a>
-              <a href="#" className="text-secondary-300 hover:text-white transition-colors">
-                <span className="sr-only">Instagram</span>
-                <svg className="h-6 w-6" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zM5.838 12a6.162 6.162 0 1112.324 0 6.162 6.162 0 01-12.324 0zM12 16a4 4 0 110-8 4 4 0 010 8zm4.965-10.405a1.44 1.44 0 112.881.001 1.44 1.44 0 01-2.881-.001z" />
-                </svg>
-              </a>
+
+            {/* Social icons */}
+            <div className="flex items-center space-x-3">
+              {socials.map((s) => (
+                <a
+                  key={s.name}
+                  href={s.href}
+                  aria-label={s.name}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-9 h-9 rounded-xl bg-secondary-800 text-secondary-400 hover:bg-primary-600 hover:text-white flex items-center justify-center transition-all duration-200"
+                >
+                  {s.icon}
+                </a>
+              ))}
             </div>
           </div>
 
-          {/* Quick Links */}
-          <div>
-            <h3 className="text-lg font-semibold mb-4">Quick Links</h3>
-            <ul className="space-y-2">
-              <li>
-                <Link to="/about" className="text-secondary-300 hover:text-white transition-colors">
-                  About Us
-                </Link>
-              </li>
-              <li>
-                <Link to="/contact" className="text-secondary-300 hover:text-white transition-colors">
-                  Contact
-                </Link>
-              </li>
-              <li>
-                <Link to="/faq" className="text-secondary-300 hover:text-white transition-colors">
-                  FAQ
-                </Link>
-              </li>
-              <li>
-                <Link to="/privacy" className="text-secondary-300 hover:text-white transition-colors">
-                  Privacy Policy
-                </Link>
-              </li>
-              <li>
-                <Link to="/terms" className="text-secondary-300 hover:text-white transition-colors">
-                  Terms of Service
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* For Shop Owners */}
-          <div>
-            <h3 className="text-lg font-semibold mb-4">For Shop Owners</h3>
-            <ul className="space-y-2">
-              <li>
-                <Link to="/register?role=shop_owner" className="text-secondary-300 hover:text-white transition-colors">
-                  Register Your Shop
-                </Link>
-              </li>
-              <li>
-                <Link to="/login" className="text-secondary-300 hover:text-white transition-colors">
-                  Owner Login
-                </Link>
-              </li>
-              <li>
-                <Link to="/pricing" className="text-secondary-300 hover:text-white transition-colors">
-                  Pricing
-                </Link>
-              </li>
-              <li>
-                <Link to="/resources" className="text-secondary-300 hover:text-white transition-colors">
-                  Resources
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Contact Info */}
-          <div>
-            <h3 className="text-lg font-semibold mb-4">Contact Us</h3>
-            <ul className="space-y-2 text-secondary-300">
-              <li className="flex items-start space-x-2">
-                <svg className="h-5 w-5 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                </svg>
-                <span>support@shopnear.com</span>
-              </li>
-              <li className="flex items-start space-x-2">
-                <svg className="h-5 w-5 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                </svg>
-                <span>+91 98765 43210</span>
-              </li>
-            </ul>
-          </div>
+          {/* Link columns */}
+          {columns.map((col) => (
+            <div key={col.title}>
+              <h4 className="text-sm font-bold text-white uppercase tracking-widest mb-4">{col.title}</h4>
+              <ul className="space-y-2.5">
+                {col.links.map((link) => (
+                  <li key={link.label}>
+                    <Link
+                      to={link.to}
+                      className="text-sm text-secondary-400 hover:text-white hover:translate-x-1 inline-block transition-all duration-200"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
+      </div>
 
-        <div className="border-t border-secondary-800 mt-8 pt-8 text-center text-secondary-300">
-          <p>&copy; {new Date().getFullYear()} ShopNear. All rights reserved.</p>
+      {/* Bottom bar */}
+      <div className="border-t border-secondary-800">
+        <div className="container-custom py-5 flex flex-col md:flex-row items-center justify-between gap-4">
+          <p className="text-secondary-500 text-sm">
+            © {currentYear} ShopNear. All rights reserved. &nbsp;·&nbsp; Made with ❤️ for local businesses
+          </p>
+
+          {/* Payment badges */}
+          <div className="flex items-center space-x-3">
+            <span className="text-xs text-secondary-500 mr-1">Safe payments via</span>
+            {/* UPI */}
+            <div className="px-2.5 py-1 rounded bg-secondary-800 border border-secondary-700">
+              <span className="text-xs font-bold text-secondary-300">UPI</span>
+            </div>
+            {/* Razorpay */}
+            <div className="px-2.5 py-1 rounded bg-secondary-800 border border-secondary-700">
+              <span className="text-xs font-bold text-blue-400">Razorpay</span>
+            </div>
+            {/* Cards */}
+            <div className="px-2.5 py-1 rounded bg-secondary-800 border border-secondary-700">
+              <span className="text-xs font-bold text-secondary-300">Cards</span>
+            </div>
+            {/* COD */}
+            <div className="px-2.5 py-1 rounded bg-secondary-800 border border-secondary-700">
+              <span className="text-xs font-bold text-emerald-400">COD</span>
+            </div>
+          </div>
         </div>
       </div>
     </footer>

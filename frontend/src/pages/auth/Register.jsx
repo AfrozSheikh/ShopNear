@@ -111,7 +111,7 @@ const Register = () => {
               <label className="block text-sm font-medium text-secondary-700 mb-3">
                 I want to join as
               </label>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <button
                   type="button"
                   onClick={() => setRole(USER_ROLES.CUSTOMER)}

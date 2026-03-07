@@ -1,6 +1,7 @@
 import catchAsync from '../utils/catchAsync.js';
 import AppError from '../utils/AppError.js';
 import AuthService from '../services/authService.js';
+import User from '../models/User.js';
 import { sanitizeObject } from '../utils/validators.js';
 
 export const register = catchAsync(async (req, res, next) => {
@@ -132,5 +133,111 @@ export const updateProfile = catchAsync(async (req, res, next) => {
   res.status(200).json({
     status: 'success',
     data: { user },
+  });
+});
+
+// ──────────────── Address CRUD ────────────────
+
+export const getAddresses = catchAsync(async (req, res, next) => {
+  const user = await User.findById(req.user.id).select('addresses');
+
+  res.status(200).json({
+    status: 'success',
+    data: { addresses: user.addresses || [] },
+  });
+});
+
+export const addAddress = catchAsync(async (req, res, next) => {
+  const user = await User.findById(req.user.id);
+
+  if (user.addresses.length >= 5) {
+    return next(new AppError('Maximum 5 addresses allowed. Please delete one first.', 400));
+  }
+
+  const { label, street, city, state, pincode, isDefault } = sanitizeObject(req.body);
+
+  if (!street || !city || !state || !pincode) {
+    return next(new AppError('Street, city, state, and pincode are required', 400));
+  }
+
+  // If this is the first address or marked as default, ensure only one default
+  const shouldBeDefault = isDefault || user.addresses.length === 0;
+
+  if (shouldBeDefault) {
+    user.addresses.forEach((addr) => { addr.isDefault = false; });
+  }
+
+  user.addresses.push({
+    label: label || 'Home',
+    street,
+    city,
+    state,
+    pincode,
+    isDefault: shouldBeDefault,
+  });
+
+  await user.save({ validateModifiedOnly: true });
+
+  res.status(201).json({
+    status: 'success',
+    message: 'Address added successfully',
+    data: { addresses: user.addresses },
+  });
+});
+
+export const updateAddress = catchAsync(async (req, res, next) => {
+  const { addressId } = req.params;
+  const user = await User.findById(req.user.id);
+
+  const address = user.addresses.id(addressId);
+  if (!address) {
+    return next(new AppError('Address not found', 404));
+  }
+
+  const { label, street, city, state, pincode, isDefault } = sanitizeObject(req.body);
+
+  if (label) address.label = label;
+  if (street) address.street = street;
+  if (city) address.city = city;
+  if (state) address.state = state;
+  if (pincode) address.pincode = pincode;
+
+  if (isDefault) {
+    user.addresses.forEach((addr) => { addr.isDefault = false; });
+    address.isDefault = true;
+  }
+
+  await user.save({ validateModifiedOnly: true });
+
+  res.status(200).json({
+    status: 'success',
+    message: 'Address updated successfully',
+    data: { addresses: user.addresses },
+  });
+});
+
+export const deleteAddress = catchAsync(async (req, res, next) => {
+  const { addressId } = req.params;
+  const user = await User.findById(req.user.id);
+
+  const address = user.addresses.id(addressId);
+  if (!address) {
+    return next(new AppError('Address not found', 404));
+  }
+
+  const wasDefault = address.isDefault;
+  user.addresses.pull(addressId);
+
+  // If deleted address was default and others remain, make the first one default
+  if (wasDefault && user.addresses.length > 0) {
+    user.addresses[0].isDefault = true;
+  }
+
+  await user.save({ validateModifiedOnly: true });
+
+  res.status(200).json({
+    status: 'success',
+    message: 'Address deleted successfully',
+    data: { addresses: user.addresses },
   });
 });

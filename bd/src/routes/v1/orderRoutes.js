@@ -25,11 +25,11 @@ const router = express.Router();
 // Protected routes
 router.use(protect);
 
-// Customer routes
-router.post('/', validate(createOrderValidation), createOrder);
-router.get('/my-orders', getMyOrders);
-router.patch('/:id/cancel', validate(objectIdValidation), cancelOrder);
-router.post('/:id/rate', validate(objectIdValidation), rateOrder);
+// Customer-only routes (admin & shop_owner cannot buy)
+router.post('/', restrictTo(USER_ROLES.CUSTOMER), validate(createOrderValidation), createOrder);
+router.get('/my-orders', restrictTo(USER_ROLES.CUSTOMER), getMyOrders);
+router.patch('/:id/cancel', restrictTo(USER_ROLES.CUSTOMER), validate(objectIdValidation), cancelOrder);
+router.post('/:id/rate', restrictTo(USER_ROLES.CUSTOMER), validate(objectIdValidation), rateOrder);
 
 // Shop owner routes
 router.get(

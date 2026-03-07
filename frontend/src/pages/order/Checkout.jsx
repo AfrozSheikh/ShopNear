@@ -9,12 +9,17 @@ import {
   BuildingStorefrontIcon,
   TruckIcon,
   ClockIcon,
+  HomeIcon,
+  BriefcaseIcon,
+  CheckBadgeIcon,
+  PlusIcon,
 } from '@heroicons/react/24/outline';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import { useLocation } from '../../context/LocationContext';
 import { ordersApi } from '../../api/orders';
 import { shopsApi } from '../../api/shops';
+import { authApi } from '../../api/auth';
 import { paymentsApi } from '../../api/payments';
 import { formatCurrency } from '../../utils/helpers';
 import { PAYMENT_METHODS } from '../../utils/constants';
@@ -30,12 +35,19 @@ const Checkout = () => {
 
   const [loading, setLoading] = useState(false);
   const [shop, setShop] = useState(null);
+
+  // Address state
+  const [savedAddresses, setSavedAddresses] = useState([]);
+  const [selectedAddressId, setSelectedAddressId] = useState(null);
+  const [useNewAddress, setUseNewAddress] = useState(false);
+  const [saveNewAddress, setSaveNewAddress] = useState(false);
   const [deliveryAddress, setDeliveryAddress] = useState({
     street: '',
     city: '',
     state: '',
     pincode: '',
   });
+
   const [contactNumber, setContactNumber] = useState(user?.phone || '');
   const [paymentMethod, setPaymentMethod] = useState(PAYMENT_METHODS.RAZORPAY);
   const [deliveryCharge, setDeliveryCharge] = useState(0);
@@ -54,6 +66,7 @@ const Checkout = () => {
       return;
     }
     fetchShopDetails();
+    fetchSavedAddresses();
   }, [cart.shopId]);
 
   useEffect(() => {
@@ -69,6 +82,49 @@ const Checkout = () => {
     } catch (error) {
       toast.error('Failed to load shop details');
     }
+  };
+
+  const fetchSavedAddresses = async () => {
+    try {
+      const response = await authApi.getAddresses();
+      const addresses = response.data.addresses || [];
+      setSavedAddresses(addresses);
+
+      // Pre-select the default address
+      const defaultAddr = addresses.find((a) => a.isDefault) || addresses[0];
+      if (defaultAddr) {
+        setSelectedAddressId(defaultAddr._id);
+        setDeliveryAddress({
+          street: defaultAddr.street,
+          city: defaultAddr.city,
+          state: defaultAddr.state,
+          pincode: defaultAddr.pincode,
+        });
+        setUseNewAddress(false);
+      } else {
+        setUseNewAddress(true);
+      }
+    } catch (error) {
+      console.error('Failed to fetch addresses');
+      setUseNewAddress(true);
+    }
+  };
+
+  const handleSelectAddress = (address) => {
+    setSelectedAddressId(address._id);
+    setDeliveryAddress({
+      street: address.street,
+      city: address.city,
+      state: address.state,
+      pincode: address.pincode,
+    });
+    setUseNewAddress(false);
+  };
+
+  const handleUseNewAddress = () => {
+    setSelectedAddressId(null);
+    setUseNewAddress(true);
+    setDeliveryAddress({ street: '', city: '', state: '', pincode: '' });
   };
 
   const checkDeliveryAvailability = () => {
@@ -144,8 +200,26 @@ const Checkout = () => {
       return;
     }
 
+    if (!deliveryAddress.street || !deliveryAddress.city || !deliveryAddress.state || !deliveryAddress.pincode) {
+      toast.error('Please provide a complete delivery address');
+      return;
+    }
+
     try {
       setLoading(true);
+
+      // Save new address to profile if user opted in
+      if (useNewAddress && saveNewAddress) {
+        try {
+          await authApi.addAddress({
+            label: 'Home',
+            ...deliveryAddress,
+            isDefault: savedAddresses.length === 0,
+          });
+        } catch (err) {
+          console.error('Failed to save address to profile:', err);
+        }
+      }
 
       const orderData = {
         shopId: cart.shopId,
@@ -178,6 +252,16 @@ const Checkout = () => {
     }
   };
 
+  const getLabelIcon = (label) => {
+    switch (label) {
+      case 'Work':
+        return <BriefcaseIcon className="h-4 w-4" />;
+      case 'Home':
+      default:
+        return <HomeIcon className="h-4 w-4" />;
+    }
+  };
+
   if (cart.items.length === 0) {
     return null;
   }
@@ -202,64 +286,146 @@ const Checkout = () => {
                   Delivery Address
                 </h2>
 
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-secondary-700 mb-2">
-                      Street Address *
-                    </label>
-                    <input
-                      type="text"
-                      value={deliveryAddress.street}
-                      onChange={(e) => setDeliveryAddress({ ...deliveryAddress, street: e.target.value })}
-                      className="input-field"
-                      placeholder="Enter street address"
-                      required
-                    />
-                  </div>
+                {/* Saved Addresses */}
+                {savedAddresses.length > 0 && (
+                  <div className="mb-6">
+                    <p className="text-sm font-medium text-secondary-600 mb-3">Select a saved address</p>
+                    <div className="space-y-3">
+                      {savedAddresses.map((addr) => (
+                        <label
+                          key={addr._id}
+                          className={`flex items-start p-4 border rounded-lg cursor-pointer transition-all ${
+                            selectedAddressId === addr._id && !useNewAddress
+                              ? 'border-primary-500 bg-primary-50 ring-1 ring-primary-500'
+                              : 'border-secondary-200 hover:border-secondary-300'
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="savedAddress"
+                            checked={selectedAddressId === addr._id && !useNewAddress}
+                            onChange={() => handleSelectAddress(addr)}
+                            className="mt-1 mr-3 text-primary-600"
+                          />
+                          <div className="flex-1">
+                            <div className="flex items-center space-x-2 mb-1">
+                              <span className="flex items-center text-sm font-semibold text-secondary-800">
+                                {getLabelIcon(addr.label)}
+                                <span className="ml-1">{addr.label}</span>
+                              </span>
+                              {addr.isDefault && (
+                                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-primary-100 text-primary-700">
+                                  Default
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-sm text-secondary-700">{addr.street}</p>
+                            <p className="text-sm text-secondary-500">
+                              {addr.city}, {addr.state} - {addr.pincode}
+                            </p>
+                          </div>
+                        </label>
+                      ))}
 
-                  <div>
-                    <label className="block text-sm font-medium text-secondary-700 mb-2">
-                      City *
-                    </label>
-                    <input
-                      type="text"
-                      value={deliveryAddress.city}
-                      onChange={(e) => setDeliveryAddress({ ...deliveryAddress, city: e.target.value })}
-                      className="input-field"
-                      placeholder="City"
-                      required
-                    />
+                      {/* Use New Address option */}
+                      <label
+                        className={`flex items-center p-4 border rounded-lg cursor-pointer transition-all ${
+                          useNewAddress
+                            ? 'border-primary-500 bg-primary-50 ring-1 ring-primary-500'
+                            : 'border-secondary-200 hover:border-secondary-300'
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="savedAddress"
+                          checked={useNewAddress}
+                          onChange={handleUseNewAddress}
+                          className="mr-3 text-primary-600"
+                        />
+                        <PlusIcon className="h-4 w-4 mr-2 text-secondary-500" />
+                        <span className="text-sm font-medium text-secondary-700">Use a different address</span>
+                      </label>
+                    </div>
                   </div>
+                )}
 
-                  <div>
-                    <label className="block text-sm font-medium text-secondary-700 mb-2">
-                      State *
-                    </label>
-                    <input
-                      type="text"
-                      value={deliveryAddress.state}
-                      onChange={(e) => setDeliveryAddress({ ...deliveryAddress, state: e.target.value })}
-                      className="input-field"
-                      placeholder="State"
-                      required
-                    />
-                  </div>
+                {/* Manual Address Form (shown when no saved addresses or "use new" selected) */}
+                {(useNewAddress || savedAddresses.length === 0) && (
+                  <div className="space-y-4">
+                    {savedAddresses.length > 0 && (
+                      <p className="text-sm font-medium text-secondary-600">Enter new address</p>
+                    )}
+                    <div className="grid md:grid-cols-2 gap-4">
+                      <div className="md:col-span-2">
+                        <label className="block text-sm font-medium text-secondary-700 mb-2">
+                          Street Address *
+                        </label>
+                        <input
+                          type="text"
+                          value={deliveryAddress.street}
+                          onChange={(e) => setDeliveryAddress({ ...deliveryAddress, street: e.target.value })}
+                          className="input-field"
+                          placeholder="House No., Building, Street, Area"
+                          required
+                        />
+                      </div>
 
-                  <div>
-                    <label className="block text-sm font-medium text-secondary-700 mb-2">
-                      Pincode *
+                      <div>
+                        <label className="block text-sm font-medium text-secondary-700 mb-2">
+                          City *
+                        </label>
+                        <input
+                          type="text"
+                          value={deliveryAddress.city}
+                          onChange={(e) => setDeliveryAddress({ ...deliveryAddress, city: e.target.value })}
+                          className="input-field"
+                          placeholder="City"
+                          required
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium text-secondary-700 mb-2">
+                          State *
+                        </label>
+                        <input
+                          type="text"
+                          value={deliveryAddress.state}
+                          onChange={(e) => setDeliveryAddress({ ...deliveryAddress, state: e.target.value })}
+                          className="input-field"
+                          placeholder="State"
+                          required
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium text-secondary-700 mb-2">
+                          Pincode *
+                        </label>
+                        <input
+                          type="text"
+                          value={deliveryAddress.pincode}
+                          onChange={(e) => setDeliveryAddress({ ...deliveryAddress, pincode: e.target.value })}
+                          className="input-field"
+                          placeholder="6-digit pincode"
+                          required
+                          pattern="[0-9]{6}"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Save to profile checkbox */}
+                    <label className="flex items-center space-x-2">
+                      <input
+                        type="checkbox"
+                        checked={saveNewAddress}
+                        onChange={(e) => setSaveNewAddress(e.target.checked)}
+                        className="h-4 w-4 text-primary-600 focus:ring-primary-500 border-secondary-300 rounded"
+                      />
+                      <span className="text-sm text-secondary-700">Save this address to my profile</span>
                     </label>
-                    <input
-                      type="text"
-                      value={deliveryAddress.pincode}
-                      onChange={(e) => setDeliveryAddress({ ...deliveryAddress, pincode: e.target.value })}
-                      className="input-field"
-                      placeholder="Pincode"
-                      required
-                      pattern="[0-9]{6}"
-                    />
                   </div>
-                </div>
+                )}
               </motion.div>
 
               {/* Contact Information */}

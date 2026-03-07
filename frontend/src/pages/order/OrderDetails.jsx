@@ -400,7 +400,16 @@ const OrderDetails = () => {
             <div className="space-y-3">
               <div>
                 <p className="text-sm text-secondary-600">Delivery Address</p>
-                <p className="font-medium">{order.deliveryDetails?.address?.fullAddress || 'N/A'}</p>
+                {order.deliveryDetails?.address?.street ? (
+                  <div>
+                    <p className="font-medium">{order.deliveryDetails.address.street}</p>
+                    <p className="text-secondary-600">
+                      {order.deliveryDetails.address.city}, {order.deliveryDetails.address.state} - {order.deliveryDetails.address.pincode}
+                    </p>
+                  </div>
+                ) : (
+                  <p className="font-medium">{order.deliveryDetails?.address?.fullAddress || 'N/A'}</p>
+                )}
               </div>
               <div>
                 <p className="text-sm text-secondary-600">Contact Number</p>

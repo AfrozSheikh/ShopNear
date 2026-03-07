@@ -11,6 +11,10 @@ import {
   changePassword,
   getMe,
   updateProfile,
+  getAddresses,
+  addAddress,
+  updateAddress,
+  deleteAddress,
 } from '../../controllers/authController.js';
 import { protect } from '../../middleware/auth.js';
 import {
@@ -39,5 +43,11 @@ router.post('/logout', logout);
 router.post('/change-password', changePassword);
 router.get('/me', getMe);
 router.patch('/profile', updateProfile);
+
+// Address management routes
+router.get('/addresses', getAddresses);
+router.post('/addresses', addAddress);
+router.patch('/addresses/:addressId', updateAddress);
+router.delete('/addresses/:addressId', deleteAddress);
 
 export default router;

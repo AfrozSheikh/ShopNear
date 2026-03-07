@@ -575,7 +575,7 @@ const EditShop = () => {
                     <label className="block text-sm font-medium text-secondary-700 mb-2">
                       Current Images
                     </label>
-                    <div className="grid grid-cols-3 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                       {existingImages.map((image, index) => (
                         <div key={index} className="relative">
                           <img
@@ -626,7 +626,7 @@ const EditShop = () => {
 
                 {/* New Image Previews */}
                 {imagePreviews.length > 0 && (
-                  <div className="grid grid-cols-3 gap-4 mt-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mt-4">
                     {imagePreviews.map((preview, index) => (
                       <div key={index} className="relative">
                         <img

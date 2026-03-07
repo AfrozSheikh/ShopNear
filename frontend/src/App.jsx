@@ -17,6 +17,8 @@ import Contact from './pages/Contact';
 import FAQ from './pages/shop/FAQ';
 import PrivacyPolicy from './pages/Privacy';
 import TermsOfService from './pages/TermsOfService';
+import ShippingReturns from './pages/ShippingReturns';
+import SellOnShopNear from './pages/SellOnShopNear';
 
 // Error Pages
 import NotFound from './pages/NotFound';
@@ -87,6 +89,8 @@ function App() {
           <Route path="/faq" element={<FAQ />} />
           <Route path="/privacy" element={<PrivacyPolicy />} />
           <Route path="/terms" element={<TermsOfService />} />
+          <Route path="/shipping-returns" element={<ShippingReturns />} />
+          <Route path="/sell" element={<SellOnShopNear />} />
           <Route path="/search" element={<SearchResults />} />
           <Route path="/shops" element={<ShopList />} />
           <Route path="/shops/:id" element={<ShopDetails />} />
@@ -99,24 +103,24 @@ function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
 
-          {/* Protected Customer Routes */}
+          {/* Protected Customer Routes (only customers can buy) */}
           <Route path="/cart" element={
-            <ProtectedRoute>
+            <ProtectedRoute requiredRole="customer">
               <Cart />
             </ProtectedRoute>
           } />
           <Route path="/checkout" element={
-            <ProtectedRoute>
+            <ProtectedRoute requiredRole="customer">
               <Checkout />
             </ProtectedRoute>
           } />
           <Route path="/order-confirmation/:id" element={
-            <ProtectedRoute>
+            <ProtectedRoute requiredRole="customer">
               <OrderConfirmation />
             </ProtectedRoute>
           } />
           <Route path="/orders" element={
-            <ProtectedRoute>
+            <ProtectedRoute requiredRole="customer">
               <MyOrders />
             </ProtectedRoute>
           } />
@@ -136,7 +140,7 @@ function App() {
             </ProtectedRoute>
           } />
           <Route path="/payment/callback" element={
-            <ProtectedRoute>
+            <ProtectedRoute requiredRole="customer">
               <PaymentCallback />
             </ProtectedRoute>
           } />

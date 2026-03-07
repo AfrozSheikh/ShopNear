@@ -13,6 +13,7 @@ import {
   FunnelIcon,
   MagnifyingGlassIcon,
   ChevronDownIcon,
+  MapPinIcon,
 } from '@heroicons/react/24/outline';
 import { ordersApi } from '../../api/orders';
 import { shopsApi } from '../../api/shops';
@@ -419,6 +420,31 @@ const ShopOrders = () => {
                     <p className="text-sm text-secondary-600">{order.customer?.email}</p>
                     <p className="text-sm text-secondary-600">{order.customer?.phone}</p>
                   </div>
+
+                  {/* Delivery Address */}
+                  {order.deliveryDetails?.address && (
+                    <div className="p-4 border-b bg-blue-50/50">
+                      <div className="flex items-start space-x-2">
+                        <MapPinIcon className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
+                        <div>
+                          <p className="text-xs font-semibold text-blue-700 uppercase tracking-wide mb-1">Delivery Address</p>
+                          <p className="text-sm text-secondary-700">
+                            {order.deliveryDetails.address.street || order.deliveryDetails.address.fullAddress}
+                          </p>
+                          {order.deliveryDetails.address.city && (
+                            <p className="text-sm text-secondary-500">
+                              {order.deliveryDetails.address.city}, {order.deliveryDetails.address.state} - {order.deliveryDetails.address.pincode}
+                            </p>
+                          )}
+                          {order.deliveryDetails.contactNumber && (
+                            <p className="text-sm text-secondary-500 mt-1">
+                              📞 {order.deliveryDetails.contactNumber}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )}
 
                   {/* Order Items Preview */}
                   <div className="p-4 border-b">
