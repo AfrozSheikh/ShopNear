@@ -15,7 +15,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { useAuth } from '../../context/AuthContext';
 
-const AdminLayout = ({ children }) => {
+import { Link, useLocation, useNavigate, Outlet } from 'react-router-dom';
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { user, logout } = useAuth();
   const location = useLocation();
@@ -140,7 +140,7 @@ const AdminLayout = ({ children }) => {
         {/* Page Content */}
         <main className="flex-1 overflow-y-auto">
           <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
-            {children}
+            <Outlet />
           </div>
         </main>
       </div>

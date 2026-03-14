@@ -90,18 +90,18 @@ export const customerRoutes = [
 ];
 
 export const shopOwnerRoutes = [
-  { path: '/my-shops', component: MyShops, name: 'My Shops' },
-  { path: '/create-shop', component: CreateShop, name: 'Create Shop' },
-  { path: '/edit-shop/:id', component: EditShop, name: 'Edit Shop' },
-  { path: '/shop/:shopId/products', component: ProductList, name: 'Shop Products' },
-  { path: '/shop/:shopId/create-product', component: CreateProduct, name: 'Create Product' },
-  { path: '/shop/:shopId/edit-product/:productId', component: EditProduct, name: 'Edit Product' },
-  { path: '/shop/:shopId/bulk-upload', component: BulkUpload, name: 'Bulk Upload' },
-  { path: '/shop/:shopId/inventory', component: InventoryList, name: 'Inventory' },
-  { path: '/shop/:shopId/update-inventory/:productId', component: UpdateInventory, name: 'Update Inventory' },
-  { path: '/shop/:shopId/low-stock', component: LowStockAlerts, name: 'Low Stock Alerts' },
-  { path: '/shop/:shopId/bulk-update-inventory', component: BulkUpdateInventory, name: 'Bulk Update Inventory' },
-  { path: '/shop/:shopId/orders', component: ShopOrders, name: 'Shop Orders' },
+  { path: '/dashboard/my-shops', component: MyShops, name: 'My Shops' },
+  { path: '/dashboard/create-shop', component: CreateShop, name: 'Create Shop' },
+  { path: '/dashboard/edit-shop/:id', component: EditShop, name: 'Edit Shop' },
+  { path: '/dashboard/shop/:shopId/products', component: ProductList, name: 'Shop Products' },
+  { path: '/dashboard/shop/:shopId/create-product', component: CreateProduct, name: 'Create Product' },
+  { path: '/dashboard/shop/:shopId/edit-product/:productId', component: EditProduct, name: 'Edit Product' },
+  { path: '/dashboard/shop/:shopId/bulk-upload', component: BulkUpload, name: 'Bulk Upload' },
+  { path: '/dashboard/shop/:shopId/inventory', component: InventoryList, name: 'Inventory' },
+  { path: '/dashboard/shop/:shopId/update-inventory/:productId', component: UpdateInventory, name: 'Update Inventory' },
+  { path: '/dashboard/shop/:shopId/low-stock', component: LowStockAlerts, name: 'Low Stock Alerts' },
+  { path: '/dashboard/shop/:shopId/bulk-update-inventory', component: BulkUpdateInventory, name: 'Bulk Update Inventory' },
+  { path: '/dashboard/shop/:shopId/orders', component: ShopOrders, name: 'Shop Orders' },
 ];
 
 export const adminRoutes = [

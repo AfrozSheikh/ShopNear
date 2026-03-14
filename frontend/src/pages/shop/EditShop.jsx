@@ -100,7 +100,7 @@ const EditShop = () => {
 
     } catch (error) {
       toast.error('Failed to load shop details');
-      navigate('/my-shops');
+      navigate('/dashboard/my-shops');
     } finally {
       setLoading(false);
     }
