@@ -11,6 +11,8 @@ import {
   ArrowPathIcon,
   CpuChipIcon,
   SignalIcon,
+  CreditCardIcon,
+  EnvelopeIcon,
 } from '@heroicons/react/24/outline';
 import { adminApi } from '../../api/admin';
 import { formatDate } from '../../utils/helpers';

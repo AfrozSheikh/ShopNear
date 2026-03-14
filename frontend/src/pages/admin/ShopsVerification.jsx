@@ -10,6 +10,8 @@ import {
   MapPinIcon,
   DocumentTextIcon,
   EnvelopeIcon,
+  UserCircleIcon,
+  NoSymbolIcon,
 } from '@heroicons/react/24/outline';
 import { shopsApi } from '../../api/shops';
 import { SHOP_STATUS } from '../../utils/constants';
