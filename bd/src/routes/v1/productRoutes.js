@@ -7,6 +7,7 @@ import {
   deleteProduct,
   bulkUpsertProducts,
   searchProducts,
+  getAllProducts,
 } from '../../controllers/productController.js';
 import { protect, restrictTo, checkShopOwnership } from '../../middleware/auth.js';
 import { USER_ROLES } from '../../config/constants.js';
@@ -20,6 +21,7 @@ import { uploadMultiple } from '../../middleware/upload.js';
 const router = express.Router();
 
 // Public routes
+router.get('/', getAllProducts);
 router.get('/search', searchProducts);
 router.get('/shop/:shopId', validate(shopIdValidation), getShopProducts);
 router.get('/:id', validate(objectIdValidation), getProduct);

@@ -71,7 +71,7 @@ const CreateProduct = () => {
       await productsApi.createProduct(shopId, formData);
       
       toast.success('Product created successfully!');
-      navigate(`/shop/${shopId}/products`);
+      navigate(`/dashboard/shop/${shopId}/products`);
     } catch (error) {
       toast.error(error.response?.data?.message || 'Failed to create product');
     } finally {

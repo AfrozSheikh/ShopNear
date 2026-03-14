@@ -4,6 +4,41 @@ export const USER_ROLES = {
   ADMIN: 'admin',
 };
 
+export const BUSINESS_TYPE = {
+  RETAIL_STORE: 'retail_store',
+  SERVICE_CENTER: 'service_center',
+  HYBRID: 'hybrid',
+};
+
+export const SERVICE_TYPE = {
+  HOME_SERVICE: 'home_service',
+  VISIT_SHOP: 'visit_shop',
+  BOTH: 'both',
+};
+
+export const SERVICE_CATEGORY = {
+  SALON: 'salon',
+  REPAIR: 'repair',
+  TAILORING: 'tailoring',
+  ELECTRICAL: 'electrical',
+  PLUMBING: 'plumbing',
+  CLEANING: 'cleaning',
+  TUTORING: 'tutoring',
+  HEALTHCARE: 'healthcare',
+  FITNESS: 'fitness',
+  PHOTOGRAPHY: 'photography',
+  OTHER: 'other',
+};
+
+export const APPOINTMENT_STATUS = {
+  PENDING: 'pending',
+  CONFIRMED: 'confirmed',
+  COMPLETED: 'completed',
+  CANCELLED: 'cancelled',
+  RESCHEDULED: 'rescheduled',
+  NO_SHOW: 'no_show',
+};
+
 export const SHOP_STATUS = {
   PENDING: 'pending',
   APPROVED: 'approved',

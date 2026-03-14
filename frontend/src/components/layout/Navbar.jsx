@@ -220,10 +220,16 @@ const Navbar = () => {
                 Shops
               </Link>
               <Link
-                to="/search"
+                to="/products"
                 className="px-3 py-2 text-sm font-medium text-secondary-600 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-all duration-200"
               >
-                Browse
+                Products
+              </Link>
+              <Link
+                to="/services"
+                className="px-3 py-2 text-sm font-medium text-secondary-600 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-all duration-200"
+              >
+                Services
               </Link>
               <Link
                 to="/sell"
@@ -463,7 +469,8 @@ const Navbar = () => {
               <div className="px-4 mt-4 space-y-1">
                 {[
                   { to: '/shops', label: 'Shops', emoji: '🏪' },
-                  { to: '/search', label: 'Browse Products', emoji: '🔍' },
+                  { to: '/products', label: 'All Products', emoji: '🛍️' },
+                  { to: '/services', label: 'All Services', emoji: '🧑‍🔧' },
                   { to: '/sell', label: 'Sell on ShopNear', emoji: '💼' },
                 ].map((item, i) => (
                   <motion.div key={item.to} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 + i * 0.05 }}>

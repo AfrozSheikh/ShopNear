@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -8,17 +8,26 @@ import {
   MinusIcon,
   ArrowRightIcon,
   BuildingStorefrontIcon,
+  ShoppingBagIcon,
+  TagIcon,
 } from '@heroicons/react/24/outline';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import { formatCurrency } from '../../utils/helpers';
 import toast from 'react-hot-toast';
 
+const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
+
+const getImgUrl = (url) => {
+  if (!url) return null;
+  if (url.startsWith('data:') || url.startsWith('http')) return url;
+  return `${API_BASE}${url.startsWith('/') ? '' : '/'}${url}`;
+};
+
 const Cart = () => {
   const navigate = useNavigate();
   const { cart, updateQuantity, removeFromCart, clearCart } = useCart();
   const { isAuthenticated } = useAuth();
-  const [loading, setLoading] = useState(false);
 
   const handleCheckout = () => {
     if (!isAuthenticated) {
@@ -26,12 +35,10 @@ const Cart = () => {
       navigate('/login', { state: { from: '/cart' } });
       return;
     }
-
     if (cart.items.length === 0) {
       toast.error('Your cart is empty');
       return;
     }
-
     navigate('/checkout');
   };
 
@@ -43,193 +50,240 @@ const Cart = () => {
     }
   };
 
+  // ── Empty state ────────────────────────────────────────────────
   if (cart.items.length === 0) {
     return (
-      <div className="min-h-screen bg-secondary-50 py-12">
-        <div className="container-custom">
-          <div className="max-w-2xl mx-auto text-center">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
+      <div className="min-h-screen bg-secondary-50 flex items-center justify-center py-16">
+        <div className="text-center max-w-md mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="w-28 h-28 mx-auto mb-6 rounded-full bg-gradient-to-br from-primary-100 to-purple-100 flex items-center justify-center"
+          >
+            <ShoppingCartIcon className="h-14 w-14 text-primary-400" />
+          </motion.div>
+          <motion.h1
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="text-3xl font-extrabold text-secondary-900 mb-3"
+          >
+            Your cart is empty
+          </motion.h1>
+          <motion.p
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.15 }}
+            className="text-secondary-500 mb-8"
+          >
+            Looks like you haven't added anything yet. Start exploring local shops!
+          </motion.p>
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="flex flex-col sm:flex-row gap-3 justify-center"
+          >
+            <Link
+              to="/products"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-primary-600 to-purple-600 text-white rounded-2xl font-bold hover:shadow-lg hover:shadow-primary-500/30 transition-all"
             >
-              <div className="bg-white rounded-lg p-12 shadow-sm">
-                <ShoppingCartIcon className="h-24 w-24 text-secondary-300 mx-auto mb-4" />
-                <h1 className="text-3xl font-bold mb-4">Your cart is empty</h1>
-                <p className="text-secondary-600 mb-8">
-                  Looks like you haven't added anything to your cart yet.
-                </p>
-                <Link to="/" className="btn-primary inline-flex items-center">
-                  Start Shopping
-                  <ArrowRightIcon className="h-5 w-5 ml-2" />
-                </Link>
-              </div>
-            </motion.div>
-          </div>
+              <ShoppingBagIcon className="h-5 w-5" />
+              Browse Products
+            </Link>
+            <Link
+              to="/shops"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 border-2 border-secondary-200 text-secondary-700 rounded-2xl font-bold hover:border-primary-300 hover:text-primary-600 transition-all"
+            >
+              <BuildingStorefrontIcon className="h-5 w-5" />
+              Find Shops
+            </Link>
+          </motion.div>
         </div>
       </div>
     );
   }
 
+  const itemCount = cart.items.reduce((sum, item) => sum + item.quantity, 0);
+
   return (
-    <div className="min-h-screen bg-secondary-50 py-12">
-      <div className="container-custom">
-        <h1 className="text-3xl font-bold mb-8">Shopping Cart</h1>
+    <div className="min-h-screen bg-secondary-50">
+      {/* Header */}
+      <div className="hero-gradient py-8">
+        <div className="container-custom">
+          <h1 className="text-2xl md:text-3xl font-extrabold text-white mb-1 flex items-center gap-3">
+            <ShoppingCartIcon className="h-8 w-8" />
+            Shopping Cart
+          </h1>
+          <p className="text-white/60 text-sm">
+            {itemCount} item{itemCount !== 1 ? 's' : ''} • {cart.shopName || 'Your Cart'}
+          </p>
+        </div>
+        <div className="h-6 bg-gradient-to-t from-secondary-50 to-transparent" />
+      </div>
 
-        <div className="grid lg:grid-cols-3 gap-8">
-          {/* Cart Items */}
+      <div className="container-custom py-6">
+        <div className="grid lg:grid-cols-3 gap-6">
+          {/* Cart items */}
           <div className="lg:col-span-2">
-            <div className="bg-white rounded-lg shadow-sm overflow-hidden">
-              {/* Shop Header */}
-              <div className="p-4 bg-secondary-50 border-b flex items-center justify-between">
-                <div className="flex items-center space-x-2">
+            {/* Shop info bar */}
+            <div className="bg-white rounded-2xl px-5 py-4 mb-4 shadow-sm border border-secondary-100 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-primary-50 flex items-center justify-center">
                   <BuildingStorefrontIcon className="h-5 w-5 text-primary-600" />
-                  <span className="font-semibold">Shop: {cart.shopName || 'Your Cart'}</span>
                 </div>
-                <button
-                  onClick={clearCart}
-                  className="text-sm text-red-600 hover:text-red-700 flex items-center"
-                >
-                  <TrashIcon className="h-4 w-4 mr-1" />
-                  Clear Cart
-                </button>
+                <div>
+                  <p className="text-xs text-secondary-400 font-medium">Shopping from</p>
+                  <p className="font-bold text-secondary-900">{cart.shopName || 'Local Shop'}</p>
+                </div>
               </div>
+              <button
+                onClick={clearCart}
+                className="flex items-center gap-1.5 text-sm text-red-500 hover:text-red-600 font-medium transition-colors px-3 py-1.5 rounded-xl hover:bg-red-50"
+              >
+                <TrashIcon className="h-4 w-4" />
+                Clear Cart
+              </button>
+            </div>
 
-              {/* Items List */}
-              <div className="divide-y">
-                <AnimatePresence>
-                  {cart.items.map((item) => (
-                    <motion.div
-                      key={item.productId}
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: 'auto' }}
-                      exit={{ opacity: 0, height: 0 }}
-                      className="p-4"
-                    >
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-                        {/* Product Image */}
+            {/* Items */}
+            <div className="bg-white rounded-2xl shadow-sm border border-secondary-100 overflow-hidden divide-y divide-secondary-50">
+              <AnimatePresence>
+                {cart.items.map((item) => (
+                  <motion.div
+                    key={item.productId}
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -10, height: 0 }}
+                    className="p-4"
+                  >
+                    <div className="flex items-center gap-4">
+                      {/* Image */}
+                      <Link to={`/products/${item.productId}`} className="flex-shrink-0">
+                        <img
+                          src={getImgUrl(item.image) || `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" fill="%23f1f5f9"><rect width="100" height="100"/></svg>')}`}
+                          alt={item.name}
+                          className="w-20 h-20 object-cover rounded-xl border border-secondary-100"
+                          onError={(e) => { e.target.style.display = 'none'; }}
+                        />
+                      </Link>
+
+                      {/* Details */}
+                      <div className="flex-1 min-w-0">
                         <Link
                           to={`/products/${item.productId}`}
-                          className="sm:w-24 sm:h-24 flex-shrink-0"
+                          className="font-bold text-secondary-900 hover:text-primary-600 transition-colors block truncate"
                         >
-                          <img
-                            src={item.image || '/images/product-placeholder.jpg'}
-                            alt={item.name}
-                            className="w-full h-24 sm:h-full object-cover rounded-lg"
-                          />
+                          {item.name}
                         </Link>
-
-                        {/* Product Details */}
-                        <div className="flex-1">
-                          <Link
-                            to={`/products/${item.productId}`}
-                            className="font-semibold hover:text-primary-600"
-                          >
-                            {item.name}
-                          </Link>
-                          <p className="text-sm text-secondary-600 mt-1">
-                            Unit: {item.unit}
-                          </p>
+                        {item.unit && (
+                          <p className="text-xs text-secondary-400 mt-0.5">{item.unit}</p>
+                        )}
+                        <div className="flex items-center gap-2 mt-2">
+                          <span className="text-primary-600 font-bold">{formatCurrency(item.price)}</span>
+                          <span className="text-secondary-300 text-sm">×</span>
+                          <span className="text-secondary-500 text-sm">{item.quantity}</span>
+                          <span className="text-secondary-300 text-sm">=</span>
+                          <span className="font-bold text-secondary-800">{formatCurrency(item.price * item.quantity)}</span>
                         </div>
+                      </div>
 
-                        {/* Price */}
-                        <div className="text-right">
-                          <p className="font-bold text-primary-600">
-                            {formatCurrency(item.price)}
-                          </p>
-                          <p className="text-sm text-secondary-500">
-                            Total: {formatCurrency(item.price * item.quantity)}
-                          </p>
-                        </div>
-
-                        {/* Quantity Controls */}
-                        <div className="flex items-center justify-end space-x-2">
+                      {/* Controls */}
+                      <div className="flex flex-col items-end gap-2 flex-shrink-0">
+                        <button
+                          onClick={() => removeFromCart(item.productId)}
+                          className="p-1.5 text-red-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                        >
+                          <TrashIcon className="h-4 w-4" />
+                        </button>
+                        <div className="flex items-center bg-secondary-50 rounded-xl border border-secondary-200 overflow-hidden">
                           <button
                             onClick={() => handleQuantityChange(item.productId, item.quantity - 1)}
-                            className="p-1 rounded-md hover:bg-secondary-100"
                             disabled={item.quantity <= 1}
+                            className="p-2 hover:bg-secondary-100 disabled:opacity-40 transition-colors"
                           >
-                            <MinusIcon className="h-4 w-4" />
+                            <MinusIcon className="h-3.5 w-3.5 text-secondary-600" />
                           </button>
-                          <span className="w-8 text-center">{item.quantity}</span>
+                          <span className="px-3 py-1.5 font-bold text-secondary-900 text-sm border-x border-secondary-200 min-w-[36px] text-center">
+                            {item.quantity}
+                          </span>
                           <button
                             onClick={() => handleQuantityChange(item.productId, item.quantity + 1)}
-                            className="p-1 rounded-md hover:bg-secondary-100"
+                            className="p-2 hover:bg-secondary-100 transition-colors"
                           >
-                            <PlusIcon className="h-4 w-4" />
-                          </button>
-                          <button
-                            onClick={() => removeFromCart(item.productId)}
-                            className="p-1 ml-2 text-red-600 hover:bg-red-50 rounded-md"
-                          >
-                            <TrashIcon className="h-4 w-4" />
+                            <PlusIcon className="h-3.5 w-3.5 text-secondary-600" />
                           </button>
                         </div>
                       </div>
-                    </motion.div>
-                  ))}
-                </AnimatePresence>
-              </div>
+                    </div>
+                  </motion.div>
+                ))}
+              </AnimatePresence>
             </div>
+
+            <Link
+              to="/products"
+              className="mt-4 inline-flex items-center gap-2 text-sm text-primary-600 hover:text-primary-700 font-semibold"
+            >
+              <ArrowRightIcon className="h-4 w-4 rotate-180" />
+              Continue Shopping
+            </Link>
           </div>
 
           {/* Order Summary */}
           <div className="lg:col-span-1">
-            <div className="bg-white rounded-lg shadow-sm p-6 sticky top-24">
-              <h2 className="text-xl font-semibold mb-4">Order Summary</h2>
+            <div className="bg-white rounded-2xl shadow-sm border border-secondary-100 p-6 sticky top-24">
+              <h2 className="text-lg font-extrabold text-secondary-900 mb-5 flex items-center gap-2">
+                <TagIcon className="h-5 w-5 text-primary-600" />
+                Order Summary
+              </h2>
 
-              <div className="space-y-3 mb-4">
-                <div className="flex justify-between">
-                  <span className="text-secondary-600">Subtotal</span>
-                  <span className="font-medium">{formatCurrency(cart.total)}</span>
+              <div className="space-y-3 mb-5">
+                <div className="flex justify-between text-sm">
+                  <span className="text-secondary-500">Subtotal ({itemCount} items)</span>
+                  <span className="font-semibold text-secondary-900">{formatCurrency(cart.total)}</span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-secondary-600">Delivery Charge</span>
-                  <span className="font-medium">Calculated at checkout</span>
+                <div className="flex justify-between text-sm">
+                  <span className="text-secondary-500">Delivery</span>
+                  <span className="text-secondary-400 text-xs">Calculated at checkout</span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-secondary-600">Tax</span>
-                  <span className="font-medium">Included in price</span>
+                <div className="flex justify-between text-sm">
+                  <span className="text-secondary-500">Taxes</span>
+                  <span className="text-emerald-600 text-xs font-medium">Included</span>
                 </div>
-                <div className="border-t pt-3 mt-3">
-                  <div className="flex justify-between font-bold">
-                    <span>Total</span>
-                    <span className="text-primary-600">{formatCurrency(cart.total)}</span>
+                <div className="border-t border-secondary-100 pt-4 mt-2">
+                  <div className="flex justify-between">
+                    <span className="font-bold text-secondary-900">Total</span>
+                    <span className="text-2xl font-extrabold text-primary-600">{formatCurrency(cart.total)}</span>
                   </div>
                 </div>
               </div>
 
-              <div className="space-y-3">
-                <button
-                  onClick={handleCheckout}
-                  disabled={loading}
-                  className="w-full btn-primary py-3"
-                >
-                  {loading ? (
-                    <div className="flex items-center justify-center">
-                      <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
-                      Processing...
-                    </div>
-                  ) : (
-                    'Proceed to Checkout'
-                  )}
-                </button>
+              <motion.button
+                onClick={handleCheckout}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                className="w-full py-4 rounded-2xl font-bold text-white text-lg bg-gradient-to-r from-primary-600 to-purple-600 shadow-lg shadow-primary-500/30 hover:shadow-xl hover:shadow-primary-500/40 transition-all duration-300 flex items-center justify-center gap-2"
+              >
+                Proceed to Checkout
+                <ArrowRightIcon className="h-5 w-5" />
+              </motion.button>
 
-                <Link
-                  to="/"
-                  className="w-full btn-secondary text-center block"
-                >
-                  Continue Shopping
-                </Link>
-              </div>
-
-              {/* Accepted Payment Methods */}
-              <div className="mt-6 pt-6 border-t">
-                <p className="text-sm text-secondary-600 mb-3">Accepted Payment Methods:</p>
-                <div className="flex space-x-2">
-                  <img src="/images/visa.svg" alt="Visa" className="h-8" />
-                  <img src="/images/mastercard.svg" alt="Mastercard" className="h-8" />
-                  <img src="/images/rupay.svg" alt="RuPay" className="h-8" />
-                  <img src="/images/upi.svg" alt="UPI" className="h-8" />
+              {/* Payment badges */}
+              <div className="mt-5 pt-5 border-t border-secondary-100">
+                <p className="text-xs text-secondary-400 mb-3 text-center">Safe payments via</p>
+                <div className="flex justify-center gap-2">
+                  {['UPI', 'Cards', 'COD'].map((method) => (
+                    <span
+                      key={method}
+                      className="px-2.5 py-1 rounded-lg bg-secondary-50 border border-secondary-200 text-xs font-bold text-secondary-500"
+                    >
+                      {method}
+                    </span>
+                  ))}
+                  <span className="px-2.5 py-1 rounded-lg bg-secondary-50 border border-secondary-200 text-xs font-bold text-blue-500">
+                    Razorpay
+                  </span>
                 </div>
               </div>
             </div>

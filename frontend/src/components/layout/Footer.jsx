@@ -10,11 +10,12 @@ const Footer = () => {
       title: 'Discover',
       links: [
         { label: 'Browse Shops', to: '/shops' },
-        { label: 'Browse Products', to: '/search' },
-        { label: 'Nearby Grocery', to: '/search?category=grocery' },
-        { label: 'Electronics Near Me', to: '/search?category=electronics' },
-        { label: 'Restaurants', to: '/search?category=restaurant' },
-        { label: 'All Categories', to: '/search' },
+        { label: 'All Products', to: '/products' },
+        { label: 'All Services', to: '/services' },
+        { label: 'Salon & Beauty', to: '/services?category=salon' },
+        { label: 'Home Services', to: '/services?serviceType=home_service' },
+        { label: 'Nearby Grocery', to: '/products?category=grocery' },
+        { label: 'Electronics', to: '/products?category=electronics' },
       ],
     },
     {

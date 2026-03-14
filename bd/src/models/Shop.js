@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { SHOP_STATUS } from '../config/constants.js';
+import { SHOP_STATUS, BUSINESS_TYPE } from '../config/constants.js';
 
 const shopSchema = new mongoose.Schema(
   {
@@ -100,6 +100,25 @@ const shopSchema = new mongoose.Schema(
         'other',
       ],
     },
+    businessType: {
+      type: String,
+      enum: Object.values(BUSINESS_TYPE),
+      default: BUSINESS_TYPE.RETAIL_STORE,
+      index: true,
+    },
+    isHomeServiceAvailable: {
+      type: Boolean,
+      default: false,
+    },
+    bookingSettings: {
+      slotDurationMinutes: { type: Number, default: 30 },
+      advanceBookingDays: { type: Number, default: 7 },
+      dailyCapacity: { type: Number, default: 20 },
+      breakTime: {
+        start: String,
+        end: String,
+      },
+    },
     status: {
       type: String,
       enum: Object.values(SHOP_STATUS),
@@ -194,6 +213,13 @@ shopSchema.virtual('products', {
 // Virtual for inventory
 shopSchema.virtual('inventory', {
   ref: 'Inventory',
+  localField: '_id',
+  foreignField: 'shop',
+});
+
+// Virtual for services
+shopSchema.virtual('services', {
+  ref: 'Service',
   localField: '_id',
   foreignField: 'shop',
 });

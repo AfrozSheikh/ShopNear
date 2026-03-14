@@ -126,6 +126,11 @@ const CreateShop = () => {
         formData.append(`businessHours[${day}][closed]`, businessHours[day].closed);
       });
 
+      // Default businessType to retail_store if not set
+      if (!data.businessType) {
+        formData.append('businessType', 'retail_store');
+      }
+
       const response = await shopsApi.createShop(formData);
       
       toast.success('Shop created successfully! Pending admin approval.');
@@ -232,6 +237,59 @@ const CreateShop = () => {
                     <p className="mt-1 text-sm text-red-600">{errors.businessCategory.message}</p>
                   )}
                 </div>
+
+                {/* Business Type */}
+                <div className="mb-2">
+                  <label className="block text-sm font-medium text-secondary-700 mb-3">
+                    Business Type *
+                  </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    {[
+                      { value: 'retail_store', icon: '🛍️', label: 'Retail Store', desc: 'Sell products only' },
+                      { value: 'service_center', icon: '🔧', label: 'Service Center', desc: 'Provide services only' },
+                      { value: 'hybrid', icon: '🏪', label: 'Hybrid Store', desc: 'Products & Services' },
+                    ].map((type) => {
+                      const selected = watch('businessType') === type.value;
+                      return (
+                        <label
+                          key={type.value}
+                          className={`cursor-pointer rounded-2xl border-2 p-4 flex flex-col items-center text-center transition-all ${
+                            selected
+                              ? 'border-primary-500 bg-primary-50'
+                              : 'border-secondary-200 hover:border-primary-300'
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            value={type.value}
+                            {...register('businessType', { required: 'Please select business type' })}
+                            className="sr-only"
+                          />
+                          <span className="text-3xl mb-2">{type.icon}</span>
+                          <span className="font-semibold text-secondary-900 text-sm">{type.label}</span>
+                          <span className="text-xs text-secondary-500 mt-1">{type.desc}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                  {errors.businessType && (
+                    <p className="mt-1 text-sm text-red-600">{errors.businessType.message}</p>
+                  )}
+                </div>
+
+                {/* Home Service Toggle */}
+                {(watch('businessType') === 'service_center' || watch('businessType') === 'hybrid') && (
+                  <div className="mt-4 flex items-center justify-between bg-blue-50 border border-blue-200 rounded-2xl px-4 py-3">
+                    <div>
+                      <p className="font-medium text-secondary-800 text-sm">🏠 Home Service Available</p>
+                      <p className="text-xs text-secondary-500">Can your team visit the customer's location?</p>
+                    </div>
+                    <label className="relative inline-flex items-center cursor-pointer">
+                      <input type="checkbox" {...register('isHomeServiceAvailable')} className="sr-only peer" />
+                      <div className="w-11 h-6 bg-secondary-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:bg-primary-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all"></div>
+                    </label>
+                  </div>
+                )}
               </div>
 
               {/* Contact Information */}

@@ -7,6 +7,8 @@ import searchRoutes from './v1/searchRoutes.js';
 import orderRoutes from './v1/orderRoutes.js';
 import paymentRoutes from './v1/paymentRoutes.js';
 import adminRoutes from './v1/adminRoutes.js';
+import serviceRoutes from './v1/serviceRoutes.js';
+import appointmentRoutes from './v1/appointmentRoutes.js';
 
 const router = express.Router();
 
@@ -19,6 +21,8 @@ router.use('/search', searchRoutes);
 router.use('/orders', orderRoutes);
 router.use('/payments', paymentRoutes);
 router.use('/admin', adminRoutes);
+router.use('/services', serviceRoutes);
+router.use('/appointments', appointmentRoutes);
 
 // Health check
 router.get('/health', (req, res) => {

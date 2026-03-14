@@ -57,7 +57,7 @@ const LowStockAlerts = () => {
   };
 
   const handleUpdateStock = (productId) => {
-    navigate(`/shop/${shopId}/update-inventory/${productId}`);
+    navigate(`/dashboard/shop/${shopId}/update-inventory/${productId}`);
   };
 
   const handleRefresh = () => {

@@ -65,7 +65,7 @@ const EditProduct = () => {
       }
     } catch (error) {
       toast.error('Failed to load product');
-      navigate(`/shop/${shopId}/products`);
+      navigate(`/dashboard/shop/${shopId}/products`);
     } finally {
       setLoading(false);
     }
@@ -129,7 +129,7 @@ const EditProduct = () => {
       await productsApi.updateProduct(productId, formData);
       
       toast.success('Product updated successfully!');
-      navigate(`/shop/${shopId}/products`);
+      navigate(`/dashboard/shop/${shopId}/products`);
     } catch (error) {
       toast.error(error.response?.data?.message || 'Failed to update product');
     } finally {
@@ -145,7 +145,7 @@ const EditProduct = () => {
     try {
       await productsApi.deleteProduct(productId);
       toast.success('Product deleted successfully');
-      navigate(`/shop/${shopId}/products`);
+      navigate(`/dashboard/shop/${shopId}/products`);
     } catch (error) {
       toast.error('Failed to delete product');
     }

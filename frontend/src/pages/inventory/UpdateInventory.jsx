@@ -40,7 +40,7 @@ const UpdateInventory = () => {
       setQuantity(inventoryRes.data.inventory.quantity.toString());
     } catch (error) {
       toast.error('Failed to load inventory data');
-      navigate(`/shop/${shopId}/inventory`);
+      navigate(`/dashboard/shop/${shopId}/inventory`);
     } finally {
       setLoading(false);
     }
@@ -82,7 +82,7 @@ const UpdateInventory = () => {
         timestamp: new Date().toISOString(),
       });
 
-      navigate(`/shop/${shopId}/inventory`);
+      navigate(`/dashboard/shop/${shopId}/inventory`);
     } catch (error) {
       toast.error('Failed to update inventory');
     } finally {
@@ -312,7 +312,7 @@ const UpdateInventory = () => {
               <div className="flex space-x-4 pt-6">
                 <button
                   type="button"
-                  onClick={() => navigate(`/shop/${shopId}/inventory`)}
+                  onClick={() => navigate(`/dashboard/shop/${shopId}/inventory`)}
                   className="flex-1 btn-secondary"
                 >
                   Cancel
