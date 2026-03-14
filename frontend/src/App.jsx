@@ -159,69 +159,71 @@ function App() {
         } />
 
         {/* SHOP OWNER ROUTES (uses ShopLayout) */}
-        <Route path="/*" element={
+        <Route path="/dashboard/*" element={
           <ShopLayout>
             <Routes>
-              <Route path="/my-shops" element={
+              <Route path="my-shops" element={
                 <ProtectedRoute requiredRole="shop_owner">
                   <MyShops />
                 </ProtectedRoute>
               } />
-              <Route path="/create-shop" element={
+              <Route path="create-shop" element={
                 <ProtectedRoute requiredRole="shop_owner">
                   <CreateShop />
                 </ProtectedRoute>
               } />
-              <Route path="/edit-shop/:id" element={
+              <Route path="edit-shop/:id" element={
                 <ProtectedRoute requiredRole="shop_owner">
                   <EditShop />
                 </ProtectedRoute>
               } />
-              <Route path="/shop/:shopId/products" element={
+              <Route path="shop/:shopId/products" element={
                 <ProtectedRoute requiredRole="shop_owner">
                   <ProductList />
                 </ProtectedRoute>
               } />
-              <Route path="/shop/:shopId/create-product" element={
+              <Route path="shop/:shopId/create-product" element={
                 <ProtectedRoute requiredRole="shop_owner">
                   <CreateProduct />
                 </ProtectedRoute>
               } />
-              <Route path="/shop/:shopId/edit-product/:productId" element={
+              <Route path="shop/:shopId/edit-product/:productId" element={
                 <ProtectedRoute requiredRole="shop_owner">
                   <EditProduct />
                 </ProtectedRoute>
               } />
-              <Route path="/shop/:shopId/bulk-upload" element={
+              <Route path="shop/:shopId/bulk-upload" element={
                 <ProtectedRoute requiredRole="shop_owner">
                   <BulkUpload />
                 </ProtectedRoute>
               } />
-              <Route path="/shop/:shopId/inventory" element={
+              <Route path="shop/:shopId/inventory" element={
                 <ProtectedRoute requiredRole="shop_owner">
                   <InventoryList />
                 </ProtectedRoute>
               } />
-              <Route path="/shop/:shopId/update-inventory/:productId" element={
+              <Route path="shop/:shopId/update-inventory/:productId" element={
                 <ProtectedRoute requiredRole="shop_owner">
                   <UpdateInventory />
                 </ProtectedRoute>
               } />
-              <Route path="/shop/:shopId/low-stock" element={
+              <Route path="shop/:shopId/low-stock" element={
                 <ProtectedRoute requiredRole="shop_owner">
                   <LowStockAlerts />
                 </ProtectedRoute>
               } />
-              <Route path="/shop/:shopId/bulk-update-inventory" element={
+              <Route path="shop/:shopId/bulk-update-inventory" element={
                 <ProtectedRoute requiredRole="shop_owner">
                   <BulkUpdateInventory />
                 </ProtectedRoute>
               } />
-              <Route path="/shop/:shopId/orders" element={
+              <Route path="shop/:shopId/orders" element={
                 <ProtectedRoute requiredRole="shop_owner">
                   <ShopOrders />
                 </ProtectedRoute>
               } />
+              {/* Catch-all for dashboard to redirect to my-shops */}
+              <Route path="*" element={<Navigate to="/dashboard/my-shops" replace />} />
             </Routes>
           </ShopLayout>
         } />

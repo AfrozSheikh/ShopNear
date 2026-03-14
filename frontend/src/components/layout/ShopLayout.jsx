@@ -24,8 +24,8 @@ const ShopLayout = ({ children }) => {
 
   // Shop Owner Navigation
   const navigation = [
-    { name: 'My Shops', href: '/my-shops', icon: BuildingStorefrontIcon },
-    { name: 'Create Shop', href: '/create-shop', icon: HomeIcon, hidden: true }, // Add hidden true logic or distinct button later
+    { name: 'My Shops', href: '/dashboard/my-shops', icon: BuildingStorefrontIcon },
+    { name: 'Create Shop', href: '/dashboard/create-shop', icon: HomeIcon, hidden: true }, // Add hidden true logic or distinct button later
   ];
 
   const handleLogout = () => {
@@ -79,15 +79,15 @@ const ShopLayout = ({ children }) => {
             <h3 className="px-3 text-xs font-semibold text-secondary-500 uppercase tracking-wider mb-2">Platform</h3>
             <div className="space-y-1">
               <Link
-                to="/my-shops"
+                to="/dashboard/my-shops"
                 className={`flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 group ${
-                  location.pathname === '/my-shops' || location.pathname.startsWith('/shop/') 
+                  location.pathname === '/dashboard/my-shops' || location.pathname.startsWith('/dashboard/shop/') 
                     ? 'bg-primary-50 text-primary-700 font-semibold'
                     : 'text-secondary-600 hover:bg-secondary-50 hover:text-secondary-900 font-medium'
                 }`}
               >
                 <BuildingStorefrontIcon className={`h-5 w-5 transition-colors duration-200 ${
-                    location.pathname === '/my-shops' || location.pathname.startsWith('/shop/') ? 'text-primary-600' : 'text-secondary-400 group-hover:text-secondary-600'
+                    location.pathname === '/dashboard/my-shops' || location.pathname.startsWith('/dashboard/shop/') ? 'text-primary-600' : 'text-secondary-400 group-hover:text-secondary-600'
                   }`} />
                 <span>My Shops Portal</span>
               </Link>

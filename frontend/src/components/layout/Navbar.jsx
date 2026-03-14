@@ -81,7 +81,7 @@ const Navbar = () => {
       items.push({ label: 'My Orders', to: '/orders', icon: ClipboardDocumentListIcon, color: 'text-emerald-500' });
     }
     if (user?.role === 'shop_owner') {
-      items.push({ label: 'My Shops', to: '/my-shops', icon: BuildingStorefrontIcon, color: 'text-purple-500' });
+      items.push({ label: 'My Shops', to: '/dashboard/my-shops', icon: BuildingStorefrontIcon, color: 'text-purple-500' });
     }
     if (user?.role === 'admin') {
       items.push({ label: 'Admin Dashboard', to: '/admin/dashboard', icon: Cog6ToothIcon, color: 'text-amber-500' });
@@ -497,7 +497,7 @@ const Navbar = () => {
                       ...(!user || user.role === 'customer' ? [{ to: '/cart', label: 'Cart', icon: ShoppingCartIcon, badge: getCartCount() }] : []),
                       { to: '/profile', label: 'Profile', icon: UserIcon },
                       ...(!user || user.role === 'customer' ? [{ to: '/orders', label: 'My Orders', icon: ClipboardDocumentListIcon }] : []),
-                      ...(user?.role === 'shop_owner' ? [{ to: '/my-shops', label: 'My Shops', icon: BuildingStorefrontIcon }] : []),
+                      ...(user?.role === 'shop_owner' ? [{ to: '/dashboard/my-shops', label: 'My Shops', icon: BuildingStorefrontIcon }] : []),
                       ...(user?.role === 'admin' ? [{ to: '/admin/dashboard', label: 'Admin Dashboard', icon: Cog6ToothIcon }] : []),
                     ].map((item, index) => (
                       <motion.div key={item.to} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.05 * (index + 1) }}>

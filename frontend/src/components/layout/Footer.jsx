@@ -33,7 +33,7 @@ const Footer = () => {
         { label: 'Sell on ShopNear', to: '/sell' },
         { label: 'Register Your Shop', to: '/register?role=shop_owner' },
         { label: 'Owner Login', to: '/login' },
-        { label: 'Manage My Shops', to: '/my-shops' },
+        { label: 'Manage My Shops', to: '/dashboard/my-shops' },
         { label: 'FAQs for Owners', to: '/faq' },
       ],
     },

@@ -129,7 +129,7 @@ const CreateShop = () => {
       const response = await shopsApi.createShop(formData);
       
       toast.success('Shop created successfully! Pending admin approval.');
-      navigate(`/my-shops`);
+      navigate(`/dashboard/my-shops`);
     } catch (error) {
       toast.error(error.response?.data?.message || 'Failed to create shop');
     } finally {

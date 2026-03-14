@@ -138,7 +138,7 @@ const MyShops = () => {
           </p>
         </div>
         <Link
-          to="/create-shop"
+          to="/dashboard/create-shop"
           className="inline-flex items-center justify-center px-5 py-2.5 bg-primary-600 text-white font-bold rounded-xl hover:bg-primary-700 transition-colors shadow-sm shadow-primary-600/20"
         >
           <PlusIcon className="h-5 w-5 mr-2" />
@@ -200,7 +200,7 @@ const MyShops = () => {
           <p className="text-secondary-500 max-w-sm mb-8">
             Start your selling journey by adding your first shop to the platform.
           </p>
-          <Link to="/create-shop" className="inline-flex items-center justify-center px-6 py-3 bg-primary-600 text-white font-bold rounded-xl hover:bg-primary-700 transition-colors shadow-sm shadow-primary-600/20">
+          <Link to="/dashboard/create-shop" className="inline-flex items-center justify-center px-6 py-3 bg-primary-600 text-white font-bold rounded-xl hover:bg-primary-700 transition-colors shadow-sm shadow-primary-600/20">
             <PlusIcon className="h-5 w-5 mr-2" />
             Add Your First Shop
           </Link>
@@ -272,7 +272,7 @@ const MyShops = () => {
                     {shop.status === SHOP_STATUS.APPROVED && (
                       <>
                         <Link
-                          to={`/shop/${shop._id}/products`}
+                          to={`/dashboard/shop/${shop._id}/products`}
                           className="flex items-center px-4 py-2.5 bg-primary-50 text-primary-700 hover:bg-primary-100 hover:text-primary-800 rounded-xl transition-colors font-semibold shrink-0"
                         >
                           <CubeTransparentIcon className="h-5 w-5 sm:mr-1.5" />
@@ -280,7 +280,7 @@ const MyShops = () => {
                         </Link>
 
                         <Link
-                          to={`/shop/${shop._id}/inventory`}
+                          to={`/dashboard/shop/${shop._id}/inventory`}
                           className="flex items-center px-4 py-2.5 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 hover:text-indigo-800 rounded-xl transition-colors font-semibold shrink-0"
                         >
                           <ClipboardDocumentListIcon className="h-5 w-5 sm:mr-1.5" />
@@ -288,7 +288,7 @@ const MyShops = () => {
                         </Link>
 
                         <Link
-                          to={`/shop/${shop._id}/orders`}
+                          to={`/dashboard/shop/${shop._id}/orders`}
                           className="flex items-center px-4 py-2.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 hover:text-emerald-800 rounded-xl transition-colors font-semibold shrink-0"
                         >
                           <svg className="h-5 w-5 sm:mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -298,7 +298,7 @@ const MyShops = () => {
                         </Link>
 
                         <Link
-                          to={`/shop/${shop._id}/statistics`}
+                          to={`/dashboard/shop/${shop._id}/statistics`}
                           className="flex items-center px-4 py-2.5 bg-amber-50 text-amber-700 hover:bg-amber-100 hover:text-amber-800 rounded-xl transition-colors font-semibold shrink-0"
                         >
                           <ChartBarIcon className="h-5 w-5 sm:mr-1.5" />
@@ -308,7 +308,7 @@ const MyShops = () => {
                     )}
 
                     <Link
-                      to={`/edit-shop/${shop._id}`}
+                      to={`/dashboard/edit-shop/${shop._id}`}
                       className="p-2 text-secondary-500 hover:text-primary-600 hover:bg-primary-50 rounded-xl transition-colors shrink-0"
                       title="Edit Shop Details"
                     >

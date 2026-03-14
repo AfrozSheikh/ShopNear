@@ -294,7 +294,7 @@ const Profile = () => {
                     </Link>
                     {user?.role === 'shop_owner' && (
                       <Link
-                        to="/my-shops"
+                        to="/dashboard/my-shops"
                         className="block text-sm text-secondary-600 hover:text-primary-600"
                       >
                         Manage My Shops →

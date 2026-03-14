@@ -63,7 +63,7 @@ const EditShop = () => {
       const ownerId = typeof shopData.owner === 'object' ? shopData.owner._id : shopData.owner;
       if (String(ownerId) !== String(user?._id) && user?.role !== 'admin') {
         toast.error('You do not have permission to edit this shop');
-        navigate('/my-shops');
+        navigate('/dashboard/my-shops');
         return;
       }
 
@@ -740,7 +740,7 @@ const EditShop = () => {
                     shopsApi.deleteShop(id)
                       .then(() => {
                         toast.success('Shop deleted successfully');
-                        navigate('/my-shops');
+                        navigate('/dashboard/my-shops');
                       })
                       .catch(() => toast.error('Failed to delete shop'));
                   }
