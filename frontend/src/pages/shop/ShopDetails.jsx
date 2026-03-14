@@ -21,6 +21,24 @@ import { useLocation } from '../../context/LocationContext';
 import { formatCurrency, calculateDistance } from '../../utils/helpers';
 import { BUSINESS_CATEGORIES } from '../../utils/constants';
 import toast from 'react-hot-toast';
+
+const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
+
+const PLACEHOLDER_IMAGE = 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" fill="%23e2e8f0"><rect width="800" height="600"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="32" fill="%2394a3b8">No Image</text></svg>'
+);
+
+const getImageUrl = (url) => {
+  if (!url) return PLACEHOLDER_IMAGE;
+  if (url.startsWith('data:')) return url;
+  if (url.startsWith('http')) return url;
+  return `${API_BASE}${url.startsWith('/') ? '' : '/'}${url}`;
+};
+
+const handleImgError = (e) => {
+  e.target.onerror = null;
+  e.target.src = PLACEHOLDER_IMAGE;
+};
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Navigation, Pagination } from 'swiper/modules';
 import 'swiper/css';
@@ -141,7 +159,7 @@ const ShopDetails = () => {
 
       {/* Image Gallery */}
       <div className="relative h-96 bg-black">
-        <Swiper
+      <Swiper
           modules={[Navigation, Pagination]}
           navigation
           pagination={{ clickable: true }}
@@ -150,20 +168,35 @@ const ShopDetails = () => {
         >
           {shop.images?.length > 0 ? (
             shop.images.map((image, index) => (
-              <SwiperSlide key={index}>
+              <SwiperSlide key={index} className="relative overflow-hidden w-full h-full bg-gray-900">
+                {/* Blurred background */}
+                <div 
+                  className="absolute inset-0 bg-cover bg-center blur-2xl scale-125 opacity-60"
+                  style={{ backgroundImage: `url(${getImageUrl(image.url)})` }}
+                />
+                {/* Overlay to ensure contrast */}
+                <div className="absolute inset-0 bg-black/30" />
+                
+                {/* Foreground image (not zoomed) */}
                 <img
-                  src={image.url}
+                  src={getImageUrl(image.url)}
+                  onError={handleImgError}
                   alt={`${shop.name} - ${index + 1}`}
-                  className="w-full h-full object-cover"
+                  className="relative w-full h-full object-contain z-10 drop-shadow-2xl"
                 />
               </SwiperSlide>
             ))
           ) : (
-            <SwiperSlide>
+            <SwiperSlide className="relative overflow-hidden w-full h-full bg-gray-900">
+              <div 
+                className="absolute inset-0 bg-cover bg-center blur-2xl scale-125 opacity-60"
+                style={{ backgroundImage: `url(${PLACEHOLDER_IMAGE})` }}
+              />
+              <div className="absolute inset-0 bg-black/30" />
               <img
-                src="/images/shop-placeholder.jpg"
+                src={PLACEHOLDER_IMAGE}
                 alt={shop.name}
-                className="w-full h-full object-cover"
+                className="relative w-full h-full object-contain z-10"
               />
             </SwiperSlide>
           )}
@@ -301,9 +334,10 @@ const ShopDetails = () => {
                         >
                           <div className="flex space-x-4">
                             <img
-                              src={product.images?.[0]?.url || '/images/product-placeholder.jpg'}
+                              src={getImageUrl(product.images?.[0]?.url)}
                               alt={product.name}
                               className="w-20 h-20 object-cover rounded-lg"
+                              onError={handleImgError}
                             />
                             <div className="flex-1">
                               <Link

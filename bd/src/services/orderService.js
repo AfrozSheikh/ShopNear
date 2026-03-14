@@ -94,7 +94,7 @@ class OrderService {
 
       // Calculate totals
       const taxTotal = orderItems.reduce((sum, item) => sum + item.taxAmount, 0);
-      const deliveryCharge = shop.isDeliveryAvailable ? 0 : 0; // Calculate based on distance
+      const deliveryCharge = orderData.deliveryCharge != null ? Number(orderData.deliveryCharge) : 0;
       const totalAmount = subtotal + taxTotal + deliveryCharge;
 
       // Create order

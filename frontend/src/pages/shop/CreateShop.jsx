@@ -10,6 +10,7 @@ import {
   DocumentTextIcon,
   PhotoIcon,
   XMarkIcon,
+  ClockIcon,
 } from '@heroicons/react/24/outline';
 import { shopsApi } from '../../api/shops';
 import { BUSINESS_CATEGORIES } from '../../utils/constants';
@@ -26,6 +27,22 @@ const CreateShop = () => {
   const [imagePreviews, setImagePreviews] = useState([]);
   const [phone, setPhone] = useState('');
   const [alternatePhone, setAlternatePhone] = useState('');
+  const [businessHours, setBusinessHours] = useState({
+    monday:    { open: '09:00', close: '21:00', closed: false },
+    tuesday:   { open: '09:00', close: '21:00', closed: false },
+    wednesday: { open: '09:00', close: '21:00', closed: false },
+    thursday:  { open: '09:00', close: '21:00', closed: false },
+    friday:    { open: '09:00', close: '21:00', closed: false },
+    saturday:  { open: '09:00', close: '21:00', closed: false },
+    sunday:    { open: '09:00', close: '21:00', closed: true },
+  });
+
+  const handleHoursChange = (day, field, value) => {
+    setBusinessHours(prev => ({
+      ...prev,
+      [day]: { ...prev[day], [field]: field === 'closed' ? value : value },
+    }));
+  };
   
   const {
     register,
@@ -98,6 +115,13 @@ const CreateShop = () => {
       // Append images
       images.forEach(image => {
         formData.append('images', image);
+      });
+
+      // Append business hours
+      Object.keys(businessHours).forEach(day => {
+        formData.append(`businessHours[${day}][open]`, businessHours[day].open);
+        formData.append(`businessHours[${day}][close]`, businessHours[day].close);
+        formData.append(`businessHours[${day}][closed]`, businessHours[day].closed);
       });
 
       const response = await shopsApi.createShop(formData);
@@ -366,6 +390,70 @@ const CreateShop = () => {
                   <p className="mt-1 text-xs text-secondary-500">
                     Format: 27AAPFU1234F1ZV (15 characters)
                   </p>
+                </div>
+              </div>
+
+              {/* Business Hours */}
+              <div className="border-b pb-6">
+                <h2 className="text-xl font-semibold mb-4 flex items-center">
+                  <ClockIcon className="h-6 w-6 mr-2 text-primary-600" />
+                  Business Hours
+                </h2>
+                <p className="text-sm text-secondary-500 mb-4">
+                  Set your shop's opening and closing hours for each day
+                </p>
+                <div className="space-y-3">
+                  {Object.entries(businessHours).map(([day, hours]) => (
+                    <div
+                      key={day}
+                      className={`flex flex-col sm:flex-row sm:items-center gap-3 p-3 rounded-lg border ${
+                        hours.closed
+                          ? 'bg-secondary-50 border-secondary-200'
+                          : 'bg-white border-secondary-200'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between sm:w-36">
+                        <span className="font-medium capitalize">{day}</span>
+                      </div>
+
+                      <label className="relative inline-flex items-center cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={!hours.closed}
+                          onChange={(e) =>
+                            handleHoursChange(day, 'closed', !e.target.checked)
+                          }
+                          className="sr-only peer"
+                        />
+                        <div className="w-11 h-6 bg-secondary-300 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-secondary-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
+                        <span className="ml-2 text-sm text-secondary-600">
+                          {hours.closed ? 'Closed' : 'Open'}
+                        </span>
+                      </label>
+
+                      {!hours.closed && (
+                        <div className="flex items-center gap-2 flex-1">
+                          <input
+                            type="time"
+                            value={hours.open}
+                            onChange={(e) =>
+                              handleHoursChange(day, 'open', e.target.value)
+                            }
+                            className="input-field !py-1.5 !px-2 text-sm w-32"
+                          />
+                          <span className="text-secondary-400">to</span>
+                          <input
+                            type="time"
+                            value={hours.close}
+                            onChange={(e) =>
+                              handleHoursChange(day, 'close', e.target.value)
+                            }
+                            className="input-field !py-1.5 !px-2 text-sm w-32"
+                          />
+                        </div>
+                      )}
+                    </div>
+                  ))}
                 </div>
               </div>
 

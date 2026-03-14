@@ -394,37 +394,45 @@ class ProductService {
         },
       },
       { $unwind: { path: '$inventory', preserveNullAndEmptyArrays: true } },
+    );
+
+    // Haversine distance using native MongoDB math operators
+    const toRad = (deg) => ({ $multiply: [deg, Math.PI / 180] });
+    const lat1Rad = toRad(lat);
+    const lat2Rad = toRad({ $arrayElemAt: ['$shopDetails.location.coordinates', 1] });
+    const lng2Rad = toRad({ $arrayElemAt: ['$shopDetails.location.coordinates', 0] });
+    const dLat = { $subtract: [lat2Rad, lat1Rad] };
+    const dLng = { $subtract: [lng2Rad, toRad(lng)] };
+    const a = {
+      $add: [
+        { $pow: [{ $sin: { $divide: [dLat, 2] } }, 2] },
+        {
+          $multiply: [
+            { $cos: lat1Rad },
+            { $cos: lat2Rad },
+            { $pow: [{ $sin: { $divide: [dLng, 2] } }, 2] },
+          ],
+        },
+      ],
+    };
+    const distanceExpr = {
+      $multiply: [
+        6371,
+        { $multiply: [2, { $atan2: [{ $sqrt: a }, { $sqrt: { $subtract: [1, a] } }] }] },
+      ],
+    };
+
+    pipeline.push(
       {
         $addFields: {
           availableQuantity: { $ifNull: ['$inventory.availableQuantity', 0] },
           isInStock: { $gt: [{ $ifNull: ['$inventory.availableQuantity', 0] }, 0] },
-          distance: {
-            $function: {
-              body: function(lat1, lon1, lat2, lon2) {
-                const R = 6371;
-                const dLat = (lat2 - lat1) * Math.PI / 180;
-                const dLon = (lon2 - lon1) * Math.PI / 180;
-                const a = 
-                  Math.sin(dLat/2) * Math.sin(dLat/2) +
-                  Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
-                  Math.sin(dLon/2) * Math.sin(dLon/2);
-                const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-                return R * c;
-              },
-              args: [
-                lat,
-                lng,
-                { $arrayElemAt: ['$shopDetails.location.coordinates', 1] },
-                { $arrayElemAt: ['$shopDetails.location.coordinates', 0] },
-              ],
-              lang: 'js',
-            },
-          },
+          distance: distanceExpr,
         },
       },
       {
         $match: {
-          distance: { $lte: radius },
+          distance: { $lte: parseFloat(radius) },
         },
       },
     );

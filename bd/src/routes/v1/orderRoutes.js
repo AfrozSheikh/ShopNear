@@ -28,7 +28,7 @@ router.use(protect);
 // Customer-only routes (admin & shop_owner cannot buy)
 router.post('/', restrictTo(USER_ROLES.CUSTOMER), validate(createOrderValidation), createOrder);
 router.get('/my-orders', restrictTo(USER_ROLES.CUSTOMER), getMyOrders);
-router.patch('/:id/cancel', restrictTo(USER_ROLES.CUSTOMER), validate(objectIdValidation), cancelOrder);
+router.patch('/:orderId/cancel', restrictTo(USER_ROLES.CUSTOMER), cancelOrder);
 router.post('/:id/rate', restrictTo(USER_ROLES.CUSTOMER), validate(objectIdValidation), rateOrder);
 
 // Shop owner routes

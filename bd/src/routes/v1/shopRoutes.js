@@ -26,6 +26,7 @@ const parseNestedBody = (req, res, next) => {
   if (req.body) {
     req.body.address = req.body.address || {};
     req.body.location = req.body.location || {};
+    req.body.businessHours = req.body.businessHours || {};
     for (const key in req.body) {
       if (key.startsWith('address[')) {
         const subKey = key.replace('address[', '').replace(']', '');
@@ -36,6 +37,24 @@ const parseNestedBody = (req, res, next) => {
         const subKey = key.replace('location[', '').replace(']', '');
         req.body.location[subKey] = parseFloat(req.body[key]);
         delete req.body[key];
+      }
+      if (key.startsWith('businessHours[')) {
+        // Parse keys like businessHours[monday][open]
+        const match = key.match(/^businessHours\[(\w+)\]\[(\w+)\]$/);
+        if (match) {
+          const day = match[1];
+          const field = match[2];
+          if (!req.body.businessHours[day]) {
+            req.body.businessHours[day] = {};
+          }
+          let value = req.body[key];
+          // Convert string 'true'/'false' to boolean for the closed field
+          if (field === 'closed') {
+            value = value === 'true';
+          }
+          req.body.businessHours[day][field] = value;
+          delete req.body[key];
+        }
       }
     }
     // Convert flat location to GeoJSON Point

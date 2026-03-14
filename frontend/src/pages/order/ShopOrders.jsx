@@ -14,6 +14,8 @@ import {
   MagnifyingGlassIcon,
   ChevronDownIcon,
   MapPinIcon,
+  CreditCardIcon,
+  BanknotesIcon,
 } from '@heroicons/react/24/outline';
 import { ordersApi } from '../../api/orders';
 import { shopsApi } from '../../api/shops';
@@ -414,11 +416,37 @@ const ShopOrders = () => {
                     </div>
                   </div>
 
-                  {/* Customer Info */}
+                  {/* Customer Info & Payment */}
                   <div className="p-4 border-b">
-                    <p className="font-medium">{order.customer?.fullName}</p>
-                    <p className="text-sm text-secondary-600">{order.customer?.email}</p>
-                    <p className="text-sm text-secondary-600">{order.customer?.phone}</p>
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <p className="font-medium">{order.customer?.fullName}</p>
+                        <p className="text-sm text-secondary-600">{order.customer?.email}</p>
+                        <p className="text-sm text-secondary-600">{order.customer?.phone}</p>
+                      </div>
+                      <div className="flex flex-col items-end gap-1.5">
+                        {order.paymentMethod === 'razorpay' ? (
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-100 text-blue-800 border border-blue-200">
+                            <CreditCardIcon className="h-4 w-4" />
+                            PAID ONLINE
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                            <BanknotesIcon className="h-4 w-4" />
+                            CASH ON DELIVERY
+                          </span>
+                        )}
+                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                          order.paymentStatus === 'success'
+                            ? 'bg-green-100 text-green-700'
+                            : order.paymentStatus === 'pending'
+                            ? 'bg-yellow-100 text-yellow-700'
+                            : 'bg-red-100 text-red-700'
+                        }`}>
+                          Payment: {order.paymentStatus?.charAt(0).toUpperCase() + order.paymentStatus?.slice(1)}
+                        </span>
+                      </div>
+                    </div>
                   </div>
 
                   {/* Delivery Address */}

@@ -1,6 +1,36 @@
+import mongoose from 'mongoose';
 import Shop from '../models/Shop.js';
 import Product from '../models/Product.js';
 import { SHOP_STATUS, MAX_DISTANCE_KM } from '../config/constants.js';
+
+// Native MongoDB Haversine distance calculation (no $function needed)
+const haversineDistance = (lat, lng) => {
+  const toRad = (deg) => ({ $multiply: [deg, Math.PI / 180] });
+  const lat1Rad = toRad(lat);
+  const lng1Rad = toRad(lng);
+  const lat2Rad = toRad({ $arrayElemAt: ['$shopDetails.location.coordinates', 1] });
+  const lng2Rad = toRad({ $arrayElemAt: ['$shopDetails.location.coordinates', 0] });
+  const dLat = { $subtract: [lat2Rad, lat1Rad] };
+  const dLng = { $subtract: [lng2Rad, lng1Rad] };
+  const a = {
+    $add: [
+      { $pow: [{ $sin: { $divide: [dLat, 2] } }, 2] },
+      {
+        $multiply: [
+          { $cos: lat1Rad },
+          { $cos: lat2Rad },
+          { $pow: [{ $sin: { $divide: [dLng, 2] } }, 2] },
+        ],
+      },
+    ],
+  };
+  return {
+    $multiply: [
+      6371, // Earth radius in km
+      { $multiply: [2, { $atan2: [{ $sqrt: a }, { $sqrt: { $subtract: [1, a] } }] }] },
+    ],
+  };
+};
 
 class SearchService {
   // Search shops
@@ -122,7 +152,7 @@ class SearchService {
 
     // Get total count
     const countPipeline = [...pipeline];
-    countPipeline.splice(-3, 3); // Remove sort, skip, limit, project
+    countPipeline.splice(-4, 4); // Remove sort, skip, limit, project
     countPipeline.push({ $count: 'total' });
     const countResult = await Shop.aggregate(countPipeline);
     const total = countResult[0]?.total || 0;
@@ -211,28 +241,7 @@ class SearchService {
     if (lat && lng) {
       pipeline.push({
         $addFields: {
-          distance: {
-            $function: {
-              body: function(lat1, lon1, lat2, lon2) {
-                const R = 6371;
-                const dLat = (lat2 - lat1) * Math.PI / 180;
-                const dLon = (lon2 - lon1) * Math.PI / 180;
-                const a = 
-                  Math.sin(dLat/2) * Math.sin(dLat/2) +
-                  Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
-                  Math.sin(dLon/2) * Math.sin(dLon/2);
-                const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-                return R * c;
-              },
-              args: [
-                lat,
-                lng,
-                { $arrayElemAt: ['$shopDetails.location.coordinates', 1] },
-                { $arrayElemAt: ['$shopDetails.location.coordinates', 0] },
-              ],
-              lang: 'js',
-            },
-          },
+          distance: haversineDistance(lat, lng),
         },
       });
 
@@ -240,7 +249,7 @@ class SearchService {
       if (radius) {
         pipeline.push({
           $match: {
-            distance: { $lte: radius },
+            distance: { $lte: parseFloat(radius) },
           },
         });
       }
@@ -325,7 +334,7 @@ class SearchService {
 
     // Get total count
     const countPipeline = [...pipeline];
-    countPipeline.splice(-3, 3); // Remove sort, skip, limit, project
+    countPipeline.splice(-4, 4); // Remove sort, skip, limit, project
     countPipeline.push({ $count: 'total' });
     const countResult = await Product.aggregate(countPipeline);
     const total = countResult[0]?.total || 0;

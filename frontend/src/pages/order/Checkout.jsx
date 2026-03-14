@@ -228,6 +228,7 @@ const Checkout = () => {
           quantity: item.quantity,
         })),
         paymentMethod,
+        deliveryCharge,
         deliveryDetails: {
           address: deliveryAddress,
           contactNumber,

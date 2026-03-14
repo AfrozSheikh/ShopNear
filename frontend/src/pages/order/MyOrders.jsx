@@ -9,12 +9,32 @@ import {
   TruckIcon,
   EyeIcon,
   StarIcon,
+  CreditCardIcon,
+  BanknotesIcon,
 } from '@heroicons/react/24/outline';
 import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
 import { ordersApi } from '../../api/orders';
 import { formatCurrency, formatDate, formatRelativeTime } from '../../utils/helpers';
 import { ORDER_STATUS, ORDER_STATUS_COLORS } from '../../utils/constants';
 import toast from 'react-hot-toast';
+
+const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
+
+const PLACEHOLDER_IMAGE = 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" fill="%23e2e8f0"><rect width="800" height="600"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="32" fill="%2394a3b8">No Image</text></svg>'
+);
+
+const getImageUrl = (url) => {
+  if (!url) return PLACEHOLDER_IMAGE;
+  if (url.startsWith('data:')) return url;
+  if (url.startsWith('http')) return url;
+  return `${API_BASE}${url.startsWith('/') ? '' : '/'}${url}`;
+};
+
+const handleImgError = (e) => {
+  e.target.onerror = null;
+  e.target.src = PLACEHOLDER_IMAGE;
+};
 
 const MyOrders = () => {
   const [orders, setOrders] = useState([]);
@@ -89,7 +109,6 @@ const MyOrders = () => {
 
   const handleReorder = async (order) => {
     try {
-      // Create new order with same items
       const orderData = {
         shopId: order.shop._id,
         items: order.items.map(item => ({
@@ -99,12 +118,23 @@ const MyOrders = () => {
         paymentMethod: order.paymentMethod,
         deliveryDetails: order.deliveryDetails,
       };
-
       await ordersApi.createOrder(orderData);
       toast.success('Order placed successfully!');
       fetchOrders();
     } catch (error) {
       toast.error('Failed to reorder');
+    }
+  };
+
+  const handleCancelOrder = async (orderId) => {
+    const reason = prompt('Please tell us why you want to cancel:');
+    if (!reason) return;
+    try {
+      await ordersApi.cancelOrder(orderId, reason);
+      toast.success('Order cancelled successfully');
+      fetchOrders();
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Failed to cancel order');
     }
   };
 
@@ -260,9 +290,10 @@ const MyOrders = () => {
                       className="flex items-center space-x-3 hover:text-primary-600"
                     >
                       <img
-                        src={order.shop.images?.[0]?.url || '/images/shop-placeholder.jpg'}
+                        src={getImageUrl(order.shop.images?.[0]?.url)}
                         alt={order.shop.name}
                         className="w-10 h-10 object-cover rounded-lg"
+                        onError={handleImgError}
                       />
                       <div>
                         <p className="font-semibold">{order.shop.name}</p>
@@ -271,8 +302,22 @@ const MyOrders = () => {
                     </Link>
                   </div>
 
-                  {/* Order Items Preview */}
+                  {/* Order Items Preview + Payment */}
                   <div className="p-4 border-b">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                      <span className="text-xs font-medium text-secondary-500">Items</span>
+                      {order.paymentMethod === 'razorpay' ? (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold bg-blue-100 text-blue-800">
+                          <CreditCardIcon className="h-3.5 w-3.5" />
+                          Paid Online
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">
+                          <BanknotesIcon className="h-3.5 w-3.5" />
+                          Cash on Delivery
+                        </span>
+                      )}
+                    </div>
                     <div className="space-y-2">
                       {order.items.slice(0, 2).map((item, idx) => (
                         <div key={idx} className="flex justify-between text-sm">
@@ -310,7 +355,15 @@ const MyOrders = () => {
                       )}
                     </div>
                     <div className="flex items-center space-x-3">
-                      {order.status === ORDER_STATUS.REQUESTED && (
+                      {[ORDER_STATUS.REQUESTED, ORDER_STATUS.ACCEPTED].includes(order.status) && (
+                        <button
+                          onClick={() => handleCancelOrder(order._id)}
+                          className="text-sm text-red-600 hover:text-red-700 font-medium"
+                        >
+                          Cancel Order
+                        </button>
+                      )}
+                      {order.status === ORDER_STATUS.COMPLETED && (
                         <button
                           onClick={() => handleReorder(order)}
                           className="text-sm text-primary-600 hover:text-primary-700"

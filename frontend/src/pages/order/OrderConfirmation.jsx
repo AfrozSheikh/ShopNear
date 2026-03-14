@@ -15,6 +15,24 @@ import { formatCurrency, formatDate } from '../../utils/helpers';
 import { ORDER_STATUS_COLORS, PAYMENT_STATUS_COLORS } from '../../utils/constants';
 import toast from 'react-hot-toast';
 
+const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
+
+const PLACEHOLDER_IMAGE = 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" fill="%23e2e8f0"><rect width="800" height="600"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="32" fill="%2394a3b8">No Image</text></svg>'
+);
+
+const getImageUrl = (url) => {
+  if (!url) return PLACEHOLDER_IMAGE;
+  if (url.startsWith('data:')) return url;
+  if (url.startsWith('http')) return url;
+  return `${API_BASE}${url.startsWith('/') ? '' : '/'}${url}`;
+};
+
+const handleImgError = (e) => {
+  e.target.onerror = null;
+  e.target.src = PLACEHOLDER_IMAGE;
+};
+
 const OrderConfirmation = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -156,9 +174,10 @@ const OrderConfirmation = () => {
               </h3>
               <div className="flex items-center space-x-4">
                 <img
-                  src={order.shop.images?.[0]?.url || '/images/shop-placeholder.jpg'}
+                  src={getImageUrl(order.shop.images?.[0]?.url)}
                   alt={order.shop.name}
                   className="w-16 h-16 object-cover rounded-lg"
+                  onError={handleImgError}
                 />
                 <div>
                   <Link to={`/shops/${order.shop._id}`} className="font-semibold hover:text-primary-600">

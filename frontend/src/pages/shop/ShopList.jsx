@@ -15,6 +15,24 @@ import { BUSINESS_CATEGORIES } from '../../utils/constants';
 import toast from 'react-hot-toast';
 import InfiniteScroll from 'react-infinite-scroll-component';
 
+const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
+
+const PLACEHOLDER_IMAGE = 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" fill="%23e2e8f0"><rect width="800" height="600"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="32" fill="%2394a3b8">No Image</text></svg>'
+);
+
+const getImageUrl = (url) => {
+  if (!url) return PLACEHOLDER_IMAGE;
+  if (url.startsWith('data:')) return url;
+  if (url.startsWith('http')) return url;
+  return `${API_BASE}${url.startsWith('/') ? '' : '/'}${url}`;
+};
+
+const handleImgError = (e) => {
+  e.target.onerror = null;
+  e.target.src = PLACEHOLDER_IMAGE;
+};
+
 const ShopList = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { location, getCurrentLocation } = useLocation();
@@ -403,9 +421,10 @@ const ShopList = () => {
                 >
                   <div className="relative h-48 overflow-hidden">
                     <img
-                      src={shop.images?.[0]?.url || '/images/shop-placeholder.jpg'}
+                      src={getImageUrl(shop.images?.[0]?.url)}
                       alt={shop.name}
                       className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                      onError={handleImgError}
                     />
                     {shop.distance && (
                       <span className="absolute top-2 right-2 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-semibold shadow-lg">
