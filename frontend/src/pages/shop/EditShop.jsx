@@ -12,6 +12,9 @@ import {
   XMarkIcon,
   ArrowPathIcon,
   CheckCircleIcon,
+  InformationCircleIcon,
+  ShieldCheckIcon,
+  TruckIcon,
 } from '@heroicons/react/24/outline';
 import { shopsApi } from '../../api/shops';
 import { BUSINESS_CATEGORIES, SHOP_STATUS } from '../../utils/constants';
@@ -227,28 +230,35 @@ const EditShop = () => {
   return (
     <div className="min-h-screen bg-secondary-50 py-12">
       <div className="container-custom">
-        <div className="max-w-3xl mx-auto">
+        <div className="max-w-4xl mx-auto">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="card p-8"
+            initial={{ opacity: 0, scale: 0.98 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="bg-white/90 backdrop-blur-2xl p-6 sm:p-10 rounded-[2rem] shadow-xl border border-secondary-100 relative overflow-hidden"
           >
+            {/* Decorative Background Blob */}
+            <div className="absolute top-0 right-0 -mr-20 -mt-20 w-64 h-64 bg-primary-100/50 rounded-full blur-3xl -z-10"></div>
+            <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 bg-blue-100/50 rounded-full blur-3xl -z-10"></div>
+
             {/* Header */}
-            <div className="text-center mb-8">
-              <div className="bg-primary-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
-                <BuildingStorefrontIcon className="h-10 w-10 text-primary-600" />
+            <div className="text-center mb-10">
+              <div className="relative inline-block mb-4 group">
+                <div className="absolute inset-0 bg-primary-200 rounded-3xl rotate-6 transition-transform group-hover:rotate-12"></div>
+                <div className="bg-gradient-to-br from-white to-primary-50 w-24 h-24 rounded-3xl flex items-center justify-center relative shadow-sm border border-primary-100">
+                  <BuildingStorefrontIcon className="h-12 w-12 text-primary-600" />
+                </div>
               </div>
-              <h1 className="text-3xl font-bold mb-2">Edit Shop</h1>
-              <p className="text-secondary-600">
-                Update your shop information
+              <h1 className="text-4xl font-extrabold text-secondary-900 mb-3 tracking-tight">Edit Shop</h1>
+              <p className="text-secondary-500 text-lg max-w-xl mx-auto mb-6">
+                Update your shop information and keep your customers informed.
               </p>
               
               {/* Status Badge */}
-              <div className="mt-4 flex justify-center">
+              <div className="flex justify-center flex-col items-center">
                 {getStatusBadge(shop.status)}
                 {shop.statusReason && (
-                  <p className="mt-2 text-sm text-secondary-600">
-                    Reason: {shop.statusReason}
+                  <p className="mt-3 text-sm font-medium text-red-600 bg-red-50 px-3 py-1.5 rounded-lg border border-red-100 inline-block">
+                    <span className="font-bold mr-1">Reason:</span> {shop.statusReason}
                   </p>
                 )}
               </div>
@@ -267,10 +277,15 @@ const EditShop = () => {
             )}
 
             {/* Form */}
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
               {/* Basic Information */}
-              <div className="border-b pb-6">
-                <h2 className="text-xl font-semibold mb-4">Basic Information</h2>
+              <div className="bg-secondary-50/50 p-6 sm:p-8 rounded-2xl border border-secondary-100">
+                <h2 className="text-xl font-bold text-secondary-900 mb-6 flex items-center">
+                  <div className="bg-primary-100 p-2 rounded-xl mr-3">
+                    <InformationCircleIcon className="h-5 w-5 text-primary-700" />
+                  </div>
+                  Basic Information
+                </h2>
                 
                 {/* Shop Name */}
                 <div className="mb-4">
@@ -332,8 +347,13 @@ const EditShop = () => {
               </div>
 
               {/* Contact Information */}
-              <div className="border-b pb-6">
-                <h2 className="text-xl font-semibold mb-4">Contact Information</h2>
+              <div className="bg-secondary-50/50 p-6 sm:p-8 rounded-2xl border border-secondary-100">
+                <h2 className="text-xl font-bold text-secondary-900 mb-6 flex items-center">
+                  <div className="bg-emerald-100 p-2 rounded-xl mr-3">
+                    <PhoneIcon className="h-5 w-5 text-emerald-700" />
+                  </div>
+                  Contact Information
+                </h2>
 
                 {/* Phone Number */}
                 <div className="mb-4">
@@ -391,8 +411,13 @@ const EditShop = () => {
               </div>
 
               {/* Location */}
-              <div className="border-b pb-6">
-                <h2 className="text-xl font-semibold mb-4">Shop Location</h2>
+              <div className="bg-secondary-50/50 p-6 sm:p-8 rounded-2xl border border-secondary-100">
+                <h2 className="text-xl font-bold text-secondary-900 mb-6 flex items-center">
+                  <div className="bg-amber-100 p-2 rounded-xl mr-3">
+                    <MapPinIcon className="h-5 w-5 text-amber-700" />
+                  </div>
+                  Shop Location
+                </h2>
 
                 {/* Current Location Display */}
                 {!useNewLocation && shop.location && (
@@ -486,8 +511,13 @@ const EditShop = () => {
               </div>
 
               {/* GST Information */}
-              <div className="border-b pb-6">
-                <h2 className="text-xl font-semibold mb-4">GST Information</h2>
+              <div className="bg-secondary-50/50 p-6 sm:p-8 rounded-2xl border border-secondary-100">
+                <h2 className="text-xl font-bold text-secondary-900 mb-6 flex items-center">
+                  <div className="bg-indigo-100 p-2 rounded-xl mr-3">
+                    <ShieldCheckIcon className="h-5 w-5 text-indigo-700" />
+                  </div>
+                  GST Information
+                </h2>
 
                 <div>
                   <label className="block text-sm font-medium text-secondary-700 mb-2">
@@ -512,8 +542,13 @@ const EditShop = () => {
               </div>
 
               {/* Delivery Settings */}
-              <div className="border-b pb-6">
-                <h2 className="text-xl font-semibold mb-4">Delivery Settings</h2>
+              <div className="bg-secondary-50/50 p-6 sm:p-8 rounded-2xl border border-secondary-100">
+                <h2 className="text-xl font-bold text-secondary-900 mb-6 flex items-center">
+                  <div className="bg-teal-100 p-2 rounded-xl mr-3">
+                    <TruckIcon className="h-5 w-5 text-teal-700" />
+                  </div>
+                  Delivery Settings
+                </h2>
 
                 {/* Delivery Availability */}
                 <div className="mb-4">
@@ -566,8 +601,13 @@ const EditShop = () => {
               </div>
 
               {/* Shop Images */}
-              <div>
-                <h2 className="text-xl font-semibold mb-4">Shop Images</h2>
+              <div className="bg-secondary-50/50 p-6 sm:p-8 rounded-2xl border border-secondary-100">
+                <h2 className="text-xl font-bold text-secondary-900 mb-6 flex items-center">
+                  <div className="bg-rose-100 p-2 rounded-xl mr-3">
+                    <PhotoIcon className="h-5 w-5 text-rose-700" />
+                  </div>
+                  Shop Images
+                </h2>
 
                 {/* Existing Images */}
                 {existingImages.length > 0 && (
@@ -648,18 +688,18 @@ const EditShop = () => {
               </div>
 
               {/* Form Actions */}
-              <div className="flex space-x-4 pt-6">
+              <div className="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 pt-6">
                 <button
                   type="button"
                   onClick={() => navigate(-1)}
-                  className="flex-1 btn-secondary"
+                  className="flex-1 py-3 px-6 bg-white border border-secondary-200 text-secondary-700 rounded-xl font-bold hover:bg-secondary-50 transition-colors shadow-sm"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="flex-1 btn-primary"
+                  className="flex-1 py-3 px-6 bg-primary-600 text-white rounded-xl font-bold hover:bg-primary-700 transition-colors shadow-sm shadow-primary-600/20 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {submitting ? (
                     <div className="flex items-center justify-center">
@@ -680,16 +720,23 @@ const EditShop = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
-              className="mt-6 card p-6 border-red-200"
+              className="mt-6 bg-white/80 backdrop-blur-xl p-6 sm:p-8 rounded-2xl border border-red-200 shadow-sm relative overflow-hidden group"
             >
-              <h3 className="text-lg font-semibold text-red-600 mb-2">Danger Zone</h3>
-              <p className="text-sm text-secondary-600 mb-4">
-                Once you delete your shop, all associated data will be permanently removed.
-                This action cannot be undone.
+              <div className="absolute top-0 right-0 -mr-10 -mt-10 w-32 h-32 bg-red-100/50 rounded-full blur-2xl -z-10 group-hover:bg-red-200/50 transition-colors duration-500"></div>
+              
+              <h3 className="text-xl font-bold text-red-700 mb-3 flex items-center">
+                <svg className="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+                Danger Zone
+              </h3>
+              <p className="text-secondary-600 mb-5 max-w-2xl leading-relaxed">
+                Once you delete your shop, all associated data, including products, inventory, and order history will be permanently removed.
+                <span className="font-bold text-red-600 ml-1">This action cannot be undone.</span>
               </p>
               <button
                 onClick={() => {
-                  if (window.confirm('Are you sure you want to delete this shop?')) {
+                  if (window.confirm('Are you absolutely sure you want to delete this shop?')) {
                     shopsApi.deleteShop(id)
                       .then(() => {
                         toast.success('Shop deleted successfully');
@@ -698,9 +745,9 @@ const EditShop = () => {
                       .catch(() => toast.error('Failed to delete shop'));
                   }
                 }}
-                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
+                className="px-6 py-2.5 bg-red-600 text-white font-bold tracking-wide rounded-xl hover:bg-red-700 transition-colors shadow-sm shadow-red-600/20"
               >
-                Delete Shop
+                Delete Shop Permanently
               </button>
             </motion.div>
           )}

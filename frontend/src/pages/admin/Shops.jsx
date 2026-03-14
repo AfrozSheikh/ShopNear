@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { motion, AnimatePresence } from 'framer-motion';
 import api from '../../services/api';
 import toast from 'react-hot-toast';
 import { format } from 'date-fns';
@@ -8,11 +9,19 @@ import {
   XCircleIcon,
   EyeIcon,
   MapPinIcon,
+  BuildingStorefrontIcon,
+  ClockIcon,
+  NoSymbolIcon,
+  DocumentTextIcon,
+  EnvelopeIcon,
+  PhoneIcon,
+  MagnifyingGlassIcon,
 } from '@heroicons/react/24/outline';
 
 function AdminShops() {
   const [selectedShop, setSelectedShop] = useState(null);
   const [filter, setFilter] = useState('pending');
+  const [searchQuery, setSearchQuery] = useState('');
   const queryClient = useQueryClient();
 
   const { data, isLoading } = useQuery({
@@ -38,158 +47,204 @@ function AdminShops() {
     },
   });
 
-  const getStatusColor = (status) => {
+  const getStatusBadge = (status) => {
     switch (status) {
       case 'pending':
-        return 'bg-yellow-100 text-yellow-800';
+        return <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-amber-100 text-amber-800 border border-amber-200">Pending Review</span>;
       case 'approved':
-        return 'bg-green-100 text-green-800';
+        return <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200">Approved</span>;
       case 'rejected':
-        return 'bg-red-100 text-red-800';
+        return <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-700 border border-red-200">Rejected</span>;
       case 'suspended':
-        return 'bg-orange-100 text-orange-800';
+        return <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-orange-100 text-orange-800 border border-orange-200">Suspended</span>;
       default:
-        return 'bg-gray-100 text-gray-800';
+        return <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-secondary-100 text-secondary-800 border border-secondary-200">{status}</span>;
     }
   };
 
+  const filteredShops = data?.shops?.filter(shop => {
+    const searchString = `${shop.name} ${shop.ownerId?.email} ${shop.businessDetails?.category}`.toLowerCase();
+    return searchString.includes(searchQuery.toLowerCase());
+  });
+
   if (isLoading) {
     return (
-      <div className="flex justify-center items-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      <div className="space-y-6">
+        <div className="animate-pulse space-y-6">
+          <div className="h-8 bg-secondary-200 rounded w-1/4"></div>
+          <div className="h-16 bg-secondary-200 rounded-xl"></div>
+          <div className="space-y-4">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="h-32 bg-secondary-200 rounded-2xl"></div>
+            ))}
+          </div>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold text-gray-900">Shop Management</h1>
-        <p className="mt-1 text-sm text-gray-500">
-          Verify and manage shop registrations
+    <div className="space-y-6 pb-10">
+      <motion.div
+         initial={{ opacity: 0, y: 20 }}
+         animate={{ opacity: 1, y: 0 }}
+      >
+        <h1 className="text-3xl font-bold tracking-tight text-secondary-900 mb-2">Shop Management</h1>
+        <p className="text-secondary-500 text-sm">
+          Overview, verify, and filter registered shops across the platform.
         </p>
-      </div>
+      </motion.div>
 
-      {/* Filters */}
-      <div className="bg-white shadow rounded-lg p-4">
-        <div className="flex space-x-4">
-          <button
-            onClick={() => setFilter('pending')}
-            className={`px-4 py-2 text-sm font-medium rounded-md ${
-              filter === 'pending'
-                ? 'bg-yellow-100 text-yellow-800'
-                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-            }`}
-          >
-            Pending ({data?.pendingCount || 0})
-          </button>
-          <button
-            onClick={() => setFilter('approved')}
-            className={`px-4 py-2 text-sm font-medium rounded-md ${
-              filter === 'approved'
-                ? 'bg-green-100 text-green-800'
-                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-            }`}
-          >
-            Approved
-          </button>
-          <button
-            onClick={() => setFilter('rejected')}
-            className={`px-4 py-2 text-sm font-medium rounded-md ${
-              filter === 'rejected'
-                ? 'bg-red-100 text-red-800'
-                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-            }`}
-          >
-            Rejected
-          </button>
+      {/* Filters & Search */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.1 }}
+        className="bg-white/80 backdrop-blur-xl shadow-sm rounded-2xl p-4 border border-secondary-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+      >
+        <div className="flex flex-wrap gap-2">
+          {['pending', 'approved', 'rejected'].map((f) => (
+            <button
+              key={f}
+              onClick={() => setFilter(f)}
+              className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors capitalize ${
+                filter === f
+                  ? f === 'pending' ? 'bg-amber-100 text-amber-800' 
+                    : f === 'approved' ? 'bg-emerald-100 text-emerald-800'
+                    : 'bg-red-100 text-red-800'
+                  : 'bg-secondary-50 text-secondary-600 hover:bg-secondary-100'
+              }`}
+            >
+              {f} {f === 'pending' ? `(${data?.pendingCount || 0})` : ''}
+            </button>
+          ))}
         </div>
-      </div>
+
+        <div className="relative">
+           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+             <MagnifyingGlassIcon className="h-5 w-5 text-secondary-400" />
+           </div>
+           <input
+             type="text"
+             placeholder="Search shops..."
+             value={searchQuery}
+             onChange={(e) => setSearchQuery(e.target.value)}
+             className="block w-full pl-10 pr-3 py-2 border border-secondary-200 rounded-lg leading-5 bg-white placeholder-secondary-400 focus:outline-none focus:ring-1 focus:ring-primary-500 focus:border-primary-500 sm:text-sm transition-shadow"
+           />
+        </div>
+      </motion.div>
 
       {/* Shops List */}
-      <div className="bg-white shadow overflow-hidden sm:rounded-md">
-        <ul className="divide-y divide-gray-200">
-          {data?.shops?.map((shop) => (
-            <li key={shop._id} className="px-4 py-4 sm:px-6">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center flex-1">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.2 }}
+        className="space-y-4"
+      >
+        {filteredShops?.length === 0 ? (
+          <div className="bg-white/80 backdrop-blur-xl p-16 rounded-2xl border border-secondary-100 shadow-sm text-center">
+            <BuildingStorefrontIcon className="h-16 w-16 text-secondary-300 mx-auto mb-4" />
+            <h3 className="text-xl font-bold text-secondary-900 mb-2">No Shops Found</h3>
+            <p className="text-secondary-500">
+              We couldn't find any shops matching your current filters and search criteria.
+            </p>
+          </div>
+        ) : (
+          filteredShops?.map((shop, index) => (
+            <motion.div
+              key={shop._id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.05 }}
+              className="bg-white rounded-2xl border border-secondary-100 shadow-sm hover:shadow-md transition-shadow duration-300 overflow-hidden group"
+            >
+              <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                <div className="flex items-start sm:items-center flex-1 space-x-5">
                   <div className="flex-shrink-0">
-                    <div className="h-12 w-12 rounded-full bg-blue-600 flex items-center justify-center text-white text-lg font-bold">
+                    <div className="h-14 w-14 rounded-2xl bg-primary-50 border border-primary-100 flex items-center justify-center text-primary-600 text-xl font-bold uppercase">
                       {shop.name[0]}
                     </div>
                   </div>
-                  <div className="ml-4 flex-1">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-sm font-medium text-gray-900">{shop.name}</p>
-                        <div className="flex items-center mt-1">
-                          <MapPinIcon className="h-4 w-4 text-gray-400" />
-                          <span className="ml-1 text-xs text-gray-500">
-                            {shop.address.city}, {shop.address.state}
-                          </span>
-                        </div>
-                      </div>
-                      <div className="flex items-center space-x-4">
-                        <span className={`px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(shop.status)}`}>
-                          {shop.status.toUpperCase()}
-                        </span>
-                        <button
-                          onClick={() => setSelectedShop(shop)}
-                          className="text-blue-600 hover:text-blue-900"
-                        >
-                          <EyeIcon className="h-5 w-5" />
-                        </button>
-                      </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center space-x-3 mb-1">
+                      <h3 className="text-lg font-bold text-secondary-900 truncate group-hover:text-primary-600 transition-colors">
+                        {shop.name}
+                      </h3>
+                      {getStatusBadge(shop.status)}
                     </div>
-                    <div className="mt-2 grid grid-cols-3 gap-4 text-xs text-gray-500">
-                      <div>
-                        <span className="font-medium">Owner:</span> {shop.ownerId?.email}
-                      </div>
-                      <div>
-                        <span className="font-medium">Category:</span> {shop.businessDetails.category}
-                      </div>
-                      <div>
-                        <span className="font-medium">Registered:</span> {format(new Date(shop.createdAt), 'MMM dd, yyyy')}
-                      </div>
+                    <div className="flex items-center text-sm text-secondary-500">
+                      <MapPinIcon className="h-4 w-4 mr-1 text-secondary-400 shrink-0" />
+                      <span className="truncate">
+                        {shop.address?.city}, {shop.address?.state}
+                      </span>
+                    </div>
+                    
+                    <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                       <div className="flex items-center text-secondary-600">
+                         <span className="font-semibold mr-1 uppercase tracking-wider text-[10px] text-secondary-400">Owner:</span>
+                         <span className="truncate">{shop.ownerId?.email}</span>
+                       </div>
+                       <div className="flex items-center text-secondary-600">
+                         <span className="font-semibold mr-1 uppercase tracking-wider text-[10px] text-secondary-400">Category:</span>
+                         <span className="capitalize w-max">{shop.businessDetails?.category}</span>
+                       </div>
+                       <div className="flex items-center text-secondary-600">
+                         <span className="font-semibold mr-1 uppercase tracking-wider text-[10px] text-secondary-400">Reg:</span>
+                         <span>{format(new Date(shop.createdAt), 'MMM dd, yyyy')}</span>
+                       </div>
                     </div>
                   </div>
                 </div>
+
+                <div className="flex items-center space-x-3 sm:pl-6 sm:border-l border-secondary-100 shrink-0">
+                   <button
+                     onClick={() => setSelectedShop(shop)}
+                     className="flex items-center px-4 py-2 bg-primary-50 text-primary-700 font-semibold text-sm rounded-xl hover:bg-primary-600 hover:text-white transition-colors"
+                   >
+                     <EyeIcon className="h-4 w-4 mr-1.5" />
+                     View Details
+                   </button>
+                </div>
               </div>
 
-              {/* Quick action buttons for pending shops */}
+              {/* Quick action buttons for pending shops inline (optional representation) */}
               {shop.status === 'pending' && (
-                <div className="mt-4 flex space-x-2">
+                <div className="bg-amber-50/50 px-6 py-3 border-t border-amber-100 flex items-center justify-end space-x-3">
+                  <span className="text-xs font-semibold text-amber-600 mr-auto uppercase tracking-wider flex items-center">
+                     <ClockIcon className="h-4 w-4 mr-1" /> Needs Verification
+                  </span>
                   <button
-                    onClick={() => verifyShopMutation.mutate({ shopId: shop._id, status: 'approved' })}
-                    className="inline-flex items-center px-3 py-1 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-green-600 hover:bg-green-700"
+                    onClick={() => {
+                      const reason = window.prompt('Please provide rejection reason (required):');
+                      if (reason?.trim()) {
+                        verifyShopMutation.mutate({ shopId: shop._id, status: 'rejected', reason });
+                      } else if (reason !== null) {
+                         toast.error('Rejection reason is required.');
+                      }
+                    }}
+                    className="inline-flex items-center px-3 py-1.5 border border-red-200 text-xs font-bold rounded-lg text-red-700 bg-white hover:bg-red-50 transition-colors"
                   >
-                    <CheckCircleIcon className="h-4 w-4 mr-1" />
-                    Approve
+                    <XCircleIcon className="h-4 w-4 mr-1" /> Reject
                   </button>
                   <button
                     onClick={() => {
-                      const reason = window.prompt('Please provide rejection reason:');
-                      if (reason) {
-                        verifyShopMutation.mutate({
-                          shopId: shop._id,
-                          status: 'rejected',
-                          reason,
-                        });
-                      }
+                        if(window.confirm(`Are you sure you want to approve ${shop.name}?`)) {
+                           verifyShopMutation.mutate({ shopId: shop._id, status: 'approved', reason: 'Approved by admin' });
+                        }
                     }}
-                    className="inline-flex items-center px-3 py-1 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-red-600 hover:bg-red-700"
-                    >
-                      <XCircleIcon className="h-4 w-4 mr-1" />
-                      Reject
-                    </button>
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
-        </div>
-  
-        {/* Shop Details Modal */}
+                    className="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-bold rounded-lg text-white bg-emerald-600 hover:bg-emerald-700 transition-colors shadow-sm"
+                  >
+                    <CheckCircleIcon className="h-4 w-4 mr-1" /> Approve
+                  </button>
+                </div>
+              )}
+            </motion.div>
+          ))
+        )}
+      </motion.div>
+
+      {/* Shop Details Modal */}
+      <AnimatePresence>
         {selectedShop && (
           <ShopDetailsModal
             shop={selectedShop}
@@ -203,216 +258,258 @@ function AdminShops() {
             }
           />
         )}
-      </div>
-    );
-  }
-  
-  // Shop Details Modal
-  function ShopDetailsModal({ shop, onClose, onVerify }) {
-    const [reason, setReason] = useState('');
-  
-    return (
-      <div className="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center p-4 z-50">
-        <div className="bg-white rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto">
-          <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
-            <h3 className="text-lg font-medium text-gray-900">
-              Shop Details: {shop.name}
-            </h3>
-            <button
-              onClick={onClose}
-              className="text-gray-400 hover:text-gray-500"
-            >
-              ×
-            </button>
+      </AnimatePresence>
+    </div>
+  );
+}
+
+// Shop Details Modal
+function ShopDetailsModal({ shop, onClose, onVerify }) {
+  const [reason, setReason] = useState('');
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <motion.div 
+         initial={{ opacity: 0 }}
+         animate={{ opacity: 1 }}
+         exit={{ opacity: 0 }}
+         className="absolute inset-0 bg-secondary-900/40 backdrop-blur-sm" 
+         onClick={onClose} 
+      />
+      <motion.div 
+        initial={{ opacity: 0, scale: 0.95, y: 10 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.95, y: 10 }}
+        className="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto relative z-10 shadow-xl"
+      >
+        <div className="sticky top-0 bg-white/80 backdrop-blur-xl border-b border-secondary-100 px-6 py-4 flex justify-between items-center z-20">
+          <div>
+             <h3 className="text-xl font-bold text-secondary-900 flex items-center">
+               <BuildingStorefrontIcon className="h-6 w-6 mr-2 text-primary-500" />
+               Shop Overview
+             </h3>
+             <p className="text-sm font-medium text-secondary-500">{shop.name}</p>
           </div>
-  
-          <div className="px-6 py-4">
-            {/* Shop Information */}
-            <div className="grid grid-cols-2 gap-6 mb-6">
-              <div>
-                <h4 className="text-sm font-medium text-gray-700 mb-2">Basic Information</h4>
-                <div className="bg-gray-50 rounded-lg p-4 space-y-2">
-                  <p className="text-sm">
-                    <span className="font-medium">Name:</span> {shop.name}
-                  </p>
-                  <p className="text-sm">
-                    <span className="font-medium">Category:</span> {shop.businessDetails.category}
-                  </p>
-                  <p className="text-sm">
-                    <span className="font-medium">GST Number:</span> {shop.businessDetails.gstNumber || 'N/A'}
-                  </p>
-                  <p className="text-sm">
-                    <span className="font-medium">PAN Number:</span> {shop.businessDetails.panNumber || 'N/A'}
-                  </p>
-                </div>
-              </div>
-  
-              <div>
-                <h4 className="text-sm font-medium text-gray-700 mb-2">Contact Information</h4>
-                <div className="bg-gray-50 rounded-lg p-4 space-y-2">
-                  <p className="text-sm">
-                    <span className="font-medium">Phone:</span> {shop.contact.phone}
-                  </p>
-                  <p className="text-sm">
-                    <span className="font-medium">Email:</span> {shop.contact.email || 'N/A'}
-                  </p>
-                  <p className="text-sm">
-                    <span className="font-medium">Website:</span> {shop.contact.website || 'N/A'}
-                  </p>
-                </div>
-              </div>
-            </div>
-  
-            {/* Address */}
-            <div className="mb-6">
-              <h4 className="text-sm font-medium text-gray-700 mb-2">Address</h4>
-              <div className="bg-gray-50 rounded-lg p-4">
-                <p className="text-sm">
-                  {shop.address.street}, {shop.address.landmark && `${shop.address.landmark}, `}
-                  {shop.address.city}, {shop.address.state} - {shop.address.zipCode}
-                </p>
-                <p className="text-sm text-gray-500 mt-1">Country: {shop.address.country}</p>
-              </div>
-            </div>
-  
-            {/* Owner Information */}
-            <div className="mb-6">
-              <h4 className="text-sm font-medium text-gray-700 mb-2">Owner Information</h4>
-              <div className="bg-gray-50 rounded-lg p-4">
-                <p className="text-sm">
-                  <span className="font-medium">Name:</span> {shop.ownerId?.profile?.firstName} {shop.ownerId?.profile?.lastName}
-                </p>
-                <p className="text-sm">
-                  <span className="font-medium">Email:</span> {shop.ownerId?.email}
-                </p>
-                <p className="text-sm">
-                  <span className="font-medium">Phone:</span> {shop.ownerId?.profile?.phone || 'N/A'}
-                </p>
-                <p className="text-sm">
-                  <span className="font-medium">Joined:</span> {format(new Date(shop.ownerId?.createdAt), 'MMM dd, yyyy')}
-                </p>
-              </div>
-            </div>
-  
-            {/* Documents */}
-            {(shop.businessDetails.gstNumber || shop.businessDetails.panNumber) && (
-              <div className="mb-6">
-                <h4 className="text-sm font-medium text-gray-700 mb-2">Business Documents</h4>
-                <div className="bg-gray-50 rounded-lg p-4">
-                  {shop.businessDetails.gstNumber && (
-                    <p className="text-sm mb-1">
-                      <span className="font-medium">GST Certificate:</span>{' '}
-                      <a href="#" className="text-blue-600 hover:text-blue-800">View Document</a>
-                    </p>
-                  )}
-                  {shop.businessDetails.panNumber && (
-                    <p className="text-sm">
-                      <span className="font-medium">PAN Card:</span>{' '}
-                      <a href="#" className="text-blue-600 hover:text-blue-800">View Document</a>
-                    </p>
-                  )}
-                </div>
-              </div>
-            )}
-  
-            {/* Action Buttons for Pending Shops */}
-            {shop.status === 'pending' && (
-              <div className="border-t border-gray-200 pt-4">
-                <h4 className="text-sm font-medium text-gray-700 mb-2">Verification Action</h4>
-                <div className="flex space-x-4">
-                  <button
-                    onClick={() => onVerify('approved')}
-                    className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700"
-                  >
-                    <CheckCircleIcon className="h-4 w-4 mr-2" />
-                    Approve Shop
-                  </button>
-                  <div className="flex-1">
-                    <input
-                      type="text"
-                      value={reason}
-                      onChange={(e) => setReason(e.target.value)}
-                      placeholder="Rejection reason (required)"
-                      className="block w-full rounded-md border-gray-300 shadow-sm focus:border-red-500 focus:ring-red-500 sm:text-sm"
-                    />
+          <button
+            onClick={onClose}
+            className="text-secondary-400 hover:text-secondary-600 transition-colors p-1 bg-secondary-50 rounded-full hover:bg-secondary-100"
+          >
+            <XCircleIcon className="h-7 w-7" />
+          </button>
+        </div>
+
+        <div className="px-8 py-6 space-y-8">
+          {/* Top Section Info */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="space-y-6">
+               <div>
+                  <h4 className="text-xs font-bold text-secondary-400 uppercase tracking-wider mb-2 border-b border-secondary-100 pb-1">Business Credentials</h4>
+                  <div className="bg-secondary-50 rounded-xl p-5 border border-secondary-100 space-y-4">
+                    <div>
+                      <p className="text-xs text-secondary-500 font-medium">Registered Name</p>
+                      <p className="text-base font-semibold text-secondary-900">{shop.name}</p>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <p className="text-xs text-secondary-500 font-medium">Category</p>
+                        <p className="text-sm font-semibold text-secondary-900 capitalize px-2 py-0.5 bg-white border border-secondary-200 rounded inline-block">{shop.businessDetails?.category}</p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-secondary-500 font-medium">Status</p>
+                        <span className={`inline-block mt-0.5 px-2 py-0.5 text-xs font-semibold rounded-full capitalize ${
+                           shop.status === 'approved' ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' :
+                           shop.status === 'pending' ? 'bg-amber-100 text-amber-800 border border-amber-200' :
+                           'bg-red-100 text-red-800 border border-red-200'
+                        }`}>
+                           {shop.status}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <p className="text-xs text-secondary-500 font-medium flex items-center"><DocumentTextIcon className="h-3.5 w-3.5 mr-1"/>GSTIN</p>
+                        <p className="text-sm font-mono font-medium text-secondary-900">{shop.businessDetails?.gstNumber || 'N/A'}</p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-secondary-500 font-medium flex items-center"><DocumentTextIcon className="h-3.5 w-3.5 mr-1"/>PAN</p>
+                        <p className="text-sm font-mono font-medium text-secondary-900">{shop.businessDetails?.panNumber || 'N/A'}</p>
+                      </div>
+                    </div>
                   </div>
-                  <button
-                    onClick={() => {
-                      if (!reason) {
-                        toast.error('Please provide a rejection reason');
-                        return;
-                      }
-                      onVerify('rejected', reason);
-                    }}
-                    className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-600 hover:bg-red-700"
-                  >
-                    <XCircleIcon className="h-4 w-4 mr-2" />
-                    Reject
-                  </button>
-                </div>
-              </div>
-            )}
-  
-            {/* Status History */}
-            {shop.statusHistory && shop.statusHistory.length > 0 && (
-              <div className="mt-6 border-t border-gray-200 pt-4">
-                <h4 className="text-sm font-medium text-gray-700 mb-2">Status History</h4>
-                <div className="flow-root">
-                  <ul className="-mb-8">
-                    {shop.statusHistory.map((event, idx) => (
-                      <li key={idx}>
-                        <div className="relative pb-8">
-                          {idx !== shop.statusHistory.length - 1 && (
-                            <span
-                              className="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200"
-                              aria-hidden="true"
-                            />
-                          )}
-                          <div className="relative flex space-x-3">
-                            <div>
-                              <span className={`h-8 w-8 rounded-full flex items-center justify-center ring-8 ring-white ${
-                                event.status === 'approved' ? 'bg-green-500' :
-                                event.status === 'rejected' ? 'bg-red-500' :
-                                'bg-yellow-500'
-                              }`}>
-                                {event.status === 'approved' ? (
-                                  <CheckCircleIcon className="h-5 w-5 text-white" />
-                                ) : event.status === 'rejected' ? (
-                                  <XCircleIcon className="h-5 w-5 text-white" />
-                                ) : (
-                                  <ClockIcon className="h-5 w-5 text-white" />
-                                )}
-                              </span>
-                            </div>
-                            <div className="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
-                              <div>
-                                <p className="text-sm text-gray-500">
-                                  {event.status.charAt(0).toUpperCase() + event.status.slice(1)}
-                                  {event.reason && (
-                                    <span className="font-medium text-gray-700">
-                                      {' '} - {event.reason}
-                                    </span>
-                                  )}
+               </div>
+
+               <div>
+                 <h4 className="text-xs font-bold text-secondary-400 uppercase tracking-wider mb-2 border-b border-secondary-100 pb-1">Owner Profile</h4>
+                 <div className="bg-blue-50/50 rounded-xl p-5 border border-blue-100/50">
+                    <p className="text-base font-bold text-secondary-900 mb-3">
+                       {shop.ownerId?.profile?.firstName} {shop.ownerId?.profile?.lastName}
+                    </p>
+                    <div className="space-y-2">
+                       <p className="text-sm font-medium text-secondary-700 flex items-center">
+                          <EnvelopeIcon className="h-4 w-4 mr-2 text-primary-500" />
+                          {shop.ownerId?.email}
+                       </p>
+                       <p className="text-sm font-medium text-secondary-700 flex items-center">
+                          <PhoneIcon className="h-4 w-4 mr-2 text-primary-500" />
+                          {shop.ownerId?.profile?.phone || 'Not Provided'}
+                       </p>
+                       <p className="text-xs text-secondary-500 mt-2 block pt-2 border-t border-blue-100">
+                          Joined on {format(new Date(shop.ownerId?.createdAt || Date.now()), 'MMM dd, yyyy')}
+                       </p>
+                    </div>
+                 </div>
+               </div>
+            </div>
+
+            <div className="space-y-6">
+               <div>
+                  <h4 className="text-xs font-bold text-secondary-400 uppercase tracking-wider mb-2 border-b border-secondary-100 pb-1">Primary Location</h4>
+                  <div className="bg-white rounded-xl p-5 border border-secondary-200 shadow-sm relative overflow-hidden">
+                    <div className="absolute top-0 right-0 p-4 opacity-5">
+                       <MapPinIcon className="h-24 w-24" />
+                    </div>
+                    <div className="relative z-10 space-y-1">
+                       <p className="text-secondary-900 font-medium leading-relaxed">
+                         {shop.address?.street}
+                       </p>
+                       {shop.address?.landmark && (
+                         <p className="text-secondary-600 text-sm">Landmark: {shop.address.landmark}</p>
+                       )}
+                       <p className="text-secondary-900 font-semibold">
+                         {shop.address?.city}, {shop.address?.state} {shop.address?.zipCode}
+                       </p>
+                       <p className="text-secondary-500 text-sm mt-2 font-medium">{shop.address?.country}</p>
+                    </div>
+                  </div>
+               </div>
+
+               <div>
+                  <h4 className="text-xs font-bold text-secondary-400 uppercase tracking-wider mb-2 border-b border-secondary-100 pb-1">Public Contact Info</h4>
+                  <div className="bg-secondary-50 rounded-xl p-5 border border-secondary-100 grid grid-cols-2 gap-4">
+                     <div>
+                        <p className="text-xs text-secondary-500 font-medium uppercase tracking-wider">Phone</p>
+                        <p className="text-sm font-semibold text-secondary-900">{shop.contact?.phone}</p>
+                     </div>
+                     <div>
+                        <p className="text-xs text-secondary-500 font-medium uppercase tracking-wider">Email</p>
+                        <p className="text-sm font-semibold text-secondary-900">{shop.contact?.email || 'N/A'}</p>
+                     </div>
+                     {shop.contact?.website && (
+                       <div className="col-span-2">
+                          <p className="text-xs text-secondary-500 font-medium uppercase tracking-wider">Website</p>
+                          <a href={shop.contact.website} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-primary-600 hover:underline">
+                            {shop.contact.website}
+                          </a>
+                       </div>
+                     )}
+                  </div>
+               </div>
+            </div>
+          </div>
+
+          {/* Verification Timeline / History */}
+          {shop.statusHistory && shop.statusHistory.length > 0 && (
+            <div className="mt-8 pt-8 border-t border-secondary-100">
+              <h4 className="text-base font-bold text-secondary-900 mb-6">Status History Timeline</h4>
+              <div className="flow-root">
+                <ul className="-mb-8">
+                  {shop.statusHistory.map((event, idx) => (
+                    <li key={idx}>
+                      <div className="relative pb-8">
+                        {idx !== shop.statusHistory.length - 1 && (
+                          <span
+                            className="absolute top-5 left-5 -ml-px h-full w-0.5 bg-secondary-200"
+                            aria-hidden="true"
+                          />
+                        )}
+                        <div className="relative flex items-start space-x-4">
+                          <div className="relative">
+                            <span className={`h-10 w-10 rounded-full flex items-center justify-center ring-8 ring-white shadow-sm ${
+                              event.status === 'approved' ? 'bg-emerald-100' :
+                              event.status === 'rejected' ? 'bg-red-100' :
+                              'bg-amber-100'
+                            }`}>
+                              {event.status === 'approved' ? (
+                                <CheckCircleIcon className="h-6 w-6 text-emerald-600" />
+                              ) : event.status === 'rejected' ? (
+                                <XCircleIcon className="h-6 w-6 text-red-600" />
+                              ) : (
+                                <ClockIcon className="h-6 w-6 text-amber-600" />
+                              )}
+                            </span>
+                          </div>
+                          <div className="min-w-0 flex-1 py-1.5 flex flex-col sm:flex-row sm:justify-between sm:items-center bg-white border border-secondary-100 p-4 rounded-xl shadow-sm">
+                            <div className="mb-2 sm:mb-0">
+                              <p className="text-sm font-bold text-secondary-900 capitalize">
+                                Application {event.status}
+                              </p>
+                              {event.reason && (
+                                <p className="text-sm text-secondary-600 mt-1">
+                                  <span className="font-medium text-secondary-500 mr-1">Reason:</span>
+                                  {event.reason}
                                 </p>
-                              </div>
-                              <div className="text-right text-sm whitespace-nowrap text-gray-500">
-                                <time dateTime={event.timestamp}>
-                                  {format(new Date(event.timestamp), 'MMM dd, yyyy')}
-                                </time>
-                              </div>
+                              )}
+                            </div>
+                            <div className="text-left sm:text-right text-xs font-semibold text-secondary-400 whitespace-nowrap bg-secondary-50 px-2.5 py-1 rounded inline-block">
+                              <time dateTime={event.timestamp}>
+                                {format(new Date(event.timestamp), 'MMM dd, yyyy • hh:mm a')}
+                              </time>
                             </div>
                           </div>
                         </div>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
               </div>
-            )}
-          </div>
+            </div>
+          )}
         </div>
-      </div>
-    );
-  }
-  
-  export default AdminShops;
+
+        {/* Action Buttons for Pending Shops */}
+        {shop.status === 'pending' && (
+          <div className="sticky bottom-0 bg-white/95 backdrop-blur-xl border-t border-secondary-200 px-6 py-5 z-20">
+            <h4 className="text-sm font-bold text-secondary-900 mb-3 uppercase tracking-wider flex items-center">
+              <ShieldCheckIcon className="h-5 w-5 mr-1.5 text-primary-500" /> Admin Action Required
+            </h4>
+            <div className="flex flex-col sm:flex-row gap-4">
+              <div className="flex-1 relative">
+                <input
+                  type="text"
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  placeholder="Include a reason (required for rejection)..."
+                  className="block w-full rounded-xl border-secondary-300 shadow-sm focus:border-red-500 focus:ring-red-500 sm:text-sm py-3 px-4 transition-shadow bg-secondary-50"
+                />
+              </div>
+              <div className="flex gap-3 shrink-0">
+                <button
+                  onClick={() => {
+                    if (!reason.trim()) {
+                      toast.error('Please provide a specific rejection reason in the input field above.');
+                      return;
+                    }
+                    onVerify('rejected', reason);
+                  }}
+                  className="flex items-center justify-center px-6 py-3 border border-red-200 text-sm font-bold rounded-xl text-red-600 hover:bg-red-50 hover:border-red-300 transition-colors shadow-sm bg-white"
+                >
+                  <NoSymbolIcon className="h-5 w-5 mr-2" />
+                  Decline
+                </button>
+                <button
+                  onClick={() => onVerify('approved', reason || 'Verified and approved by admin')}
+                  className="flex items-center justify-center px-8 py-3 border border-transparent text-sm font-bold rounded-xl shadow-sm text-white bg-emerald-600 hover:bg-emerald-700 transition-colors shadow-emerald-600/20"
+                >
+                  <CheckCircleIcon className="h-5 w-5 mr-2" />
+                  Approve Registration
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </motion.div>
+    </div>
+  );
+}
+
+export default AdminShops;

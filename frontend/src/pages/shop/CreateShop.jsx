@@ -11,6 +11,8 @@ import {
   PhotoIcon,
   XMarkIcon,
   ClockIcon,
+  ShieldCheckIcon,
+  InformationCircleIcon,
 } from '@heroicons/react/24/outline';
 import { shopsApi } from '../../api/shops';
 import { BUSINESS_CATEGORIES } from '../../utils/constants';
@@ -138,28 +140,40 @@ const CreateShop = () => {
   return (
     <div className="min-h-screen bg-secondary-50 py-12">
       <div className="container-custom">
-        <div className="max-w-3xl mx-auto">
+        <div className="max-w-4xl mx-auto">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="card p-8"
+            initial={{ opacity: 0, scale: 0.98 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="bg-white/90 backdrop-blur-2xl p-6 sm:p-10 rounded-[2rem] shadow-xl border border-secondary-100 relative overflow-hidden"
           >
+            {/* Decorative Background Blob */}
+            <div className="absolute top-0 right-0 -mr-20 -mt-20 w-64 h-64 bg-primary-100/50 rounded-full blur-3xl -z-10"></div>
+            <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 bg-blue-100/50 rounded-full blur-3xl -z-10"></div>
+
             {/* Header */}
-            <div className="text-center mb-8">
-              <div className="bg-primary-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
-                <BuildingStorefrontIcon className="h-10 w-10 text-primary-600" />
+            <div className="text-center mb-10">
+              <div className="relative inline-block mb-4 group">
+                <div className="absolute inset-0 bg-primary-200 rounded-3xl rotate-6 transition-transform group-hover:rotate-12"></div>
+                <div className="bg-gradient-to-br from-white to-primary-50 w-24 h-24 rounded-3xl flex items-center justify-center relative shadow-sm border border-primary-100">
+                  <BuildingStorefrontIcon className="h-12 w-12 text-primary-600" />
+                </div>
               </div>
-              <h1 className="text-3xl font-bold mb-2">Register Your Shop</h1>
-              <p className="text-secondary-600">
-                Fill in the details below to list your shop on ShopNear
+              <h1 className="text-4xl font-extrabold text-secondary-900 mb-3 tracking-tight">Register Your Shop</h1>
+              <p className="text-secondary-500 text-lg max-w-xl mx-auto">
+                Join ShopNear and start reaching more local customers today. Fill in your shop details below.
               </p>
             </div>
 
             {/* Form */}
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
               {/* Basic Information */}
-              <div className="border-b pb-6">
-                <h2 className="text-xl font-semibold mb-4">Basic Information</h2>
+              <div className="bg-secondary-50/50 p-6 sm:p-8 rounded-2xl border border-secondary-100">
+                <h2 className="text-xl font-bold text-secondary-900 mb-6 flex items-center">
+                  <div className="bg-primary-100 p-2 rounded-xl mr-3">
+                    <InformationCircleIcon className="h-5 w-5 text-primary-700" />
+                  </div>
+                  Basic Information
+                </h2>
                 
                 {/* Shop Name */}
                 <div className="mb-4">
@@ -221,8 +235,13 @@ const CreateShop = () => {
               </div>
 
               {/* Contact Information */}
-              <div className="border-b pb-6">
-                <h2 className="text-xl font-semibold mb-4">Contact Information</h2>
+              <div className="bg-secondary-50/50 p-6 sm:p-8 rounded-2xl border border-secondary-100">
+                <h2 className="text-xl font-bold text-secondary-900 mb-6 flex items-center">
+                  <div className="bg-emerald-100 p-2 rounded-xl mr-3">
+                    <PhoneIcon className="h-5 w-5 text-emerald-700" />
+                  </div>
+                  Contact Information
+                </h2>
 
                 {/* Phone Number */}
                 <div className="mb-4">
@@ -280,8 +299,13 @@ const CreateShop = () => {
               </div>
 
               {/* Location */}
-              <div className="border-b pb-6">
-                <h2 className="text-xl font-semibold mb-4">Shop Location</h2>
+              <div className="bg-secondary-50/50 p-6 sm:p-8 rounded-2xl border border-secondary-100">
+                <h2 className="text-xl font-bold text-secondary-900 mb-6 flex items-center">
+                  <div className="bg-amber-100 p-2 rounded-xl mr-3">
+                    <MapPinIcon className="h-5 w-5 text-amber-700" />
+                  </div>
+                  Shop Location
+                </h2>
 
                 {/* Location Detection */}
                 <div className="mb-4">
@@ -365,8 +389,13 @@ const CreateShop = () => {
               </div>
 
               {/* GST Information */}
-              <div className="border-b pb-6">
-                <h2 className="text-xl font-semibold mb-4">GST Information</h2>
+              <div className="bg-secondary-50/50 p-6 sm:p-8 rounded-2xl border border-secondary-100">
+                <h2 className="text-xl font-bold text-secondary-900 mb-6 flex items-center">
+                  <div className="bg-indigo-100 p-2 rounded-xl mr-3">
+                    <ShieldCheckIcon className="h-5 w-5 text-indigo-700" />
+                  </div>
+                  GST Information
+                </h2>
 
                 <div>
                   <label className="block text-sm font-medium text-secondary-700 mb-2">
@@ -394,9 +423,11 @@ const CreateShop = () => {
               </div>
 
               {/* Business Hours */}
-              <div className="border-b pb-6">
-                <h2 className="text-xl font-semibold mb-4 flex items-center">
-                  <ClockIcon className="h-6 w-6 mr-2 text-primary-600" />
+              <div className="bg-secondary-50/50 p-6 sm:p-8 rounded-2xl border border-secondary-100">
+                <h2 className="text-xl font-bold text-secondary-900 mb-2 flex items-center">
+                  <div className="bg-teal-100 p-2 rounded-xl mr-3">
+                    <ClockIcon className="h-5 w-5 text-teal-700" />
+                  </div>
                   Business Hours
                 </h2>
                 <p className="text-sm text-secondary-500 mb-4">
@@ -458,8 +489,13 @@ const CreateShop = () => {
               </div>
 
               {/* Shop Images */}
-              <div>
-                <h2 className="text-xl font-semibold mb-4">Shop Images</h2>
+              <div className="bg-secondary-50/50 p-6 sm:p-8 rounded-2xl border border-secondary-100">
+                <h2 className="text-xl font-bold text-secondary-900 mb-6 flex items-center">
+                  <div className="bg-rose-100 p-2 rounded-xl mr-3">
+                    <PhotoIcon className="h-5 w-5 text-rose-700" />
+                  </div>
+                  Shop Images
+                </h2>
 
                 {/* Image Upload */}
                 <div className="mb-4">
@@ -512,18 +548,18 @@ const CreateShop = () => {
               </div>
 
               {/* Submit Button */}
-              <div className="flex space-x-4 pt-6">
+              <div className="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 pt-6">
                 <button
                   type="button"
                   onClick={() => navigate(-1)}
-                  className="flex-1 btn-secondary"
+                  className="flex-1 py-3 px-6 bg-white border border-secondary-200 text-secondary-700 rounded-xl font-bold hover:bg-secondary-50 transition-colors shadow-sm"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={loading || !userLocation}
-                  className="flex-1 btn-primary"
+                  className="flex-1 py-3 px-6 bg-primary-600 text-white rounded-xl font-bold hover:bg-primary-700 transition-colors shadow-sm shadow-primary-600/20 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {loading ? (
                     <div className="flex items-center justify-center">
@@ -531,7 +567,7 @@ const CreateShop = () => {
                       Creating...
                     </div>
                   ) : (
-                    'Create Shop'
+                    'Register Shop'
                   )}
                 </button>
               </div>
