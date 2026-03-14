@@ -217,7 +217,7 @@ const InventoryList = () => {
         {isShopOwner && (
           <div className="flex flex-wrap items-center gap-3">
             <Link
-              to={`/shop/${shopId}/bulk-upload`}
+              to={`/dashboard/shop/${shopId}/bulk-upload`}
               className="inline-flex items-center justify-center px-4 py-2.5 bg-white border border-primary-200 text-primary-700 font-semibold rounded-xl hover:bg-primary-50 transition-colors shadow-sm"
             >
               <svg className="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -226,7 +226,7 @@ const InventoryList = () => {
               Bulk Upload
             </Link>
             <Link
-              to={`/shop/${shopId}/create-product`}
+              to={`/dashboard/shop/${shopId}/create-product`}
               className="inline-flex items-center justify-center px-5 py-2.5 bg-primary-600 text-white font-bold rounded-xl hover:bg-primary-700 transition-colors shadow-sm shadow-primary-600/20"
             >
               <PlusIcon className="h-5 w-5 mr-2" />
@@ -288,15 +288,12 @@ const InventoryList = () => {
 
       {/* Quick Actions */}
       <div className="flex flex-wrap gap-3">
-        <Link
-          to={`/shop/${shopId}/low-stock`}
-          className="inline-flex items-center justify-center px-4 py-2 bg-amber-100 hover:bg-amber-200 text-amber-800 font-semibold rounded-xl transition-colors shadow-sm"
-        >
+        <Link to={`/dashboard/shop/${shopId}/low-stock`} className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${location.pathname.includes('/low-stock') ? 'bg-primary-100 text-primary-700' : 'text-secondary-600 hover:bg-secondary-100'}`}>
           <ExclamationTriangleIcon className="h-5 w-5 mr-2" />
           View Low Stock Alerts
         </Link>
         <Link
-          to={`/shop/${shopId}/bulk-update-inventory`}
+          to={`/dashboard/shop/${shopId}/bulk-update-inventory`}
           className="inline-flex items-center justify-center px-4 py-2 bg-white border border-secondary-200 text-secondary-700 font-semibold rounded-xl hover:bg-secondary-50 transition-colors shadow-sm"
         >
           <svg className="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -305,7 +302,7 @@ const InventoryList = () => {
           Bulk Update
         </Link>
         <Link
-          to={`/shop/${shopId}/products`}
+          to={`/dashboard/shop/${shopId}/products`}
           className="inline-flex items-center justify-center px-4 py-2 bg-white border border-secondary-200 text-secondary-700 font-semibold rounded-xl hover:bg-secondary-50 transition-colors shadow-sm"
         >
           Manage Products
@@ -445,7 +442,7 @@ const InventoryList = () => {
           </p>
           {!searchTerm && !filters.category && !filters.lowStock && !filters.outOfStock && (
             <Link
-              to={`/shop/${shopId}/create-product`}
+              to={`/dashboard/shop/${shopId}/create-product`}
               className="inline-flex items-center justify-center px-6 py-3 bg-primary-600 text-white font-bold rounded-xl hover:bg-primary-700 transition-colors shadow-sm shadow-primary-600/20"
             >
               <PlusIcon className="h-5 w-5 mr-2" />

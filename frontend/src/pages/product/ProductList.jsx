@@ -179,7 +179,7 @@ const ProductList = () => {
         {isShopOwner && (
           <div className="flex flex-wrap items-center gap-3">
             <Link
-              to={`/shop/${shopId}/bulk-upload`}
+              to={`/dashboard/shop/${shopId}/bulk-upload`}
               className="inline-flex items-center justify-center px-4 py-2.5 bg-white border border-primary-200 text-primary-700 font-semibold rounded-xl hover:bg-primary-50 transition-colors shadow-sm"
             >
               <svg className="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -188,7 +188,7 @@ const ProductList = () => {
               Bulk Upload
             </Link>
             <Link
-              to={`/shop/${shopId}/create-product`}
+              to={`/dashboard/shop/${shopId}/create-product`}
               className="inline-flex items-center justify-center px-5 py-2.5 bg-primary-600 text-white font-bold rounded-xl hover:bg-primary-700 transition-colors shadow-sm shadow-primary-600/20"
             >
               <PlusIcon className="h-5 w-5 mr-2" />
@@ -415,7 +415,7 @@ const ProductList = () => {
           </p>
           {isShopOwner && !searchTerm && !filters.category && !filters.inStock && (
             <Link
-              to={`/shop/${shopId}/create-product`}
+              to={`/dashboard/shop/${shopId}/create-product`}
               className="inline-flex items-center justify-center px-6 py-3 bg-primary-600 text-white font-bold rounded-xl hover:bg-primary-700 transition-colors shadow-sm shadow-primary-600/20"
             >
               <PlusIcon className="h-5 w-5 mr-2" />
@@ -527,7 +527,7 @@ const ProductList = () => {
                   ) : (
                     <>
                       <Link
-                        to={`/shop/${shopId}/update-inventory/${product._id}`}
+                        to={`/dashboard/shop/${shopId}/update-inventory/${product._id}`}
                         className="p-2 text-secondary-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-colors shrink-0 tooltip-trigger"
                         title="Update Inventory"
                       >
@@ -536,7 +536,7 @@ const ProductList = () => {
                         </svg>
                       </Link>
                       <Link
-                        to={`/shop/${shopId}/edit-product/${product._id}`}
+                        to={`/dashboard/shop/${shopId}/edit-product/${product._id}`}
                         className="p-2 text-secondary-500 hover:text-primary-600 hover:bg-primary-50 rounded-xl transition-colors shrink-0"
                         title="Edit Product"
                       >

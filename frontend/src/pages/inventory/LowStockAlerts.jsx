@@ -268,13 +268,13 @@ const LowStockAlerts = () => {
           {/* Quick Actions */}
           <div className="mt-8 flex justify-center space-x-4">
             <Link
-              to={`/shop/${shopId}/inventory`}
+              to={`/dashboard/shop/${shopId}/inventory`}
               className="btn-secondary"
             >
               View All Inventory
             </Link>
             <Link
-              to={`/shop/${shopId}/bulk-update-inventory`}
+              to={`/dashboard/shop/${shopId}/bulk-update-inventory`}
               className="btn-primary"
             >
               Bulk Update Stock

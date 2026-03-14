@@ -133,7 +133,7 @@ const ShopLayout = () => {
           </div>
           
           <div className="flex items-center space-x-4">
-            <Link to="/sell" className="hidden sm:inline-flex items-center px-4 py-2 bg-gradient-to-r from-primary-500 to-purple-600 rounded-lg text-white text-sm font-medium shadow-sm hover:shadow-md transition-shadow">
+            <Link to="/dashboard/create-shop" className="hidden sm:inline-flex items-center px-4 py-2 bg-gradient-to-r from-primary-500 to-purple-600 rounded-lg text-white text-sm font-medium shadow-sm hover:shadow-md transition-shadow">
                Add New Shop
             </Link>
             <Link to="/" className="text-sm font-medium text-secondary-500 hover:text-primary-600 transition-colors hidden sm:block">

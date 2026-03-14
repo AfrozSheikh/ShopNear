@@ -461,25 +461,25 @@ const ShopDetails = () => {
                 <h3 className="font-semibold mb-4">Owner Actions</h3>
                 <div className="space-y-2">
                   <Link
-                    to={`/edit-shop/${shop._id}`}
+                    to={`/dashboard/edit-shop/${shop._id}`}
                     className="block w-full px-4 py-2 text-center bg-primary-600 text-white rounded-lg hover:bg-primary-700"
                   >
                     Edit Shop
                   </Link>
                   <Link
-                    to={`/shop/${shop._id}/products`}
+                    to={`/dashboard/shop/${shop._id}/products`}
                     className="block w-full px-4 py-2 text-center border border-primary-600 text-primary-600 rounded-lg hover:bg-primary-50"
                   >
                     Manage Products
                   </Link>
                   <Link
-                    to={`/shop/${shop._id}/inventory`}
+                    to={`/dashboard/shop/${shop._id}/inventory`}
                     className="block w-full px-4 py-2 text-center border border-primary-600 text-primary-600 rounded-lg hover:bg-primary-50"
                   >
                     Manage Inventory
                   </Link>
                   <Link
-                    to={`/shop/${shop._id}/orders`}
+                    to={`/dashboard/shop/${shop._id}/orders`}
                     className="block w-full px-4 py-2 text-center border border-primary-600 text-primary-600 rounded-lg hover:bg-primary-50"
                   >
                     View Orders
