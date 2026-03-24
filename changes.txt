@@ -1,0 +1,14 @@
+P - Pending
+OK - Verified
+R - Remaining
+VP - Verification Pending
+
+ T - live location updation button is not there in whole application (add in navbar)   -- VP
+ T - shop deletion is not working    -- VP
+ T - admin - shop owner should only see their respective dashboard --VP
+ T - shop location is not properly shown to the user -- R
+ T - if one shop owner create the multiple shop then admin not  able to see it -- VP
+ T - proper sepration of the shop , user , shopowner required -- R
+ T -    
+
+

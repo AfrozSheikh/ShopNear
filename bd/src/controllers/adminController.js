@@ -176,3 +176,48 @@ export const cleanupOldLogs = catchAsync(async (req, res, next) => {
     data: result,
   });
 });
+
+export const getAllShops = catchAsync(async (req, res, next) => {
+  const { page = 1, limit = 20, status, search, owner } = req.query;
+  const skip = (page - 1) * limit;
+
+  const filter = {};
+  
+  if (status && status !== 'all') {
+    filter.status = status;
+  }
+
+  if (owner) {
+    filter.owner = owner;
+  }
+
+  if (search) {
+    filter.$or = [
+      { name: { $regex: search, $options: 'i' } },
+      { 'address.city': { $regex: search, $options: 'i' } },
+    ];
+  }
+
+  const [shops, total] = await Promise.all([
+    Shop.find(filter)
+      .populate('owner', 'fullName email phone')
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(parseInt(limit))
+      .lean(),
+    Shop.countDocuments(filter),
+  ]);
+
+  res.status(200).json({
+    status: 'success',
+    data: {
+      shops,
+      pagination: {
+        page: parseInt(page),
+        limit: parseInt(limit),
+        total,
+        pages: Math.ceil(total / limit),
+      },
+    },
+  });
+});

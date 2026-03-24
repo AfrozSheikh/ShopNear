@@ -70,7 +70,7 @@ class ShopService {
     const { page = 1, limit = 10, status } = query;
     const skip = (page - 1) * limit;
 
-    const filter = { owner: ownerId };
+    const filter = { owner: ownerId, isActive: { $ne: false } };
     if (status) {
       filter.status = status;
     }
@@ -192,30 +192,31 @@ class ShopService {
         throw new AppError('You do not own this shop', 403);
       }
 
-      // Check if shop has active orders
+      // Delete associated data as promised in frontend
+      const Product = (await import('../models/Product.js')).default;
+      const Inventory = (await import('../models/Inventory.js')).default;
       const Order = (await import('../models/Order.js')).default;
-      const activeOrders = await Order.findOne({
-        shop: shopId,
-        status: { $in: ['requested', 'accepted'] },
-      }).session(session);
 
-      if (activeOrders) {
-        throw new AppError('Cannot delete shop with active orders', 400);
-      }
+      // Delete all products
+      await Product.deleteMany({ shop: shopId }).session(session);
 
-      // Soft delete - just mark as inactive
-      shop.isActive = false;
-      shop.status = SHOP_STATUS.SUSPENDED;
-      await shop.save({ session });
+      // Delete all inventory
+      await Inventory.deleteMany({ shop: shopId }).session(session);
 
-      // Audit log
+      // Delete all orders
+      await Order.deleteMany({ shop: shopId }).session(session);
+
+      // Delete the shop itself
+      await Shop.findByIdAndDelete(shopId).session(session);
+
+      // Audit log for deletion
       await AuditLog.log({
         user: { _id: ownerId },
         action: 'delete',
         entityType: 'Shop',
         entityId: shop._id,
-        changes: { before: { isActive: true }, after: { isActive: false } },
-        metadata: { method: 'deleteShop' },
+        changes: { before: shop.toObject(), after: null },
+        metadata: { method: 'deleteShop', cascade: ['Products', 'Inventory', 'Orders'] },
         shop: shop._id,
       }, session);
 

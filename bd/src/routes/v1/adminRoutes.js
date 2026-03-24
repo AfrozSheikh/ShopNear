@@ -7,6 +7,7 @@ import {
   getAuditSummary,
   getSystemHealth,
   cleanupOldLogs,
+  getAllShops,
 } from '../../controllers/adminController.js';
 import { protect, restrictTo } from '../../middleware/auth.js';
 import { USER_ROLES } from '../../config/constants.js';
@@ -25,6 +26,9 @@ router.get('/system/health', getSystemHealth);
 // User management
 router.get('/users', getUsers);
 router.patch('/users/:userId/status', validate(objectIdValidation), updateUserStatus);
+
+// Shop management
+router.get('/shops', getAllShops);
 
 // Audit logs
 router.get('/audit/logs', getAuditLogs);

@@ -70,7 +70,7 @@ const Navbar = () => {
   };
 
   const handleLocationClick = () => {
-    if (!location) getCurrentLocation();
+    getCurrentLocation();
   };
 
   const getMenuItems = () => {
@@ -177,7 +177,7 @@ const Navbar = () => {
                     </svg>
                     <span>Detecting…</span>
                   </span>
-                ) : location ? 'Location set ✓' : 'Set location'}
+                ) : location ? 'Update Location' : 'Set location'}
               </span>
               {!location && <ChevronDownIcon className="h-3.5 w-3.5 text-secondary-400" />}
             </motion.button>
@@ -438,7 +438,7 @@ const Navbar = () => {
                     <MapPinIcon className={`h-5 w-5 ${location ? 'text-emerald-500' : 'text-secondary-400'}`} />
                     {location && <span className="pulse-ring" />}
                   </div>
-                  <span>{locationLoading ? 'Detecting…' : location ? 'Location set ✓' : 'Set location'}</span>
+                  <span>{locationLoading ? 'Detecting…' : location ? 'Update Location' : 'Set location'}</span>
                 </motion.button>
               </div>
 

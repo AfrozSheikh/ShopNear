@@ -42,4 +42,10 @@ export const adminApi = {
     const response = await axios.post('/admin/audit/cleanup', { days });
     return response.data;
   },
+
+  // Get all shops (admin view)
+  getAllShops: async (params = {}) => {
+    const response = await axios.get('/admin/shops', { params });
+    return response.data;
+  },
 };

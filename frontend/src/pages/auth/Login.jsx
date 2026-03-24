@@ -19,8 +19,15 @@ const Login = () => {
   const onSubmit = async (data) => {
     try {
       setLoading(true);
-      await login(data.email, data.password);
-      navigate(from, { replace: true });
+      const res = await login(data.email, data.password);
+      
+      let redirectPath = from;
+      if (from === '/') {
+        if (res.user.role === 'admin') redirectPath = '/admin/dashboard';
+        else if (res.user.role === 'shop_owner') redirectPath = '/dashboard/my-shops';
+      }
+      
+      navigate(redirectPath, { replace: true });
     } catch (error) {
       // Error is handled in auth context
     } finally {

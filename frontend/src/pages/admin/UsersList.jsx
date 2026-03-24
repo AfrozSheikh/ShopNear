@@ -15,7 +15,8 @@ import {
   MagnifyingGlassIcon,
   EnvelopeIcon,
   PhoneIcon,
-  ChartBarIcon
+  ChartBarIcon,
+  BuildingStorefrontIcon
 } from '@heroicons/react/24/outline';
 
 const UsersList = () => {
@@ -327,6 +328,26 @@ const UsersList = () => {
 // User Management Modal inline
 function UserManagementModal({ user, onClose, onAction }) {
   const [selectedAction, setSelectedAction] = useState('');
+  const [userShops, setUserShops] = useState([]);
+  const [loadingShops, setLoadingShops] = useState(false);
+
+  useEffect(() => {
+    if (user.role === 'shop_owner') {
+      fetchUserShops();
+    }
+  }, [user]);
+
+  const fetchUserShops = async () => {
+    try {
+      setLoadingShops(true);
+      const response = await adminApi.getAllShops({ owner: user._id });
+      setUserShops(response.data.shops);
+    } catch (error) {
+      toast.error('Failed to load user shops');
+    } finally {
+      setLoadingShops(false);
+    }
+  };
 
   const handleConfirm = () => {
     if (selectedAction === 'activate') {
@@ -397,6 +418,42 @@ function UserManagementModal({ user, onClose, onAction }) {
               </div>
             </div>
           </div>
+
+          {/* User's Shops Summary (If Shop Owner) */}
+          {user.role === 'shop_owner' && (
+            <div className="mb-6">
+              <h4 className="text-sm font-bold text-secondary-900 mb-3 flex items-center">
+                <BuildingStorefrontIcon className="h-4 w-4 mr-1.5 text-primary-500" />
+                Owned Shops
+              </h4>
+              {loadingShops ? (
+                <div className="text-sm text-secondary-500 py-3 text-center border border-dashed rounded-xl">Loading shops...</div>
+              ) : userShops.length === 0 ? (
+                <div className="text-sm text-secondary-500 py-3 text-center border border-dashed rounded-xl bg-secondary-50">No shops found for this owner.</div>
+              ) : (
+                <div className="space-y-3 max-h-48 overflow-y-auto pr-2 custom-scrollbar">
+                  {userShops.map((shop) => (
+                    <div key={shop._id} className="flex flex-col sm:flex-row sm:items-center justify-between p-3 bg-white border border-secondary-100 rounded-xl shadow-sm hover:border-primary-200 transition-colors">
+                      <div className="mb-2 sm:mb-0">
+                        <p className="font-semibold text-secondary-900 text-sm">{shop.name}</p>
+                        <p className="text-xs text-secondary-500 flex items-center mt-0.5">
+                           <span className="capitalize">{shop.businessCategory}</span>
+                           <span className="mx-1.5">•</span>
+                           {shop.address?.city}
+                        </p>
+                      </div>
+                      <div>
+                        {shop.status === 'approved' && <span className="px-2 py-0.5 text-[10px] font-bold rounded bg-emerald-100 text-emerald-700 border border-emerald-200 uppercase">Approved</span>}
+                        {shop.status === 'pending' && <span className="px-2 py-0.5 text-[10px] font-bold rounded bg-amber-100 text-amber-700 border border-amber-200 uppercase">Pending</span>}
+                        {shop.status === 'rejected' && <span className="px-2 py-0.5 text-[10px] font-bold rounded bg-red-100 text-red-700 border border-red-200 uppercase">Rejected</span>}
+                        {!shop.isActive && <span className="ml-1 px-2 py-0.5 text-[10px] font-bold rounded bg-secondary-100 text-secondary-700 border border-secondary-200 uppercase">Inactive</span>}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Action Selection */}
           <div className="space-y-4">
