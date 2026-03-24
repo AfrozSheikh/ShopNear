@@ -46,4 +46,10 @@ export const productsApi = {
     const response = await axios.get('/products/search', { params });
     return response.data;
   },
+
+  // Browse all products (no location required)
+  getAllProducts: async (params = {}) => {
+    const response = await axios.get('/products', { params });
+    return response.data;
+  },
 };

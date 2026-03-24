@@ -64,6 +64,25 @@ import PaymentCallback from './pages/payment/PaymentCallback';
 import Profile from './pages/profile/Profile';
 import ChangePassword from './pages/profile/ChangePassword';
 
+// Service Pages (Shop Owner)
+import ServiceList from './pages/service/ServiceList';
+import CreateService from './pages/service/CreateService';
+import EditService from './pages/service/EditService';
+
+// Service Public Pages
+import ServiceDetails from './pages/service/ServiceDetails';
+import AllServices from './pages/service/AllServices';
+
+// Product Public Pages
+import AllProducts from './pages/product/AllProducts';
+
+// Appointment Pages (Shop Owner)
+import ShopAppointments from './pages/appointment/ShopAppointments';
+
+// Booking Pages (Customer)
+import BookingFlow from './pages/booking/BookingFlow';
+import MyBookings from './pages/booking/MyBookings';
+
 // Admin Pages
 import AdminDashboard from './pages/admin/Dashboard';
 import UsersList from './pages/admin/UsersList';
@@ -146,6 +165,26 @@ function App() {
               <ShopOrders />
             </ProtectedRoute>
           } />
+          <Route path="shop/:shopId/services" element={
+            <ProtectedRoute requiredRole="shop_owner">
+              <ServiceList />
+            </ProtectedRoute>
+          } />
+          <Route path="shop/:shopId/create-service" element={
+            <ProtectedRoute requiredRole="shop_owner">
+              <CreateService />
+            </ProtectedRoute>
+          } />
+          <Route path="shop/:shopId/edit-service/:serviceId" element={
+            <ProtectedRoute requiredRole="shop_owner">
+              <EditService />
+            </ProtectedRoute>
+          } />
+          <Route path="shop/:shopId/appointments" element={
+            <ProtectedRoute requiredRole="shop_owner">
+              <ShopAppointments />
+            </ProtectedRoute>
+          } />
           <Route path="*" element={<Navigate to="my-shops" replace />} />
         </Route>
 
@@ -193,7 +232,10 @@ function App() {
           <Route path="/search" element={<SearchResults />} />
           <Route path="/shops" element={<ShopList />} />
           <Route path="/shops/:id" element={<ShopDetails />} />
+          <Route path="/products" element={<AllProducts />} />
           <Route path="/products/:id" element={<ProductDetails />} />
+          <Route path="/services" element={<AllServices />} />
+          <Route path="/services/:id" element={<ServiceDetails />} />
 
           {/* Auth Routes */}
           <Route path="/login" element={<Login />} />
@@ -241,6 +283,16 @@ function App() {
           <Route path="/payment/callback" element={
             <ProtectedRoute requiredRole="customer">
               <PaymentCallback />
+            </ProtectedRoute>
+          } />
+          <Route path="/book/:shopId/:serviceId" element={
+            <ProtectedRoute requiredRole="customer">
+              <BookingFlow />
+            </ProtectedRoute>
+          } />
+          <Route path="/my-bookings" element={
+            <ProtectedRoute requiredRole="customer">
+              <MyBookings />
             </ProtectedRoute>
           } />
 

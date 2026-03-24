@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useLocation, useNavigate, Outlet } from 'react-router-dom';
+import { Link, useLocation, useNavigate, Outlet, useParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   HomeIcon,
@@ -12,6 +12,8 @@ import {
   Bars3Icon,
   XMarkIcon,
   ChevronDownIcon,
+  CalendarDaysIcon,
+  WrenchScrewdriverIcon,
 } from '@heroicons/react/24/outline';
 import { useAuth } from '../../context/AuthContext';
 
@@ -73,7 +75,7 @@ const ShopLayout = () => {
         </div>
 
         <div className="flex-1 overflow-y-auto py-6 px-4 space-y-6">
-          
+
           {/* Main Navigation */}
           <div>
             <h3 className="px-3 text-xs font-semibold text-secondary-500 uppercase tracking-wider mb-2">Platform</h3>
@@ -81,18 +83,54 @@ const ShopLayout = () => {
               <Link
                 to="/dashboard/my-shops"
                 className={`flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 group ${
-                  location.pathname === '/dashboard/my-shops' || location.pathname.startsWith('/dashboard/shop/') 
+                  location.pathname === '/dashboard/my-shops'
                     ? 'bg-primary-50 text-primary-700 font-semibold'
                     : 'text-secondary-600 hover:bg-secondary-50 hover:text-secondary-900 font-medium'
                 }`}
               >
                 <BuildingStorefrontIcon className={`h-5 w-5 transition-colors duration-200 ${
-                    location.pathname === '/dashboard/my-shops' || location.pathname.startsWith('/dashboard/shop/') ? 'text-primary-600' : 'text-secondary-400 group-hover:text-secondary-600'
+                    location.pathname === '/dashboard/my-shops' ? 'text-primary-600' : 'text-secondary-400 group-hover:text-secondary-600'
                   }`} />
-                <span>My Shops Portal</span>
+                <span>My Shops</span>
               </Link>
             </div>
           </div>
+
+          {/* Shop-specific navigation — shown when inside a shop route */}
+          {(() => {
+            const shopMatch = location.pathname.match(/\/dashboard\/shop\/([^/]+)/);
+            if (!shopMatch) return null;
+            const shopId = shopMatch[1];
+            const shopNavItems = [
+              { href: `/dashboard/shop/${shopId}/products`, icon: CubeIcon, label: 'Products' },
+              { href: `/dashboard/shop/${shopId}/inventory`, icon: ClipboardDocumentListIcon, label: 'Inventory' },
+              { href: `/dashboard/shop/${shopId}/orders`, icon: ShoppingBagIcon, label: 'Orders' },
+              { href: `/dashboard/shop/${shopId}/services`, icon: WrenchScrewdriverIcon, label: 'Services' },
+              { href: `/dashboard/shop/${shopId}/appointments`, icon: CalendarDaysIcon, label: 'Appointments' },
+            ];
+            return (
+              <div>
+                <h3 className="px-3 text-xs font-semibold text-secondary-500 uppercase tracking-wider mb-2">This Shop</h3>
+                <div className="space-y-1">
+                  {shopNavItems.map(({ href, icon: Icon, label }) => {
+                    const active = location.pathname.startsWith(href);
+                    return (
+                      <Link
+                        key={href}
+                        to={href}
+                        className={`flex items-center space-x-3 px-4 py-2.5 rounded-xl transition-all duration-200 group ${
+                          active ? 'bg-primary-50 text-primary-700 font-semibold' : 'text-secondary-600 hover:bg-secondary-50 hover:text-secondary-900 font-medium'
+                        }`}
+                      >
+                        <Icon className={`h-5 w-5 ${active ? 'text-primary-600' : 'text-secondary-400 group-hover:text-secondary-600'}`} />
+                        <span>{label}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })()}
 
         </div>
 

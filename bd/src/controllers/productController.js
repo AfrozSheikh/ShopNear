@@ -3,6 +3,64 @@ import AppError from '../utils/AppError.js';
 import ProductService from '../services/productService.js';
 import { sanitizeObject } from '../utils/validators.js';
 import { uploadMultiple, processImage } from '../middleware/upload.js';
+import Product from '../models/Product.js';
+import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from '../config/constants.js';
+
+export const getAllProducts = catchAsync(async (req, res, next) => {
+  const {
+    page = 1,
+    limit = DEFAULT_PAGE_SIZE,
+    category,
+    inStock,
+    search,
+    minPrice,
+    maxPrice,
+    sortBy = 'createdAt',
+    sortOrder = '-1',
+  } = req.query;
+
+  const skip = (parseInt(page) - 1) * Math.min(parseInt(limit), MAX_PAGE_SIZE);
+  const filter = { isActive: true };
+
+  if (category) filter.category = { $regex: new RegExp(category, 'i') };
+  if (inStock === 'true') filter.isInStock = true;
+  if (minPrice || maxPrice) {
+    filter.price = {};
+    if (minPrice) filter.price.$gte = parseFloat(minPrice);
+    if (maxPrice) filter.price.$lte = parseFloat(maxPrice);
+  }
+  if (search) filter.$text = { $search: search };
+
+  const sort = { [sortBy]: parseInt(sortOrder) };
+
+  const [products, total] = await Promise.all([
+    Product.find(filter)
+      .populate('shop', 'name address images rating isActive status')
+      .sort(sort)
+      .skip(skip)
+      .limit(Math.min(parseInt(limit), MAX_PAGE_SIZE))
+      .lean(),
+    Product.countDocuments(filter),
+  ]);
+
+  // Only products from active, approved shops
+  const filtered = products.filter(
+    (p) => p.shop && p.shop.isActive && p.shop.status === 'approved'
+  );
+
+  res.status(200).json({
+    status: 'success',
+    data: {
+      products: filtered,
+      pagination: {
+        page: parseInt(page),
+        limit: Math.min(parseInt(limit), MAX_PAGE_SIZE),
+        total,
+        pages: Math.ceil(total / Math.min(parseInt(limit), MAX_PAGE_SIZE)),
+      },
+    },
+  });
+});
 
 export const createProduct = catchAsync(async (req, res, next) => {
   try {

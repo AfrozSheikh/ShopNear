@@ -406,7 +406,7 @@ const BulkUpdateInventory = () => {
                     Update More
                   </button>
                   <button
-                    onClick={() => navigate(`/shop/${shopId}/inventory`)}
+                    onClick={() => navigate(`/dashboard/shop/${shopId}/inventory`)}
                     className="flex-1 btn-primary"
                   >
                     View Inventory

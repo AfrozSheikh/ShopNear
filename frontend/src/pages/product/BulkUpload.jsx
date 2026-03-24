@@ -364,7 +364,7 @@ const BulkUpload = () => {
                     Upload More
                   </button>
                   <button
-                    onClick={() => navigate(`/shop/${shopId}/products`)}
+                    onClick={() => navigate(`/dashboard/shop/${shopId}/products`)}
                     className="flex-1 btn-primary"
                   >
                     View Products

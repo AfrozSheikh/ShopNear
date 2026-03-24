@@ -1,0 +1,113 @@
+import mongoose from 'mongoose';
+import { SERVICE_TYPE, SERVICE_CATEGORY } from '../config/constants.js';
+import { nanoid } from 'nanoid';
+
+const serviceSchema = new mongoose.Schema(
+  {
+    serviceCode: {
+      type: String,
+      unique: true,
+      default: () => `SVC-${nanoid(8).toUpperCase()}`,
+    },
+    shop: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Shop',
+      required: true,
+      index: true,
+    },
+    name: {
+      type: String,
+      required: [true, 'Service name is required'],
+      trim: true,
+      minlength: [3, 'Service name must be at least 3 characters'],
+      maxlength: [100, 'Service name cannot exceed 100 characters'],
+    },
+    description: {
+      type: String,
+      maxlength: [500, 'Description cannot exceed 500 characters'],
+    },
+    category: {
+      type: String,
+      required: [true, 'Service category is required'],
+      enum: Object.values(SERVICE_CATEGORY),
+    },
+    serviceType: {
+      type: String,
+      required: [true, 'Service type is required'],
+      enum: Object.values(SERVICE_TYPE),
+      default: SERVICE_TYPE.VISIT_SHOP,
+    },
+    durationMinutes: {
+      type: Number,
+      required: [true, 'Duration is required'],
+      min: [5, 'Duration must be at least 5 minutes'],
+      max: [480, 'Duration cannot exceed 8 hours'],
+    },
+    basePrice: {
+      type: Number,
+      required: [true, 'Base price is required'],
+      min: [0, 'Price cannot be negative'],
+    },
+    discountPrice: {
+      type: Number,
+      min: [0, 'Discount price cannot be negative'],
+    },
+    images: [
+      {
+        url: String,
+        contentType: String,
+        uploadedAt: {
+          type: Date,
+          default: Date.now,
+        },
+      },
+    ],
+    rating: {
+      type: Number,
+      min: 0,
+      max: 5,
+      default: 0,
+    },
+    totalRatings: {
+      type: Number,
+      default: 0,
+    },
+    totalBookings: {
+      type: Number,
+      default: 0,
+    },
+    isActive: {
+      type: Boolean,
+      default: true,
+      index: true,
+    },
+    tags: [String],
+  },
+  {
+    timestamps: true,
+    toJSON: { virtuals: true },
+    toObject: { virtuals: true },
+  }
+);
+
+serviceSchema.index({ shop: 1, isActive: 1 });
+serviceSchema.index({ category: 1, isActive: 1 });
+serviceSchema.index({ name: 'text', description: 'text' });
+
+// Virtual: effective price (discount if available)
+serviceSchema.virtual('effectivePrice').get(function () {
+  return this.discountPrice && this.discountPrice < this.basePrice
+    ? this.discountPrice
+    : this.basePrice;
+});
+
+serviceSchema.methods.updateRating = async function (newRating) {
+  const total = this.totalRatings * this.rating + newRating;
+  this.totalRatings += 1;
+  this.rating = total / this.totalRatings;
+  await this.save();
+};
+
+const Service = mongoose.model('Service', serviceSchema);
+
+export default Service;
