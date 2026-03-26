@@ -17,7 +17,7 @@ import {
   validate,
   objectIdValidation,
 } from '../../middleware/validation.js';
-import { uploadMultiple } from '../../middleware/upload.js';
+import { uploadShopFields } from '../../middleware/upload.js';
 
 const router = express.Router();
 
@@ -83,7 +83,7 @@ router.patch('/:id/verify', restrictTo(USER_ROLES.ADMIN), validate(objectIdValid
 router.post(
   '/',
   restrictTo(USER_ROLES.SHOP_OWNER),
-  uploadMultiple,
+  uploadShopFields,
   parseNestedBody,
   validate(createShopValidation),
   createShop
@@ -100,7 +100,7 @@ router
   .patch(
     validate(objectIdValidation),
     checkShopOwnership,
-    uploadMultiple,
+    uploadShopFields,
     parseNestedBody,
     updateShop
   )

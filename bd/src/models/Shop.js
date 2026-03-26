@@ -145,6 +145,18 @@ const shopSchema = new mongoose.Schema(
         },
       },
     ],
+    governmentId: {
+      url: {
+        type: String,
+        required: [true, 'Government ID document is required'],
+      },
+      contentType: String,
+      fileName: String,
+      uploadedAt: {
+        type: Date,
+        default: Date.now,
+      },
+    },
     businessHours: {
       monday: { open: String, close: String, closed: { type: Boolean, default: false } },
       tuesday: { open: String, close: String, closed: { type: Boolean, default: false } },

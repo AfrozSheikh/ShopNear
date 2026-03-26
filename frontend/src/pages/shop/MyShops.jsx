@@ -14,6 +14,7 @@ import {
   MapPinIcon,
   CubeTransparentIcon,
   ClipboardDocumentListIcon,
+  ShieldCheckIcon,
 } from '@heroicons/react/24/outline';
 import { shopsApi } from '../../api/shops';
 import { SHOP_STATUS } from '../../utils/constants';
@@ -73,28 +74,29 @@ const MyShops = () => {
     switch (status) {
       case SHOP_STATUS.APPROVED:
         return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+          <span className="inline-flex items-center px-2.5 py-1 rounded-md text-[10px] font-extrabold bg-emerald-100 text-emerald-800 uppercase tracking-widest border border-emerald-200">
             <CheckCircleIcon className="h-3 w-3 mr-1" />
             Approved
           </span>
         );
       case SHOP_STATUS.PENDING:
         return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+          <span className="inline-flex items-center px-2.5 py-1 rounded-md text-[10px] font-extrabold bg-amber-100 text-amber-800 uppercase tracking-widest border border-amber-200">
             <ClockIcon className="h-3 w-3 mr-1" />
-            Pending
+            Pending Review
           </span>
         );
       case SHOP_STATUS.REJECTED:
         return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+          <span className="inline-flex items-center px-2.5 py-1 rounded-md text-[10px] font-extrabold bg-red-100 text-red-800 uppercase tracking-widest border border-red-200">
             <XCircleIcon className="h-3 w-3 mr-1" />
             Rejected
           </span>
         );
       case SHOP_STATUS.SUSPENDED:
         return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+          <span className="inline-flex items-center px-2.5 py-1 rounded-md text-[10px] font-extrabold bg-red-100 text-red-800 uppercase tracking-widest border border-red-200">
+            <ShieldCheckIcon className="h-3 w-3 mr-1" />
             Suspended
           </span>
         );
@@ -105,18 +107,24 @@ const MyShops = () => {
 
   if (loading) {
     return (
-      <div className="space-y-6">
-        <div className="animate-pulse space-y-6">
-          <div className="h-8 bg-secondary-200 rounded w-1/4"></div>
-          <div className="grid md:grid-cols-4 gap-6">
-            {[1, 2, 3, 4].map(i => (
-              <div key={i} className="h-32 bg-secondary-200 rounded-2xl"></div>
-            ))}
-          </div>
-          <div className="space-y-4">
-            {[1, 2, 3].map(i => (
-              <div key={i} className="h-40 bg-secondary-200 rounded-2xl"></div>
-            ))}
+      <div className="min-h-screen bg-secondary-50">
+        <div className="hero-gradient h-48" />
+        <div className="space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 pb-12">
+          <div className="animate-pulse space-y-6">
+            <div className="flex justify-between items-end mb-8">
+              <div className="h-10 bg-white/20 rounded-xl w-1/3"></div>
+              <div className="h-12 bg-white/20 rounded-xl w-40"></div>
+            </div>
+            <div className="grid md:grid-cols-4 gap-6">
+              {[1, 2, 3, 4].map(i => (
+                <div key={i} className="h-32 bg-white rounded-2xl border border-secondary-100 shadow-sm"></div>
+              ))}
+            </div>
+            <div className="space-y-4">
+              {[1, 2, 3].map(i => (
+                <div key={i} className="h-44 bg-white rounded-2xl border border-secondary-100 shadow-sm"></div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -124,295 +132,350 @@ const MyShops = () => {
   }
 
   return (
-    <div className="space-y-8 pb-10">
-      {/* Header */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
-      >
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-secondary-900 mb-2">My Shops</h1>
-          <p className="text-secondary-500 text-sm">
-            Manage your shops, inventory, and orders from one central hub.
-          </p>
+    <div className="min-h-screen bg-secondary-50 pb-10">
+      
+      {/* ═══════════════════════════════════════════════════════════
+           HERO HEADER
+         ═══════════════════════════════════════════════════════════ */}
+      <div className="hero-gradient relative border-b border-white/10 pb-32 pt-10">
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute top-10 right-[10%] w-64 h-64 bg-primary-500/20 rounded-full blur-3xl animate-float" />
+          <div className="absolute bottom-[-10%] left-[15%] w-72 h-72 bg-purple-500/20 rounded-full blur-3xl animate-float-slow" />
+          <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '32px 32px' }} />
         </div>
-        <Link
-          to="/dashboard/create-shop"
-          className="inline-flex items-center justify-center px-5 py-2.5 bg-primary-600 text-white font-bold rounded-xl hover:bg-primary-700 transition-colors shadow-sm shadow-primary-600/20"
-        >
-          <PlusIcon className="h-5 w-5 mr-2" />
-          Add New Shop
-        </Link>
-      </motion.div>
+        
+        <div className="relative z-10 px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+            <div className="inline-flex items-center space-x-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-white/90 text-xs font-bold uppercase tracking-wider mb-4">
+              <BuildingStorefrontIcon className="h-4 w-4 text-primary-300" />
+              <span>Merchant Portal</span>
+            </div>
+            <h1 className="text-3xl md:text-5xl font-extrabold text-white tracking-tight mb-2">My Establishments</h1>
+            <p className="text-white/70 text-sm max-w-xl font-medium">
+              Manage your shop listings, streamline inventory, and fulfill orders all from one powerful interface.
+            </p>
+          </motion.div>
 
-      {/* Stats Cards */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.1 }}
-        className="grid grid-cols-2 md:grid-cols-4 gap-4"
-      >
-        <div className="bg-white/80 backdrop-blur-xl p-6 rounded-2xl shadow-sm border border-secondary-100 hover:-translate-y-1 transition-transform group">
-          <div className="flex items-center justify-between mb-4">
-             <p className="text-xs font-bold text-secondary-500 uppercase tracking-wider">Total Shops</p>
-             <div className="bg-primary-50 p-2 rounded-xl group-hover:bg-primary-100 transition-colors"><BuildingStorefrontIcon className="h-5 w-5 text-primary-600" /></div>
-          </div>
-          <p className="text-3xl font-extrabold text-secondary-900">{stats.total}</p>
-        </div>
-
-        <div className="bg-emerald-50/80 backdrop-blur-xl p-6 rounded-2xl shadow-sm border border-emerald-100 hover:-translate-y-1 transition-transform group">
-          <div className="flex items-center justify-between mb-4">
-             <p className="text-xs font-bold text-emerald-600 uppercase tracking-wider">Approved</p>
-             <div className="bg-emerald-100 p-2 rounded-xl group-hover:bg-emerald-200 transition-colors"><CheckCircleIcon className="h-5 w-5 text-emerald-600" /></div>
-          </div>
-          <p className="text-3xl font-extrabold text-emerald-700">{stats.approved}</p>
-        </div>
-
-        <div className="bg-amber-50/80 backdrop-blur-xl p-6 rounded-2xl shadow-sm border border-amber-100 hover:-translate-y-1 transition-transform group">
-          <div className="flex items-center justify-between mb-4">
-             <p className="text-xs font-bold text-amber-600 uppercase tracking-wider">Pending</p>
-             <div className="bg-amber-100 p-2 rounded-xl group-hover:bg-amber-200 transition-colors"><ClockIcon className="h-5 w-5 text-amber-600" /></div>
-          </div>
-          <p className="text-3xl font-extrabold text-amber-700">{stats.pending}</p>
-        </div>
-
-        <div className="bg-red-50/80 backdrop-blur-xl p-6 rounded-2xl shadow-sm border border-red-100 hover:-translate-y-1 transition-transform group">
-          <div className="flex items-center justify-between mb-4">
-             <p className="text-xs font-bold text-red-600 uppercase tracking-wider">Rejected</p>
-             <div className="bg-red-100 p-2 rounded-xl group-hover:bg-red-200 transition-colors"><XCircleIcon className="h-5 w-5 text-red-600" /></div>
-          </div>
-          <p className="text-3xl font-extrabold text-red-700">{stats.rejected}</p>
-        </div>
-      </motion.div>
-
-      {/* Shops List */}
-      {shops.length === 0 ? (
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="bg-white/80 backdrop-blur-xl p-16 rounded-2xl border border-secondary-100 shadow-sm text-center flex flex-col items-center justify-center"
-        >
-          <div className="bg-primary-50 p-6 rounded-full border-4 border-primary-100 mb-6">
-             <BuildingStorefrontIcon className="h-16 w-16 text-primary-500" />
-          </div>
-          <h3 className="text-2xl font-bold text-secondary-900 mb-2">No shops yet</h3>
-          <p className="text-secondary-500 max-w-sm mb-8">
-            Start your selling journey by adding your first shop to the platform.
-          </p>
-          <Link to="/dashboard/create-shop" className="inline-flex items-center justify-center px-6 py-3 bg-primary-600 text-white font-bold rounded-xl hover:bg-primary-700 transition-colors shadow-sm shadow-primary-600/20">
-            <PlusIcon className="h-5 w-5 mr-2" />
-            Add Your First Shop
-          </Link>
-        </motion.div>
-      ) : (
-        <div className="space-y-4">
-          {shops.map((shop, index) => (
-            <motion.div
-              key={shop._id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.1 }}
-              className="bg-white rounded-2xl border border-secondary-100 shadow-sm overflow-hidden hover:shadow-lg transition-all duration-300 group"
+          <motion.div 
+             initial={{ opacity: 0, scale: 0.95 }} 
+             animate={{ opacity: 1, scale: 1 }}
+             transition={{ delay: 0.1 }}
+             className="shrink-0"
+          >
+            <Link
+              to="/dashboard/create-shop"
+              className="inline-flex items-center justify-center px-8 py-3.5 bg-white text-primary-700 font-extrabold rounded-xl hover:bg-primary-50 transition-all shadow-xl hover:shadow-2xl hover:-translate-y-1 w-full sm:w-auto border border-primary-100"
             >
-              <div className="p-6">
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                  {/* Shop Info Container */}
-                  <div className="flex items-start sm:items-center space-x-5 flex-1">
-                    <div className="w-20 h-20 sm:w-16 sm:h-16 rounded-xl overflow-hidden bg-secondary-50 flex-shrink-0 border border-secondary-200">
-                      {shop.images?.[0] ? (
-                        <img
-                          src={shop.images[0].url}
-                          alt={shop.name}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center p-3">
-                          <BuildingStorefrontIcon className="w-full h-full text-secondary-300 opacity-50" />
+              <PlusIcon className="h-5 w-5 mr-2" />
+              Add New Shop
+            </Link>
+          </motion.div>
+        </div>
+      </div>
+
+      <div className="px-4 sm:px-6 lg:px-8 -mt-20 relative z-20 space-y-6">
+
+        {/* ═══════════════════════════════════════════════════════════
+             STATS CARDS
+           ═══════════════════════════════════════════════════════════ */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6"
+        >
+          {/* Total Shops */}
+          <div className="bg-white p-6 rounded-2xl border border-secondary-100 shadow-sm flex items-start justify-between relative overflow-hidden group">
+            <div className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-primary-400 to-indigo-500 scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300"></div>
+            <div>
+              <p className="text-[10px] font-bold text-secondary-400 uppercase tracking-widest mb-1.5">Total Shops</p>
+              <p className="text-4xl font-extrabold text-primary-700">{stats.total}</p>
+            </div>
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-primary-50 to-indigo-50 flex items-center justify-center border border-primary-100 shadow-inner group-hover:scale-110 transition-transform">
+               <BuildingStorefrontIcon className="h-6 w-6 text-primary-600" />
+            </div>
+          </div>
+          
+          {/* Approved */}
+          <div className="bg-white p-6 rounded-2xl border border-secondary-100 shadow-sm flex items-start justify-between relative overflow-hidden group">
+            <div className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-emerald-400 to-teal-500 scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300"></div>
+            <div>
+              <p className="text-[10px] font-bold text-secondary-400 uppercase tracking-widest mb-1.5">Approved</p>
+              <p className="text-4xl font-extrabold text-emerald-600">{stats.approved}</p>
+            </div>
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 flex items-center justify-center border border-emerald-100 shadow-inner group-hover:scale-110 transition-transform">
+               <CheckCircleIcon className="h-6 w-6 text-emerald-600" />
+            </div>
+          </div>
+
+          {/* Pending */}
+          <div className="bg-white p-6 rounded-2xl border border-secondary-100 shadow-sm flex items-start justify-between relative overflow-hidden group">
+            <div className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-amber-400 to-orange-500 scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300"></div>
+            <div>
+              <p className="text-[10px] font-bold text-secondary-400 uppercase tracking-widest mb-1.5">Pending</p>
+              <p className="text-4xl font-extrabold text-amber-600">{stats.pending}</p>
+            </div>
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50 flex items-center justify-center border border-amber-100 shadow-inner group-hover:scale-110 transition-transform">
+               <ClockIcon className="h-6 w-6 text-amber-600" />
+            </div>
+          </div>
+
+          {/* Rejected */}
+          <div className="bg-white p-6 rounded-2xl border border-secondary-100 shadow-sm flex items-start justify-between relative overflow-hidden group">
+            <div className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-red-400 to-rose-500 scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300"></div>
+            <div>
+              <p className="text-[10px] font-bold text-secondary-400 uppercase tracking-widest mb-1.5">Rejected</p>
+              <p className="text-4xl font-extrabold text-red-600">{stats.rejected}</p>
+            </div>
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-red-50 to-rose-50 flex items-center justify-center border border-red-100 shadow-inner group-hover:scale-110 transition-transform">
+               <XCircleIcon className="h-6 w-6 text-red-600" />
+            </div>
+          </div>
+        </motion.div>
+
+        {/* ═══════════════════════════════════════════════════════════
+             SHOPS LIST
+           ═══════════════════════════════════════════════════════════ */}
+        {shops.length === 0 ? (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="bg-white px-8 py-20 rounded-3xl border border-secondary-200 shadow-sm text-center flex flex-col items-center justify-center mt-8 relative overflow-hidden"
+          >
+            <div className="absolute inset-0 bg-gradient-to-b from-primary-50/50 to-transparent pointer-events-none"></div>
+            <div className="relative z-10 w-24 h-24 bg-gradient-to-br from-primary-100 to-purple-100 rounded-full border-4 border-white shadow-xl flex items-center justify-center mb-6">
+               <BuildingStorefrontIcon className="h-10 w-10 text-primary-600 shadow-inner" />
+            </div>
+            <h3 className="text-3xl font-extrabold text-secondary-900 mb-3 tracking-tight">Your Digital Storefront Awaits</h3>
+            <p className="text-secondary-500 font-medium max-w-md mb-8 text-lg">
+              Begin your selling journey by setting up your first shop on our network. It only takes a few minutes.
+            </p>
+            <Link to="/dashboard/create-shop" className="relative group inline-flex items-center justify-center px-8 py-4 bg-gradient-to-r from-primary-600 to-purple-600 text-white font-extrabold rounded-2xl hover:shadow-xl hover:shadow-primary-500/30 hover:-translate-y-1 transition-all overflow-hidden text-lg">
+              <span className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></span>
+              <PlusIcon className="relative z-10 h-6 w-6 mr-2" />
+              <span className="relative z-10">Add Your First Shop</span>
+            </Link>
+          </motion.div>
+        ) : (
+          <div className="space-y-6 pt-4">
+            {shops.map((shop, index) => (
+              <motion.div
+                key={shop._id}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.1 }}
+                className="bg-white rounded-3xl border border-secondary-200 shadow-sm hover:border-primary-300 hover:shadow-xl transition-all duration-300 group overflow-hidden relative"
+              >
+                {/* Decorative left accent line */}
+                <div className={`absolute top-0 left-0 w-1.5 h-full ${shop.status === 'approved' ? 'bg-emerald-500' : shop.status === 'pending' ? 'bg-amber-400' : 'bg-red-500'} scale-y-0 group-hover:scale-y-100 origin-top transition-transform duration-500 hidden md:block`}></div>
+
+                <div className="p-6 sm:p-8">
+                  <div className="flex flex-col xl:flex-row xl:items-start justify-between gap-8">
+                    
+                    {/* Primary Shop Info */}
+                    <div className="flex items-start sm:items-center space-x-6 flex-1">
+                      <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-2xl overflow-hidden border-2 border-secondary-100 group-hover:border-primary-200 transition-colors flex-shrink-0 shadow-sm relative group/img bg-secondary-50 flex items-center justify-center">
+                        {shop.images?.[0] ? (
+                          <img
+                            src={shop.images[0].url}
+                            alt={shop.name}
+                            className="w-full h-full object-cover group-hover/img:scale-110 transition-transform duration-500"
+                          />
+                        ) : (
+                          <BuildingStorefrontIcon className="h-12 w-12 text-secondary-300 opacity-50" />
+                        )}
+                        <div className="absolute inset-0 bg-secondary-900/10 group-hover/img:bg-transparent transition-colors duration-300"></div>
+                      </div>
+                      
+                      <div className="flex-1">
+                        <div className="flex flex-wrap items-center gap-3 mb-2">
+                          <Link to={`/shops/${shop._id}`} className="font-extrabold text-2xl text-secondary-900 hover:text-primary-600 transition-colors">
+                            {shop.name}
+                          </Link>
+                          {getStatusBadge(shop.status)}
+                        </div>
+                        
+                        <div className="flex flex-wrap items-center gap-4 mb-3">
+                          <p className="text-sm font-bold text-secondary-600 flex items-center bg-secondary-50 px-3 py-1.5 rounded-lg border border-secondary-100">
+                            <MapPinIcon className="h-4 w-4 mr-1.5 text-secondary-400" />
+                            {shop.address?.city}, {shop.address?.state}
+                          </p>
+                          <p className="text-sm font-bold text-secondary-600 flex items-center bg-secondary-50 px-3 py-1.5 rounded-lg border border-secondary-100">
+                            <ClockIcon className="h-4 w-4 mr-1.5 text-secondary-400" />
+                            Registered on {formatDate(shop.createdAt, 'MMM dd, yyyy')}
+                          </p>
+                        </div>
+
+                        {shop.statusReason && shop.status === 'rejected' && (
+                          <div className="bg-red-50 p-3 rounded-xl border border-red-100 inline-block mt-1">
+                             <span className="text-[10px] font-extrabold text-red-500 uppercase tracking-widest block mb-0.5">Rejection Reason</span>
+                             <p className="text-sm font-bold text-red-800">{shop.statusReason}</p>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Operational Actions */}
+                    <div className="flex flex-wrap items-center justify-start xl:justify-end gap-3 xl:w-96 shrink-0 xl:pl-8 xl:border-l border-secondary-100">
+                      
+                      {shop.status === SHOP_STATUS.APPROVED && (
+                        <div className="grid grid-cols-2 gap-3 w-full mb-2">
+                          <Link
+                            to={`/dashboard/shop/${shop._id}/products`}
+                            className="flex flex-col items-center justify-center p-3 bg-gradient-to-b from-blue-50 to-indigo-50 hover:from-blue-100 hover:to-indigo-100 text-indigo-700 rounded-xl transition-all border border-indigo-100 hover:shadow-sm"
+                          >
+                            <CubeTransparentIcon className="h-6 w-6 mb-1" />
+                            <span className="text-xs font-extrabold uppercase tracking-wider">Products</span>
+                          </Link>
+
+                          <Link
+                            to={`/dashboard/shop/${shop._id}/inventory`}
+                            className="flex flex-col items-center justify-center p-3 bg-gradient-to-b from-purple-50 to-fuchsia-50 hover:from-purple-100 hover:to-fuchsia-100 text-purple-700 rounded-xl transition-all border border-purple-100 hover:shadow-sm"
+                          >
+                            <ClipboardDocumentListIcon className="h-6 w-6 mb-1" />
+                            <span className="text-xs font-extrabold uppercase tracking-wider">Inventory</span>
+                          </Link>
+
+                          <Link
+                            to={`/dashboard/shop/${shop._id}/orders`}
+                            className="flex flex-col items-center justify-center p-3 bg-gradient-to-b from-emerald-50 to-teal-50 hover:from-emerald-100 hover:to-teal-100 text-emerald-700 rounded-xl transition-all border border-emerald-100 hover:shadow-sm"
+                          >
+                            <ChartBarIcon className="h-6 w-6 mb-1" />
+                            <span className="text-xs font-extrabold uppercase tracking-wider">Orders</span>
+                          </Link>
+
+                          <Link
+                            to={`/dashboard/shop/${shop._id}/statistics`}
+                            className="flex flex-col items-center justify-center p-3 bg-gradient-to-b from-amber-50 to-orange-50 hover:from-amber-100 hover:to-orange-100 text-amber-700 rounded-xl transition-all border border-amber-100 hover:shadow-sm"
+                          >
+                            <ChartBarIcon className="h-6 w-6 mb-1" />
+                            <span className="text-xs font-extrabold uppercase tracking-wider">Metrics</span>
+                          </Link>
                         </div>
                       )}
-                    </div>
 
-                    <div>
-                      <div className="flex items-center space-x-3 mb-1.5">
-                        <Link to={`/shops/${shop._id}`} className="font-bold text-lg text-secondary-900 group-hover:text-primary-600 transition-colors">
-                          {shop.name}
+                      <div className="flex w-full space-x-2">
+                        <Link
+                          to={`/shops/${shop._id}`}
+                          className="flex-1 p-2.5 flex items-center justify-center text-secondary-500 hover:text-white bg-secondary-50 hover:bg-secondary-800 rounded-xl transition-all font-bold text-sm border border-secondary-200"
+                        >
+                          <EyeIcon className="h-4 w-4 mr-2" /> Public View
                         </Link>
-                        {getStatusBadge(shop.status)}
+                        <Link
+                          to={`/dashboard/edit-shop/${shop._id}`}
+                          className="flex-1 p-2.5 flex items-center justify-center text-primary-600 hover:text-white bg-primary-50 hover:bg-primary-600 rounded-xl transition-all font-bold text-sm border border-primary-100"
+                        >
+                          <PencilIcon className="h-4 w-4 mr-2" /> Edit
+                        </Link>
+                        <button
+                          onClick={() => handleDeleteShop(shop._id, shop.name)}
+                          className="p-2.5 flex items-center justify-center text-red-600 hover:text-white bg-red-50 hover:bg-red-600 rounded-xl transition-all border border-red-100"
+                          title="Delete Shop"
+                        >
+                          <TrashIcon className="h-5 w-5" />
+                        </button>
                       </div>
-                      <div className="flex flex-wrap items-center gap-3">
-                        <p className="text-sm font-medium text-secondary-600 flex items-center">
-                          <MapPinIcon className="h-4 w-4 mr-1 text-secondary-400" />
-                          {shop.address?.city}, {shop.address?.state}
-                        </p>
-                        <span className="hidden sm:inline text-secondary-300">•</span>
-                        <p className="text-sm text-secondary-500 flex items-center">
-                          <ClockIcon className="h-4 w-4 mr-1 text-secondary-400" />
-                          Created {formatDate(shop.createdAt, 'MMM dd, yyyy')}
-                        </p>
-                      </div>
-                      {shop.statusReason && (
-                        <p className="text-sm font-medium text-red-600 mt-2 bg-red-50 inline-block px-3 py-1 rounded-lg border border-red-100">
-                          <span className="font-bold mr-1">Reason:</span> {shop.statusReason}
-                        </p>
-                      )}
+
                     </div>
                   </div>
 
-                  {/* Actions Container */}
-                  <div className="flex flex-wrap items-center gap-2 lg:pl-6 lg:border-l border-secondary-100">
-                    <Link
-                      to={`/shops/${shop._id}`}
-                      className="p-2 text-secondary-500 hover:text-primary-600 hover:bg-primary-50 rounded-xl transition-colors shrink-0 tooltip-trigger"
-                      title="View Public Profile"
-                    >
-                      <EyeIcon className="h-5 w-5" />
-                    </Link>
-
-                    {shop.status === SHOP_STATUS.APPROVED && (
-                      <>
-                        <Link
-                          to={`/dashboard/shop/${shop._id}/products`}
-                          className="flex items-center px-4 py-2.5 bg-primary-50 text-primary-700 hover:bg-primary-100 hover:text-primary-800 rounded-xl transition-colors font-semibold shrink-0"
-                        >
-                          <CubeTransparentIcon className="h-5 w-5 sm:mr-1.5" />
-                          <span className="hidden sm:inline">Products</span>
-                        </Link>
-
-                        <Link
-                          to={`/dashboard/shop/${shop._id}/inventory`}
-                          className="flex items-center px-4 py-2.5 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 hover:text-indigo-800 rounded-xl transition-colors font-semibold shrink-0"
-                        >
-                          <ClipboardDocumentListIcon className="h-5 w-5 sm:mr-1.5" />
-                          <span className="hidden sm:inline">Inventory</span>
-                        </Link>
-
-                        <Link
-                          to={`/dashboard/shop/${shop._id}/orders`}
-                          className="flex items-center px-4 py-2.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 hover:text-emerald-800 rounded-xl transition-colors font-semibold shrink-0"
-                        >
-                          <svg className="h-5 w-5 sm:mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-                          </svg>
-                          <span className="hidden sm:inline">Orders</span>
-                        </Link>
-
-                        <Link
-                          to={`/dashboard/shop/${shop._id}/statistics`}
-                          className="flex items-center px-4 py-2.5 bg-amber-50 text-amber-700 hover:bg-amber-100 hover:text-amber-800 rounded-xl transition-colors font-semibold shrink-0"
-                        >
-                          <ChartBarIcon className="h-5 w-5 sm:mr-1.5" />
-                          <span className="hidden sm:inline">Stats</span>
-                        </Link>
-                      </>
-                    )}
-
-                    <Link
-                      to={`/dashboard/edit-shop/${shop._id}`}
-                      className="p-2 text-secondary-500 hover:text-primary-600 hover:bg-primary-50 rounded-xl transition-colors shrink-0"
-                      title="Edit Shop Details"
-                    >
-                      <PencilIcon className="h-5 w-5" />
-                    </Link>
-
-                    <button
-                      onClick={() => handleDeleteShop(shop._id, shop.name)}
-                      className="p-2 text-secondary-500 hover:text-red-600 hover:bg-red-50 rounded-xl transition-colors shrink-0"
-                      title="Delete Shop"
-                    >
-                      <TrashIcon className="h-5 w-5" />
-                    </button>
-                  </div>
+                  {/* Performance Snapshot */}
+                  {shop.status === SHOP_STATUS.APPROVED && shop.statistics && (
+                    <div className="mt-8 relative">
+                      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-secondary-200 to-transparent"></div>
+                      <div className="pt-6 grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div className="bg-gradient-to-br from-secondary-50 to-white p-4 rounded-xl border border-secondary-100/50 shadow-sm flex items-center justify-between">
+                          <div>
+                            <p className="text-[10px] font-extrabold text-secondary-400 uppercase tracking-widest mb-1">Catalog Size</p>
+                            <p className="text-2xl font-black text-secondary-900">{shop.statistics.totalProducts || 0}</p>
+                          </div>
+                          <CubeTransparentIcon className="h-10 w-10 text-secondary-200" />
+                        </div>
+                        <div className="bg-gradient-to-br from-emerald-50 to-white p-4 rounded-xl border border-emerald-100/50 shadow-sm flex items-center justify-between">
+                          <div>
+                            <p className="text-[10px] font-extrabold text-emerald-600 uppercase tracking-widest mb-1">Orders Today</p>
+                            <p className="text-2xl font-black text-emerald-800">{shop.statistics.todayOrders || 0}</p>
+                          </div>
+                          <CheckCircleIcon className="h-10 w-10 text-emerald-200" />
+                        </div>
+                        <div className="bg-gradient-to-br from-amber-50 to-white p-4 rounded-xl border border-amber-100/50 shadow-sm flex items-center justify-between">
+                          <div>
+                            <p className="text-[10px] font-extrabold text-amber-600 uppercase tracking-widest mb-1">Pending Orders</p>
+                            <p className="text-2xl font-black text-amber-800">{shop.statistics.pendingOrders || 0}</p>
+                          </div>
+                          <ClockIcon className="h-10 w-10 text-amber-200" />
+                        </div>
+                        <div className="bg-gradient-to-br from-red-50 to-white p-4 rounded-xl border border-red-100/50 shadow-sm flex items-center justify-between">
+                          <div>
+                            <p className="text-[10px] font-extrabold text-red-600 uppercase tracking-widest mb-1">Low Stock Alerts</p>
+                            <p className="text-2xl font-black text-red-800">{shop.statistics.lowStockItems || 0}</p>
+                          </div>
+                          <XCircleIcon className="h-10 w-10 text-red-200" />
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
+              </motion.div>
+            ))}
+          </div>
+        )}
 
-                {/* Quick Stats for Approved Shops (Moves below the flex layout) */}
-                {shop.status === SHOP_STATUS.APPROVED && shop.statistics && (
-                  <div className="mt-6 pt-5 border-t border-secondary-100 grid grid-cols-2 md:grid-cols-4 gap-6">
-                    <div className="bg-secondary-50 p-4 rounded-xl border border-secondary-100 flex items-center justify-between">
-                      <div>
-                        <p className="text-xs font-semibold text-secondary-500 uppercase tracking-wider">Products</p>
-                        <p className="text-xl font-bold text-secondary-900 mt-1">{shop.statistics.totalProducts || 0}</p>
-                      </div>
-                      <CubeTransparentIcon className="h-8 w-8 text-secondary-300 opacity-50" />
-                    </div>
-                    <div className="bg-emerald-50 p-4 rounded-xl border border-emerald-100 flex items-center justify-between">
-                      <div>
-                        <p className="text-xs font-semibold text-emerald-600 uppercase tracking-wider">Today's Orders</p>
-                        <p className="text-xl font-bold text-emerald-800 mt-1">{shop.statistics.todayOrders || 0}</p>
-                      </div>
-                      <CheckCircleIcon className="h-8 w-8 text-emerald-300 opacity-50" />
-                    </div>
-                    <div className="bg-amber-50 p-4 rounded-xl border border-amber-100 flex items-center justify-between">
-                      <div>
-                        <p className="text-xs font-semibold text-amber-600 uppercase tracking-wider">Pending Orders</p>
-                        <p className="text-xl font-bold text-amber-800 mt-1">{shop.statistics.pendingOrders || 0}</p>
-                      </div>
-                      <ClockIcon className="h-8 w-8 text-amber-300 opacity-50" />
-                    </div>
-                    <div className="bg-red-50 p-4 rounded-xl border border-red-100 flex items-center justify-between">
-                      <div>
-                        <p className="text-xs font-semibold text-red-600 uppercase tracking-wider">Low Stock Items</p>
-                        <p className="text-xl font-bold text-red-800 mt-1">{shop.statistics.lowStockItems || 0}</p>
-                      </div>
-                      <XCircleIcon className="h-8 w-8 text-red-300 opacity-50" />
-                    </div>
-                  </div>
-                )}
+        {/* ═══════════════════════════════════════════════════════════
+             TIPS DESK
+           ═══════════════════════════════════════════════════════════ */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.5 }}
+          className="bg-gradient-to-r from-primary-900 to-indigo-900 rounded-3xl overflow-hidden relative shadow-2xl mt-12"
+        >
+          {/* Decorative background */}
+          <div className="absolute top-0 right-0 w-64 h-64 bg-white opacity-5 rounded-full blur-3xl translate-x-1/2 -translate-y-1/2 pointer-events-none"></div>
+          <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10 pb-4 pointer-events-none mix-blend-overlay"></div>
+          
+          <div className="p-8 md:p-10 relative z-10">
+            <h3 className="text-2xl font-extrabold text-white mb-8 flex items-center tracking-tight">
+               <span className="bg-white/20 p-2.5 rounded-xl mr-4 backdrop-blur-md">
+                 <ChartBarIcon className="h-6 w-6 text-primary-200" />
+               </span>
+               Merchant Success Playbook
+            </h3>
+            
+            <div className="grid md:grid-cols-3 gap-6 lg:gap-8">
+              <div className="flex flex-col bg-white/10 backdrop-blur-md p-6 rounded-2xl border border-white/20 hover:bg-white/15 transition-colors">
+                <div className="bg-primary-500/30 p-3 rounded-xl w-12 h-12 flex items-center justify-center mb-4">
+                  <ClipboardDocumentListIcon className="h-6 w-6 text-white" />
+                </div>
+                <p className="font-extrabold text-lg text-white mb-2">Maintain High Inventory</p>
+                <p className="text-sm text-primary-100 leading-relaxed font-medium">
+                  Consistent stock levels prevent order cancellations and boost your visibility ranking among local competitors.
+                </p>
               </div>
-            </motion.div>
-          ))}
-        </div>
-      )}
-
-      {/* Tips Section */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.5 }}
-        className="bg-primary-50/50 backdrop-blur-xl p-8 rounded-2xl border border-primary-100"
-      >
-        <h3 className="text-xl font-bold text-primary-900 mb-6 flex items-center">
-           <svg className="h-6 w-6 mr-2 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-           </svg>
-           Tips for Success
-        </h3>
-        <div className="grid md:grid-cols-3 gap-6">
-          <div className="flex items-start bg-white/60 p-4 rounded-xl border border-primary-100/50">
-            <div className="bg-primary-100 p-2 rounded-lg shrink-0 mt-0.5 mr-4">
-              <ClipboardDocumentListIcon className="h-6 w-6 text-primary-600" />
-            </div>
-            <div>
-              <p className="font-bold text-primary-900 mb-1">Stay Stocked</p>
-              <p className="text-sm text-primary-700 leading-relaxed">
-                Keep your inventory updated promptly to avoid surprise stockouts and unhappy customers.
-              </p>
+              
+              <div className="flex flex-col bg-white/10 backdrop-blur-md p-6 rounded-2xl border border-white/20 hover:bg-white/15 transition-colors">
+                <div className="bg-indigo-500/30 p-3 rounded-xl w-12 h-12 flex items-center justify-center mb-4">
+                  <ClockIcon className="h-6 w-6 text-white" />
+                </div>
+                <p className="font-extrabold text-lg text-white mb-2">Speed is Capital</p>
+                <p className="text-sm text-primary-100 leading-relaxed font-medium">
+                  Accept and process incoming orders immediately. Fast processing correlates directly with 5-star customer ratings.
+                </p>
+              </div>
+              
+              <div className="flex flex-col bg-white/10 backdrop-blur-md p-6 rounded-2xl border border-white/20 hover:bg-white/15 transition-colors">
+                <div className="bg-teal-500/30 p-3 rounded-xl w-12 h-12 flex items-center justify-center mb-4">
+                  <EyeIcon className="h-6 w-6 text-white" />
+                </div>
+                <p className="font-extrabold text-lg text-white mb-2">Visual Merchandising</p>
+                <p className="text-sm text-primary-100 leading-relaxed font-medium">
+                  Shops with professional, high-resolution storefront and product photography see a 40% higher conversion rate.
+                </p>
+              </div>
             </div>
           </div>
-          <div className="flex items-start bg-white/60 p-4 rounded-xl border border-primary-100/50">
-            <div className="bg-primary-100 p-2 rounded-lg shrink-0 mt-0.5 mr-4">
-              <ClockIcon className="h-6 w-6 text-primary-600" />
-            </div>
-            <div>
-              <p className="font-bold text-primary-900 mb-1">Be Responsive</p>
-              <p className="text-sm text-primary-700 leading-relaxed">
-                Respond to orders quickly. Faster processing builds trust and maintains excellent ratings.
-              </p>
-            </div>
-          </div>
-          <div className="flex items-start bg-white/60 p-4 rounded-xl border border-primary-100/50">
-            <div className="bg-primary-100 p-2 rounded-lg shrink-0 mt-0.5 mr-4">
-              <EyeIcon className="h-6 w-6 text-primary-600" />
-            </div>
-            <div>
-              <p className="font-bold text-primary-900 mb-1">Visual Appeal</p>
-              <p className="text-sm text-primary-700 leading-relaxed">
-                Add consistently high-quality cover photos to make your shop stand out in local search.
-              </p>
-            </div>
-          </div>
-        </div>
-      </motion.div>
+        </motion.div>
+      </div>
     </div>
   );
 };

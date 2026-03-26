@@ -8,10 +8,11 @@ import {
   EnvelopeIcon,
   LockClosedIcon,
   UserIcon,
-  PhoneIcon,
   BuildingStorefrontIcon,
   EyeIcon,
   EyeSlashIcon,
+  ShoppingBagIcon,
+  CheckCircleIcon,
 } from '@heroicons/react/24/outline';
 import { useAuth } from '../../context/AuthContext';
 import { USER_ROLES } from '../../utils/constants';
@@ -45,7 +46,6 @@ const Register = () => {
 
   const password = watch('password', '');
 
-  // Calculate password strength
   const calculatePasswordStrength = (pass) => {
     let strength = 0;
     if (pass.length >= 8) strength += 25;
@@ -63,7 +63,7 @@ const Register = () => {
   const getPasswordStrengthColor = () => {
     if (passwordStrength < 50) return 'bg-red-500';
     if (passwordStrength < 75) return 'bg-yellow-500';
-    return 'bg-green-500';
+    return 'bg-emerald-500';
   };
 
   const getPasswordStrengthText = () => {
@@ -89,376 +89,276 @@ const Register = () => {
     }
   };
 
+  const inputClass = (error) => `w-full px-4 py-3.5 pl-12 border-2 rounded-xl bg-white text-sm transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-primary-100 ${
+    error ? 'border-red-400 focus:border-red-500' : 'border-secondary-200 focus:border-primary-500 hover:border-secondary-300'
+  }`;
+
+  const benefitsData = role === USER_ROLES.CUSTOMER
+    ? [
+        { title: 'Discover Local', desc: 'Find shops and products near you', emoji: '🔍' },
+        { title: 'Real-time Stock', desc: 'Check availability before visiting', emoji: '⚡' },
+        { title: 'Quick Delivery', desc: 'Get items delivered or pick up', emoji: '🚀' },
+      ]
+    : [
+        { title: 'Reach Customers', desc: 'Connect with local shoppers', emoji: '👥' },
+        { title: 'Grow Business', desc: 'Increase sales and visibility', emoji: '📈' },
+        { title: 'Zero Setup Cost', desc: 'Free to register, pay on sales', emoji: '💰' },
+      ];
+
   return (
-    <div className="min-h-screen bg-secondary-50 py-12">
-      <div className="container-custom">
-        <div className="max-w-2xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="card p-8"
-          >
-            {/* Header */}
-            <div className="text-center mb-8">
-              <h1 className="text-3xl font-bold mb-2">Create an Account</h1>
-              <p className="text-secondary-600">
-                Join ShopNear and start exploring local shops
-              </p>
-            </div>
+    <div className="min-h-screen bg-gradient-to-br from-secondary-50 via-white to-primary-50 py-12 px-4">
+      <div className="max-w-2xl mx-auto">
+        {/* Logo */}
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="flex items-center justify-center space-x-2 mb-8"
+        >
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-purple-600 flex items-center justify-center shadow-lg shadow-primary-500/30">
+            <ShoppingBagIcon className="h-6 w-6 text-white" />
+          </div>
+          <span className="text-2xl font-extrabold tracking-tight">
+            <span className="gradient-text">Shop</span>
+            <span className="text-secondary-800">Near</span>
+          </span>
+        </motion.div>
 
-            {/* Role Selection */}
-            <div className="mb-8">
-              <label className="block text-sm font-medium text-secondary-700 mb-3">
-                I want to join as
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <button
-                  type="button"
-                  onClick={() => setRole(USER_ROLES.CUSTOMER)}
-                  className={`p-4 border-2 rounded-lg text-center transition-all ${
-                    role === USER_ROLES.CUSTOMER
-                      ? 'border-primary-600 bg-primary-50'
-                      : 'border-secondary-200 hover:border-primary-300'
-                  }`}
-                >
-                  <UserIcon className={`h-8 w-8 mx-auto mb-2 ${
-                    role === USER_ROLES.CUSTOMER ? 'text-primary-600' : 'text-secondary-400'
-                  }`} />
-                  <span className={`font-semibold ${
-                    role === USER_ROLES.CUSTOMER ? 'text-primary-600' : 'text-secondary-600'
-                  }`}>
-                    Customer
-                  </span>
-                  <p className="text-xs text-secondary-500 mt-1">
-                    Shop from local stores
-                  </p>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setRole(USER_ROLES.SHOP_OWNER)}
-                  className={`p-4 border-2 rounded-lg text-center transition-all ${
-                    role === USER_ROLES.SHOP_OWNER
-                      ? 'border-primary-600 bg-primary-50'
-                      : 'border-secondary-200 hover:border-primary-300'
-                  }`}
-                >
-                  <BuildingStorefrontIcon className={`h-8 w-8 mx-auto mb-2 ${
-                    role === USER_ROLES.SHOP_OWNER ? 'text-primary-600' : 'text-secondary-400'
-                  }`} />
-                  <span className={`font-semibold ${
-                    role === USER_ROLES.SHOP_OWNER ? 'text-primary-600' : 'text-secondary-600'
-                  }`}>
-                    Shop Owner
-                  </span>
-                  <p className="text-xs text-secondary-500 mt-1">
-                    List your shop online
-                  </p>
-                </button>
-              </div>
-            </div>
-
-            {/* Registration Form */}
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-              {/* Full Name */}
-              <div>
-                <label className="block text-sm font-medium text-secondary-700 mb-2">
-                  Full Name *
-                </label>
-                <div className="relative">
-                  <UserIcon className="absolute left-3 top-3 h-5 w-5 text-secondary-400" />
-                  <input
-                    type="text"
-                    {...register('fullName', {
-                      required: 'Full name is required',
-                      minLength: {
-                        value: 2,
-                        message: 'Name must be at least 2 characters',
-                      },
-                      maxLength: {
-                        value: 50,
-                        message: 'Name cannot exceed 50 characters',
-                      },
-                    })}
-                    className={`input-field pl-10 ${errors.fullName ? 'border-red-500' : ''}`}
-                    placeholder="Enter your full name"
-                  />
-                </div>
-                {errors.fullName && (
-                  <p className="mt-1 text-sm text-red-600">{errors.fullName.message}</p>
-                )}
-              </div>
-
-              {/* Email */}
-              <div>
-                <label className="block text-sm font-medium text-secondary-700 mb-2">
-                  Email Address *
-                </label>
-                <div className="relative">
-                  <EnvelopeIcon className="absolute left-3 top-3 h-5 w-5 text-secondary-400" />
-                  <input
-                    type="email"
-                    {...register('email', {
-                      required: 'Email is required',
-                      pattern: {
-                        value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                        message: 'Invalid email address',
-                      },
-                    })}
-                    className={`input-field pl-10 ${errors.email ? 'border-red-500' : ''}`}
-                    placeholder="Enter your email"
-                  />
-                </div>
-                {errors.email && (
-                  <p className="mt-1 text-sm text-red-600">{errors.email.message}</p>
-                )}
-              </div>
-
-              {/* Phone Number */}
-              <div>
-                <label className="block text-sm font-medium text-secondary-700 mb-2">
-                  Phone Number *
-                </label>
-                <PhoneInput
-                  country={'in'}
-                  value={phone}
-                  onChange={setPhone}
-                  inputProps={{
-                    required: true,
-                    className: 'input-field pl-12 w-full',
-                  }}
-                  containerClass="w-full"
-                  inputClass="!w-full !h-12 !pl-12 !border-secondary-300 !rounded-lg focus:!border-primary-500 focus:!ring-1 focus:!ring-primary-500"
-                  buttonClass="!border-secondary-300 !rounded-l-lg"
-                  dropdownClass="!rounded-lg"
-                />
-                {!phone && (
-                  <p className="mt-1 text-sm text-red-600">Phone number is required</p>
-                )}
-              </div>
-
-              {/* Password */}
-              <div>
-                <label className="block text-sm font-medium text-secondary-700 mb-2">
-                  Password *
-                </label>
-                <div className="relative">
-                  <LockClosedIcon className="absolute left-3 top-3 h-5 w-5 text-secondary-400" />
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    {...register('password', {
-                      required: 'Password is required',
-                      minLength: {
-                        value: 8,
-                        message: 'Password must be at least 8 characters',
-                      },
-                      pattern: {
-                        value: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/,
-                        message: 'Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character',
-                      },
-                    })}
-                    onChange={(e) => {
-                      register('password').onChange(e);
-                      handlePasswordChange(e);
-                    }}
-                    className={`input-field pl-10 pr-10 ${errors.password ? 'border-red-500' : ''}`}
-                    placeholder="Create a strong password"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-3"
-                  >
-                    {showPassword ? (
-                      <EyeSlashIcon className="h-5 w-5 text-secondary-400" />
-                    ) : (
-                      <EyeIcon className="h-5 w-5 text-secondary-400" />
-                    )}
-                  </button>
-                </div>
-
-                {/* Password Strength Meter */}
-                {password && (
-                  <div className="mt-2">
-                    <div className="flex items-center justify-between mb-1">
-                      <div className="flex space-x-1 flex-1">
-                        <div className={`h-2 flex-1 rounded-l-full ${passwordStrength >= 25 ? getPasswordStrengthColor() : 'bg-secondary-200'}`}></div>
-                        <div className={`h-2 flex-1 ${passwordStrength >= 50 ? getPasswordStrengthColor() : 'bg-secondary-200'}`}></div>
-                        <div className={`h-2 flex-1 ${passwordStrength >= 75 ? getPasswordStrengthColor() : 'bg-secondary-200'}`}></div>
-                        <div className={`h-2 flex-1 rounded-r-full ${passwordStrength >= 90 ? getPasswordStrengthColor() : 'bg-secondary-200'}`}></div>
-                      </div>
-                      <span className={`ml-2 text-sm font-medium ${
-                        passwordStrength < 50 ? 'text-red-600' : 
-                        passwordStrength < 75 ? 'text-yellow-600' : 
-                        'text-green-600'
-                      }`}>
-                        {getPasswordStrengthText()}
-                      </span>
-                    </div>
-                    <p className="text-xs text-secondary-500">
-                      Use at least 8 characters with uppercase, lowercase, number, and special character
-                    </p>
-                  </div>
-                )}
-
-                {errors.password && (
-                  <p className="mt-1 text-sm text-red-600">{errors.password.message}</p>
-                )}
-              </div>
-
-              {/* Confirm Password */}
-              <div>
-                <label className="block text-sm font-medium text-secondary-700 mb-2">
-                  Confirm Password *
-                </label>
-                <div className="relative">
-                  <LockClosedIcon className="absolute left-3 top-3 h-5 w-5 text-secondary-400" />
-                  <input
-                    type={showConfirmPassword ? 'text' : 'password'}
-                    {...register('confirmPassword', {
-                      required: 'Please confirm your password',
-                      validate: (value) => value === password || 'Passwords do not match',
-                    })}
-                    className={`input-field pl-10 pr-10 ${errors.confirmPassword ? 'border-red-500' : ''}`}
-                    placeholder="Re-enter your password"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3 top-3"
-                  >
-                    {showConfirmPassword ? (
-                      <EyeSlashIcon className="h-5 w-5 text-secondary-400" />
-                    ) : (
-                      <EyeIcon className="h-5 w-5 text-secondary-400" />
-                    )}
-                  </button>
-                </div>
-                {errors.confirmPassword && (
-                  <p className="mt-1 text-sm text-red-600">{errors.confirmPassword.message}</p>
-                )}
-              </div>
-
-              {/* Terms & Conditions */}
-              <div className="flex items-start">
-                <input
-                  type="checkbox"
-                  {...register('terms', {
-                    required: 'You must accept the terms and conditions',
-                  })}
-                  className="mt-1 rounded border-secondary-300 text-primary-600 focus:ring-primary-500"
-                />
-                <label className="ml-2 text-sm text-secondary-600">
-                  I agree to the{' '}
-                  <Link to="/terms" className="text-primary-600 hover:text-primary-700">
-                    Terms of Service
-                  </Link>{' '}
-                  and{' '}
-                  <Link to="/privacy" className="text-primary-600 hover:text-primary-700">
-                    Privacy Policy
-                  </Link>
-                </label>
-              </div>
-              {errors.terms && (
-                <p className="text-sm text-red-600">{errors.terms.message}</p>
-              )}
-
-              {/* Submit Button */}
-              <button
-                type="submit"
-                disabled={loading || !phone}
-                className="btn-primary w-full"
-              >
-                {loading ? (
-                  <div className="flex items-center justify-center">
-                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
-                    Creating Account...
-                  </div>
-                ) : (
-                  'Create Account'
-                )}
-              </button>
-            </form>
-
-            {/* Login Link */}
-            <p className="text-center text-sm text-secondary-600 mt-6">
-              Already have an account?{' '}
-              <Link to="/login" className="text-primary-600 hover:text-primary-700 font-semibold">
-                Sign in
-              </Link>
+        {/* Main Card */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="bg-white rounded-3xl shadow-xl shadow-secondary-200/50 border border-secondary-100 p-8 md:p-10"
+        >
+          {/* Header */}
+          <div className="text-center mb-8">
+            <h1 className="text-3xl font-bold text-secondary-900 mb-2">Create an Account</h1>
+            <p className="text-secondary-500">
+              Join ShopNear and start exploring local shops
             </p>
-          </motion.div>
+          </div>
 
-          {/* Benefits Section */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4"
-          >
-            {role === USER_ROLES.CUSTOMER ? (
-              <>
-                <div className="text-center">
-                  <div className="bg-primary-100 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3">
-                    <svg className="h-6 w-6 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                    </svg>
-                  </div>
-                  <h4 className="font-semibold mb-1">Discover Local</h4>
-                  <p className="text-xs text-secondary-500">Find shops and products near you</p>
+          {/* Role Selection */}
+          <div className="mb-8">
+            <label className="block text-sm font-semibold text-secondary-700 mb-3">
+              I want to join as
+            </label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <motion.button
+                type="button"
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={() => setRole(USER_ROLES.CUSTOMER)}
+                className={`p-5 border-2 rounded-2xl text-center transition-all duration-200 ${
+                  role === USER_ROLES.CUSTOMER
+                    ? 'border-primary-500 bg-primary-50 shadow-lg shadow-primary-500/10'
+                    : 'border-secondary-200 hover:border-secondary-300 bg-white'
+                }`}
+              >
+                <div className={`w-12 h-12 rounded-xl mx-auto mb-3 flex items-center justify-center ${
+                  role === USER_ROLES.CUSTOMER
+                    ? 'bg-gradient-to-br from-primary-500 to-purple-500 shadow-lg'
+                    : 'bg-secondary-100'
+                }`}>
+                  <UserIcon className={`h-6 w-6 ${role === USER_ROLES.CUSTOMER ? 'text-white' : 'text-secondary-400'}`} />
                 </div>
-                <div className="text-center">
-                  <div className="bg-primary-100 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3">
-                    <svg className="h-6 w-6 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                    </svg>
-                  </div>
-                  <h4 className="font-semibold mb-1">Real-time Stock</h4>
-                  <p className="text-xs text-secondary-500">Check availability before visiting</p>
+                <span className={`font-bold text-sm ${
+                  role === USER_ROLES.CUSTOMER ? 'text-primary-700' : 'text-secondary-600'
+                }`}>Customer</span>
+                <p className="text-xs text-secondary-500 mt-1">Shop from local stores</p>
+                {role === USER_ROLES.CUSTOMER && (
+                  <CheckCircleIcon className="h-5 w-5 text-primary-600 mx-auto mt-2" />
+                )}
+              </motion.button>
+
+              <motion.button
+                type="button"
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={() => setRole(USER_ROLES.SHOP_OWNER)}
+                className={`p-5 border-2 rounded-2xl text-center transition-all duration-200 ${
+                  role === USER_ROLES.SHOP_OWNER
+                    ? 'border-primary-500 bg-primary-50 shadow-lg shadow-primary-500/10'
+                    : 'border-secondary-200 hover:border-secondary-300 bg-white'
+                }`}
+              >
+                <div className={`w-12 h-12 rounded-xl mx-auto mb-3 flex items-center justify-center ${
+                  role === USER_ROLES.SHOP_OWNER
+                    ? 'bg-gradient-to-br from-primary-500 to-purple-500 shadow-lg'
+                    : 'bg-secondary-100'
+                }`}>
+                  <BuildingStorefrontIcon className={`h-6 w-6 ${role === USER_ROLES.SHOP_OWNER ? 'text-white' : 'text-secondary-400'}`} />
                 </div>
-                <div className="text-center">
-                  <div className="bg-primary-100 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3">
-                    <svg className="h-6 w-6 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
+                <span className={`font-bold text-sm ${
+                  role === USER_ROLES.SHOP_OWNER ? 'text-primary-700' : 'text-secondary-600'
+                }`}>Shop Owner</span>
+                <p className="text-xs text-secondary-500 mt-1">List your shop online</p>
+                {role === USER_ROLES.SHOP_OWNER && (
+                  <CheckCircleIcon className="h-5 w-5 text-primary-600 mx-auto mt-2" />
+                )}
+              </motion.button>
+            </div>
+          </div>
+
+          {/* Registration Form */}
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+            {/* Full Name */}
+            <div>
+              <label className="block text-sm font-semibold text-secondary-700 mb-2">Full Name</label>
+              <div className="relative">
+                <UserIcon className="absolute left-4 top-3.5 h-5 w-5 text-secondary-400" />
+                <input
+                  type="text"
+                  {...register('fullName', {
+                    required: 'Full name is required',
+                    minLength: { value: 2, message: 'Name must be at least 2 characters' },
+                    maxLength: { value: 50, message: 'Name cannot exceed 50 characters' },
+                  })}
+                  className={inputClass(errors.fullName)}
+                  placeholder="Enter your full name"
+                />
+              </div>
+              {errors.fullName && <p className="mt-1.5 text-sm text-red-500 font-medium">{errors.fullName.message}</p>}
+            </div>
+
+            {/* Email */}
+            <div>
+              <label className="block text-sm font-semibold text-secondary-700 mb-2">Email Address</label>
+              <div className="relative">
+                <EnvelopeIcon className="absolute left-4 top-3.5 h-5 w-5 text-secondary-400" />
+                <input
+                  type="email"
+                  {...register('email', {
+                    required: 'Email is required',
+                    pattern: { value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i, message: 'Invalid email address' },
+                  })}
+                  className={inputClass(errors.email)}
+                  placeholder="you@example.com"
+                />
+              </div>
+              {errors.email && <p className="mt-1.5 text-sm text-red-500 font-medium">{errors.email.message}</p>}
+            </div>
+
+            {/* Phone Number */}
+            <div>
+              <label className="block text-sm font-semibold text-secondary-700 mb-2">Phone Number</label>
+              <PhoneInput
+                country={'in'}
+                value={phone}
+                onChange={setPhone}
+                inputProps={{ required: true }}
+                containerClass="w-full"
+                inputClass="!w-full !h-[52px] !pl-12 !border-2 !border-secondary-200 !rounded-xl !text-sm hover:!border-secondary-300 focus:!border-primary-500 focus:!ring-4 focus:!ring-primary-100 focus:!outline-none"
+                buttonClass="!border-2 !border-secondary-200 !rounded-l-xl !bg-white"
+                dropdownClass="!rounded-xl !shadow-xl !border-secondary-200"
+              />
+            </div>
+
+            {/* Password */}
+            <div>
+              <label className="block text-sm font-semibold text-secondary-700 mb-2">Password</label>
+              <div className="relative">
+                <LockClosedIcon className="absolute left-4 top-3.5 h-5 w-5 text-secondary-400" />
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  {...register('password', {
+                    required: 'Password is required',
+                    minLength: { value: 8, message: 'Password must be at least 8 characters' },
+                    pattern: {
+                      value: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/,
+                      message: 'Must include uppercase, lowercase, number, and special character',
+                    },
+                  })}
+                  onChange={(e) => { register('password').onChange(e); handlePasswordChange(e); }}
+                  className={`${inputClass(errors.password)} !pr-12`}
+                  placeholder="Create a strong password"
+                />
+                <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-3.5 text-secondary-400 hover:text-secondary-600 transition-colors">
+                  {showPassword ? <EyeSlashIcon className="h-5 w-5" /> : <EyeIcon className="h-5 w-5" />}
+                </button>
+              </div>
+              {password && (
+                <div className="mt-3">
+                  <div className="flex items-center justify-between mb-1">
+                    <div className="flex space-x-1 flex-1">
+                      {[25, 50, 75, 90].map((threshold, i) => (
+                        <div key={threshold} className={`h-1.5 flex-1 ${i === 0 ? 'rounded-l-full' : ''} ${i === 3 ? 'rounded-r-full' : ''} ${passwordStrength >= threshold ? getPasswordStrengthColor() : 'bg-secondary-200'} transition-colors`} />
+                      ))}
+                    </div>
+                    <span className={`ml-3 text-xs font-bold ${passwordStrength < 50 ? 'text-red-600' : passwordStrength < 75 ? 'text-yellow-600' : 'text-emerald-600'}`}>
+                      {getPasswordStrengthText()}
+                    </span>
                   </div>
-                  <h4 className="font-semibold mb-1">Quick Delivery</h4>
-                  <p className="text-xs text-secondary-500">Get items delivered or pick up</p>
                 </div>
-              </>
-            ) : (
-              <>
-                <div className="text-center">
-                  <div className="bg-primary-100 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3">
-                    <svg className="h-6 w-6 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                    </svg>
-                  </div>
-                  <h4 className="font-semibold mb-1">Reach More Customers</h4>
-                  <p className="text-xs text-secondary-500">Connect with local shoppers</p>
+              )}
+              {errors.password && <p className="mt-1.5 text-sm text-red-500 font-medium">{errors.password.message}</p>}
+            </div>
+
+            {/* Confirm Password */}
+            <div>
+              <label className="block text-sm font-semibold text-secondary-700 mb-2">Confirm Password</label>
+              <div className="relative">
+                <LockClosedIcon className="absolute left-4 top-3.5 h-5 w-5 text-secondary-400" />
+                <input
+                  type={showConfirmPassword ? 'text' : 'password'}
+                  {...register('confirmPassword', {
+                    required: 'Please confirm your password',
+                    validate: (value) => value === password || 'Passwords do not match',
+                  })}
+                  className={`${inputClass(errors.confirmPassword)} !pr-12`}
+                  placeholder="Re-enter your password"
+                />
+                <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute right-4 top-3.5 text-secondary-400 hover:text-secondary-600 transition-colors">
+                  {showConfirmPassword ? <EyeSlashIcon className="h-5 w-5" /> : <EyeIcon className="h-5 w-5" />}
+                </button>
+              </div>
+              {errors.confirmPassword && <p className="mt-1.5 text-sm text-red-500 font-medium">{errors.confirmPassword.message}</p>}
+            </div>
+
+            {/* Terms */}
+            <div className="flex items-start">
+              <input type="checkbox" {...register('terms', { required: 'You must accept the terms and conditions' })} className="mt-1 w-4 h-4 rounded border-secondary-300 text-primary-600 focus:ring-primary-500 focus:ring-offset-0" />
+              <label className="ml-3 text-sm text-secondary-600">
+                I agree to the <Link to="/terms" className="text-primary-600 hover:text-primary-700 font-semibold">Terms of Service</Link> and <Link to="/privacy" className="text-primary-600 hover:text-primary-700 font-semibold">Privacy Policy</Link>
+              </label>
+            </div>
+            {errors.terms && <p className="text-sm text-red-500 font-medium">{errors.terms.message}</p>}
+
+            {/* Submit */}
+            <motion.button
+              type="submit"
+              disabled={loading || !phone}
+              whileHover={{ scale: loading ? 1 : 1.01 }}
+              whileTap={{ scale: loading ? 1 : 0.98 }}
+              className="w-full py-3.5 bg-gradient-to-r from-primary-600 to-purple-600 text-white rounded-xl font-semibold shadow-lg shadow-primary-500/30 hover:shadow-primary-500/50 disabled:opacity-60 disabled:cursor-not-allowed transition-all duration-300"
+            >
+              {loading ? (
+                <div className="flex items-center justify-center space-x-2">
+                  <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                  </svg>
+                  <span>Creating Account...</span>
                 </div>
-                <div className="text-center">
-                  <div className="bg-primary-100 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3">
-                    <svg className="h-6 w-6 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                    </svg>
-                  </div>
-                  <h4 className="font-semibold mb-1">Grow Your Business</h4>
-                  <p className="text-xs text-secondary-500">Increase sales and visibility</p>
-                </div>
-                <div className="text-center">
-                  <div className="bg-primary-100 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3">
-                    <svg className="h-6 w-6 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                  </div>
-                  <h4 className="font-semibold mb-1">Zero Setup Cost</h4>
-                  <p className="text-xs text-secondary-500">Free to register, pay only on sales</p>
-                </div>
-              </>
-            )}
-          </motion.div>
-        </div>
+              ) : 'Create Account'}
+            </motion.button>
+          </form>
+
+          <p className="text-center text-sm text-secondary-600 mt-8">
+            Already have an account?{' '}
+            <Link to="/login" className="text-primary-600 hover:text-primary-700 font-bold transition-colors">Sign in</Link>
+          </p>
+        </motion.div>
+
+        {/* Benefits */}
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="mt-8 grid grid-cols-3 gap-4">
+          {benefitsData.map((b) => (
+            <div key={b.title} className="text-center p-4 rounded-2xl bg-white/60 backdrop-blur-sm border border-secondary-100">
+              <span className="text-2xl mb-2 block">{b.emoji}</span>
+              <h4 className="font-bold text-sm text-secondary-900 mb-1">{b.title}</h4>
+              <p className="text-xs text-secondary-500">{b.desc}</p>
+            </div>
+          ))}
+        </motion.div>
       </div>
     </div>
   );

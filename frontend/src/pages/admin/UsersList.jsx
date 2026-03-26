@@ -16,7 +16,8 @@ import {
   EnvelopeIcon,
   PhoneIcon,
   ChartBarIcon,
-  BuildingStorefrontIcon
+  BuildingStorefrontIcon,
+  SparklesIcon,
 } from '@heroicons/react/24/outline';
 
 const UsersList = () => {
@@ -87,17 +88,17 @@ const UsersList = () => {
 
   const getStatusBadge = (isActive) => {
     if (isActive) {
-      return <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200">Active</span>;
+      return <span className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">Active</span>;
     }
-    return <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-secondary-100 text-secondary-700 border border-secondary-200">Inactive</span>;
+    return <span className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider rounded-full bg-secondary-100 text-secondary-600 border border-secondary-300">Inactive</span>;
   };
 
   const getRoleIcon = (role) => {
     switch (role) {
       case USER_ROLES.ADMIN:
-        return <ShieldCheckIcon className="h-5 w-5 text-purple-500" />;
+        return <ShieldCheckIcon className="h-5 w-5 text-purple-600" />;
       case USER_ROLES.SHOP_OWNER:
-        return <UserGroupIcon className="h-5 w-5 text-blue-500" />;
+        return <BuildingStorefrontIcon className="h-5 w-5 text-blue-600" />;
       default:
         return <UserCircleIcon className="h-5 w-5 text-secondary-500" />;
     }
@@ -105,222 +106,232 @@ const UsersList = () => {
 
   if (loading && users.length === 0) {
     return (
-      <div className="space-y-6">
-        <div className="animate-pulse space-y-6">
-          <div className="h-8 bg-secondary-200 rounded w-1/4"></div>
-          <div className="grid grid-cols-2 lg:grid-cols-6 gap-4">
-             {[...Array(6)].map((_, i) => (
-                <div key={i} className="h-24 bg-secondary-200 rounded-2xl"></div>
-             ))}
+      <div className="min-h-screen bg-secondary-50">
+        <div className="hero-gradient h-48" />
+        <div className="space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 pb-12">
+          <div className="animate-pulse space-y-6">
+            <div className="grid grid-cols-2 lg:grid-cols-6 gap-4">
+               {[...Array(6)].map((_, i) => (
+                  <div key={i} className="h-28 bg-white rounded-2xl shadow-sm border border-secondary-100"></div>
+               ))}
+            </div>
+            <div className="h-96 bg-white rounded-2xl shadow-sm border border-secondary-100"></div>
           </div>
-          <div className="h-96 bg-secondary-200 rounded-2xl"></div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-8 pb-10">
-      {/* Header */}
-      <motion.div
-         initial={{ opacity: 0, y: 20 }}
-         animate={{ opacity: 1, y: 0 }}
-      >
-        <h1 className="text-3xl font-bold tracking-tight text-secondary-900 mb-2">User Management</h1>
-        <p className="text-secondary-500 text-sm">
-          View, filter, and manage permissions for all users on the platform.
-        </p>
-      </motion.div>
-
-      {/* Stats Cards */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.1 }}
-        className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4"
-      >
-        <div className="bg-white/80 backdrop-blur-xl p-4 rounded-2xl shadow-sm border border-secondary-100 flex flex-col justify-center text-center hover:-translate-y-1 transition-transform">
-          <p className="text-2xl font-bold text-secondary-900">{stats.total}</p>
-          <p className="text-xs font-semibold text-secondary-500 uppercase tracking-wider mt-1">Total Users</p>
-        </div>
-        <div className="bg-emerald-50/80 backdrop-blur-xl p-4 rounded-2xl shadow-sm border border-emerald-100 flex flex-col justify-center text-center hover:-translate-y-1 transition-transform">
-          <p className="text-2xl font-bold text-emerald-700">{stats.customers}</p>
-          <p className="text-xs font-semibold text-emerald-600 uppercase tracking-wider mt-1">Customers</p>
-        </div>
-        <div className="bg-blue-50/80 backdrop-blur-xl p-4 rounded-2xl shadow-sm border border-blue-100 flex flex-col justify-center text-center hover:-translate-y-1 transition-transform">
-          <p className="text-2xl font-bold text-blue-700">{stats.shopOwners}</p>
-          <p className="text-xs font-semibold text-blue-600 uppercase tracking-wider mt-1">Shop Owners</p>
-        </div>
-        <div className="bg-purple-50/80 backdrop-blur-xl p-4 rounded-2xl shadow-sm border border-purple-100 flex flex-col justify-center text-center hover:-translate-y-1 transition-transform">
-          <p className="text-2xl font-bold text-purple-700">{stats.admins}</p>
-          <p className="text-xs font-semibold text-purple-600 uppercase tracking-wider mt-1">Admins</p>
-        </div>
-        <div className="bg-emerald-50/80 backdrop-blur-xl p-4 rounded-2xl shadow-sm border border-emerald-100 flex flex-col justify-center text-center hover:-translate-y-1 transition-transform">
-          <p className="text-2xl font-bold text-emerald-700">{stats.active}</p>
-          <p className="text-xs font-semibold text-emerald-600 uppercase tracking-wider mt-1">Active</p>
-        </div>
-        <div className="bg-red-50/80 backdrop-blur-xl p-4 rounded-2xl shadow-sm border border-red-100 flex flex-col justify-center text-center hover:-translate-y-1 transition-transform">
-          <p className="text-2xl font-bold text-red-700">{stats.inactive}</p>
-          <p className="text-xs font-semibold text-red-600 uppercase tracking-wider mt-1">Inactive</p>
-        </div>
-      </motion.div>
-
-      {/* Filters and Search */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2 }}
-        className="bg-white/80 backdrop-blur-xl shadow-sm rounded-2xl p-4 border border-secondary-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-      >
-        <div className="flex flex-wrap gap-2">
-          {['all', USER_ROLES.CUSTOMER, USER_ROLES.SHOP_OWNER, USER_ROLES.ADMIN].map((f) => (
-            <button
-              key={f}
-              onClick={() => setFilters({ ...filters, role: f })}
-              className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors capitalize ${
-                filters.role === f
-                  ? 'bg-primary-100 text-primary-800'
-                  : 'bg-secondary-50 text-secondary-600 hover:bg-secondary-100'
-              }`}
-            >
-              {f === 'all' ? 'All Roles' : f.replace('_', ' ')}
-            </button>
-          ))}
+    <div className="min-h-screen bg-secondary-50 pb-10">
+      {/* ═══════════════════════════════════════════════════════════
+           HERO HEADER
+         ═══════════════════════════════════════════════════════════ */}
+      <div className="hero-gradient relative border-b border-white/10 pb-20 pt-10">
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute top-10 left-[5%] w-60 h-60 bg-primary-500/20 rounded-full blur-3xl animate-float" />
+          <div className="absolute bottom-[-10%] right-[15%] w-80 h-80 bg-purple-500/20 rounded-full blur-3xl animate-float-slow" />
+          <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '32px 32px' }} />
         </div>
         
-        <div className="relative">
-           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-             <MagnifyingGlassIcon className="h-5 w-5 text-secondary-400" />
-           </div>
-           <input
-             type="text"
-             placeholder="Search name, email..."
-             value={searchTerm}
-             onChange={(e) => setSearchTerm(e.target.value)}
-             className="block w-full pl-10 pr-3 py-2 border border-secondary-200 rounded-xl leading-5 bg-white placeholder-secondary-400 focus:outline-none focus:ring-1 focus:ring-primary-500 focus:border-primary-500 sm:text-sm transition-shadow"
-           />
+        <div className="relative z-10 px-4 sm:px-6 lg:px-8">
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-2">
+            <div className="inline-flex items-center space-x-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-white/90 text-xs font-bold uppercase tracking-wider mb-4">
+              <UserGroupIcon className="h-4 w-4 text-emerald-400" />
+              <span>User Management</span>
+            </div>
+            <h1 className="text-3xl md:text-4xl font-extrabold text-white tracking-tight">Active Directory</h1>
+            <p className="text-white/70 text-sm mt-2 max-w-xl">
+              View, filter, and manage permissions and access levels for all registered users across the platform.
+            </p>
+          </motion.div>
         </div>
-      </motion.div>
+      </div>
 
-      {/* Users Table */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.3 }}
-        className="bg-white shadow-sm overflow-hidden rounded-2xl border border-secondary-100"
-      >
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-secondary-200">
-            <thead className="bg-secondary-50/50">
-              <tr>
-                <th className="px-6 py-4 text-left text-xs font-semibold text-secondary-500 uppercase tracking-wider">
-                  User
-                </th>
-                <th className="px-6 py-4 text-left text-xs font-semibold text-secondary-500 uppercase tracking-wider">
-                  Contact
-                </th>
-                <th className="px-6 py-4 text-left text-xs font-semibold text-secondary-500 uppercase tracking-wider">
-                  Role
-                </th>
-                <th className="px-6 py-4 text-left text-xs font-semibold text-secondary-500 uppercase tracking-wider">
-                  Status
-                </th>
-                <th className="px-6 py-4 text-left text-xs font-semibold text-secondary-500 uppercase tracking-wider">
-                  Joined
-                </th>
-                <th className="px-6 py-4 text-right text-xs font-semibold text-secondary-500 uppercase tracking-wider">
-                  Actions
-                </th>
-              </tr>
-            </thead>
-            <tbody className="bg-white divide-y divide-secondary-100">
-              {users.length === 0 ? (
-                 <tr>
-                    <td colSpan="6" className="px-6 py-12 text-center text-secondary-500 text-sm">
-                       <UserGroupIcon className="h-12 w-12 mx-auto text-secondary-300 mb-3" />
-                       No users found matching your criteria.
-                    </td>
-                 </tr>
-              ) : users.map((user) => (
-                <tr key={user._id} className="hover:bg-primary-50/50 transition-colors group">
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="flex items-center">
-                      <div className="flex-shrink-0 h-10 w-10">
-                        {user.profile?.avatar ? (
-                          <img
-                            className="h-10 w-10 rounded-full object-cover border border-secondary-200"
-                            src={user.profile.avatar}
-                            alt=""
-                          />
-                        ) : (
-                          <div className="h-10 w-10 rounded-full bg-primary-100 flex items-center justify-center border border-primary-200">
-                            <span className="text-primary-700 font-bold text-sm">
-                               {user.fullName ? user.fullName.charAt(0).toUpperCase() : user.email.charAt(0).toUpperCase()}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                      <div className="ml-4">
-                        <div className="text-sm font-semibold text-secondary-900 group-hover:text-primary-700 transition-colors">
-                          {user.fullName || 'No Name Provided'}
-                        </div>
-                        <div className="text-sm text-secondary-500 max-w-[150px] truncate">
-                          @{user.email.split('@')[0]}
-                        </div>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm text-secondary-900 flex items-center">
-                       <EnvelopeIcon className="h-3.5 w-3.5 mr-1.5 text-secondary-400" />
-                       <span className="truncate max-w-[180px]">{user.email}</span>
-                    </div>
-                    {user.phone && (
-                      <div className="text-sm text-secondary-500 mt-1 flex items-center">
-                         <PhoneIcon className="h-3.5 w-3.5 mr-1.5 text-secondary-400" />
-                         {user.phone}
-                      </div>
-                    )}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="flex items-center">
-                      {getRoleIcon(user.role)}
-                      <span className="ml-2 text-sm font-medium text-secondary-700 capitalize">
-                        {user.role.replace('_', ' ')}
-                      </span>
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    {getStatusBadge(user.isActive)}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                    {format(new Date(user.createdAt || Date.now()), 'MMM md, yyyy')}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                    <button
-                      onClick={() => setSelectedUser(user)}
-                      className="text-primary-600 hover:text-primary-700 bg-primary-50 px-3 py-1.5 rounded-lg transition-colors font-semibold"
-                    >
-                      Manage
-                    </button>
-                  </td>
+      <div className="px-4 sm:px-6 lg:px-8 -mt-14 relative z-20 space-y-6">
+
+        {/* ═══════════════════════════════════════════════════════════
+             STATS CARDS
+           ═══════════════════════════════════════════════════════════ */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4"
+        >
+          {[
+            { label: 'Total Users', value: stats.total, color: 'text-secondary-900', bg: 'bg-white', border: 'border-secondary-100 hover:border-secondary-300' },
+            { label: 'Customers', value: stats.customers, color: 'text-primary-700', bg: 'bg-primary-50', border: 'border-primary-100 hover:border-primary-300' },
+            { label: 'Shop Owners', value: stats.shopOwners, color: 'text-blue-700', bg: 'bg-blue-50', border: 'border-blue-100 hover:border-blue-300' },
+            { label: 'Admins', value: stats.admins, color: 'text-purple-700', bg: 'bg-purple-50', border: 'border-purple-100 hover:border-purple-300' },
+            { label: 'Active', value: stats.active, color: 'text-emerald-700', bg: 'bg-emerald-50', border: 'border-emerald-100 hover:border-emerald-300' },
+            { label: 'Inactive', value: stats.inactive, color: 'text-red-700', bg: 'bg-red-50', border: 'border-red-100 hover:border-red-300' },
+          ].map((stat, i) => (
+             <div key={i} className={`${stat.bg} ${stat.border} p-5 rounded-2xl shadow-sm flex flex-col items-center justify-center text-center transition-all duration-300 hover:-translate-y-1 hover:shadow-md cursor-default`}>
+               <p className={`text-2xl font-extrabold ${stat.color}`}>{stat.value}</p>
+               <p className={`text-[10px] font-bold uppercase tracking-wider mt-1 opacity-80 ${stat.color}`}>{stat.label}</p>
+             </div>
+          ))}
+        </motion.div>
+
+        {/* ═══════════════════════════════════════════════════════════
+             FILTERS & SEARCH
+           ═══════════════════════════════════════════════════════════ */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="bg-white shadow-sm rounded-2xl p-5 border border-secondary-100 flex flex-col md:flex-row md:items-center justify-between gap-4"
+        >
+          <div className="flex flex-wrap gap-2">
+            {[
+               { id: 'all', label: 'All Roles' },
+               { id: USER_ROLES.CUSTOMER, label: 'Customers' },
+               { id: USER_ROLES.SHOP_OWNER, label: 'Shop Owners' },
+               { id: USER_ROLES.ADMIN, label: 'Admins' }
+            ].map((f) => (
+              <button
+                key={f.id}
+                onClick={() => setFilters({ ...filters, role: f.id })}
+                className={`px-4 py-2 text-sm font-bold rounded-xl transition-all ${
+                  filters.role === f.id
+                    ? 'bg-gradient-to-r from-primary-600 to-purple-600 text-white shadow-md shadow-primary-500/20'
+                    : 'bg-secondary-50 text-secondary-600 hover:bg-secondary-100 hover:text-secondary-900'
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+          
+          <div className="relative w-full md:w-80">
+             <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+               <MagnifyingGlassIcon className="h-5 w-5 text-secondary-400" />
+             </div>
+             <input
+               type="text"
+               placeholder="Search name, email, phone..."
+               value={searchTerm}
+               onChange={(e) => setSearchTerm(e.target.value)}
+               className="block w-full pl-11 pr-4 py-3 border-2 border-secondary-100 rounded-xl bg-secondary-50/50 text-sm font-medium text-secondary-900 placeholder-secondary-400 focus:outline-none focus:ring-0 focus:border-primary-500 focus:bg-white transition-all shadow-sm"
+             />
+          </div>
+        </motion.div>
+
+        {/* ═══════════════════════════════════════════════════════════
+             USERS TABLE
+           ═══════════════════════════════════════════════════════════ */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
+          className="bg-white shadow-sm overflow-hidden rounded-2xl border border-secondary-100"
+        >
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-secondary-200">
+              <thead className="bg-secondary-50/50">
+                <tr>
+                  <th className="px-6 py-5 text-left text-[10px] font-bold text-secondary-400 uppercase tracking-widest">User Profile</th>
+                  <th className="px-6 py-5 text-left text-[10px] font-bold text-secondary-400 uppercase tracking-widest">Contact Info</th>
+                  <th className="px-6 py-5 text-left text-[10px] font-bold text-secondary-400 uppercase tracking-widest">Role</th>
+                  <th className="px-6 py-5 text-left text-[10px] font-bold text-secondary-400 uppercase tracking-widest">Status</th>
+                  <th className="px-6 py-5 text-left text-[10px] font-bold text-secondary-400 uppercase tracking-widest">Joined Date</th>
+                  <th className="px-6 py-5 text-right text-[10px] font-bold text-secondary-400 uppercase tracking-widest">Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </motion.div>
+              </thead>
+              <tbody className="bg-white divide-y divide-secondary-100">
+                {users.length === 0 ? (
+                   <tr>
+                      <td colSpan="6" className="px-6 py-16 text-center">
+                         <div className="w-16 h-16 mx-auto rounded-2xl bg-secondary-50 flex items-center justify-center mb-4 border border-secondary-100">
+                            <UserGroupIcon className="h-8 w-8 text-secondary-300" />
+                         </div>
+                         <p className="text-secondary-900 font-bold mb-1">No users found</p>
+                         <p className="text-secondary-500 text-sm">Try adjusting your search or filters.</p>
+                      </td>
+                   </tr>
+                ) : users.map((user) => (
+                  <tr key={user._id} className="hover:bg-primary-50/30 transition-colors group">
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="flex items-center space-x-4">
+                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-400 to-purple-500 p-0.5 shadow-sm">
+                          {user.profile?.avatar ? (
+                            <img
+                              className="w-full h-full rounded-full object-cover border-2 border-white"
+                              src={user.profile.avatar}
+                              alt=""
+                            />
+                          ) : (
+                            <div className="w-full h-full rounded-full bg-white flex items-center justify-center font-bold text-primary-600 text-sm">
+                               {user.fullName ? user.fullName.charAt(0).toUpperCase() : user.email.charAt(0).toUpperCase()}
+                            </div>
+                          )}
+                        </div>
+                        <div>
+                          <p className="text-sm font-extrabold text-secondary-900 group-hover:text-primary-600 transition-colors">
+                            {user.fullName || 'No Name Provided'}
+                          </p>
+                          <p className="text-xs font-semibold text-secondary-500 mt-0.5 max-w-[150px] truncate">
+                            @{user.email.split('@')[0]}
+                          </p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="text-xs font-medium text-secondary-700 flex items-center mb-1 bg-secondary-50 inline-flex px-2 py-1 rounded-md border border-secondary-100">
+                         <EnvelopeIcon className="h-3.5 w-3.5 mr-1.5 text-secondary-400" />
+                         <span className="truncate max-w-[180px]">{user.email}</span>
+                      </div>
+                      <br/>
+                      {user.phone && (
+                        <div className="text-xs font-medium text-secondary-600 flex items-center inline-flex px-2 py-1">
+                           <PhoneIcon className="h-3 w-3 mr-1.5 text-secondary-400" />
+                           {user.phone}
+                        </div>
+                      )}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className={`inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold capitalize
+                         ${user.role === USER_ROLES.ADMIN ? 'bg-purple-50 text-purple-700 border border-purple-100' : 
+                           user.role === USER_ROLES.SHOP_OWNER ? 'bg-blue-50 text-blue-700 border border-blue-100' : 
+                           'bg-secondary-50 text-secondary-700 border border-secondary-100'}`
+                      }>
+                        <span className="mr-1.5">{getRoleIcon(user.role)}</span>
+                        {user.role.replace('_', ' ')}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      {getStatusBadge(user.isActive)}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-secondary-600">
+                      {format(new Date(user.createdAt || Date.now()), 'MMM dd, yyyy')}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-right text-sm">
+                      <button
+                        onClick={() => setSelectedUser(user)}
+                        className="px-4 py-2 bg-secondary-100 hover:bg-primary-600 text-secondary-700 hover:text-white font-bold rounded-xl transition-all shadow-sm group-hover:bg-primary-50 group-hover:text-primary-700"
+                      >
+                        Manage
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </motion.div>
 
-      {/* User Management Modal */}
-      <AnimatePresence>
-        {selectedUser && (
-          <UserManagementModal
-            user={selectedUser}
-            onClose={() => setSelectedUser(null)}
-            onAction={(actionPayload) => handleStatusChange(selectedUser._id, actionPayload.isActive)}
-          />
-        )}
-      </AnimatePresence>
+        {/* User Management Modal */}
+        <AnimatePresence>
+          {selectedUser && (
+            <UserManagementModal
+              user={selectedUser}
+              onClose={() => setSelectedUser(null)}
+              onAction={(actionPayload) => handleStatusChange(selectedUser._id, actionPayload.isActive)}
+            />
+          )}
+        </AnimatePresence>
+      </div>
     </div>
   );
 };
@@ -363,56 +374,61 @@ function UserManagementModal({ user, onClose, onAction }) {
          initial={{ opacity: 0 }}
          animate={{ opacity: 1 }}
          exit={{ opacity: 0 }}
-         className="absolute inset-0 bg-secondary-900/40 backdrop-blur-sm" 
+         className="absolute inset-0 bg-secondary-900/60 backdrop-blur-sm" 
          onClick={onClose} 
       />
       <motion.div 
         initial={{ opacity: 0, scale: 0.95, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 10 }}
-        className="bg-white rounded-2xl max-w-2xl w-full relative z-10 shadow-xl overflow-hidden"
+        className="bg-white rounded-3xl max-w-2xl w-full relative z-10 shadow-2xl overflow-hidden"
       >
-        <div className="px-6 py-5 border-b border-secondary-100 flex justify-between items-center bg-secondary-50/50">
-          <div>
-            <h3 className="text-lg font-bold text-secondary-900 flex items-center">
-              <UserCircleIcon className="h-6 w-6 mr-2 text-primary-500" />
-              Manage User Profile
-            </h3>
-            <p className="text-xs text-secondary-500 mt-1 ml-8">{user.fullName || user.email}</p>
+        <div className="px-8 py-6 border-b border-secondary-100 flex justify-between items-center bg-gradient-to-r from-secondary-50 to-white">
+          <div className="flex items-center space-x-4">
+             <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary-500 to-purple-600 flex items-center justify-center text-white shadow-md">
+                <UserCircleIcon className="h-7 w-7" />
+             </div>
+             <div>
+               <h3 className="text-xl font-extrabold text-secondary-900">
+                 Manage User Profile
+               </h3>
+               <p className="text-sm font-bold text-secondary-500 mt-0.5">{user.fullName || user.email}</p>
+             </div>
           </div>
           <button
             onClick={onClose}
-            className="text-secondary-400 hover:text-secondary-600 transition-colors p-1"
+            className="text-secondary-400 hover:text-red-500 bg-secondary-50 hover:bg-red-50 p-2 rounded-xl transition-all"
           >
-            <XCircleIcon className="h-7 w-7" />
+            <XCircleIcon className="h-6 w-6" />
           </button>
         </div>
 
-        <div className="px-6 py-6">
+        <div className="px-8 py-8">
           {/* User Information */}
-          <div className="bg-secondary-50 rounded-xl p-5 mb-6 border border-secondary-100">
-            <div className="grid grid-cols-2 gap-y-5 gap-x-6">
+          <div className="bg-white rounded-2xl p-6 mb-8 border border-secondary-200 shadow-sm relative overflow-hidden">
+            <div className="absolute top-0 left-0 w-1 h-full bg-primary-500"></div>
+            <div className="grid grid-cols-2 gap-y-6 gap-x-8">
               <div>
-                <p className="text-xs font-semibold text-secondary-500 uppercase tracking-wider mb-1 flex items-center"><EnvelopeIcon className="h-3.5 w-3.5 mr-1"/>Email Access</p>
-                <p className="text-sm font-semibold text-secondary-900 truncate">{user.email}</p>
+                <p className="text-[10px] font-bold text-secondary-400 uppercase tracking-widest mb-1.5 flex items-center"><EnvelopeIcon className="h-3.5 w-3.5 mr-1 text-primary-500"/>Email Access</p>
+                <p className="text-sm font-extrabold text-secondary-900 truncate">{user.email}</p>
               </div>
               <div>
-                <p className="text-xs font-semibold text-secondary-500 uppercase tracking-wider mb-1 flex items-center"><PhoneIcon className="h-3.5 w-3.5 mr-1"/>Contact Phone</p>
-                <p className="text-sm font-semibold text-secondary-900">
+                <p className="text-[10px] font-bold text-secondary-400 uppercase tracking-widest mb-1.5 flex items-center"><PhoneIcon className="h-3.5 w-3.5 mr-1 text-emerald-500"/>Contact Phone</p>
+                <p className="text-sm font-extrabold text-secondary-900">
                   {user.phone || 'Not provided'}
                 </p>
               </div>
               <div>
-                <p className="text-xs font-semibold text-secondary-500 uppercase tracking-wider mb-1 flex items-center"><ShieldCheckIcon className="h-3.5 w-3.5 mr-1"/>System Role</p>
-                <p className="text-sm font-semibold text-secondary-900 capitalize px-2 py-0.5 border border-secondary-200 bg-white rounded truncate w-max">{user.role.replace('_', ' ')}</p>
+                <p className="text-[10px] font-bold text-secondary-400 uppercase tracking-widest mb-1.5 flex items-center"><ShieldCheckIcon className="h-3.5 w-3.5 mr-1 text-purple-500"/>System Role</p>
+                <p className="text-xs font-bold text-purple-700 capitalize bg-purple-50 px-2.5 py-1 rounded inline-block">{user.role.replace('_', ' ')}</p>
               </div>
               <div>
-                <p className="text-xs font-semibold text-secondary-500 uppercase tracking-wider mb-1">Current Status</p>
+                <p className="text-[10px] font-bold text-secondary-400 uppercase tracking-widest mb-1.5">Current Status</p>
                 <div className="mt-1">
                    {user.isActive ? (
-                      <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200">Active</span>
+                      <span className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider rounded-full bg-emerald-100 text-emerald-800">Active Account</span>
                    ) : (
-                      <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-700 border border-red-200">Inactive</span>
+                      <span className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider rounded-full bg-red-100 text-red-800">Suspended</span>
                    )}
                 </div>
               </div>
@@ -421,32 +437,32 @@ function UserManagementModal({ user, onClose, onAction }) {
 
           {/* User's Shops Summary (If Shop Owner) */}
           {user.role === 'shop_owner' && (
-            <div className="mb-6">
-              <h4 className="text-sm font-bold text-secondary-900 mb-3 flex items-center">
-                <BuildingStorefrontIcon className="h-4 w-4 mr-1.5 text-primary-500" />
+            <div className="mb-8">
+              <h4 className="text-sm font-extrabold text-secondary-900 mb-4 flex items-center uppercase tracking-wider">
+                <BuildingStorefrontIcon className="h-5 w-5 mr-1.5 text-blue-500" />
                 Owned Shops
               </h4>
               {loadingShops ? (
-                <div className="text-sm text-secondary-500 py-3 text-center border border-dashed rounded-xl">Loading shops...</div>
+                <div className="text-sm font-medium text-secondary-500 py-6 text-center border-2 border-dashed border-secondary-200 rounded-2xl bg-secondary-50 animate-pulse">Scanning shop registry...</div>
               ) : userShops.length === 0 ? (
-                <div className="text-sm text-secondary-500 py-3 text-center border border-dashed rounded-xl bg-secondary-50">No shops found for this owner.</div>
+                <div className="text-sm font-bold text-secondary-500 py-6 text-center border-2 border-dashed border-secondary-200 rounded-2xl bg-secondary-50">No verified shops registered.</div>
               ) : (
                 <div className="space-y-3 max-h-48 overflow-y-auto pr-2 custom-scrollbar">
                   {userShops.map((shop) => (
-                    <div key={shop._id} className="flex flex-col sm:flex-row sm:items-center justify-between p-3 bg-white border border-secondary-100 rounded-xl shadow-sm hover:border-primary-200 transition-colors">
+                    <div key={shop._id} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 bg-white border border-secondary-200 rounded-xl shadow-sm hover:border-blue-300 hover:shadow-md transition-all">
                       <div className="mb-2 sm:mb-0">
-                        <p className="font-semibold text-secondary-900 text-sm">{shop.name}</p>
-                        <p className="text-xs text-secondary-500 flex items-center mt-0.5">
+                        <p className="font-extrabold text-secondary-900 text-sm">{shop.name}</p>
+                        <p className="text-xs font-semibold text-secondary-400 flex items-center mt-1">
                            <span className="capitalize">{shop.businessCategory}</span>
-                           <span className="mx-1.5">•</span>
+                           <span className="mx-2">•</span>
                            {shop.address?.city}
                         </p>
                       </div>
-                      <div>
-                        {shop.status === 'approved' && <span className="px-2 py-0.5 text-[10px] font-bold rounded bg-emerald-100 text-emerald-700 border border-emerald-200 uppercase">Approved</span>}
-                        {shop.status === 'pending' && <span className="px-2 py-0.5 text-[10px] font-bold rounded bg-amber-100 text-amber-700 border border-amber-200 uppercase">Pending</span>}
-                        {shop.status === 'rejected' && <span className="px-2 py-0.5 text-[10px] font-bold rounded bg-red-100 text-red-700 border border-red-200 uppercase">Rejected</span>}
-                        {!shop.isActive && <span className="ml-1 px-2 py-0.5 text-[10px] font-bold rounded bg-secondary-100 text-secondary-700 border border-secondary-200 uppercase">Inactive</span>}
+                      <div className="flex gap-2">
+                        {shop.status === 'approved' && <span className="px-2.5 py-1 text-[9px] font-bold rounded-md bg-emerald-100 text-emerald-800 uppercase tracking-wider">Approved</span>}
+                        {shop.status === 'pending' && <span className="px-2.5 py-1 text-[9px] font-bold rounded-md bg-amber-100 text-amber-800 uppercase tracking-wider">Pending</span>}
+                        {shop.status === 'rejected' && <span className="px-2.5 py-1 text-[9px] font-bold rounded-md bg-red-100 text-red-800 uppercase tracking-wider">Rejected</span>}
+                        {!shop.isActive && <span className="px-2.5 py-1 text-[9px] font-bold rounded-md bg-secondary-100 text-secondary-800 uppercase tracking-wider">Offline</span>}
                       </div>
                     </div>
                   ))}
@@ -458,64 +474,64 @@ function UserManagementModal({ user, onClose, onAction }) {
           {/* Action Selection */}
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-semibold text-secondary-900 mb-3">
+              <label className="block text-sm font-extrabold text-secondary-900 mb-4 uppercase tracking-wider">
                 Select Administrative Action
               </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 {!user.isActive ? (
                   <button
                     onClick={() => setSelectedAction('activate')}
-                    className={`flex flex-col items-center justify-center p-5 border-2 rounded-xl transition-all ${
+                    className={`flex flex-col items-center justify-center p-6 border-2 rounded-2xl transition-all ${
                       selectedAction === 'activate'
-                        ? 'border-emerald-500 bg-emerald-50/50'
-                        : 'border-secondary-100 hover:border-emerald-300 bg-white'
+                        ? 'border-emerald-500 bg-emerald-50/50 shadow-md'
+                        : 'border-secondary-200 hover:border-emerald-300 bg-white hover:bg-emerald-50/20'
                     }`}
                   >
-                    <CheckCircleIcon className={`h-8 w-8 mb-2 ${
-                      selectedAction === 'activate' ? 'text-emerald-500' : 'text-secondary-400'
-                    }`} />
-                    <span className={`text-sm font-bold ${selectedAction === 'activate' ? 'text-emerald-700' : 'text-secondary-600'}`}>Activate Account</span>
-                    <p className="text-xs text-secondary-500 mt-1 text-center">Restore user access to the platform</p>
+                    <div className={`w-14 h-14 rounded-full flex items-center justify-center mb-3 transition-colors ${selectedAction === 'activate' ? 'bg-emerald-100 text-emerald-600' : 'bg-secondary-50 text-secondary-400'}`}>
+                       <CheckCircleIcon className="h-8 w-8" />
+                    </div>
+                    <span className={`text-base font-extrabold ${selectedAction === 'activate' ? 'text-emerald-700' : 'text-secondary-600'}`}>Activate Account</span>
+                    <p className="text-[11px] font-semibold text-secondary-500 mt-1.5 text-center px-4">Restore complete system access</p>
                   </button>
                 ) : (
                   <button
                     onClick={() => setSelectedAction('deactivate')}
-                    className={`flex flex-col items-center justify-center p-5 border-2 rounded-xl transition-all ${
+                    className={`flex flex-col items-center justify-center p-6 border-2 rounded-2xl transition-all ${
                       selectedAction === 'deactivate'
-                        ? 'border-red-500 bg-red-50/50'
-                        : 'border-secondary-100 hover:border-red-300 bg-white'
+                        ? 'border-red-500 bg-red-50/50 shadow-md'
+                        : 'border-secondary-200 hover:border-red-300 bg-white hover:bg-red-50/20'
                     }`}
                   >
-                    <NoSymbolIcon className={`h-8 w-8 mb-2 ${
-                      selectedAction === 'deactivate' ? 'text-red-500' : 'text-secondary-400'
-                    }`} />
-                    <span className={`text-sm font-bold ${selectedAction === 'deactivate' ? 'text-red-700' : 'text-secondary-600'}`}>Deactivate Account</span>
-                    <p className="text-xs text-secondary-500 mt-1 text-center">Revoke user access to the platform</p>
+                    <div className={`w-14 h-14 rounded-full flex items-center justify-center mb-3 transition-colors ${selectedAction === 'deactivate' ? 'bg-red-100 text-red-600' : 'bg-secondary-50 text-secondary-400'}`}>
+                       <NoSymbolIcon className="h-8 w-8" />
+                    </div>
+                    <span className={`text-base font-extrabold ${selectedAction === 'deactivate' ? 'text-red-700' : 'text-secondary-600'}`}>Suspend Account</span>
+                    <p className="text-[11px] font-semibold text-secondary-500 mt-1.5 text-center px-4">Revoke all platform permissions instantly</p>
                   </button>
                 )}
               </div>
             </div>
 
             {/* Action Buttons */}
-            <div className="flex justify-end space-x-3 pt-6 mt-2">
+            <div className="flex justify-end space-x-4 pt-8 mt-2 border-t border-secondary-100">
               <button
                 onClick={onClose}
-                className="px-5 py-2.5 rounded-xl text-sm font-bold text-secondary-700 hover:bg-secondary-100 transition-colors"
+                className="px-6 py-3 rounded-xl text-sm font-bold text-secondary-600 border border-secondary-200 hover:bg-secondary-50 hover:text-secondary-900 transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={handleConfirm}
                 disabled={!selectedAction}
-                className={`px-6 py-2.5 rounded-xl flex items-center justify-center text-sm font-bold text-white transition-all shadow-sm ${
+                className={`px-8 py-3 rounded-xl flex items-center justify-center text-sm font-extrabold text-white transition-all ${
                   selectedAction === 'activate'
-                    ? 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/20'
+                    ? 'bg-gradient-to-r from-emerald-500 to-teal-600 hover:shadow-lg hover:shadow-emerald-500/30'
                     : selectedAction === 'deactivate'
-                    ? 'bg-red-600 hover:bg-red-700 shadow-red-600/20'
-                    : 'bg-secondary-300 cursor-not-allowed text-secondary-100 shadow-none'
+                    ? 'bg-gradient-to-r from-red-500 to-rose-600 hover:shadow-lg hover:shadow-red-500/30'
+                    : 'bg-secondary-200 cursor-not-allowed text-secondary-400 shadow-none'
                 }`}
               >
-                Confirm {selectedAction ? selectedAction.charAt(0).toUpperCase() + selectedAction.slice(1) : ''}
+                Execute {selectedAction ? selectedAction.charAt(0).toUpperCase() + selectedAction.slice(1) : 'Action'}
               </button>
             </div>
           </div>

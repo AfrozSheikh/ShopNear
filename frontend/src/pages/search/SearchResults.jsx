@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useSearchParams, Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -10,13 +10,16 @@ import {
   MapPinIcon,
   ShoppingBagIcon,
   BuildingStorefrontIcon,
+  SparklesIcon,
+  AdjustmentsHorizontalIcon,
+  TruckIcon,
 } from '@heroicons/react/24/outline';
 import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
 import { searchApi } from '../../api/search';
 import { useLocation } from '../../context/LocationContext';
 import { useDebounce } from '../../hooks/useDebounce';
 import { BUSINESS_CATEGORIES, SORT_OPTIONS } from '../../utils/constants';
-import { formatCurrency, calculateDistance } from '../../utils/helpers';
+import { formatCurrency } from '../../utils/helpers';
 import toast from 'react-hot-toast';
 
 const SearchResults = () => {
@@ -35,7 +38,6 @@ const SearchResults = () => {
     totalProducts: 0,
   });
 
-  // Filters
   const [filters, setFilters] = useState({
     category: searchParams.get('category') || '',
     minPrice: searchParams.get('minPrice') || '',
@@ -81,10 +83,8 @@ const SearchResults = () => {
 
   const performSearch = async () => {
     if (!location) return;
-
     try {
       setLoading(true);
-
       if (activeTab === 'all') {
         const response = await searchApi.combinedSearch({
           q: searchTerm,
@@ -120,7 +120,6 @@ const SearchResults = () => {
           totalProducts: response.data.pagination.total,
         });
       }
-
       updateSearchParams();
     } catch (error) {
       toast.error('Search failed. Please try again.');
@@ -180,37 +179,51 @@ const SearchResults = () => {
     setResults({ shops: [], products: [], totalShops: 0, totalProducts: 0 });
   };
 
-  const RatingStars = ({ rating }) => {
-    return (
-      <div className="flex items-center">
-        {[1, 2, 3, 4, 5].map((star) => (
-          <span key={star}>
-            {star <= rating ? (
-              <StarIconSolid className="h-4 w-4 text-yellow-400" />
-            ) : (
-              <StarIcon className="h-4 w-4 text-yellow-400" />
-            )}
-          </span>
-        ))}
-      </div>
-    );
-  };
+  const RatingStars = ({ rating }) => (
+    <div className="flex items-center">
+      {[1, 2, 3, 4, 5].map((star) => (
+        <span key={star}>
+          {star <= rating ? (
+            <StarIconSolid className="h-3.5 w-3.5 text-amber-400" />
+          ) : (
+            <StarIcon className="h-3.5 w-3.5 text-amber-300" />
+          )}
+        </span>
+      ))}
+    </div>
+  );
 
+  const activeFilterCount = Object.entries(filters).filter(
+    ([key, value]) => value && key !== 'sortBy' && key !== 'radius'
+  ).length;
+
+  const tabs = [
+    { id: 'all', label: 'All Results', count: results.totalShops + results.totalProducts, emoji: '🔍' },
+    { id: 'shops', label: 'Shops', count: results.totalShops, emoji: '🏪' },
+    { id: 'products', label: 'Products', count: results.totalProducts, emoji: '📦' },
+  ];
+
+  /* ── Location not set ── */
   if (!location) {
     return (
-      <div className="min-h-screen bg-secondary-50 py-12">
+      <div className="min-h-screen bg-gradient-to-br from-secondary-50 via-primary-50/30 to-purple-50/30 flex items-center justify-center py-12">
         <div className="container-custom">
-          <div className="max-w-2xl mx-auto text-center">
-            <h1 className="text-3xl font-bold mb-4">Search Nearby</h1>
-            <p className="text-secondary-600 mb-8">
-              Enable location to find shops and products near you
+          <div className="max-w-md mx-auto text-center">
+            <div className="w-20 h-20 mx-auto mb-6 rounded-2xl bg-gradient-to-br from-primary-500 to-purple-600 flex items-center justify-center shadow-lg">
+              <MapPinIcon className="h-10 w-10 text-white" />
+            </div>
+            <h1 className="text-3xl font-extrabold text-secondary-900 mb-3">Enable Location</h1>
+            <p className="text-secondary-500 mb-8 leading-relaxed">
+              Allow location access to discover amazing shops and products right in your neighbourhood.
             </p>
-            <button
+            <motion.button
               onClick={getCurrentLocation}
-              className="btn-primary"
+              whileHover={{ scale: 1.04 }}
+              whileTap={{ scale: 0.96 }}
+              className="px-8 py-3.5 bg-gradient-to-r from-primary-600 to-purple-600 text-white rounded-xl font-bold shadow-lg shadow-primary-500/30 hover:shadow-xl transition-all"
             >
-              Enable Location
-            </button>
+              📍 Set My Location
+            </motion.button>
           </div>
         </div>
       </div>
@@ -219,11 +232,15 @@ const SearchResults = () => {
 
   return (
     <div className="min-h-screen bg-secondary-50">
-      {/* Search Header */}
-      <div className="bg-white border-b sticky top-16 z-40">
+
+      {/* ═══════════════════════════════════════════════════════════
+           PREMIUM SEARCH HEADER
+         ═══════════════════════════════════════════════════════════ */}
+      <div className="bg-white border-b border-secondary-100 sticky top-16 z-40 shadow-sm">
         <div className="container-custom py-4">
-          <form onSubmit={handleSearch} className="relative">
-            <div className="flex gap-2">
+          <form onSubmit={handleSearch} className="relative group">
+            <div className="absolute -inset-1 bg-gradient-to-r from-primary-500/10 via-purple-500/10 to-pink-500/10 rounded-2xl blur-lg opacity-0 group-focus-within:opacity-100 transition-opacity duration-500" />
+            <div className="relative flex gap-3">
               <div className="flex-1 relative">
                 <input
                   type="text"
@@ -231,50 +248,50 @@ const SearchResults = () => {
                   onChange={(e) => setSearchTerm(e.target.value)}
                   onFocus={() => setShowSuggestions(true)}
                   placeholder="Search for products, shops, or categories..."
-                  className="w-full px-4 py-3 pl-12 pr-10 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                  className="w-full px-5 py-3.5 pl-12 pr-10 border border-secondary-200 rounded-xl bg-secondary-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-400 transition-all duration-300 text-secondary-900 placeholder-secondary-400"
                 />
-                <MagnifyingGlassIcon className="absolute left-4 top-3.5 h-5 w-5 text-secondary-400" />
+                <MagnifyingGlassIcon className="absolute left-4 top-4 h-5 w-5 text-secondary-400" />
                 {searchTerm && (
-                  <button
-                    type="button"
-                    onClick={clearSearch}
-                    className="absolute right-4 top-3.5"
-                  >
-                    <XMarkIcon className="h-5 w-5 text-secondary-400 hover:text-secondary-600" />
+                  <button type="button" onClick={clearSearch} className="absolute right-4 top-4 hover:bg-secondary-100 rounded-full p-0.5 transition-colors">
+                    <XMarkIcon className="h-4 w-4 text-secondary-400 hover:text-secondary-600" />
                   </button>
                 )}
               </div>
-              <button
+              <motion.button
                 type="submit"
-                className="px-6 py-3 bg-primary-600 text-white rounded-lg hover:bg-primary-700"
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                className="px-7 py-3.5 bg-gradient-to-r from-primary-600 to-purple-600 text-white rounded-xl font-bold text-sm shadow-md shadow-primary-500/20 hover:shadow-lg hover:shadow-primary-500/30 transition-all"
               >
                 Search
-              </button>
+              </motion.button>
             </div>
 
             {/* Suggestions Dropdown */}
             <AnimatePresence>
               {showSuggestions && suggestions.length > 0 && (
                 <motion.div
-                  initial={{ opacity: 0, y: -10 }}
+                  initial={{ opacity: 0, y: -5 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  className="absolute top-full left-0 right-0 mt-1 bg-white border rounded-lg shadow-lg z-50"
+                  exit={{ opacity: 0, y: -5 }}
+                  className="absolute top-full left-0 right-0 mt-2 bg-white border border-secondary-100 rounded-xl shadow-xl z-50 overflow-hidden"
                 >
                   {suggestions.map((suggestion, index) => (
                     <button
                       key={index}
                       onClick={() => handleSuggestionClick(suggestion)}
-                      className="w-full px-4 py-3 text-left hover:bg-secondary-50 flex items-center space-x-3 first:rounded-t-lg last:rounded-b-lg"
+                      className="w-full px-5 py-3.5 text-left hover:bg-primary-50 flex items-center space-x-3 transition-colors duration-150"
                     >
-                      {suggestion.type === 'shop' ? (
-                        <BuildingStorefrontIcon className="h-5 w-5 text-secondary-400" />
-                      ) : (
-                        <ShoppingBagIcon className="h-5 w-5 text-secondary-400" />
-                      )}
+                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${suggestion.type === 'shop' ? 'bg-blue-50' : 'bg-amber-50'}`}>
+                        {suggestion.type === 'shop' ? (
+                          <BuildingStorefrontIcon className="h-4 w-4 text-blue-500" />
+                        ) : (
+                          <ShoppingBagIcon className="h-4 w-4 text-amber-500" />
+                        )}
+                      </div>
                       <div>
-                        <span className="font-medium">{suggestion.text}</span>
-                        <span className="ml-2 text-xs text-secondary-500">
+                        <span className="font-medium text-secondary-900">{suggestion.text}</span>
+                        <span className="ml-2 text-xs text-secondary-400 font-medium">
                           {suggestion.type === 'shop' ? 'Shop' : 'Product'}
                         </span>
                       </div>
@@ -287,189 +304,173 @@ const SearchResults = () => {
         </div>
       </div>
 
-      {/* Results Header */}
-      <div className="bg-white border-b">
+      {/* ═══════════════════════════════════════════════════════════
+           TABS + FILTERS BAR
+         ═══════════════════════════════════════════════════════════ */}
+      <div className="bg-white border-b border-secondary-100">
         <div className="container-custom">
-          {/* Tabs */}
-          <div className="flex space-x-8">
-            <button
-              onClick={() => setActiveTab('all')}
-              className={`py-4 px-2 border-b-2 font-medium transition-colors relative ${
-                activeTab === 'all'
-                  ? 'border-primary-600 text-primary-600'
-                  : 'border-transparent text-secondary-500 hover:text-secondary-700'
-              }`}
-            >
-              All Results
-              {(results.totalShops + results.totalProducts) > 0 && (
-                <span className="absolute -top-1 -right-2 bg-secondary-100 text-secondary-600 text-xs rounded-full h-5 w-5 flex items-center justify-center">
-                  {results.totalShops + results.totalProducts}
-                </span>
-              )}
-            </button>
-            <button
-              onClick={() => setActiveTab('shops')}
-              className={`py-4 px-2 border-b-2 font-medium transition-colors relative ${
-                activeTab === 'shops'
-                  ? 'border-primary-600 text-primary-600'
-                  : 'border-transparent text-secondary-500 hover:text-secondary-700'
-              }`}
-            >
-              Shops
-              {results.totalShops > 0 && (
-                <span className="absolute -top-1 -right-2 bg-secondary-100 text-secondary-600 text-xs rounded-full h-5 w-5 flex items-center justify-center">
-                  {results.totalShops}
-                </span>
-              )}
-            </button>
-            <button
-              onClick={() => setActiveTab('products')}
-              className={`py-4 px-2 border-b-2 font-medium transition-colors relative ${
-                activeTab === 'products'
-                  ? 'border-primary-600 text-primary-600'
-                  : 'border-transparent text-secondary-500 hover:text-secondary-700'
-              }`}
-            >
-              Products
-              {results.totalProducts > 0 && (
-                <span className="absolute -top-1 -right-2 bg-secondary-100 text-secondary-600 text-xs rounded-full h-5 w-5 flex items-center justify-center">
-                  {results.totalProducts}
-                </span>
-              )}
-            </button>
-          </div>
-
-          {/* Filter Bar */}
-          <div className="py-4 flex items-center justify-between">
-            <button
-              onClick={() => setShowFilters(!showFilters)}
-              className="flex items-center space-x-2 px-4 py-2 border border-secondary-300 rounded-lg hover:bg-secondary-50"
-            >
-              <FunnelIcon className="h-5 w-5" />
-              <span>Filters</span>
-              <ChevronDownIcon className={`h-4 w-4 transition-transform ${showFilters ? 'rotate-180' : ''}`} />
-            </button>
-
-            <select
-              value={filters.sortBy}
-              onChange={(e) => setFilters({ ...filters, sortBy: e.target.value })}
-              className="px-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
-            >
-              {SORT_OPTIONS.map(option => (
-                <option key={option.value} value={option.value}>
-                  Sort by: {option.label}
-                </option>
+          {/* Pill Tabs */}
+          <div className="flex items-center justify-between py-3">
+            <div className="flex gap-2">
+              {tabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`flex items-center space-x-1.5 px-5 py-2.5 rounded-full text-sm font-semibold transition-all duration-300 ${
+                    activeTab === tab.id
+                      ? 'bg-gradient-to-r from-primary-600 to-purple-600 text-white shadow-md shadow-primary-500/25'
+                      : 'bg-secondary-100/60 text-secondary-600 hover:bg-secondary-100 hover:text-secondary-800'
+                  }`}
+                >
+                  <span>{tab.emoji}</span>
+                  <span>{tab.label}</span>
+                  {tab.count > 0 && (
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                      activeTab === tab.id ? 'bg-white/20 text-white' : 'bg-secondary-200 text-secondary-600'
+                    }`}>
+                      {tab.count}
+                    </span>
+                  )}
+                </button>
               ))}
-            </select>
+            </div>
+
+            <div className="flex items-center gap-3">
+              {/* Sort dropdown */}
+              <div className="relative">
+                <select
+                  value={filters.sortBy}
+                  onChange={(e) => setFilters({ ...filters, sortBy: e.target.value })}
+                  className="appearance-none pl-4 pr-9 py-2.5 border border-secondary-200 rounded-xl text-sm font-medium text-secondary-700 bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/30 cursor-pointer"
+                >
+                  {SORT_OPTIONS.map(option => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDownIcon className="absolute right-3 top-3 h-4 w-4 text-secondary-400 pointer-events-none" />
+              </div>
+
+              {/* Filter button */}
+              <motion.button
+                onClick={() => setShowFilters(!showFilters)}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                className={`flex items-center space-x-2 px-5 py-2.5 border rounded-xl text-sm font-semibold transition-all duration-200 ${
+                  showFilters || activeFilterCount > 0
+                    ? 'border-primary-300 bg-primary-50 text-primary-700'
+                    : 'border-secondary-200 text-secondary-600 hover:border-primary-200 hover:bg-secondary-50'
+                }`}
+              >
+                <AdjustmentsHorizontalIcon className="h-4 w-4" />
+                <span>Filters</span>
+                {activeFilterCount > 0 && (
+                  <span className="w-5 h-5 rounded-full bg-primary-600 text-white text-[10px] font-bold flex items-center justify-center">
+                    {activeFilterCount}
+                  </span>
+                )}
+              </motion.button>
+            </div>
           </div>
 
-          {/* Filters Panel */}
+          {/* Filter Panel */}
           <AnimatePresence>
             {showFilters && (
               <motion.div
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
-                className="py-4 border-t"
+                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                className="border-t border-secondary-100 overflow-hidden"
               >
-                <div className="grid md:grid-cols-4 gap-4">
-                  {/* Category Filter */}
-                  <div>
-                    <label className="block text-sm font-medium text-secondary-700 mb-2">
-                      Category
-                    </label>
-                    <select
-                      value={tempFilters.category}
-                      onChange={(e) => handleFilterChange('category', e.target.value)}
-                      className="input-field"
-                    >
-                      <option value="">All Categories</option>
-                      {BUSINESS_CATEGORIES.map(cat => (
-                        <option key={cat.value} value={cat.value}>
-                          {cat.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {/* Price Range */}
-                  <div>
-                    <label className="block text-sm font-medium text-secondary-700 mb-2">
-                      Min Price (₹)
-                    </label>
-                    <input
-                      type="number"
-                      value={tempFilters.minPrice}
-                      onChange={(e) => handleFilterChange('minPrice', e.target.value)}
-                      className="input-field"
-                      placeholder="Min"
-                      min="0"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-secondary-700 mb-2">
-                      Max Price (₹)
-                    </label>
-                    <input
-                      type="number"
-                      value={tempFilters.maxPrice}
-                      onChange={(e) => handleFilterChange('maxPrice', e.target.value)}
-                      className="input-field"
-                      placeholder="Max"
-                      min="0"
-                    />
-                  </div>
-
-                  {/* Radius */}
-                  <div>
-                    <label className="block text-sm font-medium text-secondary-700 mb-2">
-                      Radius (km)
-                    </label>
-                    <select
-                      value={tempFilters.radius}
-                      onChange={(e) => handleFilterChange('radius', e.target.value)}
-                      className="input-field"
-                    >
-                      <option value="5">5 km</option>
-                      <option value="10">10 km</option>
-                      <option value="20">20 km</option>
-                      <option value="50">50 km</option>
-                    </select>
-                  </div>
-
-                  {/* In Stock Only */}
-                  {activeTab !== 'shops' && (
-                    <div className="md:col-span-4">
-                      <label className="flex items-center space-x-2">
-                        <input
-                          type="checkbox"
-                          checked={tempFilters.inStock === 'true'}
-                          onChange={(e) => handleFilterChange('inStock', e.target.checked ? 'true' : '')}
-                          className="rounded border-secondary-300 text-primary-600 focus:ring-primary-500"
-                        />
-                        <span className="text-sm text-secondary-700">
-                          Show only in-stock items
-                        </span>
-                      </label>
+                <div className="py-6">
+                  <div className="grid md:grid-cols-4 gap-4">
+                    <div>
+                      <label className="block text-xs font-bold text-secondary-500 uppercase tracking-wider mb-2">Category</label>
+                      <select
+                        value={tempFilters.category}
+                        onChange={(e) => handleFilterChange('category', e.target.value)}
+                        className="w-full px-4 py-2.5 border border-secondary-200 rounded-xl text-sm bg-secondary-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-400 transition-all"
+                      >
+                        <option value="">All Categories</option>
+                        {BUSINESS_CATEGORIES.map(cat => (
+                          <option key={cat.value} value={cat.value}>{cat.label}</option>
+                        ))}
+                      </select>
                     </div>
-                  )}
-                </div>
+                    <div>
+                      <label className="block text-xs font-bold text-secondary-500 uppercase tracking-wider mb-2">Min Price (₹)</label>
+                      <input
+                        type="number"
+                        value={tempFilters.minPrice}
+                        onChange={(e) => handleFilterChange('minPrice', e.target.value)}
+                        className="w-full px-4 py-2.5 border border-secondary-200 rounded-xl text-sm bg-secondary-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-400 transition-all"
+                        placeholder="Min"
+                        min="0"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-secondary-500 uppercase tracking-wider mb-2">Max Price (₹)</label>
+                      <input
+                        type="number"
+                        value={tempFilters.maxPrice}
+                        onChange={(e) => handleFilterChange('maxPrice', e.target.value)}
+                        className="w-full px-4 py-2.5 border border-secondary-200 rounded-xl text-sm bg-secondary-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-400 transition-all"
+                        placeholder="Max"
+                        min="0"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-secondary-500 uppercase tracking-wider mb-2">Radius (km)</label>
+                      <select
+                        value={tempFilters.radius}
+                        onChange={(e) => handleFilterChange('radius', e.target.value)}
+                        className="w-full px-4 py-2.5 border border-secondary-200 rounded-xl text-sm bg-secondary-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-400 transition-all"
+                      >
+                        <option value="5">5 km</option>
+                        <option value="10">10 km</option>
+                        <option value="25">25 km</option>
+                        <option value="50">50 km</option>
+                        <option value="100">100 km</option>
+                      </select>
+                    </div>
 
-                {/* Filter Actions */}
-                <div className="flex justify-end space-x-4 mt-4">
-                  <button
-                    onClick={clearFilters}
-                    className="btn-secondary"
-                  >
-                    Clear All
-                  </button>
-                  <button
-                    onClick={applyFilters}
-                    className="btn-primary"
-                  >
-                    Apply Filters
-                  </button>
+                    {activeTab !== 'shops' && (
+                      <div className="md:col-span-4">
+                        <label className="flex items-center space-x-2 cursor-pointer group">
+                          <input
+                            type="checkbox"
+                            checked={tempFilters.inStock === 'true'}
+                            onChange={(e) => handleFilterChange('inStock', e.target.checked ? 'true' : '')}
+                            className="rounded border-secondary-300 text-primary-600 focus:ring-primary-500 w-4 h-4"
+                          />
+                          <span className="text-sm text-secondary-700 font-medium group-hover:text-primary-600 transition-colors">
+                            Show only in-stock items
+                          </span>
+                        </label>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex justify-end space-x-3 mt-5">
+                    <motion.button
+                      onClick={clearFilters}
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                      className="px-5 py-2.5 border border-secondary-200 rounded-xl text-sm font-semibold text-secondary-600 hover:bg-secondary-50 transition-all"
+                    >
+                      Clear All
+                    </motion.button>
+                    <motion.button
+                      onClick={applyFilters}
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                      className="px-6 py-2.5 bg-gradient-to-r from-primary-600 to-purple-600 text-white rounded-xl text-sm font-bold shadow-md shadow-primary-500/20 hover:shadow-lg transition-all"
+                    >
+                      Apply Filters
+                    </motion.button>
+                  </div>
                 </div>
               </motion.div>
             )}
@@ -477,102 +478,126 @@ const SearchResults = () => {
         </div>
       </div>
 
-      {/* Results Content */}
+      {/* ═══════════════════════════════════════════════════════════
+           RESULTS CONTENT
+         ═══════════════════════════════════════════════════════════ */}
       <div className="container-custom py-8">
         {loading ? (
-          <div className="space-y-8">
-            {/* Skeleton for shops */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[1, 2, 3].map(i => (
-                <div key={i} className="card animate-pulse">
-                  <div className="h-48 bg-secondary-200"></div>
-                  <div className="p-4 space-y-3">
-                    <div className="h-4 bg-secondary-200 rounded w-3/4"></div>
-                    <div className="h-4 bg-secondary-200 rounded w-1/2"></div>
+          <div className="space-y-10">
+            {/* Shimmer skeletons for shops */}
+            <div>
+              <div className="h-5 bg-secondary-200 rounded-lg w-32 mb-5 animate-pulse" />
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {[1, 2, 3].map(i => (
+                  <div key={i} className="rounded-2xl overflow-hidden border border-secondary-100 bg-white animate-pulse">
+                    <div className="h-52 bg-gradient-to-r from-secondary-100 via-secondary-200 to-secondary-100 bg-[length:200%_100%]" style={{ animation: 'shimmer 1.5s infinite' }} />
+                    <div className="p-5 space-y-3">
+                      <div className="h-5 bg-secondary-200 rounded-lg w-3/4" />
+                      <div className="h-4 bg-secondary-200 rounded-lg w-1/2" />
+                      <div className="flex gap-2"><div className="h-6 bg-secondary-200 rounded-full w-20" /><div className="h-6 bg-secondary-200 rounded-full w-16" /></div>
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-            {/* Skeleton for products */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {[1, 2, 3, 4].map(i => (
-                <div key={i} className="card animate-pulse">
-                  <div className="h-32 bg-secondary-200"></div>
-                  <div className="p-3 space-y-2">
-                    <div className="h-3 bg-secondary-200 rounded w-3/4"></div>
-                    <div className="h-3 bg-secondary-200 rounded w-1/2"></div>
+            {/* Shimmer skeletons for products */}
+            <div>
+              <div className="h-5 bg-secondary-200 rounded-lg w-28 mb-5 animate-pulse" />
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+                {[1, 2, 3, 4].map(i => (
+                  <div key={i} className="rounded-2xl overflow-hidden border border-secondary-100 bg-white animate-pulse">
+                    <div className="h-48 bg-gradient-to-r from-secondary-100 via-secondary-200 to-secondary-100 bg-[length:200%_100%]" style={{ animation: 'shimmer 1.5s infinite' }} />
+                    <div className="p-4 space-y-2">
+                      <div className="h-4 bg-secondary-200 rounded-lg w-3/4" />
+                      <div className="h-3 bg-secondary-200 rounded-lg w-1/2" />
+                      <div className="h-5 bg-secondary-200 rounded-lg w-1/3" />
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           </div>
         ) : (
           <>
-            {/* Search Stats */}
+            {/* Search stats */}
             {(results.totalShops > 0 || results.totalProducts > 0) && (
-              <p className="text-secondary-600 mb-6">
-                Found {results.totalShops + results.totalProducts} results for "{searchTerm}"
-                {filters.category && ` in ${BUSINESS_CATEGORIES.find(c => c.value === filters.category)?.label}`}
-              </p>
+              <div className="flex items-center space-x-2 mb-6">
+                <SparklesIcon className="h-4 w-4 text-primary-500" />
+                <p className="text-sm text-secondary-600 font-medium">
+                  Found <span className="font-bold text-secondary-900">{results.totalShops + results.totalProducts}</span> results
+                  {searchTerm && <> for "<span className="font-bold text-primary-600">{searchTerm}</span>"</>}
+                  {filters.category && <> in <span className="font-bold text-secondary-900">{BUSINESS_CATEGORIES.find(c => c.value === filters.category)?.label}</span></>}
+                </p>
+              </div>
             )}
 
-            {/* Shops Section */}
+            {/* ── SHOPS ── */}
             {(activeTab === 'all' || activeTab === 'shops') && results.shops.length > 0 && (
               <div className="mb-12">
                 {activeTab === 'all' && (
-                  <div className="flex justify-between items-center mb-4">
-                    <h2 className="text-xl font-semibold">Shops</h2>
+                  <div className="flex justify-between items-center mb-5">
+                    <div className="flex items-center space-x-2">
+                      <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold uppercase tracking-wider">
+                        <BuildingStorefrontIcon className="h-3 w-3 mr-1" /> Shops
+                      </span>
+                      <span className="text-xs text-secondary-400 font-medium">{results.totalShops} found</span>
+                    </div>
                     <button
                       onClick={() => setActiveTab('shops')}
-                      className="text-primary-600 hover:text-primary-700 text-sm"
+                      className="text-sm font-semibold text-primary-600 hover:text-primary-700 inline-flex items-center space-x-1 group"
                     >
-                      View all shops →
+                      <span>View all shops</span>
+                      <span className="group-hover:translate-x-1 transition-transform">→</span>
                     </button>
                   </div>
                 )}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {results.shops.map((shop) => (
+                  {results.shops.map((shop, i) => (
                     <motion.div
                       key={shop._id}
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
-                      whileHover={{ y: -5 }}
-                      className="card group cursor-pointer"
-                      onClick={() => window.location.href = `/shops/${shop._id}`}
+                      transition={{ delay: i * 0.06 }}
+                      whileHover={{ y: -6 }}
+                      className="bg-white rounded-2xl overflow-hidden border border-secondary-100 shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer group"
+                      onClick={() => navigate(`/shops/${shop._id}`)}
                     >
-                      <div className="relative h-48 overflow-hidden">
+                      <div className="relative h-52 overflow-hidden">
                         <img
                           src={shop.images?.[0]?.url || '/images/shop-placeholder.jpg'}
                           alt={shop.name}
-                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                         />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
                         {shop.distance && (
-                          <span className="absolute top-2 right-2 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-semibold shadow-lg">
-                            {shop.distance} km
+                          <span className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-full text-xs font-bold text-secondary-700 shadow-sm flex items-center">
+                            <MapPinIcon className="h-3 w-3 mr-1 text-primary-500" /> {shop.distance} km
                           </span>
                         )}
-                      </div>
-                      <div className="p-4">
-                        <div className="flex justify-between items-start mb-2">
-                          <h3 className="font-semibold group-hover:text-primary-600 transition-colors">
-                            {shop.name}
-                          </h3>
-                          {shop.rating > 0 && (
-                            <div className="flex items-center">
-                              <RatingStars rating={shop.rating} />
-                              <span className="text-xs text-secondary-500 ml-1">
-                                ({shop.totalRatings})
-                              </span>
-                            </div>
-                          )}
+                        {shop.isDeliveryAvailable && (
+                          <span className="absolute top-3 left-3 bg-emerald-500 text-white px-3 py-1.5 rounded-full text-xs font-bold shadow-sm flex items-center">
+                            <TruckIcon className="h-3 w-3 mr-1" /> Delivery
+                          </span>
+                        )}
+                        <div className="absolute bottom-0 left-0 right-0 p-4">
+                          <h3 className="font-bold text-lg text-white drop-shadow-lg">{shop.name}</h3>
                         </div>
-                        <p className="text-sm text-secondary-600 mb-2">
-                          {shop.address?.city}, {shop.address?.state}
+                      </div>
+                      <div className="p-5">
+                        <p className="text-secondary-500 text-sm mb-3 flex items-center space-x-1.5">
+                          <MapPinIcon className="h-3.5 w-3.5 text-secondary-400" />
+                          <span>{shop.address?.city}{shop.address?.state ? `, ${shop.address.state}` : ''}</span>
                         </p>
                         <div className="flex items-center justify-between">
-                          <span className="badge-primary">{shop.businessCategory}</span>
-                          {shop.isDeliveryAvailable && (
-                            <span className="text-xs text-green-600">Delivery Available</span>
+                          <span className="px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-bold capitalize">{shop.businessCategory}</span>
+                          {shop.rating > 0 && (
+                            <div className="flex items-center space-x-1.5 bg-amber-50 px-2.5 py-1 rounded-full">
+                              <RatingStars rating={shop.rating} />
+                              <span className="text-xs font-bold text-amber-700">{shop.rating.toFixed(1)}</span>
+                              {shop.totalRatings > 0 && (
+                                <span className="text-[10px] text-secondary-400">({shop.totalRatings})</span>
+                              )}
+                            </div>
                           )}
                         </div>
                       </div>
@@ -582,68 +607,72 @@ const SearchResults = () => {
               </div>
             )}
 
-            {/* Products Section */}
+            {/* ── PRODUCTS ── */}
             {(activeTab === 'all' || activeTab === 'products') && results.products.length > 0 && (
               <div>
                 {activeTab === 'all' && (
-                  <div className="flex justify-between items-center mb-4">
-                    <h2 className="text-xl font-semibold">Products</h2>
+                  <div className="flex justify-between items-center mb-5">
+                    <div className="flex items-center space-x-2">
+                      <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-bold uppercase tracking-wider">
+                        <ShoppingBagIcon className="h-3 w-3 mr-1" /> Products
+                      </span>
+                      <span className="text-xs text-secondary-400 font-medium">{results.totalProducts} found</span>
+                    </div>
                     <button
                       onClick={() => setActiveTab('products')}
-                      className="text-primary-600 hover:text-primary-700 text-sm"
+                      className="text-sm font-semibold text-primary-600 hover:text-primary-700 inline-flex items-center space-x-1 group"
                     >
-                      View all products →
+                      <span>View all products</span>
+                      <span className="group-hover:translate-x-1 transition-transform">→</span>
                     </button>
                   </div>
                 )}
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                  {results.products.map((product) => (
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+                  {results.products.map((product, i) => (
                     <motion.div
                       key={product._id}
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
-                      whileHover={{ y: -5 }}
-                      className="card group cursor-pointer"
-                      onClick={() => window.location.href = `/products/${product._id}`}
+                      transition={{ delay: i * 0.05 }}
+                      whileHover={{ y: -6 }}
+                      className="bg-white rounded-2xl overflow-hidden shadow-sm border border-secondary-100 hover:shadow-xl transition-all duration-300 cursor-pointer group"
+                      onClick={() => navigate(`/products/${product._id}`)}
                     >
-                      <div className="relative h-40 overflow-hidden">
+                      <div className="relative h-48 overflow-hidden">
                         <img
                           src={product.images?.[0]?.url || '/images/product-placeholder.jpg'}
                           alt={product.name}
-                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                         />
-                        {product.isInStock ? (
-                          <span className="absolute top-2 right-2 bg-green-500 text-white px-2 py-1 rounded-full text-xs">
-                            In Stock
-                          </span>
-                        ) : (
-                          <span className="absolute top-2 right-2 bg-red-500 text-white px-2 py-1 rounded-full text-xs">
-                            Out of Stock
+                        <span className={`absolute top-3 right-3 px-2.5 py-1 rounded-full text-xs font-bold shadow-sm ${
+                          product.isInStock ? 'bg-emerald-500 text-white' : 'bg-red-500 text-white'
+                        }`}>
+                          {product.isInStock ? '✓ In Stock' : 'Out of Stock'}
+                        </span>
+                        {product.mrp && product.mrp > product.price && (
+                          <span className="absolute top-3 left-3 bg-red-500 text-white px-2 py-0.5 rounded-full text-xs font-bold shadow-sm">
+                            {Math.round(((product.mrp - product.price) / product.mrp) * 100)}% OFF
                           </span>
                         )}
                       </div>
-                      <div className="p-3">
-                        <h3 className="font-semibold text-sm mb-1 truncate group-hover:text-primary-600">
-                          {product.name}
-                        </h3>
-                        <p className="text-xs text-secondary-600 truncate mb-2">
-                          {product.shopDetails?.name}
+                      <div className="p-4">
+                        <h3 className="font-bold text-secondary-900 truncate group-hover:text-primary-600 transition-colors">{product.name}</h3>
+                        <p className="text-xs text-secondary-400 truncate mt-0.5 flex items-center">
+                          <BuildingStorefrontIcon className="h-3 w-3 mr-1 flex-shrink-0" />{product.shopDetails?.name}
                         </p>
-                        <div className="flex justify-between items-center">
-                          <span className="text-primary-600 font-bold text-sm">
-                            {formatCurrency(product.price)}
-                          </span>
+                        <div className="flex justify-between items-center mt-3">
+                          <div className="flex items-baseline space-x-1.5">
+                            <span className="text-lg font-extrabold text-primary-600">{formatCurrency(product.price)}</span>
+                            {product.mrp && product.mrp > product.price && (
+                              <span className="text-xs text-secondary-400 line-through">{formatCurrency(product.mrp)}</span>
+                            )}
+                          </div>
                           {product.distance && (
-                            <span className="text-xs text-secondary-500">
-                              {product.distance} km
+                            <span className="text-xs text-secondary-400 flex items-center bg-secondary-50 px-2 py-0.5 rounded-full">
+                              <MapPinIcon className="h-3 w-3 mr-0.5" />{product.distance} km
                             </span>
                           )}
                         </div>
-                        {product.mrp > product.price && (
-                          <p className="text-xs text-secondary-400 line-through mt-1">
-                            {formatCurrency(product.mrp)}
-                          </p>
-                        )}
                       </div>
                     </motion.div>
                   ))}
@@ -651,35 +680,37 @@ const SearchResults = () => {
               </div>
             )}
 
-            {/* No Results */}
+            {/* ── NO RESULTS ── */}
             {results.shops.length === 0 && results.products.length === 0 && (
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="text-center py-16"
+                className="text-center py-20"
               >
-                <img
-                  src="/images/no-results.svg"
-                  alt="No results"
-                  className="w-48 h-48 mx-auto mb-4 opacity-50"
-                />
-                <h3 className="text-xl font-semibold mb-2">No results found</h3>
-                <p className="text-secondary-600 mb-6 max-w-md mx-auto">
-                  We couldn't find any matches for "{searchTerm}". Try adjusting your search or filters.
+                <div className="w-20 h-20 mx-auto mb-6 rounded-2xl bg-gradient-to-br from-secondary-100 to-secondary-200 flex items-center justify-center">
+                  <MagnifyingGlassIcon className="h-10 w-10 text-secondary-300" />
+                </div>
+                <h3 className="text-xl font-extrabold text-secondary-900 mb-2">No results found</h3>
+                <p className="text-secondary-500 mb-8 max-w-md mx-auto text-sm leading-relaxed">
+                  We couldn't find any matches for "<span className="font-semibold">{searchTerm}</span>". Try adjusting your search or filters.
                 </p>
-                <div className="space-x-4">
-                  <button
+                <div className="flex justify-center gap-3">
+                  <motion.button
                     onClick={clearFilters}
-                    className="btn-primary"
+                    whileHover={{ scale: 1.03 }}
+                    whileTap={{ scale: 0.97 }}
+                    className="px-6 py-3 bg-gradient-to-r from-primary-600 to-purple-600 text-white rounded-xl font-bold text-sm shadow-lg shadow-primary-500/25"
                   >
                     Clear Filters
-                  </button>
-                  <button
+                  </motion.button>
+                  <motion.button
                     onClick={() => navigate('/')}
-                    className="btn-secondary"
+                    whileHover={{ scale: 1.03 }}
+                    whileTap={{ scale: 0.97 }}
+                    className="px-6 py-3 border border-secondary-200 rounded-xl font-bold text-sm text-secondary-600 hover:bg-secondary-50"
                   >
                     Go Home
-                  </button>
+                  </motion.button>
                 </div>
               </motion.div>
             )}

@@ -7,11 +7,11 @@ import {
   BuildingStorefrontIcon,
   ClipboardDocumentListIcon,
   ChartBarIcon,
-  Cog6ToothIcon,
   ArrowRightOnRectangleIcon,
   Bars3Icon,
   XMarkIcon,
-  ShoppingBagIcon
+  ShoppingBagIcon,
+  GlobeAltIcon,
 } from '@heroicons/react/24/outline';
 import { useAuth } from '../../context/AuthContext';
 
@@ -22,11 +22,11 @@ const AdminLayout = () => {
   const navigate = useNavigate();
 
   const navigation = [
-    { name: 'Dashboard', href: '/admin/dashboard', icon: HomeIcon },
-    { name: 'Users', href: '/admin/users', icon: UsersIcon },
-    { name: 'Shops Verification', href: '/admin/shops-verification', icon: BuildingStorefrontIcon },
-    { name: 'Audit Logs', href: '/admin/audit-logs', icon: ClipboardDocumentListIcon },
-    { name: 'System Health', href: '/admin/system-health', icon: ChartBarIcon },
+    { name: 'Dashboard', href: '/admin/dashboard', icon: HomeIcon, color: 'from-blue-500 to-cyan-500' },
+    { name: 'Users', href: '/admin/users', icon: UsersIcon, color: 'from-purple-500 to-pink-500' },
+    { name: 'Shop Verification', href: '/admin/shops-verification', icon: BuildingStorefrontIcon, color: 'from-emerald-500 to-teal-500' },
+    { name: 'Audit Logs', href: '/admin/audit-logs', icon: ClipboardDocumentListIcon, color: 'from-amber-500 to-orange-500' },
+    { name: 'System Health', href: '/admin/system-health', icon: ChartBarIcon, color: 'from-rose-500 to-red-500' },
   ];
 
   const handleLogout = () => {
@@ -35,6 +35,96 @@ const AdminLayout = () => {
   };
 
   const isActive = (path) => location.pathname === path;
+
+  const SidebarContent = () => (
+    <>
+      {/* Logo */}
+      <div className="h-16 flex items-center justify-between px-5 shrink-0">
+        <Link to="/" className="flex items-center space-x-2.5 group">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary-400 to-purple-500 flex items-center justify-center shadow-lg shadow-primary-500/30">
+            <ShoppingBagIcon className="h-5 w-5 text-white" />
+          </div>
+          <span className="text-xl font-extrabold tracking-tight text-white">
+            Shop<span className="text-primary-300">Near</span>
+          </span>
+        </Link>
+        <button onClick={() => setSidebarOpen(false)} className="lg:hidden text-secondary-400 hover:text-white transition-colors">
+          <XMarkIcon className="h-6 w-6" />
+        </button>
+      </div>
+
+      {/* Admin badge */}
+      <div className="px-5 mb-4">
+        <div className="px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/20">
+          <div className="flex items-center space-x-2">
+            <div className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+            <span className="text-xs font-bold text-amber-400 uppercase tracking-widest">Admin Panel</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Navigation */}
+      <nav className="flex-1 overflow-y-auto px-3 space-y-1">
+        {navigation.map((item) => (
+          <Link
+            key={item.name}
+            to={item.href}
+            onClick={() => setSidebarOpen(false)}
+            className={`flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 group relative ${
+              isActive(item.href)
+                ? 'bg-white/10 text-white font-semibold'
+                : 'text-secondary-400 hover:bg-white/5 hover:text-white font-medium'
+            }`}
+          >
+            {isActive(item.href) && (
+              <motion.div
+                layoutId="admin-active-indicator"
+                className={`absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 rounded-r-full bg-gradient-to-b ${item.color}`}
+                transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+              />
+            )}
+            <div className={`p-1.5 rounded-lg transition-all duration-200 ${
+              isActive(item.href)
+                ? `bg-gradient-to-br ${item.color} shadow-lg`
+                : 'bg-white/5 group-hover:bg-white/10'
+            }`}>
+              <item.icon className="h-4.5 w-4.5 text-white" style={{ width: '18px', height: '18px' }} />
+            </div>
+            <span className="text-sm">{item.name}</span>
+          </Link>
+        ))}
+      </nav>
+
+      {/* User Profile Footer */}
+      <div className="p-4 border-t border-white/10 shrink-0">
+        <div className="flex items-center space-x-3 px-2 mb-3">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white font-bold text-sm shadow-lg shadow-amber-500/30">
+            {user?.fullName?.charAt(0)?.toUpperCase() || 'A'}
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold text-white truncate">{user?.fullName}</p>
+            <p className="text-xs text-secondary-400 truncate">{user?.email}</p>
+          </div>
+        </div>
+        <div className="flex space-x-2">
+          <Link
+            to="/"
+            className="flex-1 flex items-center justify-center space-x-1.5 px-3 py-2 text-xs font-semibold text-secondary-400 hover:text-white hover:bg-white/5 rounded-lg transition-all"
+          >
+            <GlobeAltIcon className="h-3.5 w-3.5" />
+            <span>Main Site</span>
+          </Link>
+          <button
+            onClick={handleLogout}
+            className="flex-1 flex items-center justify-center space-x-1.5 px-3 py-2 text-xs font-semibold text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-lg transition-all"
+          >
+            <ArrowRightOnRectangleIcon className="h-3.5 w-3.5" />
+            <span>Sign Out</span>
+          </button>
+        </div>
+      </div>
+    </>
+  );
 
   return (
     <div className="min-h-screen bg-secondary-50 flex">
@@ -45,7 +135,7 @@ const AdminLayout = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-40 bg-secondary-900/80 backdrop-blur-sm lg:hidden"
+            className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"
             onClick={() => setSidebarOpen(false)}
           />
         )}
@@ -53,87 +143,37 @@ const AdminLayout = () => {
 
       {/* Sidebar */}
       <div
-        className={`fixed inset-y-0 left-0 z-50 w-72 bg-white border-r border-secondary-200 transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:w-72 flex flex-col ${
+        className={`fixed inset-y-0 left-0 z-50 w-72 bg-secondary-900 transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:w-72 flex flex-col ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="h-16 flex items-center justify-between px-6 border-b border-secondary-100 shrink-0">
-          <Link to="/" className="flex items-center space-x-2 group">
-             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary-500 to-purple-600 flex items-center justify-center shadow-lg shadow-primary-500/30">
-               <ShoppingBagIcon className="h-5 w-5 text-white" />
-             </div>
-             <span className="text-xl font-extrabold tracking-tight">
-               <span className="gradient-text">Shop</span>
-               <span className="text-secondary-800">Near</span>
-             </span>
-             <span className="text-xs font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md ml-1">ADMIN</span>
-          </Link>
-          <button onClick={() => setSidebarOpen(false)} className="lg:hidden text-secondary-500 hover:text-secondary-700">
-            <XMarkIcon className="h-6 w-6" />
-          </button>
-        </div>
-
-        <div className="flex-1 overflow-y-auto py-4 px-4 space-y-1">
-          {navigation.map((item) => (
-            <Link
-              key={item.name}
-              to={item.href}
-              className={`flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 group ${
-                isActive(item.href)
-                  ? 'bg-primary-50 text-primary-700 font-semibold'
-                  : 'text-secondary-600 hover:bg-secondary-50 hover:text-secondary-900 font-medium'
-              }`}
-            >
-              <item.icon
-                className={`h-5 w-5 transition-colors duration-200 ${
-                  isActive(item.href) ? 'text-primary-600' : 'text-secondary-400 group-hover:text-secondary-600'
-                }`}
-              />
-              <span>{item.name}</span>
-            </Link>
-          ))}
-        </div>
-
-        <div className="p-4 border-t border-secondary-100 bg-secondary-50/50 shrink-0">
-          <div className="flex items-center space-x-3 mb-4 px-2">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white font-bold shadow-md">
-               {user?.fullName?.charAt(0)?.toUpperCase() || 'A'}
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-secondary-900 truncate">{user?.fullName}</p>
-              <p className="text-xs text-secondary-500 truncate">{user?.email}</p>
-            </div>
-          </div>
-          <button
-            onClick={handleLogout}
-            className="flex items-center justify-center w-full space-x-2 px-4 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50 rounded-xl transition-colors duration-200"
-          >
-            <ArrowRightOnRectangleIcon className="h-5 w-5" />
-            <span>Sign Out</span>
-          </button>
-        </div>
+        <SidebarContent />
       </div>
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Top Header */}
-        <header className="h-16 bg-white border-b border-secondary-200 flex items-center justify-between px-4 sm:px-6 lg:px-8 z-10 shrink-0 shadow-sm shadow-secondary-100/50">
+        <header className="h-16 bg-white border-b border-secondary-200 flex items-center justify-between px-4 sm:px-6 lg:px-8 z-10 shrink-0 shadow-sm">
           <div className="flex items-center">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-2 -ml-2 mr-2 text-secondary-500 hover:bg-secondary-100 rounded-lg transition-colors"
+              className="lg:hidden p-2 -ml-2 mr-3 text-secondary-500 hover:bg-secondary-100 rounded-xl transition-colors"
             >
               <Bars3Icon className="h-6 w-6" />
             </button>
-            <h1 className="text-lg font-semibold text-secondary-900">
-               {navigation.find(n => isActive(n.href))?.name || 'Admin Panel'}
-            </h1>
+            <div>
+              <h1 className="text-lg font-bold text-secondary-900">
+                {navigation.find(n => isActive(n.href))?.name || 'Admin Panel'}
+              </h1>
+              <p className="text-xs text-secondary-400 -mt-0.5 hidden sm:block">Manage your platform</p>
+            </div>
           </div>
-          
-          <div className="flex items-center space-x-4">
-            <Link to="/" className="text-sm font-medium text-secondary-500 hover:text-primary-600 transition-colors hidden sm:block">
-              View Main Site &rarr;
-            </Link>
+
+          <div className="flex items-center space-x-3">
+            <div className="hidden sm:flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200">
+              <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="text-xs font-semibold text-emerald-700">System Online</span>
+            </div>
           </div>
         </header>
 

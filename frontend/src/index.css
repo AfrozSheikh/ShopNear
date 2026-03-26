@@ -80,6 +80,30 @@
   h4 {
     @apply text-xl font-bold md:text-2xl;
   }
+
+  /* Global interactive element styles */
+  button,
+  [role="button"],
+  a,
+  select,
+  label[for],
+  input[type="checkbox"],
+  input[type="radio"],
+  .cursor-pointer {
+    cursor: pointer;
+  }
+
+  button,
+  a,
+  [role="button"] {
+    transition: all 0.2s ease;
+  }
+
+  /* Focus-visible outline for accessibility */
+  :focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: 2px;
+  }
 }
 
 @layer components {

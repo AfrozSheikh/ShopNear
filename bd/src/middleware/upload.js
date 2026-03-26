@@ -5,12 +5,12 @@ import AppError from '../utils/AppError.js';
 // Configure storage
 const storage = multer.memoryStorage();
 
-// File filter
+// File filter - accepts images and PDFs
 const fileFilter = (req, file, cb) => {
-  if (file.mimetype.startsWith('image')) {
+  if (file.mimetype.startsWith('image') || file.mimetype === 'application/pdf') {
     cb(null, true);
   } else {
-    cb(new AppError('Not an image! Please upload only images.', 400), false);
+    cb(new AppError('Please upload only images or PDF files.', 400), false);
   }
 };
 
@@ -88,6 +88,12 @@ export const processImage = async (file, options = {}) => {
 
 // Upload multiple images
 export const uploadMultiple = upload.array('images', 5); // Max 5 images
+
+// Upload shop images + government ID
+export const uploadShopFields = upload.fields([
+  { name: 'images', maxCount: 5 },
+  { name: 'governmentId', maxCount: 1 },
+]);
 
 // Upload single image
 export const uploadSingle = upload.single('image');

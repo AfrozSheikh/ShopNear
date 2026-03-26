@@ -19,6 +19,13 @@ const ProtectedRoute = ({ children, requiredRole }) => {
   }
 
   if (requiredRole && user?.role !== requiredRole) {
+    // Instead of showing 401, redirect admin/shop_owner to their respective dashboards
+    if (user?.role === 'admin') {
+      return <Navigate to="/admin/dashboard" replace />;
+    }
+    if (user?.role === 'shop_owner') {
+      return <Navigate to="/dashboard/my-shops" replace />;
+    }
     return <Navigate to="/401" replace />;
   }
 

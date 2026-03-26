@@ -190,8 +190,8 @@ export const searchValidation = [
     .withMessage('Invalid longitude'),
   query('radius')
     .optional()
-    .isInt({ min: 1, max: 50 })
-    .withMessage('Radius must be between 1 and 50 km'),
+    .isInt({ min: 1, max: 200 })
+    .withMessage('Radius must be between 1 and 200 km'),
   query('category').optional().trim().escape(),
   query('page')
     .optional()

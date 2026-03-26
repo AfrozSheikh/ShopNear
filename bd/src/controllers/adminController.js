@@ -1,4 +1,5 @@
 import catchAsync from '../utils/catchAsync.js';
+import mongoose from 'mongoose';
 import User from '../models/User.js';
 import Shop from '../models/Shop.js';
 import Order from '../models/Order.js';

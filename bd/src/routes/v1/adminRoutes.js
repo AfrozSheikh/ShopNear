@@ -12,8 +12,14 @@ import {
 import { protect, restrictTo } from '../../middleware/auth.js';
 import { USER_ROLES } from '../../config/constants.js';
 import { validate, objectIdValidation } from '../../middleware/validation.js';
+import { param } from 'express-validator';
 
 const router = express.Router();
+
+// Custom validation for userId param
+const userIdValidation = [
+  param('userId').isMongoId().withMessage('Invalid user ID format'),
+];
 
 // All admin routes require authentication and admin role
 router.use(protect);
@@ -25,7 +31,7 @@ router.get('/system/health', getSystemHealth);
 
 // User management
 router.get('/users', getUsers);
-router.patch('/users/:userId/status', validate(objectIdValidation), updateUserStatus);
+router.patch('/users/:userId/status', validate(userIdValidation), updateUserStatus);
 
 // Shop management
 router.get('/shops', getAllShops);

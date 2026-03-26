@@ -11,10 +11,11 @@ export const createShop = catchAsync(async (req, res, next) => {
     try {
       const shopData = sanitizeObject(req.body);
       
-      // Process images if uploaded
+      // Process shop images if uploaded
       let processedImages = [];
-      if (req.files && req.files.length > 0) {
-        for (const file of req.files) {
+      const imageFiles = req.files?.images || [];
+      if (imageFiles.length > 0) {
+        for (const file of imageFiles) {
           const processed = await processImage(file, {
             width: 800,
             height: 600,
@@ -28,6 +29,35 @@ export const createShop = catchAsync(async (req, res, next) => {
           contentType: img.mimetype,
           isPrimary: index === 0,
         }));
+      }
+
+      // Process government ID (mandatory)
+      const govIdFiles = req.files?.governmentId || [];
+      if (govIdFiles.length > 0) {
+        const govFile = govIdFiles[0];
+        if (govFile.mimetype === 'application/pdf') {
+          // Store PDF as base64
+          shopData.governmentId = {
+            url: `data:application/pdf;base64,${govFile.buffer.toString('base64')}`,
+            contentType: 'application/pdf',
+            fileName: govFile.originalname,
+          };
+        } else {
+          // Process image
+          const processed = await processImage(govFile, {
+            width: 1200,
+            height: 1200,
+            format: 'jpeg',
+            quality: 90,
+          });
+          shopData.governmentId = {
+            url: imageToBase64(processed.buffer, processed.mimetype),
+            contentType: processed.mimetype,
+            fileName: govFile.originalname,
+          };
+        }
+      } else {
+        return next(new AppError('Government ID document is required', 400));
       }
 
       const shop = await ShopService.createShop(req.user.id, shopData);
@@ -66,9 +96,10 @@ export const updateShop = catchAsync(async (req, res, next) => {
       const updateData = sanitizeObject(req.body);
       
       // Process new images if uploaded
-      if (req.files && req.files.length > 0) {
+      const imageFiles = req.files?.images || [];
+      if (imageFiles.length > 0) {
         const processedImages = [];
-        for (const file of req.files) {
+        for (const file of imageFiles) {
           const processed = await processImage(file, {
             width: 800,
             height: 600,
@@ -82,6 +113,31 @@ export const updateShop = catchAsync(async (req, res, next) => {
           contentType: img.mimetype,
           isPrimary: index === 0,
         }));
+      }
+
+      // Process government ID if uploaded
+      const govIdFiles = req.files?.governmentId || [];
+      if (govIdFiles.length > 0) {
+        const govFile = govIdFiles[0];
+        if (govFile.mimetype === 'application/pdf') {
+          updateData.governmentId = {
+            url: `data:application/pdf;base64,${govFile.buffer.toString('base64')}`,
+            contentType: 'application/pdf',
+            fileName: govFile.originalname,
+          };
+        } else {
+          const processed = await processImage(govFile, {
+            width: 1200,
+            height: 1200,
+            format: 'jpeg',
+            quality: 90,
+          });
+          updateData.governmentId = {
+            url: imageToBase64(processed.buffer, processed.mimetype),
+            contentType: processed.mimetype,
+            fileName: govFile.originalname,
+          };
+        }
       }
 
       const shop = await ShopService.updateShop(
