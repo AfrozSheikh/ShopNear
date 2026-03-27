@@ -13,6 +13,9 @@ import {
   UserCircleIcon,
   NoSymbolIcon,
   ShieldCheckIcon,
+  TruckIcon,
+  IdentificationIcon,
+  WrenchScrewdriverIcon,
 } from '@heroicons/react/24/outline';
 import { shopsApi } from '../../api/shops';
 import { adminApi } from '../../api/admin';
@@ -407,6 +410,12 @@ const ShopsVerification = () => {
                                <p className="text-sm font-semibold text-secondary-700 bg-secondary-50 p-4 rounded-xl border border-secondary-100 leading-relaxed">{selectedShop.description}</p>
                              </div>
                            )}
+                           {selectedShop.businessType && (
+                             <div className="bg-secondary-50 p-3 rounded-xl border border-secondary-100">
+                               <p className="text-[10px] font-bold text-secondary-400 uppercase tracking-widest mb-1">Operating Format</p>
+                               <p className="text-sm font-extrabold text-secondary-900 capitalize">{selectedShop.businessType?.replace(/_/g, ' ')}</p>
+                             </div>
+                           )}
                          </div>
                        </div>
 
@@ -418,11 +427,23 @@ const ShopsVerification = () => {
                            Operational Headquarters
                          </h3>
                          <div className="bg-amber-50/50 p-4 rounded-xl border border-amber-100/50">
-                            <p className="text-sm font-bold text-secondary-900 leading-relaxed whitespace-pre-wrap">{selectedShop.address?.fullAddress}</p>
-                            <div className="mt-4 pt-4 border-t border-amber-200/50 grid grid-cols-2 gap-4 text-xs font-extrabold text-amber-900">
+                            <p className="text-sm font-bold text-secondary-900 leading-relaxed">
+                              {selectedShop.address?.street && `${selectedShop.address.street}, `}
+                              {selectedShop.address?.city}, {selectedShop.address?.state}
+                              {selectedShop.address?.pincode && ` - ${selectedShop.address.pincode}`}
+                            </p>
+                            <div className="mt-4 pt-4 border-t border-amber-200/50 grid grid-cols-2 md:grid-cols-4 gap-3 text-xs font-extrabold text-amber-900">
+                               {selectedShop.address?.street && <div className="bg-white px-3 py-2 rounded-lg shadow-sm">Street: {selectedShop.address.street}</div>}
                                <div className="bg-white px-3 py-2 rounded-lg shadow-sm">City: {selectedShop.address?.city}</div>
                                <div className="bg-white px-3 py-2 rounded-lg shadow-sm">State: {selectedShop.address?.state}</div>
+                               {selectedShop.address?.pincode && <div className="bg-white px-3 py-2 rounded-lg shadow-sm">Pincode: {selectedShop.address.pincode}</div>}
                             </div>
+                            {selectedShop.location?.coordinates && (
+                              <div className="mt-3 pt-3 border-t border-amber-200/50">
+                                <p className="text-[10px] font-bold text-amber-600 uppercase tracking-widest mb-1">GPS Coordinates</p>
+                                <p className="text-xs font-mono font-bold text-amber-800">Lat: {selectedShop.location.coordinates[1]}, Lng: {selectedShop.location.coordinates[0]}</p>
+                              </div>
+                            )}
                          </div>
                        </div>
                      </div>
@@ -494,8 +515,96 @@ const ShopsVerification = () => {
                            )}
                          </div>
                        </div>
+
+                       {/* Government ID */}
+                       {selectedShop.governmentId && (
+                         <div className="bg-white p-6 rounded-2xl border border-secondary-200 shadow-sm relative overflow-hidden">
+                           <div className="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-rose-400 to-red-500"></div>
+                           <h3 className="text-xs font-extrabold text-secondary-900 uppercase tracking-widest mb-5 flex items-center border-b border-secondary-100 pb-3">
+                             <IdentificationIcon className="h-5 w-5 mr-2 text-rose-500" />
+                             Government Identity Document
+                           </h3>
+                           <div className="rounded-xl overflow-hidden border-2 border-secondary-100 hover:border-rose-300 transition-colors shadow-sm">
+                             <img
+                               src={selectedShop.governmentId.url || selectedShop.governmentId}
+                               alt="Government ID"
+                               className="w-full h-48 object-contain bg-secondary-50"
+                             />
+                           </div>
+                         </div>
+                       )}
                      </div>
                   </div>
+
+                  {/* ─── Full-Width Sections Below ─── */}
+
+                  {/* Delivery Configuration */}
+                  <div className="bg-white p-6 rounded-2xl border border-secondary-200 shadow-sm relative overflow-hidden">
+                    <div className="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-emerald-400 to-green-500"></div>
+                    <h3 className="text-xs font-extrabold text-secondary-900 uppercase tracking-widest mb-5 flex items-center border-b border-secondary-100 pb-3">
+                      <TruckIcon className="h-5 w-5 mr-2 text-emerald-500" />
+                      Delivery Configuration
+                    </h3>
+                    {selectedShop.isDeliveryAvailable ? (
+                      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                        <div className="bg-emerald-50 p-4 rounded-xl border border-emerald-100 text-center">
+                          <p className="text-[10px] font-bold text-emerald-600 uppercase tracking-widest mb-1">Status</p>
+                          <p className="text-sm font-extrabold text-emerald-800">✓ Available</p>
+                        </div>
+                        <div className="bg-emerald-50 p-4 rounded-xl border border-emerald-100 text-center">
+                          <p className="text-[10px] font-bold text-emerald-600 uppercase tracking-widest mb-1">Delivery Radius</p>
+                          <p className="text-lg font-extrabold text-emerald-800">{selectedShop.deliveryRadius || 'N/A'} km</p>
+                        </div>
+                        <div className="bg-emerald-50 p-4 rounded-xl border border-emerald-100 text-center">
+                          <p className="text-[10px] font-bold text-emerald-600 uppercase tracking-widest mb-1">Min Order</p>
+                          <p className="text-lg font-extrabold text-emerald-800">₹{selectedShop.minOrderAmount || 0}</p>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="bg-secondary-50 p-4 rounded-xl border border-secondary-100 text-center">
+                        <p className="text-sm font-bold text-secondary-500">Delivery service not offered</p>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Business Hours */}
+                  {selectedShop.businessHours && (
+                    <div className="bg-white p-6 rounded-2xl border border-secondary-200 shadow-sm relative overflow-hidden">
+                      <div className="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-teal-400 to-cyan-500"></div>
+                      <h3 className="text-xs font-extrabold text-secondary-900 uppercase tracking-widest mb-5 flex items-center border-b border-secondary-100 pb-3">
+                        <ClockIcon className="h-5 w-5 mr-2 text-teal-500" />
+                        Operating Routine
+                      </h3>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].map((day) => {
+                          const h = selectedShop.businessHours[day];
+                          return (
+                            <div key={day} className={`flex items-center justify-between p-3 rounded-xl border transition-all ${h && !h.closed ? 'bg-teal-50/50 border-teal-100' : 'bg-secondary-50 border-secondary-100 opacity-60'}`}>
+                              <span className="font-extrabold capitalize text-sm text-secondary-900">{day}</span>
+                              {h && !h.closed ? (
+                                <span className="text-sm font-bold text-teal-700">{h.open} – {h.close}</span>
+                              ) : (
+                                <span className="text-xs font-bold text-red-500 uppercase tracking-wider">Closed</span>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Home Service */}
+                  {selectedShop.isHomeServiceAvailable && (
+                    <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-4 rounded-2xl border border-indigo-100 flex items-center space-x-3">
+                      <div className="w-10 h-10 rounded-xl bg-indigo-100 flex items-center justify-center flex-shrink-0">
+                        <WrenchScrewdriverIcon className="h-5 w-5 text-indigo-600" />
+                      </div>
+                      <div>
+                        <p className="font-extrabold text-indigo-900 text-sm">Home / Field Service Capability</p>
+                        <p className="text-xs font-medium text-indigo-600/80">This shop offers on-site service at customer locations</p>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {/* Action Buttons - Sticky Footer */}
