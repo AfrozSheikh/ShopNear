@@ -526,9 +526,10 @@ const ShopsVerification = () => {
                            </h3>
                            <div className="rounded-xl overflow-hidden border-2 border-secondary-100 hover:border-rose-300 transition-colors shadow-sm">
                              <img
-                               src={selectedShop.governmentId.url || selectedShop.governmentId}
+                               src={typeof selectedShop.governmentId === 'string' ? selectedShop.governmentId : (selectedShop.governmentId?.url || selectedShop.governmentId?.fileUrl || '/images/placeholder.jpg')}
                                alt="Government ID"
                                className="w-full h-48 object-contain bg-secondary-50"
+                               onError={(e) => { e.target.src = '/images/placeholder.jpg'; }}
                              />
                            </div>
                          </div>
@@ -545,7 +546,7 @@ const ShopsVerification = () => {
                       <TruckIcon className="h-5 w-5 mr-2 text-emerald-500" />
                       Delivery Configuration
                     </h3>
-                    {selectedShop.isDeliveryAvailable ? (
+                    {selectedShop.isDeliveryAvailable === true || selectedShop.isDeliveryAvailable === 'true' ? (
                       <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                         <div className="bg-emerald-50 p-4 rounded-xl border border-emerald-100 text-center">
                           <p className="text-[10px] font-bold text-emerald-600 uppercase tracking-widest mb-1">Status</p>
