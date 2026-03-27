@@ -19,44 +19,95 @@ export const getAllProducts = catchAsync(async (req, res, next) => {
     sortOrder = '-1',
   } = req.query;
 
-  const skip = (parseInt(page) - 1) * Math.min(parseInt(limit), MAX_PAGE_SIZE);
-  const filter = { isActive: true };
+  const parsedLimit = Math.min(parseInt(limit), MAX_PAGE_SIZE);
+  const skip = (parseInt(page) - 1) * parsedLimit;
 
-  if (category) filter.category = { $regex: new RegExp(category, 'i') };
-  if (inStock === 'true') filter.isInStock = true;
+  // Base match filter
+  const matchFilter = { isActive: true };
+  if (category) matchFilter.category = { $regex: new RegExp(category, 'i') };
   if (minPrice || maxPrice) {
-    filter.price = {};
-    if (minPrice) filter.price.$gte = parseFloat(minPrice);
-    if (maxPrice) filter.price.$lte = parseFloat(maxPrice);
+    matchFilter.price = {};
+    if (minPrice) matchFilter.price.$gte = parseFloat(minPrice);
+    if (maxPrice) matchFilter.price.$lte = parseFloat(maxPrice);
   }
-  if (search) filter.$text = { $search: search };
+  if (search) matchFilter.$text = { $search: search };
 
-  const sort = { [sortBy]: parseInt(sortOrder) };
+  const pipeline = [
+    { $match: matchFilter },
+    // Join inventory to compute stock status
+    {
+      $lookup: {
+        from: 'inventories',
+        localField: '_id',
+        foreignField: 'product',
+        as: 'inventory',
+      },
+    },
+    { $unwind: { path: '$inventory', preserveNullAndEmptyArrays: true } },
+    {
+      $addFields: {
+        availableQuantity: { $ifNull: ['$inventory.availableQuantity', '$stock'] },
+        isInStock: { $gt: [{ $ifNull: ['$inventory.availableQuantity', '$stock'] }, 0] },
+      },
+    },
+    // Filter by stock if requested
+    ...(inStock === 'true' ? [{ $match: { isInStock: true } }] : []),
+    // Join shop details
+    {
+      $lookup: {
+        from: 'shops',
+        localField: 'shop',
+        foreignField: '_id',
+        as: 'shop',
+      },
+    },
+    { $unwind: { path: '$shop', preserveNullAndEmptyArrays: true } },
+    // Only products from active, approved shops
+    {
+      $match: {
+        'shop.isActive': true,
+        'shop.status': 'approved',
+      },
+    },
+    {
+      $project: {
+        inventory: 0,
+      },
+    },
+    { $sort: { [sortBy]: parseInt(sortOrder) } },
+    { $skip: skip },
+    { $limit: parsedLimit },
+  ];
 
-  const [products, total] = await Promise.all([
-    Product.find(filter)
-      .populate('shop', 'name address images rating isActive status')
-      .sort(sort)
-      .skip(skip)
-      .limit(Math.min(parseInt(limit), MAX_PAGE_SIZE))
-      .lean(),
-    Product.countDocuments(filter),
+  const [products, countResult] = await Promise.all([
+    Product.aggregate(pipeline),
+    Product.aggregate([
+      { $match: matchFilter },
+      {
+        $lookup: {
+          from: 'shops',
+          localField: 'shop',
+          foreignField: '_id',
+          as: 'shop',
+        },
+      },
+      { $unwind: '$shop' },
+      { $match: { 'shop.isActive': true, 'shop.status': 'approved' } },
+      { $count: 'total' },
+    ]),
   ]);
 
-  // Only products from active, approved shops
-  const filtered = products.filter(
-    (p) => p.shop && p.shop.isActive && p.shop.status === 'approved'
-  );
+  const total = countResult[0]?.total || 0;
 
   res.status(200).json({
     status: 'success',
     data: {
-      products: filtered,
+      products,
       pagination: {
         page: parseInt(page),
-        limit: Math.min(parseInt(limit), MAX_PAGE_SIZE),
+        limit: parsedLimit,
         total,
-        pages: Math.ceil(total / Math.min(parseInt(limit), MAX_PAGE_SIZE)),
+        pages: Math.ceil(total / parsedLimit),
       },
     },
   });
