@@ -32,6 +32,7 @@ import ShopDetails from './pages/shop/ShopDetails';
 import CreateShop from './pages/shop/CreateShop';
 import EditShop from './pages/shop/EditShop';
 import MyShops from './pages/shop/MyShops';
+import MyShopDetails from './pages/shop/MyShopDetails';
 
 // Product Pages
 import ProductList from './pages/product/ProductList';
@@ -163,6 +164,11 @@ function App() {
           <Route path="shop/:shopId/orders" element={
             <ProtectedRoute requiredRole="shop_owner">
               <ShopOrders />
+            </ProtectedRoute>
+          } />
+          <Route path="shop/:shopId/details" element={
+            <ProtectedRoute requiredRole="shop_owner">
+              <MyShopDetails />
             </ProtectedRoute>
           } />
           <Route path="shop/:shopId/services" element={

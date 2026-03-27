@@ -14,6 +14,7 @@ import {
   ShieldCheckIcon,
   InformationCircleIcon,
   IdentificationIcon,
+  TruckIcon,
 } from '@heroicons/react/24/outline';
 import { shopsApi } from '../../api/shops';
 import { BUSINESS_CATEGORIES } from '../../utils/constants';
@@ -497,6 +498,75 @@ const CreateShop = () => {
                        </div>
                      ))}
                    </div>
+                 </div>
+              </div>
+
+              {/* 5.5. Delivery Configuration */}
+              <div className="relative pl-6">
+                 <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-emerald-400 to-green-500 rounded-full"></div>
+                 <h2 className="text-2xl font-extrabold text-secondary-900 mb-6 flex items-center">
+                   <div className="bg-emerald-100 p-2.5 rounded-xl mr-4 shadow-inner">
+                     <TruckIcon className="h-6 w-6 text-emerald-600" />
+                   </div>
+                   Delivery Configuration
+                 </h2>
+                 <div className="pt-2 pl-1 lg:pl-4 space-y-6">
+                   {/* Delivery Toggle */}
+                   <div className="flex items-center justify-between bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-100 rounded-2xl px-6 py-4 shadow-inner">
+                     <div>
+                       <p className="font-extrabold text-emerald-900 text-sm flex items-center">
+                         <TruckIcon className="h-5 w-5 mr-2 text-emerald-500" />
+                         Delivery Service Availability
+                       </p>
+                       <p className="text-xs font-medium text-emerald-600/80 mt-1">Does your establishment fulfill localized product dispatches?</p>
+                     </div>
+                     <label className="relative inline-flex items-center cursor-pointer ml-4">
+                       <input type="checkbox" {...register('isDeliveryAvailable')} className="sr-only peer" />
+                       <div className="w-14 h-7 bg-emerald-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:bg-emerald-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-6 after:w-6 after:transition-all shadow-inner border border-emerald-300 peer-checked:border-emerald-700"></div>
+                     </label>
+                   </div>
+
+                   {watch('isDeliveryAvailable') && (
+                     <motion.div
+                       initial={{ opacity: 0, height: 0 }}
+                       animate={{ opacity: 1, height: 'auto' }}
+                       className="bg-secondary-50 border border-secondary-100 rounded-2xl p-6 shadow-inner"
+                     >
+                       <div className="grid md:grid-cols-2 gap-6">
+                         <div>
+                           <label className="block text-xs font-extrabold text-secondary-500 uppercase tracking-widest mb-2">
+                             Delivery Radius (km) <span className="text-red-500">*</span>
+                           </label>
+                           <input
+                             type="number"
+                             {...register('deliveryRadius', {
+                               min: { value: 1, message: 'Radius must be at least 1 km' },
+                               max: { value: 50, message: 'Radius cannot exceed 50 km' },
+                             })}
+                             defaultValue={5}
+                             className={`input-field bg-white font-bold ${errors.deliveryRadius ? 'border-red-500 ring-1 ring-red-500' : ''}`}
+                             placeholder="e.g. 10"
+                           />
+                           {errors.deliveryRadius && <p className="mt-1.5 text-xs font-bold text-red-600">{errors.deliveryRadius.message}</p>}
+                         </div>
+                         <div>
+                           <label className="block text-xs font-extrabold text-secondary-500 uppercase tracking-widest mb-2">
+                             Minimum Order Amount (₹)
+                           </label>
+                           <input
+                             type="number"
+                             {...register('minOrderAmount', {
+                               min: { value: 0, message: 'Amount cannot be negative' },
+                             })}
+                             defaultValue={0}
+                             className={`input-field bg-white font-bold ${errors.minOrderAmount ? 'border-red-500 ring-1 ring-red-500' : ''}`}
+                             placeholder="e.g. 200"
+                           />
+                           {errors.minOrderAmount && <p className="mt-1.5 text-xs font-bold text-red-600">{errors.minOrderAmount.message}</p>}
+                         </div>
+                       </div>
+                     </motion.div>
+                   )}
                  </div>
               </div>
 

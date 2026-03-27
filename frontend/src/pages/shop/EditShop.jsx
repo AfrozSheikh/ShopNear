@@ -15,6 +15,7 @@ import {
   InformationCircleIcon,
   ShieldCheckIcon,
   TruckIcon,
+  ClockIcon,
 } from '@heroicons/react/24/outline';
 import { shopsApi } from '../../api/shops';
 import { BUSINESS_CATEGORIES, SHOP_STATUS } from '../../utils/constants';
@@ -39,6 +40,22 @@ const EditShop = () => {
   const [phone, setPhone] = useState('');
   const [alternatePhone, setAlternatePhone] = useState('');
   const [useNewLocation, setUseNewLocation] = useState(false);
+  const [businessHours, setBusinessHours] = useState({
+    monday:    { open: '09:00', close: '21:00', closed: false },
+    tuesday:   { open: '09:00', close: '21:00', closed: false },
+    wednesday: { open: '09:00', close: '21:00', closed: false },
+    thursday:  { open: '09:00', close: '21:00', closed: false },
+    friday:    { open: '09:00', close: '21:00', closed: false },
+    saturday:  { open: '09:00', close: '21:00', closed: false },
+    sunday:    { open: '09:00', close: '21:00', closed: true },
+  });
+
+  const handleHoursChange = (day, field, value) => {
+    setBusinessHours(prev => ({
+      ...prev,
+      [day]: { ...prev[day], [field]: value },
+    }));
+  };
 
   const {
     register,
@@ -96,6 +113,24 @@ const EditShop = () => {
       // Set existing images
       if (shopData.images) {
         setExistingImages(shopData.images);
+      }
+
+      // Set business hours
+      if (shopData.businessHours) {
+        const loadedHours = {};
+        const dayNames = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+        dayNames.forEach(day => {
+          if (shopData.businessHours[day]) {
+            loadedHours[day] = {
+              open: shopData.businessHours[day].open || '09:00',
+              close: shopData.businessHours[day].close || '21:00',
+              closed: shopData.businessHours[day].closed || false,
+            };
+          } else {
+            loadedHours[day] = { open: '09:00', close: '21:00', closed: day === 'sunday' };
+          }
+        });
+        setBusinessHours(loadedHours);
       }
 
     } catch (error) {
@@ -192,10 +227,17 @@ const EditShop = () => {
         formData.append('images', image);
       });
 
+      // Append business hours
+      Object.keys(businessHours).forEach(day => {
+        formData.append(`businessHours[${day}][open]`, businessHours[day].open);
+        formData.append(`businessHours[${day}][close]`, businessHours[day].close);
+        formData.append(`businessHours[${day}][closed]`, businessHours[day].closed);
+      });
+
       await shopsApi.updateShop(id, formData);
       
       toast.success('Shop updated successfully!');
-      navigate(`/shops/${id}`);
+      navigate(`/dashboard/shop/${id}/details`);
     } catch (error) {
       toast.error(error.response?.data?.message || 'Failed to update shop');
     } finally {
@@ -541,63 +583,123 @@ const EditShop = () => {
                 </div>
               </div>
 
-              {/* Delivery Settings */}
+              {/* Delivery Configuration */}
               <div className="bg-secondary-50/50 p-6 sm:p-8 rounded-2xl border border-secondary-100">
                 <h2 className="text-xl font-bold text-secondary-900 mb-6 flex items-center">
-                  <div className="bg-teal-100 p-2 rounded-xl mr-3">
-                    <TruckIcon className="h-5 w-5 text-teal-700" />
+                  <div className="bg-emerald-100 p-2 rounded-xl mr-3">
+                    <TruckIcon className="h-5 w-5 text-emerald-700" />
                   </div>
-                  Delivery Settings
+                  Delivery Configuration
                 </h2>
 
-                {/* Delivery Availability */}
-                <div className="mb-4">
-                  <label className="flex items-center space-x-2">
-                    <input
-                      type="checkbox"
-                      {...register('isDeliveryAvailable')}
-                      className="rounded border-secondary-300 text-primary-600 focus:ring-primary-500"
-                    />
-                    <span className="text-sm font-medium text-secondary-700">
-                      I offer delivery service
-                    </span>
+                {/* Delivery Toggle */}
+                <div className="flex items-center justify-between bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-100 rounded-2xl px-6 py-4 shadow-inner mb-6">
+                  <div>
+                    <p className="font-extrabold text-emerald-900 text-sm flex items-center">
+                      <TruckIcon className="h-5 w-5 mr-2 text-emerald-500" />
+                      Delivery Service Availability
+                    </p>
+                    <p className="text-xs font-medium text-emerald-600/80 mt-1">Does your establishment fulfill localized product dispatches?</p>
+                  </div>
+                  <label className="relative inline-flex items-center cursor-pointer ml-4">
+                    <input type="checkbox" {...register('isDeliveryAvailable')} className="sr-only peer" />
+                    <div className="w-14 h-7 bg-emerald-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:bg-emerald-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-6 after:w-6 after:transition-all shadow-inner border border-emerald-300 peer-checked:border-emerald-700"></div>
                   </label>
                 </div>
 
                 {watch('isDeliveryAvailable') && (
-                  <>
-                    {/* Delivery Radius */}
-                    <div className="mb-4">
-                      <label className="block text-sm font-medium text-secondary-700 mb-2">
-                        Delivery Radius (km)
-                      </label>
-                      <input
-                        type="number"
-                        {...register('deliveryRadius', {
-                          min: { value: 1, message: 'Radius must be at least 1 km' },
-                          max: { value: 50, message: 'Radius cannot exceed 50 km' },
-                        })}
-                        className={`input-field ${errors.deliveryRadius ? 'border-red-500' : ''}`}
-                        placeholder="Enter delivery radius"
-                      />
+                  <div className="bg-secondary-50 border border-secondary-100 rounded-2xl p-6 shadow-inner">
+                    <div className="grid md:grid-cols-2 gap-6">
+                      <div>
+                        <label className="block text-xs font-extrabold text-secondary-500 uppercase tracking-widest mb-2">
+                          Delivery Radius (km) <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          type="number"
+                          {...register('deliveryRadius', {
+                            min: { value: 1, message: 'Radius must be at least 1 km' },
+                            max: { value: 50, message: 'Radius cannot exceed 50 km' },
+                          })}
+                          className={`input-field bg-white font-bold ${errors.deliveryRadius ? 'border-red-500 ring-1 ring-red-500' : ''}`}
+                          placeholder="e.g. 10"
+                        />
+                        {errors.deliveryRadius && <p className="mt-1.5 text-xs font-bold text-red-600">{errors.deliveryRadius.message}</p>}
+                      </div>
+                      <div>
+                        <label className="block text-xs font-extrabold text-secondary-500 uppercase tracking-widest mb-2">
+                          Minimum Order Amount (₹)
+                        </label>
+                        <input
+                          type="number"
+                          {...register('minOrderAmount', {
+                            min: { value: 0, message: 'Amount cannot be negative' },
+                          })}
+                          className={`input-field bg-white font-bold ${errors.minOrderAmount ? 'border-red-500 ring-1 ring-red-500' : ''}`}
+                          placeholder="e.g. 200"
+                        />
+                        {errors.minOrderAmount && <p className="mt-1.5 text-xs font-bold text-red-600">{errors.minOrderAmount.message}</p>}
+                      </div>
                     </div>
-
-                    {/* Minimum Order Amount */}
-                    <div className="mb-4">
-                      <label className="block text-sm font-medium text-secondary-700 mb-2">
-                        Minimum Order Amount (₹)
-                      </label>
-                      <input
-                        type="number"
-                        {...register('minOrderAmount', {
-                          min: { value: 0, message: 'Amount cannot be negative' },
-                        })}
-                        className={`input-field ${errors.minOrderAmount ? 'border-red-500' : ''}`}
-                        placeholder="Enter minimum order amount"
-                      />
-                    </div>
-                  </>
+                  </div>
                 )}
+              </div>
+
+              {/* Operating Routine */}
+              <div className="bg-secondary-50/50 p-6 sm:p-8 rounded-2xl border border-secondary-100">
+                <h2 className="text-xl font-bold text-secondary-900 mb-6 flex items-center">
+                  <div className="bg-teal-100 p-2 rounded-xl mr-3">
+                    <ClockIcon className="h-5 w-5 text-teal-700" />
+                  </div>
+                  Operating Routine
+                </h2>
+
+                <div className="space-y-3">
+                  {Object.entries(businessHours).map(([day, hours]) => (
+                    <div
+                      key={day}
+                      className={`flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-xl border transition-all ${
+                        hours.closed
+                          ? 'bg-white/50 border-secondary-200 opacity-60'
+                          : 'bg-white border-teal-100 shadow-sm'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between sm:w-36">
+                        <span className={`font-extrabold capitalize text-sm ${hours.closed ? 'text-secondary-500' : 'text-secondary-900'}`}>
+                          {day}
+                        </span>
+                      </div>
+                      <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                        <input
+                          type="checkbox"
+                          checked={!hours.closed}
+                          onChange={(e) => handleHoursChange(day, 'closed', !e.target.checked)}
+                          className="sr-only peer"
+                        />
+                        <div className="w-12 h-6 bg-secondary-200 rounded-full peer peer-checked:bg-teal-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-6 border border-secondary-300 peer-checked:border-teal-600 shadow-inner" />
+                        <span className={`ml-3 text-xs font-bold uppercase tracking-widest w-16 ${hours.closed ? 'text-red-500' : 'text-teal-600'}`}>
+                          {hours.closed ? 'Closed' : 'Active'}
+                        </span>
+                      </label>
+                      {!hours.closed && (
+                        <div className="flex items-center gap-3 flex-1 bg-secondary-50 px-3 py-1.5 rounded-lg border border-secondary-100">
+                          <input
+                            type="time"
+                            value={hours.open}
+                            onChange={(e) => handleHoursChange(day, 'open', e.target.value)}
+                            className="bg-transparent font-bold text-secondary-900 outline-none w-24 cursor-pointer"
+                          />
+                          <span className="text-[10px] font-black text-secondary-400 uppercase">to</span>
+                          <input
+                            type="time"
+                            value={hours.close}
+                            onChange={(e) => handleHoursChange(day, 'close', e.target.value)}
+                            className="bg-transparent font-bold text-secondary-900 outline-none w-24 cursor-pointer"
+                          />
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
               </div>
 
               {/* Shop Images */}

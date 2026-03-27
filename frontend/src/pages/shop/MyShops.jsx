@@ -289,7 +289,7 @@ const MyShops = () => {
                       
                       <div className="flex-1">
                         <div className="flex flex-wrap items-center gap-3 mb-2">
-                          <Link to={`/shops/${shop._id}`} className="font-extrabold text-2xl text-secondary-900 hover:text-primary-600 transition-colors">
+                          <Link to={`/dashboard/shop/${shop._id}/details`} className="font-extrabold text-2xl text-secondary-900 hover:text-primary-600 transition-colors">
                             {shop.name}
                           </Link>
                           {getStatusBadge(shop.status)}

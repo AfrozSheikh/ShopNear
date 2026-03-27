@@ -23,6 +23,7 @@ import ShopDetails from './pages/shop/ShopDetails';
 import CreateShop from './pages/shop/CreateShop';
 import EditShop from './pages/shop/EditShop';
 import MyShops from './pages/shop/MyShops';
+import MyShopDetails from './pages/shop/MyShopDetails';
 
 import ProductList from './pages/product/ProductList';
 import ProductDetails from './pages/product/ProductDetails';
@@ -102,6 +103,7 @@ export const shopOwnerRoutes = [
   { path: '/dashboard/shop/:shopId/low-stock', component: LowStockAlerts, name: 'Low Stock Alerts' },
   { path: '/dashboard/shop/:shopId/bulk-update-inventory', component: BulkUpdateInventory, name: 'Bulk Update Inventory' },
   { path: '/dashboard/shop/:shopId/orders', component: ShopOrders, name: 'Shop Orders' },
+  { path: '/dashboard/shop/:shopId/details', component: MyShopDetails, name: 'My Shop Details' },
 ];
 
 export const adminRoutes = [
