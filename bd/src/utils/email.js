@@ -1,5 +1,5 @@
-const nodemailer = require('nodemailer');
-const logger = require('./logger');
+import nodemailer from 'nodemailer';
+import logger from './logger.js';
 
 // Create transporter
 const transporter = nodemailer.createTransport({
@@ -91,4 +91,4 @@ const sendEmail = async ({ to, subject, template, data }) => {
   }
 };
 
-module.exports = { sendEmail };
+export { sendEmail };

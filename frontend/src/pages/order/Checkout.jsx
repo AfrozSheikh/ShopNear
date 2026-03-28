@@ -21,7 +21,7 @@ import { ordersApi } from '../../api/orders';
 import { shopsApi } from '../../api/shops';
 import { authApi } from '../../api/auth';
 import { paymentsApi } from '../../api/payments';
-import { formatCurrency } from '../../utils/helpers';
+import { formatCurrency, calculateDistance } from '../../utils/helpers';
 import { PAYMENT_METHODS } from '../../utils/constants';
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
@@ -133,11 +133,20 @@ const Checkout = () => {
       return;
     }
 
-    // Calculate distance between shop and delivery address
-    // This would use actual coordinates in production
-    const distance = 5; // Mock distance
-    setDeliveryAvailable(distance <= shop.deliveryRadius);
-    setDeliveryCharge(distance <= shop.deliveryRadius ? 30 : 0); // Mock delivery charge
+    // Use user's current location vs shop's coordinates to calculate real distance
+    const shopLat = shop.location?.coordinates?.[1];
+    const shopLng = shop.location?.coordinates?.[0];
+
+    if (userLocation?.lat && userLocation?.lng && shopLat && shopLng) {
+      const distance = calculateDistance(userLocation.lat, userLocation.lng, shopLat, shopLng);
+      const withinRadius = distance <= shop.deliveryRadius;
+      setDeliveryAvailable(withinRadius);
+      setDeliveryCharge(withinRadius ? (shop.deliveryCharge || 0) : 0);
+    } else {
+      // Location unavailable — assume delivery available, use shop's charge
+      setDeliveryAvailable(true);
+      setDeliveryCharge(shop.deliveryCharge || 0);
+    }
   };
 
   const loadRazorpayScript = () => {

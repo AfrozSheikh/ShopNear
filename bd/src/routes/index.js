@@ -1,4 +1,7 @@
 import express from 'express';
+import User from '../models/User.js';
+import Shop from '../models/Shop.js';
+import Product from '../models/Product.js';
 import authRoutes from './v1/authRoutes.js';
 import shopRoutes from './v1/shopRoutes.js';
 import productRoutes from './v1/productRoutes.js';
@@ -23,6 +26,26 @@ router.use('/payments', paymentRoutes);
 router.use('/admin', adminRoutes);
 router.use('/services', serviceRoutes);
 router.use('/appointments', appointmentRoutes);
+
+// Public platform stats
+router.get('/stats', async (req, res) => {
+  try {
+    const [totalShops, totalProducts, totalCustomers] = await Promise.all([
+      Shop.countDocuments({ status: 'approved', isActive: true }),
+      Product.countDocuments({ isActive: true }),
+      User.countDocuments({ role: 'customer', isActive: true }),
+    ]);
+    res.status(200).json({
+      status: 'success',
+      data: { totalShops, totalProducts, totalCustomers },
+    });
+  } catch {
+    res.status(200).json({
+      status: 'success',
+      data: { totalShops: 0, totalProducts: 0, totalCustomers: 0 },
+    });
+  }
+});
 
 // Health check
 router.get('/health', (req, res) => {

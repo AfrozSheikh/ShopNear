@@ -122,7 +122,7 @@ class InventoryService {
   }
 
   // Update inventory quantity
-  async updateInventory(shopId, productId, userId, quantity) {
+  async updateInventory(shopId, productId, userId, quantity, adjustmentType = 'set', reason = null) {
     const useTransaction = process.env.ENABLE_TRANSACTIONS === 'true';
     const session = useTransaction ? await mongoose.startSession() : null;
     if (session) session.startTransaction();
@@ -133,7 +133,7 @@ class InventoryService {
       let inventory = await query;
 
       if (!inventory) {
-        // Create inventory if it doesn't exist
+        // Create inventory record if it doesn't exist yet
         const createOpts = session ? { session } : {};
         inventory = await Inventory.create([{
           shop: shopId,
@@ -145,7 +145,21 @@ class InventoryService {
         inventory = inventory[0];
       }
 
-      const updateResult = await inventory.updateStock(quantity, userId, session);
+      // Calculate final quantity based on adjustment type
+      let newQuantity;
+      if (adjustmentType === 'add') {
+        newQuantity = inventory.quantity + quantity;
+      } else if (adjustmentType === 'remove') {
+        newQuantity = inventory.quantity - quantity;
+        if (newQuantity < 0) {
+          throw new AppError('Cannot remove more than current stock', 400);
+        }
+      } else {
+        // 'set' — explicit absolute value
+        newQuantity = quantity;
+      }
+
+      const updateResult = await inventory.updateStock(newQuantity, userId, session);
 
       // Audit log
       await AuditLog.log({
@@ -157,7 +171,12 @@ class InventoryService {
           before: { quantity: updateResult.oldQuantity },
           after: { quantity: updateResult.newQuantity },
         },
-        metadata: { method: 'updateInventory', quantityChange: updateResult.quantityChange },
+        metadata: {
+          method: 'updateInventory',
+          adjustmentType,
+          quantityChange: updateResult.quantityChange,
+          ...(reason && { reason }),
+        },
         shop: shopId,
       }, session || undefined);
 

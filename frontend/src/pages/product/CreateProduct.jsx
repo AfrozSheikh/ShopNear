@@ -8,7 +8,7 @@ import {
   PlusIcon,
 } from '@heroicons/react/24/outline';
 import { productsApi } from '../../api/products';
-import { PRODUCT_UNITS } from '../../utils/constants';
+import { PRODUCT_UNITS, GST_SLABS, BUSINESS_CATEGORIES } from '../../utils/constants';
 import toast from 'react-hot-toast';
 
 const CreateProduct = () => {
@@ -138,14 +138,19 @@ const CreateProduct = () => {
                 <label className="block text-sm font-medium text-secondary-700 mb-2">
                   Category *
                 </label>
-                <input
-                  type="text"
+                <select
                   {...register('category', {
                     required: 'Category is required',
                   })}
                   className={`input-field ${errors.category ? 'border-red-500' : ''}`}
-                  placeholder="e.g., Electronics, Grocery, Fashion"
-                />
+                >
+                  <option value="">Select category</option>
+                  {BUSINESS_CATEGORIES.map(cat => (
+                    <option key={cat.value} value={cat.value}>
+                      {cat.label}
+                    </option>
+                  ))}
+                </select>
                 {errors.category && (
                   <p className="mt-1 text-sm text-red-600">{errors.category.message}</p>
                 )}
@@ -246,28 +251,6 @@ const CreateProduct = () => {
                   )}
                 </div>
               </div>
-              {/* Initial Stock */}
-              <div>
-                <label className="block text-sm font-medium text-secondary-700 mb-2">
-                  Initial Stock Quantity *
-                </label>
-                <input
-                  type="number"
-                  {...register('stock', {
-                    required: 'Initial stock is required',
-                    min: {
-                      value: 0,
-                      message: 'Stock cannot be negative',
-                    },
-                  })}
-                  className={`input-field ${errors.stock ? 'border-red-500' : ''}`}
-                  placeholder="0"
-                />
-                {errors.stock && (
-                  <p className="mt-1 text-sm text-red-600">{errors.stock.message}</p>
-                )}
-              </div>
-
               {/* SKU & Brand */}
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
@@ -295,22 +278,22 @@ const CreateProduct = () => {
                 </div>
               </div>
 
-              {/* Tax & HSN */}
+              {/* GST & HSN */}
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-secondary-700 mb-2">
-                    Tax Rate (%) (Optional)
+                    GST Slab (Optional)
                   </label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    {...register('taxRate', {
-                      min: { value: 0, message: 'Tax rate cannot be negative' },
-                      max: { value: 100, message: 'Tax rate cannot exceed 100%' },
-                    })}
-                    className={`input-field ${errors.taxRate ? 'border-red-500' : ''}`}
-                    placeholder="0"
-                  />
+                  <select
+                    {...register('taxRate')}
+                    className="input-field"
+                  >
+                    {GST_SLABS.map(slab => (
+                      <option key={slab.value} value={slab.value}>
+                        {slab.label}
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
                 <div>
@@ -319,10 +302,18 @@ const CreateProduct = () => {
                   </label>
                   <input
                     type="text"
-                    {...register('hsnCode')}
-                    className="input-field"
-                    placeholder="Enter HSN code"
+                    {...register('hsnCode', {
+                      pattern: {
+                        value: /^\d{4}(\d{4})?$/,
+                        message: 'HSN code must be 4 or 8 digits',
+                      },
+                    })}
+                    className={`input-field ${errors.hsnCode ? 'border-red-500' : ''}`}
+                    placeholder="e.g., 1001 or 10011000"
                   />
+                  {errors.hsnCode && (
+                    <p className="mt-1 text-sm text-red-600">{errors.hsnCode.message}</p>
+                  )}
                 </div>
               </div>
 

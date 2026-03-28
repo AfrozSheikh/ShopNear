@@ -54,37 +54,18 @@ const UpdateInventory = () => {
       return;
     }
 
-    let newQuantity = parseInt(quantity);
-
-    // Calculate new quantity based on adjustment type
-    if (adjustment === 'add') {
-      newQuantity = inventory.quantity + parseInt(quantity);
-    } else if (adjustment === 'remove') {
-      newQuantity = inventory.quantity - parseInt(quantity);
-      if (newQuantity < 0) {
-        toast.error('Cannot remove more than current stock');
-        return;
-      }
-    }
-
     try {
       setSubmitting(true);
-      await inventoryApi.updateInventory(shopId, productId, newQuantity);
-      
-      toast.success('Inventory updated successfully!');
-      
-      // Log the adjustment
-      console.log({
-        action: adjustment,
-        oldQuantity: inventory.quantity,
-        newQuantity,
-        reason,
-        timestamp: new Date().toISOString(),
+      await inventoryApi.updateInventory(shopId, productId, {
+        quantity: parseInt(quantity),
+        adjustmentType: adjustment,
+        reason: reason || undefined,
       });
 
+      toast.success('Inventory updated successfully!');
       navigate(`/dashboard/shop/${shopId}/inventory`);
     } catch (error) {
-      toast.error('Failed to update inventory');
+      toast.error(error.response?.data?.message || 'Failed to update inventory');
     } finally {
       setSubmitting(false);
     }

@@ -13,6 +13,7 @@ import routes from './routes/index.js';
 import errorHandler from './middleware/errorHandler.js';
 import AppError from './utils/AppError.js';
 import logger from './utils/logger.js';
+import rateLimiters from './middleware/rateLimiter.js';
 
 dotenv.config();
 
@@ -47,7 +48,7 @@ app.use(
 // Enable CORS
 app.use(
   cors({
-    origin:'*',
+    origin: process.env.FRONTEND_URL || 'http://localhost:5173',
     credentials: true,
     optionsSuccessStatus: 200,
   })
@@ -62,6 +63,13 @@ app.use((req, res, next) => {
   next();
 });
 
+
+// Apply rate limiting
+app.use('/api/v1/auth', rateLimiters.auth);
+app.use('/api/v1/search', rateLimiters.search);
+app.use('/api/v1/orders', rateLimiters.order);
+app.use('/api/v1/admin', rateLimiters.admin);
+app.use('/api/v1', rateLimiters.api);
 
 // API routes
 app.use('/api/v1', routes);

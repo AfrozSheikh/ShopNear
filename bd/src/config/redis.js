@@ -1,16 +1,16 @@
-const Redis = require('redis');
-const logger = require('../utils/logger');
+import { createClient } from 'redis';
+import logger from '../utils/logger.js';
 
 let redisClient;
 
 const connectRedis = async () => {
   try {
-    redisClient = Redis.createClient({
+    redisClient = createClient({
       username: process.env.REDIS_USERNAME || 'default',
       password: process.env.REDIS_PASSWORD,
       socket: {
-        host: process.env.REDIS_HOST || 'redis-12457.c326.us-east-1-3.ec2.cloud.redislabs.com',
-        port: parseInt(process.env.REDIS_PORT) || 12457,
+        host: process.env.REDIS_HOST || 'localhost',
+        port: parseInt(process.env.REDIS_PORT) || 6379,
       },
     });
 
@@ -32,4 +32,4 @@ const getRedisClient = () => {
   return redisClient;
 };
 
-module.exports = { connectRedis, getRedisClient };
+export { connectRedis, getRedisClient };

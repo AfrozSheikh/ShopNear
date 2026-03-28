@@ -8,6 +8,10 @@ import AppError from '../utils/AppError.js';
 import { USER_ROLES, SHOP_STATUS } from '../config/constants.js';
 
 export const getDashboardStats = catchAsync(async (req, res, next) => {
+  // Last 6 months range
+  const now = new Date();
+  const sixMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 5, 1);
+
   const [
     totalUsers,
     totalShops,
@@ -15,6 +19,8 @@ export const getDashboardStats = catchAsync(async (req, res, next) => {
     pendingShops,
     totalRevenue,
     recentOrders,
+    monthlyOrders,
+    orderStatusCounts,
   ] = await Promise.all([
     User.countDocuments({ isActive: true }),
     Shop.countDocuments({ isActive: true }),
@@ -30,7 +36,35 @@ export const getDashboardStats = catchAsync(async (req, res, next) => {
       .populate('customer', 'fullName email')
       .populate('shop', 'name')
       .lean(),
+    // Monthly orders + revenue for last 6 months
+    Order.aggregate([
+      { $match: { createdAt: { $gte: sixMonthsAgo } } },
+      {
+        $group: {
+          _id: { year: { $year: '$createdAt' }, month: { $month: '$createdAt' } },
+          orders: { $sum: 1 },
+          revenue: { $sum: { $cond: [{ $eq: ['$status', 'completed'] }, '$totalAmount', 0] } },
+        },
+      },
+      { $sort: { '_id.year': 1, '_id.month': 1 } },
+    ]),
+    // Order status breakdown for pie chart
+    Order.aggregate([
+      { $group: { _id: '$status', count: { $sum: 1 } } },
+    ]),
   ]);
+
+  const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const chartData = monthlyOrders.map((m) => ({
+    name: monthNames[m._id.month - 1],
+    orders: m.orders,
+    revenue: m.revenue,
+  }));
+
+  const pieData = orderStatusCounts.map((s) => ({
+    name: s._id.charAt(0).toUpperCase() + s._id.slice(1),
+    value: s.count,
+  }));
 
   res.status(200).json({
     status: 'success',
@@ -42,6 +76,8 @@ export const getDashboardStats = catchAsync(async (req, res, next) => {
         pendingShops,
         totalRevenue: totalRevenue[0]?.total || 0,
         recentOrders,
+        chartData,
+        pieData,
       },
     },
   });

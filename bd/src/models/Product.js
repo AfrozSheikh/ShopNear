@@ -38,18 +38,15 @@ const productSchema = new mongoose.Schema(
     unit: {
       type: String,
       required: [true, 'Unit is required'],
-      enum: ['piece', 'kg', 'g', 'liter', 'ml', 'dozen', 'box', 'packet', 'bottle', 'plate'],
+      enum: [
+        'piece', 'kg', 'g', 'liter', 'ml', 'dozen', 'box', 'packet', 'bottle', 'plate',
+        'bundle', 'roll', 'meter', 'yard', 'quintal', 'nos', 'set', 'pair',
+      ],
     },
     quantity: {
       type: Number,
       required: [true, 'Quantity is required'],
       min: [0.01, 'Quantity must be greater than 0'],
-    },
-    stock: {
-      type: Number,
-      required: [true, 'Initial stock is required'],
-      min: [0, 'Stock cannot be negative'],
-      default: 0,
     },
     images: [
       {
@@ -85,8 +82,10 @@ const productSchema = new mongoose.Schema(
     taxRate: {
       type: Number,
       default: 0,
-      min: 0,
-      max: 100,
+      enum: {
+        values: [0, 5, 12, 18, 28],
+        message: 'GST rate must be a valid slab: 0, 5, 12, 18, or 28',
+      },
     },
     hsnCode: String,
     meta: {
