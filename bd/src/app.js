@@ -65,11 +65,11 @@ app.use((req, res, next) => {
 
 
 // Apply rate limiting
-app.use('/api/v1/auth', rateLimiters.auth);
-app.use('/api/v1/search', rateLimiters.search);
-app.use('/api/v1/orders', rateLimiters.order);
-app.use('/api/v1/admin', rateLimiters.admin);
-app.use('/api/v1', rateLimiters.api);
+// app.use('/api/v1/auth', rateLimiters.auth);
+// app.use('/api/v1/search', rateLimiters.search);
+// app.use('/api/v1/orders', rateLimiters.order);
+// app.use('/api/v1/admin', rateLimiters.admin);
+// app.use('/api/v1', rateLimiters.api);
 
 // API routes
 app.use('/api/v1', routes);
