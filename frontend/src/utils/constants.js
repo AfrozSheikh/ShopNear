@@ -32,29 +32,55 @@ export const PAYMENT_METHODS = {
 };
 
 export const BUSINESS_CATEGORIES = [
-  { value: 'grocery', label: 'Grocery' },
+  { value: 'grocery', label: 'Grocery / Kirana' },
+  { value: 'dairy', label: 'Dairy & Milk Products' },
   { value: 'electronics', label: 'Electronics' },
-  { value: 'fashion', label: 'Fashion' },
-  { value: 'pharmacy', label: 'Pharmacy' },
-  { value: 'restaurant', label: 'Restaurant' },
-  { value: 'bakery', label: 'Bakery' },
-  { value: 'stationery', label: 'Stationery' },
-  { value: 'hardware', label: 'Hardware' },
-  { value: 'furniture', label: 'Furniture' },
+  { value: 'mobile_accessories', label: 'Mobile & Accessories' },
+  { value: 'fashion', label: 'Fashion & Clothing' },
+  { value: 'textile', label: 'Textile & Fabric' },
+  { value: 'footwear', label: 'Footwear' },
+  { value: 'pharmacy', label: 'Pharmacy / Medical' },
+  { value: 'ayurveda', label: 'Ayurveda & Herbal' },
+  { value: 'restaurant', label: 'Restaurant / Dhaba' },
+  { value: 'bakery', label: 'Bakery & Sweets' },
+  { value: 'paan_tobacco', label: 'Paan & Tobacco' },
+  { value: 'stationery', label: 'Stationery & Books' },
+  { value: 'hardware', label: 'Hardware & Tools' },
+  { value: 'furniture', label: 'Furniture & Home' },
+  { value: 'jewellery', label: 'Jewellery & Accessories' },
+  { value: 'vegetables_fruits', label: 'Vegetables & Fruits' },
+  { value: 'meat_seafood', label: 'Meat & Seafood' },
+  { value: 'salon', label: 'Salon & Beauty' },
   { value: 'other', label: 'Other' },
 ];
 
 export const PRODUCT_UNITS = [
-  { value: 'piece', label: 'Piece' },
-  { value: 'kg', label: 'Kilogram' },
-  { value: 'g', label: 'Gram' },
-  { value: 'liter', label: 'Liter' },
-  { value: 'ml', label: 'Milliliter' },
+  { value: 'piece', label: 'Piece (pcs)' },
+  { value: 'nos', label: 'Numbers (nos)' },
+  { value: 'set', label: 'Set' },
+  { value: 'pair', label: 'Pair' },
   { value: 'dozen', label: 'Dozen' },
+  { value: 'kg', label: 'Kilogram (kg)' },
+  { value: 'g', label: 'Gram (g)' },
+  { value: 'quintal', label: 'Quintal (100 kg)' },
+  { value: 'liter', label: 'Liter (L)' },
+  { value: 'ml', label: 'Milliliter (ml)' },
+  { value: 'meter', label: 'Meter (m)' },
+  { value: 'yard', label: 'Yard' },
+  { value: 'roll', label: 'Roll' },
+  { value: 'bundle', label: 'Bundle' },
   { value: 'box', label: 'Box' },
   { value: 'packet', label: 'Packet' },
   { value: 'bottle', label: 'Bottle' },
   { value: 'plate', label: 'Plate' },
+];
+
+export const GST_SLABS = [
+  { value: 0, label: '0% — Exempted (essential goods)' },
+  { value: 5, label: '5% — Basic necessities' },
+  { value: 12, label: '12% — Standard goods' },
+  { value: 18, label: '18% — Most goods & services' },
+  { value: 28, label: '28% — Luxury / demerit goods' },
 ];
 
 export const SORT_OPTIONS = [

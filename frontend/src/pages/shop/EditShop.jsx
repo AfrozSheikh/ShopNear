@@ -101,6 +101,7 @@ const EditShop = () => {
         gstNumber: shopData.gstNumber,
         isDeliveryAvailable: shopData.isDeliveryAvailable || false,
         deliveryRadius: shopData.deliveryRadius || 5,
+        deliveryCharge: shopData.deliveryCharge || 0,
         minOrderAmount: shopData.minOrderAmount || 0,
       });
 
@@ -609,7 +610,7 @@ const EditShop = () => {
 
                 {watch('isDeliveryAvailable') && (
                   <div className="bg-secondary-50 border border-secondary-100 rounded-2xl p-6 shadow-inner">
-                    <div className="grid md:grid-cols-2 gap-6">
+                    <div className="grid md:grid-cols-3 gap-6">
                       <div>
                         <label className="block text-xs font-extrabold text-secondary-500 uppercase tracking-widest mb-2">
                           Delivery Radius (km) <span className="text-red-500">*</span>
@@ -624,6 +625,20 @@ const EditShop = () => {
                           placeholder="e.g. 10"
                         />
                         {errors.deliveryRadius && <p className="mt-1.5 text-xs font-bold text-red-600">{errors.deliveryRadius.message}</p>}
+                      </div>
+                      <div>
+                        <label className="block text-xs font-extrabold text-secondary-500 uppercase tracking-widest mb-2">
+                          Delivery Charge (₹)
+                        </label>
+                        <input
+                          type="number"
+                          {...register('deliveryCharge', {
+                            min: { value: 0, message: 'Charge cannot be negative' },
+                          })}
+                          className={`input-field bg-white font-bold ${errors.deliveryCharge ? 'border-red-500 ring-1 ring-red-500' : ''}`}
+                          placeholder="e.g. 30"
+                        />
+                        {errors.deliveryCharge && <p className="mt-1.5 text-xs font-bold text-red-600">{errors.deliveryCharge.message}</p>}
                       </div>
                       <div>
                         <label className="block text-xs font-extrabold text-secondary-500 uppercase tracking-widest mb-2">

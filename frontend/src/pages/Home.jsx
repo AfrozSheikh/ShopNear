@@ -17,14 +17,13 @@ import {
   BoltIcon,
   ClockIcon,
   GlobeAltIcon,
-  CurrencyRupeeIcon,
-  DevicePhoneMobileIcon,
   StarIcon,
 } from '@heroicons/react/24/outline';
 import { StarIcon as StarSolid } from '@heroicons/react/24/solid';
 import { useLocation } from '../context/LocationContext';
 import { shopsApi } from '../api/shops';
 import { productsApi } from '../api/products';
+import axiosInstance from '../api/axios';
 import { BUSINESS_CATEGORIES } from '../utils/constants';
 import RadiusSelector from '../components/RadiusSelector';
 
@@ -97,9 +96,11 @@ const Home = () => {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchRadius, setSearchRadius] = useState(10);
+  const [platformStats, setPlatformStats] = useState({ totalShops: 0, totalProducts: 0, totalCustomers: 0 });
   const navigate = useNavigate();
 
   useEffect(() => { if (location) fetchNearbyData(); }, [location, searchRadius]);
+  useEffect(() => { fetchPlatformStats(); }, []);
 
   const fetchNearbyData = async () => {
     try {
@@ -114,6 +115,13 @@ const Home = () => {
     finally { setLoading(false); }
   };
 
+  const fetchPlatformStats = async () => {
+    try {
+      const response = await axiosInstance.get('/stats');
+      if (response.data?.data) setPlatformStats(response.data.data);
+    } catch { /* stats are non-critical */ }
+  };
+
   const handleSearch = (e) => {
     e.preventDefault();
     if (searchQuery.trim()) navigate(`/search?q=${encodeURIComponent(searchQuery)}`);
@@ -123,7 +131,7 @@ const Home = () => {
     <div className="min-h-screen overflow-hidden">
 
       {/* ═══════════════════════════════════════════════════════════
-           SECTION 1 — PREMIUM HERO
+           SECTION 1 — HERO
          ═══════════════════════════════════════════════════════════ */}
       <section className="relative min-h-[94vh] flex items-center hero-gradient overflow-hidden">
         {/* Ambient shapes */}
@@ -131,8 +139,6 @@ const Home = () => {
           <div className="absolute top-20 left-[8%] w-80 h-80 bg-primary-500/15 rounded-full blur-3xl animate-float" />
           <div className="absolute bottom-24 right-[12%] w-[28rem] h-[28rem] bg-purple-500/12 rounded-full blur-3xl animate-float-slow" />
           <div className="absolute top-1/3 right-[8%] w-56 h-56 bg-pink-500/10 rounded-full blur-2xl animate-float-delay" />
-          <div className="absolute bottom-1/3 left-[25%] w-36 h-36 bg-amber-400/8 rounded-full blur-2xl animate-float" />
-          {/* Grid dots */}
           <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '32px 32px' }} />
         </div>
 
@@ -142,11 +148,11 @@ const Home = () => {
             className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-white/90 text-sm font-medium mb-8"
           >
             <SparklesIcon className="h-4 w-4 text-amber-400" />
-            <span>India's #1 Hyper-Local Shopping Platform</span>
+            <span>India's Hyper-Local Shopping Platform</span>
             <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
           </motion.div>
 
-          {/* Headline with typing effect */}
+          {/* Headline */}
           <motion.h1 className="text-5xl md:text-6xl lg:text-7xl font-extrabold text-white leading-tight mb-6"
             initial="hidden" animate="visible"
             variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.08 } } }}
@@ -161,12 +167,12 @@ const Home = () => {
           </motion.h1>
 
           <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7 }}
-            className="text-lg md:text-xl text-white/55 max-w-2xl mx-auto mb-10 leading-relaxed"
+            className="text-lg md:text-xl text-white/55 max-w-xl mx-auto mb-10 leading-relaxed"
           >
-            Discover nearby stores, check real-time stock, compare prices & get doorstep delivery — all from your phone. Support local businesses while saving time & money.
+            Discover nearby stores, check real-time stock, and get doorstep delivery — all in one place.
           </motion.p>
 
-          {/* Hero search bar */}
+          {/* Search bar */}
           <motion.form onSubmit={handleSearch} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9 }} className="max-w-2xl mx-auto relative group">
             <div className="absolute -inset-1 bg-gradient-to-r from-primary-500/20 via-purple-500/20 to-pink-500/20 rounded-3xl blur-xl opacity-0 group-focus-within:opacity-100 transition-opacity duration-500" />
             <div className="relative flex items-center">
@@ -181,13 +187,12 @@ const Home = () => {
             </div>
           </motion.form>
 
-          {/* Quick stats */}
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }} className="flex flex-wrap justify-center gap-8 mt-12">
+          {/* Quick trust indicators */}
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }} className="flex flex-wrap justify-center gap-6 mt-10">
             {[
-              { icon: CheckBadgeIcon, color: 'text-emerald-400', text: '1,200+ Verified Shops' },
-              { icon: CubeIcon, color: 'text-blue-400', text: '50,000+ Products' },
-              { icon: HeartIcon, color: 'text-pink-400', text: '1,00,000+ Happy Customers' },
-              { icon: MapPinIcon, color: 'text-amber-400', text: '25+ Cities' },
+              { icon: ShieldCheckIcon, color: 'text-emerald-400', text: 'Verified Shops' },
+              { icon: ClockIcon, color: 'text-blue-400', text: 'Real-Time Stock' },
+              { icon: TruckIcon, color: 'text-amber-400', text: 'Same-Day Delivery' },
             ].map((stat, i) => (
               <span key={i} className="flex items-center space-x-2 text-white/50 text-sm">
                 <stat.icon className={`h-4 w-4 ${stat.color}`} />
@@ -201,29 +206,7 @@ const Home = () => {
       </section>
 
       {/* ═══════════════════════════════════════════════════════════
-           SECTION 2 — TRUST STRIP (NEW)
-         ═══════════════════════════════════════════════════════════ */}
-      <section className="py-6 bg-white border-b border-secondary-100">
-        <div className="container-custom">
-          <div className="flex flex-wrap items-center justify-center gap-8 md:gap-14 text-secondary-400">
-            {[
-              { icon: ShieldCheckIcon, text: 'Verified Shops Only' },
-              { icon: CurrencyRupeeIcon, text: 'Best Prices Guaranteed' },
-              { icon: TruckIcon, text: 'Same-Day Delivery' },
-              { icon: ClockIcon, text: 'Real-Time Stock' },
-              { icon: DevicePhoneMobileIcon, text: 'Order from Phone' },
-            ].map((item, i) => (
-              <div key={i} className="flex items-center space-x-2 text-xs font-semibold uppercase tracking-wider">
-                <item.icon className="h-4 w-4 text-primary-500" />
-                <span>{item.text}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ═══════════════════════════════════════════════════════════
-           SECTION 3 — BROWSE CATEGORIES
+           SECTION 2 — BROWSE CATEGORIES
          ═══════════════════════════════════════════════════════════ */}
       <section className="py-20 bg-white">
         <div className="container-custom">
@@ -256,48 +239,9 @@ const Home = () => {
       </section>
 
       {/* ═══════════════════════════════════════════════════════════
-           SECTION 4 — WHY SHOPNEAR (BENEFITS)
+           SECTION 3 — NEARBY SHOPS
          ═══════════════════════════════════════════════════════════ */}
-      <section className="py-24 bg-gradient-to-br from-secondary-50 via-primary-50/30 to-purple-50/30 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-primary-500/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-        <div className="container-custom relative z-10">
-          <Reveal>
-            <div className="text-center mb-16">
-              <span className="inline-flex items-center px-3 py-1 rounded-full bg-purple-100 text-purple-700 text-xs font-bold uppercase tracking-wider mb-3">
-                <BoltIcon className="h-3.5 w-3.5 mr-1" /> Why ShopNear
-              </span>
-              <h2 className="text-3xl md:text-4xl font-extrabold text-secondary-900">A smarter way to shop locally</h2>
-              <p className="text-secondary-500 mt-2 max-w-xl mx-auto">We bring the convenience of online shopping to your neighbourhood stores.</p>
-            </div>
-          </Reveal>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[
-              { icon: MagnifyingGlassIcon, title: 'Discover Local Shops', desc: 'Find stores you never knew existed in your area. Filter by category, distance, or ratings.', gradient: 'from-blue-500 to-indigo-600', bg: 'bg-blue-50', iconColor: 'text-blue-600' },
-              { icon: ShoppingBagIcon, title: 'Real-Time Inventory', desc: "See what's in stock right now. No more wasted trips to find out something is sold out.", gradient: 'from-emerald-500 to-teal-600', bg: 'bg-emerald-50', iconColor: 'text-emerald-600' },
-              { icon: TruckIcon, title: 'Rapid Delivery', desc: 'Get orders delivered from nearby shops within hours — not days. Or pick up in-store!', gradient: 'from-orange-500 to-red-600', bg: 'bg-orange-50', iconColor: 'text-orange-600' },
-              { icon: ShieldCheckIcon, title: 'Verified & Trusted', desc: 'Every shop is manually verified. Real reviews, real ratings, real trust.', gradient: 'from-purple-500 to-pink-600', bg: 'bg-purple-50', iconColor: 'text-purple-600' },
-            ].map((feature, i) => (
-              <Reveal key={i} delay={i * 0.1}>
-                <motion.div whileHover={{ y: -8 }}
-                  className="bg-white rounded-2xl p-7 border border-secondary-100 shadow-sm hover:shadow-2xl transition-all duration-300 group h-full"
-                >
-                  <div className={`w-14 h-14 mb-5 rounded-2xl bg-gradient-to-br ${feature.gradient} flex items-center justify-center shadow-lg group-hover:scale-110 group-hover:rotate-3 transition-all duration-300`}>
-                    <feature.icon className="h-7 w-7 text-white" />
-                  </div>
-                  <h3 className="font-bold text-lg text-secondary-900 mb-2 group-hover:text-primary-600 transition-colors">{feature.title}</h3>
-                  <p className="text-sm text-secondary-500 leading-relaxed">{feature.desc}</p>
-                </motion.div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ═══════════════════════════════════════════════════════════
-           SECTION 5 — NEARBY SHOPS
-         ═══════════════════════════════════════════════════════════ */}
-      <section className="py-20 bg-white">
+      <section className="py-20 bg-secondary-50">
         <div className="container-custom">
           <Reveal>
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-10">
@@ -315,7 +259,6 @@ const Home = () => {
             </div>
           </Reveal>
 
-          {/* Radius Selector */}
           {location && (
             <Reveal delay={0.1}>
               <div className="mb-8">
@@ -352,7 +295,6 @@ const Home = () => {
                       {shop.isDeliveryAvailable && (
                         <span className="absolute top-3 left-3 bg-emerald-500 text-white px-3 py-1.5 rounded-full text-xs font-bold shadow-sm">🚚 Delivery</span>
                       )}
-                      {/* Shop name overlay on image */}
                       <div className="absolute bottom-0 left-0 right-0 p-4">
                         <h3 className="font-bold text-lg text-white drop-shadow-lg">{shop.name}</h3>
                       </div>
@@ -391,7 +333,7 @@ const Home = () => {
             </Reveal>
           ) : (
             <Reveal>
-              <div className="text-center py-16 bg-secondary-50 rounded-2xl border border-secondary-100">
+              <div className="text-center py-16 bg-white rounded-2xl border border-secondary-100">
                 <div className="w-16 h-16 rounded-2xl bg-secondary-100 flex items-center justify-center mx-auto mb-4">
                   <BuildingStorefrontIcon className="h-8 w-8 text-secondary-300" />
                 </div>
@@ -404,9 +346,9 @@ const Home = () => {
       </section>
 
       {/* ═══════════════════════════════════════════════════════════
-           SECTION 6 — POPULAR PRODUCTS
+           SECTION 4 — POPULAR PRODUCTS
          ═══════════════════════════════════════════════════════════ */}
-      <section className="py-20 bg-secondary-50">
+      <section className="py-20 bg-white">
         <div className="container-custom">
           <Reveal>
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-10">
@@ -424,54 +366,70 @@ const Home = () => {
             </div>
           </Reveal>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
-            {popularProducts.map((product, i) => (
-              <Reveal key={product._id} delay={i * 0.06}>
-                <motion.div whileHover={{ y: -6 }}
-                  className="bg-white rounded-2xl overflow-hidden shadow-sm border border-secondary-100 hover:shadow-xl transition-all duration-300 cursor-pointer group"
-                  onClick={() => navigate(`/products/${product._id}`)}
-                >
-                  <div className="relative h-48 overflow-hidden">
-                    <img src={product.images?.[0]?.url || '/images/product-placeholder.jpg'} alt={product.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
-                    <span className={`absolute top-3 right-3 px-2.5 py-1 rounded-full text-xs font-bold shadow-sm ${product.isInStock ? 'bg-emerald-500 text-white' : 'bg-red-500 text-white'}`}>
-                      {product.isInStock ? '✓ In Stock' : 'Out of Stock'}
-                    </span>
-                    {product.mrp && product.mrp > product.price && (
-                      <span className="absolute top-3 left-3 bg-red-500 text-white px-2 py-0.5 rounded-full text-xs font-bold shadow-sm">
-                        {Math.round(((product.mrp - product.price) / product.mrp) * 100)}% OFF
+          {popularProducts.length > 0 ? (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+              {popularProducts.map((product, i) => (
+                <Reveal key={product._id} delay={i * 0.06}>
+                  <motion.div whileHover={{ y: -6 }}
+                    className="bg-white rounded-2xl overflow-hidden shadow-sm border border-secondary-100 hover:shadow-xl transition-all duration-300 cursor-pointer group"
+                    onClick={() => navigate(`/products/${product._id}`)}
+                  >
+                    <div className="relative h-48 overflow-hidden">
+                      <img src={product.images?.[0]?.url || '/images/product-placeholder.jpg'} alt={product.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                      <span className={`absolute top-3 right-3 px-2.5 py-1 rounded-full text-xs font-bold shadow-sm ${product.isInStock ? 'bg-emerald-500 text-white' : 'bg-red-500 text-white'}`}>
+                        {product.isInStock ? '✓ In Stock' : 'Out of Stock'}
                       </span>
-                    )}
-                  </div>
-                  <div className="p-4">
-                    <h3 className="font-bold text-secondary-900 truncate group-hover:text-primary-600 transition-colors">{product.name}</h3>
-                    <p className="text-xs text-secondary-400 truncate mt-0.5 flex items-center">
-                      <BuildingStorefrontIcon className="h-3 w-3 mr-1" />{product.shopDetails?.name}
-                    </p>
-                    <div className="flex justify-between items-center mt-3">
-                      <div className="flex items-baseline space-x-1.5">
-                        <span className="text-lg font-extrabold text-primary-600">₹{product.price}</span>
-                        {product.mrp && product.mrp > product.price && (
-                          <span className="text-xs text-secondary-400 line-through">₹{product.mrp}</span>
-                        )}
-                      </div>
-                      {product.distance && (
-                        <span className="text-xs text-secondary-400 flex items-center bg-secondary-50 px-2 py-0.5 rounded-full">
-                          <MapPinIcon className="h-3 w-3 mr-0.5" />{product.distance} km
+                      {product.mrp && product.mrp > product.price && (
+                        <span className="absolute top-3 left-3 bg-red-500 text-white px-2 py-0.5 rounded-full text-xs font-bold shadow-sm">
+                          {Math.round(((product.mrp - product.price) / product.mrp) * 100)}% OFF
                         </span>
                       )}
                     </div>
-                  </div>
-                </motion.div>
-              </Reveal>
-            ))}
-          </div>
+                    <div className="p-4">
+                      <h3 className="font-bold text-secondary-900 truncate group-hover:text-primary-600 transition-colors">{product.name}</h3>
+                      <p className="text-xs text-secondary-400 truncate mt-0.5 flex items-center">
+                        <BuildingStorefrontIcon className="h-3 w-3 mr-1" />{product.shopDetails?.name}
+                      </p>
+                      <div className="flex justify-between items-center mt-3">
+                        <div className="flex items-baseline space-x-1.5">
+                          <span className="text-lg font-extrabold text-primary-600">₹{product.price}</span>
+                          {product.mrp && product.mrp > product.price && (
+                            <span className="text-xs text-secondary-400 line-through">₹{product.mrp}</span>
+                          )}
+                        </div>
+                        {product.distance && (
+                          <span className="text-xs text-secondary-400 flex items-center bg-secondary-50 px-2 py-0.5 rounded-full">
+                            <MapPinIcon className="h-3 w-3 mr-0.5" />{product.distance} km
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </motion.div>
+                </Reveal>
+              ))}
+            </div>
+          ) : !location ? (
+            <Reveal>
+              <div className="text-center py-12 bg-secondary-50 rounded-2xl border border-secondary-100">
+                <MapPinIcon className="h-10 w-10 text-secondary-300 mx-auto mb-3" />
+                <p className="text-secondary-500 font-medium">Enable your location to see trending products nearby.</p>
+              </div>
+            </Reveal>
+          ) : (
+            <Reveal>
+              <div className="text-center py-12 bg-secondary-50 rounded-2xl border border-secondary-100">
+                <CubeIcon className="h-10 w-10 text-secondary-300 mx-auto mb-3" />
+                <p className="text-secondary-500 font-medium">No products found nearby. Try a wider radius.</p>
+              </div>
+            </Reveal>
+          )}
         </div>
       </section>
 
       {/* ═══════════════════════════════════════════════════════════
-           SECTION 7 — HOW IT WORKS
+           SECTION 5 — HOW IT WORKS
          ═══════════════════════════════════════════════════════════ */}
-      <section className="py-24 bg-white relative">
+      <section className="py-24 bg-secondary-50 relative">
         <div className="container-custom">
           <Reveal>
             <div className="text-center mb-16">
@@ -484,9 +442,7 @@ const Home = () => {
           </Reveal>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto relative">
-            {/* Connector line (desktop) */}
             <div className="hidden md:block absolute top-20 left-[20%] right-[20%] h-0.5 bg-gradient-to-r from-primary-200 via-purple-200 to-emerald-200" />
-
             {[
               { step: '01', emoji: '📍', title: 'Set Your Location', desc: 'Share your location or enter your address. We\'ll find everything nearby.', gradient: 'from-blue-500 to-indigo-600' },
               { step: '02', emoji: '🔍', title: 'Explore & Compare', desc: 'Browse shops, compare prices, check real-time stock — all in one place.', gradient: 'from-purple-500 to-pink-600' },
@@ -494,7 +450,6 @@ const Home = () => {
             ].map((item, i) => (
               <Reveal key={i} delay={i * 0.15}>
                 <motion.div whileHover={{ y: -8 }} className="relative text-center bg-white rounded-2xl p-8 border border-secondary-100 shadow-sm hover:shadow-xl transition-all duration-300">
-                  {/* Step badge */}
                   <div className={`absolute -top-4 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-gradient-to-r ${item.gradient} text-white text-xs font-extrabold shadow-lg`}>
                     STEP {item.step}
                   </div>
@@ -509,7 +464,7 @@ const Home = () => {
       </section>
 
       {/* ═══════════════════════════════════════════════════════════
-           SECTION 8 — STATS / SOCIAL PROOF
+           SECTION 6 — PLATFORM STATS (dynamic from DB)
          ═══════════════════════════════════════════════════════════ */}
       <section className="py-24 hero-gradient text-white relative overflow-hidden">
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -528,19 +483,18 @@ const Home = () => {
             </div>
           </Reveal>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-5xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
             {[
-              { icon: BuildingStorefrontIcon, value: 1200, suffix: '+', label: 'Verified Shops', color: 'from-blue-400 to-indigo-500' },
-              { icon: CubeIcon, value: 50000, suffix: '+', label: 'Products Listed', color: 'from-emerald-400 to-teal-500' },
-              { icon: UserGroupIcon, value: 100000, suffix: '+', label: 'Happy Customers', color: 'from-amber-400 to-orange-500' },
-              { icon: MapPinIcon, value: 25, suffix: '+', label: 'Cities Covered', color: 'from-pink-400 to-rose-500' },
+              { icon: BuildingStorefrontIcon, value: platformStats.totalShops, suffix: '+', label: 'Verified Shops', color: 'from-blue-400 to-indigo-500' },
+              { icon: CubeIcon, value: platformStats.totalProducts, suffix: '+', label: 'Products Listed', color: 'from-emerald-400 to-teal-500' },
+              { icon: UserGroupIcon, value: platformStats.totalCustomers, suffix: '+', label: 'Happy Customers', color: 'from-amber-400 to-orange-500' },
             ].map((stat, i) => (
               <Reveal key={i} delay={i * 0.1}>
-                <div className="text-center bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10 hover:bg-white/10 transition-colors duration-300">
+                <div className="text-center bg-white/5 backdrop-blur-sm rounded-2xl p-8 border border-white/10 hover:bg-white/10 transition-colors duration-300">
                   <div className={`w-12 h-12 mx-auto mb-4 rounded-xl bg-gradient-to-br ${stat.color} flex items-center justify-center shadow-lg`}>
                     <stat.icon className="h-6 w-6 text-white" />
                   </div>
-                  <div className="text-3xl md:text-4xl font-extrabold mb-1">
+                  <div className="text-4xl font-extrabold mb-1">
                     <Counter target={stat.value} suffix={stat.suffix} />
                   </div>
                   <p className="text-white/50 text-sm font-medium">{stat.label}</p>
@@ -552,54 +506,7 @@ const Home = () => {
       </section>
 
       {/* ═══════════════════════════════════════════════════════════
-           SECTION 9 — TESTIMONIALS
-         ═══════════════════════════════════════════════════════════ */}
-      <section className="py-24 bg-white">
-        <div className="container-custom">
-          <Reveal>
-            <div className="text-center mb-14">
-              <span className="inline-flex items-center px-3 py-1 rounded-full bg-pink-50 text-pink-700 text-xs font-bold uppercase tracking-wider mb-3">
-                <HeartIcon className="h-3.5 w-3.5 mr-1" /> Testimonials
-              </span>
-              <h2 className="text-3xl md:text-4xl font-extrabold text-secondary-900">Loved by customers & shop owners</h2>
-              <p className="text-secondary-500 mt-2">Real stories from real people building with ShopNear.</p>
-            </div>
-          </Reveal>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-            {[
-              { name: 'Priya Sharma', role: 'Customer · Bangalore', text: 'I found a local electronics shop with the exact charger I needed — in stock, 2 km away, and ₹200 cheaper than Amazon. ShopNear is a lifesaver!', rating: 5, avatar: 'from-blue-400 to-indigo-500' },
-              { name: 'Rajesh Kumar', role: 'Shop Owner · Mumbai', text: 'My monthly revenue grew 40% after listing on ShopNear. The best part? Customers walk in knowing exactly what they want — conversion rates are through the roof.', rating: 5, avatar: 'from-emerald-400 to-teal-500' },
-              { name: 'Kavitha Reddy', role: 'Customer · Hyderabad', text: 'Checking real-time stock before visiting saves me so much time. Plus the same-day delivery from local shops is incredible — fresh groceries at my door in 2 hours!', rating: 5, avatar: 'from-purple-400 to-pink-500' },
-            ].map((review, i) => (
-              <Reveal key={i} delay={i * 0.12}>
-                <motion.div whileHover={{ y: -6 }}
-                  className="bg-white rounded-2xl p-7 border border-secondary-100 shadow-sm hover:shadow-xl transition-all duration-300 h-full flex flex-col"
-                >
-                  <div className="flex items-center space-x-1 mb-4">
-                    {[...Array(5)].map((_, j) => (
-                      <StarSolid key={j} className={`h-4 w-4 ${j < review.rating ? 'text-amber-400' : 'text-secondary-200'}`} />
-                    ))}
-                  </div>
-                  <p className="text-secondary-600 text-sm leading-relaxed flex-1 mb-6">"{review.text}"</p>
-                  <div className="flex items-center space-x-3 pt-4 border-t border-secondary-100">
-                    <div className={`w-10 h-10 rounded-full bg-gradient-to-br ${review.avatar} flex items-center justify-center text-white text-sm font-bold shadow-md`}>
-                      {review.name.charAt(0)}
-                    </div>
-                    <div>
-                      <p className="text-sm font-bold text-secondary-900">{review.name}</p>
-                      <p className="text-xs text-secondary-400">{review.role}</p>
-                    </div>
-                  </div>
-                </motion.div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ═══════════════════════════════════════════════════════════
-           SECTION 10 — DUAL CTA (NEW)
+           SECTION 7 — DUAL CTA
          ═══════════════════════════════════════════════════════════ */}
       <section className="py-24 bg-gradient-to-br from-primary-600 via-primary-700 to-purple-800 text-white relative overflow-hidden">
         <div className="absolute inset-0 pointer-events-none overflow-hidden">

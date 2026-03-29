@@ -44,17 +44,6 @@ class ProductService {
         createdBy: userId,
       }], createOpts);
 
-      // Create initial inventory record
-      const initialStock = parseInt(productData.stock) || 0;
-      await Inventory.create([{
-        shop: shopId,
-        product: product[0]._id,
-        quantity: initialStock,
-        reservedQuantity: 0,
-        availableQuantity: initialStock,
-        lastUpdatedBy: userId,
-      }], createOpts);
-
       // Audit log
       await AuditLog.log({
         user: { _id: userId },

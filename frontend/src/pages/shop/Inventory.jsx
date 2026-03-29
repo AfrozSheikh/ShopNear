@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import api from '../../services/api';
 import { PencilIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline';
@@ -21,7 +21,7 @@ function ShopInventory() {
     mutationFn: async ({ productId, quantity }) => {
       const response = await api.patch(`/inventory/${productId}`, {
         quantity,
-        operation: 'set',
+        adjustmentType: 'set',
       });
       return response.data;
     },

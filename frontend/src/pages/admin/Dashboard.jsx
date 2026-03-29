@@ -41,20 +41,8 @@ const Dashboard = () => {
     recentOrders: [],
   });
 
-  const [chartData, setChartData] = useState([
-    { name: 'Jan', orders: 400, revenue: 2400 },
-    { name: 'Feb', orders: 300, revenue: 1398 },
-    { name: 'Mar', orders: 200, revenue: 9800 },
-    { name: 'Apr', orders: 278, revenue: 3908 },
-    { name: 'May', orders: 189, revenue: 4800 },
-    { name: 'Jun', orders: 239, revenue: 3800 },
-  ]);
-
-  const [pieData, setPieData] = useState([
-    { name: 'Completed', value: 400, color: '#10B981' },
-    { name: 'Pending', value: 300, color: '#F59E0B' },
-    { name: 'Cancelled', value: 100, color: '#EF4444' },
-  ]);
+  const [chartData, setChartData] = useState([]);
+  const [pieData, setPieData] = useState([]);
 
   useEffect(() => {
     fetchDashboardData();
@@ -64,7 +52,13 @@ const Dashboard = () => {
     try {
       setLoading(true);
       const response = await adminApi.getDashboardStats();
-      setStats(response.data.stats);
+      const { stats } = response.data;
+      setStats(stats);
+      if (stats.chartData?.length) setChartData(stats.chartData);
+      if (stats.pieData?.length) {
+        const colors = { Completed: '#10B981', Requested: '#F59E0B', Pending: '#F59E0B', Accepted: '#3B82F6', Cancelled: '#EF4444', Rejected: '#EF4444' };
+        setPieData(stats.pieData.map(d => ({ ...d, color: colors[d.name] || '#6B7280' })));
+      }
     } catch (error) {
       toast.error('Failed to load dashboard data');
     } finally {

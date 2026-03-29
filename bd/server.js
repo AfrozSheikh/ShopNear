@@ -4,7 +4,7 @@ import logger from './src/utils/logger.js';
 
 dotenv.config();
 
-const PORT =  3000;
+const PORT = process.env.PORT || 3000;
 
 const server = app.listen(PORT, () => {
   logger.info(`🚀 ShopNear server running on port ${PORT} in ${process.env.NODE_ENV} mode`);

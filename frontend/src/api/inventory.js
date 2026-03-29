@@ -13,9 +13,9 @@ export const inventoryApi = {
     return response.data;
   },
 
-  // Update inventory
-  updateInventory: async (shopId, productId, quantity) => {
-    const response = await axios.patch(`/inventory/shop/${shopId}/product/${productId}`, { quantity });
+  // Update inventory — payload: { quantity, adjustmentType, reason? }
+  updateInventory: async (shopId, productId, payload) => {
+    const response = await axios.patch(`/inventory/shop/${shopId}/product/${productId}`, payload);
     return response.data;
   },
 

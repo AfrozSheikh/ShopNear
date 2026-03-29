@@ -26,17 +26,24 @@ export const getShopInventory = catchAsync(async (req, res, next) => {
 
 export const updateInventory = catchAsync(async (req, res, next) => {
   const { shopId, productId } = req.params;
-  const { quantity } = req.body;
+  const { quantity, adjustmentType = 'set', reason } = req.body;
 
-  if (quantity === undefined || quantity < 0) {
+  if (quantity === undefined || isNaN(parseInt(quantity)) || parseInt(quantity) < 0) {
     return next(new AppError('Please provide a valid non-negative quantity', 400));
+  }
+
+  const validTypes = ['set', 'add', 'remove'];
+  if (!validTypes.includes(adjustmentType)) {
+    return next(new AppError('adjustmentType must be set, add, or remove', 400));
   }
 
   const inventory = await InventoryService.updateInventory(
     shopId,
     productId,
     req.user.id,
-    parseInt(quantity)
+    parseInt(quantity),
+    adjustmentType,
+    reason || null
   );
 
   res.status(200).json({
