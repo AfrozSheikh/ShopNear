@@ -134,3 +134,20 @@ export const rateOrder = catchAsync(async (req, res, next) => {
     data: { order },
   });
 });
+
+export const updateFulfillmentStatus = catchAsync(async (req, res, next) => {
+  const { orderId, shopId } = req.params;
+  const { status } = req.body;
+
+  if (!status) {
+    return next(new AppError('Please provide the new status', 400));
+  }
+
+  const order = await OrderService.updateFulfillmentStatus(orderId, shopId, req.user.id, status);
+
+  res.status(200).json({
+    status: 'success',
+    message: `Order status updated to '${status}'`,
+    data: { order },
+  });
+});

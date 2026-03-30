@@ -22,7 +22,7 @@ import { ordersApi } from '../../api/orders';
 import { shopsApi } from '../../api/shops';
 import { useAuth } from '../../context/AuthContext';
 import { formatCurrency, formatDate, formatRelativeTime } from '../../utils/helpers';
-import { ORDER_STATUS, ORDER_STATUS_COLORS } from '../../utils/constants';
+import { ORDER_STATUS, ORDER_STATUS_COLORS, FULFILLMENT_TYPE, ORDER_TYPE } from '../../utils/constants';
 import toast from 'react-hot-toast';
 
 const ShopOrders = () => {
@@ -47,6 +47,7 @@ const ShopOrders = () => {
     total: 0,
     requested: 0,
     accepted: 0,
+    preparing: 0,
     completed: 0,
     revenue: 0,
   });
@@ -77,6 +78,8 @@ const ShopOrders = () => {
 
       if (activeTab === 'cancelled') {
         params.status = 'cancelled,rejected';
+      } else if (activeTab === 'active') {
+        params.status = 'accepted,preparing,ready_for_pickup,out_for_delivery';
       } else if (activeTab !== 'all') {
         params.status = activeTab;
       }
@@ -88,12 +91,15 @@ const ShopOrders = () => {
       const total = response.data.orders.length;
       const requested = response.data.orders.filter(o => o.status === ORDER_STATUS.REQUESTED).length;
       const accepted = response.data.orders.filter(o => o.status === ORDER_STATUS.ACCEPTED).length;
+      const preparing = response.data.orders.filter(o =>
+        [ORDER_STATUS.PREPARING, ORDER_STATUS.READY_FOR_PICKUP, ORDER_STATUS.OUT_FOR_DELIVERY].includes(o.status)
+      ).length;
       const completed = response.data.orders.filter(o => o.status === ORDER_STATUS.COMPLETED).length;
       const revenue = response.data.orders
         .filter(o => o.status === ORDER_STATUS.COMPLETED)
         .reduce((sum, o) => sum + o.totalAmount, 0);
 
-      setStats({ total, requested, accepted, completed, revenue });
+      setStats({ total, requested, accepted, preparing, completed, revenue });
     } catch (error) {
       toast.error('Failed to load orders');
     } finally {
@@ -143,20 +149,68 @@ const ShopOrders = () => {
     }
   };
 
-  const getStatusBadge = (status) => {
-    const colors = {
-      [ORDER_STATUS.REQUESTED]: 'bg-yellow-50 text-yellow-700 border-yellow-200',
-      [ORDER_STATUS.ACCEPTED]: 'bg-blue-50 text-blue-700 border-blue-200',
-      [ORDER_STATUS.REJECTED]: 'bg-red-50 text-red-700 border-red-200',
-      [ORDER_STATUS.COMPLETED]: 'bg-green-50 text-green-700 border-green-200',
-      [ORDER_STATUS.CANCELLED]: 'bg-secondary-100 text-secondary-700 border-secondary-200',
+  const handleUpdateFulfillmentStatus = async (orderId, newStatus) => {
+    const statusLabels = {
+      preparing: 'Started preparing',
+      ready_for_pickup: 'Marked ready for pickup',
+      out_for_delivery: 'Marked out for delivery',
+      completed: 'Order completed',
     };
+    try {
+      setProcessingId(orderId);
+      await ordersApi.updateFulfillmentStatus(orderId, shopId, newStatus);
+      toast.success(statusLabels[newStatus] || 'Status updated');
+      fetchOrders();
+    } catch (error) {
+      toast.error(error?.response?.data?.message || 'Failed to update status');
+    } finally {
+      setProcessingId(null);
+    }
+  };
 
+  const getStatusBadge = (status) => {
+    const config = {
+      [ORDER_STATUS.REQUESTED]: { cls: 'bg-yellow-50 text-yellow-700 border-yellow-200', label: 'Pending' },
+      [ORDER_STATUS.ACCEPTED]: { cls: 'bg-blue-50 text-blue-700 border-blue-200', label: 'Accepted' },
+      [ORDER_STATUS.PREPARING]: { cls: 'bg-orange-50 text-orange-700 border-orange-200', label: '🍳 Preparing' },
+      [ORDER_STATUS.READY_FOR_PICKUP]: { cls: 'bg-teal-50 text-teal-700 border-teal-200', label: '🏪 Ready for Pickup' },
+      [ORDER_STATUS.OUT_FOR_DELIVERY]: { cls: 'bg-indigo-50 text-indigo-700 border-indigo-200', label: '🚚 Out for Delivery' },
+      [ORDER_STATUS.REJECTED]: { cls: 'bg-red-50 text-red-700 border-red-200', label: 'Rejected' },
+      [ORDER_STATUS.COMPLETED]: { cls: 'bg-green-50 text-green-700 border-green-200', label: '✓ Completed' },
+      [ORDER_STATUS.CANCELLED]: { cls: 'bg-secondary-100 text-secondary-700 border-secondary-200', label: 'Cancelled' },
+    };
+    const { cls, label } = config[status] || { cls: 'bg-gray-50 text-gray-700 border-gray-200', label: status };
     return (
-      <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold border uppercase tracking-wider ${colors[status]}`}>
-        {status}
+      <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold border uppercase tracking-wider ${cls}`}>
+        {label}
       </span>
     );
+  };
+
+  const getFulfillmentBadge = (order) => {
+    if (order.fulfillmentType === FULFILLMENT_TYPE.PICKUP) {
+      return (
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold bg-purple-50 text-purple-700 border border-purple-200">
+          🏪 Pickup
+        </span>
+      );
+    }
+    return (
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
+        🚚 Delivery
+      </span>
+    );
+  };
+
+  const getOrderTypeBadge = (order) => {
+    if (order.orderType === ORDER_TYPE.LIST) {
+      return (
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold bg-gradient-to-r from-purple-100 to-primary-100 text-purple-800 border border-purple-300">
+          📋 List Order
+        </span>
+      );
+    }
+    return null;
   };
 
   const isShopOwner = user && shop && (user._id === shop.owner || user._id === shop.owner?._id);
@@ -274,7 +328,7 @@ const ShopOrders = () => {
           {[
             { id: 'all', label: 'All Orders' },
             { id: 'requested', label: 'Pending Action' },
-            { id: 'accepted', label: 'Processing' },
+            { id: 'active', label: 'In Progress' },
             { id: 'completed', label: 'Completed' },
             { id: 'cancelled', label: 'Cancelled / Rejected' }
           ].map((tab) => (
@@ -294,6 +348,11 @@ const ShopOrders = () => {
               {tab.id === 'requested' && stats.requested > 0 && (
                 <span className={`ml-2 py-0.5 px-2.5 rounded-full text-xs font-bold ${activeTab === tab.id ? 'bg-primary-100 text-primary-700' : 'bg-yellow-100 text-yellow-800'}`}>
                   {stats.requested}
+                </span>
+              )}
+              {tab.id === 'active' && (stats.accepted + stats.preparing) > 0 && (
+                <span className={`ml-2 py-0.5 px-2.5 rounded-full text-xs font-bold ${activeTab === tab.id ? 'bg-primary-100 text-primary-700' : 'bg-blue-100 text-blue-800'}`}>
+                  {stats.accepted + stats.preparing}
                 </span>
               )}
             </button>
@@ -413,9 +472,11 @@ const ShopOrders = () => {
               <div className="p-4 sm:p-5 bg-secondary-50/50 border-b border-secondary-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex flex-wrap items-center gap-4">
                   <div>
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2 flex-wrap">
                        <p className="text-sm font-bold text-secondary-900 bg-white px-2.5 py-1 rounded-md border border-secondary-200 shadow-sm font-mono">#{order.orderNumber}</p>
                        {getStatusBadge(order.status)}
+                       {getFulfillmentBadge(order)}
+                       {getOrderTypeBadge(order)}
                     </div>
                     <p className="text-xs font-semibold text-secondary-500 mt-2 flex items-center">
                       <ClockIcon className="w-3.5 h-3.5 mr-1" />
@@ -543,30 +604,81 @@ const ShopOrders = () => {
                 </div>
               )}
 
+              {/* Fulfillment lifecycle buttons — accepted */}
               {order.status === ORDER_STATUS.ACCEPTED && (
-                <div className="p-4 sm:p-5 bg-blue-50/30">
+                <div className="p-4 sm:p-5 bg-blue-50/30 flex flex-wrap gap-3 items-center">
+                  <div className="flex-1">
+                    <p className="text-xs font-bold text-blue-600 uppercase tracking-wider mb-1">Order Accepted ✓</p>
+                    <p className="text-xs text-blue-500">Start preparing the items to proceed.</p>
+                  </div>
                   <button
-                    onClick={() => handleCompleteOrder(order._id)}
+                    onClick={() => handleUpdateFulfillmentStatus(order._id, ORDER_STATUS.PREPARING)}
                     disabled={processingId === order._id}
-                    className="inline-flex items-center px-5 py-2.5 bg-emerald-600 text-white font-bold rounded-xl hover:bg-emerald-700 disabled:opacity-50 transition-colors shadow-sm shadow-emerald-600/20"
+                    className="inline-flex items-center px-5 py-2.5 bg-orange-500 text-white font-bold rounded-xl hover:bg-orange-600 disabled:opacity-50 transition-colors shadow-sm shadow-orange-500/20"
                   >
-                    <CheckCircleIcon className="h-5 w-5 mr-2" />
-                    Mark as Completed
+                    🍳 Start Preparing
                   </button>
                 </div>
               )}
 
-              {/* Delivery Info */}
-              {order.status === ORDER_STATUS.ACCEPTED && (
-                <div className="px-4 pb-4 sm:px-5 sm:pb-5">
-                  <div className="bg-blue-50 p-3 rounded-xl flex items-center space-x-3 border border-blue-100">
-                    <div className="bg-white p-1.5 rounded-lg shadow-sm">
-                       <TruckIcon className="h-4 w-4 text-blue-600" />
-                    </div>
-                    <p className="text-sm font-semibold text-blue-800">
-                      Estimated delivery: 30-45 minutes
+              {/* Fulfillment lifecycle — preparing */}
+              {order.status === ORDER_STATUS.PREPARING && (
+                <div className="p-4 sm:p-5 bg-orange-50/40 flex flex-wrap gap-3 items-center">
+                  <div className="flex-1">
+                    <p className="text-xs font-bold text-orange-600 uppercase tracking-wider mb-1">Preparing Order...</p>
+                    <p className="text-xs text-orange-500">
+                      {order.fulfillmentType === FULFILLMENT_TYPE.PICKUP
+                        ? 'Once packed, mark it ready for the customer to collect.'
+                        : 'Once packed, hand it to the delivery person.'}
                     </p>
                   </div>
+                  {order.fulfillmentType === FULFILLMENT_TYPE.PICKUP ? (
+                    <button
+                      onClick={() => handleUpdateFulfillmentStatus(order._id, ORDER_STATUS.READY_FOR_PICKUP)}
+                      disabled={processingId === order._id}
+                      className="inline-flex items-center px-5 py-2.5 bg-teal-600 text-white font-bold rounded-xl hover:bg-teal-700 disabled:opacity-50 transition-colors shadow-sm"
+                    >
+                      🏪 Ready for Pickup
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => handleUpdateFulfillmentStatus(order._id, ORDER_STATUS.OUT_FOR_DELIVERY)}
+                      disabled={processingId === order._id}
+                      className="inline-flex items-center px-5 py-2.5 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 disabled:opacity-50 transition-colors shadow-sm"
+                    >
+                      🚚 Out for Delivery
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {/* Final completion step */}
+              {(order.status === ORDER_STATUS.READY_FOR_PICKUP || order.status === ORDER_STATUS.OUT_FOR_DELIVERY) && (
+                <div className={`p-4 sm:p-5 flex flex-wrap gap-3 items-center ${
+                  order.status === ORDER_STATUS.READY_FOR_PICKUP ? 'bg-teal-50/40' : 'bg-indigo-50/40'
+                }`}>
+                  <div className="flex-1">
+                    <p className={`text-xs font-bold uppercase tracking-wider mb-1 ${
+                      order.status === ORDER_STATUS.READY_FOR_PICKUP ? 'text-teal-700' : 'text-indigo-700'
+                    }`}>
+                      {order.status === ORDER_STATUS.READY_FOR_PICKUP ? '🏪 Waiting for customer collection' : '🚚 Out for delivery'}
+                    </p>
+                    <p className={`text-xs ${
+                      order.status === ORDER_STATUS.READY_FOR_PICKUP ? 'text-teal-600' : 'text-indigo-600'
+                    }`}>
+                      {order.status === ORDER_STATUS.READY_FOR_PICKUP
+                        ? 'Once the customer collects the order, mark it completed.'
+                        : 'Once delivered to the customer, mark it completed.'}
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => handleUpdateFulfillmentStatus(order._id, ORDER_STATUS.COMPLETED)}
+                    disabled={processingId === order._id}
+                    className="inline-flex items-center px-5 py-2.5 bg-emerald-600 text-white font-bold rounded-xl hover:bg-emerald-700 disabled:opacity-50 transition-colors shadow-sm shadow-emerald-600/20"
+                  >
+                    <CheckCircleIcon className="h-5 w-5 mr-2" />
+                    Mark Completed
+                  </button>
                 </div>
               )}
             </motion.div>

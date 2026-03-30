@@ -9,7 +9,7 @@ import EmailService from './emailService.js';
 import AppError from '../utils/AppError.js';
 import AuditLog from '../models/AuditLog.js';
 import mongoose from 'mongoose';
-import { ORDER_STATUS, PAYMENT_STATUS } from '../config/constants.js';
+import { ORDER_STATUS, PAYMENT_STATUS, FULFILLMENT_TYPE, ORDER_TYPE } from '../config/constants.js';
 
 class OrderService {
   // Create order
@@ -19,7 +19,7 @@ class OrderService {
     if (session) session.startTransaction();
 
     try {
-      const { shopId, items, paymentMethod, deliveryDetails } = orderData;
+      const { shopId, items, paymentMethod, deliveryDetails, fulfillmentType, orderType } = orderData;
 
       // Check if shop exists and is active
       const shop = await Shop.findOne({
@@ -104,11 +104,13 @@ class OrderService {
         items: orderItems,
         subtotal,
         taxTotal,
-        deliveryCharge,
-        totalAmount,
+        deliveryCharge: fulfillmentType === FULFILLMENT_TYPE.PICKUP ? 0 : deliveryCharge,
+        totalAmount: fulfillmentType === FULFILLMENT_TYPE.PICKUP ? subtotal + taxTotal : subtotal + taxTotal + deliveryCharge,
         paymentMethod,
-        deliveryDetails,
-        status: paymentMethod === 'cash' ? ORDER_STATUS.REQUESTED : ORDER_STATUS.REQUESTED,
+        fulfillmentType: fulfillmentType || FULFILLMENT_TYPE.DELIVERY,
+        orderType: orderType || ORDER_TYPE.SINGLE,
+        deliveryDetails: fulfillmentType === FULFILLMENT_TYPE.PICKUP ? null : deliveryDetails,
+        status: ORDER_STATUS.REQUESTED,
       }], { session });
 
       // Handle payment if online
@@ -445,15 +447,15 @@ class OrderService {
       const order = await Order.findOne({
         _id: orderId,
         customer: userId,
-        status: { $in: [ORDER_STATUS.REQUESTED, ORDER_STATUS.ACCEPTED] },
+        status: { $in: [ORDER_STATUS.REQUESTED, ORDER_STATUS.ACCEPTED, ORDER_STATUS.PREPARING] },
       }).session(session);
 
       if (!order) {
         throw new AppError('Order not found or cannot be cancelled', 404);
       }
 
-      // Release inventory if reserved
-      if (order.status === ORDER_STATUS.REQUESTED || order.status === ORDER_STATUS.ACCEPTED) {
+      // Release inventory if in a reservable state
+      if ([ORDER_STATUS.REQUESTED, ORDER_STATUS.ACCEPTED, ORDER_STATUS.PREPARING].includes(order.status)) {
         const items = order.items.map(item => ({
           productId: item.product,
           quantity: item.quantity,
@@ -481,6 +483,84 @@ class OrderService {
         changes: { before: { status: order.status }, after: { status: ORDER_STATUS.CANCELLED } },
         metadata: { method: 'cancelOrder', reason },
         shop: order.shop,
+      }, session);
+
+      if (session) await session.commitTransaction();
+      return order;
+    } catch (error) {
+      if (session) await session.abortTransaction();
+      throw error;
+    } finally {
+      if (session) session.endSession();
+    }
+  }
+
+  // Update fulfillment status (shop owner advances order through lifecycle)
+  async updateFulfillmentStatus(orderId, shopId, userId, newStatus) {
+    const useTransaction = process.env.ENABLE_TRANSACTIONS === 'true';
+    const session = useTransaction ? await mongoose.startSession() : null;
+    if (session) session.startTransaction();
+
+    try {
+      const order = await Order.findOne({
+        _id: orderId,
+        shop: shopId,
+      }).session(session);
+
+      if (!order) {
+        throw new AppError('Order not found', 404);
+      }
+
+      const validTransitions = {
+        [ORDER_STATUS.ACCEPTED]: [ORDER_STATUS.PREPARING],
+        [ORDER_STATUS.PREPARING]: [ORDER_STATUS.READY_FOR_PICKUP, ORDER_STATUS.OUT_FOR_DELIVERY],
+        [ORDER_STATUS.READY_FOR_PICKUP]: [ORDER_STATUS.COMPLETED],
+        [ORDER_STATUS.OUT_FOR_DELIVERY]: [ORDER_STATUS.COMPLETED],
+      };
+
+      const allowed = validTransitions[order.status] || [];
+      if (!allowed.includes(newStatus)) {
+        throw new AppError(
+          `Cannot transition order from '${order.status}' to '${newStatus}'`,
+          400
+        );
+      }
+
+      // Validate fulfillment type compatibility
+      if (newStatus === ORDER_STATUS.READY_FOR_PICKUP && order.fulfillmentType !== FULFILLMENT_TYPE.PICKUP) {
+        throw new AppError('Ready-for-pickup is only valid for pickup orders', 400);
+      }
+      if (newStatus === ORDER_STATUS.OUT_FOR_DELIVERY && order.fulfillmentType !== FULFILLMENT_TYPE.DELIVERY) {
+        throw new AppError('Out-for-delivery is only valid for delivery orders', 400);
+      }
+
+      switch (newStatus) {
+        case ORDER_STATUS.PREPARING:
+          await order.markPreparing(userId);
+          break;
+        case ORDER_STATUS.READY_FOR_PICKUP:
+          await order.markReadyForPickup();
+          break;
+        case ORDER_STATUS.OUT_FOR_DELIVERY:
+          await order.markOutForDelivery();
+          break;
+        case ORDER_STATUS.COMPLETED:
+          // For completion from pickup/delivery states, also confirm inventory if not already done
+          await order.complete();
+          break;
+        default:
+          throw new AppError('Invalid status', 400);
+      }
+
+      // Audit log
+      await AuditLog.log({
+        user: { _id: userId },
+        action: 'order_status_change',
+        entityType: 'Order',
+        entityId: order._id,
+        changes: { before: { status: order.status }, after: { status: newStatus } },
+        metadata: { method: 'updateFulfillmentStatus', newStatus },
+        shop: shopId,
       }, session);
 
       if (session) await session.commitTransaction();

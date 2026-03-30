@@ -29,6 +29,7 @@ import { useCart } from '../../context/CartContext';
 import { useLocation } from '../../context/LocationContext';
 import { formatCurrency, calculateDistance } from '../../utils/helpers';
 import { BUSINESS_CATEGORIES } from '../../utils/constants';
+import ListOrderModal from '../../components/shop/ListOrderModal';
 import toast from 'react-hot-toast';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
@@ -66,7 +67,7 @@ const ShopDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user, isAuthenticated } = useAuth();
-  const { addToCart } = useCart();
+  const { addToCart, addListToCart } = useCart();
   const { location: userLocation } = useLocation();
 
   const [shop, setShop] = useState(null);
@@ -76,6 +77,7 @@ const ShopDetails = () => {
   const [activeTab, setActiveTab] = useState('products');
   const [selectedImage, setSelectedImage] = useState(0);
   const [distance, setDistance] = useState(null);
+  const [showListModal, setShowListModal] = useState(false);
 
   useEffect(() => { fetchShopDetails(); }, [id]);
 
@@ -127,8 +129,29 @@ const ShopDetails = () => {
       navigate('/login', { state: { from: `/shops/${id}` } });
       return;
     }
-    addToCart(product, id);
+    addToCart(product, id, shop?.name);
     toast.success('Added to cart!');
+  };
+
+  const handleOpenListModal = () => {
+    if (!isAuthenticated) {
+      toast.error('Please login to create a list order');
+      navigate('/login', { state: { from: `/shops/${id}` } });
+      return;
+    }
+    if (products.filter(p => p.isInStock !== false).length === 0) {
+      toast.error('No products available in this shop');
+      return;
+    }
+    setShowListModal(true);
+  };
+
+  const handleListConfirm = (selectedItems) => {
+    const added = addListToCart(id, shop?.name, selectedItems);
+    if (added) {
+      setShowListModal(false);
+      navigate('/cart');
+    }
   };
 
   const handleShare = async () => {
@@ -306,6 +329,16 @@ const ShopDetails = () => {
                   <span>💬</span>
                   WhatsApp
                 </button>
+                {/* Create List Order button — only for shops with products */}
+                {shop.businessType !== 'service_center' && products.length > 0 && (
+                  <button
+                    onClick={handleOpenListModal}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-purple-600 to-primary-600 text-white rounded-xl font-bold text-sm hover:opacity-90 transition-all shadow-md shadow-purple-500/20"
+                  >
+                    <span>📋</span>
+                    Create List Order
+                  </button>
+                )}
               </div>
             </div>
 
@@ -639,6 +672,15 @@ const ShopDetails = () => {
           </div>
         </div>
       </div>
+
+      {/* List Order Modal */}
+      <ListOrderModal
+        isOpen={showListModal}
+        onClose={() => setShowListModal(false)}
+        products={products}
+        shop={shop}
+        onConfirm={handleListConfirm}
+      />
     </div>
   );
 };

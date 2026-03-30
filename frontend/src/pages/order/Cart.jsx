@@ -10,10 +10,12 @@ import {
   BuildingStorefrontIcon,
   ShoppingBagIcon,
   TagIcon,
+  ClipboardDocumentListIcon,
 } from '@heroicons/react/24/outline';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import { formatCurrency } from '../../utils/helpers';
+import { ORDER_TYPE } from '../../utils/constants';
 import toast from 'react-hot-toast';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
@@ -105,6 +107,7 @@ const Cart = () => {
   }
 
   const itemCount = cart.items.reduce((sum, item) => sum + item.quantity, 0);
+  const isListOrder = cart.orderType === ORDER_TYPE.LIST;
 
   return (
     <div className="min-h-screen bg-secondary-50">
@@ -112,8 +115,12 @@ const Cart = () => {
       <div className="hero-gradient py-8">
         <div className="container-custom">
           <h1 className="text-2xl md:text-3xl font-extrabold text-white mb-1 flex items-center gap-3">
-            <ShoppingCartIcon className="h-8 w-8" />
-            Shopping Cart
+            {isListOrder ? (
+              <ClipboardDocumentListIcon className="h-8 w-8" />
+            ) : (
+              <ShoppingCartIcon className="h-8 w-8" />
+            )}
+            {isListOrder ? 'List Order' : 'Shopping Cart'}
           </h1>
           <p className="text-white/60 text-sm">
             {itemCount} item{itemCount !== 1 ? 's' : ''} • {cart.shopName || 'Your Cart'}
@@ -126,6 +133,21 @@ const Cart = () => {
         <div className="grid lg:grid-cols-3 gap-6">
           {/* Cart items */}
           <div className="lg:col-span-2">
+            {/* List Order Banner */}
+            {isListOrder && (
+              <div className="mb-4 flex items-start gap-3 p-4 bg-gradient-to-r from-purple-50 to-primary-50 border-2 border-purple-200 rounded-2xl">
+                <span className="text-2xl flex-shrink-0">📋</span>
+                <div className="flex-1">
+                  <p className="font-bold text-purple-800 text-sm">List Order</p>
+                  <p className="text-xs text-purple-600 mt-0.5">
+                    All {cart.items.length} item{cart.items.length > 1 ? 's' : ''} below are part of a single grouped order from{' '}
+                    <span className="font-semibold">{cart.shopName || 'this shop'}</span>.
+                    Payment is made once for the entire list.
+                  </p>
+                </div>
+              </div>
+            )}
+
             {/* Shop info bar */}
             <div className="bg-white rounded-2xl px-5 py-4 mb-4 shadow-sm border border-secondary-100 flex items-center justify-between">
               <div className="flex items-center gap-3">

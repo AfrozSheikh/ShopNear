@@ -22,7 +22,7 @@ import { shopsApi } from '../../api/shops';
 import { authApi } from '../../api/auth';
 import { paymentsApi } from '../../api/payments';
 import { formatCurrency, calculateDistance } from '../../utils/helpers';
-import { PAYMENT_METHODS } from '../../utils/constants';
+import { PAYMENT_METHODS, FULFILLMENT_TYPE, ORDER_TYPE } from '../../utils/constants';
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import toast from 'react-hot-toast';
@@ -50,6 +50,7 @@ const Checkout = () => {
 
   const [contactNumber, setContactNumber] = useState(user?.phone || '');
   const [paymentMethod, setPaymentMethod] = useState(PAYMENT_METHODS.RAZORPAY);
+  const [fulfillmentType, setFulfillmentType] = useState(FULFILLMENT_TYPE.DELIVERY);
   const [deliveryCharge, setDeliveryCharge] = useState(0);
   const [deliveryAvailable, setDeliveryAvailable] = useState(true);
 
@@ -70,10 +71,14 @@ const Checkout = () => {
   }, [cart.shopId]);
 
   useEffect(() => {
-    if (shop && userLocation) {
+    if (shop && userLocation && fulfillmentType === FULFILLMENT_TYPE.DELIVERY) {
       checkDeliveryAvailability();
     }
-  }, [shop, userLocation, deliveryAddress]);
+    if (fulfillmentType === FULFILLMENT_TYPE.PICKUP) {
+      setDeliveryAvailable(true);
+      setDeliveryCharge(0);
+    }
+  }, [shop, userLocation, deliveryAddress, fulfillmentType]);
 
   const fetchShopDetails = async () => {
     try {
@@ -209,9 +214,12 @@ const Checkout = () => {
       return;
     }
 
-    if (!deliveryAddress.street || !deliveryAddress.city || !deliveryAddress.state || !deliveryAddress.pincode) {
-      toast.error('Please provide a complete delivery address');
-      return;
+    // Address is only required for delivery orders
+    if (fulfillmentType === FULFILLMENT_TYPE.DELIVERY) {
+      if (!deliveryAddress.street || !deliveryAddress.city || !deliveryAddress.state || !deliveryAddress.pincode) {
+        toast.error('Please provide a complete delivery address');
+        return;
+      }
     }
 
     try {
@@ -237,12 +245,14 @@ const Checkout = () => {
           quantity: item.quantity,
         })),
         paymentMethod,
-        deliveryCharge,
-        deliveryDetails: {
+        fulfillmentType,
+        orderType: cart.orderType || ORDER_TYPE.SINGLE,
+        deliveryCharge: fulfillmentType === FULFILLMENT_TYPE.PICKUP ? 0 : deliveryCharge,
+        deliveryDetails: fulfillmentType === FULFILLMENT_TYPE.DELIVERY ? {
           address: deliveryAddress,
           contactNumber,
           instructions: data.instructions,
-        },
+        } : { contactNumber },
       };
 
       const response = await ordersApi.createOrder(orderData);
@@ -285,7 +295,104 @@ const Checkout = () => {
           {/* Checkout Form */}
           <div className="lg:col-span-2">
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-              {/* Delivery Address */}
+
+              {/* List Order notice */}
+              {cart.orderType === ORDER_TYPE.LIST && (
+                <div className="flex items-start gap-3 p-4 bg-gradient-to-r from-purple-50 to-primary-50 border-2 border-purple-200 rounded-2xl">
+                  <span className="text-2xl flex-shrink-0">📋</span>
+                  <div>
+                    <p className="font-bold text-purple-800">List Order Checkout</p>
+                    <p className="text-sm text-purple-600 mt-0.5">
+                      You are checking out a grouped list of {cart.items.length} item{cart.items.length > 1 ? 's' : ''} from {cart.shopName || 'this shop'}.
+                      A single payment will be made for the entire list.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* Fulfillment Type Selection */}
+              {shop && (
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="bg-white rounded-lg shadow-sm p-6"
+                >
+                  <h2 className="text-xl font-semibold mb-4 flex items-center">
+                    <TruckIcon className="h-5 w-5 mr-2 text-primary-600" />
+                    How would you like to receive your order?
+                  </h2>
+                  <div className="grid grid-cols-2 gap-4">
+                    <label
+                      className={`flex flex-col items-center justify-center p-5 border-2 rounded-xl cursor-pointer transition-all ${
+                        fulfillmentType === FULFILLMENT_TYPE.DELIVERY
+                          ? 'border-primary-500 bg-primary-50 ring-2 ring-primary-200'
+                          : 'border-secondary-200 hover:border-secondary-300'
+                      } ${
+                        !shop.isDeliveryAvailable ? 'opacity-40 cursor-not-allowed' : ''
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="fulfillmentType"
+                        value={FULFILLMENT_TYPE.DELIVERY}
+                        checked={fulfillmentType === FULFILLMENT_TYPE.DELIVERY}
+                        onChange={() => shop.isDeliveryAvailable && setFulfillmentType(FULFILLMENT_TYPE.DELIVERY)}
+                        className="sr-only"
+                        disabled={!shop.isDeliveryAvailable}
+                      />
+                      <TruckIcon className={`h-8 w-8 mb-2 ${fulfillmentType === FULFILLMENT_TYPE.DELIVERY ? 'text-primary-600' : 'text-secondary-400'}`} />
+                      <span className={`font-bold text-sm ${fulfillmentType === FULFILLMENT_TYPE.DELIVERY ? 'text-primary-700' : 'text-secondary-600'}`}>
+                        Home Delivery
+                      </span>
+                      {!shop.isDeliveryAvailable && (
+                        <span className="text-xs text-secondary-400 mt-1">Not available</span>
+                      )}
+                      {shop.isDeliveryAvailable && shop.deliveryCharge > 0 && (
+                        <span className="text-xs text-secondary-500 mt-1">+{formatCurrency(shop.deliveryCharge)}</span>
+                      )}
+                      {shop.isDeliveryAvailable && shop.deliveryCharge === 0 && (
+                        <span className="text-xs text-emerald-600 font-medium mt-1">Free delivery</span>
+                      )}
+                    </label>
+
+                    <label
+                      className={`flex flex-col items-center justify-center p-5 border-2 rounded-xl cursor-pointer transition-all ${
+                        fulfillmentType === FULFILLMENT_TYPE.PICKUP
+                          ? 'border-primary-500 bg-primary-50 ring-2 ring-primary-200'
+                          : 'border-secondary-200 hover:border-secondary-300'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="fulfillmentType"
+                        value={FULFILLMENT_TYPE.PICKUP}
+                        checked={fulfillmentType === FULFILLMENT_TYPE.PICKUP}
+                        onChange={() => setFulfillmentType(FULFILLMENT_TYPE.PICKUP)}
+                        className="sr-only"
+                      />
+                      <BuildingStorefrontIcon className={`h-8 w-8 mb-2 ${fulfillmentType === FULFILLMENT_TYPE.PICKUP ? 'text-primary-600' : 'text-secondary-400'}`} />
+                      <span className={`font-bold text-sm ${fulfillmentType === FULFILLMENT_TYPE.PICKUP ? 'text-primary-700' : 'text-secondary-600'}`}>
+                        Store Pickup
+                      </span>
+                      <span className="text-xs text-emerald-600 font-medium mt-1">Free · No delivery charge</span>
+                    </label>
+                  </div>
+
+                  {fulfillmentType === FULFILLMENT_TYPE.PICKUP && (
+                    <div className="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg flex items-start gap-2">
+                      <span className="text-amber-500 mt-0.5">🏪</span>
+                      <div>
+                        <p className="text-sm font-semibold text-amber-800">Store Pickup Selected</p>
+                        <p className="text-xs text-amber-700 mt-0.5">
+                          {shop.address?.street}, {shop.address?.city} — The shop will notify you when your order is ready for collection.
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </motion.div>
+              )}
+              {/* Delivery Address — only shown for delivery orders */}
+              {fulfillmentType === FULFILLMENT_TYPE.DELIVERY && (
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -437,6 +544,7 @@ const Checkout = () => {
                   </div>
                 )}
               </motion.div>
+              )}
 
               {/* Contact Information */}
               <motion.div
@@ -605,12 +713,12 @@ const Checkout = () => {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-secondary-600">Delivery Charge</span>
-                  <span>{deliveryCharge > 0 ? formatCurrency(deliveryCharge) : 'Free'}</span>
+                  <span>{fulfillmentType === FULFILLMENT_TYPE.PICKUP ? <span className="text-emerald-600 font-medium">Pickup (Free)</span> : deliveryCharge > 0 ? formatCurrency(deliveryCharge) : 'Free'}</span>
                 </div>
                 <div className="flex justify-between font-bold text-lg pt-2">
                   <span>Total</span>
                   <span className="text-primary-600">
-                    {formatCurrency(cart.total + deliveryCharge)}
+                    {formatCurrency(cart.total + (fulfillmentType === FULFILLMENT_TYPE.PICKUP ? 0 : deliveryCharge))}
                   </span>
                 </div>
               </div>
@@ -618,7 +726,7 @@ const Checkout = () => {
               {/* Place Order Button */}
               <button
                 onClick={handleSubmit(onSubmit)}
-                disabled={loading || !deliveryAvailable}
+                disabled={loading || (fulfillmentType === FULFILLMENT_TYPE.DELIVERY && !deliveryAvailable)}
                 className="w-full btn-primary py-3"
               >
                 {loading ? (

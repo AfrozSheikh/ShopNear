@@ -19,7 +19,7 @@ import { CheckCircleIcon as CheckCircleIconSolid } from '@heroicons/react/24/sol
 import { ordersApi } from '../../api/orders';
 import { useAuth } from '../../context/AuthContext';
 import { formatCurrency, formatDate, formatRelativeTime } from '../../utils/helpers';
-import { ORDER_STATUS, ORDER_STATUS_COLORS, PAYMENT_STATUS_COLORS } from '../../utils/constants';
+import { ORDER_STATUS, ORDER_STATUS_COLORS, PAYMENT_STATUS_COLORS, FULFILLMENT_TYPE } from '../../utils/constants';
 import toast from 'react-hot-toast';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
@@ -175,7 +175,20 @@ const OrderDetails = () => {
 
   const isCustomer = order.customer._id === user?._id;
   const isShopOwner = user && order.shop && (order.shop.owner === user._id || order.shop.owner?._id === user._id);
-  const canCancel = [ORDER_STATUS.REQUESTED, ORDER_STATUS.ACCEPTED].includes(order.status) && isCustomer;
+  const canCancel = [ORDER_STATUS.REQUESTED, ORDER_STATUS.ACCEPTED, ORDER_STATUS.PREPARING].includes(order.status) && isCustomer;
+
+  // Build progress steps based on fulfillment type
+  const isPickup = order.fulfillmentType === FULFILLMENT_TYPE.PICKUP;
+  const deliverySteps = [
+    { key: 'requested', label: 'Order Placed', icon: '📝' },
+    { key: 'accepted', label: 'Accepted', icon: '✅' },
+    { key: 'preparing', label: 'Preparing', icon: '🍳' },
+    { key: isPickup ? 'ready_for_pickup' : 'out_for_delivery', label: isPickup ? 'Ready for Pickup' : 'Out for Delivery', icon: isPickup ? '🏪' : '🚚' },
+    { key: 'completed', label: 'Completed', icon: isPickup ? '👏' : '🏠' },
+  ];
+  const rejectedOrCancelled = [ORDER_STATUS.REJECTED, ORDER_STATUS.CANCELLED].includes(order.status);
+  const currentStepIndex = deliverySteps.findIndex(s => s.key === order.status);
+  const effectiveStep = currentStepIndex === -1 ? -1 : currentStepIndex;
 
   return (
     <div className="min-h-screen bg-secondary-50 py-12">
@@ -235,14 +248,26 @@ const OrderDetails = () => {
               </div>
             </div>
 
-            {/* Status Badges */}
+            {/* Status Badges & Fulfillment Type */}
             <div className="p-6 border-b">
               <div className="flex flex-wrap items-center gap-4">
                 <div>
                   <p className="text-sm text-secondary-600 mb-1">Order Status</p>
-                  <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${ORDER_STATUS_COLORS[order.status]}`}>
-                    {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
+                  <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${ORDER_STATUS_COLORS[order.status] || 'bg-gray-100 text-gray-700'}`}>
+                    {order.status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
                   </span>
+                </div>
+                <div>
+                  <p className="text-sm text-secondary-600 mb-1">Fulfillment</p>
+                  {isPickup ? (
+                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium bg-purple-100 text-purple-800">
+                      🏪 Store Pickup
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
+                      🚚 Home Delivery
+                    </span>
+                  )}
                 </div>
                 <div>
                   <p className="text-sm text-secondary-600 mb-1">Payment Status</p>
@@ -296,44 +321,92 @@ const OrderDetails = () => {
             </div>
           </motion.div>
 
-          {/* Tracking Timeline */}
-          {trackingInfo && (
+          {/* Order Progress Stepper */}
+          {!rejectedOrCancelled && (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
               className="bg-white rounded-lg shadow-sm p-6 mb-6"
             >
-              <h2 className="text-xl font-semibold mb-4 flex items-center">
+              <h2 className="text-xl font-semibold mb-6 flex items-center">
                 <TruckIcon className="h-5 w-5 mr-2 text-primary-600" />
-                Tracking Information
+                Order Progress
               </h2>
-              
-              <div className="mb-4 p-4 bg-blue-50 rounded-lg">
-                <p className="text-blue-700">
-                  Estimated delivery: {formatRelativeTime(trackingInfo.estimatedDelivery)}
-                </p>
-                <p className="text-sm text-blue-600 mt-1">{trackingInfo.currentStatus}</p>
+
+              {/* Stepper */}
+              <div className="relative">
+                {/* Connector line */}
+                <div className="absolute top-5 left-0 right-0 h-0.5 bg-secondary-200" style={{ left: '10%', right: '10%' }} />
+                <div
+                  className="absolute top-5 h-0.5 bg-primary-500 transition-all duration-700"
+                  style={{
+                    left: '10%',
+                    width: effectiveStep <= 0 ? '0%' : `${(effectiveStep / (deliverySteps.length - 1)) * 80}%`,
+                  }}
+                />
+
+                <div className="relative z-10 flex justify-between">
+                  {deliverySteps.map((step, index) => {
+                    const isDone = index < effectiveStep || order.status === ORDER_STATUS.COMPLETED;
+                    const isCurrent = index === effectiveStep && order.status !== ORDER_STATUS.COMPLETED;
+                    return (
+                      <div key={step.key} className="flex flex-col items-center" style={{ width: `${100 / deliverySteps.length}%` }}>
+                        <div className={`w-10 h-10 rounded-full flex items-center justify-center text-lg border-2 transition-all ${
+                          isDone
+                            ? 'bg-primary-600 border-primary-600 text-white shadow-md shadow-primary-200'
+                            : isCurrent
+                              ? 'bg-white border-primary-500 ring-4 ring-primary-100 shadow-sm'
+                              : 'bg-white border-secondary-300 text-secondary-400'
+                        }`}>
+                          {isDone ? <CheckCircleIconSolid className="h-5 w-5" /> : <span>{step.icon}</span>}
+                        </div>
+                        <p className={`text-xs mt-2 text-center font-medium ${
+                          isDone || isCurrent ? 'text-primary-700' : 'text-secondary-400'
+                        }`}>
+                          {step.label}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
 
-              <div className="space-y-4">
-                {trackingInfo.steps.map((step, index) => (
-                  <div key={index} className="flex items-start space-x-3">
-                    <div className="flex-shrink-0">
-                      {getTimelineIcon(step.completed ? 'completed' : step.current ? 'current' : 'pending')}
-                    </div>
-                    <div className="flex-1">
-                      <p className={`font-medium ${step.completed ? 'text-secondary-900' : 'text-secondary-400'}`}>
-                        {step.label}
-                      </p>
-                      {step.time && (
-                        <p className="text-sm text-secondary-500">
-                          {formatDate(step.time, 'hh:mm a')}
-                        </p>
-                      )}
-                    </div>
+              {/* Current Status Message */}
+              <div className="mt-6">
+                {order.status === ORDER_STATUS.REQUESTED && (
+                  <div className="p-4 bg-yellow-50 border border-yellow-100 rounded-xl text-sm text-yellow-800">
+                    ⏳ Waiting for the shop to accept your order...
                   </div>
-                ))}
+                )}
+                {order.status === ORDER_STATUS.ACCEPTED && (
+                  <div className="p-4 bg-blue-50 border border-blue-100 rounded-xl text-sm text-blue-800">
+                    ✅ Your order has been accepted! The shop will start preparing it soon.
+                  </div>
+                )}
+                {order.status === ORDER_STATUS.PREPARING && (
+                  <div className="p-4 bg-orange-50 border border-orange-100 rounded-xl text-sm text-orange-800">
+                    🍳 Your order is being prepared! Hang tight...
+                  </div>
+                )}
+                {order.status === ORDER_STATUS.READY_FOR_PICKUP && (
+                  <div className="p-4 bg-teal-50 border border-teal-200 rounded-xl text-sm text-teal-800 font-medium">
+                    🏪 <strong>Your order is ready for pickup!</strong> Please visit the shop to collect it.
+                    {order.shop?.address && (
+                      <p className="mt-1 text-teal-700 text-xs">{order.shop.address.street}, {order.shop.address.city}</p>
+                    )}
+                  </div>
+                )}
+                {order.status === ORDER_STATUS.OUT_FOR_DELIVERY && (
+                  <div className="p-4 bg-indigo-50 border border-indigo-200 rounded-xl text-sm text-indigo-800 font-medium">
+                    🚚 <strong>Your order is on its way!</strong> Estimated arrival: 20-40 minutes.
+                  </div>
+                )}
+                {order.status === ORDER_STATUS.COMPLETED && (
+                  <div className="p-4 bg-green-50 border border-green-200 rounded-xl text-sm text-green-800 font-medium">
+                    🎉 Order completed! Thank you for shopping with us.
+                  </div>
+                )}
               </div>
             </motion.div>
           )}
@@ -411,7 +484,7 @@ const OrderDetails = () => {
             </div>
           </motion.div>
 
-          {/* Delivery Details */}
+          {/* Delivery / Pickup Details */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -419,36 +492,55 @@ const OrderDetails = () => {
             className="bg-white rounded-lg shadow-sm p-6 mb-6"
           >
             <h2 className="text-xl font-semibold mb-4 flex items-center">
-              <MapPinIcon className="h-5 w-5 mr-2 text-primary-600" />
-              Delivery Details
+              {isPickup ? (
+                <BuildingStorefrontIcon className="h-5 w-5 mr-2 text-primary-600" />
+              ) : (
+                <MapPinIcon className="h-5 w-5 mr-2 text-primary-600" />
+              )}
+              {isPickup ? 'Pickup Information' : 'Delivery Details'}
             </h2>
-            <div className="space-y-3">
-              <div>
-                <p className="text-sm text-secondary-600">Delivery Address</p>
-                {order.deliveryDetails?.address?.street ? (
-                  <div>
-                    <p className="font-medium">{order.deliveryDetails.address.street}</p>
-                    <p className="text-secondary-600">
-                      {order.deliveryDetails.address.city}, {order.deliveryDetails.address.state} - {order.deliveryDetails.address.pincode}
-                    </p>
-                  </div>
-                ) : (
-                  <p className="font-medium">{order.deliveryDetails?.address?.fullAddress || 'N/A'}</p>
+            {isPickup ? (
+              <div className="bg-purple-50 border border-purple-100 rounded-lg p-4">
+                <p className="font-semibold text-purple-800">🏪 Store Pickup</p>
+                <p className="text-sm text-purple-700 mt-1">
+                  {order.shop?.address?.street}, {order.shop?.address?.city} — {order.shop?.address?.state} {order.shop?.address?.pincode}
+                </p>
+                {order.shop?.contactNumber && (
+                  <p className="text-sm text-purple-700 mt-1">
+                    <PhoneIcon className="h-4 w-4 inline mr-1" />
+                    {order.shop.contactNumber}
+                  </p>
                 )}
               </div>
-              <div>
-                <p className="text-sm text-secondary-600">Contact Number</p>
-                <p className="font-medium">{order.deliveryDetails?.contactNumber || 'N/A'}</p>
-              </div>
-              {order.deliveryDetails?.instructions && (
+            ) : (
+              <div className="space-y-3">
                 <div>
-                  <p className="text-sm text-secondary-600">Special Instructions</p>
-                  <p className="text-secondary-700 bg-secondary-50 p-3 rounded-lg mt-1">
-                    {order.deliveryDetails.instructions}
-                  </p>
+                  <p className="text-sm text-secondary-600">Delivery Address</p>
+                  {order.deliveryDetails?.address?.street ? (
+                    <div>
+                      <p className="font-medium">{order.deliveryDetails.address.street}</p>
+                      <p className="text-secondary-600">
+                        {order.deliveryDetails.address.city}, {order.deliveryDetails.address.state} - {order.deliveryDetails.address.pincode}
+                      </p>
+                    </div>
+                  ) : (
+                    <p className="font-medium">{order.deliveryDetails?.address?.fullAddress || 'N/A'}</p>
+                  )}
                 </div>
-              )}
-            </div>
+                <div>
+                  <p className="text-sm text-secondary-600">Contact Number</p>
+                  <p className="font-medium">{order.deliveryDetails?.contactNumber || 'N/A'}</p>
+                </div>
+                {order.deliveryDetails?.instructions && (
+                  <div>
+                    <p className="text-sm text-secondary-600">Special Instructions</p>
+                    <p className="text-secondary-700 bg-secondary-50 p-3 rounded-lg mt-1">
+                      {order.deliveryDetails.instructions}
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
           </motion.div>
 
           {/* Payment Summary */}
@@ -480,7 +572,7 @@ const OrderDetails = () => {
                 <span className="text-primary-600">{formatCurrency(order.totalAmount)}</span>
               </div>
               <p className="text-sm text-secondary-500 mt-2">
-                Paid via {order.paymentMethod === 'razorpay' ? 'Online Payment' : 'Cash on Delivery'}
+                Paid via {order.paymentMethod === 'razorpay' ? 'Online Payment' : (isPickup ? 'Cash on Pickup' : 'Cash on Delivery')}
               </p>
             </div>
           </motion.div>

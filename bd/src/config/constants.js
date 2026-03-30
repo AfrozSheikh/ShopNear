@@ -50,8 +50,21 @@ export const ORDER_STATUS = {
   REQUESTED: 'requested',
   ACCEPTED: 'accepted',
   REJECTED: 'rejected',
+  PREPARING: 'preparing',
+  READY_FOR_PICKUP: 'ready_for_pickup',
+  OUT_FOR_DELIVERY: 'out_for_delivery',
   COMPLETED: 'completed',
   CANCELLED: 'cancelled',
+};
+
+export const FULFILLMENT_TYPE = {
+  DELIVERY: 'delivery',
+  PICKUP: 'pickup',
+};
+
+export const ORDER_TYPE = {
+  SINGLE: 'single',
+  LIST: 'list',
 };
 
 export const PAYMENT_STATUS = {

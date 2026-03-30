@@ -60,4 +60,10 @@ export const ordersApi = {
     const response = await axios.post(`/orders/${orderId}/rate`, { rating, review });
     return response.data;
   },
+
+  // Update fulfillment status (shop owner advances order through lifecycle)
+  updateFulfillmentStatus: async (orderId, shopId, status) => {
+    const response = await axios.patch(`/orders/${orderId}/shop/${shopId}/fulfillment-status`, { status });
+    return response.data;
+  },
 };

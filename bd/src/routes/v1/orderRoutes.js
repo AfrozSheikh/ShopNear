@@ -10,6 +10,7 @@ import {
   cancelOrder,
   getOrderStatistics,
   rateOrder,
+  updateFulfillmentStatus,
 } from '../../controllers/orderController.js';
 import { protect, restrictTo, checkShopOwnership } from '../../middleware/auth.js';
 import { USER_ROLES } from '../../config/constants.js';
@@ -65,6 +66,14 @@ router.patch(
   validate(shopIdValidation),
   checkShopOwnership,
   completeOrder
+);
+
+// Fulfillment lifecycle — advancing order through stages (shop owner)
+router.patch(
+  '/:orderId/shop/:shopId/fulfillment-status',
+  validate(shopIdValidation),
+  checkShopOwnership,
+  updateFulfillmentStatus
 );
 
 // Common routes

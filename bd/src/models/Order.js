@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { ORDER_STATUS } from '../config/constants.js';
+import { ORDER_STATUS, FULFILLMENT_TYPE, ORDER_TYPE } from '../config/constants.js';
 import { nanoid } from 'nanoid';
 
 const orderItemSchema = new mongoose.Schema({
@@ -63,6 +63,18 @@ const orderSchema = new mongoose.Schema(
       type: String,
       enum: Object.values(ORDER_STATUS),
       default: ORDER_STATUS.REQUESTED,
+      index: true,
+    },
+    fulfillmentType: {
+      type: String,
+      enum: Object.values(FULFILLMENT_TYPE),
+      default: FULFILLMENT_TYPE.DELIVERY,
+      index: true,
+    },
+    orderType: {
+      type: String,
+      enum: Object.values(ORDER_TYPE),
+      default: ORDER_TYPE.SINGLE,
       index: true,
     },
     statusHistory: [
@@ -230,9 +242,46 @@ orderSchema.methods.reject = async function (userId, reason) {
   return this;
 };
 
+// Method to mark as preparing (shop started working on it)
+orderSchema.methods.markPreparing = async function (userId) {
+  if (this.status !== ORDER_STATUS.ACCEPTED) {
+    throw new Error('Order must be accepted before preparing');
+  }
+  this.status = ORDER_STATUS.PREPARING;
+  this.acceptedBy = this.acceptedBy || userId;
+  await this.save();
+  return this;
+};
+
+// Method to mark as ready for pickup (customer collects from shop)
+orderSchema.methods.markReadyForPickup = async function () {
+  if (this.status !== ORDER_STATUS.PREPARING) {
+    throw new Error('Order must be in preparing status before marking ready for pickup');
+  }
+  this.status = ORDER_STATUS.READY_FOR_PICKUP;
+  await this.save();
+  return this;
+};
+
+// Method to mark as out for delivery
+orderSchema.methods.markOutForDelivery = async function () {
+  if (this.status !== ORDER_STATUS.PREPARING) {
+    throw new Error('Order must be in preparing status before marking out for delivery');
+  }
+  this.status = ORDER_STATUS.OUT_FOR_DELIVERY;
+  await this.save();
+  return this;
+};
+
 // Method to complete order
 orderSchema.methods.complete = async function () {
-  if (this.status !== ORDER_STATUS.ACCEPTED) {
+  const validStatuses = [
+    ORDER_STATUS.ACCEPTED,
+    ORDER_STATUS.PREPARING,
+    ORDER_STATUS.READY_FOR_PICKUP,
+    ORDER_STATUS.OUT_FOR_DELIVERY,
+  ];
+  if (!validStatuses.includes(this.status)) {
     throw new Error('Order cannot be completed in current status');
   }
   
@@ -245,7 +294,12 @@ orderSchema.methods.complete = async function () {
 
 // Method to cancel order
 orderSchema.methods.cancel = async function (userId, reason) {
-  if (![ORDER_STATUS.REQUESTED, ORDER_STATUS.ACCEPTED].includes(this.status)) {
+  const cancellableStatuses = [
+    ORDER_STATUS.REQUESTED,
+    ORDER_STATUS.ACCEPTED,
+    ORDER_STATUS.PREPARING,
+  ];
+  if (!cancellableStatuses.includes(this.status)) {
     throw new Error('Order cannot be cancelled in current status');
   }
   

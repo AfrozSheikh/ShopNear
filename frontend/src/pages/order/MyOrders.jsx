@@ -15,7 +15,7 @@ import {
 import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
 import { ordersApi } from '../../api/orders';
 import { formatCurrency, formatDate, formatRelativeTime } from '../../utils/helpers';
-import { ORDER_STATUS, ORDER_STATUS_COLORS } from '../../utils/constants';
+import { ORDER_STATUS, ORDER_STATUS_COLORS, FULFILLMENT_TYPE, ORDER_TYPE } from '../../utils/constants';
 import toast from 'react-hot-toast';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
@@ -61,6 +61,8 @@ const MyOrders = () => {
 
       if (activeTab === 'cancelled') {
         params.status = 'cancelled,rejected';
+      } else if (activeTab === 'active') {
+        params.status = 'accepted,preparing,ready_for_pickup,out_for_delivery';
       } else if (activeTab !== 'all') {
         params.status = activeTab;
       }
@@ -71,7 +73,8 @@ const MyOrders = () => {
       // Calculate stats
       const total = response.data.pagination.total;
       const pending = response.data.orders.filter(o => 
-        [ORDER_STATUS.REQUESTED, ORDER_STATUS.ACCEPTED].includes(o.status)
+        [ORDER_STATUS.REQUESTED, ORDER_STATUS.ACCEPTED, ORDER_STATUS.PREPARING,
+         ORDER_STATUS.READY_FOR_PICKUP, ORDER_STATUS.OUT_FOR_DELIVERY].includes(o.status)
       ).length;
       const completed = response.data.orders.filter(o => o.status === ORDER_STATUS.COMPLETED).length;
       const cancelled = response.data.orders.filter(o => 
@@ -92,6 +95,12 @@ const MyOrders = () => {
         return <ClockIcon className="h-5 w-5 text-yellow-500" />;
       case ORDER_STATUS.ACCEPTED:
         return <CheckCircleIcon className="h-5 w-5 text-blue-500" />;
+      case ORDER_STATUS.PREPARING:
+        return <span className="text-xl leading-none">🍳</span>;
+      case ORDER_STATUS.READY_FOR_PICKUP:
+        return <span className="text-xl leading-none">🏪</span>;
+      case ORDER_STATUS.OUT_FOR_DELIVERY:
+        return <TruckIcon className="h-5 w-5 text-indigo-500" />;
       case ORDER_STATUS.COMPLETED:
         return <CheckCircleIcon className="h-5 w-5 text-green-500" />;
       case ORDER_STATUS.REJECTED:
@@ -100,6 +109,20 @@ const MyOrders = () => {
       default:
         return null;
     }
+  };
+
+  const getStatusLabel = (status) => {
+    const labels = {
+      [ORDER_STATUS.REQUESTED]: 'Pending',
+      [ORDER_STATUS.ACCEPTED]: 'Accepted',
+      [ORDER_STATUS.PREPARING]: '🍳 Being Prepared',
+      [ORDER_STATUS.READY_FOR_PICKUP]: '🏪 Ready for Pickup',
+      [ORDER_STATUS.OUT_FOR_DELIVERY]: '🚚 Out for Delivery',
+      [ORDER_STATUS.COMPLETED]: 'Completed',
+      [ORDER_STATUS.CANCELLED]: 'Cancelled',
+      [ORDER_STATUS.REJECTED]: 'Rejected',
+    };
+    return labels[status] || status;
   };
 
   const handleRateOrder = (orderId) => {
@@ -220,18 +243,24 @@ const MyOrders = () => {
           {/* Tabs */}
           <div className="bg-white rounded-lg shadow-sm mb-6">
             <div className="border-b">
-              <nav className="flex space-x-8 px-6">
-                {['all', 'requested', 'accepted', 'completed', 'cancelled'].map((tab) => (
+              <nav className="flex space-x-1 px-4 overflow-x-auto">
+                {[
+                  { id: 'all', label: 'All' },
+                  { id: 'requested', label: 'Pending' },
+                  { id: 'active', label: 'In Progress' },
+                  { id: 'completed', label: 'Completed' },
+                  { id: 'cancelled', label: 'Cancelled' },
+                ].map((tab) => (
                   <button
-                    key={tab}
-                    onClick={() => setActiveTab(tab)}
-                    className={`py-4 px-2 border-b-2 font-medium capitalize transition-colors ${
-                      activeTab === tab
+                    key={tab.id}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`py-4 px-3 border-b-2 font-medium whitespace-nowrap capitalize transition-colors text-sm ${
+                      activeTab === tab.id
                         ? 'border-primary-600 text-primary-600'
                         : 'border-transparent text-secondary-500 hover:text-secondary-700'
                     }`}
                   >
-                    {tab}
+                    {tab.label}
                   </button>
                 ))}
               </nav>
@@ -273,9 +302,23 @@ const MyOrders = () => {
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center space-x-4">
-                      <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${ORDER_STATUS_COLORS[order.status]}`}>
-                        {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
+                    <div className="flex items-center space-x-3 flex-wrap gap-2">
+                      {order.fulfillmentType === FULFILLMENT_TYPE.PICKUP ? (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold bg-purple-50 text-purple-700 border border-purple-200">
+                          🏪 Pickup
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                          🚚 Delivery
+                        </span>
+                      )}
+                      {order.orderType === ORDER_TYPE.LIST && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold bg-gradient-to-r from-purple-100 to-primary-100 text-purple-800 border border-purple-300">
+                          📋 List
+                        </span>
+                      )}
+                      <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${ORDER_STATUS_COLORS[order.status] || 'bg-gray-100 text-gray-700'}`}>
+                        {getStatusLabel(order.status)}
                       </span>
                       <span className="font-bold text-primary-600">
                         {formatCurrency(order.totalAmount)}
@@ -381,14 +424,38 @@ const MyOrders = () => {
                     </div>
                   </div>
 
-                  {/* Delivery Status */}
+                  {/* Fulfillment Status Banner */}
+                  {order.status === ORDER_STATUS.PREPARING && (
+                    <div className="px-4 pb-4">
+                      <div className="bg-orange-50 border border-orange-100 p-3 rounded-lg flex items-center space-x-2">
+                        <span className="text-xl">🍳</span>
+                        <p className="text-sm text-orange-700 font-medium">Your order is being prepared</p>
+                      </div>
+                    </div>
+                  )}
                   {order.status === ORDER_STATUS.ACCEPTED && (
                     <div className="px-4 pb-4">
                       <div className="bg-blue-50 p-3 rounded-lg flex items-center space-x-2">
-                        <TruckIcon className="h-4 w-4 text-blue-600" />
+                        <CheckCircleIcon className="h-4 w-4 text-blue-600" />
                         <p className="text-sm text-blue-700">
-                          Your order has been accepted and is being prepared
+                          Your order has been accepted and will be prepared soon
                         </p>
+                      </div>
+                    </div>
+                  )}
+                  {order.status === ORDER_STATUS.OUT_FOR_DELIVERY && (
+                    <div className="px-4 pb-4">
+                      <div className="bg-indigo-50 border border-indigo-100 p-3 rounded-lg flex items-center space-x-2">
+                        <TruckIcon className="h-4 w-4 text-indigo-600" />
+                        <p className="text-sm text-indigo-700 font-medium">🚚 Your order is out for delivery!</p>
+                      </div>
+                    </div>
+                  )}
+                  {order.status === ORDER_STATUS.READY_FOR_PICKUP && (
+                    <div className="px-4 pb-4">
+                      <div className="bg-teal-50 border border-teal-100 p-3 rounded-lg flex items-center space-x-2">
+                        <span className="text-xl">🏪</span>
+                        <p className="text-sm text-teal-700 font-medium">Your order is ready! Visit the shop to collect it.</p>
                       </div>
                     </div>
                   )}
