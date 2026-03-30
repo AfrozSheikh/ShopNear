@@ -221,11 +221,13 @@ export const createOrderValidation = [
     .isIn(['razorpay', 'cash'])
     .withMessage('Invalid payment method'),
   body('deliveryDetails.address')
-    .if(body('paymentMethod').equals('razorpay'))
+    .if((value, { req }) =>
+      req.body.paymentMethod === 'razorpay' && req.body.fulfillmentType === 'delivery'
+    )
     .notEmpty()
-    .withMessage('Delivery address is required for paid orders'),
+    .withMessage('Delivery address is required for paid delivery orders'),
   body('deliveryDetails.contactNumber')
-    .if(body('paymentMethod').equals('razorpay'))
+    .if((value, { req }) => req.body.paymentMethod === 'razorpay')
     .isMobilePhone('en-IN')
     .withMessage('Please provide a valid contact number'),
 ];
