@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { QRCodeSVG } from 'qrcode.react';
 import {
   BuildingStorefrontIcon,
   MapPinIcon,
@@ -23,12 +24,18 @@ import {
   CheckBadgeIcon,
   EnvelopeIcon,
   GlobeAltIcon,
+  QrCodeIcon,
+  ArrowDownTrayIcon,
+  PrinterIcon,
+  XMarkIcon,
 } from '@heroicons/react/24/outline';
 import { shopsApi } from '../../api/shops';
 import { productsApi } from '../../api/products';
 import { SHOP_STATUS, BUSINESS_CATEGORIES } from '../../utils/constants';
 import { formatDate, formatCurrency } from '../../utils/helpers';
 import toast from 'react-hot-toast';
+
+const FRONTEND_BASE_URL = 'https://shopnear.kodeneurons.in';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
 
@@ -65,6 +72,82 @@ const MyShopDetails = () => {
   const [loading, setLoading] = useState(true);
   const [selectedImage, setSelectedImage] = useState(0);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [showQrModal, setShowQrModal] = useState(false);
+  const qrRef = useRef(null);
+
+  const shopPublicUrl = `${FRONTEND_BASE_URL}/shops/${shopId}`;
+
+  const handlePrintQr = () => {
+    const printWindow = window.open('', '_blank', 'width=600,height=700');
+    const svgElement = qrRef.current?.querySelector('svg');
+    const svgHtml = svgElement ? svgElement.outerHTML : '';
+    printWindow.document.write(`
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <title>QR Code – ${shop?.name || 'Shop'}</title>
+          <style>
+            * { margin: 0; padding: 0; box-sizing: border-box; }
+            body {
+              display: flex; flex-direction: column; align-items: center;
+              justify-content: center; min-height: 100vh;
+              font-family: 'Segoe UI', system-ui, sans-serif;
+              background: #fff; padding: 40px;
+            }
+            .wrapper {
+              display: flex; flex-direction: column; align-items: center;
+              border: 2px solid #e2e8f0; border-radius: 24px;
+              padding: 40px 48px; max-width: 380px; width: 100%;
+              box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+            }
+            .brand { font-size: 13px; font-weight: 800; letter-spacing: 0.15em;
+              text-transform: uppercase; color: #7c3aed; margin-bottom: 20px; }
+            svg { width: 220px; height: 220px; border-radius: 12px; }
+            .shop-name { margin-top: 24px; font-size: 22px; font-weight: 800;
+              color: #1e293b; text-align: center; }
+            .url { margin-top: 8px; font-size: 11px; font-weight: 500;
+              color: #94a3b8; text-align: center; word-break: break-all; }
+            .hint { margin-top: 16px; font-size: 12px; color: #64748b;
+              text-align: center; font-weight: 500; }
+            @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+          </style>
+        </head>
+        <body>
+          <div class="wrapper">
+            <p class="brand">ShopNear</p>
+            ${svgHtml}
+            <p class="shop-name">${shop?.name || 'My Shop'}</p>
+            <p class="url">${shopPublicUrl}</p>
+            <p class="hint">Scan to visit our shop online</p>
+          </div>
+        </body>
+      </html>
+    `);
+    printWindow.document.close();
+    setTimeout(() => { printWindow.print(); }, 400);
+  };
+
+  const handleDownloadQr = () => {
+    const svgElement = qrRef.current?.querySelector('svg');
+    if (!svgElement) return;
+    const serializer = new XMLSerializer();
+    const svgStr = serializer.serializeToString(svgElement);
+    const canvas = document.createElement('canvas');
+    const size = 512;
+    canvas.width = size; canvas.height = size;
+    const img = new Image();
+    img.onload = () => {
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, size, size);
+      ctx.drawImage(img, 0, 0, size, size);
+      const link = document.createElement('a');
+      link.download = `${shop?.name || 'shop'}-qr-code.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    };
+    img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgStr)));
+  };
 
   useEffect(() => {
     fetchShopDetails();
@@ -216,6 +299,12 @@ const MyShopDetails = () => {
           >
             <PencilIcon className="h-4 w-4 mr-2" /> Edit Shop
           </Link>
+          <button
+            onClick={() => setShowQrModal(true)}
+            className="inline-flex items-center px-5 py-2.5 bg-white text-violet-600 font-bold text-sm rounded-xl border border-violet-200 hover:bg-violet-50 hover:border-violet-300 transition-all shadow-sm"
+          >
+            <QrCodeIcon className="h-4 w-4 mr-2" /> Print QR Code
+          </button>
           <button
             onClick={() => setShowDeleteConfirm(true)}
             className="inline-flex items-center px-5 py-2.5 bg-white text-red-600 font-bold text-sm rounded-xl border border-red-200 hover:bg-red-50 hover:border-red-300 transition-all shadow-sm"
@@ -563,6 +652,91 @@ const MyShopDetails = () => {
           </div>
         </div>
       </div>
+
+      {/* ═══════════════════════════════════════════════════════════
+           QR CODE MODAL
+         ═══════════════════════════════════════════════════════════ */}
+      <AnimatePresence>
+        {showQrModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+            onClick={() => setShowQrModal(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.92, opacity: 0, y: 20 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.92, opacity: 0, y: 20 }}
+              transition={{ type: 'spring', stiffness: 300, damping: 25 }}
+              className="bg-white rounded-3xl p-8 max-w-sm w-full shadow-2xl relative overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* decorative blobs */}
+              <div className="absolute -top-16 -right-16 w-48 h-48 bg-violet-100 rounded-full blur-3xl opacity-60 pointer-events-none" />
+              <div className="absolute -bottom-12 -left-12 w-40 h-40 bg-indigo-100 rounded-full blur-3xl opacity-50 pointer-events-none" />
+
+              {/* close btn */}
+              <button
+                onClick={() => setShowQrModal(false)}
+                className="absolute top-4 right-4 w-8 h-8 rounded-full bg-secondary-100 hover:bg-secondary-200 flex items-center justify-center transition-colors z-10"
+              >
+                <XMarkIcon className="h-4 w-4 text-secondary-600" />
+              </button>
+
+              {/* header */}
+              <div className="relative z-10 text-center mb-6">
+                <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-500 to-indigo-600 shadow-lg shadow-violet-200 mb-3">
+                  <QrCodeIcon className="h-6 w-6 text-white" />
+                </div>
+                <h3 className="text-xl font-extrabold text-secondary-900">Shop QR Code</h3>
+                <p className="text-xs font-medium text-secondary-500 mt-1">Scan to open your shop on ShopNear</p>
+              </div>
+
+              {/* QR Code */}
+              <div
+                ref={qrRef}
+                className="relative z-10 flex flex-col items-center bg-gradient-to-b from-violet-50 to-indigo-50 rounded-2xl p-6 border border-violet-100 mb-6"
+              >
+                <QRCodeSVG
+                  value={shopPublicUrl}
+                  size={200}
+                  level="H"
+                  includeMargin={true}
+                  imageSettings={{
+                    src: 'https://shopnear.kodeneurons.in/favicon.ico',
+                    x: undefined,
+                    y: undefined,
+                    height: 32,
+                    width: 32,
+                    excavate: true,
+                  }}
+                  style={{ borderRadius: '12px' }}
+                />
+                <p className="mt-3 text-sm font-extrabold text-secondary-800 text-center">{shop.name}</p>
+                <p className="mt-1 text-[10px] font-medium text-secondary-400 text-center break-all">{shopPublicUrl}</p>
+              </div>
+
+              {/* action buttons */}
+              <div className="relative z-10 flex gap-3">
+                <button
+                  onClick={handleDownloadQr}
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 bg-secondary-100 text-secondary-700 font-bold text-sm rounded-xl hover:bg-secondary-200 transition-all"
+                >
+                  <ArrowDownTrayIcon className="h-4 w-4" /> Download
+                </button>
+                <button
+                  onClick={handlePrintQr}
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-bold text-sm rounded-xl hover:from-violet-700 hover:to-indigo-700 transition-all shadow-md shadow-violet-200"
+                >
+                  <PrinterIcon className="h-4 w-4" /> Print
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* ═══════════════════════════════════════════════════════════
            DELETE CONFIRMATION MODAL
