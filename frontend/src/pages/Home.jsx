@@ -77,16 +77,117 @@ const TypingWords = ({ words, className = '' }) => {
 
 // ─── Category maps ────────────────────────────────────────────
 const categoryEmojis = {
-  grocery: '🛒', electronics: '📱', fashion: '👗', pharmacy: '💊',
-  restaurant: '🍽️', bakery: '🧁', stationery: '✏️', hardware: '🔧',
-  furniture: '🪑', other: '🏷️',
+  grocery: '🛒', dairy: '🥛', electronics: '📱', mobile_accessories: '🎧',
+  fashion: '👗', textile: '🧵', footwear: '👟', pharmacy: '💊',
+  ayurveda: '🌿', health_fitness: '💪', baby_products: '🍼', personal_care: '🧴',
+  restaurant: '🍽️', bakery: '🧁', paan_tobacco: '🌿', stationery: '✏️',
+  hardware: '🔧', furniture: '🪑', jewellery: '💍', vegetables_fruits: '🥦',
+  meat_seafood: '🐟', salon: '✂️', other: '🏷️',
 };
 const categoryColors = {
-  grocery: 'from-green-400 to-emerald-500', electronics: 'from-blue-400 to-indigo-500',
-  fashion: 'from-pink-400 to-rose-500', pharmacy: 'from-teal-400 to-cyan-500',
-  restaurant: 'from-orange-400 to-red-500', bakery: 'from-amber-400 to-yellow-500',
-  stationery: 'from-violet-400 to-purple-500', hardware: 'from-slate-400 to-gray-500',
-  furniture: 'from-lime-400 to-green-500', other: 'from-fuchsia-400 to-pink-500',
+  grocery: 'from-green-400 to-emerald-500',
+  dairy: 'from-sky-300 to-blue-400',
+  electronics: 'from-blue-400 to-indigo-500',
+  mobile_accessories: 'from-cyan-400 to-blue-500',
+  fashion: 'from-pink-400 to-rose-500',
+  textile: 'from-purple-300 to-violet-500',
+  footwear: 'from-amber-500 to-orange-600',
+  pharmacy: 'from-teal-400 to-cyan-500',
+  ayurveda: 'from-lime-400 to-green-500',
+  health_fitness: 'from-red-400 to-pink-500',
+  baby_products: 'from-yellow-300 to-amber-400',
+  personal_care: 'from-fuchsia-400 to-purple-500',
+  restaurant: 'from-orange-400 to-red-500',
+  bakery: 'from-amber-400 to-yellow-500',
+  paan_tobacco: 'from-green-500 to-teal-600',
+  stationery: 'from-violet-400 to-purple-500',
+  hardware: 'from-slate-400 to-gray-500',
+  furniture: 'from-lime-400 to-green-500',
+  jewellery: 'from-yellow-400 to-amber-500',
+  vegetables_fruits: 'from-emerald-400 to-green-600',
+  meat_seafood: 'from-red-300 to-rose-500',
+  salon: 'from-rose-400 to-pink-600',
+  other: 'from-fuchsia-400 to-pink-500',
+};
+
+// ─── Featured categories to spotlight ────────────────────────
+const FEATURED_CATEGORIES = ['health_fitness', 'baby_products', 'personal_care'];
+
+// ─── Trending product card ─────────────────────────────────────
+const RANK_GRADIENTS = [
+  'from-yellow-400 to-amber-500',
+  'from-slate-300 to-slate-400',
+  'from-amber-600 to-orange-700',
+  'from-primary-400 to-purple-500',
+];
+const TrendCard = ({ item, rank, navigate, showDistance = false }) => {
+  const discount = item.mrp && item.mrp > item.price
+    ? Math.round(((item.mrp - item.price) / item.mrp) * 100)
+    : 0;
+  return (
+    <motion.div
+      whileHover={{ y: -6, scale: 1.02 }}
+      whileTap={{ scale: 0.97 }}
+      onClick={() => navigate(`/products/${item._id}`)}
+      className="cursor-pointer rounded-2xl overflow-hidden bg-white/5 border border-white/10 hover:bg-white/10 hover:border-white/20 transition-all duration-300 group"
+    >
+      {/* Image */}
+      <div className="relative h-36 overflow-hidden">
+        <img
+          src={item.images?.[0]?.url || '/images/product-placeholder.jpg'}
+          alt={item.name}
+          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+
+        {/* Rank badge */}
+        <div className={`absolute top-2 left-2 w-7 h-7 rounded-full bg-gradient-to-br ${RANK_GRADIENTS[rank - 1] || RANK_GRADIENTS[3]} flex items-center justify-center shadow-lg`}>
+          <span className="text-[10px] font-black text-white">#{rank}</span>
+        </div>
+
+        {/* Discount badge */}
+        {discount > 0 && (
+          <span className="absolute top-2 right-2 bg-red-500 text-white px-1.5 py-0.5 rounded-full text-[10px] font-bold shadow">
+            {discount}% OFF
+          </span>
+        )}
+
+        {/* Fire + orders indicator */}
+        {item.ordersLast7d > 0 && (
+          <div className="absolute bottom-2 left-2 inline-flex items-center gap-1 bg-black/50 backdrop-blur-sm px-2 py-0.5 rounded-full">
+            <span className="text-[10px]">🔥</span>
+            <span className="text-[10px] text-white/80 font-bold">{item.ordersLast7d} this week</span>
+          </div>
+        )}
+      </div>
+
+      {/* Info */}
+      <div className="p-3">
+        <h3 className="text-white font-bold text-xs truncate group-hover:text-red-300 transition-colors">{item.name}</h3>
+        <p className="text-white/40 text-[10px] truncate mt-0.5 flex items-center gap-1">
+          <BuildingStorefrontIcon className="h-2.5 w-2.5 flex-shrink-0" />
+          {item.shopName}
+        </p>
+        <div className="flex items-center justify-between mt-2">
+          <div className="flex items-baseline gap-1">
+            <span className="text-sm font-extrabold text-white">₹{item.price}</span>
+            {item.mrp && item.mrp > item.price && (
+              <span className="text-[10px] text-white/30 line-through">₹{item.mrp}</span>
+            )}
+          </div>
+          {showDistance && item.distance != null ? (
+            <span className="text-[10px] text-white/40 flex items-center gap-0.5 bg-white/10 px-1.5 py-0.5 rounded-full">
+              <MapPinIcon className="h-2.5 w-2.5" />{item.distance} km
+            </span>
+          ) : (
+            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${item.isInStock ? 'text-emerald-400 bg-emerald-500/15' : 'text-red-400 bg-red-500/15'}`}>
+              {item.isInStock ? '✓ Stock' : 'Sold Out'}
+            </span>
+          )}
+        </div>
+      </div>
+    </motion.div>
+  );
 };
 
 const Home = () => {
@@ -97,10 +198,16 @@ const Home = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchRadius, setSearchRadius] = useState(10);
   const [platformStats, setPlatformStats] = useState({ totalShops: 0, totalProducts: 0, totalCustomers: 0 });
+  // ── Trending state ──────────────────────────────────────────────────────────
+  const [trendingArea, setTrendingArea] = useState([]);
+  const [trendingPlatform, setTrendingPlatform] = useState([]);
+  const [trendingLoading, setTrendingLoading] = useState(true);
+  const [trendTab, setTrendTab] = useState('area'); // 'area' | 'platform'
   const navigate = useNavigate();
 
   useEffect(() => { if (location) fetchNearbyData(); }, [location, searchRadius]);
-  useEffect(() => { fetchPlatformStats(); }, []);
+  useEffect(() => { fetchPlatformStats(); fetchTrending(); }, []);
+  useEffect(() => { if (location) fetchTrending(); }, [location]);
 
   const fetchNearbyData = async () => {
     try {
@@ -113,6 +220,22 @@ const Home = () => {
       setPopularProducts(productsRes.data.products);
     } catch (error) { console.error('Failed to fetch nearby data:', error); }
     finally { setLoading(false); }
+  };
+
+  const fetchTrending = async () => {
+    try {
+      setTrendingLoading(true);
+      const params = { limit: 4 };
+      if (location) { params.lat = location.lat; params.lng = location.lng; params.radius = 25; }
+      const res = await productsApi.getTrending(params);
+      if (res.data) {
+        setTrendingArea(res.data.area || []);
+        setTrendingPlatform(res.data.platform || []);
+        // default to platform tab when no location
+        if (!location) setTrendTab('platform');
+      }
+    } catch (err) { console.error('Trending fetch failed:', err); }
+    finally { setTrendingLoading(false); }
   };
 
   const fetchPlatformStats = async () => {
@@ -220,17 +343,73 @@ const Home = () => {
             </div>
           </Reveal>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
-            {BUSINESS_CATEGORIES.map((cat, i) => (
-              <Reveal key={cat.value} delay={i * 0.05}>
-                <motion.div whileHover={{ y: -8, scale: 1.03 }} whileTap={{ scale: 0.97 }}
+          {/* ── Featured / New Categories Spotlight ── */}
+          <Reveal delay={0.05}>
+            <div className="mb-6 flex items-center gap-3">
+              <span className="text-sm font-extrabold text-secondary-900 uppercase tracking-wide">✨ New Categories</span>
+              <div className="flex-1 h-px bg-gradient-to-r from-primary-200 to-transparent" />
+            </div>
+          </Reveal>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-12">
+            {BUSINESS_CATEGORIES.filter(cat => FEATURED_CATEGORIES.includes(cat.value)).map((cat, i) => {
+              const featuredDesc = {
+                health_fitness: 'Gyms, supplements, fitness equipment & wellness stores near you',
+                baby_products: 'Diapers, toys, baby food, clothing & everything your little one needs',
+                personal_care: 'Skincare, haircare, grooming & hygiene products from local shops',
+              };
+              return (
+                <Reveal key={cat.value} delay={i * 0.1}>
+                  <motion.div
+                    whileHover={{ y: -8, scale: 1.02 }}
+                    whileTap={{ scale: 0.97 }}
+                    onClick={() => navigate(`/search?category=${cat.value}`)}
+                    className="relative cursor-pointer rounded-2xl overflow-hidden shadow-md hover:shadow-2xl transition-all duration-300 group"
+                  >
+                    {/* gradient bg */}
+                    <div className={`absolute inset-0 bg-gradient-to-br ${categoryColors[cat.value]} opacity-90`} />
+                    {/* dot pattern overlay */}
+                    <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '20px 20px' }} />
+
+                    <div className="relative p-7 text-white">
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm text-white text-[10px] font-extrabold uppercase tracking-widest mb-4 border border-white/25">
+                        ✦ New
+                      </span>
+                      <div className="text-5xl mb-4 drop-shadow-md group-hover:scale-110 transition-transform duration-300">{categoryEmojis[cat.value]}</div>
+                      <h3 className="text-xl font-extrabold mb-1 drop-shadow-sm">{cat.label}</h3>
+                      <p className="text-white/75 text-xs leading-relaxed">{featuredDesc[cat.value]}</p>
+                      <div className="mt-5 inline-flex items-center text-white/80 text-xs font-bold group-hover:text-white transition-colors">
+                        <span>Explore</span>
+                        <ArrowRightIcon className="h-3.5 w-3.5 ml-1 group-hover:translate-x-1 transition-transform" />
+                      </div>
+                    </div>
+                  </motion.div>
+                </Reveal>
+              );
+            })}
+          </div>
+
+          {/* ── All Categories Grid ── */}
+          <Reveal delay={0.05}>
+            <div className="mb-6 flex items-center gap-3">
+              <span className="text-sm font-extrabold text-secondary-900 uppercase tracking-wide">🏪 All Categories</span>
+              <div className="flex-1 h-px bg-gradient-to-r from-secondary-200 to-transparent" />
+            </div>
+          </Reveal>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+            {BUSINESS_CATEGORIES.filter(cat => !FEATURED_CATEGORIES.includes(cat.value)).map((cat, i) => (
+              <Reveal key={cat.value} delay={i * 0.04}>
+                <motion.div
+                  whileHover={{ y: -8, scale: 1.03 }}
+                  whileTap={{ scale: 0.97 }}
                   onClick={() => navigate(`/search?category=${cat.value}`)}
-                  className="cursor-pointer p-6 text-center bg-white rounded-2xl border border-secondary-100 shadow-sm hover:shadow-xl hover:border-primary-200 transition-all duration-300 group"
+                  className="cursor-pointer p-5 text-center bg-white rounded-2xl border border-secondary-100 shadow-sm hover:shadow-xl hover:border-primary-200 transition-all duration-300 group"
                 >
-                  <div className={`w-14 h-14 mx-auto mb-3 rounded-2xl bg-gradient-to-br ${categoryColors[cat.value]} flex items-center justify-center text-2xl shadow-lg group-hover:scale-110 transition-transform duration-300`}>
+                  <div className={`w-13 h-13 w-12 h-12 mx-auto mb-3 rounded-2xl bg-gradient-to-br ${categoryColors[cat.value]} flex items-center justify-center text-2xl shadow-md group-hover:scale-110 transition-transform duration-300`}>
                     {categoryEmojis[cat.value]}
                   </div>
-                  <p className="text-sm font-bold text-secondary-700 group-hover:text-primary-600 transition-colors">{cat.label}</p>
+                  <p className="text-xs font-bold text-secondary-700 group-hover:text-primary-600 transition-colors leading-tight">{cat.label}</p>
                 </motion.div>
               </Reveal>
             ))}
@@ -346,82 +525,140 @@ const Home = () => {
       </section>
 
       {/* ═══════════════════════════════════════════════════════════
-           SECTION 4 — POPULAR PRODUCTS
+           SECTION 4 — TRENDING NOW (Area + Platform split 50/50)
          ═══════════════════════════════════════════════════════════ */}
-      <section className="py-20 bg-white">
-        <div className="container-custom">
+      <section className="py-20 bg-gradient-to-br from-secondary-950 via-secondary-900 to-secondary-800 relative overflow-hidden"
+        style={{ background: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%)' }}>
+        {/* ambient blobs */}
+        <div className="absolute inset-0 pointer-events-none overflow-hidden">
+          <div className="absolute top-10 left-[10%] w-64 h-64 bg-red-500/10 rounded-full blur-3xl animate-float" />
+          <div className="absolute bottom-10 right-[15%] w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-float-slow" />
+          <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '28px 28px' }} />
+        </div>
+
+        <div className="container-custom relative z-10">
+          {/* Header */}
           <Reveal>
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-10">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-10">
               <div>
-                <span className="inline-flex items-center px-3 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-bold uppercase tracking-wider mb-3">
-                  <SparklesIcon className="h-3.5 w-3.5 mr-1" /> Trending Now
+                <span className="inline-flex items-center px-3 py-1 rounded-full bg-red-500/20 text-red-400 text-xs font-bold uppercase tracking-wider mb-3 border border-red-500/25">
+                  🔥 Trending Now
                 </span>
-                <h2 className="text-3xl md:text-4xl font-extrabold text-secondary-900">Popular Products Near You</h2>
-                <p className="text-secondary-500 mt-1">Most searched and ordered items in your area right now.</p>
+                <h2 className="text-3xl md:text-4xl font-extrabold text-white">What's Flying Off Shelves</h2>
+                <p className="text-white/40 mt-1 text-sm">Scores refresh every 15 min · powered by order velocity + recency signals</p>
               </div>
-              <Link to="/search?type=products" className="mt-4 sm:mt-0 inline-flex items-center space-x-1.5 text-primary-600 hover:text-primary-700 font-bold text-sm bg-primary-50 px-4 py-2 rounded-xl hover:bg-primary-100 transition-colors group">
+              <Link to="/search?type=products"
+                className="mt-4 sm:mt-0 inline-flex items-center space-x-1.5 text-white/70 hover:text-white font-bold text-sm bg-white/10 px-4 py-2 rounded-xl hover:bg-white/15 transition-colors group border border-white/10">
                 <span>View All</span>
                 <ArrowRightIcon className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
               </Link>
             </div>
           </Reveal>
 
-          {popularProducts.length > 0 ? (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
-              {popularProducts.map((product, i) => (
-                <Reveal key={product._id} delay={i * 0.06}>
-                  <motion.div whileHover={{ y: -6 }}
-                    className="bg-white rounded-2xl overflow-hidden shadow-sm border border-secondary-100 hover:shadow-xl transition-all duration-300 cursor-pointer group"
-                    onClick={() => navigate(`/products/${product._id}`)}
-                  >
-                    <div className="relative h-48 overflow-hidden">
-                      <img src={product.images?.[0]?.url || '/images/product-placeholder.jpg'} alt={product.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
-                      <span className={`absolute top-3 right-3 px-2.5 py-1 rounded-full text-xs font-bold shadow-sm ${product.isInStock ? 'bg-emerald-500 text-white' : 'bg-red-500 text-white'}`}>
-                        {product.isInStock ? '✓ In Stock' : 'Out of Stock'}
-                      </span>
-                      {product.mrp && product.mrp > product.price && (
-                        <span className="absolute top-3 left-3 bg-red-500 text-white px-2 py-0.5 rounded-full text-xs font-bold shadow-sm">
-                          {Math.round(((product.mrp - product.price) / product.mrp) * 100)}% OFF
-                        </span>
-                      )}
-                    </div>
-                    <div className="p-4">
-                      <h3 className="font-bold text-secondary-900 truncate group-hover:text-primary-600 transition-colors">{product.name}</h3>
-                      <p className="text-xs text-secondary-400 truncate mt-0.5 flex items-center">
-                        <BuildingStorefrontIcon className="h-3 w-3 mr-1" />{product.shopDetails?.name}
-                      </p>
-                      <div className="flex justify-between items-center mt-3">
-                        <div className="flex items-baseline space-x-1.5">
-                          <span className="text-lg font-extrabold text-primary-600">₹{product.price}</span>
-                          {product.mrp && product.mrp > product.price && (
-                            <span className="text-xs text-secondary-400 line-through">₹{product.mrp}</span>
-                          )}
-                        </div>
-                        {product.distance && (
-                          <span className="text-xs text-secondary-400 flex items-center bg-secondary-50 px-2 py-0.5 rounded-full">
-                            <MapPinIcon className="h-3 w-3 mr-0.5" />{product.distance} km
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </motion.div>
-                </Reveal>
+          {/* ── Mobile tabs (hidden on md+) ──────────────────────────────────── */}
+          {location && (
+            <div className="flex md:hidden gap-2 mb-6">
+              {[{ key: 'area', label: '📍 Near You' }, { key: 'platform', label: '🌍 Platform Wide' }].map(tab => (
+                <button key={tab.key}
+                  onClick={() => setTrendTab(tab.key)}
+                  className={`flex-1 py-2.5 rounded-xl text-sm font-bold transition-all duration-200 ${
+                    trendTab === tab.key
+                      ? 'bg-gradient-to-r from-red-500 to-pink-600 text-white shadow-lg shadow-red-500/25'
+                      : 'bg-white/10 text-white/60 hover:bg-white/15'
+                  }`}>
+                  {tab.label}
+                </button>
               ))}
             </div>
-          ) : !location ? (
-            <Reveal>
-              <div className="text-center py-12 bg-secondary-50 rounded-2xl border border-secondary-100">
-                <MapPinIcon className="h-10 w-10 text-secondary-300 mx-auto mb-3" />
-                <p className="text-secondary-500 font-medium">Enable your location to see trending products nearby.</p>
-              </div>
-            </Reveal>
+          )}
+
+          {/* ── Desktop: side-by-side 50/50; Mobile: single active tab ─────── */}
+          {trendingLoading ? (
+            // Skeleton
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {[0, 1].map(col => (
+                <div key={col}>
+                  <div className="h-8 w-40 bg-white/10 rounded-lg mb-4 animate-pulse" />
+                  <div className="grid grid-cols-2 gap-3">
+                    {[1, 2, 3, 4].map(i => (
+                      <div key={i} className="rounded-2xl overflow-hidden bg-white/5 animate-pulse">
+                        <div className="h-36 bg-white/10" />
+                        <div className="p-3 space-y-2">
+                          <div className="h-3 bg-white/10 rounded w-3/4" />
+                          <div className="h-3 bg-white/10 rounded w-1/2" />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
           ) : (
-            <Reveal>
-              <div className="text-center py-12 bg-secondary-50 rounded-2xl border border-secondary-100">
-                <CubeIcon className="h-10 w-10 text-secondary-300 mx-auto mb-3" />
-                <p className="text-secondary-500 font-medium">No products found nearby. Try a wider radius.</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+              {/* ── LEFT: Area Trending ─────────────────────────────────────── */}
+              <div className={location ? 'block' : 'hidden md:block'}>
+                <div className={`md:block ${trendTab === 'area' ? 'block' : 'hidden'}`}>
+                  <div className="flex items-center gap-3 mb-4">
+                    <span className="text-sm font-extrabold text-white uppercase tracking-wide">📍 Trending Near You</span>
+                    <div className="flex-1 h-px bg-gradient-to-r from-red-500/40 to-transparent" />
+                    {location && <span className="text-[10px] text-white/30 font-medium">{location.city || 'Your Area'}</span>}
+                  </div>
+
+                  {!location ? (
+                    <div className="flex flex-col items-center justify-center py-12 bg-white/5 rounded-2xl border border-white/10 text-center">
+                      <MapPinIcon className="h-10 w-10 text-white/20 mb-3" />
+                      <p className="text-white/40 text-sm mb-4">Share your location to see what's trending nearby</p>
+                      <motion.button onClick={getCurrentLocation}
+                        whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}
+                        className="px-6 py-2.5 bg-gradient-to-r from-primary-500 to-purple-600 text-white rounded-xl font-bold text-sm shadow-lg">
+                        📍 Enable Location
+                      </motion.button>
+                    </div>
+                  ) : trendingArea.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center py-12 bg-white/5 rounded-2xl border border-white/10 text-center">
+                      <CubeIcon className="h-10 w-10 text-white/20 mb-3" />
+                      <p className="text-white/40 text-sm">No trending data for your area yet. Check back soon!</p>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-3">
+                      {trendingArea.map((item, i) => (
+                        <Reveal key={item._id || i} delay={i * 0.07}>
+                          <TrendCard item={item} rank={i + 1} navigate={navigate} showDistance />
+                        </Reveal>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
-            </Reveal>
+
+              {/* ── RIGHT: Platform Trending ────────────────────────────────── */}
+              <div>
+                <div className={`md:block ${trendTab === 'platform' ? 'block' : 'hidden'}`}>
+                  <div className="flex items-center gap-3 mb-4">
+                    <span className="text-sm font-extrabold text-white uppercase tracking-wide">🌍 Platform Wide</span>
+                    <div className="flex-1 h-px bg-gradient-to-r from-purple-500/40 to-transparent" />
+                    <span className="text-[10px] text-white/30 font-medium">All India</span>
+                  </div>
+
+                  {trendingPlatform.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center py-12 bg-white/5 rounded-2xl border border-white/10 text-center">
+                      <SparklesIcon className="h-10 w-10 text-white/20 mb-3" />
+                      <p className="text-white/40 text-sm">Trending data is being computed…</p>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-3">
+                      {trendingPlatform.map((item, i) => (
+                        <Reveal key={item._id || i} delay={i * 0.07}>
+                          <TrendCard item={item} rank={i + 1} navigate={navigate} />
+                        </Reveal>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+            </div>
           )}
         </div>
       </section>

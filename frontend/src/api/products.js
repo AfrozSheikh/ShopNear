@@ -52,4 +52,10 @@ export const productsApi = {
     const response = await axios.get('/products', { params });
     return response.data;
   },
+
+  // Get trending items — area-wise + platform-wide in one call
+  getTrending: async (params = {}) => {
+    const response = await axios.get('/trending', { params });
+    return response.data;
+  },
 };

@@ -1,4 +1,5 @@
 import express from 'express';
+import mongoose from 'mongoose';
 import User from '../models/User.js';
 import Shop from '../models/Shop.js';
 import Product from '../models/Product.js';
@@ -12,6 +13,8 @@ import paymentRoutes from './v1/paymentRoutes.js';
 import adminRoutes from './v1/adminRoutes.js';
 import serviceRoutes from './v1/serviceRoutes.js';
 import appointmentRoutes from './v1/appointmentRoutes.js';
+import trendingRoutes from './v1/trendingRoutes.js';
+import trendingService from '../services/trendingService.js';
 
 const router = express.Router();
 
@@ -26,6 +29,12 @@ router.use('/payments', paymentRoutes);
 router.use('/admin', adminRoutes);
 router.use('/services', serviceRoutes);
 router.use('/appointments', appointmentRoutes);
+router.use('/trending', trendingRoutes);
+
+// ── Start trending background job once DB is ready ──────────────────────────
+mongoose.connection.once('open', () => {
+  trendingService.startBackgroundJob();
+});
 
 // Public platform stats
 router.get('/stats', async (req, res) => {
