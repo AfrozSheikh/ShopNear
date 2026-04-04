@@ -619,10 +619,10 @@ const Checkout = () => {
                         Pay via Credit/Debit Card, UPI, Net Banking
                       </p>
                     </div>
-                    <div className="flex space-x-2">
-                      <img src="/images/visa.svg" alt="Visa" className="h-6" />
-                      <img src="/images/mastercard.svg" alt="Mastercard" className="h-6" />
-                      <img src="/images/upi.svg" alt="UPI" className="h-6" />
+                    <div className="flex gap-2">
+                      <span className="px-2 py-1 bg-secondary-100 text-secondary-700 text-[10px] font-bold rounded-md tracking-wide">💳 CARDS</span>
+                      <span className="px-2 py-1 bg-secondary-100 text-secondary-700 text-[10px] font-bold rounded-md tracking-wide">🔗 UPI</span>
+                      <span className="px-2 py-1 bg-secondary-100 text-secondary-700 text-[10px] font-bold rounded-md tracking-wide">🏦 NETBANKING</span>
                     </div>
                   </label>
 
