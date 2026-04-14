@@ -17,11 +17,13 @@ import {
   CreditCardIcon,
   BanknotesIcon,
   CurrencyRupeeIcon,
+  ArrowDownTrayIcon,
 } from '@heroicons/react/24/outline';
 import { ordersApi } from '../../api/orders';
+import { paymentsApi } from '../../api/payments';
 import { shopsApi } from '../../api/shops';
 import { useAuth } from '../../context/AuthContext';
-import { formatCurrency, formatDate, formatRelativeTime } from '../../utils/helpers';
+import { downloadBlob, formatCurrency, formatDate, formatRelativeTime, getFilenameFromDisposition, parseError } from '../../utils/helpers';
 import { ORDER_STATUS, ORDER_STATUS_COLORS, FULFILLMENT_TYPE, ORDER_TYPE } from '../../utils/constants';
 import toast from 'react-hot-toast';
 
@@ -34,6 +36,7 @@ const ShopOrders = () => {
   const [shop, setShop] = useState(null);
   const [loading, setLoading] = useState(true);
   const [processingId, setProcessingId] = useState(null);
+  const [downloadingInvoiceId, setDownloadingInvoiceId] = useState(null);
   const [activeTab, setActiveTab] = useState('requested'); // Default to pending (requested) orders
   const [showFilters, setShowFilters] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
@@ -165,6 +168,22 @@ const ShopOrders = () => {
       toast.error(error?.response?.data?.message || 'Failed to update status');
     } finally {
       setProcessingId(null);
+    }
+  };
+
+  const handleDownloadInvoice = async (order) => {
+    try {
+      setDownloadingInvoiceId(order._id);
+      const response = await paymentsApi.downloadInvoice(order._id);
+      const filename =
+        getFilenameFromDisposition(response.headers['content-disposition']) ||
+        `invoice-${order.orderNumber}.pdf`;
+
+      downloadBlob(response.data, filename);
+    } catch (error) {
+      toast.error(parseError(error) || 'Failed to download invoice');
+    } finally {
+      setDownloadingInvoiceId(null);
     }
   };
 
@@ -488,6 +507,16 @@ const ShopOrders = () => {
                   <span className="text-xl font-extrabold text-primary-600">
                     {formatCurrency(order.totalAmount)}
                   </span>
+                  {(order.paymentStatus === 'success' || order.invoice?.url) && (
+                    <button
+                      onClick={() => handleDownloadInvoice(order)}
+                      disabled={downloadingInvoiceId === order._id}
+                      className="p-2.5 bg-white border border-emerald-200 text-emerald-700 hover:text-emerald-800 hover:border-emerald-300 hover:bg-emerald-50 rounded-xl transition-all shadow-sm disabled:opacity-50"
+                      title={downloadingInvoiceId === order._id ? 'Downloading invoice' : 'Download invoice'}
+                    >
+                      <ArrowDownTrayIcon className="h-5 w-5" />
+                    </button>
+                  )}
                   <Link
                     to={`/orders/${order._id}`}
                     className="p-2.5 bg-white border border-secondary-200 text-secondary-700 hover:text-primary-600 hover:border-primary-200 hover:bg-primary-50 rounded-xl transition-all shadow-sm"

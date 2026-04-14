@@ -7,6 +7,13 @@ export const paymentsApi = {
     return response.data;
   },
 
+  // Download invoice PDF for an order
+  downloadInvoice: async (orderId) => {
+    return axios.get(`/orders/${orderId}/invoice`, {
+      responseType: 'blob',
+    });
+  },
+
   // Get payment by ID
   getPaymentById: async (id) => {
     const response = await axios.get(`/payments/${id}`);

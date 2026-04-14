@@ -4,6 +4,7 @@ import AppError from '../utils/AppError.js';
 import { createRazorpayOrder, verifyRazorpayPayment } from '../config/razorpay.js';
 import { PAYMENT_STATUS } from '../config/constants.js';
 import mongoose from 'mongoose';
+import InvoiceService from './invoiceService.js';
 
 class PaymentService {
   // Create payment for order
@@ -89,6 +90,14 @@ class PaymentService {
       );
 
       if (session) await session.commitTransaction();
+
+      // Generate & deliver invoice (non-blocking — runs after transaction commits)
+      setImmediate(() => {
+        InvoiceService.generateAndDeliverInvoice(payment.order).catch((err) =>
+          console.error('[PaymentService] Invoice generation error:', err)
+        );
+      });
+
       return payment;
     } catch (error) {
       if (session) await session.abortTransaction();
@@ -154,6 +163,13 @@ class PaymentService {
         },
         { session }
       );
+
+      // Generate invoice (non-blocking)
+      setImmediate(() => {
+        InvoiceService.generateAndDeliverInvoice(paymentRecord.order).catch((err) =>
+          console.error('[PaymentService] Webhook invoice error:', err)
+        );
+      });
     }
   }
 

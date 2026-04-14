@@ -14,11 +14,13 @@ import {
   PrinterIcon,
   ShareIcon,
   ChatBubbleLeftIcon,
+  ArrowDownTrayIcon,
 } from '@heroicons/react/24/outline';
 import { CheckCircleIcon as CheckCircleIconSolid } from '@heroicons/react/24/solid';
 import { ordersApi } from '../../api/orders';
+import { paymentsApi } from '../../api/payments';
 import { useAuth } from '../../context/AuthContext';
-import { formatCurrency, formatDate, formatRelativeTime } from '../../utils/helpers';
+import { downloadBlob, formatCurrency, formatDate, formatRelativeTime, getFilenameFromDisposition, parseError } from '../../utils/helpers';
 import { ORDER_STATUS, ORDER_STATUS_COLORS, PAYMENT_STATUS_COLORS, FULFILLMENT_TYPE } from '../../utils/constants';
 import toast from 'react-hot-toast';
 
@@ -48,6 +50,7 @@ const OrderDetails = () => {
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [cancelling, setCancelling] = useState(false);
+  const [downloadingInvoice, setDownloadingInvoice] = useState(false);
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [cancelReason, setCancelReason] = useState('');
   const [trackingInfo, setTrackingInfo] = useState(null);
@@ -144,6 +147,22 @@ const OrderDetails = () => {
     }
   };
 
+  const handleDownloadInvoice = async () => {
+    try {
+      setDownloadingInvoice(true);
+      const response = await paymentsApi.downloadInvoice(id);
+      const filename =
+        getFilenameFromDisposition(response.headers['content-disposition']) ||
+        `invoice-${order.orderNumber}.pdf`;
+
+      downloadBlob(response.data, filename);
+    } catch (error) {
+      toast.error(parseError(error) || 'Failed to download invoice');
+    } finally {
+      setDownloadingInvoice(false);
+    }
+  };
+
   const getTimelineIcon = (status) => {
     switch (status) {
       case 'completed':
@@ -176,6 +195,7 @@ const OrderDetails = () => {
   const isCustomer = order.customer._id === user?._id;
   const isShopOwner = user && order.shop && (order.shop.owner === user._id || order.shop.owner?._id === user._id);
   const canCancel = [ORDER_STATUS.REQUESTED, ORDER_STATUS.ACCEPTED, ORDER_STATUS.PREPARING].includes(order.status) && isCustomer;
+  const canDownloadInvoice = order.paymentStatus === 'success' || Boolean(order.invoice?.url);
 
   // Build progress steps based on fulfillment type
   const isPickup = order.fulfillmentType === FULFILLMENT_TYPE.PICKUP;
@@ -316,6 +336,16 @@ const OrderDetails = () => {
                   className="px-4 py-2 border border-primary-600 text-primary-600 rounded-lg hover:bg-primary-50"
                 >
                   Contact Customer
+                </button>
+              )}
+              {canDownloadInvoice && (
+                <button
+                  onClick={handleDownloadInvoice}
+                  disabled={downloadingInvoice}
+                  className="px-4 py-2 border border-emerald-600 text-emerald-700 rounded-lg hover:bg-emerald-50 disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center"
+                >
+                  <ArrowDownTrayIcon className="h-5 w-5 mr-2" />
+                  {downloadingInvoice ? 'Downloading...' : 'Download Invoice'}
                 </button>
               )}
             </div>

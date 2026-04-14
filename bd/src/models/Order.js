@@ -39,6 +39,32 @@ const orderItemSchema = new mongoose.Schema({
   },
 });
 
+const invoiceFileSchema = new mongoose.Schema(
+  {
+    data: {
+      type: Buffer,
+      select: false,
+    },
+    contentType: {
+      type: String,
+      default: 'application/pdf',
+    },
+    filename: String,
+    size: Number,
+  },
+  { _id: false }
+);
+
+const invoiceSchema = new mongoose.Schema(
+  {
+    url: String,
+    number: String,
+    generatedAt: Date,
+    file: invoiceFileSchema,
+  },
+  { _id: false }
+);
+
 const orderSchema = new mongoose.Schema(
   {
     orderNumber: {
@@ -165,6 +191,7 @@ const orderSchema = new mongoose.Schema(
       ref: 'User',
     },
     cancelledAt: Date,
+    invoice: invoiceSchema,
     isRated: {
       type: Boolean,
       default: false,

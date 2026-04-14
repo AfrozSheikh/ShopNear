@@ -74,6 +74,29 @@ export const downloadFile = (data, filename, type = 'text/csv') => {
   window.URL.revokeObjectURL(url);
 };
 
+export const getFilenameFromDisposition = (contentDisposition) => {
+  if (!contentDisposition) return null;
+
+  const utf8Match = contentDisposition.match(/filename\*=UTF-8''([^;]+)/i);
+  if (utf8Match?.[1]) {
+    return decodeURIComponent(utf8Match[1]);
+  }
+
+  const standardMatch = contentDisposition.match(/filename="?([^"]+)"?/i);
+  return standardMatch?.[1] || null;
+};
+
+export const downloadBlob = (blob, filename = 'download') => {
+  const url = window.URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  window.URL.revokeObjectURL(url);
+};
+
 // Copy to clipboard
 export const copyToClipboard = async (text) => {
   try {

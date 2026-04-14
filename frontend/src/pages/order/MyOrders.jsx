@@ -11,10 +11,12 @@ import {
   StarIcon,
   CreditCardIcon,
   BanknotesIcon,
+  ArrowDownTrayIcon,
 } from '@heroicons/react/24/outline';
 import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
 import { ordersApi } from '../../api/orders';
-import { formatCurrency, formatDate, formatRelativeTime } from '../../utils/helpers';
+import { paymentsApi } from '../../api/payments';
+import { downloadBlob, formatCurrency, formatDate, formatRelativeTime, getFilenameFromDisposition, parseError } from '../../utils/helpers';
 import { ORDER_STATUS, ORDER_STATUS_COLORS, FULFILLMENT_TYPE, ORDER_TYPE } from '../../utils/constants';
 import toast from 'react-hot-toast';
 
@@ -39,6 +41,7 @@ const handleImgError = (e) => {
 const MyOrders = () => {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [downloadingInvoiceId, setDownloadingInvoiceId] = useState(null);
   const [activeTab, setActiveTab] = useState('all');
   const [stats, setStats] = useState({
     total: 0,
@@ -158,6 +161,22 @@ const MyOrders = () => {
       fetchOrders();
     } catch (error) {
       toast.error(error.response?.data?.message || 'Failed to cancel order');
+    }
+  };
+
+  const handleDownloadInvoice = async (order) => {
+    try {
+      setDownloadingInvoiceId(order._id);
+      const response = await paymentsApi.downloadInvoice(order._id);
+      const filename =
+        getFilenameFromDisposition(response.headers['content-disposition']) ||
+        `invoice-${order.orderNumber}.pdf`;
+
+      downloadBlob(response.data, filename);
+    } catch (error) {
+      toast.error(parseError(error) || 'Failed to download invoice');
+    } finally {
+      setDownloadingInvoiceId(null);
     }
   };
 
@@ -398,6 +417,19 @@ const MyOrders = () => {
                       )}
                     </div>
                     <div className="flex items-center space-x-3">
+                      {(order.paymentStatus === 'success' || order.invoice?.url) && (
+                        <button
+                          onClick={() => handleDownloadInvoice(order)}
+                          disabled={downloadingInvoiceId === order._id}
+                          className="inline-flex items-center space-x-1 text-emerald-600 hover:text-emerald-700 disabled:opacity-50"
+                          title="Download invoice"
+                        >
+                          <ArrowDownTrayIcon className="h-4 w-4" />
+                          <span className="text-sm">
+                            {downloadingInvoiceId === order._id ? 'Downloading...' : 'Invoice'}
+                          </span>
+                        </button>
+                      )}
                       {[ORDER_STATUS.REQUESTED, ORDER_STATUS.ACCEPTED].includes(order.status) && (
                         <button
                           onClick={() => handleCancelOrder(order._id)}

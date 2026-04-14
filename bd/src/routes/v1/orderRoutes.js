@@ -12,6 +12,7 @@ import {
   rateOrder,
   updateFulfillmentStatus,
 } from '../../controllers/orderController.js';
+import { downloadInvoice } from '../../controllers/invoiceController.js';
 import { protect, restrictTo, checkShopOwnership } from '../../middleware/auth.js';
 import { USER_ROLES } from '../../config/constants.js';
 import {
@@ -78,5 +79,8 @@ router.patch(
 
 // Common routes
 router.get('/:id', validate(objectIdValidation), getOrder);
+
+// Invoice download (customer, shop owner, or admin)
+router.get('/:orderId/invoice', downloadInvoice);
 
 export default router;
