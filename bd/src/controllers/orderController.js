@@ -150,4 +150,15 @@ export const updateFulfillmentStatus = catchAsync(async (req, res, next) => {
     message: `Order status updated to '${status}'`,
     data: { order },
   });
-});
+});
+
+export const recordOrderPayment = catchAsync(async (req, res, next) => {
+  const { orderId, shopId } = req.params;
+  const result = await OrderService.recordManualPayment(orderId, shopId, req.user.id, req.body);
+
+  res.status(201).json({
+    status: 'success',
+    message: 'Payment recorded successfully',
+    data: result,
+  });
+});

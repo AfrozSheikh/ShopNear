@@ -34,6 +34,7 @@ export const ORDER_TYPE = {
 
 export const PAYMENT_STATUS = {
   PENDING: 'pending',
+  PARTIAL: 'partial',
   SUCCESS: 'success',
   FAILED: 'failed',
   REFUNDED: 'refunded',
@@ -42,6 +43,17 @@ export const PAYMENT_STATUS = {
 export const PAYMENT_METHODS = {
   RAZORPAY: 'razorpay',
   CASH: 'cash',
+  PAY_LATER: 'pay_later',
+  UPI: 'upi',
+  CARD: 'card',
+  BANK_TRANSFER: 'bank_transfer',
+};
+
+export const CREDIT_ACCOUNT_STATUS = {
+  REQUESTED: 'requested',
+  APPROVED: 'approved',
+  REJECTED: 'rejected',
+  SUSPENDED: 'suspended',
 };
 
 export const BUSINESS_CATEGORIES = [
@@ -120,7 +132,15 @@ export const ORDER_STATUS_COLORS = {
 
 export const PAYMENT_STATUS_COLORS = {
   pending: 'bg-yellow-100 text-yellow-800',
+  partial: 'bg-amber-100 text-amber-800',
   success: 'bg-green-100 text-green-800',
   failed: 'bg-red-100 text-red-800',
   refunded: 'bg-purple-100 text-purple-800',
+};
+
+export const CREDIT_ACCOUNT_STATUS_COLORS = {
+  requested: 'bg-amber-100 text-amber-800',
+  approved: 'bg-emerald-100 text-emerald-800',
+  rejected: 'bg-red-100 text-red-800',
+  suspended: 'bg-slate-100 text-slate-700',
 };

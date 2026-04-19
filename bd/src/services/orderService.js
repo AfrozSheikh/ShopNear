@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import Order from '../models/Order.js';
 import Product from '../models/Product.js';
 import Shop from '../models/Shop.js';
@@ -5,13 +6,91 @@ import User from '../models/User.js';
 import Payment from '../models/Payment.js';
 import InventoryService from './inventoryService.js';
 import PaymentService from './paymentService.js';
+import CreditAccountService from './creditAccountService.js';
 import EmailService from './emailService.js';
 import AppError from '../utils/AppError.js';
 import AuditLog from '../models/AuditLog.js';
-import mongoose from 'mongoose';
-import { ORDER_STATUS, PAYMENT_STATUS, FULFILLMENT_TYPE, ORDER_TYPE } from '../config/constants.js';
+import {
+  ORDER_STATUS,
+  FULFILLMENT_TYPE,
+  ORDER_TYPE,
+  PAYMENT_METHODS,
+  PAYMENT_STATUS,
+} from '../config/constants.js';
 
 class OrderService {
+  async backfillLegacyOrderLedgers(match) {
+    const legacyOrders = await Order.find({
+      $and: [
+        match,
+        {
+          $or: [
+            { amountPaid: { $exists: false } },
+            { amountDue: { $exists: false } },
+            { paymentSummary: { $exists: false } },
+          ],
+        },
+      ],
+    })
+      .select('_id')
+      .limit(100)
+      .lean();
+
+    for (const order of legacyOrders) {
+      await PaymentService.syncOrderPaymentLedger(order._id);
+    }
+  }
+
+  async getOrderSummary(match) {
+    const [summary] = await Order.aggregate([
+      { $match: match },
+      {
+        $group: {
+          _id: null,
+          totalOrders: { $sum: 1 },
+          totalAmount: { $sum: '$totalAmount' },
+          totalPaid: { $sum: '$amountPaid' },
+          totalDue: { $sum: '$amountDue' },
+          totalRefunded: { $sum: '$amountRefunded' },
+          openOrdersCount: {
+            $sum: {
+              $cond: [
+                {
+                  $and: [
+                    { $gt: ['$amountDue', 0] },
+                    {
+                      $not: [
+                        { $in: ['$status', [ORDER_STATUS.CANCELLED, ORDER_STATUS.REJECTED]] },
+                      ],
+                    },
+                  ],
+                },
+                1,
+                0,
+              ],
+            },
+          },
+        },
+      },
+    ]);
+
+    return summary || {
+      totalOrders: 0,
+      totalAmount: 0,
+      totalPaid: 0,
+      totalDue: 0,
+      totalRefunded: 0,
+      openOrdersCount: 0,
+    };
+  }
+
+  async getCustomerShopSummary(customerId, shopId) {
+    return this.getOrderSummary({
+      customer: new mongoose.Types.ObjectId(customerId),
+      shop: new mongoose.Types.ObjectId(shopId),
+    });
+  }
+
   // Create order
   async createOrder(userId, orderData) {
     const useTransaction = process.env.ENABLE_TRANSACTIONS === 'true';
@@ -21,7 +100,6 @@ class OrderService {
     try {
       const { shopId, items, paymentMethod, deliveryDetails, fulfillmentType, orderType } = orderData;
 
-      // Check if shop exists and is active
       const shop = await Shop.findOne({
         _id: shopId,
         status: 'approved',
@@ -32,12 +110,11 @@ class OrderService {
         throw new AppError('Shop not found or inactive', 404);
       }
 
-      // Auto-fill delivery address from user's default saved address if not provided
       if (!deliveryDetails?.address?.street) {
         const customer = await User.findById(userId).select('addresses');
-        const defaultAddr = customer?.addresses?.find((a) => a.isDefault) || customer?.addresses?.[0];
+        const defaultAddr = customer?.addresses?.find((address) => address.isDefault) || customer?.addresses?.[0];
         if (defaultAddr) {
-          if (!deliveryDetails) {
+          if (!orderData.deliveryDetails) {
             orderData.deliveryDetails = { address: {} };
           }
           orderData.deliveryDetails.address = {
@@ -48,15 +125,11 @@ class OrderService {
             fullAddress: `${defaultAddr.street}, ${defaultAddr.city}, ${defaultAddr.state} - ${defaultAddr.pincode}`,
           };
         }
-      } else if (deliveryDetails?.address) {
-        // Build fullAddress string from structured fields
-        const a = deliveryDetails.address;
-        if (!a.fullAddress && a.street) {
-          deliveryDetails.address.fullAddress = `${a.street}, ${a.city || ''}, ${a.state || ''} - ${a.pincode || ''}`;
-        }
+      } else if (deliveryDetails?.address && !deliveryDetails.address.fullAddress && deliveryDetails.address.street) {
+        deliveryDetails.address.fullAddress =
+          `${deliveryDetails.address.street}, ${deliveryDetails.address.city || ''}, ${deliveryDetails.address.state || ''} - ${deliveryDetails.address.pincode || ''}`;
       }
 
-      // Validate and get product details
       const orderItems = [];
       let subtotal = 0;
 
@@ -89,52 +162,66 @@ class OrderService {
         subtotal += totalPrice;
       }
 
-      // Reserve inventory
-      await InventoryService.reserveInventory(shopId, items, session);
-
-      // Calculate totals
       const taxTotal = orderItems.reduce((sum, item) => sum + item.taxAmount, 0);
       const deliveryCharge = orderData.deliveryCharge != null ? Number(orderData.deliveryCharge) : 0;
-      const totalAmount = subtotal + taxTotal + deliveryCharge;
+      const effectiveDeliveryCharge = fulfillmentType === FULFILLMENT_TYPE.PICKUP ? 0 : deliveryCharge;
+      const totalAmount = subtotal + taxTotal + effectiveDeliveryCharge;
+      let creditAccount = null;
 
-      // Create order
-      const order = await Order.create([{
+      if (paymentMethod === PAYMENT_METHODS.PAY_LATER) {
+        creditAccount = await CreditAccountService.assertEligibleForPayLater(
+          userId,
+          shopId,
+          totalAmount,
+          session
+        );
+      }
+
+      await InventoryService.reserveInventory(shopId, items, session);
+
+      const [order] = await Order.create([{
         customer: userId,
         shop: shopId,
+        creditAccount: creditAccount?._id,
         items: orderItems,
         subtotal,
         taxTotal,
-        deliveryCharge: fulfillmentType === FULFILLMENT_TYPE.PICKUP ? 0 : deliveryCharge,
-        totalAmount: fulfillmentType === FULFILLMENT_TYPE.PICKUP ? subtotal + taxTotal : subtotal + taxTotal + deliveryCharge,
+        deliveryCharge: effectiveDeliveryCharge,
+        totalAmount,
         paymentMethod,
+        paymentStatus: PAYMENT_STATUS.PENDING,
+        amountPaid: 0,
+        amountRefunded: 0,
+        amountDue: totalAmount,
         fulfillmentType: fulfillmentType || FULFILLMENT_TYPE.DELIVERY,
         orderType: orderType || ORDER_TYPE.SINGLE,
-        deliveryDetails: fulfillmentType === FULFILLMENT_TYPE.PICKUP ? null : deliveryDetails,
+        deliveryDetails: fulfillmentType === FULFILLMENT_TYPE.PICKUP ? { contactNumber: deliveryDetails?.contactNumber } : deliveryDetails,
         status: ORDER_STATUS.REQUESTED,
       }], { session });
 
-      // Handle payment if online
       let payment = null;
       if (paymentMethod === 'razorpay') {
-        payment = await PaymentService.createPayment(order[0], session);
+        payment = await PaymentService.createPayment(order, session);
       }
 
-      // Send confirmation email
+      if (paymentMethod === PAYMENT_METHODS.PAY_LATER && creditAccount) {
+        await CreditAccountService.syncAccountLedger(creditAccount._id, session);
+      }
+
       const user = await User.findById(userId);
       if (user) {
         try {
-          await EmailService.sendOrderConfirmationEmail(user.email, order[0]);
+          await EmailService.sendOrderConfirmationEmail(user.email, order);
         } catch (error) {
           console.error('Failed to send order confirmation email:', error);
         }
       }
 
-      // Audit log
       await AuditLog.log({
         user: { _id: userId },
         action: 'create',
         entityType: 'Order',
-        entityId: order[0]._id,
+        entityId: order._id,
         changes: { after: orderData },
         metadata: { method: 'createOrder' },
         shop: shopId,
@@ -143,7 +230,7 @@ class OrderService {
       if (session) await session.commitTransaction();
 
       return {
-        order: order[0],
+        order,
         payment: payment ? {
           id: payment._id,
           razorpayOrderId: payment.gatewayDetails?.razorpayOrderId,
@@ -160,25 +247,15 @@ class OrderService {
 
   // Get orders for customer
   async getCustomerOrders(userId, query = {}) {
-    const {
-      page = 1,
-      limit = 10,
-      status,
-      fromDate,
-      toDate,
-    } = query;
+    const { page = 1, limit = 10, status, fromDate, toDate } = query;
+    const pageNumber = parseInt(page, 10);
+    const limitNumber = parseInt(limit, 10);
+    const skip = (pageNumber - 1) * limitNumber;
 
-    const skip = (page - 1) * limit;
-
-    // Build filter
     const filter = { customer: userId };
-    
+
     if (status) {
-      if (status.includes(',')) {
-        filter.status = { $in: status.split(',') };
-      } else {
-        filter.status = status;
-      }
+      filter.status = status.includes(',') ? { $in: status.split(',') } : status;
     }
 
     if (fromDate || toDate) {
@@ -187,48 +264,42 @@ class OrderService {
       if (toDate) filter.createdAt.$lte = new Date(toDate);
     }
 
-    const [orders, total] = await Promise.all([
+    await this.backfillLegacyOrderLedgers({ customer: userId });
+
+    const [orders, total, summary] = await Promise.all([
       Order.find(filter)
         .populate('shop', 'name address images')
         .sort({ createdAt: -1 })
         .skip(skip)
-        .limit(parseInt(limit))
+        .limit(limitNumber)
         .lean(),
       Order.countDocuments(filter),
+      this.getOrderSummary({ customer: new mongoose.Types.ObjectId(userId), ...(filter.status ? { status: filter.status } : {}) }),
     ]);
 
     return {
       orders,
+      summary,
       pagination: {
-        page: parseInt(page),
-        limit: parseInt(limit),
+        page: pageNumber,
+        limit: limitNumber,
         total,
-        pages: Math.ceil(total / limit),
+        pages: Math.ceil(total / limitNumber),
       },
     };
   }
 
   // Get orders for shop
   async getShopOrders(shopId, query = {}) {
-    const {
-      page = 1,
-      limit = 10,
-      status,
-      fromDate,
-      toDate,
-    } = query;
+    const { page = 1, limit = 10, status, fromDate, toDate, search } = query;
+    const pageNumber = parseInt(page, 10);
+    const limitNumber = parseInt(limit, 10);
+    const skip = (pageNumber - 1) * limitNumber;
 
-    const skip = (page - 1) * limit;
-
-    // Build filter
     const filter = { shop: shopId };
-    
+
     if (status) {
-      if (status.includes(',')) {
-        filter.status = { $in: status.split(',') };
-      } else {
-        filter.status = status;
-      }
+      filter.status = status.includes(',') ? { $in: status.split(',') } : status;
     }
 
     if (fromDate || toDate) {
@@ -237,32 +308,58 @@ class OrderService {
       if (toDate) filter.createdAt.$lte = new Date(toDate);
     }
 
-    const [orders, total] = await Promise.all([
+    if (search) {
+      const regex = new RegExp(search.trim(), 'i');
+      const matchedCustomers = await User.find({
+        $or: [
+          { fullName: regex },
+          { email: regex },
+          { phone: regex },
+        ],
+      }).select('_id');
+
+      const customerIds = matchedCustomers.map((customer) => customer._id);
+      filter.$or = [{ orderNumber: regex }];
+      if (customerIds.length) {
+        filter.$or.push({ customer: { $in: customerIds } });
+      }
+    }
+
+    await this.backfillLegacyOrderLedgers({ shop: shopId });
+
+    const [orders, total, summary] = await Promise.all([
       Order.find(filter)
         .populate('customer', 'fullName email phone')
         .sort({ createdAt: -1 })
         .skip(skip)
-        .limit(parseInt(limit))
+        .limit(limitNumber)
         .lean(),
       Order.countDocuments(filter),
+      this.getOrderSummary({ shop: new mongoose.Types.ObjectId(shopId) }),
     ]);
 
     return {
       orders,
+      summary,
       pagination: {
-        page: parseInt(page),
-        limit: parseInt(limit),
+        page: pageNumber,
+        limit: limitNumber,
         total,
-        pages: Math.ceil(total / limit),
+        pages: Math.ceil(total / limitNumber),
       },
     };
   }
 
   // Get order by ID
   async getOrderById(orderId, userId, userRole) {
+    const existingOrder = await Order.findById(orderId).select('amountPaid amountDue paymentSummary');
+    if (existingOrder && (existingOrder.amountPaid == null || existingOrder.amountDue == null || !existingOrder.paymentSummary)) {
+      await PaymentService.syncOrderPaymentLedger(orderId);
+    }
+
     const order = await Order.findById(orderId)
       .populate('customer', 'fullName email phone')
-      .populate('shop', 'name address contactNumber owner')
+      .populate('shop', 'name address contactNumber owner images')
       .populate('items.product', 'name price unit category images')
       .lean();
 
@@ -270,16 +367,26 @@ class OrderService {
       throw new AppError('Order not found', 404);
     }
 
-    // Check authorization
-    const isCustomer = order.customer._id.toString() === userId;
-    const isShopOwner = order.shop.owner?.toString() === userId;
+    const customerId = order.customer?._id?.toString();
+    const shopOwnerId = order.shop?.owner?.toString();
+    const isCustomer = customerId === userId;
+    const isShopOwner = shopOwnerId === userId;
     const isAdmin = userRole === 'admin';
 
     if (!isCustomer && !isShopOwner && !isAdmin) {
       throw new AppError('You are not authorized to view this order', 403);
     }
 
-    return order;
+    const [payments, customerShopSummary] = await Promise.all([
+      PaymentService.getOrderPayments(orderId),
+      this.getCustomerShopSummary(customerId, order.shop._id.toString()),
+    ]);
+
+    return {
+      ...order,
+      payments,
+      customerShopSummary,
+    };
   }
 
   // Accept order (shop owner)
@@ -299,27 +406,14 @@ class OrderService {
         throw new AppError('Order not found or cannot be accepted', 404);
       }
 
-      // Confirm inventory reservation
-      const items = order.items.map(item => ({
+      const items = order.items.map((item) => ({
         productId: item.product,
         quantity: item.quantity,
       }));
 
       await InventoryService.confirmReservation(shopId, items, session);
-
-      // Update order
       await order.accept(userId);
 
-      // Update payment if any
-      if (order.paymentMethod === 'razorpay' && order.paymentStatus === 'pending') {
-        await Payment.findOneAndUpdate(
-          { order: orderId },
-          { status: PAYMENT_STATUS.SUCCESS },
-          { session }
-        );
-      }
-
-      // Audit log
       await AuditLog.log({
         user: { _id: userId },
         action: 'order_status_change',
@@ -357,26 +451,28 @@ class OrderService {
         throw new AppError('Order not found or cannot be rejected', 404);
       }
 
-      // Release inventory reservation
-      const items = order.items.map(item => ({
+      const items = order.items.map((item) => ({
         productId: item.product,
         quantity: item.quantity,
       }));
 
       await InventoryService.releaseReservation(shopId, items, session);
-
-      // Update order
       await order.reject(userId, reason);
 
-      // Handle refund if payment was made
-      if (order.paymentStatus === 'success') {
-        const payment = await Payment.findOne({ order: orderId }).session(session);
-        if (payment) {
-          await PaymentService.processRefund(payment._id, userId, 'Order rejected by shop', session);
-        }
+      const successfulPayments = await Payment.find({
+        order: orderId,
+        status: PAYMENT_STATUS.SUCCESS,
+      }).session(session);
+
+      for (const payment of successfulPayments) {
+        await PaymentService.processRefund(payment._id, userId, 'Order rejected by shop', session);
       }
 
-      // Audit log
+      await PaymentService.syncOrderPaymentLedger(orderId, session);
+      if (order.paymentMethod === PAYMENT_METHODS.PAY_LATER) {
+        await CreditAccountService.syncCustomerShopAccount(shopId, order.customer, session);
+      }
+
       await AuditLog.log({
         user: { _id: userId },
         action: 'order_status_change',
@@ -407,22 +503,21 @@ class OrderService {
       const order = await Order.findOne({
         _id: orderId,
         shop: shopId,
-        status: ORDER_STATUS.ACCEPTED,
       }).session(session);
 
       if (!order) {
         throw new AppError('Order not found or cannot be completed', 404);
       }
 
+      const previousStatus = order.status;
       await order.complete();
 
-      // Audit log
       await AuditLog.log({
         user: { _id: userId },
         action: 'order_status_change',
         entityType: 'Order',
         entityId: order._id,
-        changes: { before: { status: ORDER_STATUS.ACCEPTED }, after: { status: ORDER_STATUS.COMPLETED } },
+        changes: { before: { status: previousStatus }, after: { status: ORDER_STATUS.COMPLETED } },
         metadata: { method: 'completeOrder' },
         shop: shopId,
       }, session);
@@ -454,33 +549,35 @@ class OrderService {
         throw new AppError('Order not found or cannot be cancelled', 404);
       }
 
-      // Release inventory if in a reservable state
-      if ([ORDER_STATUS.REQUESTED, ORDER_STATUS.ACCEPTED, ORDER_STATUS.PREPARING].includes(order.status)) {
-        const items = order.items.map(item => ({
-          productId: item.product,
-          quantity: item.quantity,
-        }));
+      const items = order.items.map((item) => ({
+        productId: item.product,
+        quantity: item.quantity,
+      }));
 
-        await InventoryService.releaseReservation(order.shop, items, session);
-      }
-
+      const previousStatus = order.status;
+      await InventoryService.releaseReservation(order.shop, items, session);
       await order.cancel(userId, reason);
 
-      // Handle refund if payment was made
-      if (order.paymentStatus === 'success') {
-        const payment = await Payment.findOne({ order: orderId }).session(session);
-        if (payment) {
-          await PaymentService.processRefund(payment._id, userId, 'Order cancelled by customer', session);
-        }
+      const successfulPayments = await Payment.find({
+        order: orderId,
+        status: PAYMENT_STATUS.SUCCESS,
+      }).session(session);
+
+      for (const payment of successfulPayments) {
+        await PaymentService.processRefund(payment._id, userId, 'Order cancelled by customer', session);
       }
 
-      // Audit log
+      await PaymentService.syncOrderPaymentLedger(orderId, session);
+      if (order.paymentMethod === PAYMENT_METHODS.PAY_LATER) {
+        await CreditAccountService.syncCustomerShopAccount(order.shop, order.customer, session);
+      }
+
       await AuditLog.log({
         user: { _id: userId },
         action: 'order_status_change',
         entityType: 'Order',
         entityId: order._id,
-        changes: { before: { status: order.status }, after: { status: ORDER_STATUS.CANCELLED } },
+        changes: { before: { status: previousStatus }, after: { status: ORDER_STATUS.CANCELLED } },
         metadata: { method: 'cancelOrder', reason },
         shop: order.shop,
       }, session);
@@ -495,7 +592,61 @@ class OrderService {
     }
   }
 
-  // Update fulfillment status (shop owner advances order through lifecycle)
+  async recordManualPayment(orderId, shopId, userId, paymentData) {
+    const useTransaction = process.env.ENABLE_TRANSACTIONS === 'true';
+    const session = useTransaction ? await mongoose.startSession() : null;
+    if (session) session.startTransaction();
+
+    try {
+      const order = await Order.findOne({
+        _id: orderId,
+        shop: shopId,
+      }).session(session);
+
+      if (!order) {
+        throw new AppError('Order not found', 404);
+      }
+
+      const previousPaid = order.amountPaid;
+      const previousDue = order.amountDue;
+      const result = await PaymentService.recordManualPayment(order, {
+        ...paymentData,
+        recordedBy: userId,
+      }, session);
+
+      await AuditLog.log({
+        user: { _id: userId },
+        action: 'payment',
+        entityType: 'Order',
+        entityId: order._id,
+        changes: {
+          before: { amountPaid: previousPaid, amountDue: previousDue },
+          after: { amountPaid: result.order.amountPaid, amountDue: result.order.amountDue },
+        },
+        metadata: {
+          method: 'recordManualPayment',
+          paymentId: result.payment._id,
+          amount: result.payment.amount,
+          paymentMethod: result.payment.method,
+        },
+        shop: shopId,
+      }, session);
+
+      if (order.paymentMethod === PAYMENT_METHODS.PAY_LATER) {
+        await CreditAccountService.syncCustomerShopAccount(order.shop, order.customer, session);
+      }
+
+      if (session) await session.commitTransaction();
+      return result;
+    } catch (error) {
+      if (session) await session.abortTransaction();
+      throw error;
+    } finally {
+      if (session) session.endSession();
+    }
+  }
+
+  // Update fulfillment status
   async updateFulfillmentStatus(orderId, shopId, userId, newStatus) {
     const useTransaction = process.env.ENABLE_TRANSACTIONS === 'true';
     const session = useTransaction ? await mongoose.startSession() : null;
@@ -511,6 +662,7 @@ class OrderService {
         throw new AppError('Order not found', 404);
       }
 
+      const previousStatus = order.status;
       const validTransitions = {
         [ORDER_STATUS.ACCEPTED]: [ORDER_STATUS.PREPARING],
         [ORDER_STATUS.PREPARING]: [ORDER_STATUS.READY_FOR_PICKUP, ORDER_STATUS.OUT_FOR_DELIVERY],
@@ -520,13 +672,9 @@ class OrderService {
 
       const allowed = validTransitions[order.status] || [];
       if (!allowed.includes(newStatus)) {
-        throw new AppError(
-          `Cannot transition order from '${order.status}' to '${newStatus}'`,
-          400
-        );
+        throw new AppError(`Cannot transition order from '${order.status}' to '${newStatus}'`, 400);
       }
 
-      // Validate fulfillment type compatibility
       if (newStatus === ORDER_STATUS.READY_FOR_PICKUP && order.fulfillmentType !== FULFILLMENT_TYPE.PICKUP) {
         throw new AppError('Ready-for-pickup is only valid for pickup orders', 400);
       }
@@ -545,20 +693,18 @@ class OrderService {
           await order.markOutForDelivery();
           break;
         case ORDER_STATUS.COMPLETED:
-          // For completion from pickup/delivery states, also confirm inventory if not already done
           await order.complete();
           break;
         default:
           throw new AppError('Invalid status', 400);
       }
 
-      // Audit log
       await AuditLog.log({
         user: { _id: userId },
         action: 'order_status_change',
         entityType: 'Order',
         entityId: order._id,
-        changes: { before: { status: order.status }, after: { status: newStatus } },
+        changes: { before: { status: previousStatus }, after: { status: newStatus } },
         metadata: { method: 'updateFulfillmentStatus', newStatus },
         shop: shopId,
       }, session);
@@ -585,20 +731,19 @@ class OrderService {
       case 'week':
         startDate = new Date(now.setDate(now.getDate() - 7));
         break;
-      case 'month':
-        startDate = new Date(now.setMonth(now.getMonth() - 1));
-        break;
       case 'year':
         startDate = new Date(now.setFullYear(now.getFullYear() - 1));
         break;
+      case 'month':
       default:
         startDate = new Date(now.setMonth(now.getMonth() - 1));
+        break;
     }
 
-    const pipeline = [
+    const [statistics] = await Order.aggregate([
       {
         $match: {
-          shop: mongoose.Types.ObjectId(shopId),
+          shop: new mongoose.Types.ObjectId(shopId),
           createdAt: { $gte: startDate },
         },
       },
@@ -607,33 +752,35 @@ class OrderService {
           _id: null,
           totalOrders: { $sum: 1 },
           totalRevenue: { $sum: '$totalAmount' },
+          totalCollected: { $sum: '$amountPaid' },
+          totalOutstanding: { $sum: '$amountDue' },
           completedOrders: {
-            $sum: { $cond: [{ $eq: ['$status', 'completed'] }, 1, 0] },
+            $sum: { $cond: [{ $eq: ['$status', ORDER_STATUS.COMPLETED] }, 1, 0] },
           },
           cancelledOrders: {
-            $sum: { $cond: [{ $eq: ['$status', 'cancelled'] }, 1, 0] },
+            $sum: { $cond: [{ $eq: ['$status', ORDER_STATUS.CANCELLED] }, 1, 0] },
           },
           rejectedOrders: {
-            $sum: { $cond: [{ $eq: ['$status', 'rejected'] }, 1, 0] },
+            $sum: { $cond: [{ $eq: ['$status', ORDER_STATUS.REJECTED] }, 1, 0] },
           },
           averageOrderValue: { $avg: '$totalAmount' },
         },
       },
-    ];
-
-    const [statistics] = await Order.aggregate(pipeline);
+    ]);
 
     return {
       period,
       startDate,
-      ...statistics || {
+      ...(statistics || {
         totalOrders: 0,
         totalRevenue: 0,
+        totalCollected: 0,
+        totalOutstanding: 0,
         completedOrders: 0,
         cancelledOrders: 0,
         rejectedOrders: 0,
         averageOrderValue: 0,
-      },
+      }),
     };
   }
 
@@ -662,7 +809,6 @@ class OrderService {
 
     await order.save();
 
-    // Update shop rating
     const shop = await Shop.findById(order.shop);
     if (shop) {
       await shop.updateRating(rating);

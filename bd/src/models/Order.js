@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { ORDER_STATUS, FULFILLMENT_TYPE, ORDER_TYPE } from '../config/constants.js';
+import { ORDER_STATUS, FULFILLMENT_TYPE, ORDER_TYPE, PAYMENT_METHODS } from '../config/constants.js';
 import { nanoid } from 'nanoid';
 
 const orderItemSchema = new mongoose.Schema({
@@ -84,6 +84,11 @@ const orderSchema = new mongoose.Schema(
       required: true,
       index: true,
     },
+    creditAccount: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'CreditAccount',
+      index: true,
+    },
     items: [orderItemSchema],
     status: {
       type: String,
@@ -144,14 +149,41 @@ const orderSchema = new mongoose.Schema(
     },
     paymentMethod: {
       type: String,
-      enum: ['razorpay', 'cash'],
+      enum: Object.values(PAYMENT_METHODS),
       required: true,
     },
     paymentStatus: {
       type: String,
-      enum: ['pending', 'success', 'failed', 'refunded'],
+      enum: ['pending', 'partial', 'success', 'failed', 'refunded'],
       default: 'pending',
       index: true,
+    },
+    amountPaid: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    amountRefunded: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    amountDue: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    paymentSummary: {
+      totalTransactions: {
+        type: Number,
+        default: 0,
+      },
+      successfulTransactions: {
+        type: Number,
+        default: 0,
+      },
+      lastPaymentAt: Date,
+      lastPaymentMethod: String,
     },
     paymentDetails: {
       razorpayOrderId: String,
@@ -230,6 +262,10 @@ orderSchema.pre('save', function (next) {
       updatedAt: new Date(),
     });
   }
+
+  if (this.isModified('totalAmount') && !this.isModified('amountDue')) {
+    this.amountDue = Math.max(this.totalAmount - (this.amountPaid || 0), 0);
+  }
   next();
 });
 
@@ -238,6 +274,7 @@ orderSchema.methods.calculateTotals = function () {
   this.subtotal = this.items.reduce((sum, item) => sum + item.totalPrice, 0);
   this.taxTotal = this.items.reduce((sum, item) => sum + (item.taxAmount || 0), 0);
   this.totalAmount = this.subtotal + this.taxTotal + this.deliveryCharge - this.discountAmount;
+  this.amountDue = this.totalAmount - (this.amountPaid || 0);
 };
 
 // Method to accept order

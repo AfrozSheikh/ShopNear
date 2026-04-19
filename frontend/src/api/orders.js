@@ -66,4 +66,10 @@ export const ordersApi = {
     const response = await axios.patch(`/orders/${orderId}/shop/${shopId}/fulfillment-status`, { status });
     return response.data;
   },
+
+  // Record a collected payment against an order (shop owner)
+  recordOrderPayment: async (orderId, shopId, paymentData) => {
+    const response = await axios.post(`/orders/${orderId}/shop/${shopId}/payments`, paymentData);
+    return response.data;
+  },
 };

@@ -2,36 +2,122 @@ import Payment from '../models/Payment.js';
 import Order from '../models/Order.js';
 import AppError from '../utils/AppError.js';
 import { createRazorpayOrder, verifyRazorpayPayment } from '../config/razorpay.js';
-import { PAYMENT_STATUS } from '../config/constants.js';
+import { ORDER_STATUS, PAYMENT_METHODS, PAYMENT_STATUS } from '../config/constants.js';
 import mongoose from 'mongoose';
 import InvoiceService from './invoiceService.js';
 
 class PaymentService {
+  calculateOrderPaymentSnapshot(order, payments = []) {
+    const grossPaid = payments.reduce((sum, payment) => {
+      if (payment.status !== PAYMENT_STATUS.SUCCESS) {
+        return sum;
+      }
+      return sum + payment.amount;
+    }, 0);
+
+    const refundedAmount = payments.reduce((sum, payment) => {
+      if (payment.status !== PAYMENT_STATUS.REFUNDED) {
+        return sum;
+      }
+      return sum + (payment.refundDetails?.amount || payment.amount || 0);
+    }, 0);
+
+    const amountPaid = Math.max(grossPaid, 0);
+    const lastSuccessfulPayment = [...payments]
+      .filter((payment) => payment.status === PAYMENT_STATUS.SUCCESS)
+      .sort((a, b) => new Date(b.paymentDate || b.createdAt) - new Date(a.paymentDate || a.createdAt))[0];
+
+    const isClosedWithoutDue = [ORDER_STATUS.CANCELLED, ORDER_STATUS.REJECTED].includes(order.status);
+    const rawDue = Math.max((order.totalAmount || 0) - amountPaid, 0);
+    const amountDue = isClosedWithoutDue ? 0 : rawDue;
+
+    const hasFailedPayments = payments.some((payment) => payment.status === PAYMENT_STATUS.FAILED);
+    const hasPendingPayments = payments.some((payment) => payment.status === PAYMENT_STATUS.PENDING);
+
+    let paymentStatus = PAYMENT_STATUS.PENDING;
+    if (refundedAmount > 0 && amountPaid === 0 && isClosedWithoutDue) {
+      paymentStatus = PAYMENT_STATUS.REFUNDED;
+    } else if (amountPaid >= (order.totalAmount || 0) && (order.totalAmount || 0) > 0) {
+      paymentStatus = PAYMENT_STATUS.SUCCESS;
+    } else if (amountPaid > 0) {
+      paymentStatus = PAYMENT_STATUS.PARTIAL;
+    } else if (hasFailedPayments && !hasPendingPayments) {
+      paymentStatus = PAYMENT_STATUS.FAILED;
+    }
+
+    return {
+      amountPaid,
+      amountRefunded: refundedAmount,
+      amountDue,
+      paymentStatus,
+      paymentSummary: {
+        totalTransactions: payments.length,
+        successfulTransactions: payments.filter((payment) => payment.status === PAYMENT_STATUS.SUCCESS).length,
+        lastPaymentAt: lastSuccessfulPayment?.paymentDate || lastSuccessfulPayment?.createdAt || null,
+        lastPaymentMethod: lastSuccessfulPayment?.method || null,
+      },
+    };
+  }
+
+  async syncOrderPaymentLedger(orderId, session = null) {
+    const options = session ? { session } : {};
+    const order = await Order.findById(orderId).session(session);
+
+    if (!order) {
+      throw new AppError('Order not found', 404);
+    }
+
+    const payments = await Payment.find({ order: orderId }).session(session);
+    const snapshot = this.calculateOrderPaymentSnapshot(order, payments);
+
+    order.amountPaid = snapshot.amountPaid;
+    order.amountRefunded = snapshot.amountRefunded;
+    order.amountDue = snapshot.amountDue;
+    order.paymentStatus = snapshot.paymentStatus;
+    order.paymentSummary = snapshot.paymentSummary;
+
+    await order.save(options);
+    return order;
+  }
+
+  async getOrderPayments(orderId) {
+    return Payment.find({ order: orderId })
+      .populate('recordedBy', 'fullName role')
+      .sort({ paymentDate: -1, createdAt: -1 })
+      .lean();
+  }
+
   // Create payment for order
   async createPayment(order, session = null) {
     try {
-      // Create Razorpay order
       const razorpayOrder = await createRazorpayOrder(order.totalAmount);
 
-      // Create payment record
       const paymentData = {
         order: order._id,
         user: order.customer,
+        shop: order.shop,
         amount: order.totalAmount,
         currency: 'INR',
-        method: 'razorpay',
+        method: PAYMENT_METHODS.RAZORPAY,
         status: PAYMENT_STATUS.PENDING,
+        source: 'online_checkout',
+        recordedBy: order.customer,
         gatewayDetails: {
           razorpayOrderId: razorpayOrder.id,
         },
         metadata: {
-          customerEmail: order.deliveryDetails?.email,
           customerPhone: order.deliveryDetails?.contactNumber,
         },
       };
 
       const options = session ? { session } : {};
       const payment = await Payment.create([paymentData], options);
+
+      order.paymentDetails = {
+        ...(order.paymentDetails || {}),
+        razorpayOrderId: razorpayOrder.id,
+      };
+      await order.save(options);
 
       return {
         ...payment[0].toObject(),
@@ -43,6 +129,53 @@ class PaymentService {
     }
   }
 
+  async recordManualPayment(order, paymentData, session = null) {
+    const { amount, method, notes, referenceNumber, recordedBy } = paymentData;
+
+    if (!amount || Number(amount) <= 0) {
+      throw new AppError('Payment amount must be greater than zero', 400);
+    }
+
+    if ([ORDER_STATUS.CANCELLED, ORDER_STATUS.REJECTED].includes(order.status)) {
+      throw new AppError('Payments cannot be recorded for cancelled or rejected orders', 400);
+    }
+
+    await this.syncOrderPaymentLedger(order._id, session);
+    const freshOrder = await Order.findById(order._id).session(session);
+
+    if (!freshOrder) {
+      throw new AppError('Order not found', 404);
+    }
+
+    if (freshOrder.amountDue <= 0) {
+      throw new AppError('This order has already been fully settled', 400);
+    }
+
+    if (Number(amount) > freshOrder.amountDue) {
+      throw new AppError(`Payment cannot exceed pending amount of ${freshOrder.amountDue}`, 400);
+    }
+
+    const options = session ? { session } : {};
+    const [payment] = await Payment.create([{
+      order: freshOrder._id,
+      user: freshOrder.customer,
+      shop: freshOrder.shop,
+      amount: Number(amount),
+      currency: 'INR',
+      status: PAYMENT_STATUS.SUCCESS,
+      method,
+      source: 'manual_collection',
+      recordedBy,
+      paymentDate: new Date(),
+      lastAttemptAt: new Date(),
+      referenceNumber,
+      notes,
+    }], options);
+
+    const updatedOrder = await this.syncOrderPaymentLedger(freshOrder._id, session);
+    return { payment, order: updatedOrder };
+  }
+
   // Verify payment
   async verifyPayment(orderId, paymentId, signature) {
     const useTransaction = process.env.ENABLE_TRANSACTIONS === 'true';
@@ -50,7 +183,6 @@ class PaymentService {
     if (session) session.startTransaction();
 
     try {
-      // Find payment
       const payment = await Payment.findOne({
         'gatewayDetails.razorpayOrderId': orderId,
       }).session(session);
@@ -59,39 +191,34 @@ class PaymentService {
         throw new AppError('Payment not found', 404);
       }
 
-      // Verify signature
       const isValid = verifyRazorpayPayment(orderId, paymentId, signature);
 
       if (!isValid) {
         payment.status = PAYMENT_STATUS.FAILED;
         payment.failureReason = 'Invalid signature';
         await payment.save({ session });
-        await session.commitTransaction();
+        if (session) await this.syncOrderPaymentLedger(payment.order, session);
+        if (session) await session.commitTransaction();
         throw new AppError('Payment verification failed', 400);
       }
 
-      // Update payment status
       payment.status = PAYMENT_STATUS.SUCCESS;
       payment.gatewayDetails.razorpayPaymentId = paymentId;
       payment.gatewayDetails.razorpaySignature = signature;
       payment.paymentDate = new Date();
+      payment.lastAttemptAt = new Date();
       await payment.save({ session });
 
-      // Update order payment status
-      const Order = (await import('../models/Order.js')).default;
-      await Order.findByIdAndUpdate(
-        payment.order,
-        {
-          paymentStatus: 'success',
-          'paymentDetails.razorpayPaymentId': paymentId,
-          'paymentDetails.razorpaySignature': signature,
-        },
-        { session }
-      );
+      const order = await this.syncOrderPaymentLedger(payment.order, session);
+      order.paymentDetails = {
+        ...(order.paymentDetails || {}),
+        razorpayPaymentId: paymentId,
+        razorpaySignature: signature,
+      };
+      await order.save({ session });
 
       if (session) await session.commitTransaction();
 
-      // Generate & deliver invoice (non-blocking — runs after transaction commits)
       setImmediate(() => {
         InvoiceService.generateAndDeliverInvoice(payment.order).catch((err) =>
           console.error('[PaymentService] Invoice generation error:', err)
@@ -137,10 +264,9 @@ class PaymentService {
     }
   }
 
-  // Handle payment captured webhook
   async handlePaymentCaptured(payload, session) {
     const { payload: { payment } } = payload;
-    
+
     const paymentRecord = await Payment.findOne({
       'gatewayDetails.razorpayOrderId': payment.order_id,
     }).session(session);
@@ -153,18 +279,8 @@ class PaymentService {
       paymentRecord.webhookVerifiedAt = new Date();
       await paymentRecord.save({ session });
 
-      // Update order
-      const Order = (await import('../models/Order.js')).default;
-      await Order.findByIdAndUpdate(
-        paymentRecord.order,
-        {
-          paymentStatus: 'success',
-          'paymentDetails.razorpayPaymentId': payment.id,
-        },
-        { session }
-      );
+      await this.syncOrderPaymentLedger(paymentRecord.order, session);
 
-      // Generate invoice (non-blocking)
       setImmediate(() => {
         InvoiceService.generateAndDeliverInvoice(paymentRecord.order).catch((err) =>
           console.error('[PaymentService] Webhook invoice error:', err)
@@ -173,10 +289,9 @@ class PaymentService {
     }
   }
 
-  // Handle payment failed webhook
   async handlePaymentFailed(payload, session) {
     const { payload: { payment } } = payload;
-    
+
     const paymentRecord = await Payment.findOne({
       'gatewayDetails.razorpayOrderId': payment.order_id,
     }).session(session);
@@ -187,33 +302,30 @@ class PaymentService {
       paymentRecord.webhookReceivedAt = new Date();
       await paymentRecord.save({ session });
 
-      // Update order
-      const Order = (await import('../models/Order.js')).default;
-      await Order.findByIdAndUpdate(
-        paymentRecord.order,
-        { paymentStatus: 'failed' },
-        { session }
-      );
+      await this.syncOrderPaymentLedger(paymentRecord.order, session);
     }
   }
 
-  // Handle refund processed webhook
   async handleRefundProcessed(payload, session) {
     const { payload: { refund } } = payload;
-    
+
     const paymentRecord = await Payment.findOne({
       'gatewayDetails.razorpayPaymentId': refund.payment_id,
     }).session(session);
 
     if (paymentRecord) {
       paymentRecord.status = PAYMENT_STATUS.REFUNDED;
-      if (!paymentRecord.refundDetails) {
-        paymentRecord.refundDetails = {};
-      }
-      paymentRecord.refundDetails.status = 'processed';
-      paymentRecord.refundDetails.completedAt = new Date();
-      paymentRecord.refundDetails.razorpayRefundId = refund.id;
+      paymentRecord.source = 'refund';
+      paymentRecord.refundDetails = {
+        ...(paymentRecord.refundDetails || {}),
+        amount: refund.amount ? refund.amount / 100 : paymentRecord.amount,
+        completedAt: new Date(),
+        razorpayRefundId: refund.id,
+        status: 'processed',
+      };
       await paymentRecord.save({ session });
+
+      await this.syncOrderPaymentLedger(paymentRecord.order, session);
     }
   }
 
@@ -229,18 +341,20 @@ class PaymentService {
       throw new AppError('Only successful payments can be refunded', 400);
     }
 
-    // Initiate refund in payment gateway
-    // This would call Razorpay API to create refund
-
+    payment.status = PAYMENT_STATUS.REFUNDED;
+    payment.source = 'refund';
     payment.refundDetails = {
       amount: payment.amount,
       reason,
       initiatedBy: userId,
       initiatedAt: new Date(),
-      status: 'pending',
+      completedAt: new Date(),
+      status: 'processed',
     };
 
     await payment.save({ session });
+    await this.syncOrderPaymentLedger(payment.order, session);
+
     return payment;
   }
 
@@ -249,6 +363,7 @@ class PaymentService {
     const payment = await Payment.findById(paymentId)
       .populate('order')
       .populate('user', 'fullName email')
+      .populate('recordedBy', 'fullName role')
       .lean();
 
     if (!payment) {
@@ -269,9 +384,8 @@ class PaymentService {
     } = query;
 
     const skip = (page - 1) * limit;
-
     const filter = { user: userId };
-    
+
     if (status) {
       filter.status = status;
     }
@@ -284,10 +398,10 @@ class PaymentService {
 
     const [payments, total] = await Promise.all([
       Payment.find(filter)
-        .populate('order', 'orderNumber totalAmount status')
+        .populate('order', 'orderNumber totalAmount status amountPaid amountDue')
         .sort({ createdAt: -1 })
-        .skip(skip)
-        .limit(parseInt(limit))
+        .skip(parseInt(skip, 10))
+        .limit(parseInt(limit, 10))
         .lean(),
       Payment.countDocuments(filter),
     ]);
@@ -295,8 +409,8 @@ class PaymentService {
     return {
       payments,
       pagination: {
-        page: parseInt(page),
-        limit: parseInt(limit),
+        page: parseInt(page, 10),
+        limit: parseInt(limit, 10),
         total,
         pages: Math.ceil(total / limit),
       },
@@ -337,7 +451,7 @@ class PaymentService {
       { $unwind: '$orderDetails' },
       {
         $match: {
-          'orderDetails.shop': mongoose.Types.ObjectId(shopId),
+          'orderDetails.shop': new mongoose.Types.ObjectId(shopId),
           createdAt: { $gte: startDate },
         },
       },
@@ -358,21 +472,25 @@ class PaymentService {
       successful: { count: 0, amount: 0 },
       failed: { count: 0, amount: 0 },
       pending: { count: 0, amount: 0 },
+      partial: { count: 0, amount: 0 },
       refunded: { count: 0, amount: 0 },
     };
 
-    statistics.forEach(stat => {
+    statistics.forEach((stat) => {
       switch (stat._id) {
-        case 'success':
+        case PAYMENT_STATUS.SUCCESS:
           result.successful = { count: stat.count, amount: stat.totalAmount };
           break;
-        case 'failed':
+        case PAYMENT_STATUS.FAILED:
           result.failed = { count: stat.count, amount: stat.totalAmount };
           break;
-        case 'pending':
+        case PAYMENT_STATUS.PENDING:
           result.pending = { count: stat.count, amount: stat.totalAmount };
           break;
-        case 'refunded':
+        case PAYMENT_STATUS.PARTIAL:
+          result.partial = { count: stat.count, amount: stat.totalAmount };
+          break;
+        case PAYMENT_STATUS.REFUNDED:
           result.refunded = { count: stat.count, amount: stat.totalAmount };
           break;
       }

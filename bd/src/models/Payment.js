@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { PAYMENT_STATUS } from '../config/constants.js';
+import { PAYMENT_METHODS, PAYMENT_STATUS } from '../config/constants.js';
 import { nanoid } from 'nanoid';
 
 const paymentSchema = new mongoose.Schema(
@@ -22,6 +22,11 @@ const paymentSchema = new mongoose.Schema(
       required: true,
       index: true,
     },
+    shop: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Shop',
+      index: true,
+    },
     amount: {
       type: Number,
       required: true,
@@ -40,8 +45,18 @@ const paymentSchema = new mongoose.Schema(
     },
     method: {
       type: String,
-      enum: ['razorpay', 'cash'],
+      enum: Object.values(PAYMENT_METHODS),
       required: true,
+    },
+    source: {
+      type: String,
+      enum: ['online_checkout', 'manual_collection', 'refund'],
+      default: 'online_checkout',
+      index: true,
+    },
+    recordedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
     },
     gatewayDetails: {
       razorpayOrderId: String,
@@ -49,6 +64,7 @@ const paymentSchema = new mongoose.Schema(
       razorpaySignature: String,
       razorpayWebhookData: mongoose.Schema.Types.Mixed,
     },
+    referenceNumber: String,
     metadata: {
       ipAddress: String,
       userAgent: String,
@@ -100,6 +116,7 @@ const paymentSchema = new mongoose.Schema(
 
 // Indexes
 paymentSchema.index({ order: 1, status: 1 });
+paymentSchema.index({ shop: 1, createdAt: -1 });
 paymentSchema.index({ 'gatewayDetails.razorpayOrderId': 1 }, { unique: true, sparse: true });
 paymentSchema.index({ 'gatewayDetails.razorpayPaymentId': 1 }, { sparse: true });
 paymentSchema.index({ user: 1, createdAt: -1 });

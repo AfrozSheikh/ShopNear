@@ -57,6 +57,8 @@ import OrderConfirmation from './pages/order/OrderConfirmation';
 import MyOrders from './pages/order/MyOrders';
 import OrderDetails from './pages/order/OrderDetails';
 import ShopOrders from './pages/order/ShopOrders';
+import MyCreditAccounts from './pages/credit/MyCreditAccounts';
+import ShopCreditAccounts from './pages/credit/ShopCreditAccounts';
 
 // Payment Pages
 import PaymentCallback from './pages/payment/PaymentCallback';
@@ -166,6 +168,16 @@ function App() {
               <ShopOrders />
             </ProtectedRoute>
           } />
+          <Route path="shop/:shopId/credit-accounts" element={
+            <ProtectedRoute requiredRole="shop_owner">
+              <ShopCreditAccounts />
+            </ProtectedRoute>
+          } />
+          <Route path="shop/:shopId/orders/:id" element={
+            <ProtectedRoute requiredRole="shop_owner">
+              <OrderDetails />
+            </ProtectedRoute>
+          } />
           <Route path="shop/:shopId/details" element={
             <ProtectedRoute requiredRole="shop_owner">
               <MyShopDetails />
@@ -269,6 +281,11 @@ function App() {
           <Route path="/orders" element={
             <ProtectedRoute requiredRole="customer">
               <MyOrders />
+            </ProtectedRoute>
+          } />
+          <Route path="/credit-accounts" element={
+            <ProtectedRoute requiredRole="customer">
+              <MyCreditAccounts />
             </ProtectedRoute>
           } />
           <Route path="/orders/:id" element={

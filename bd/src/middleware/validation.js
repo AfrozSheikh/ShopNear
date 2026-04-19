@@ -218,18 +218,82 @@ export const createOrderValidation = [
     .isInt({ min: 1 })
     .withMessage('Quantity must be at least 1'),
   body('paymentMethod')
-    .isIn(['razorpay', 'cash'])
+    .isIn(['razorpay', 'cash', 'pay_later'])
     .withMessage('Invalid payment method'),
   body('deliveryDetails.address')
-    .if((value, { req }) =>
-      req.body.paymentMethod === 'razorpay' && req.body.fulfillmentType === 'delivery'
-    )
+    .if((value, { req }) => req.body.fulfillmentType === 'delivery')
     .notEmpty()
-    .withMessage('Delivery address is required for paid delivery orders'),
+    .withMessage('Delivery address is required for delivery orders'),
   body('deliveryDetails.contactNumber')
-    .if((value, { req }) => req.body.paymentMethod === 'razorpay')
+    .if((value, { req }) => req.body.fulfillmentType === 'delivery' || req.body.fulfillmentType === 'pickup')
     .isMobilePhone('en-IN')
     .withMessage('Please provide a valid contact number'),
+];
+
+export const recordOrderPaymentValidation = [
+  body('amount')
+    .isFloat({ min: 0.01 })
+    .withMessage('Payment amount must be greater than zero'),
+  body('method')
+    .isIn(['cash', 'upi', 'card', 'bank_transfer', 'razorpay'])
+    .withMessage('Invalid payment method'),
+  body('notes')
+    .optional({ checkFalsy: true })
+    .isLength({ max: 300 })
+    .withMessage('Notes cannot exceed 300 characters')
+    .trim(),
+  body('referenceNumber')
+    .optional({ checkFalsy: true })
+    .isLength({ max: 100 })
+    .withMessage('Reference number cannot exceed 100 characters')
+    .trim(),
+];
+
+export const creditAccountRequestValidation = [
+  body('shopId')
+    .isMongoId()
+    .withMessage('Invalid shop ID'),
+  body('requestedLimit')
+    .optional({ checkFalsy: true })
+    .isFloat({ min: 0 })
+    .withMessage('Requested limit must be a non-negative number'),
+  body('notes')
+    .optional({ checkFalsy: true })
+    .isLength({ max: 300 })
+    .withMessage('Notes cannot exceed 300 characters')
+    .trim(),
+];
+
+export const creditAccountApprovalValidation = [
+  body('creditLimit')
+    .isFloat({ min: 1 })
+    .withMessage('Credit limit must be at least 1'),
+  body('notes')
+    .optional({ checkFalsy: true })
+    .isLength({ max: 300 })
+    .withMessage('Notes cannot exceed 300 characters')
+    .trim(),
+];
+
+export const creditAccountUpdateValidation = [
+  body('creditLimit')
+    .optional({ checkFalsy: true })
+    .isFloat({ min: 1 })
+    .withMessage('Credit limit must be at least 1'),
+  body('notes')
+    .optional({ checkFalsy: true })
+    .isLength({ max: 300 })
+    .withMessage('Notes cannot exceed 300 characters')
+    .trim(),
+];
+
+export const creditAccountReasonValidation = [
+  body('reason')
+    .notEmpty()
+    .withMessage('Reason is required')
+    .isLength({ max: 300 })
+    .withMessage('Reason cannot exceed 300 characters')
+    .trim(),
 ];
 
 // Common validations
@@ -239,6 +303,10 @@ export const objectIdValidation = [
 
 export const shopIdValidation = [
   param('shopId').isMongoId().withMessage('Invalid shop ID format'),
+];
+
+export const accountIdValidation = [
+  param('accountId').isMongoId().withMessage('Invalid account ID format'),
 ];
 
 export const productIdValidation = [

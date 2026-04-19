@@ -44,6 +44,8 @@ import OrderConfirmation from './pages/order/OrderConfirmation';
 import MyOrders from './pages/order/MyOrders';
 import OrderDetails from './pages/order/OrderDetails';
 import ShopOrders from './pages/order/ShopOrders';
+import MyCreditAccounts from './pages/credit/MyCreditAccounts';
+import ShopCreditAccounts from './pages/credit/ShopCreditAccounts';
 
 import PaymentCallback from './pages/payment/PaymentCallback';
 
@@ -84,6 +86,7 @@ export const customerRoutes = [
   { path: '/checkout', component: Checkout, name: 'Checkout' },
   { path: '/order-confirmation/:id', component: OrderConfirmation, name: 'Order Confirmation' },
   { path: '/orders', component: MyOrders, name: 'My Orders' },
+  { path: '/credit-accounts', component: MyCreditAccounts, name: 'My Credit Accounts' },
   { path: '/orders/:id', component: OrderDetails, name: 'Order Details' },
   { path: '/profile', component: Profile, name: 'Profile' },
   { path: '/change-password', component: ChangePassword, name: 'Change Password' },
@@ -103,6 +106,7 @@ export const shopOwnerRoutes = [
   { path: '/dashboard/shop/:shopId/low-stock', component: LowStockAlerts, name: 'Low Stock Alerts' },
   { path: '/dashboard/shop/:shopId/bulk-update-inventory', component: BulkUpdateInventory, name: 'Bulk Update Inventory' },
   { path: '/dashboard/shop/:shopId/orders', component: ShopOrders, name: 'Shop Orders' },
+  { path: '/dashboard/shop/:shopId/credit-accounts', component: ShopCreditAccounts, name: 'Customer Credit Accounts' },
   { path: '/dashboard/shop/:shopId/details', component: MyShopDetails, name: 'My Shop Details' },
 ];
 

@@ -11,12 +11,14 @@ import {
   getOrderStatistics,
   rateOrder,
   updateFulfillmentStatus,
+  recordOrderPayment,
 } from '../../controllers/orderController.js';
 import { downloadInvoice } from '../../controllers/invoiceController.js';
 import { protect, restrictTo, checkShopOwnership } from '../../middleware/auth.js';
 import { USER_ROLES } from '../../config/constants.js';
 import {
   createOrderValidation,
+  recordOrderPaymentValidation,
   validate,
   objectIdValidation,
   shopIdValidation,
@@ -67,6 +69,13 @@ router.patch(
   validate(shopIdValidation),
   checkShopOwnership,
   completeOrder
+);
+
+router.post(
+  '/:orderId/shop/:shopId/payments',
+  validate([...shopIdValidation, ...recordOrderPaymentValidation]),
+  checkShopOwnership,
+  recordOrderPayment
 );
 
 // Fulfillment lifecycle — advancing order through stages (shop owner)

@@ -69,6 +69,7 @@ export const ORDER_TYPE = {
 
 export const PAYMENT_STATUS = {
   PENDING: 'pending',
+  PARTIAL: 'partial',
   SUCCESS: 'success',
   FAILED: 'failed',
   REFUNDED: 'refunded',
@@ -77,6 +78,17 @@ export const PAYMENT_STATUS = {
 export const PAYMENT_METHODS = {
   RAZORPAY: 'razorpay',
   CASH: 'cash',
+  PAY_LATER: 'pay_later',
+  UPI: 'upi',
+  CARD: 'card',
+  BANK_TRANSFER: 'bank_transfer',
+};
+
+export const CREDIT_ACCOUNT_STATUS = {
+  REQUESTED: 'requested',
+  APPROVED: 'approved',
+  REJECTED: 'rejected',
+  SUSPENDED: 'suspended',
 };
 
 export const AUDIT_ACTIONS = {

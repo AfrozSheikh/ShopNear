@@ -79,6 +79,7 @@ const Navbar = () => {
     ];
     if (!user || user.role === 'customer') {
       items.push({ label: 'My Orders', to: '/orders', icon: ClipboardDocumentListIcon, color: 'text-emerald-500' });
+      items.push({ label: 'My Credit', to: '/credit-accounts', icon: BuildingStorefrontIcon, color: 'text-sky-500' });
     }
     if (user?.role === 'shop_owner') {
       items.push({ label: 'My Shops', to: '/dashboard/my-shops', icon: BuildingStorefrontIcon, color: 'text-purple-500' });
@@ -504,6 +505,7 @@ const Navbar = () => {
                       ...(!user || user.role === 'customer' ? [{ to: '/cart', label: 'Cart', icon: ShoppingCartIcon, badge: getCartCount() }] : []),
                       { to: '/profile', label: 'Profile', icon: UserIcon },
                       ...(!user || user.role === 'customer' ? [{ to: '/orders', label: 'My Orders', icon: ClipboardDocumentListIcon }] : []),
+                      ...(!user || user.role === 'customer' ? [{ to: '/credit-accounts', label: 'My Credit', icon: BuildingStorefrontIcon }] : []),
                       ...(user?.role === 'shop_owner' ? [{ to: '/dashboard/my-shops', label: 'My Shops', icon: BuildingStorefrontIcon }] : []),
                       ...(user?.role === 'admin' ? [{ to: '/admin/dashboard', label: 'Admin Dashboard', icon: Cog6ToothIcon }] : []),
                     ].map((item, index) => (

@@ -6,6 +6,7 @@ import {
   ShoppingBagIcon,
   CubeIcon,
   ClipboardDocumentListIcon,
+  CreditCardIcon,
   ArrowRightOnRectangleIcon,
   Bars3Icon,
   XMarkIcon,
@@ -35,6 +36,7 @@ const ShopLayout = () => {
     { href: `/dashboard/shop/${shopId}/products`, icon: CubeIcon, label: 'Products', color: 'from-blue-500 to-cyan-500' },
     { href: `/dashboard/shop/${shopId}/inventory`, icon: ClipboardDocumentListIcon, label: 'Inventory', color: 'from-amber-500 to-orange-500' },
     { href: `/dashboard/shop/${shopId}/orders`, icon: ShoppingBagIcon, label: 'Orders', color: 'from-emerald-500 to-teal-500' },
+    { href: `/dashboard/shop/${shopId}/credit-accounts`, icon: CreditCardIcon, label: 'Customer Credit', color: 'from-sky-500 to-blue-600' },
     { href: `/dashboard/shop/${shopId}/services`, icon: WrenchScrewdriverIcon, label: 'Services', color: 'from-purple-500 to-pink-500' },
     { href: `/dashboard/shop/${shopId}/appointments`, icon: CalendarDaysIcon, label: 'Appointments', color: 'from-rose-500 to-red-500' },
   ] : [];

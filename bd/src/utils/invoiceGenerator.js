@@ -99,12 +99,19 @@ export async function generateInvoicePDF(order) {
       const invoiceDate   = order.invoice?.generatedAt || order.updatedAt || new Date();
       const orderDate     = order.createdAt ? new Date(order.createdAt) : new Date();
 
+      const paymentMethodLabel =
+        order.paymentMethod === 'razorpay'
+          ? 'Online (Razorpay)'
+          : order.paymentMethod === 'pay_later'
+            ? 'Pay Later (Shop Credit)'
+            : 'Cash';
+
       const metaRows = [
         ['Invoice Number',   invoiceNumber],
         ['Invoice Date',     formatDate(invoiceDate)],
         ['Order Number',     `#${order.orderNumber}`],
         ['Order Date',       formatDate(orderDate)],
-        ['Payment Method',   order.paymentMethod === 'razorpay' ? 'Online (Razorpay)' : 'Cash'],
+        ['Payment Method',   paymentMethodLabel],
         ['Payment Status',   (order.paymentStatus || 'pending').toUpperCase()],
       ];
 

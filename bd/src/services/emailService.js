@@ -38,6 +38,13 @@ class EmailService {
 
   async sendOTPEmail(email, otp) {
     const subject = 'ShopNear Email Verification';
+    const paymentMethodLabel =
+      order.paymentMethod === 'razorpay'
+        ? 'Online Payment'
+        : order.paymentMethod === 'pay_later'
+          ? 'Pay Later (Shop Credit)'
+          : 'Cash';
+
     const html = `
       <!DOCTYPE html>
       <html>
@@ -374,7 +381,7 @@ class EmailService {
               </div>
               <div style="display:flex;justify-content:space-between;">
                 <span style="font-size:13px;color:#6B7280;">Payment Method</span>
-                <span style="font-size:13px;font-weight:600;color:#111827;">${order.paymentMethod === 'razorpay' ? 'Online Payment' : 'Cash'}</span>
+                <span style="font-size:13px;font-weight:600;color:#111827;">${paymentMethodLabel}</span>
               </div>
             </div>
 

@@ -21,8 +21,14 @@ import { ordersApi } from '../../api/orders';
 import { shopsApi } from '../../api/shops';
 import { authApi } from '../../api/auth';
 import { paymentsApi } from '../../api/payments';
-import { formatCurrency, calculateDistance } from '../../utils/helpers';
-import { PAYMENT_METHODS, FULFILLMENT_TYPE, ORDER_TYPE } from '../../utils/constants';
+import { creditAccountsApi } from '../../api/creditAccounts';
+import { formatCurrency, calculateDistance, parseError } from '../../utils/helpers';
+import {
+  CREDIT_ACCOUNT_STATUS,
+  FULFILLMENT_TYPE,
+  ORDER_TYPE,
+  PAYMENT_METHODS,
+} from '../../utils/constants';
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import toast from 'react-hot-toast';
@@ -35,6 +41,9 @@ const Checkout = () => {
 
   const [loading, setLoading] = useState(false);
   const [shop, setShop] = useState(null);
+  const [creditAccount, setCreditAccount] = useState(null);
+  const [creditLoading, setCreditLoading] = useState(false);
+  const [requestingCredit, setRequestingCredit] = useState(false);
 
   // Address state
   const [savedAddresses, setSavedAddresses] = useState([]);
@@ -53,6 +62,10 @@ const Checkout = () => {
   const [fulfillmentType, setFulfillmentType] = useState(FULFILLMENT_TYPE.DELIVERY);
   const [deliveryCharge, setDeliveryCharge] = useState(0);
   const [deliveryAvailable, setDeliveryAvailable] = useState(true);
+  const payableTotal = cart.total + (fulfillmentType === FULFILLMENT_TYPE.PICKUP ? 0 : deliveryCharge);
+  const canUsePayLater =
+    creditAccount?.status === CREDIT_ACCOUNT_STATUS.APPROVED &&
+    (creditAccount?.availableCredit || 0) >= payableTotal;
 
   const {
     register,
@@ -67,6 +80,7 @@ const Checkout = () => {
       return;
     }
     fetchShopDetails();
+    fetchCreditAccount();
     fetchSavedAddresses();
   }, [cart.shopId]);
 
@@ -80,12 +94,30 @@ const Checkout = () => {
     }
   }, [shop, userLocation, deliveryAddress, fulfillmentType]);
 
+  useEffect(() => {
+    if (paymentMethod === PAYMENT_METHODS.PAY_LATER && !canUsePayLater) {
+      setPaymentMethod(PAYMENT_METHODS.RAZORPAY);
+    }
+  }, [canUsePayLater, paymentMethod]);
+
   const fetchShopDetails = async () => {
     try {
       const response = await shopsApi.getShopById(cart.shopId);
       setShop(response.data.shop);
     } catch (error) {
       toast.error('Failed to load shop details');
+    }
+  };
+
+  const fetchCreditAccount = async () => {
+    try {
+      setCreditLoading(true);
+      const response = await creditAccountsApi.getMyShopAccount(cart.shopId);
+      setCreditAccount(response.data.account || null);
+    } catch (error) {
+      setCreditAccount(null);
+    } finally {
+      setCreditLoading(false);
     }
   };
 
@@ -162,6 +194,30 @@ const Checkout = () => {
       script.onerror = () => resolve(false);
       document.body.appendChild(script);
     });
+  };
+
+  const handleRequestCredit = async () => {
+    const requestedLimitInput = window.prompt('Optional: enter the credit limit you want to request in INR');
+    const requestedLimit = requestedLimitInput ? Number(requestedLimitInput) : undefined;
+
+    if (requestedLimitInput && Number.isNaN(requestedLimit)) {
+      toast.error('Requested limit must be a valid number');
+      return;
+    }
+
+    try {
+      setRequestingCredit(true);
+      await creditAccountsApi.requestCreditAccount({
+        shopId: cart.shopId,
+        requestedLimit,
+      });
+      toast.success('Pay later request sent to the shop owner');
+      fetchCreditAccount();
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Failed to request pay later access');
+    } finally {
+      setRequestingCredit(false);
+    }
   };
 
   const handleRazorpayPayment = async (orderData) => {
@@ -260,13 +316,12 @@ const Checkout = () => {
       if (paymentMethod === PAYMENT_METHODS.RAZORPAY) {
         await handleRazorpayPayment(response.data);
       } else {
-        // Cash on delivery
         toast.success('Order placed successfully!');
         clearCart();
         navigate(`/order-confirmation/${response.data.order._id}`);
       }
     } catch (error) {
-      toast.error('Failed to place order');
+      toast.error(parseError(error) || 'Failed to place order');
     } finally {
       setLoading(false);
     }
@@ -642,6 +697,78 @@ const Checkout = () => {
                       </p>
                     </div>
                   </label>
+
+                  <label
+                    className={`flex items-center p-4 border rounded-lg transition-colors ${
+                      canUsePayLater ? 'cursor-pointer hover:bg-secondary-50' : 'opacity-60'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      value={PAYMENT_METHODS.PAY_LATER}
+                      checked={paymentMethod === PAYMENT_METHODS.PAY_LATER}
+                      onChange={(e) => canUsePayLater && setPaymentMethod(e.target.value)}
+                      className="mr-3"
+                      disabled={!canUsePayLater}
+                    />
+                    <div className="flex-1">
+                      <span className="font-medium">Pay Later</span>
+                      <p className="text-sm text-secondary-500">
+                        Use your approved shop credit and settle the balance later in bulk.
+                      </p>
+                      {creditAccount?.status === CREDIT_ACCOUNT_STATUS.APPROVED && (
+                        <p className="mt-1 text-xs font-semibold text-emerald-700">
+                          Available credit: {formatCurrency(creditAccount.availableCredit || 0)}
+                        </p>
+                      )}
+                    </div>
+                  </label>
+                </div>
+
+                <div className="mt-4 rounded-2xl border border-secondary-200 bg-secondary-50 p-4">
+                  {creditLoading ? (
+                    <p className="text-sm text-secondary-500">Checking pay later eligibility...</p>
+                  ) : creditAccount?.status === CREDIT_ACCOUNT_STATUS.APPROVED ? (
+                    <div className="space-y-1 text-sm">
+                      <p className="font-semibold text-emerald-700">Pay later is active for this shop.</p>
+                      <p className="text-secondary-600">
+                        Credit limit: {formatCurrency(creditAccount.creditLimit || 0)} • Available now: {formatCurrency(creditAccount.availableCredit || 0)}
+                      </p>
+                      {!canUsePayLater && (
+                        <p className="text-amber-700">
+                          This order total is higher than your currently available credit.
+                        </p>
+                      )}
+                    </div>
+                  ) : creditAccount?.status === CREDIT_ACCOUNT_STATUS.REQUESTED ? (
+                    <div className="space-y-1 text-sm">
+                      <p className="font-semibold text-amber-700">Your pay later request is pending approval.</p>
+                      <p className="text-secondary-600">
+                        Use online payment or cash for now. Once approved, you will be able to place future orders on credit.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-3 text-sm">
+                      <div>
+                        <p className="font-semibold text-secondary-900">Need pay later access?</p>
+                        <p className="text-secondary-600">
+                          Ask the shop owner to approve a customer credit account for you.
+                        </p>
+                        {creditAccount?.statusReason && (
+                          <p className="mt-2 text-red-600">Latest shop note: {creditAccount.statusReason}</p>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleRequestCredit}
+                        disabled={requestingCredit}
+                        className="rounded-xl border border-primary-200 px-4 py-2 text-sm font-semibold text-primary-700 disabled:opacity-50"
+                      >
+                        {requestingCredit ? 'Sending Request...' : 'Request Pay Later Access'}
+                      </button>
+                    </div>
+                  )}
                 </div>
               </motion.div>
             </form>
@@ -718,7 +845,7 @@ const Checkout = () => {
                 <div className="flex justify-between font-bold text-lg pt-2">
                   <span>Total</span>
                   <span className="text-primary-600">
-                    {formatCurrency(cart.total + (fulfillmentType === FULFILLMENT_TYPE.PICKUP ? 0 : deliveryCharge))}
+                    {formatCurrency(payableTotal)}
                   </span>
                 </div>
               </div>
