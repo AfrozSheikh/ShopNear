@@ -5,7 +5,7 @@ import Shop from '../models/Shop.js';
 import Order from '../models/Order.js';
 import AuditService from '../services/auditService.js';
 import AppError from '../utils/AppError.js';
-import { USER_ROLES, SHOP_STATUS } from '../config/constants.js';
+import { ORDER_STATUS, SHOP_STATUS } from '../config/constants.js';
 
 export const getDashboardStats = catchAsync(async (req, res, next) => {
   // Last 6 months range
@@ -21,6 +21,7 @@ export const getDashboardStats = catchAsync(async (req, res, next) => {
     recentOrders,
     monthlyOrders,
     orderStatusCounts,
+    totalFavorites,
   ] = await Promise.all([
     User.countDocuments({ isActive: true }),
     Shop.countDocuments({ isActive: true }),
@@ -52,6 +53,10 @@ export const getDashboardStats = catchAsync(async (req, res, next) => {
     Order.aggregate([
       { $group: { _id: '$status', count: { $sum: 1 } } },
     ]),
+    User.aggregate([
+      { $unwind: { path: '$favoriteShops', preserveNullAndEmptyArrays: false } },
+      { $count: 'total' },
+    ]),
   ]);
 
   const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -75,10 +80,279 @@ export const getDashboardStats = catchAsync(async (req, res, next) => {
         totalOrders,
         pendingShops,
         totalRevenue: totalRevenue[0]?.total || 0,
+        totalFavorites: totalFavorites[0]?.total || 0,
         recentOrders,
         chartData,
         pieData,
       },
+    },
+  });
+});
+
+export const getAnalyticsOverview = catchAsync(async (req, res, next) => {
+  const completedMatch = { status: ORDER_STATUS.COMPLETED };
+  const sixMonthsAgo = new Date(new Date().getFullYear(), new Date().getMonth() - 5, 1);
+
+  const [
+    completedOrders,
+    totalOrders,
+    activeShops,
+    totalRevenue,
+    repeatCustomers,
+    totalFavorites,
+    topProducts,
+    topShops,
+    salesByCategory,
+    topCustomers,
+    mostFavoritedShops,
+    monthlyPerformance,
+    orderStatusBreakdown,
+  ] = await Promise.all([
+    Order.countDocuments(completedMatch),
+    Order.countDocuments(),
+    Shop.countDocuments({ isActive: true, status: SHOP_STATUS.APPROVED }),
+    Order.aggregate([
+      { $match: completedMatch },
+      { $group: { _id: null, total: { $sum: '$totalAmount' } } },
+    ]),
+    Order.aggregate([
+      { $match: completedMatch },
+      { $group: { _id: '$customer', ordersCount: { $sum: 1 } } },
+      { $match: { ordersCount: { $gt: 1 } } },
+      { $count: 'total' },
+    ]),
+    User.aggregate([
+      { $unwind: { path: '$favoriteShops', preserveNullAndEmptyArrays: false } },
+      { $count: 'total' },
+    ]),
+    Order.aggregate([
+      { $match: completedMatch },
+      { $unwind: '$items' },
+      {
+        $group: {
+          _id: '$items.product',
+          name: { $first: '$items.name' },
+          quantitySold: { $sum: '$items.quantity' },
+          revenue: { $sum: '$items.totalPrice' },
+          orderIds: { $addToSet: '$_id' },
+          shopId: { $first: '$shop' },
+        },
+      },
+      { $sort: { quantitySold: -1, revenue: -1 } },
+      { $limit: 5 },
+      {
+        $lookup: {
+          from: 'shops',
+          localField: 'shopId',
+          foreignField: '_id',
+          as: 'shop',
+        },
+      },
+      { $unwind: { path: '$shop', preserveNullAndEmptyArrays: true } },
+      {
+        $project: {
+          _id: 0,
+          productId: '$_id',
+          name: 1,
+          quantitySold: 1,
+          revenue: 1,
+          orderCount: { $size: '$orderIds' },
+          shop: {
+            _id: '$shop._id',
+            name: '$shop.name',
+          },
+        },
+      },
+    ]),
+    Order.aggregate([
+      { $match: completedMatch },
+      { $unwind: '$items' },
+      {
+        $group: {
+          _id: { shop: '$shop', order: '$_id' },
+          totalAmount: { $first: '$totalAmount' },
+          itemsSold: { $sum: '$items.quantity' },
+        },
+      },
+      {
+        $group: {
+          _id: '$_id.shop',
+          revenue: { $sum: '$totalAmount' },
+          ordersCount: { $sum: 1 },
+          itemsSold: { $sum: '$itemsSold' },
+          averageOrderValue: { $avg: '$totalAmount' },
+        },
+      },
+      { $sort: { revenue: -1, ordersCount: -1 } },
+      { $limit: 5 },
+      {
+        $lookup: {
+          from: 'shops',
+          localField: '_id',
+          foreignField: '_id',
+          as: 'shop',
+        },
+      },
+      { $unwind: { path: '$shop', preserveNullAndEmptyArrays: true } },
+      {
+        $project: {
+          _id: 0,
+          shopId: '$_id',
+          name: '$shop.name',
+          city: '$shop.address.city',
+          businessCategory: '$shop.businessCategory',
+          revenue: 1,
+          ordersCount: 1,
+          itemsSold: 1,
+          averageOrderValue: 1,
+        },
+      },
+    ]),
+    Order.aggregate([
+      { $match: completedMatch },
+      { $unwind: '$items' },
+      {
+        $lookup: {
+          from: 'products',
+          localField: 'items.product',
+          foreignField: '_id',
+          as: 'product',
+        },
+      },
+      { $unwind: { path: '$product', preserveNullAndEmptyArrays: true } },
+      {
+        $group: {
+          _id: { $ifNull: ['$product.category', 'uncategorized'] },
+          quantitySold: { $sum: '$items.quantity' },
+          revenue: { $sum: '$items.totalPrice' },
+        },
+      },
+      { $sort: { revenue: -1 } },
+      { $limit: 6 },
+      {
+        $project: {
+          _id: 0,
+          category: '$_id',
+          quantitySold: 1,
+          revenue: 1,
+        },
+      },
+    ]),
+    Order.aggregate([
+      { $match: completedMatch },
+      {
+        $group: {
+          _id: '$customer',
+          totalSpent: { $sum: '$totalAmount' },
+          ordersCount: { $sum: 1 },
+          averageOrderValue: { $avg: '$totalAmount' },
+        },
+      },
+      { $sort: { totalSpent: -1, ordersCount: -1 } },
+      { $limit: 5 },
+      {
+        $lookup: {
+          from: 'users',
+          localField: '_id',
+          foreignField: '_id',
+          as: 'customer',
+        },
+      },
+      { $unwind: { path: '$customer', preserveNullAndEmptyArrays: true } },
+      {
+        $project: {
+          _id: 0,
+          customerId: '$_id',
+          fullName: '$customer.fullName',
+          email: '$customer.email',
+          totalSpent: 1,
+          ordersCount: 1,
+          averageOrderValue: 1,
+        },
+      },
+    ]),
+    User.aggregate([
+      { $unwind: '$favoriteShops' },
+      {
+        $group: {
+          _id: '$favoriteShops.shop',
+          favoritesCount: { $sum: 1 },
+        },
+      },
+      { $sort: { favoritesCount: -1 } },
+      { $limit: 5 },
+      {
+        $lookup: {
+          from: 'shops',
+          localField: '_id',
+          foreignField: '_id',
+          as: 'shop',
+        },
+      },
+      { $unwind: { path: '$shop', preserveNullAndEmptyArrays: true } },
+      {
+        $project: {
+          _id: 0,
+          shopId: '$_id',
+          name: '$shop.name',
+          city: '$shop.address.city',
+          businessCategory: '$shop.businessCategory',
+          favoritesCount: 1,
+        },
+      },
+    ]),
+    Order.aggregate([
+      { $match: { createdAt: { $gte: sixMonthsAgo } } },
+      {
+        $group: {
+          _id: { year: { $year: '$createdAt' }, month: { $month: '$createdAt' } },
+          orders: { $sum: 1 },
+          revenue: {
+            $sum: {
+              $cond: [{ $eq: ['$status', ORDER_STATUS.COMPLETED] }, '$totalAmount', 0],
+            },
+          },
+        },
+      },
+      { $sort: { '_id.year': 1, '_id.month': 1 } },
+    ]),
+    Order.aggregate([
+      { $group: { _id: '$status', count: { $sum: 1 } } },
+      { $sort: { count: -1 } },
+    ]),
+  ]);
+
+  const revenue = totalRevenue[0]?.total || 0;
+  const completionRate = totalOrders ? (completedOrders / totalOrders) * 100 : 0;
+  const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  res.status(200).json({
+    status: 'success',
+    data: {
+      summary: {
+        completedOrders,
+        totalOrders,
+        activeShops,
+        totalRevenue: revenue,
+        averageOrderValue: completedOrders ? revenue / completedOrders : 0,
+        completionRate,
+        repeatCustomers: repeatCustomers[0]?.total || 0,
+        totalFavorites: totalFavorites[0]?.total || 0,
+      },
+      topProducts,
+      topShops,
+      salesByCategory,
+      topCustomers,
+      mostFavoritedShops,
+      monthlyPerformance: monthlyPerformance.map((entry) => ({
+        name: monthNames[entry._id.month - 1],
+        orders: entry.orders,
+        revenue: entry.revenue,
+      })),
+      orderStatusBreakdown: orderStatusBreakdown.map((entry) => ({
+        name: entry._id,
+        value: entry.count,
+      })),
     },
   });
 });
@@ -257,4 +531,4 @@ export const getAllShops = catchAsync(async (req, res, next) => {
       },
     },
   });
-});
+});

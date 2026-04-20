@@ -92,4 +92,20 @@ export const authApi = {
     const response = await axios.delete(`/auth/addresses/${addressId}`);
     return response.data;
   },
+
+  // Favorite shops
+  getFavoriteShops: async () => {
+    const response = await axios.get('/auth/favorites');
+    return response.data;
+  },
+
+  addFavoriteShop: async (shopId) => {
+    const response = await axios.post(`/auth/favorites/${shopId}`);
+    return response.data;
+  },
+
+  removeFavoriteShop: async (shopId) => {
+    const response = await axios.delete(`/auth/favorites/${shopId}`);
+    return response.data;
+  },
 };

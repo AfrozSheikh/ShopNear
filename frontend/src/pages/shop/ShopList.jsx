@@ -4,16 +4,16 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   MagnifyingGlassIcon,
   AdjustmentsHorizontalIcon,
-  XMarkIcon,
-  StarIcon,
+  HeartIcon,
   MapPinIcon,
   BuildingStorefrontIcon,
   ChevronDownIcon,
   TruckIcon,
 } from '@heroicons/react/24/outline';
-import { StarIcon as StarSolid } from '@heroicons/react/24/solid';
+import { HeartIcon as HeartSolid, StarIcon as StarSolid } from '@heroicons/react/24/solid';
 import { shopsApi } from '../../api/shops';
 import { useLocation } from '../../context/LocationContext';
+import { useAuth } from '../../context/AuthContext';
 import { BUSINESS_CATEGORIES } from '../../utils/constants';
 import toast from 'react-hot-toast';
 
@@ -56,9 +56,10 @@ const RADIUS_OPTIONS = [
 ];
 
 const ShopList = () => {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { location, getCurrentLocation } = useLocation();
+  const { isAuthenticated, isShopFavorited, toggleFavoriteShop } = useAuth();
 
   const [shops, setShops] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -125,6 +126,24 @@ const ShopList = () => {
   };
 
   const loadMore = () => fetchShops(page + 1, true);
+
+  const handleFavoriteToggle = async (event, shopId) => {
+    event.stopPropagation();
+
+    if (!isAuthenticated) {
+      toast.error('Please login to save favorite shops');
+      navigate('/login', { state: { from: `/shops/${shopId}` } });
+      return;
+    }
+
+    try {
+      const wasFavorited = isShopFavorited(shopId);
+      await toggleFavoriteShop(shopId);
+      toast.success(wasFavorited ? 'Removed from favorites' : 'Added to favorites');
+    } catch {
+      toast.error('Failed to update favorite shop');
+    }
+  };
 
   const activeFilterCount = [rating, category].filter(Boolean).length;
 
@@ -416,6 +435,21 @@ const ShopList = () => {
                         📍 {shop.distance} km
                       </span>
                     )}
+                    <button
+                      type="button"
+                      onClick={(event) => handleFavoriteToggle(event, shop._id)}
+                      className={`absolute bottom-3 right-3 inline-flex h-10 w-10 items-center justify-center rounded-full backdrop-blur-sm shadow-sm transition-colors ${
+                        isShopFavorited(shop._id)
+                          ? 'bg-rose-500 text-white'
+                          : 'bg-white/90 text-secondary-700 hover:bg-rose-50 hover:text-rose-500'
+                      }`}
+                    >
+                      {isShopFavorited(shop._id) ? (
+                        <HeartSolid className="h-4.5 w-4.5" />
+                      ) : (
+                        <HeartIcon className="h-4.5 w-4.5" />
+                      )}
+                    </button>
                     {shop.isDeliveryAvailable && (
                       <span className="absolute top-3 left-3 bg-emerald-500 text-white px-2.5 py-1 rounded-full text-xs font-semibold flex items-center gap-1">
                         <TruckIcon className="h-3 w-3" /> Delivery

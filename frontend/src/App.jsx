@@ -66,6 +66,7 @@ import PaymentCallback from './pages/payment/PaymentCallback';
 // Profile Pages
 import Profile from './pages/profile/Profile';
 import ChangePassword from './pages/profile/ChangePassword';
+import Favorites from './pages/Favorites';
 
 // Service Pages (Shop Owner)
 import ServiceList from './pages/service/ServiceList';
@@ -92,6 +93,7 @@ import UsersList from './pages/admin/UsersList';
 import ShopsVerification from './pages/admin/ShopsVerification';
 import AuditLogs from './pages/admin/AuditLogs';
 import SystemHealth from './pages/admin/SystemHealth';
+import AdminReports from './pages/admin/Reports';
 
 // Protected Route Component
 import ProtectedRoute from './components/layout/ProtectedRoute';
@@ -234,6 +236,11 @@ function App() {
               <SystemHealth />
             </ProtectedRoute>
           } />
+          <Route path="analytics" element={
+            <ProtectedRoute requiredRole="admin">
+              <AdminReports />
+            </ProtectedRoute>
+          } />
           <Route path="*" element={<Navigate to="dashboard" replace />} />
         </Route>
 
@@ -296,6 +303,11 @@ function App() {
           <Route path="/profile" element={
             <ProtectedRoute>
               <Profile />
+            </ProtectedRoute>
+          } />
+          <Route path="/favorites" element={
+            <ProtectedRoute requiredRole="customer">
+              <Favorites />
             </ProtectedRoute>
           } />
           <Route path="/change-password" element={

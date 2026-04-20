@@ -7,6 +7,11 @@ export const adminApi = {
     return response.data;
   },
 
+  getAnalyticsOverview: async () => {
+    const response = await axios.get('/admin/analytics/overview');
+    return response.data;
+  },
+
   // Get users
   getUsers: async (params = {}) => {
     const response = await axios.get('/admin/users', { params });

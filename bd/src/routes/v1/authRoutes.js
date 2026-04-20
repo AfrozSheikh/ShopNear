@@ -15,6 +15,9 @@ import {
   addAddress,
   updateAddress,
   deleteAddress,
+  getFavoriteShops,
+  addFavoriteShop,
+  removeFavoriteShop,
 } from '../../controllers/authController.js';
 import { protect } from '../../middleware/auth.js';
 import {
@@ -24,6 +27,7 @@ import {
   forgotPasswordValidation,
   resetPasswordValidation,
   validate,
+  shopIdValidation,
 } from '../../middleware/validation.js';
 
 const router = express.Router();
@@ -49,5 +53,10 @@ router.get('/addresses', getAddresses);
 router.post('/addresses', addAddress);
 router.patch('/addresses/:addressId', updateAddress);
 router.delete('/addresses/:addressId', deleteAddress);
+
+// Favorite shops routes
+router.get('/favorites', getFavoriteShops);
+router.post('/favorites/:shopId', validate(shopIdValidation), addFavoriteShop);
+router.delete('/favorites/:shopId', validate(shopIdValidation), removeFavoriteShop);
 
 export default router;

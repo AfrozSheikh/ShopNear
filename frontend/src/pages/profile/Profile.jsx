@@ -281,10 +281,10 @@ const Profile = () => {
                       View Order History →
                     </Link>
                     <Link
-                      to="/wishlist"
+                      to="/favorites"
                       className="block text-sm text-secondary-600 hover:text-primary-600"
                     >
-                      My Wishlist →
+                      Favorite Shops →
                     </Link>
                     <Link
                       to="/addresses"

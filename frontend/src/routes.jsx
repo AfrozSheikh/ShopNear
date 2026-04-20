@@ -51,8 +51,10 @@ import PaymentCallback from './pages/payment/PaymentCallback';
 
 import Profile from './pages/profile/Profile';
 import ChangePassword from './pages/profile/ChangePassword';
+import Favorites from './pages/Favorites';
 
 import AdminDashboard from './pages/admin/Dashboard';
+import Reports from './pages/admin/Reports';
 import UsersList from './pages/admin/UsersList';
 import ShopsVerification from './pages/admin/ShopsVerification';
 import AuditLogs from './pages/admin/AuditLogs';
@@ -89,6 +91,7 @@ export const customerRoutes = [
   { path: '/credit-accounts', component: MyCreditAccounts, name: 'My Credit Accounts' },
   { path: '/orders/:id', component: OrderDetails, name: 'Order Details' },
   { path: '/profile', component: Profile, name: 'Profile' },
+  { path: '/favorites', component: Favorites, name: 'Favorite Shops' },
   { path: '/change-password', component: ChangePassword, name: 'Change Password' },
   { path: '/payment/callback', component: PaymentCallback, name: 'Payment Callback' },
 ];
@@ -112,6 +115,7 @@ export const shopOwnerRoutes = [
 
 export const adminRoutes = [
   { path: '/admin/dashboard', component: AdminDashboard, name: 'Admin Dashboard' },
+  { path: '/admin/analytics', component: Reports, name: 'Analytics' },
   { path: '/admin/users', component: UsersList, name: 'User Management' },
   { path: '/admin/shops-verification', component: ShopsVerification, name: 'Shop Verification' },
   { path: '/admin/audit-logs', component: AuditLogs, name: 'Audit Logs' },

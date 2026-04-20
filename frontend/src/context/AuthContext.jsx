@@ -146,6 +146,41 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const refreshUser = async () => {
+    const response = await authApi.getMe();
+    setUser(response.data.user);
+    setIsAuthenticated(true);
+    localStorage.setItem('user', JSON.stringify(response.data.user));
+    return response.data.user;
+  };
+
+  const isShopFavorited = (shopId) => {
+    if (!shopId || !user?.favoriteShops?.length) {
+      return false;
+    }
+
+    return user.favoriteShops.some((favorite) => {
+      const favoriteShopId = favorite?.shop?._id || favorite?.shop;
+      return favoriteShopId === shopId;
+    });
+  };
+
+  const toggleFavoriteShop = async (shopId) => {
+    if (!shopId) {
+      return null;
+    }
+
+    const response = isShopFavorited(shopId)
+      ? await authApi.removeFavoriteShop(shopId)
+      : await authApi.addFavoriteShop(shopId);
+
+    setUser(response.data.user);
+    setIsAuthenticated(true);
+    localStorage.setItem('user', JSON.stringify(response.data.user));
+
+    return response.data;
+  };
+
   const value = {
     user,
     loading,
@@ -155,6 +190,9 @@ export const AuthProvider = ({ children }) => {
     logout,
     verifyEmail,
     updateProfile,
+    refreshUser,
+    isShopFavorited,
+    toggleFavoriteShop,
     refreshAccessToken,
   };
 

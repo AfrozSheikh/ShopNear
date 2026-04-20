@@ -15,7 +15,7 @@ import {
   CalendarDaysIcon,
   WrenchScrewdriverIcon,
 } from '@heroicons/react/24/outline';
-import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
+import { HeartIcon as HeartSolid, StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Navigation, Pagination } from 'swiper/modules';
 import 'swiper/css';
@@ -66,7 +66,7 @@ const TABS = [
 const ShopDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user, isAuthenticated } = useAuth();
+  const { isAuthenticated, isShopFavorited, toggleFavoriteShop } = useAuth();
   const { addToCart, addListToCart } = useCart();
   const { location: userLocation } = useLocation();
 
@@ -163,6 +163,22 @@ const ShopDetails = () => {
     }
   };
 
+  const handleFavoriteToggle = async () => {
+    if (!isAuthenticated) {
+      toast.error('Please login to save favorite shops');
+      navigate('/login', { state: { from: `/shops/${id}` } });
+      return;
+    }
+
+    try {
+      const wasFavorited = isShopFavorited(id);
+      await toggleFavoriteShop(id);
+      toast.success(wasFavorited ? 'Removed from favorites' : 'Added to favorites');
+    } catch {
+      toast.error('Failed to update favorite shop');
+    }
+  };
+
   const getDayStatus = (day) => {
     if (!shop?.businessHours) return null;
     const h = shop.businessHours[day.toLowerCase()];
@@ -199,6 +215,7 @@ const ShopDetails = () => {
     if (t.id === 'services' && shop.businessType === 'retail_store') return false;
     return true;
   });
+  const isFavorited = isShopFavorited(id);
 
   return (
     <div className="min-h-screen bg-secondary-50">
@@ -216,8 +233,17 @@ const ShopDetails = () => {
             <button onClick={handleShare} className="p-2 rounded-xl bg-secondary-100 hover:bg-secondary-200 transition-colors">
               <ShareIcon className="h-4 w-4 text-secondary-600" />
             </button>
-            <button className="p-2 rounded-xl bg-secondary-100 hover:bg-red-50 transition-colors">
-              <HeartIcon className="h-4 w-4 text-secondary-600 hover:text-red-500" />
+            <button
+              onClick={handleFavoriteToggle}
+              className={`p-2 rounded-xl transition-colors ${
+                isFavorited ? 'bg-rose-50 text-rose-500' : 'bg-secondary-100 hover:bg-rose-50'
+              }`}
+            >
+              {isFavorited ? (
+                <HeartSolid className="h-4 w-4" />
+              ) : (
+                <HeartIcon className="h-4 w-4 text-secondary-600 hover:text-red-500" />
+              )}
             </button>
           </div>
         </div>
@@ -322,6 +348,17 @@ const ShopDetails = () => {
                   <MapPinIcon className="h-4 w-4" />
                   Get Directions
                 </a>
+                <button
+                  onClick={handleFavoriteToggle}
+                  className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm transition-colors ${
+                    isFavorited
+                      ? 'bg-rose-50 text-rose-600 border border-rose-200'
+                      : 'border-2 border-rose-200 text-rose-600 hover:bg-rose-50'
+                  }`}
+                >
+                  {isFavorited ? <HeartSolid className="h-4 w-4" /> : <HeartIcon className="h-4 w-4" />}
+                  {isFavorited ? 'Saved to Favorites' : 'Save Shop'}
+                </button>
                 <button
                   onClick={handleWhatsApp}
                   className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#25D366] text-white rounded-xl font-semibold text-sm hover:bg-[#1ebe5d] transition-colors"

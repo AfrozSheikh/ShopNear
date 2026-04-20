@@ -307,7 +307,7 @@ class ShopService {
 
     const [shops, total] = await Promise.all([
       Shop.find(query)
-        .select('name address location businessCategory rating images isDeliveryAvailable')
+        .select('name address location businessCategory rating totalRatings images isDeliveryAvailable status')
         .skip(skip)
         .limit(parseInt(limit))
         .lean(),

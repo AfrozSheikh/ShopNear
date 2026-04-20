@@ -100,6 +100,19 @@ const userSchema = new mongoose.Schema(
         },
       },
     ],
+    favoriteShops: [
+      {
+        shop: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: 'Shop',
+          required: true,
+        },
+        addedAt: {
+          type: Date,
+          default: Date.now,
+        },
+      },
+    ],
   },
   {
     timestamps: true,
@@ -111,6 +124,7 @@ const userSchema = new mongoose.Schema(
 // Indexes
 userSchema.index({ email: 1, isActive: 1 });
 userSchema.index({ role: 1, isActive: 1 });
+userSchema.index({ 'favoriteShops.shop': 1 });
 
 // Virtual for shops (if user is shop owner)
 userSchema.virtual('shops', {

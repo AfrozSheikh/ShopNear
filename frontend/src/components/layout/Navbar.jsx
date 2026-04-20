@@ -10,6 +10,7 @@ import {
   UserIcon,
   ShoppingBagIcon,
   BuildingStorefrontIcon,
+  HeartIcon,
   Cog6ToothIcon,
   ArrowRightOnRectangleIcon,
   ClipboardDocumentListIcon,
@@ -79,6 +80,7 @@ const Navbar = () => {
     ];
     if (!user || user.role === 'customer') {
       items.push({ label: 'My Orders', to: '/orders', icon: ClipboardDocumentListIcon, color: 'text-emerald-500' });
+      items.push({ label: 'Favorites', to: '/favorites', icon: HeartIcon, color: 'text-rose-500' });
       items.push({ label: 'My Credit', to: '/credit-accounts', icon: BuildingStorefrontIcon, color: 'text-sky-500' });
     }
     if (user?.role === 'shop_owner') {
@@ -505,6 +507,7 @@ const Navbar = () => {
                       ...(!user || user.role === 'customer' ? [{ to: '/cart', label: 'Cart', icon: ShoppingCartIcon, badge: getCartCount() }] : []),
                       { to: '/profile', label: 'Profile', icon: UserIcon },
                       ...(!user || user.role === 'customer' ? [{ to: '/orders', label: 'My Orders', icon: ClipboardDocumentListIcon }] : []),
+                      ...(!user || user.role === 'customer' ? [{ to: '/favorites', label: 'Favorites', icon: HeartIcon }] : []),
                       ...(!user || user.role === 'customer' ? [{ to: '/credit-accounts', label: 'My Credit', icon: BuildingStorefrontIcon }] : []),
                       ...(user?.role === 'shop_owner' ? [{ to: '/dashboard/my-shops', label: 'My Shops', icon: BuildingStorefrontIcon }] : []),
                       ...(user?.role === 'admin' ? [{ to: '/admin/dashboard', label: 'Admin Dashboard', icon: Cog6ToothIcon }] : []),

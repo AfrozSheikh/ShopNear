@@ -1,781 +1,392 @@
-import React, { useState } from 'react';
-import { useQuery } from '@tanstack/@tanstack/react-query';
-import api from '../../services/api';
-import { format, subDays, startOfMonth, endOfMonth } from 'date-fns';
+import React, { useEffect, useState } from 'react';
 import {
-  DocumentArrowDownIcon,
-  CalendarIcon,
+  ChartBarIcon,
   CurrencyRupeeIcon,
+  HeartIcon,
   ShoppingBagIcon,
   UserGroupIcon,
   BuildingStorefrontIcon,
 } from '@heroicons/react/24/outline';
 import {
+  ResponsiveContainer,
   BarChart,
   Bar,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
-  Legend,
-  ResponsiveContainer,
   PieChart,
   Pie,
   Cell,
 } from 'recharts';
+import toast from 'react-hot-toast';
+import { adminApi } from '../../api/admin';
+import { formatCurrency } from '../../utils/helpers';
 
-function AdminReports() {
-  const [dateRange, setDateRange] = useState({
-    startDate: format(startOfMonth(new Date()), 'yyyy-MM-dd'),
-    endDate: format(endOfMonth(new Date()), 'yyyy-MM-dd'),
+const STATUS_COLORS = ['#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#14b8a6'];
+
+const Reports = () => {
+  const [loading, setLoading] = useState(true);
+  const [analytics, setAnalytics] = useState({
+    summary: {},
+    topProducts: [],
+    topShops: [],
+    salesByCategory: [],
+    topCustomers: [],
+    mostFavoritedShops: [],
+    monthlyPerformance: [],
+    orderStatusBreakdown: [],
   });
-  const [reportType, setReportType] = useState('sales');
 
-  const { data, isLoading, refetch } = useQuery({
-    queryKey: ['admin-reports', reportType, dateRange],
-    queryFn: async () => {
-      const params = new URLSearchParams({
-        type: reportType,
-        startDate: dateRange.startDate,
-        endDate: dateRange.endDate,
-      });
-      const response = await api.get(`/admin/reports?${params}`);
-      return response.data;
+  useEffect(() => {
+    const fetchAnalytics = async () => {
+      try {
+        setLoading(true);
+        const response = await adminApi.getAnalyticsOverview();
+        setAnalytics(response.data);
+      } catch {
+        toast.error('Failed to load analytics');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchAnalytics();
+  }, []);
+
+  const summaryCards = [
+    {
+      label: 'Completed Orders',
+      value: analytics.summary.completedOrders || 0,
+      icon: ShoppingBagIcon,
+      accent: 'from-blue-500 to-cyan-500',
     },
-  });
-
-  const handleExport = async (format) => {
-    try {
-      const response = await api.get(`/admin/reports/export/${reportType}`, {
-        params: {
-          startDate: dateRange.startDate,
-          endDate: dateRange.endDate,
-          format,
-        },
-        responseType: 'blob',
-      });
-
-      // Create download link
-      const url = window.URL.createObjectURL(new Blob([response.data]));
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', `${reportType}_report_${format}.${format}`);
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-    } catch (error) {
-      console.error('Export failed:', error);
-    }
-  };
-
-  const presetRanges = [
-    { label: 'Today', days: 0 },
-    { label: 'Last 7 Days', days: 7 },
-    { label: 'Last 30 Days', days: 30 },
-    { label: 'This Month', custom: 'month' },
-    { label: 'Last Month', custom: 'lastMonth' },
+    {
+      label: 'Revenue',
+      value: formatCurrency(analytics.summary.totalRevenue || 0),
+      icon: CurrencyRupeeIcon,
+      accent: 'from-emerald-500 to-teal-500',
+    },
+    {
+      label: 'Repeat Customers',
+      value: analytics.summary.repeatCustomers || 0,
+      icon: UserGroupIcon,
+      accent: 'from-violet-500 to-purple-500',
+    },
+    {
+      label: 'Saved Favorites',
+      value: analytics.summary.totalFavorites || 0,
+      icon: HeartIcon,
+      accent: 'from-rose-500 to-pink-500',
+    },
   ];
 
-  const applyPresetRange = (preset) => {
-    const today = new Date();
-    if (preset.custom === 'month') {
-      setDateRange({
-        startDate: format(startOfMonth(today), 'yyyy-MM-dd'),
-        endDate: format(endOfMonth(today), 'yyyy-MM-dd'),
-      });
-    } else if (preset.custom === 'lastMonth') {
-      const lastMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
-      setDateRange({
-        startDate: format(startOfMonth(lastMonth), 'yyyy-MM-dd'),
-        endDate: format(endOfMonth(lastMonth), 'yyyy-MM-dd'),
-      });
-    } else {
-      setDateRange({
-        startDate: format(subDays(today, preset.days), 'yyyy-MM-dd'),
-        endDate: format(today, 'yyyy-MM-dd'),
-      });
-    }
-  };
-
-  if (isLoading) {
+  if (loading) {
     return (
-      <div className="flex justify-center items-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      <div className="space-y-6">
+        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+          {[1, 2, 3, 4].map((card) => (
+            <div key={card} className="h-32 animate-pulse rounded-3xl bg-white shadow-sm" />
+          ))}
+        </div>
+        <div className="grid gap-6 xl:grid-cols-2">
+          <div className="h-96 animate-pulse rounded-3xl bg-white shadow-sm" />
+          <div className="h-96 animate-pulse rounded-3xl bg-white shadow-sm" />
+        </div>
       </div>
     );
   }
 
-  const COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899'];
-
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-2xl font-semibold text-gray-900">Reports & Analytics</h1>
-          <p className="mt-1 text-sm text-gray-500">
-            Generate and export detailed platform reports
-          </p>
-        </div>
-        <div className="flex space-x-3">
-          <button
-            onClick={() => handleExport('csv')}
-            className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
-          >
-            <DocumentArrowDownIcon className="h-4 w-4 mr-2" />
-            CSV
-          </button>
-          <button
-            onClick={() => handleExport('pdf')}
-            className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
-          >
-            <DocumentArrowDownIcon className="h-4 w-4 mr-2" />
-            PDF
-          </button>
-          <button
-            onClick={() => handleExport('excel')}
-            className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
-          >
-            <DocumentArrowDownIcon className="h-4 w-4 mr-2" />
-            Excel
-          </button>
-        </div>
-      </div>
-
-      {/* Report Type and Date Range */}
-      <div className="bg-white shadow rounded-lg p-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <section className="overflow-hidden rounded-3xl border border-secondary-100 bg-gradient-to-br from-secondary-950 via-secondary-900 to-primary-900 p-6 text-white shadow-xl">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Report Type
-            </label>
-            <select
-              value={reportType}
-              onChange={(e) => setReportType(e.target.value)}
-              className="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
-            >
-              <option value="sales">Sales Report</option>
-              <option value="users">User Report</option>
-              <option value="shops">Shop Report</option>
-              <option value="products">Product Report</option>
-              <option value="inventory">Inventory Report</option>
-              <option value="financial">Financial Report</option>
-            </select>
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-white/75">
+              <ChartBarIcon className="h-4 w-4 text-cyan-300" />
+              Admin Analytics
+            </div>
+            <h1 className="mt-4 text-3xl font-extrabold md:text-4xl">Platform performance snapshot</h1>
+            <p className="mt-2 max-w-3xl text-sm text-white/65 md:text-base">
+              This view highlights what customers buy most, which shops convert best, how demand is distributed by
+              category, and which users are returning most often.
+            </p>
           </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Start Date
-            </label>
-            <input
-              type="date"
-              value={dateRange.startDate}
-              onChange={(e) => setDateRange({ ...dateRange, startDate: e.target.value })}
-              className="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              End Date
-            </label>
-            <input
-              type="date"
-              value={dateRange.endDate}
-              onChange={(e) => setDateRange({ ...dateRange, endDate: e.target.value })}
-              className="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
-            />
-          </div>
-        </div>
-
-        {/* Preset Ranges */}
-        <div className="mt-4 flex space-x-2">
-          {presetRanges.map((preset) => (
-            <button
-              key={preset.label}
-              onClick={() => applyPresetRange(preset)}
-              className="px-3 py-1 text-xs font-medium rounded-md bg-gray-100 text-gray-700 hover:bg-gray-200"
-            >
-              {preset.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Report Content */}
-      {reportType === 'sales' && data && (
-        <SalesReport data={data} />
-      )}
-
-      {reportType === 'users' && data && (
-        <UsersReport data={data} />
-      )}
-
-      {reportType === 'shops' && data && (
-        <ShopsReport data={data} />
-      )}
-
-      {reportType === 'products' && data && (
-        <ProductsReport data={data} />
-      )}
-
-      {reportType === 'inventory' && data && (
-        <InventoryReport data={data} />
-      )}
-
-      {reportType === 'financial' && data && (
-        <FinancialReport data={data} />
-      )}
-    </div>
-  );
-}
-
-// Sales Report Component
-function SalesReport({ data }) {
-  return (
-    <div className="space-y-6">
-      {/* Summary Cards */}
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="bg-white overflow-hidden shadow rounded-lg">
-          <div className="p-5">
-            <div className="flex items-center">
-              <div className="flex-shrink-0">
-                <CurrencyRupeeIcon className="h-6 w-6 text-gray-400" />
-              </div>
-              <div className="ml-5 w-0 flex-1">
-                <dl>
-                  <dt className="text-sm font-medium text-gray-500 truncate">
-                    Total Revenue
-                  </dt>
-                  <dd className="text-lg font-medium text-gray-900">
-                    ₹{data.summary?.totalRevenue?.toLocaleString() || 0}
-                  </dd>
-                </dl>
-              </div>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
+              <p className="text-xs uppercase tracking-[0.18em] text-white/55">Avg Order</p>
+              <p className="mt-1 text-xl font-bold">{formatCurrency(analytics.summary.averageOrderValue || 0)}</p>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
+              <p className="text-xs uppercase tracking-[0.18em] text-white/55">Completion Rate</p>
+              <p className="mt-1 text-xl font-bold">{(analytics.summary.completionRate || 0).toFixed(1)}%</p>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
+              <p className="text-xs uppercase tracking-[0.18em] text-white/55">Active Shops</p>
+              <p className="mt-1 text-xl font-bold">{analytics.summary.activeShops || 0}</p>
             </div>
           </div>
         </div>
+      </section>
 
-        <div className="bg-white overflow-hidden shadow rounded-lg">
-          <div className="p-5">
-            <div className="flex items-center">
-              <div className="flex-shrink-0">
-                <ShoppingBagIcon className="h-6 w-6 text-gray-400" />
+      <section className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+        {summaryCards.map((card) => (
+          <div key={card.label} className="rounded-3xl border border-secondary-100 bg-white p-5 shadow-sm">
+            <div className="flex items-start justify-between">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-secondary-400">{card.label}</p>
+                <p className="mt-3 text-3xl font-extrabold text-secondary-900">{card.value}</p>
               </div>
-              <div className="ml-5 w-0 flex-1">
-                <dl>
-                  <dt className="text-sm font-medium text-gray-500 truncate">
-                    Total Orders
-                  </dt>
-                  <dd className="text-lg font-medium text-gray-900">
-                    {data.summary?.totalOrders || 0}
-                  </dd>
-                </dl>
+              <div className={`rounded-2xl bg-gradient-to-br ${card.accent} p-3 text-white shadow-lg`}>
+                <card.icon className="h-6 w-6" />
               </div>
             </div>
           </div>
-        </div>
+        ))}
+      </section>
 
-        <div className="bg-white overflow-hidden shadow rounded-lg">
-          <div className="p-5">
-            <div className="flex items-center">
-              <div className="flex-shrink-0">
-                <UserGroupIcon className="h-6 w-6 text-gray-400" />
-              </div>
-              <div className="ml-5 w-0 flex-1">
-                <dl>
-                  <dt className="text-sm font-medium text-gray-500 truncate">
-                    Avg Order Value
-                  </dt>
-                  <dd className="text-lg font-medium text-gray-900">
-                    ₹{data.summary?.averageOrderValue?.toFixed(2) || 0}
-                  </dd>
-                </dl>
-              </div>
+      <section className="grid gap-6 xl:grid-cols-2">
+        <div className="rounded-3xl border border-secondary-100 bg-white p-6 shadow-sm">
+          <div className="mb-6 flex items-center gap-3">
+            <div className="rounded-2xl bg-primary-50 p-3 text-primary-600">
+              <CurrencyRupeeIcon className="h-6 w-6" />
             </div>
+            <div>
+              <h2 className="text-xl font-bold text-secondary-900">Revenue and orders trend</h2>
+              <p className="text-sm text-secondary-500">Last six months across the platform</p>
+            </div>
+          </div>
+          <div className="h-80">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={analytics.monthlyPerformance}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                <XAxis dataKey="name" axisLine={false} tickLine={false} />
+                <YAxis axisLine={false} tickLine={false} />
+                <Tooltip />
+                <Bar dataKey="revenue" fill="#2563eb" radius={[8, 8, 0, 0]} />
+                <Bar dataKey="orders" fill="#14b8a6" radius={[8, 8, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="bg-white overflow-hidden shadow rounded-lg">
-          <div className="p-5">
-            <div className="flex items-center">
-              <div className="flex-shrink-0">
-                <BuildingStorefrontIcon className="h-6 w-6 text-gray-400" />
-              </div>
-              <div className="ml-5 w-0 flex-1">
-                <dl>
-                  <dt className="text-sm font-medium text-gray-500 truncate">
-                    Active Shops
-                  </dt>
-                  <dd className="text-lg font-medium text-gray-900">
-                    {data.summary?.activeShops || 0}
-                  </dd>
-                </dl>
-              </div>
+        <div className="rounded-3xl border border-secondary-100 bg-white p-6 shadow-sm">
+          <div className="mb-6 flex items-center gap-3">
+            <div className="rounded-2xl bg-amber-50 p-3 text-amber-600">
+              <ShoppingBagIcon className="h-6 w-6" />
+            </div>
+            <div>
+              <h2 className="text-xl font-bold text-secondary-900">Order status mix</h2>
+              <p className="text-sm text-secondary-500">Distribution across all recorded orders</p>
             </div>
           </div>
-        </div>
-      </div>
-
-      {/* Sales by Day Chart */}
-      <div className="bg-white shadow rounded-lg p-6">
-        <h2 className="text-lg font-medium text-gray-900 mb-4">Sales by Day</h2>
-        <div className="h-80">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data.dailySales}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="date" />
-              <YAxis yAxisId="left" />
-              <YAxis yAxisId="right" orientation="right" />
-              <Tooltip />
-              <Legend />
-              <Bar yAxisId="left" dataKey="revenue" fill="#3B82F6" name="Revenue (₹)" />
-              <Bar yAxisId="right" dataKey="orders" fill="#10B981" name="Orders" />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-      </div>
-
-      {/* Sales by Category */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white shadow rounded-lg p-6">
-          <h2 className="text-lg font-medium text-gray-900 mb-4">Sales by Category</h2>
-          <div className="h-64">
+          <div className="h-80">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
-                  data={data.salesByCategory}
-                  cx="50%"
-                  cy="50%"
-                  labelLine={false}
-                  label={(entry) => `${entry.category}: ₹${entry.revenue}`}
-                  outerRadius={80}
-                  dataKey="revenue"
+                  data={analytics.orderStatusBreakdown}
+                  dataKey="value"
+                  nameKey="name"
+                  innerRadius={70}
+                  outerRadius={110}
+                  paddingAngle={4}
                 >
-                  {data.salesByCategory?.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                  {analytics.orderStatusBreakdown.map((entry, index) => (
+                    <Cell key={entry.name} fill={STATUS_COLORS[index % STATUS_COLORS.length]} />
                   ))}
                 </Pie>
                 <Tooltip />
               </PieChart>
             </ResponsiveContainer>
           </div>
+          <div className="mt-4 flex flex-wrap gap-3">
+            {analytics.orderStatusBreakdown.map((entry, index) => (
+              <div key={entry.name} className="inline-flex items-center gap-2 rounded-full bg-secondary-50 px-3 py-1.5 text-sm font-medium text-secondary-600">
+                <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: STATUS_COLORS[index % STATUS_COLORS.length] }} />
+                <span className="capitalize">{entry.name}</span>
+              </div>
+            ))}
+          </div>
         </div>
+      </section>
 
-        {/* Top Selling Products */}
-        <div className="bg-white shadow rounded-lg p-6">
-          <h2 className="text-lg font-medium text-gray-900 mb-4">Top Selling Products</h2>
+      <section className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
+        <div className="rounded-3xl border border-secondary-100 bg-white p-6 shadow-sm">
+          <div className="mb-6 flex items-center gap-3">
+            <div className="rounded-2xl bg-violet-50 p-3 text-violet-600">
+              <ShoppingBagIcon className="h-6 w-6" />
+            </div>
+            <div>
+              <h2 className="text-xl font-bold text-secondary-900">Top selling products</h2>
+              <p className="text-sm text-secondary-500">Ranked by total quantity sold in completed orders</p>
+            </div>
+          </div>
           <div className="space-y-4">
-            {data.topProducts?.map((product, index) => (
-              <div key={index} className="flex items-center justify-between">
-                <div className="flex items-center">
-                  <span className="text-sm font-medium text-gray-500 mr-3">{index + 1}.</span>
+            {analytics.topProducts.map((product, index) => (
+              <div key={`${product.productId}-${index}`} className="rounded-2xl border border-secondary-100 bg-secondary-50/70 p-4">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <p className="text-sm font-medium text-gray-900">{product.name}</p>
-                    <p className="text-xs text-gray-500">Shop: {product.shopName}</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-secondary-400">#{index + 1}</p>
+                    <h3 className="mt-1 text-lg font-bold text-secondary-900">{product.name}</h3>
+                    <p className="text-sm text-secondary-500">{product.shop?.name || 'Unknown shop'}</p>
                   </div>
-                </div>
-                <div className="text-right">
-                  <p className="text-sm font-medium text-gray-900">{product.quantity} sold</p>
-                  <p className="text-xs text-gray-500">₹{product.revenue}</p>
+                  <div className="grid gap-2 sm:grid-cols-3 sm:text-right">
+                    <div>
+                      <p className="text-xs uppercase tracking-[0.16em] text-secondary-400">Units sold</p>
+                      <p className="text-lg font-bold text-secondary-900">{product.quantitySold}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs uppercase tracking-[0.16em] text-secondary-400">Revenue</p>
+                      <p className="text-lg font-bold text-secondary-900">{formatCurrency(product.revenue)}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs uppercase tracking-[0.16em] text-secondary-400">Orders</p>
+                      <p className="text-lg font-bold text-secondary-900">{product.orderCount}</p>
+                    </div>
+                  </div>
                 </div>
               </div>
             ))}
           </div>
         </div>
-      </div>
-    </div>
-  );
-}
 
-// Users Report Component
-function UsersReport({ data }) {
-  return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="bg-white overflow-hidden shadow rounded-lg">
-          <div className="p-5">
-            <dl>
-              <dt className="text-sm font-medium text-gray-500 truncate">Total Users</dt>
-              <dd className="mt-1 text-3xl font-semibold text-gray-900">{data.totalUsers}</dd>
-            </dl>
-          </div>
-        </div>
-
-        <div className="bg-white overflow-hidden shadow rounded-lg">
-          <div className="p-5">
-            <dl>
-              <dt className="text-sm font-medium text-gray-500 truncate">Customers</dt>
-              <dd className="mt-1 text-3xl font-semibold text-gray-900">{data.customers}</dd>
-            </dl>
-          </div>
-        </div>
-
-        <div className="bg-white overflow-hidden shadow rounded-lg">
-          <div className="p-5">
-            <dl>
-              <dt className="text-sm font-medium text-gray-500 truncate">Shop Owners</dt>
-              <dd className="mt-1 text-3xl font-semibold text-gray-900">{data.shopOwners}</dd>
-            </dl>
-          </div>
-        </div>
-
-        <div className="bg-white overflow-hidden shadow rounded-lg">
-          <div className="p-5">
-            <dl>
-              <dt className="text-sm font-medium text-gray-500 truncate">New Users (Period)</dt>
-              <dd className="mt-1 text-3xl font-semibold text-gray-900">{data.newUsers}</dd>
-            </dl>
-          </div>
-        </div>
-      </div>
-
-      <div className="bg-white shadow rounded-lg">
-        <div className="px-4 py-5 sm:px-6">
-          <h3 className="text-lg leading-6 font-medium text-gray-900">User Registration Trend</h3>
-        </div>
-        <div className="border-t border-gray-200">
-          <div className="h-80 p-4">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={data.registrationsByDay}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="date" />
-                <YAxis />
-                <Tooltip />
-                <Bar dataKey="count" fill="#3B82F6" name="New Users" />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// Shops Report Component
-function ShopsReport({ data }) {
-  return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="bg-white overflow-hidden shadow rounded-lg">
-          <div className="p-5">
-            <dl>
-              <dt className="text-sm font-medium text-gray-500 truncate">Total Shops</dt>
-              <dd className="mt-1 text-3xl font-semibold text-gray-900">{data.totalShops}</dd>
-            </dl>
-          </div>
-        </div>
-
-        <div className="bg-white overflow-hidden shadow rounded-lg">
-          <div className="p-5">
-            <dl>
-              <dt className="text-sm font-medium text-gray-500 truncate">Active Shops</dt>
-              <dd className="mt-1 text-3xl font-semibold text-gray-900">{data.activeShops}</dd>
-            </dl>
-          </div>
-        </div>
-
-        <div className="bg-white overflow-hidden shadow rounded-lg">
-          <div className="p-5">
-            <dl>
-              <dt className="text-sm font-medium text-gray-500 truncate">Pending Verification</dt>
-              <dd className="mt-1 text-3xl font-semibold text-gray-900">{data.pendingShops}</dd>
-            </dl>
-          </div>
-        </div>
-
-        <div className="bg-white overflow-hidden shadow rounded-lg">
-          <div className="p-5">
-            <dl>
-              <dt className="text-sm font-medium text-gray-500 truncate">New Shops (Period)</dt>
-              <dd className="mt-1 text-3xl font-semibold text-gray-900">{data.newShops}</dd>
-            </dl>
-          </div>
-        </div>
-      </div>
-
-      <div className="bg-white shadow rounded-lg">
-        <div className="px-4 py-5 sm:px-6">
-          <h3 className="text-lg leading-6 font-medium text-gray-900">Shops by Category</h3>
-        </div>
-        <div className="border-t border-gray-200 p-4">
-          <div className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={data.shopsByCategory}
-                  cx="50%"
-                  cy="50%"
-                  labelLine={false}
-                  label={(entry) => `${entry.category}: ${entry.count}`}
-                  outerRadius={80}
-                  dataKey="count"
-                >
-                  {data.shopsByCategory?.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                  ))}
-                </Pie>
-                <Tooltip />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// Products Report Component
-function ProductsReport({ data }) {
-  return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="bg-white overflow-hidden shadow rounded-lg">
-          <div className="p-5">
-            <dl>
-              <dt className="text-sm font-medium text-gray-500 truncate">Total Products</dt>
-              <dd className="mt-1 text-3xl font-semibold text-gray-900">{data.totalProducts}</dd>
-            </dl>
-          </div>
-        </div>
-
-        <div className="bg-white overflow-hidden shadow rounded-lg">
-          <div className="p-5">
-            <dl>
-              <dt className="text-sm font-medium text-gray-500 truncate">Active Products</dt>
-              <dd className="mt-1 text-3xl font-semibold text-gray-900">{data.activeProducts}</dd>
-            </dl>
-          </div>
-        </div>
-
-        <div className="bg-white overflow-hidden shadow rounded-lg">
-          <div className="p-5">
-            <dl>
-              <dt className="text-sm font-medium text-gray-500 truncate">Out of Stock</dt>
-              <dd className="mt-1 text-3xl font-semibold text-gray-900">{data.outOfStock}</dd>
-            </dl>
-          </div>
-        </div>
-
-        <div className="bg-white overflow-hidden shadow rounded-lg">
-          <div className="p-5">
-            <dl>
-              <dt className="text-sm font-medium text-gray-500 truncate">Low Stock</dt>
-              <dd className="mt-1 text-3xl font-semibold text-gray-900">{data.lowStock}</dd>
-            </dl>
-          </div>
-        </div>
-      </div>
-
-      <div className="bg-white shadow rounded-lg">
-        <div className="px-4 py-5 sm:px-6">
-          <h3 className="text-lg leading-6 font-medium text-gray-900">Products by Category</h3>
-        </div>
-        <div className="border-t border-gray-200">
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Category
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Total Products
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Active
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Out of Stock
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
-                {data.productsByCategory?.map((category) => (
-                  <tr key={category.category}>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                      {category.category}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {category.total}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {category.active}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {category.outOfStock}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// Inventory Report Component
-function InventoryReport({ data }) {
-  return (
-    <div className="space-y-6">
-      <div className="bg-white shadow rounded-lg">
-        <div className="px-4 py-5 sm:px-6">
-          <h3 className="text-lg leading-6 font-medium text-gray-900">Low Stock Alert</h3>
-        </div>
-        <div className="border-t border-gray-200">
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Shop
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Product
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Current Stock
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Threshold
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Status
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
-                {data.lowStockItems?.map((item) => (
-                  <tr key={item._id}>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {item.shopName}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {item.productName}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {item.quantity}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {item.threshold}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">
-                        Low Stock
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <div className="bg-white shadow rounded-lg">
-        <div className="px-4 py-5 sm:px-6">
-          <h3 className="text-lg leading-6 font-medium text-gray-900">Inventory Turnover by Shop</h3>
-        </div>
-        <div className="border-t border-gray-200">
-          <div className="h-80 p-4">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={data.inventoryTurnover}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="shopName" />
-                <YAxis />
-                <Tooltip />
-                <Bar dataKey="turnoverRate" fill="#3B82F6" name="Turnover Rate" />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// Financial Report Component
-function FinancialReport({ data }) {
-  return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="bg-white overflow-hidden shadow rounded-lg">
-          <div className="p-5">
-            <dl>
-              <dt className="text-sm font-medium text-gray-500 truncate">Gross Revenue</dt>
-              <dd className="mt-1 text-3xl font-semibold text-gray-900">₹{data.grossRevenue?.toLocaleString()}</dd>
-            </dl>
-          </div>
-        </div>
-
-        <div className="bg-white overflow-hidden shadow rounded-lg">
-          <div className="p-5">
-            <dl>
-              <dt className="text-sm font-medium text-gray-500 truncate">Platform Fees</dt>
-              <dd className="mt-1 text-3xl font-semibold text-gray-900">₹{data.platformFees?.toLocaleString()}</dd>
-            </dl>
-          </div>
-        </div>
-
-        <div className="bg-white overflow-hidden shadow rounded-lg">
-          <div className="p-5">
-            <dl>
-              <dt className="text-sm font-medium text-gray-500 truncate">Net Revenue</dt>
-              <dd className="mt-1 text-3xl font-semibold text-gray-900">₹{data.netRevenue?.toLocaleString()}</dd>
-            </dl>
-          </div>
-        </div>
-      </div>
-
-      <div className="bg-white shadow rounded-lg">
-        <div className="px-4 py-5 sm:px-6">
-          <h3 className="text-lg leading-6 font-medium text-gray-900">Payment Summary</h3>
-        </div>
-        <div className="border-t border-gray-200">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-6">
-            <div>
-              <h4 className="text-sm font-medium text-gray-700 mb-4">Payment Methods</h4>
-              <div className="h-64">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={data.paymentMethods}
-                      cx="50%"
-                      cy="50%"
-                      labelLine={false}
-                      label={(entry) => `${entry.method}: ₹${entry.amount}`}
-                      outerRadius={80}
-                      dataKey="amount"
-                    >
-                      {data.paymentMethods?.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                      ))}
-                    </Pie>
-                    <Tooltip />
-                  </PieChart>
-                </ResponsiveContainer>
-              </div>
+        <div className="rounded-3xl border border-secondary-100 bg-white p-6 shadow-sm">
+          <div className="mb-6 flex items-center gap-3">
+            <div className="rounded-2xl bg-emerald-50 p-3 text-emerald-600">
+              <BuildingStorefrontIcon className="h-6 w-6" />
             </div>
-
             <div>
-              <h4 className="text-sm font-medium text-gray-700 mb-4">Payment Status</h4>
-              <div className="space-y-3">
-                {data.paymentStatus?.map((status) => (
-                  <div key={status.status} className="flex items-center justify-between">
-                    <span className="text-sm text-gray-600">{status.status}</span>
-                    <span className="text-sm font-medium text-gray-900">
-                      ₹{status.amount?.toLocaleString()} ({status.count})
-                    </span>
+              <h2 className="text-xl font-bold text-secondary-900">Top performing shops</h2>
+              <p className="text-sm text-secondary-500">Measured by completed-order revenue</p>
+            </div>
+          </div>
+          <div className="space-y-4">
+            {analytics.topShops.map((shop, index) => (
+              <div key={`${shop.shopId}-${index}`} className="rounded-2xl border border-secondary-100 p-4">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-secondary-400">#{index + 1}</p>
+                    <h3 className="mt-1 text-lg font-bold text-secondary-900">{shop.name}</h3>
+                    <p className="text-sm text-secondary-500 capitalize">
+                      {shop.city || 'Unknown city'} · {(shop.businessCategory || 'other').replace(/_/g, ' ')}
+                    </p>
                   </div>
-                ))}
+                  <div className="text-right">
+                    <p className="text-lg font-bold text-secondary-900">{formatCurrency(shop.revenue)}</p>
+                    <p className="text-sm text-secondary-500">{shop.ordersCount} completed orders</p>
+                  </div>
+                </div>
+                <div className="mt-4 grid grid-cols-2 gap-3">
+                  <div className="rounded-2xl bg-secondary-50 px-3 py-2">
+                    <p className="text-xs uppercase tracking-[0.16em] text-secondary-400">Items sold</p>
+                    <p className="mt-1 text-lg font-bold text-secondary-900">{shop.itemsSold}</p>
+                  </div>
+                  <div className="rounded-2xl bg-secondary-50 px-3 py-2">
+                    <p className="text-xs uppercase tracking-[0.16em] text-secondary-400">Avg order</p>
+                    <p className="mt-1 text-lg font-bold text-secondary-900">{formatCurrency(shop.averageOrderValue)}</p>
+                  </div>
+                </div>
               </div>
-            </div>
+            ))}
           </div>
         </div>
-      </div>
+      </section>
+
+      <section className="grid gap-6 xl:grid-cols-2">
+        <div className="rounded-3xl border border-secondary-100 bg-white p-6 shadow-sm">
+          <div className="mb-6 flex items-center gap-3">
+            <div className="rounded-2xl bg-cyan-50 p-3 text-cyan-600">
+              <ChartBarIcon className="h-6 w-6" />
+            </div>
+            <div>
+              <h2 className="text-xl font-bold text-secondary-900">Category demand</h2>
+              <p className="text-sm text-secondary-500">Revenue and units sold by product category</p>
+            </div>
+          </div>
+          <div className="h-80">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={analytics.salesByCategory} layout="vertical" margin={{ left: 16, right: 16 }}>
+                <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#e2e8f0" />
+                <XAxis type="number" axisLine={false} tickLine={false} />
+                <YAxis dataKey="category" type="category" axisLine={false} tickLine={false} width={110} />
+                <Tooltip />
+                <Bar dataKey="revenue" fill="#0ea5e9" radius={[0, 8, 8, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="rounded-3xl border border-secondary-100 bg-white p-6 shadow-sm">
+          <div className="mb-6 flex items-center gap-3">
+            <div className="rounded-2xl bg-rose-50 p-3 text-rose-600">
+              <HeartIcon className="h-6 w-6" />
+            </div>
+            <div>
+              <h2 className="text-xl font-bold text-secondary-900">Most favorited shops</h2>
+              <p className="text-sm text-secondary-500">Useful signal for customer intent before purchase</p>
+            </div>
+          </div>
+          <div className="space-y-4">
+            {analytics.mostFavoritedShops.map((shop, index) => (
+              <div key={`${shop.shopId}-${index}`} className="flex items-center justify-between rounded-2xl border border-secondary-100 px-4 py-4">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-secondary-400">#{index + 1}</p>
+                  <h3 className="mt-1 text-lg font-bold text-secondary-900">{shop.name}</h3>
+                  <p className="text-sm text-secondary-500 capitalize">
+                    {shop.city || 'Unknown city'} · {(shop.businessCategory || 'other').replace(/_/g, ' ')}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="text-2xl font-extrabold text-rose-500">{shop.favoritesCount}</p>
+                  <p className="text-sm text-secondary-500">favorites</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="rounded-3xl border border-secondary-100 bg-white p-6 shadow-sm">
+        <div className="mb-6 flex items-center gap-3">
+          <div className="rounded-2xl bg-amber-50 p-3 text-amber-600">
+            <UserGroupIcon className="h-6 w-6" />
+          </div>
+          <div>
+            <h2 className="text-xl font-bold text-secondary-900">Highest value customers</h2>
+            <p className="text-sm text-secondary-500">Customers driving the most completed-order spend</p>
+          </div>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="min-w-full divide-y divide-secondary-100">
+            <thead className="bg-secondary-50">
+              <tr>
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-[0.18em] text-secondary-400">Customer</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-[0.18em] text-secondary-400">Email</th>
+                <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-[0.18em] text-secondary-400">Orders</th>
+                <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-[0.18em] text-secondary-400">Average order</th>
+                <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-[0.18em] text-secondary-400">Total spent</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-secondary-100">
+              {analytics.topCustomers.map((customer) => (
+                <tr key={customer.customerId}>
+                  <td className="px-4 py-4 text-sm font-semibold text-secondary-900">{customer.fullName || 'Unknown customer'}</td>
+                  <td className="px-4 py-4 text-sm text-secondary-500">{customer.email || '-'}</td>
+                  <td className="px-4 py-4 text-right text-sm font-semibold text-secondary-900">{customer.ordersCount}</td>
+                  <td className="px-4 py-4 text-right text-sm font-semibold text-secondary-900">
+                    {formatCurrency(customer.averageOrderValue)}
+                  </td>
+                  <td className="px-4 py-4 text-right text-sm font-bold text-secondary-900">
+                    {formatCurrency(customer.totalSpent)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
   );
-}
+};
 
-export default AdminReports;
+export default Reports;

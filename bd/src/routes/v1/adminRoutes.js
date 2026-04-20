@@ -1,6 +1,7 @@
 import express from 'express';
 import {
   getDashboardStats,
+  getAnalyticsOverview,
   getUsers,
   updateUserStatus,
   getAuditLogs,
@@ -27,6 +28,7 @@ router.use(restrictTo(USER_ROLES.ADMIN));
 
 // Dashboard
 router.get('/dashboard/stats', getDashboardStats);
+router.get('/analytics/overview', getAnalyticsOverview);
 router.get('/system/health', getSystemHealth);
 
 // User management

@@ -2,7 +2,14 @@ import catchAsync from '../utils/catchAsync.js';
 import AppError from '../utils/AppError.js';
 import AuthService from '../services/authService.js';
 import User from '../models/User.js';
+import Shop from '../models/Shop.js';
+import { SHOP_STATUS } from '../config/constants.js';
 import { sanitizeObject } from '../utils/validators.js';
+
+const USER_SELECT = '-password -refreshToken -emailOTP';
+
+const getFavoriteShopIds = (favoriteShops = []) =>
+  favoriteShops.map((favorite) => favorite.shop?.toString?.() || favorite.shop).filter(Boolean);
 
 export const register = catchAsync(async (req, res, next) => {
   const sanitizedData = sanitizeObject(req.body);
@@ -239,5 +246,96 @@ export const deleteAddress = catchAsync(async (req, res, next) => {
     status: 'success',
     message: 'Address deleted successfully',
     data: { addresses: user.addresses },
+  });
+});
+
+export const getFavoriteShops = catchAsync(async (req, res, next) => {
+  const user = await User.findById(req.user.id)
+    .select('favoriteShops')
+    .populate({
+      path: 'favoriteShops.shop',
+      select: 'name description address businessCategory rating totalRatings images isDeliveryAvailable isActive status',
+    });
+
+  const favoriteShops = (user.favoriteShops || [])
+    .filter(
+      (favorite) =>
+        favorite.shop &&
+        favorite.shop.isActive !== false &&
+        favorite.shop.status === SHOP_STATUS.APPROVED
+    )
+    .map((favorite) => ({
+      _id: favorite._id,
+      addedAt: favorite.addedAt,
+      shop: favorite.shop,
+    }));
+
+  res.status(200).json({
+    status: 'success',
+    data: {
+      favoriteShops,
+      favoriteShopIds: favoriteShops.map((favorite) => favorite.shop._id.toString()),
+    },
+  });
+});
+
+export const addFavoriteShop = catchAsync(async (req, res, next) => {
+  const { shopId } = req.params;
+
+  const shop = await Shop.findOne({
+    _id: shopId,
+    isActive: true,
+    status: SHOP_STATUS.APPROVED,
+  }).select('_id name');
+
+  if (!shop) {
+    return next(new AppError('Shop not found or unavailable', 404));
+  }
+
+  const user = await User.findById(req.user.id);
+  const favoriteShopIds = getFavoriteShopIds(user.favoriteShops);
+
+  if (!favoriteShopIds.includes(shopId)) {
+    user.favoriteShops.push({
+      shop: shopId,
+      addedAt: new Date(),
+    });
+    await user.save({ validateModifiedOnly: true });
+  }
+
+  const updatedUser = await User.findById(req.user.id).select(USER_SELECT);
+
+  res.status(200).json({
+    status: 'success',
+    message: `${shop.name} added to favorites`,
+    data: {
+      user: updatedUser,
+      favoriteShopIds: getFavoriteShopIds(updatedUser.favoriteShops),
+    },
+  });
+});
+
+export const removeFavoriteShop = catchAsync(async (req, res, next) => {
+  const { shopId } = req.params;
+  const user = await User.findById(req.user.id);
+
+  const originalCount = user.favoriteShops.length;
+  user.favoriteShops = user.favoriteShops.filter(
+    (favorite) => (favorite.shop?.toString?.() || favorite.shop) !== shopId
+  );
+
+  if (user.favoriteShops.length !== originalCount) {
+    await user.save({ validateModifiedOnly: true });
+  }
+
+  const updatedUser = await User.findById(req.user.id).select(USER_SELECT);
+
+  res.status(200).json({
+    status: 'success',
+    message: 'Shop removed from favorites',
+    data: {
+      user: updatedUser,
+      favoriteShopIds: getFavoriteShopIds(updatedUser.favoriteShops),
+    },
   });
 });
