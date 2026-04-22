@@ -36,16 +36,50 @@ export const downloadInvoice = catchAsync(async (req, res, next) => {
     .select('orderNumber invoice +invoice.file.data');
 
   const invoiceFile = invoiceOrder?.invoice?.file;
+  const pdfBuffer = normalizeInvoiceBuffer(invoiceFile?.data);
 
-  if (!invoiceFile?.data?.length) {
+  if (!pdfBuffer?.length) {
     return next(new AppError('Invoice is not available at this time', 404));
   }
 
   const filename = invoiceFile.filename || `invoice-${invoiceOrder.orderNumber}.pdf`;
+  const contentLength = Number(invoiceFile.size) > 0 ? Number(invoiceFile.size) : pdfBuffer.length;
 
   res.setHeader('Content-Type', invoiceFile.contentType || 'application/pdf');
-  res.setHeader('Content-Length', invoiceFile.size || invoiceFile.data.length);
+  res.setHeader('Content-Length', contentLength);
   res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
 
-  res.send(invoiceFile.data);
+  res.send(pdfBuffer);
 });
+
+function normalizeInvoiceBuffer(rawData) {
+  if (!rawData) {
+    return null;
+  }
+
+  if (Buffer.isBuffer(rawData)) {
+    return rawData;
+  }
+
+  if (rawData instanceof Uint8Array) {
+    return Buffer.from(rawData);
+  }
+
+  if (rawData instanceof ArrayBuffer) {
+    return Buffer.from(rawData);
+  }
+
+  if (rawData?.buffer instanceof Uint8Array) {
+    return Buffer.from(rawData.buffer);
+  }
+
+  if (rawData?.buffer instanceof ArrayBuffer) {
+    return Buffer.from(rawData.buffer);
+  }
+
+  if (rawData?.type === 'Buffer' && Array.isArray(rawData.data)) {
+    return Buffer.from(rawData.data);
+  }
+
+  return null;
+}
