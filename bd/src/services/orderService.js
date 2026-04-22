@@ -8,6 +8,7 @@ import InventoryService from './inventoryService.js';
 import PaymentService from './paymentService.js';
 import CreditAccountService from './creditAccountService.js';
 import EmailService from './emailService.js';
+import InvoiceService from './invoiceService.js';
 import AppError from '../utils/AppError.js';
 import AuditLog from '../models/AuditLog.js';
 import {
@@ -596,6 +597,7 @@ class OrderService {
     const useTransaction = process.env.ENABLE_TRANSACTIONS === 'true';
     const session = useTransaction ? await mongoose.startSession() : null;
     if (session) session.startTransaction();
+    let shouldGenerateInvoice = false;
 
     try {
       const order = await Order.findOne({
@@ -613,6 +615,7 @@ class OrderService {
         ...paymentData,
         recordedBy: userId,
       }, session);
+      shouldGenerateInvoice = result.order?.paymentStatus === PAYMENT_STATUS.SUCCESS;
 
       await AuditLog.log({
         user: { _id: userId },
@@ -637,6 +640,15 @@ class OrderService {
       }
 
       if (session) await session.commitTransaction();
+
+      if (shouldGenerateInvoice) {
+        setImmediate(() => {
+          InvoiceService.generateAndDeliverInvoice(order._id).catch((error) =>
+            console.error('[OrderService] Manual payment invoice error:', error)
+          );
+        });
+      }
+
       return result;
     } catch (error) {
       if (session) await session.abortTransaction();

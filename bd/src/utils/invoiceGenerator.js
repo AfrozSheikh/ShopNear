@@ -1,365 +1,498 @@
 import PDFDocument from 'pdfkit';
 
+const MARGIN = 50;
+const FOOTER_HEIGHT = 70;
+const COLORS = {
+  primary: '#1D4ED8',
+  secondary: '#6B7280',
+  text: '#111827',
+  border: '#D1D5DB',
+  light: '#F8FAFC',
+  successBg: '#DCFCE7',
+  successText: '#166534',
+};
+
+const TABLE = {
+  item: { x: MARGIN, width: 210, align: 'left' },
+  qty: { x: 260, width: 45, align: 'center' },
+  price: { x: 305, width: 80, align: 'right' },
+  tax: { x: 385, width: 65, align: 'right' },
+  total: { x: 450, width: 95, align: 'right' },
+};
+
 /**
- * Generates a professional PDF invoice for a ShopNear order.
- * @param {Object} order - Fully populated order document
+ * Generates a PDF invoice for a ShopNear order.
+ * @param {Object} order
  * @returns {Promise<{ buffer: Buffer, filename: string }>}
  */
 export async function generateInvoicePDF(order) {
   return new Promise((resolve, reject) => {
     try {
-      const doc = new PDFDocument({ margin: 50, size: 'A4' });
+      const doc = new PDFDocument({ margin: MARGIN, size: 'A4' });
       const chunks = [];
 
       doc.on('data', (chunk) => chunks.push(chunk));
       doc.on('end', () => {
-        const buffer = Buffer.concat(chunks);
-        const filename = `invoice-${order.orderNumber}.pdf`;
-        resolve({ buffer, filename });
+        resolve({
+          buffer: Buffer.concat(chunks),
+          filename: `invoice-${order.orderNumber}.pdf`,
+        });
       });
       doc.on('error', reject);
 
-      // ─── Color Palette ───────────────────────────────────────────────────────
-      const PRIMARY   = '#4F46E5'; // indigo-600
-      const SECONDARY = '#6B7280'; // gray-500
-      const LIGHT_BG  = '#F9FAFB'; // gray-50
-      const DARK_TEXT = '#111827'; // gray-900
-      const BORDER    = '#E5E7EB'; // gray-200
-      const SUCCESS   = '#059669'; // emerald-600
-
-      const pageWidth = doc.page.width - 100; // 50px margin on each side
-
-      // ─── HEADER BANNER ───────────────────────────────────────────────────────
-      doc.rect(0, 0, doc.page.width, 120).fill(PRIMARY);
-
-      // Brand name
-      doc
-        .font('Helvetica-Bold')
-        .fontSize(28)
-        .fillColor('#FFFFFF')
-        .text('ShopNear', 50, 35);
-
-      // Tagline
-      doc
-        .font('Helvetica')
-        .fontSize(11)
-        .fillColor('rgba(255,255,255,0.8)')
-        .text('Your Local Commerce Partner', 50, 68);
-
-      // TAX INVOICE label - right aligned
-      doc
-        .font('Helvetica-Bold')
-        .fontSize(22)
-        .fillColor('#FFFFFF')
-        .text('TAX INVOICE', 0, 42, { align: 'right', width: doc.page.width - 50 });
-
-      doc.fillColor(DARK_TEXT);
-      doc.moveDown(0);
-      doc.y = 140;
-
-      // ─── INVOICE META + BILL TO (two-column layout) ───────────────────────────
-      const col1X = 50;
-      const col2X = 320;
-      const metaY = 145;
-
-      // Left column — Bill To
-      doc
-        .font('Helvetica-Bold')
-        .fontSize(9)
-        .fillColor(SECONDARY)
-        .text('BILL TO', col1X, metaY);
-
       const customer = order.customer || {};
-      doc
-        .font('Helvetica-Bold')
-        .fontSize(12)
-        .fillColor(DARK_TEXT)
-        .text(customer.fullName || 'Customer', col1X, metaY + 14);
-
-      doc
-        .font('Helvetica')
-        .fontSize(10)
-        .fillColor(SECONDARY)
-        .text(customer.email || '', col1X, metaY + 30)
-        .text(customer.phone || '', col1X, metaY + 44);
-
-      if (order.deliveryDetails?.address?.fullAddress) {
-        doc
-          .font('Helvetica')
-          .fontSize(9)
-          .fillColor(SECONDARY)
-          .text(order.deliveryDetails.address.fullAddress, col1X, metaY + 58, {
-            width: 220,
-            lineGap: 2,
-          });
-      }
-
-      // Right column — Invoice details
+      const shop = order.shop || {};
       const invoiceNumber = order.invoice?.number || `INV-${order.orderNumber}`;
-      const invoiceDate   = order.invoice?.generatedAt || order.updatedAt || new Date();
-      const orderDate     = order.createdAt ? new Date(order.createdAt) : new Date();
+      const invoiceDate = order.invoice?.generatedAt || order.updatedAt || new Date();
+      const orderDate = order.createdAt || new Date();
+      const paymentReference = getPaymentReference(order);
 
-      const paymentMethodLabel =
-        order.paymentMethod === 'razorpay'
-          ? 'Online (Razorpay)'
-          : order.paymentMethod === 'pay_later'
-            ? 'Pay Later (Shop Credit)'
-            : 'Cash';
-
-      const metaRows = [
-        ['Invoice Number',   invoiceNumber],
-        ['Invoice Date',     formatDate(invoiceDate)],
-        ['Order Number',     `#${order.orderNumber}`],
-        ['Order Date',       formatDate(orderDate)],
-        ['Payment Method',   paymentMethodLabel],
-        ['Payment Status',   (order.paymentStatus || 'pending').toUpperCase()],
-      ];
-
-      let rowY = metaY;
-      metaRows.forEach(([label, value]) => {
-        doc
-          .font('Helvetica-Bold')
-          .fontSize(9)
-          .fillColor(SECONDARY)
-          .text(label, col2X, rowY, { width: 130 });
-        doc
-          .font('Helvetica')
-          .fontSize(9)
-          .fillColor(DARK_TEXT)
-          .text(String(value), col2X + 135, rowY, { width: 160 });
-        rowY += 16;
+      drawHeader(doc);
+      drawOverview(doc, {
+        customer,
+        shop,
+        invoiceNumber,
+        invoiceDate,
+        orderDate,
+        order,
       });
 
-      // ─── FROM SHOP ─────────────────────────────────────────────────────────
-      const shop = order.shop || {};
-      const soldByY = rowY + 6;
-      doc
-        .font('Helvetica-Bold')
-        .fontSize(9)
-        .fillColor(SECONDARY)
-        .text('SOLD BY', col2X, soldByY);
-      doc
-        .font('Helvetica-Bold')
-        .fontSize(10)
-        .fillColor(DARK_TEXT)
-        .text(shop.name || 'Shop', col2X, soldByY + 14);
-      if (shop.address?.fullAddress || shop.address?.street) {
-        doc
-          .font('Helvetica')
-          .fontSize(9)
-          .fillColor(SECONDARY)
-          .text(
-            shop.address?.fullAddress || `${shop.address?.street || ''}, ${shop.address?.city || ''}`,
-            col2X,
-            soldByY + 28,
-            { width: 220 }
-          );
-      }
-      if (shop.contactNumber) {
-        doc
-          .font('Helvetica')
-          .fontSize(9)
-          .fillColor(SECONDARY)
-          .text(`Tel: ${shop.contactNumber}`, col2X, soldByY + 42);
-      }
-
-      // ─── DIVIDER ─────────────────────────────────────────────────────────────
-      doc.y = Math.max(doc.y, soldByY + 60) + 10;
-      doc
-        .moveTo(50, doc.y)
-        .lineTo(50 + pageWidth, doc.y)
-        .strokeColor(BORDER)
-        .lineWidth(1)
-        .stroke();
-
+      doc.y += 8;
+      drawSectionDivider(doc);
       doc.y += 16;
 
-      // ─── ITEMS TABLE HEADER ───────────────────────────────────────────────────
-      const tableTop = doc.y;
-      const colWidths = { item: 210, qty: 50, price: 80, tax: 70, total: 90 };
-      const colX = {
-        item:  50,
-        qty:   260,
-        price: 310,
-        tax:   390,
-        total: 460,
-      };
+      drawItemsTableHeader(doc);
 
-      // Header background
-      doc.rect(50, tableTop, pageWidth, 24).fill(PRIMARY);
-
-      const headers = [
-        { text: 'Item',       x: colX.item,  align: 'left' },
-        { text: 'Qty',        x: colX.qty,   align: 'center' },
-        { text: 'Unit Price', x: colX.price, align: 'right' },
-        { text: 'Tax',        x: colX.tax,   align: 'right' },
-        { text: 'Total',      x: colX.total, align: 'right' },
-      ];
-
-      headers.forEach(({ text, x, align }) => {
-        doc
-          .font('Helvetica-Bold')
-          .fontSize(9)
-          .fillColor('#FFFFFF')
-          .text(text, x, tableTop + 7, {
-            width: align === 'right' ? 80 : 200,
-            align,
-          });
-      });
-
-      // ─── ITEMS ROWS ───────────────────────────────────────────────────────────
-      let rowYItems = tableTop + 28;
-      const items = order.items || [];
-
-      items.forEach((item, idx) => {
-        // Alternating row background
-        if (idx % 2 === 0) {
-          doc.rect(50, rowYItems - 4, pageWidth, 22).fill(LIGHT_BG);
-        }
-
-        const itemName = item.name || 'Product';
-        const unitStr  = item.unit ? ` (${item.unit})` : '';
-
+      const items = Array.isArray(order.items) && order.items.length ? order.items : [];
+      if (!items.length) {
+        ensureSpace(doc, 36, () => drawItemsTableHeader(doc));
         doc
           .font('Helvetica')
           .fontSize(10)
-          .fillColor(DARK_TEXT)
-          .text(`${itemName}${unitStr}`, colX.item, rowYItems, { width: 200 })
-          .text(String(item.quantity || 1), colX.qty, rowYItems, { width: 50, align: 'center' })
-          .text(formatCurrency(item.price), colX.price, rowYItems, { width: 75, align: 'right' })
-          .text(formatCurrency(item.taxAmount || 0), colX.tax, rowYItems, { width: 65, align: 'right' })
-          .text(formatCurrency(item.totalPrice), colX.total, rowYItems, { width: 85, align: 'right' });
-
-        rowYItems += 22;
-      });
-
-      // Bottom border of table
-      doc
-        .moveTo(50, rowYItems + 4)
-        .lineTo(50 + pageWidth, rowYItems + 4)
-        .strokeColor(BORDER)
-        .lineWidth(1)
-        .stroke();
-
-      // ─── TOTALS SECTION ───────────────────────────────────────────────────────
-      const totalsX    = 370;
-      const totalsValX = 460;
-      let totalsY      = rowYItems + 18;
-
-      const totalRows = [
-        { label: 'Subtotal',         value: order.subtotal || 0,        bold: false },
-        { label: 'Delivery Charge',  value: order.deliveryCharge || 0,  bold: false },
-        { label: 'Tax',              value: order.taxTotal || 0,        bold: false },
-      ];
-
-      if ((order.discountAmount || 0) > 0) {
-        totalRows.push({ label: 'Discount', value: -(order.discountAmount), bold: false });
-      }
-
-      totalRows.forEach(({ label, value, bold }) => {
-        doc
-          .font(bold ? 'Helvetica-Bold' : 'Helvetica')
-          .fontSize(10)
-          .fillColor(SECONDARY)
-          .text(label, totalsX, totalsY, { width: 85, align: 'right' });
-        doc
-          .font(bold ? 'Helvetica-Bold' : 'Helvetica')
-          .fontSize(10)
-          .fillColor(DARK_TEXT)
-          .text(formatCurrency(value), totalsValX, totalsY, { width: 90, align: 'right' });
-        totalsY += 18;
-      });
-
-      // Grand total row
-      doc.rect(totalsX - 10, totalsY - 4, 160, 28).fill(PRIMARY);
-      doc
-        .font('Helvetica-Bold')
-        .fontSize(12)
-        .fillColor('#FFFFFF')
-        .text('GRAND TOTAL', totalsX, totalsY + 4, { width: 85, align: 'right' });
-      doc
-        .font('Helvetica-Bold')
-        .fontSize(12)
-        .fillColor('#FFFFFF')
-        .text(formatCurrency(order.totalAmount || 0), totalsValX, totalsY + 4, { width: 90, align: 'right' });
-
-      totalsY += 40;
-
-      // ─── PAYMENT CONFIRMATION ─────────────────────────────────────────────────
-      if (order.paymentStatus === 'success' && order.paymentDetails?.razorpayPaymentId) {
-        doc.y = totalsY + 10;
-        doc
-          .rect(50, doc.y, pageWidth, 36)
-          .fill('#D1FAE5'); // emerald-100
-
-        doc
-          .font('Helvetica-Bold')
-          .fontSize(10)
-          .fillColor(SUCCESS)
-          .text('✓  Payment Confirmed', 65, doc.y - 33);
-
-        doc
-          .font('Helvetica')
-          .fontSize(9)
-          .fillColor(SUCCESS)
-          .text(
-            `Transaction ID: ${order.paymentDetails.razorpayPaymentId}`,
-            65,
-            doc.y - 17
-          );
-
-        doc.y += 10;
-      }
-
-      // ─── FOOTER ──────────────────────────────────────────────────────────────
-      const footerY = doc.page.height - 80;
-
-      doc
-        .moveTo(50, footerY)
-        .lineTo(50 + pageWidth, footerY)
-        .strokeColor(BORDER)
-        .lineWidth(1)
-        .stroke();
-
-      doc
-        .font('Helvetica-Bold')
-        .fontSize(11)
-        .fillColor(PRIMARY)
-        .text('Thank you for shopping with ShopNear! 🛍️', 50, footerY + 12, {
-          align: 'center',
-          width: pageWidth,
+          .fillColor(COLORS.secondary)
+          .text('No line items were recorded for this order.', MARGIN, doc.y + 8);
+        doc.y += 28;
+      } else {
+        items.forEach((item, index) => {
+          drawItemRow(doc, item, index, () => drawItemsTableHeader(doc));
         });
+      }
 
       doc
-        .font('Helvetica')
-        .fontSize(8)
-        .fillColor(SECONDARY)
-        .text(
-          'This is a computer-generated invoice and does not require a signature.',
-          50,
-          footerY + 30,
-          { align: 'center', width: pageWidth }
-        );
+        .moveTo(MARGIN, doc.y + 4)
+        .lineTo(doc.page.width - MARGIN, doc.y + 4)
+        .strokeColor(COLORS.border)
+        .lineWidth(1)
+        .stroke();
+      doc.y += 18;
+
+      drawTotals(doc, order);
+      drawPaymentSummary(doc, order, paymentReference);
+      drawFooter(doc);
 
       doc.end();
-    } catch (err) {
-      reject(err);
+    } catch (error) {
+      reject(error);
     }
   });
 }
 
-// ─── Helpers ─────────────────────────────────────────────────────────────────
+function drawHeader(doc) {
+  doc.rect(0, 0, doc.page.width, 110).fill(COLORS.primary);
 
-function formatCurrency(amount) {
-  const num = Number(amount) || 0;
-  return `₹${num.toFixed(2)}`;
+  doc
+    .font('Helvetica-Bold')
+    .fontSize(28)
+    .fillColor('#FFFFFF')
+    .text('ShopNear', MARGIN, 32);
+
+  doc
+    .font('Helvetica')
+    .fontSize(11)
+    .fillColor('#E5EDFF')
+    .text('Your local commerce partner', MARGIN, 65);
+
+  doc
+    .font('Helvetica-Bold')
+    .fontSize(22)
+    .fillColor('#FFFFFF')
+    .text('TAX INVOICE', 0, 40, {
+      align: 'right',
+      width: doc.page.width - MARGIN,
+    });
+
+  doc.fillColor(COLORS.text);
+  doc.y = 132;
 }
 
-function formatDate(date) {
-  if (!date) return 'N/A';
-  const d = new Date(date);
-  const day   = String(d.getDate()).padStart(2, '0');
-  const month = d.toLocaleString('en-IN', { month: 'short' });
-  const year  = d.getFullYear();
+function drawOverview(doc, { customer, shop, invoiceNumber, invoiceDate, orderDate, order }) {
+  const leftX = MARGIN;
+  const rightX = 315;
+  const topY = doc.y;
+
+  doc
+    .font('Helvetica-Bold')
+    .fontSize(9)
+    .fillColor(COLORS.secondary)
+    .text('BILL TO', leftX, topY);
+
+  doc
+    .font('Helvetica-Bold')
+    .fontSize(12)
+    .fillColor(COLORS.text)
+    .text(safeText(customer.fullName, 'Customer'), leftX, topY + 14);
+
+  const billLines = compactLines([
+    customer.email,
+    customer.phone,
+    order.deliveryDetails?.address?.fullAddress,
+  ]);
+
+  let billY = topY + 32;
+  billLines.forEach((line) => {
+    doc
+      .font('Helvetica')
+      .fontSize(9)
+      .fillColor(COLORS.secondary)
+      .text(line, leftX, billY, { width: 225 });
+    billY = doc.y + 2;
+  });
+
+  const metaRows = [
+    ['Invoice Number', invoiceNumber],
+    ['Invoice Date', formatDate(invoiceDate)],
+    ['Order Number', `#${safeText(order.orderNumber)}`],
+    ['Order Date', formatDate(orderDate)],
+    ['Payment Method', getPaymentMethodLabel(order.paymentMethod)],
+    ['Payment Status', safeText(order.paymentStatus, 'pending').toUpperCase()],
+  ];
+
+  let metaY = topY;
+  metaRows.forEach(([label, value]) => {
+    doc
+      .font('Helvetica-Bold')
+      .fontSize(9)
+      .fillColor(COLORS.secondary)
+      .text(label, rightX, metaY, { width: 120 });
+    doc
+      .font('Helvetica')
+      .fontSize(9)
+      .fillColor(COLORS.text)
+      .text(safeText(value), rightX + 125, metaY, { width: 105, align: 'right' });
+    metaY += 16;
+  });
+
+  const soldByY = Math.max(metaY + 4, billY + 8);
+  doc
+    .font('Helvetica-Bold')
+    .fontSize(9)
+    .fillColor(COLORS.secondary)
+    .text('SOLD BY', rightX, soldByY);
+
+  doc
+    .font('Helvetica-Bold')
+    .fontSize(10)
+    .fillColor(COLORS.text)
+    .text(safeText(shop.name, 'ShopNear Partner Shop'), rightX, soldByY + 14, { width: 180 });
+
+  const shopLines = compactLines([
+    shop.address?.fullAddress || joinAddress(shop.address),
+    shop.contactNumber ? `Phone: ${shop.contactNumber}` : null,
+  ]);
+
+  let shopY = soldByY + 30;
+  shopLines.forEach((line) => {
+    doc
+      .font('Helvetica')
+      .fontSize(9)
+      .fillColor(COLORS.secondary)
+      .text(line, rightX, shopY, { width: 180 });
+    shopY = doc.y + 2;
+  });
+
+  doc.y = Math.max(billY, shopY, soldByY + 36);
+}
+
+function drawSectionDivider(doc) {
+  doc
+    .moveTo(MARGIN, doc.y)
+    .lineTo(doc.page.width - MARGIN, doc.y)
+    .strokeColor(COLORS.border)
+    .lineWidth(1)
+    .stroke();
+}
+
+function drawItemsTableHeader(doc) {
+  ensureSpace(doc, 30);
+
+  doc.rect(MARGIN, doc.y, doc.page.width - MARGIN * 2, 24).fill(COLORS.primary);
+
+  [
+    ['Item', TABLE.item],
+    ['Qty', TABLE.qty],
+    ['Unit Price', TABLE.price],
+    ['Tax', TABLE.tax],
+    ['Line Total', TABLE.total],
+  ].forEach(([label, config]) => {
+    doc
+      .font('Helvetica-Bold')
+      .fontSize(9)
+      .fillColor('#FFFFFF')
+      .text(label, config.x, doc.y + 7, {
+        width: config.width,
+        align: config.align,
+      });
+  });
+
+  doc.y += 28;
+}
+
+function drawItemRow(doc, item, index, onPageBreak) {
+  const itemName = safeText(item.name, 'Order Item');
+  const itemUnit = item.unit ? ` (${safeText(item.unit)})` : '';
+  const itemLabel = `${itemName}${itemUnit}`;
+  const quantity = Number(item.quantity) || 1;
+  const unitPrice = Number(item.price) || 0;
+  const taxAmount = Number(item.taxAmount) || 0;
+  const lineSubtotal = Number(item.totalPrice) || unitPrice * quantity;
+  const lineTotal = lineSubtotal + taxAmount;
+
+  const itemHeight = doc.heightOfString(itemLabel, {
+    width: TABLE.item.width,
+    align: TABLE.item.align,
+  });
+  const rowHeight = Math.max(itemHeight, 12) + 10;
+
+  ensureSpace(doc, rowHeight + 12, onPageBreak);
+
+  if (index % 2 === 0) {
+    doc.rect(MARGIN, doc.y - 2, doc.page.width - MARGIN * 2, rowHeight).fill(COLORS.light);
+  }
+
+  const rowTop = doc.y + 3;
+
+  doc
+    .font('Helvetica')
+    .fontSize(10)
+    .fillColor(COLORS.text)
+    .text(itemLabel, TABLE.item.x, rowTop, {
+      width: TABLE.item.width,
+      align: TABLE.item.align,
+    })
+    .text(String(quantity), TABLE.qty.x, rowTop, {
+      width: TABLE.qty.width,
+      align: TABLE.qty.align,
+    })
+    .text(formatCurrency(unitPrice), TABLE.price.x, rowTop, {
+      width: TABLE.price.width,
+      align: TABLE.price.align,
+    })
+    .text(formatCurrency(taxAmount), TABLE.tax.x, rowTop, {
+      width: TABLE.tax.width,
+      align: TABLE.tax.align,
+    })
+    .text(formatCurrency(lineTotal), TABLE.total.x, rowTop, {
+      width: TABLE.total.width,
+      align: TABLE.total.align,
+    });
+
+  doc.y += rowHeight;
+}
+
+function drawTotals(doc, order) {
+  const totalRows = [
+    ['Subtotal', Number(order.subtotal) || 0],
+    ['Delivery Charge', Number(order.deliveryCharge) || 0],
+    ['Tax', Number(order.taxTotal) || 0],
+  ];
+
+  if ((Number(order.discountAmount) || 0) > 0) {
+    totalRows.push(['Discount', -(Number(order.discountAmount) || 0)]);
+  }
+
+  const boxX = 350;
+  const boxWidth = 195;
+  const contentHeight = totalRows.length * 18 + 34;
+
+  ensureSpace(doc, contentHeight + 18);
+
+  let y = doc.y;
+  totalRows.forEach(([label, value]) => {
+    doc
+      .font('Helvetica')
+      .fontSize(10)
+      .fillColor(COLORS.secondary)
+      .text(label, boxX, y, { width: 90, align: 'right' });
+    doc
+      .font('Helvetica')
+      .fontSize(10)
+      .fillColor(COLORS.text)
+      .text(formatCurrency(value), boxX + 95, y, { width: 100, align: 'right' });
+    y += 18;
+  });
+
+  doc.rect(boxX - 8, y - 2, boxWidth, 28).fill(COLORS.primary);
+  doc
+    .font('Helvetica-Bold')
+    .fontSize(11)
+    .fillColor('#FFFFFF')
+    .text('GRAND TOTAL', boxX, y + 6, { width: 90, align: 'right' })
+    .text(formatCurrency(Number(order.totalAmount) || 0), boxX + 95, y + 6, {
+      width: 100,
+      align: 'right',
+    });
+
+  doc.y = y + 40;
+}
+
+function drawPaymentSummary(doc, order, paymentReference) {
+  const hasSuccessPayment = safeText(order.paymentStatus) === 'success';
+  const lines = [];
+
+  if (!hasSuccessPayment) {
+    return;
+  }
+
+  if (paymentReference) {
+    lines.push(`Reference: ${paymentReference}`);
+  }
+
+  if (order.paymentSummary?.lastPaymentAt) {
+    lines.push(`Last payment recorded: ${formatDate(order.paymentSummary.lastPaymentAt)}`);
+  }
+
+  if (!lines.length) {
+    lines.push('Payment received successfully.');
+  }
+
+  const height = 24 + lines.length * 14;
+  ensureSpace(doc, height + 12);
+
+  doc.rect(MARGIN, doc.y, doc.page.width - MARGIN * 2, height).fill(COLORS.successBg);
+  doc
+    .font('Helvetica-Bold')
+    .fontSize(10)
+    .fillColor(COLORS.successText)
+    .text('PAYMENT CONFIRMED', MARGIN + 12, doc.y + 10);
+
+  let lineY = doc.y + 26;
+  lines.forEach((line) => {
+    doc
+      .font('Helvetica')
+      .fontSize(9)
+      .fillColor(COLORS.successText)
+      .text(line, MARGIN + 12, lineY);
+    lineY += 14;
+  });
+
+  doc.y += height + 12;
+}
+
+function drawFooter(doc) {
+  ensureSpace(doc, FOOTER_HEIGHT);
+
+  drawSectionDivider(doc);
+  doc.y += 12;
+
+  doc
+    .font('Helvetica-Bold')
+    .fontSize(11)
+    .fillColor(COLORS.primary)
+    .text('Thank you for shopping with ShopNear.', MARGIN, doc.y, {
+      width: doc.page.width - MARGIN * 2,
+      align: 'center',
+    });
+
+  doc
+    .font('Helvetica')
+    .fontSize(8)
+    .fillColor(COLORS.secondary)
+    .text(
+      'This is a computer-generated invoice and does not require a signature.',
+      MARGIN,
+      doc.y + 18,
+      {
+        width: doc.page.width - MARGIN * 2,
+        align: 'center',
+      }
+    );
+}
+
+function ensureSpace(doc, heightNeeded, onAddPage) {
+  const limit = doc.page.height - MARGIN - FOOTER_HEIGHT;
+  if (doc.y + heightNeeded <= limit) {
+    return;
+  }
+
+  doc.addPage();
+  doc.y = MARGIN;
+
+  if (typeof onAddPage === 'function') {
+    onAddPage();
+  }
+}
+
+function safeText(value, fallback = '-') {
+  if (value == null) {
+    return fallback;
+  }
+
+  const text = String(value).trim();
+  return text || fallback;
+}
+
+function compactLines(lines) {
+  return lines.filter((line) => Boolean(safeText(line, '').trim()));
+}
+
+function joinAddress(address = {}) {
+  return compactLines([address.street, address.city, address.state, address.pincode]).join(', ');
+}
+
+function formatCurrency(amount) {
+  const value = Number(amount) || 0;
+  const prefix = value < 0 ? '-Rs. ' : 'Rs. ';
+  return `${prefix}${Math.abs(value).toFixed(2)}`;
+}
+
+function formatDate(value) {
+  if (!value) {
+    return 'N/A';
+  }
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return 'N/A';
+  }
+
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = date.toLocaleString('en-IN', { month: 'short' });
+  const year = date.getFullYear();
   return `${day} ${month} ${year}`;
+}
+
+function getPaymentMethodLabel(method) {
+  switch (method) {
+    case 'razorpay':
+      return 'Online';
+    case 'pay_later':
+      return 'Pay Later';
+    case 'upi':
+      return 'UPI';
+    case 'card':
+      return 'Card';
+    case 'bank_transfer':
+      return 'Bank Transfer';
+    case 'cash':
+    default:
+      return 'Cash';
+  }
+}
+
+function getPaymentReference(order) {
+  return (
+    order.paymentDetails?.razorpayPaymentId ||
+    order.paymentDetails?.razorpayOrderId ||
+    null
+  );
 }

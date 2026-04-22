@@ -58,9 +58,15 @@ class CreditAccountService {
   }
 
   async syncAccountLedger(accountOrId, session = null) {
-    const account = typeof accountOrId === 'object' && accountOrId?._id
-      ? accountOrId
-      : await CreditAccount.findById(accountOrId).session(session);
+    const accountId =
+      accountOrId && typeof accountOrId === 'object' && accountOrId._id
+        ? accountOrId._id
+        : accountOrId;
+
+    const account =
+      accountOrId && typeof accountOrId.save === 'function'
+        ? accountOrId
+        : await CreditAccount.findById(accountId).session(session);
 
     if (!account) {
       throw new AppError('Credit account not found', 404);
