@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation as useRouterLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   MagnifyingGlassIcon,
@@ -43,6 +43,7 @@ const Navbar = () => {
   const { getCartCount } = useCart();
   const { location, getCurrentLocation, loading: locationLoading } = useLocation();
   const navigate = useNavigate();
+  const routerLocation = useRouterLocation();
   const profileRef = useRef(null);
 
   useEffect(() => {
@@ -60,6 +61,12 @@ const Navbar = () => {
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  useEffect(() => {
+    setIsOpen(false);
+    setProfileOpen(false);
+    setSearchFocused(false);
+  }, [routerLocation.pathname, routerLocation.search]);
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -415,151 +422,153 @@ const Navbar = () => {
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.25, ease: 'easeInOut' }}
-              className="md:hidden overflow-hidden bg-white border-t border-secondary-100 pb-5"
+              className="md:hidden overflow-hidden bg-white border-t border-secondary-100"
             >
-              {/* Mobile search */}
-              <form onSubmit={handleSearch} className="px-4 mt-4">
-                <div className="relative">
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search products, shops..."
-                    className="w-full px-4 py-3 pl-11 border-2 border-secondary-200 rounded-xl bg-secondary-50 focus:border-primary-400 focus:ring-4 focus:ring-primary-100 focus:outline-none text-sm"
-                  />
-                  <MagnifyingGlassIcon className="absolute left-3.5 top-3.5 h-5 w-5 text-secondary-400" />
-                </div>
-              </form>
-
-              {/* Mobile location */}
-              <div className="px-4 mt-3">
-                <motion.button
-                  onClick={handleLocationClick}
-                  disabled={locationLoading}
-                  className={`flex items-center space-x-2 w-full px-4 py-3 rounded-xl text-sm font-medium border ${
-                    location ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-secondary-50 border-secondary-200 text-secondary-600'
-                  }`}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.05 }}
-                >
+              <div className="max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain pb-5">
+                {/* Mobile search */}
+                <form onSubmit={handleSearch} className="px-4 mt-4">
                   <div className="relative">
-                    <MapPinIcon className={`h-5 w-5 ${location ? 'text-emerald-500' : 'text-secondary-400'}`} />
-                    {location && <span className="pulse-ring" />}
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Search products, shops..."
+                      className="w-full px-4 py-3 pl-11 border-2 border-secondary-200 rounded-xl bg-secondary-50 focus:border-primary-400 focus:ring-4 focus:ring-primary-100 focus:outline-none text-sm"
+                    />
+                    <MagnifyingGlassIcon className="absolute left-3.5 top-3.5 h-5 w-5 text-secondary-400" />
                   </div>
-                  <span>{locationLoading ? 'Detecting…' : location ? 'Update Location' : 'Set location'}</span>
-                </motion.button>
-              </div>
+                </form>
 
-              {/* Mobile category pills */}
-              <div className="px-4 mt-4">
-                <p className="text-xs font-semibold text-secondary-400 uppercase tracking-wider mb-2">Browse Categories</p>
-                <div className="flex flex-wrap gap-2">
-                  {CATEGORIES.map((cat) => (
-                    <button
-                      key={cat.value}
-                      onClick={() => { navigate(`/search?category=${cat.value}`); setIsOpen(false); }}
-                      className="flex items-center space-x-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-secondary-100 text-secondary-700 hover:bg-primary-50 hover:text-primary-700 border border-secondary-200 hover:border-primary-200 transition-all"
-                    >
-                      <span>{cat.emoji}</span>
-                      <span>{cat.label}</span>
-                    </button>
+                {/* Mobile location */}
+                <div className="px-4 mt-3">
+                  <motion.button
+                    onClick={handleLocationClick}
+                    disabled={locationLoading}
+                    className={`flex items-center space-x-2 w-full px-4 py-3 rounded-xl text-sm font-medium border ${
+                      location ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-secondary-50 border-secondary-200 text-secondary-600'
+                    }`}
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.05 }}
+                  >
+                    <div className="relative">
+                      <MapPinIcon className={`h-5 w-5 ${location ? 'text-emerald-500' : 'text-secondary-400'}`} />
+                      {location && <span className="pulse-ring" />}
+                    </div>
+                    <span>{locationLoading ? 'Detecting…' : location ? 'Update Location' : 'Set location'}</span>
+                  </motion.button>
+                </div>
+
+                {/* Mobile category pills */}
+                <div className="px-4 mt-4">
+                  <p className="text-xs font-semibold text-secondary-400 uppercase tracking-wider mb-2">Browse Categories</p>
+                  <div className="flex flex-wrap gap-2">
+                    {CATEGORIES.map((cat) => (
+                      <button
+                        key={cat.value}
+                        onClick={() => { navigate(`/search?category=${cat.value}`); setIsOpen(false); }}
+                        className="flex items-center space-x-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-secondary-100 text-secondary-700 hover:bg-primary-50 hover:text-primary-700 border border-secondary-200 hover:border-primary-200 transition-all"
+                      >
+                        <span>{cat.emoji}</span>
+                        <span>{cat.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Mobile nav items */}
+                <div className="px-4 mt-4 space-y-1">
+                  {[
+                    { to: '/shops', label: 'Shops', emoji: '🏪' },
+                    { to: '/products', label: 'All Products', emoji: '🛍️' },
+                    { to: '/services', label: 'All Services', emoji: '🧑‍🔧' },
+                    { to: '/sell', label: 'Sell on ShopNear', emoji: '💼' },
+                  ].map((item, i) => (
+                    <motion.div key={item.to} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 + i * 0.05 }}>
+                      <Link
+                        to={item.to}
+                        onClick={() => setIsOpen(false)}
+                        className="flex items-center space-x-3 px-4 py-3 text-secondary-700 hover:bg-secondary-50 rounded-xl text-sm font-medium"
+                      >
+                        <span>{item.emoji}</span>
+                        <span>{item.label}</span>
+                      </Link>
+                    </motion.div>
                   ))}
                 </div>
-              </div>
 
-              {/* Mobile nav items */}
-              <div className="px-4 mt-4 space-y-1">
-                {[
-                  { to: '/shops', label: 'Shops', emoji: '🏪' },
-                  { to: '/products', label: 'All Products', emoji: '🛍️' },
-                  { to: '/services', label: 'All Services', emoji: '🧑‍🔧' },
-                  { to: '/sell', label: 'Sell on ShopNear', emoji: '💼' },
-                ].map((item, i) => (
-                  <motion.div key={item.to} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 + i * 0.05 }}>
-                    <Link
-                      to={item.to}
-                      onClick={() => setIsOpen(false)}
-                      className="flex items-center space-x-3 px-4 py-3 text-secondary-700 hover:bg-secondary-50 rounded-xl text-sm font-medium"
-                    >
-                      <span>{item.emoji}</span>
-                      <span>{item.label}</span>
-                    </Link>
-                  </motion.div>
-                ))}
-              </div>
+                <div className="px-4 mt-3 border-t border-secondary-100 pt-3 space-y-1">
+                  {isAuthenticated ? (
+                    <>
+                      {/* User info */}
+                      <div className="px-4 py-3 flex items-center space-x-3 bg-secondary-50 rounded-xl mb-2">
+                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-400 to-purple-500 flex items-center justify-center text-white font-bold shadow-md">
+                          {user?.fullName?.charAt(0)?.toUpperCase() || 'U'}
+                        </div>
+                        <div>
+                          <p className="text-sm font-semibold text-secondary-900">{user?.fullName}</p>
+                          <p className="text-xs text-secondary-500">{user?.email}</p>
+                        </div>
+                      </div>
 
-              <div className="px-4 mt-3 border-t border-secondary-100 pt-3 space-y-1">
-                {isAuthenticated ? (
-                  <>
-                    {/* User info */}
-                    <div className="px-4 py-3 flex items-center space-x-3 bg-secondary-50 rounded-xl mb-2">
-                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-400 to-purple-500 flex items-center justify-center text-white font-bold shadow-md">
-                        {user?.fullName?.charAt(0)?.toUpperCase() || 'U'}
-                      </div>
-                      <div>
-                        <p className="text-sm font-semibold text-secondary-900">{user?.fullName}</p>
-                        <p className="text-xs text-secondary-500">{user?.email}</p>
-                      </div>
+                      {[
+                        ...(!user || user.role === 'customer' ? [{ to: '/cart', label: 'Cart', icon: ShoppingCartIcon, badge: getCartCount() }] : []),
+                        { to: '/profile', label: 'Profile', icon: UserIcon },
+                        ...(!user || user.role === 'customer' ? [{ to: '/orders', label: 'My Orders', icon: ClipboardDocumentListIcon }] : []),
+                        ...(!user || user.role === 'customer' ? [{ to: '/favorites', label: 'Favorites', icon: HeartIcon }] : []),
+                        ...(!user || user.role === 'customer' ? [{ to: '/credit-accounts', label: 'My Credit', icon: BuildingStorefrontIcon }] : []),
+                        ...(user?.role === 'shop_owner' ? [{ to: '/dashboard/my-shops', label: 'My Shops', icon: BuildingStorefrontIcon }] : []),
+                        ...(user?.role === 'admin' ? [{ to: '/admin/dashboard', label: 'Admin Dashboard', icon: Cog6ToothIcon }] : []),
+                      ].map((item, index) => (
+                        <motion.div key={item.to} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.05 * (index + 1) }}>
+                          <Link
+                            to={item.to}
+                            className="flex items-center justify-between w-full px-4 py-3 text-secondary-700 hover:bg-secondary-50 rounded-xl transition-colors text-sm font-medium"
+                            onClick={() => setIsOpen(false)}
+                          >
+                            <div className="flex items-center space-x-3">
+                              <item.icon className="h-5 w-5 text-secondary-400" />
+                              <span>{item.label}</span>
+                            </div>
+                            {item.badge > 0 && (
+                              <span className="bg-primary-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                                {item.badge}
+                              </span>
+                            )}
+                          </Link>
+                        </motion.div>
+                      ))}
+
+                      <motion.button
+                        onClick={() => { logout(); setIsOpen(false); }}
+                        className="flex items-center space-x-3 w-full px-4 py-3 text-red-600 hover:bg-red-50 rounded-xl transition-colors text-sm font-medium mt-2 border-t border-secondary-100 pt-3"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ delay: 0.3 }}
+                      >
+                        <ArrowRightOnRectangleIcon className="h-5 w-5" />
+                        <span>Logout</span>
+                      </motion.button>
+                    </>
+                  ) : (
+                    <div className="space-y-2">
+                      <Link
+                        to="/login"
+                        className="block w-full px-4 py-3 text-center text-secondary-700 hover:bg-secondary-50 rounded-xl text-sm font-semibold border border-secondary-200"
+                        onClick={() => setIsOpen(false)}
+                      >
+                        Login
+                      </Link>
+                      <Link
+                        to="/register"
+                        className="block w-full px-4 py-3 text-center text-white bg-gradient-to-r from-primary-500 to-purple-600 rounded-xl text-sm font-semibold shadow-lg"
+                        onClick={() => setIsOpen(false)}
+                      >
+                        Get Started
+                      </Link>
                     </div>
-
-                    {[
-                      ...(!user || user.role === 'customer' ? [{ to: '/cart', label: 'Cart', icon: ShoppingCartIcon, badge: getCartCount() }] : []),
-                      { to: '/profile', label: 'Profile', icon: UserIcon },
-                      ...(!user || user.role === 'customer' ? [{ to: '/orders', label: 'My Orders', icon: ClipboardDocumentListIcon }] : []),
-                      ...(!user || user.role === 'customer' ? [{ to: '/favorites', label: 'Favorites', icon: HeartIcon }] : []),
-                      ...(!user || user.role === 'customer' ? [{ to: '/credit-accounts', label: 'My Credit', icon: BuildingStorefrontIcon }] : []),
-                      ...(user?.role === 'shop_owner' ? [{ to: '/dashboard/my-shops', label: 'My Shops', icon: BuildingStorefrontIcon }] : []),
-                      ...(user?.role === 'admin' ? [{ to: '/admin/dashboard', label: 'Admin Dashboard', icon: Cog6ToothIcon }] : []),
-                    ].map((item, index) => (
-                      <motion.div key={item.to} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.05 * (index + 1) }}>
-                        <Link
-                          to={item.to}
-                          className="flex items-center justify-between w-full px-4 py-3 text-secondary-700 hover:bg-secondary-50 rounded-xl transition-colors text-sm font-medium"
-                          onClick={() => setIsOpen(false)}
-                        >
-                          <div className="flex items-center space-x-3">
-                            <item.icon className="h-5 w-5 text-secondary-400" />
-                            <span>{item.label}</span>
-                          </div>
-                          {item.badge > 0 && (
-                            <span className="bg-primary-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
-                              {item.badge}
-                            </span>
-                          )}
-                        </Link>
-                      </motion.div>
-                    ))}
-
-                    <motion.button
-                      onClick={() => { logout(); setIsOpen(false); }}
-                      className="flex items-center space-x-3 w-full px-4 py-3 text-red-600 hover:bg-red-50 rounded-xl transition-colors text-sm font-medium mt-2 border-t border-secondary-100 pt-3"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      transition={{ delay: 0.3 }}
-                    >
-                      <ArrowRightOnRectangleIcon className="h-5 w-5" />
-                      <span>Logout</span>
-                    </motion.button>
-                  </>
-                ) : (
-                  <div className="space-y-2">
-                    <Link
-                      to="/login"
-                      className="block w-full px-4 py-3 text-center text-secondary-700 hover:bg-secondary-50 rounded-xl text-sm font-semibold border border-secondary-200"
-                      onClick={() => setIsOpen(false)}
-                    >
-                      Login
-                    </Link>
-                    <Link
-                      to="/register"
-                      className="block w-full px-4 py-3 text-center text-white bg-gradient-to-r from-primary-500 to-purple-600 rounded-xl text-sm font-semibold shadow-lg"
-                      onClick={() => setIsOpen(false)}
-                    >
-                      Get Started
-                    </Link>
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
             </motion.div>
           )}

@@ -97,6 +97,7 @@ import AdminReports from './pages/admin/Reports';
 
 // Protected Route Component
 import ProtectedRoute from './components/layout/ProtectedRoute';
+import ScrollToTop from './components/layout/ScrollToTop';
 
 function App() {
   return (
@@ -105,6 +106,8 @@ function App() {
         <title>ShopNear - Local Commerce Discovery Platform</title>
         <meta name="description" content="Discover local shops near you, check real-time inventory, and shop with confidence." />
       </Helmet>
+
+      <ScrollToTop />
 
       <Routes>
         {/* SHOP OWNER ROUTES (uses ShopLayout) */}

@@ -66,7 +66,7 @@ const TABS = [
 const ShopDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { isAuthenticated, isShopFavorited, toggleFavoriteShop } = useAuth();
+  const { user, isAuthenticated, isShopFavorited, toggleFavoriteShop } = useAuth();
   const { addToCart, addListToCart } = useCart();
   const { location: userLocation } = useLocation();
 
