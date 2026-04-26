@@ -263,61 +263,38 @@ const ShopList = () => {
         <div className="h-6 bg-gradient-to-t from-secondary-50 to-transparent" />
       </div>
 
-      {/* Category pills */}
       <div className="bg-white border-b sticky top-16 z-40 shadow-sm">
         <div className="container-custom py-3">
-          <div className="flex items-center gap-3">
-            <div className="flex gap-2 overflow-x-auto scrollbar-hide flex-1 pb-1">
-              {CAT_PILLS.map((cat) => (
-                <button
-                  key={cat.value}
-                  onClick={() => handleCatPill(cat.value)}
-                  className={`flex-shrink-0 flex items-center space-x-1.5 px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200 ${
-                    category === cat.value
-                      ? 'bg-primary-600 text-white shadow-md shadow-primary-500/30'
-                      : 'bg-secondary-100 text-secondary-600 hover:bg-secondary-200'
-                  }`}
-                >
-                  <span>{cat.emoji}</span>
-                  <span>{cat.label}</span>
-                </button>
-              ))}
-            </div>
-
-            {/* Filter & Sort */}
-            <div className="flex items-center gap-2 flex-shrink-0">
-              {/* Sort */}
-              <div className="relative">
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
-                  className="appearance-none pl-3 pr-8 py-2 text-sm border border-secondary-200 rounded-xl bg-white text-secondary-700 focus:outline-none focus:ring-2 focus:ring-primary-400 cursor-pointer"
-                >
-                  {SORT_OPTIONS.map(o => (
-                    <option key={o.value} value={o.value}>{o.label}</option>
-                  ))}
-                </select>
-                <ChevronDownIcon className="absolute right-2 top-1/2 -translate-y-1/2 h-4 w-4 text-secondary-400 pointer-events-none" />
-              </div>
-
-              {/* Filter toggle */}
-              <button
-                onClick={() => setShowFilters(!showFilters)}
-                className={`relative flex items-center space-x-2 px-4 py-2 rounded-xl text-sm font-semibold border transition-all duration-200 ${
-                  showFilters || activeFilterCount > 0
-                    ? 'bg-primary-600 text-white border-primary-600'
-                    : 'bg-white text-secondary-700 border-secondary-200 hover:border-primary-400'
-                }`}
+          <div className="flex items-center justify-end gap-2">
+            <div className="relative">
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                className="appearance-none pl-3 pr-8 py-2 text-sm border border-secondary-200 rounded-xl bg-white text-secondary-700 focus:outline-none focus:ring-2 focus:ring-primary-400 cursor-pointer"
               >
-                <AdjustmentsHorizontalIcon className="h-4 w-4" />
-                <span>Filters</span>
-                {activeFilterCount > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-amber-400 text-white text-xs font-bold rounded-full flex items-center justify-center">
-                    {activeFilterCount}
-                  </span>
-                )}
-              </button>
+                {SORT_OPTIONS.map(o => (
+                  <option key={o.value} value={o.value}>{o.label}</option>
+                ))}
+              </select>
+              <ChevronDownIcon className="absolute right-2 top-1/2 -translate-y-1/2 h-4 w-4 text-secondary-400 pointer-events-none" />
             </div>
+
+            <button
+              onClick={() => setShowFilters(!showFilters)}
+              className={`relative flex items-center space-x-2 px-4 py-2 rounded-xl text-sm font-semibold border transition-all duration-200 ${
+                showFilters || activeFilterCount > 0
+                  ? 'bg-primary-600 text-white border-primary-600'
+                  : 'bg-white text-secondary-700 border-secondary-200 hover:border-primary-400'
+              }`}
+            >
+              <AdjustmentsHorizontalIcon className="h-4 w-4" />
+              <span>Filters</span>
+              {activeFilterCount > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-amber-400 text-white text-xs font-bold rounded-full flex items-center justify-center">
+                  {activeFilterCount}
+                </span>
+              )}
+            </button>
           </div>
         </div>
 

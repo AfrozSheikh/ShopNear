@@ -185,27 +185,6 @@ const AllProducts = () => {
       </div>
 
       {/* ── Category Pills ── */}
-      <div className="bg-white border-b border-secondary-100 sticky top-16 z-20 shadow-sm">
-        <div className="container-custom py-3">
-          <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide">
-            {PRODUCT_CATEGORIES.map((cat) => (
-              <button
-                key={cat.value}
-                onClick={() => handleCategorySelect(cat.value)}
-                className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all shrink-0 ${
-                  selectedCategory === cat.value
-                    ? 'bg-primary-600 text-white shadow-md shadow-primary-600/30'
-                    : 'bg-secondary-100 text-secondary-600 hover:bg-primary-50 hover:text-primary-700'
-                }`}
-              >
-                <span>{cat.emoji}</span>
-                <span>{cat.label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
       <div className="container-custom py-8">
         {/* ── Toolbar ── */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">

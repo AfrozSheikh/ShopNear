@@ -28,6 +28,7 @@ import {
   ArrowDownTrayIcon,
   PrinterIcon,
   XMarkIcon,
+  ShareIcon,
 } from '@heroicons/react/24/outline';
 import { shopsApi } from '../../api/shops';
 import { productsApi } from '../../api/products';
@@ -147,6 +148,24 @@ const MyShopDetails = () => {
       link.click();
     };
     img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgStr)));
+  };
+
+  const handleWhatsAppShare = () => {
+    if (!shop) return;
+
+    const categoryLabel =
+      BUSINESS_CATEGORIES?.find((category) => category.value === shop.businessCategory)?.label || shop.businessCategory;
+    const locationLabel = [shop.address?.city, shop.address?.state].filter(Boolean).join(', ');
+    const shareText = [
+      `Check out ${shop.name} on ShopNear.`,
+      categoryLabel ? `Category: ${categoryLabel}` : null,
+      locationLabel ? `Location: ${locationLabel}` : null,
+      shopPublicUrl,
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank', 'noopener,noreferrer');
   };
 
   useEffect(() => {
@@ -304,6 +323,12 @@ const MyShopDetails = () => {
             className="inline-flex items-center px-5 py-2.5 bg-white text-violet-600 font-bold text-sm rounded-xl border border-violet-200 hover:bg-violet-50 hover:border-violet-300 transition-all shadow-sm"
           >
             <QrCodeIcon className="h-4 w-4 mr-2" /> Print QR Code
+          </button>
+          <button
+            onClick={handleWhatsAppShare}
+            className="inline-flex items-center px-5 py-2.5 bg-white text-[#128C4A] font-bold text-sm rounded-xl border border-[#25D366] hover:bg-[#25D366]/10 transition-all shadow-sm"
+          >
+            <ShareIcon className="h-4 w-4 mr-2" /> Share via WhatsApp
           </button>
           <button
             onClick={() => setShowDeleteConfirm(true)}

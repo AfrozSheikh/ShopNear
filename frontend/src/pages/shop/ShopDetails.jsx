@@ -14,6 +14,7 @@ import {
   CheckBadgeIcon,
   CalendarDaysIcon,
   WrenchScrewdriverIcon,
+  ArrowUpOnSquareIcon,
 } from '@heroicons/react/24/outline';
 import { HeartIcon as HeartSolid, StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
 import { Swiper, SwiperSlide } from 'swiper/react';
@@ -121,6 +122,22 @@ const ShopDetails = () => {
     const phone = shop.contactNumber?.replace(/\D/g, '');
     const msg = encodeURIComponent('Hi! I found your shop on ShopNear and would like to enquire.');
     window.open(`https://wa.me/${phone}?text=${msg}`, '_blank');
+  };
+
+  const handleWhatsAppShare = () => {
+    const categoryLabel =
+      BUSINESS_CATEGORIES.find((category) => category.value === shop.businessCategory)?.label || shop.businessCategory;
+    const locationLabel = [shop.address?.city, shop.address?.state].filter(Boolean).join(', ');
+    const shareText = [
+      `Check out ${shop.name} on ShopNear.`,
+      categoryLabel ? `Category: ${categoryLabel}` : null,
+      locationLabel ? `Location: ${locationLabel}` : null,
+      window.location.href,
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank', 'noopener,noreferrer');
   };
 
   const handleAddToCart = (product) => {
@@ -360,11 +377,18 @@ const ShopDetails = () => {
                   {isFavorited ? 'Saved to Favorites' : 'Save Shop'}
                 </button>
                 <button
+                  onClick={handleWhatsAppShare}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 border border-[#25D366] text-[#128C4A] rounded-xl font-semibold text-sm hover:bg-[#25D366]/10 transition-colors"
+                >
+                  <ArrowUpOnSquareIcon className="h-4 w-4" />
+                  Share via WhatsApp
+                </button>
+                <button
                   onClick={handleWhatsApp}
                   className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#25D366] text-white rounded-xl font-semibold text-sm hover:bg-[#1ebe5d] transition-colors"
                 >
                   <span>💬</span>
-                  WhatsApp
+                  Chat on WhatsApp
                 </button>
                 {/* Create List Order button — only for shops with products */}
                 {shop.businessType !== 'service_center' && products.length > 0 && (
