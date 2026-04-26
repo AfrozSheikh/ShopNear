@@ -197,14 +197,14 @@ const ShopDetails = () => {
   };
 
   const getDayStatus = (day) => {
-    if (!shop?.businessHours) return null;
+    if (!shop?.businessHours || typeof day !== 'string') return null;
     const h = shop.businessHours[day.toLowerCase()];
     if (!h || h.closed) return 'Closed';
     return `${h.open} – ${h.close}`;
   };
 
   const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-  const today = days[new Date().getDay() - 1];
+  const today = days[new Date().getDay() === 0 ? 6 : new Date().getDay() - 1];
 
   // ── Loading ───────────────────────────────────────────────────
   if (loading) {

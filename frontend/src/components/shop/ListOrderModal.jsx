@@ -50,7 +50,10 @@ const ListOrderModal = ({ isOpen, onClose, products, shop, onConfirm }) => {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return q
-      ? availableProducts.filter(p => p.name.toLowerCase().includes(q) || p.category?.toLowerCase().includes(q))
+      ? availableProducts.filter((p) =>
+          (p.name || '').toLowerCase().includes(q) ||
+          (p.category || '').toLowerCase().includes(q)
+        )
       : availableProducts;
   }, [availableProducts, search]);
 

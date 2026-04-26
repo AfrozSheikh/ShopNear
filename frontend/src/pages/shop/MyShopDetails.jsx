@@ -204,7 +204,7 @@ const MyShopDetails = () => {
   const today = days[new Date().getDay() === 0 ? 6 : new Date().getDay() - 1];
 
   const getDayStatus = (day) => {
-    if (!shop?.businessHours) return null;
+    if (!shop?.businessHours || typeof day !== 'string') return null;
     const h = shop.businessHours[day.toLowerCase()];
     if (!h || h.closed) return 'Closed';
     return `${h.open} – ${h.close}`;
