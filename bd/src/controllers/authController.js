@@ -250,11 +250,12 @@ export const deleteAddress = catchAsync(async (req, res, next) => {
 });
 
 export const getFavoriteShops = catchAsync(async (req, res, next) => {
+  const limit = Number.parseInt(req.query.limit, 10);
   const user = await User.findById(req.user.id)
     .select('favoriteShops')
     .populate({
       path: 'favoriteShops.shop',
-      select: 'name description address businessCategory rating totalRatings images isDeliveryAvailable isActive status',
+      select: 'name description address location businessCategory rating totalRatings images isDeliveryAvailable isActive status',
     });
 
   const favoriteShops = (user.favoriteShops || [])
@@ -264,17 +265,22 @@ export const getFavoriteShops = catchAsync(async (req, res, next) => {
         favorite.shop.isActive !== false &&
         favorite.shop.status === SHOP_STATUS.APPROVED
     )
+    .sort((left, right) => new Date(right.addedAt) - new Date(left.addedAt))
     .map((favorite) => ({
       _id: favorite._id,
       addedAt: favorite.addedAt,
       shop: favorite.shop,
     }));
 
+  const limitedFavoriteShops = Number.isInteger(limit) && limit > 0
+    ? favoriteShops.slice(0, limit)
+    : favoriteShops;
+
   res.status(200).json({
     status: 'success',
     data: {
-      favoriteShops,
-      favoriteShopIds: favoriteShops.map((favorite) => favorite.shop._id.toString()),
+      favoriteShops: limitedFavoriteShops,
+      favoriteShopIds: limitedFavoriteShops.map((favorite) => favorite.shop._id.toString()),
     },
   });
 });

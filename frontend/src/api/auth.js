@@ -94,8 +94,8 @@ export const authApi = {
   },
 
   // Favorite shops
-  getFavoriteShops: async () => {
-    const response = await axios.get('/auth/favorites');
+  getFavoriteShops: async (params = {}) => {
+    const response = await axios.get('/auth/favorites', { params });
     return response.data;
   },
 

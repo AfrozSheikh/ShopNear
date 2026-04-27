@@ -21,11 +21,43 @@ import {
 } from '@heroicons/react/24/outline';
 import { StarIcon as StarSolid } from '@heroicons/react/24/solid';
 import { useLocation } from '../context/LocationContext';
+import { useAuth } from '../context/AuthContext';
+import { authApi } from '../api/auth';
 import { shopsApi } from '../api/shops';
 import { productsApi } from '../api/products';
 import axiosInstance from '../api/axios';
 import { BUSINESS_CATEGORIES } from '../utils/constants';
 import RadiusSelector from '../components/RadiusSelector';
+
+const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
+const PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" fill="%23e2e8f0"><rect width="800" height="600"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="32" fill="%2394a3b8">No Image</text></svg>'
+);
+
+const getImgUrl = (url) => {
+  if (!url) return PLACEHOLDER;
+  if (url.startsWith('data:') || url.startsWith('http')) return url;
+  return `${API_BASE}${url.startsWith('/') ? '' : '/'}${url}`;
+};
+
+const getCategoryLabel = (category) =>
+  BUSINESS_CATEGORIES.find((item) => item.value === category)?.label || category;
+
+const calculateDistanceKm = (origin, coordinates = []) => {
+  if (!origin || coordinates.length < 2) return null;
+
+  const [lng, lat] = coordinates;
+  const toRadians = (degrees) => degrees * (Math.PI / 180);
+  const earthRadiusKm = 6371;
+  const latDiff = toRadians(lat - origin.lat);
+  const lngDiff = toRadians(lng - origin.lng);
+  const a =
+    Math.sin(latDiff / 2) * Math.sin(latDiff / 2) +
+    Math.cos(toRadians(origin.lat)) * Math.cos(toRadians(lat)) *
+    Math.sin(lngDiff / 2) * Math.sin(lngDiff / 2);
+
+  return Math.round(earthRadiusKm * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * 10) / 10;
+};
 
 // ─── Scroll-reveal wrapper ────────────────────────────────────
 const Reveal = ({ children, delay = 0, direction = 'up', className = '' }) => {
@@ -192,7 +224,10 @@ const TrendCard = ({ item, rank, navigate, showDistance = false }) => {
 
 const Home = () => {
   const { location, getCurrentLocation } = useLocation();
+  const { user, isAuthenticated } = useAuth();
   const [nearbyShops, setNearbyShops] = useState([]);
+  const [favoriteShops, setFavoriteShops] = useState([]);
+  const [favoriteShopsLoading, setFavoriteShopsLoading] = useState(false);
   const [popularProducts, setPopularProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -204,10 +239,50 @@ const Home = () => {
   const [trendingLoading, setTrendingLoading] = useState(true);
   const [trendTab, setTrendTab] = useState('area'); // 'area' | 'platform'
   const navigate = useNavigate();
+  const favoriteShopIdsKey = user?.favoriteShops
+    ?.map((favorite) => favorite?.shop?._id || favorite?.shop || '')
+    .filter(Boolean)
+    .join(',') || '';
 
   useEffect(() => { if (location) fetchNearbyData(); }, [location, searchRadius]);
   useEffect(() => { fetchPlatformStats(); fetchTrending(); }, []);
   useEffect(() => { if (location) fetchTrending(); }, [location]);
+  useEffect(() => {
+    let isMounted = true;
+
+    const fetchFavoriteShops = async () => {
+      try {
+        setFavoriteShopsLoading(true);
+        const response = await authApi.getFavoriteShops({ limit: 6 });
+        if (isMounted) {
+          setFavoriteShops(response.data.favoriteShops || []);
+        }
+      } catch (error) {
+        console.error('Failed to fetch favorite shops:', error);
+        if (isMounted) {
+          setFavoriteShops([]);
+        }
+      } finally {
+        if (isMounted) {
+          setFavoriteShopsLoading(false);
+        }
+      }
+    };
+
+    if (!isAuthenticated || user?.role !== 'customer' || !user?.favoriteShops?.length) {
+      setFavoriteShops([]);
+      setFavoriteShopsLoading(false);
+      return () => {
+        isMounted = false;
+      };
+    }
+
+    fetchFavoriteShops();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [favoriteShopIdsKey, isAuthenticated, user?.role]);
 
   const fetchNearbyData = async () => {
     try {
@@ -420,6 +495,119 @@ const Home = () => {
       {/* ═══════════════════════════════════════════════════════════
            SECTION 3 — NEARBY SHOPS
          ═══════════════════════════════════════════════════════════ */}
+      {(favoriteShopsLoading || favoriteShops.length > 0) && (
+        <section className="py-20 bg-white">
+          <div className="container-custom">
+            <Reveal>
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between mb-10">
+                <div>
+                  <span className="inline-flex items-center px-3 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-bold uppercase tracking-wider mb-3">
+                    <HeartIcon className="h-3.5 w-3.5 mr-1" /> Just For You
+                  </span>
+                  <h2 className="text-3xl md:text-4xl font-extrabold text-secondary-900">Your Favorite Shops</h2>
+                  <p className="text-secondary-500 mt-1">Jump straight back to the local stores you have already saved.</p>
+                </div>
+                <Link to="/favorites" className="inline-flex items-center space-x-1.5 text-rose-600 hover:text-rose-700 font-bold text-sm bg-rose-50 px-4 py-2 rounded-xl hover:bg-rose-100 transition-colors group">
+                  <span>View All Favorites</span>
+                  <ArrowRightIcon className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                </Link>
+              </div>
+            </Reveal>
+
+            {favoriteShopsLoading ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {[1, 2, 3].map((item) => (
+                  <div key={item} className="rounded-2xl overflow-hidden animate-pulse border border-secondary-100">
+                    <div className="h-52 bg-secondary-200" />
+                    <div className="p-5 space-y-3">
+                      <div className="h-5 bg-secondary-200 rounded w-2/3" />
+                      <div className="h-4 bg-secondary-200 rounded w-1/2" />
+                      <div className="h-4 bg-secondary-200 rounded w-1/3" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {favoriteShops.map((favorite, index) => {
+                  const shop = favorite.shop;
+                  if (!shop) return null;
+
+                  const distance = calculateDistanceKm(location, shop.location?.coordinates);
+
+                  return (
+                    <Reveal key={shop._id} delay={index * 0.08}>
+                      <motion.div
+                        whileHover={{ y: -6 }}
+                        className="bg-white rounded-2xl overflow-hidden border border-secondary-100 shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer group"
+                        onClick={() => navigate(`/shops/${shop._id}`)}
+                      >
+                        <div className="relative h-52 overflow-hidden">
+                          <img
+                            src={getImgUrl(shop.images?.[0]?.url)}
+                            alt={shop.name}
+                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                            onError={(event) => {
+                              event.target.onerror = null;
+                              event.target.src = PLACEHOLDER;
+                            }}
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                          <span className="absolute top-3 left-3 bg-rose-500 text-white px-3 py-1.5 rounded-full text-xs font-bold shadow-sm flex items-center">
+                            <HeartIcon className="h-3.5 w-3.5 mr-1.5" /> Favorite
+                          </span>
+                          {distance != null && (
+                            <span className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-full text-xs font-bold text-secondary-700 shadow-sm flex items-center">
+                              <MapPinIcon className="h-3 w-3 mr-1 text-primary-500" /> {distance} km
+                            </span>
+                          )}
+                          <div className="absolute bottom-0 left-0 right-0 p-4">
+                            <h3 className="font-bold text-lg text-white drop-shadow-lg">{shop.name}</h3>
+                            <p className="text-xs text-white/75 mt-1">
+                              Saved on {new Date(favorite.addedAt).toLocaleDateString('en-IN', {
+                                day: 'numeric',
+                                month: 'short',
+                                year: 'numeric',
+                              })}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="p-5">
+                          <p className="text-secondary-500 text-sm mb-3 flex items-center space-x-1.5">
+                            <MapPinIcon className="h-3.5 w-3.5 text-secondary-400" />
+                            <span>
+                              {shop.address?.city}
+                              {shop.address?.state ? `, ${shop.address.state}` : ''}
+                            </span>
+                          </p>
+                          <div className="flex items-center justify-between gap-3">
+                            <span className="px-3 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-bold">
+                              {getCategoryLabel(shop.businessCategory)}
+                            </span>
+                            {shop.rating > 0 && (
+                              <div className="flex items-center space-x-1 bg-amber-50 px-2.5 py-1 rounded-full">
+                                <StarSolid className="h-3.5 w-3.5 text-amber-400" />
+                                <span className="text-xs font-bold text-amber-700">{shop.rating.toFixed(1)}</span>
+                                {shop.totalRatings > 0 && (
+                                  <span className="text-[11px] text-amber-600/70">({shop.totalRatings})</span>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                          {shop.description && (
+                            <p className="text-sm text-secondary-500 mt-4 line-clamp-2">{shop.description}</p>
+                          )}
+                        </div>
+                      </motion.div>
+                    </Reveal>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
       <section className="py-20 bg-secondary-50">
         <div className="container-custom">
           <Reveal>
