@@ -2,7 +2,7 @@
 
 import React from 'react';
 
-// Import all page components for reference
+// Import all page components for reference ok
 import Home from './pages/Home';
 import About from './pages/About';
 import Contact from './pages/Contact';
