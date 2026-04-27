@@ -193,6 +193,7 @@ export const searchValidation = [
     .isInt({ min: 1, max: 200 })
     .withMessage('Radius must be between 1 and 200 km'),
   query('category').optional().trim().escape(),
+  query('categoryGroup').optional().trim().escape(),
   query('page')
     .optional()
     .isInt({ min: 1 })

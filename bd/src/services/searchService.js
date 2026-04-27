@@ -3,6 +3,19 @@ import Shop from '../models/Shop.js';
 import Product from '../models/Product.js';
 import { SHOP_STATUS, MAX_DISTANCE_KM } from '../config/constants.js';
 
+const SEARCH_CATEGORY_GROUPS = {
+  essentials: ['grocery', 'dairy', 'vegetables_fruits', 'meat_seafood'],
+  electronics_mobile: ['electronics', 'mobile_accessories'],
+  fashion_lifestyle: ['fashion', 'textile', 'footwear', 'jewellery'],
+  health_wellness: ['pharmacy', 'ayurveda', 'health_fitness', 'personal_care'],
+  baby_kids: ['baby_products'],
+  food_drink: ['restaurant', 'bakery'],
+  beauty_salon: ['salon'],
+  books_stationery: ['stationery'],
+  home_hardware: ['hardware', 'furniture'],
+  speciality: ['paan_tobacco', 'other'],
+};
+
 // Native MongoDB Haversine distance calculation (no $function needed)
 const haversineDistance = (lat, lng) => {
   const toRad = (deg) => ({ $multiply: [deg, Math.PI / 180] });
@@ -39,6 +52,7 @@ class SearchService {
       page = 1,
       limit = 20,
       category,
+      categoryGroup,
       radius = MAX_DISTANCE_KM,
       sortBy = 'distance',
       inStock,
@@ -80,6 +94,10 @@ class SearchService {
     if (category) {
       pipeline.push({
         $match: { businessCategory: category },
+      });
+    } else if (categoryGroup && SEARCH_CATEGORY_GROUPS[categoryGroup]) {
+      pipeline.push({
+        $match: { businessCategory: { $in: SEARCH_CATEGORY_GROUPS[categoryGroup] } },
       });
     }
 
@@ -174,6 +192,7 @@ class SearchService {
       page = 1,
       limit = 20,
       category,
+      categoryGroup,
       minPrice,
       maxPrice,
       radius = MAX_DISTANCE_KM,
@@ -233,6 +252,9 @@ class SearchService {
         $match: {
           'shopDetails.status': SHOP_STATUS.APPROVED,
           'shopDetails.isActive': true,
+          ...(categoryGroup && SEARCH_CATEGORY_GROUPS[categoryGroup]
+            ? { 'shopDetails.businessCategory': { $in: SEARCH_CATEGORY_GROUPS[categoryGroup] } }
+            : {}),
         },
       }
     );

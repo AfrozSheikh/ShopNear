@@ -18,7 +18,7 @@ import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
 import { searchApi } from '../../api/search';
 import { useLocation } from '../../context/LocationContext';
 import { useDebounce } from '../../hooks/useDebounce';
-import { BUSINESS_CATEGORIES, SORT_OPTIONS } from '../../utils/constants';
+import { BUSINESS_CATEGORIES, HOMEPAGE_CATEGORY_GROUPS, SORT_OPTIONS } from '../../utils/constants';
 import { formatCurrency } from '../../utils/helpers';
 import toast from 'react-hot-toast';
 
@@ -40,6 +40,7 @@ const SearchResults = () => {
 
   const [filters, setFilters] = useState({
     category: searchParams.get('category') || '',
+    categoryGroup: searchParams.get('categoryGroup') || '',
     minPrice: searchParams.get('minPrice') || '',
     maxPrice: searchParams.get('maxPrice') || '',
     radius: searchParams.get('radius') || '10',
@@ -152,7 +153,11 @@ const SearchResults = () => {
   };
 
   const handleFilterChange = (key, value) => {
-    setTempFilters(prev => ({ ...prev, [key]: value }));
+    setTempFilters((prev) => ({
+      ...prev,
+      [key]: value,
+      ...(key === 'category' && value ? { categoryGroup: '' } : {}),
+    }));
   };
 
   const applyFilters = () => {
@@ -163,6 +168,7 @@ const SearchResults = () => {
   const clearFilters = () => {
     const defaultFilters = {
       category: '',
+      categoryGroup: '',
       minPrice: '',
       maxPrice: '',
       radius: '10',
@@ -196,6 +202,10 @@ const SearchResults = () => {
   const activeFilterCount = Object.entries(filters).filter(
     ([key, value]) => value && key !== 'sortBy' && key !== 'radius'
   ).length;
+
+  const activeCategoryGroup = HOMEPAGE_CATEGORY_GROUPS.find(
+    (group) => group.value === filters.categoryGroup
+  );
 
   const tabs = [
     { id: 'all', label: 'All Results', count: results.totalShops + results.totalProducts, emoji: '🔍' },
@@ -453,6 +463,12 @@ const SearchResults = () => {
                     )}
                   </div>
 
+                  {!tempFilters.category && activeCategoryGroup && (
+                    <div className="mt-4 rounded-xl border border-primary-100 bg-primary-50 px-4 py-3 text-sm text-primary-700">
+                      Browsing homepage group: <span className="font-bold">{activeCategoryGroup.label}</span>
+                    </div>
+                  )}
+
                   <div className="flex justify-end space-x-3 mt-5">
                     <motion.button
                       onClick={clearFilters}
@@ -527,6 +543,7 @@ const SearchResults = () => {
                   Found <span className="font-bold text-secondary-900">{results.totalShops + results.totalProducts}</span> results
                   {searchTerm && <> for "<span className="font-bold text-primary-600">{searchTerm}</span>"</>}
                   {filters.category && <> in <span className="font-bold text-secondary-900">{BUSINESS_CATEGORIES.find(c => c.value === filters.category)?.label}</span></>}
+                  {!filters.category && activeCategoryGroup && <> in <span className="font-bold text-secondary-900">{activeCategoryGroup.label}</span></>}
                 </p>
               </div>
             )}

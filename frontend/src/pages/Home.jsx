@@ -26,7 +26,7 @@ import { authApi } from '../api/auth';
 import { shopsApi } from '../api/shops';
 import { productsApi } from '../api/products';
 import axiosInstance from '../api/axios';
-import { BUSINESS_CATEGORIES } from '../utils/constants';
+import { BUSINESS_CATEGORIES, HOMEPAGE_CATEGORY_GROUPS } from '../utils/constants';
 import RadiusSelector from '../components/RadiusSelector';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
@@ -142,7 +142,6 @@ const categoryColors = {
   other: 'from-fuchsia-400 to-pink-500',
 };
 
-// ─── Featured categories to spotlight ────────────────────────
 const FEATURED_CATEGORIES = ['health_fitness', 'baby_products', 'personal_care'];
 
 // ─── Trending product card ─────────────────────────────────────
@@ -413,82 +412,46 @@ const Home = () => {
               <span className="inline-flex items-center px-3 py-1 rounded-full bg-primary-50 text-primary-600 text-xs font-bold uppercase tracking-wider mb-3">
                 <CubeIcon className="h-3.5 w-3.5 mr-1" /> Browse by Category
               </span>
-              <h2 className="text-3xl md:text-4xl font-extrabold text-secondary-900">What are you looking for?</h2>
-              <p className="text-secondary-500 mt-2 max-w-lg mx-auto">From groceries to gadgets — explore products from your favourite local shops.</p>
+              <h2 className="text-3xl md:text-4xl font-extrabold text-secondary-900">10 Smart Category Groups</h2>
+              <p className="text-secondary-500 mt-2 max-w-2xl mx-auto">
+                Similar categories are merged here so customers can browse faster without scanning a long list of nearly identical options.
+              </p>
             </div>
           </Reveal>
 
-          {/* ── Featured / New Categories Spotlight ── */}
-          <Reveal delay={0.05}>
-            <div className="mb-6 flex items-center gap-3">
-              <span className="text-sm font-extrabold text-secondary-900 uppercase tracking-wide">✨ New Categories</span>
-              <div className="flex-1 h-px bg-gradient-to-r from-primary-200 to-transparent" />
-            </div>
-          </Reveal>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-12">
-            {BUSINESS_CATEGORIES.filter(cat => FEATURED_CATEGORIES.includes(cat.value)).map((cat, i) => {
-              const featuredDesc = {
-                health_fitness: 'Gyms, supplements, fitness equipment & wellness stores near you',
-                baby_products: 'Diapers, toys, baby food, clothing & everything your little one needs',
-                personal_care: 'Skincare, haircare, grooming & hygiene products from local shops',
-              };
-              return (
-                <Reveal key={cat.value} delay={i * 0.1}>
-                  <motion.div
-                    whileHover={{ y: -8, scale: 1.02 }}
-                    whileTap={{ scale: 0.97 }}
-                    onClick={() => navigate(`/search?category=${cat.value}`)}
-                    className="relative cursor-pointer rounded-2xl overflow-hidden shadow-md hover:shadow-2xl transition-all duration-300 group"
-                  >
-                    {/* gradient bg */}
-                    <div className={`absolute inset-0 bg-gradient-to-br ${categoryColors[cat.value]} opacity-90`} />
-                    {/* dot pattern overlay */}
-                    <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '20px 20px' }} />
-
-                    <div className="relative p-7 text-white">
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm text-white text-[10px] font-extrabold uppercase tracking-widest mb-4 border border-white/25">
-                        ✦ New
-                      </span>
-                      <div className="text-5xl mb-4 drop-shadow-md group-hover:scale-110 transition-transform duration-300">{categoryEmojis[cat.value]}</div>
-                      <h3 className="text-xl font-extrabold mb-1 drop-shadow-sm">{cat.label}</h3>
-                      <p className="text-white/75 text-xs leading-relaxed">{featuredDesc[cat.value]}</p>
-                      <div className="mt-5 inline-flex items-center text-white/80 text-xs font-bold group-hover:text-white transition-colors">
-                        <span>Explore</span>
-                        <ArrowRightIcon className="h-3.5 w-3.5 ml-1 group-hover:translate-x-1 transition-transform" />
-                      </div>
-                    </div>
-                  </motion.div>
-                </Reveal>
-              );
-            })}
-          </div>
-
-          {/* ── All Categories Grid ── */}
-          <Reveal delay={0.05}>
-            <div className="mb-6 flex items-center gap-3">
-              <span className="text-sm font-extrabold text-secondary-900 uppercase tracking-wide">🏪 All Categories</span>
-              <div className="flex-1 h-px bg-gradient-to-r from-secondary-200 to-transparent" />
-            </div>
-          </Reveal>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
-            {BUSINESS_CATEGORIES.filter(cat => !FEATURED_CATEGORIES.includes(cat.value)).map((cat, i) => (
-              <Reveal key={cat.value} delay={i * 0.04}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5 mb-4">
+            {HOMEPAGE_CATEGORY_GROUPS.map((group, i) => (
+              <Reveal key={group.value} delay={i * 0.04}>
                 <motion.div
                   whileHover={{ y: -8, scale: 1.03 }}
                   whileTap={{ scale: 0.97 }}
-                  onClick={() => navigate(`/search?category=${cat.value}`)}
-                  className="cursor-pointer p-5 text-center bg-white rounded-2xl border border-secondary-100 shadow-sm hover:shadow-xl hover:border-primary-200 transition-all duration-300 group"
+                  onClick={() => navigate(`/search?categoryGroup=${group.value}`)}
+                  className="cursor-pointer rounded-2xl overflow-hidden border border-secondary-100 shadow-sm hover:shadow-xl hover:border-primary-200 transition-all duration-300 group bg-white"
                 >
-                  <div className={`w-13 h-13 w-12 h-12 mx-auto mb-3 rounded-2xl bg-gradient-to-br ${categoryColors[cat.value]} flex items-center justify-center text-2xl shadow-md group-hover:scale-110 transition-transform duration-300`}>
-                    {categoryEmojis[cat.value]}
+                  <div className={`h-2 bg-gradient-to-r ${group.gradient}`} />
+                  <div className="p-5">
+                    <div className={`w-12 h-12 mb-4 rounded-2xl bg-gradient-to-br ${group.gradient} flex items-center justify-center text-2xl shadow-md group-hover:scale-110 transition-transform duration-300`}>
+                      {group.emoji}
+                    </div>
+                    <h3 className="text-sm font-extrabold text-secondary-900 group-hover:text-primary-600 transition-colors">
+                      {group.label}
+                    </h3>
+                    <p className="text-xs text-secondary-500 mt-2 leading-relaxed min-h-[3rem]">
+                      {group.description}
+                    </p>
+                    <p className="text-[11px] font-semibold text-secondary-400 mt-3">
+                      {group.categories.length} subcategories merged
+                    </p>
+                    <div className="mt-4 inline-flex items-center text-primary-600 text-xs font-bold group-hover:text-primary-700 transition-colors">
+                      <span>Explore</span>
+                      <ArrowRightIcon className="h-3.5 w-3.5 ml-1 group-hover:translate-x-1 transition-transform" />
+                    </div>
                   </div>
-                  <p className="text-xs font-bold text-secondary-700 group-hover:text-primary-600 transition-colors leading-tight">{cat.label}</p>
                 </motion.div>
               </Reveal>
             ))}
           </div>
+
         </div>
       </section>
 
