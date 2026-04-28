@@ -190,6 +190,16 @@ const orderSchema = new mongoose.Schema(
       razorpayPaymentId: String,
       razorpaySignature: String,
     },
+    checkoutStage: {
+      type: String,
+      enum: ['awaiting_payment', 'confirmed', 'payment_failed'],
+      default: 'confirmed',
+      index: true,
+    },
+    confirmedAt: Date,
+    confirmationNotifiedAt: Date,
+    paymentFailedAt: Date,
+    paymentFailureReason: String,
     deliveryDetails: {
       address: {
         street: String,

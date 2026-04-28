@@ -23,6 +23,26 @@ export const verifyPayment = catchAsync(async (req, res, next) => {
   });
 });
 
+export const abandonPayment = catchAsync(async (req, res) => {
+  const { orderId, reason } = req.body;
+
+  if (!orderId) {
+    throw new AppError('Please provide the order ID', 400);
+  }
+
+  const order = await PaymentService.abandonPendingCheckout(
+    orderId,
+    req.user.id,
+    reason || 'Checkout closed before payment confirmation'
+  );
+
+  res.status(200).json({
+    status: 'success',
+    message: 'Pending checkout closed successfully',
+    data: { order },
+  });
+});
+
 export const handleWebhook = catchAsync(async (req, res, next) => {
   const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
   

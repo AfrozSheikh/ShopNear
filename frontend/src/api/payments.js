@@ -7,6 +7,11 @@ export const paymentsApi = {
     return response.data;
   },
 
+  abandonPayment: async (payload) => {
+    const response = await axios.post('/payments/abandon', payload);
+    return response.data;
+  },
+
   // Download invoice PDF for an order
   downloadInvoice: async (orderId) => {
     return axios.get(`/orders/${orderId}/invoice`, {

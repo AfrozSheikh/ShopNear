@@ -1,6 +1,7 @@
 import express from 'express';
 import {
   verifyPayment,
+  abandonPayment,
   handleWebhook,
   getPayment,
   getMyPayments,
@@ -9,7 +10,7 @@ import {
 } from '../../controllers/paymentController.js';
 import { protect, restrictTo, checkShopOwnership } from '../../middleware/auth.js';
 import { USER_ROLES } from '../../config/constants.js';
-import { validate, objectIdValidation } from '../../middleware/validation.js';
+import { abandonPaymentValidation, validate, objectIdValidation } from '../../middleware/validation.js';
 
 const router = express.Router();
 
@@ -21,6 +22,7 @@ router.use(protect);
 
 // Customer routes
 router.post('/verify', verifyPayment);
+router.post('/abandon', validate(abandonPaymentValidation), abandonPayment);
 router.get('/my-payments', getMyPayments);
 router.get('/:id', validate(objectIdValidation), getPayment);
 

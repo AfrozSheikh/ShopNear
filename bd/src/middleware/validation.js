@@ -250,6 +250,17 @@ export const recordOrderPaymentValidation = [
     .trim(),
 ];
 
+export const abandonPaymentValidation = [
+  body('orderId')
+    .isMongoId()
+    .withMessage('Invalid order ID'),
+  body('reason')
+    .optional({ checkFalsy: true })
+    .isLength({ max: 200 })
+    .withMessage('Reason cannot exceed 200 characters')
+    .trim(),
+];
+
 export const creditAccountRequestValidation = [
   body('shopId')
     .isMongoId()

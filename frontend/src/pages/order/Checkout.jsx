@@ -220,12 +220,37 @@ const Checkout = () => {
     }
   };
 
+  const closePendingOnlineOrder = async (orderId, reason) => {
+    try {
+      await paymentsApi.abandonPayment({ orderId, reason });
+    } catch (error) {
+      console.error('Failed to close pending online order:', error);
+    }
+  };
+
   const handleRazorpayPayment = async (orderData) => {
     const res = await loadRazorpayScript();
     if (!res) {
+      await closePendingOnlineOrder(
+        orderData.order._id,
+        'Razorpay checkout SDK failed to load before payment confirmation'
+      );
       toast.error('Razorpay SDK failed to load');
       return;
     }
+
+    let checkoutClosed = false;
+    const finalizeFailedCheckout = async (reason, message) => {
+      if (checkoutClosed) {
+        return;
+      }
+
+      checkoutClosed = true;
+      await closePendingOnlineOrder(orderData.order._id, reason);
+      if (message) {
+        toast.error(message);
+      }
+    };
 
     const options = {
       key: import.meta.env.VITE_RAZORPAY_KEY_ID,
@@ -243,12 +268,24 @@ const Checkout = () => {
             razorpay_signature: response.razorpay_signature,
           });
 
+          checkoutClosed = true;
           toast.success('Payment successful!');
           clearCart();
           navigate(`/order-confirmation/${orderData.order._id}`);
         } catch (error) {
-          toast.error('Payment verification failed');
+          await finalizeFailedCheckout(
+            'Payment verification failed after checkout completion',
+            'Payment verification failed. Please place the order again.'
+          );
         }
+      },
+      modal: {
+        ondismiss: async () => {
+          await finalizeFailedCheckout(
+            'Checkout dismissed by customer before payment confirmation',
+            'Payment was not completed. The pending order attempt has been closed.'
+          );
+        },
       },
       prefill: {
         name: user?.fullName,
@@ -261,6 +298,10 @@ const Checkout = () => {
     };
 
     const razorpay = new window.Razorpay(options);
+    razorpay.on('payment.failed', async (response) => {
+      const gatewayReason = response?.error?.description || 'Payment failed at the gateway';
+      await finalizeFailedCheckout(gatewayReason, gatewayReason);
+    });
     razorpay.open();
   };
 
@@ -862,7 +903,7 @@ const Checkout = () => {
                     Processing...
                   </div>
                 ) : (
-                  `Place Order • ${formatCurrency(cart.total + deliveryCharge)}`
+                  `Place Order • ${formatCurrency(payableTotal)}`
                 )}
               </button>
 

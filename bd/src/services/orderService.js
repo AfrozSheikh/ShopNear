@@ -7,8 +7,8 @@ import Payment from '../models/Payment.js';
 import InventoryService from './inventoryService.js';
 import PaymentService from './paymentService.js';
 import CreditAccountService from './creditAccountService.js';
-import EmailService from './emailService.js';
 import InvoiceService from './invoiceService.js';
+import OrderNotificationService from './orderNotificationService.js';
 import AppError from '../utils/AppError.js';
 import AuditLog from '../models/AuditLog.js';
 import {
@@ -97,9 +97,11 @@ class OrderService {
     const useTransaction = process.env.ENABLE_TRANSACTIONS === 'true';
     const session = useTransaction ? await mongoose.startSession() : null;
     if (session) session.startTransaction();
+    let shouldSendPlacedNotifications = false;
 
     try {
       const { shopId, items, paymentMethod, deliveryDetails, fulfillmentType, orderType } = orderData;
+      const isOnlinePayment = paymentMethod === PAYMENT_METHODS.RAZORPAY;
 
       const shop = await Shop.findOne({
         _id: shopId,
@@ -198,6 +200,9 @@ class OrderService {
         orderType: orderType || ORDER_TYPE.SINGLE,
         deliveryDetails: fulfillmentType === FULFILLMENT_TYPE.PICKUP ? { contactNumber: deliveryDetails?.contactNumber } : deliveryDetails,
         status: ORDER_STATUS.REQUESTED,
+        checkoutStage: isOnlinePayment ? 'awaiting_payment' : 'confirmed',
+        confirmedAt: isOnlinePayment ? null : new Date(),
+        confirmationNotifiedAt: isOnlinePayment ? null : new Date(),
       }], { session });
 
       let payment = null;
@@ -208,15 +213,7 @@ class OrderService {
       if (paymentMethod === PAYMENT_METHODS.PAY_LATER && creditAccount) {
         await CreditAccountService.syncAccountLedger(creditAccount._id, session);
       }
-
-      const user = await User.findById(userId);
-      if (user) {
-        try {
-          await EmailService.sendOrderConfirmationEmail(user.email, order);
-        } catch (error) {
-          console.error('Failed to send order confirmation email:', error);
-        }
-      }
+      shouldSendPlacedNotifications = !isOnlinePayment;
 
       await AuditLog.log({
         user: { _id: userId },
@@ -229,6 +226,14 @@ class OrderService {
       }, session);
 
       if (session) await session.commitTransaction();
+
+      if (shouldSendPlacedNotifications) {
+        setImmediate(() => {
+          OrderNotificationService.sendOrderPlacedNotifications(order._id).catch((error) =>
+            console.error('[OrderService] Order placed notification error:', error)
+          );
+        });
+      }
 
       return {
         order,
@@ -405,6 +410,10 @@ class OrderService {
 
       if (!order) {
         throw new AppError('Order not found or cannot be accepted', 404);
+      }
+
+      if (order.paymentMethod === PAYMENT_METHODS.RAZORPAY && order.paymentStatus !== PAYMENT_STATUS.SUCCESS) {
+        throw new AppError('This online order cannot be accepted until payment is verified', 400);
       }
 
       const items = order.items.map((item) => ({

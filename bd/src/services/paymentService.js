@@ -5,6 +5,8 @@ import { createRazorpayOrder, verifyRazorpayPayment } from '../config/razorpay.j
 import { ORDER_STATUS, PAYMENT_METHODS, PAYMENT_STATUS } from '../config/constants.js';
 import mongoose from 'mongoose';
 import InvoiceService from './invoiceService.js';
+import InventoryService from './inventoryService.js';
+import OrderNotificationService from './orderNotificationService.js';
 
 class PaymentService {
   calculateOrderPaymentSnapshot(order, payments = []) {
@@ -85,6 +87,118 @@ class PaymentService {
       .populate('recordedBy', 'fullName role')
       .sort({ paymentDate: -1, createdAt: -1 })
       .lean();
+  }
+
+  queueSuccessfulOrderTasks(orderId, shouldNotify) {
+    if (shouldNotify) {
+      setImmediate(() => {
+        OrderNotificationService.sendOrderConfirmedNotifications(orderId).catch((err) =>
+          console.error('[PaymentService] Order confirmation notification error:', err)
+        );
+      });
+    }
+
+    setImmediate(() => {
+      InvoiceService.generateAndDeliverInvoice(orderId).catch((err) =>
+        console.error('[PaymentService] Invoice generation error:', err)
+      );
+    });
+  }
+
+  async recoverCancelledOnlineOrder(order, session = null) {
+    if (!(order.status === ORDER_STATUS.CANCELLED && order.checkoutStage === 'payment_failed')) {
+      return order;
+    }
+
+    const items = order.items.map((item) => ({
+      productId: item.product,
+      quantity: item.quantity,
+    }));
+
+    // If a captured payment arrives after the checkout was auto-closed, try to restore the order.
+    await InventoryService.reserveInventory(order.shop, items, session);
+    order.status = ORDER_STATUS.REQUESTED;
+    order.cancellationReason = undefined;
+    order.cancelledBy = undefined;
+    order.cancelledAt = undefined;
+    return order;
+  }
+
+  async markOrderConfirmed(orderId, session = null) {
+    const order = await Order.findById(orderId).session(session);
+
+    if (!order) {
+      throw new AppError('Order not found', 404);
+    }
+
+    await this.recoverCancelledOnlineOrder(order, session);
+    if (order.isModified()) {
+      await order.save(session ? { session } : {});
+    }
+    const syncedOrder = await this.syncOrderPaymentLedger(orderId, session);
+    const now = new Date();
+    const shouldNotify = !syncedOrder.confirmationNotifiedAt;
+
+    syncedOrder.checkoutStage = 'confirmed';
+    syncedOrder.confirmedAt = syncedOrder.confirmedAt || now;
+    syncedOrder.confirmationNotifiedAt = syncedOrder.confirmationNotifiedAt || now;
+    syncedOrder.paymentFailedAt = undefined;
+    syncedOrder.paymentFailureReason = undefined;
+
+    await syncedOrder.save(session ? { session } : {});
+    return { order: syncedOrder, shouldNotify };
+  }
+
+  async failOnlineCheckout(payment, reason, session = null, options = {}) {
+    const { actorId = null, webhookReceived = false } = options;
+    const failedAt = new Date();
+    const saveOptions = session ? { session } : {};
+
+    if (payment.status === PAYMENT_STATUS.SUCCESS) {
+      const order = await Order.findById(payment.order).session(session);
+      return order;
+    }
+
+    payment.status = PAYMENT_STATUS.FAILED;
+    payment.failureReason = reason;
+    payment.lastAttemptAt = failedAt;
+    if (webhookReceived) {
+      payment.webhookReceivedAt = failedAt;
+    }
+    await payment.save(saveOptions);
+
+    const order = await Order.findById(payment.order).session(session);
+    if (!order) {
+      return null;
+    }
+
+    if (order.paymentMethod !== PAYMENT_METHODS.RAZORPAY) {
+      await this.syncOrderPaymentLedger(order._id, session);
+      return order;
+    }
+
+    order.checkoutStage = 'payment_failed';
+    order.paymentFailedAt = failedAt;
+    order.paymentFailureReason = reason;
+
+    if (![ORDER_STATUS.CANCELLED, ORDER_STATUS.REJECTED].includes(order.status)) {
+      const items = order.items.map((item) => ({
+        productId: item.product,
+        quantity: item.quantity,
+      }));
+
+      await InventoryService.releaseReservation(order.shop, items, session);
+      order.status = ORDER_STATUS.CANCELLED;
+      order.cancellationReason = reason;
+      order.cancelledAt = failedAt;
+      if (actorId) {
+        order.cancelledBy = actorId;
+      }
+    }
+
+    await order.save(saveOptions);
+    await this.syncOrderPaymentLedger(order._id, session);
+    return order;
   }
 
   // Create payment for order
@@ -181,6 +295,7 @@ class PaymentService {
     const useTransaction = process.env.ENABLE_TRANSACTIONS === 'true';
     const session = useTransaction ? await mongoose.startSession() : null;
     if (session) session.startTransaction();
+    let shouldNotify = false;
 
     try {
       const payment = await Payment.findOne({
@@ -191,13 +306,17 @@ class PaymentService {
         throw new AppError('Payment not found', 404);
       }
 
+      if (payment.status === PAYMENT_STATUS.SUCCESS) {
+        if (session) await session.commitTransaction();
+        return payment;
+      }
+
       const isValid = verifyRazorpayPayment(orderId, paymentId, signature);
 
       if (!isValid) {
-        payment.status = PAYMENT_STATUS.FAILED;
-        payment.failureReason = 'Invalid signature';
-        await payment.save({ session });
-        if (session) await this.syncOrderPaymentLedger(payment.order, session);
+        await this.failOnlineCheckout(payment, 'Invalid payment signature', session, {
+          actorId: payment.user,
+        });
         if (session) await session.commitTransaction();
         throw new AppError('Payment verification failed', 400);
       }
@@ -209,7 +328,8 @@ class PaymentService {
       payment.lastAttemptAt = new Date();
       await payment.save({ session });
 
-      const order = await this.syncOrderPaymentLedger(payment.order, session);
+      const { order, shouldNotify: needsNotification } = await this.markOrderConfirmed(payment.order, session);
+      shouldNotify = needsNotification;
       order.paymentDetails = {
         ...(order.paymentDetails || {}),
         razorpayPaymentId: paymentId,
@@ -219,11 +339,7 @@ class PaymentService {
 
       if (session) await session.commitTransaction();
 
-      setImmediate(() => {
-        InvoiceService.generateAndDeliverInvoice(payment.order).catch((err) =>
-          console.error('[PaymentService] Invoice generation error:', err)
-        );
-      });
+      this.queueSuccessfulOrderTasks(payment.order.toString(), shouldNotify);
 
       return payment;
     } catch (error) {
@@ -239,11 +355,12 @@ class PaymentService {
     const useTransaction = process.env.ENABLE_TRANSACTIONS === 'true';
     const session = useTransaction ? await mongoose.startSession() : null;
     if (session) session.startTransaction();
+    let postCommitTask = null;
 
     try {
       switch (event) {
         case 'payment.captured':
-          await this.handlePaymentCaptured(payload, session);
+          postCommitTask = await this.handlePaymentCaptured(payload, session);
           break;
         case 'payment.failed':
           await this.handlePaymentFailed(payload, session);
@@ -256,6 +373,9 @@ class PaymentService {
       }
 
       if (session) await session.commitTransaction();
+      if (postCommitTask) {
+        postCommitTask();
+      }
     } catch (error) {
       if (session) await session.abortTransaction();
       throw error;
@@ -272,21 +392,23 @@ class PaymentService {
     }).session(session);
 
     if (paymentRecord) {
+      if (paymentRecord.status === PAYMENT_STATUS.SUCCESS) {
+        return null;
+      }
+
       paymentRecord.status = PAYMENT_STATUS.SUCCESS;
       paymentRecord.gatewayDetails.razorpayPaymentId = payment.id;
+      paymentRecord.gatewayDetails.razorpayWebhookData = payload;
       paymentRecord.paymentDate = new Date();
       paymentRecord.webhookReceivedAt = new Date();
       paymentRecord.webhookVerifiedAt = new Date();
       await paymentRecord.save({ session });
 
-      await this.syncOrderPaymentLedger(paymentRecord.order, session);
-
-      setImmediate(() => {
-        InvoiceService.generateAndDeliverInvoice(paymentRecord.order).catch((err) =>
-          console.error('[PaymentService] Webhook invoice error:', err)
-        );
-      });
+      const { shouldNotify } = await this.markOrderConfirmed(paymentRecord.order, session);
+      return () => this.queueSuccessfulOrderTasks(paymentRecord.order.toString(), shouldNotify);
     }
+
+    return null;
   }
 
   async handlePaymentFailed(payload, session) {
@@ -297,12 +419,12 @@ class PaymentService {
     }).session(session);
 
     if (paymentRecord) {
-      paymentRecord.status = PAYMENT_STATUS.FAILED;
-      paymentRecord.failureReason = payment.error_description || 'Payment failed';
-      paymentRecord.webhookReceivedAt = new Date();
-      await paymentRecord.save({ session });
-
-      await this.syncOrderPaymentLedger(paymentRecord.order, session);
+      await this.failOnlineCheckout(
+        paymentRecord,
+        payment.error_description || 'Payment failed',
+        session,
+        { actorId: paymentRecord.user, webhookReceived: true }
+      );
     }
   }
 
@@ -326,6 +448,53 @@ class PaymentService {
       await paymentRecord.save({ session });
 
       await this.syncOrderPaymentLedger(paymentRecord.order, session);
+    }
+  }
+
+  async abandonPendingCheckout(orderId, userId, reason = 'Checkout closed before payment confirmation') {
+    const useTransaction = process.env.ENABLE_TRANSACTIONS === 'true';
+    const session = useTransaction ? await mongoose.startSession() : null;
+    if (session) session.startTransaction();
+
+    try {
+      const order = await Order.findOne({
+        _id: orderId,
+        customer: userId,
+        paymentMethod: PAYMENT_METHODS.RAZORPAY,
+      }).session(session);
+
+      if (!order) {
+        throw new AppError('Online order not found', 404);
+      }
+
+      if (order.checkoutStage === 'confirmed' || order.paymentStatus === PAYMENT_STATUS.SUCCESS) {
+        if (session) await session.commitTransaction();
+        return order;
+      }
+
+      if (order.checkoutStage === 'payment_failed' || order.status === ORDER_STATUS.CANCELLED) {
+        if (session) await session.commitTransaction();
+        return order;
+      }
+
+      const payment = await Payment.findOne({
+        order: orderId,
+        method: PAYMENT_METHODS.RAZORPAY,
+      }).session(session);
+
+      if (!payment) {
+        throw new AppError('Payment attempt not found', 404);
+      }
+
+      await this.failOnlineCheckout(payment, reason, session, { actorId: userId });
+
+      if (session) await session.commitTransaction();
+      return order;
+    } catch (error) {
+      if (session) await session.abortTransaction();
+      throw error;
+    } finally {
+      if (session) session.endSession();
     }
   }
 
