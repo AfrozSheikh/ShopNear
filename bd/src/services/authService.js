@@ -149,7 +149,7 @@ class AuthService {
         .select('+password +loginAttempts +lockUntil +refreshToken');
 
       if (!user) {
-        throw new AppError('Invalid email or password', 401);
+        throw new AppError('User does not exist with this email', 401);
       }
 
       // Check if user is active
@@ -179,7 +179,7 @@ class AuthService {
           throw new AppError('Too many failed attempts. Account locked for 1 hour.', 401);
         }
         
-        throw new AppError('Invalid email or password', 401);
+        throw new AppError('Incorrect password', 401);
       }
 
       // Reset login attempts on successful login

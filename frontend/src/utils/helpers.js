@@ -135,6 +135,24 @@ export const isValidPhone = (phone) => {
 
 // Parse error message
 export const parseError = (error) => {
+  const message = error?.response?.data?.message;
+
+  if (typeof message === 'string') {
+    try {
+      const parsed = JSON.parse(message);
+      if (Array.isArray(parsed) && parsed[0]?.message) {
+        return parsed[0].message;
+      }
+    } catch {
+      // Not a structured validation payload.
+    }
+    return message;
+  }
+
+  if (Array.isArray(error?.response?.data?.errors) && error.response.data.errors[0]?.message) {
+    return error.response.data.errors[0].message;
+  }
+
   if (error.response?.data?.message) {
     return error.response.data.message;
   }
@@ -142,4 +160,25 @@ export const parseError = (error) => {
     return error.message;
   }
   return 'Something went wrong';
+};
+
+export const parseFieldErrors = (error) => {
+  const message = error?.response?.data?.message;
+
+  if (typeof message === 'string') {
+    try {
+      const parsed = JSON.parse(message);
+      if (Array.isArray(parsed)) {
+        return parsed.filter((entry) => entry?.field && entry?.message);
+      }
+    } catch {
+      return [];
+    }
+  }
+
+  if (Array.isArray(error?.response?.data?.errors)) {
+    return error.response.data.errors.filter((entry) => entry?.field && entry?.message);
+  }
+
+  return [];
 };

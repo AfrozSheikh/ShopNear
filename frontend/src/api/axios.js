@@ -45,9 +45,11 @@ axiosInstance.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
+    const skipAuthRefresh = Boolean(originalRequest?.skipAuthRefresh);
+    const skipErrorToast = Boolean(originalRequest?.skipErrorToast);
 
     // Handle 401 Unauthorized errors (token expired)
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    if (error.response?.status === 401 && !skipAuthRefresh && !originalRequest._retry) {
       // If already refreshing, queue this request
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
@@ -106,7 +108,7 @@ axiosInstance.interceptors.response.use(
     const errorMessage = error.response?.data?.message || 'Something went wrong';
     
     // Don't show toast for 401 errors (handled above)
-    if (error.response?.status !== 401) {
+    if (!skipErrorToast && error.response?.status !== 401) {
       toast.error(errorMessage);
     }
 

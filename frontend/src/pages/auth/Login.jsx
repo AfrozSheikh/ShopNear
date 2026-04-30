@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { EnvelopeIcon, LockClosedIcon, EyeIcon, EyeSlashIcon, ShoppingBagIcon } from '@heroicons/react/24/outline';
 import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
+import { parseError, parseFieldErrors } from '../../utils/helpers';
 
 const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -12,7 +13,7 @@ const Login = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const { register, handleSubmit, formState: { errors } } = useForm();
+  const { register, handleSubmit, setError, formState: { errors } } = useForm();
 
   const from = location.state?.from?.pathname || '/';
 
@@ -32,7 +33,27 @@ const Login = () => {
       
       navigate(redirectPath, { replace: true });
     } catch (error) {
-      // Error is handled in auth context
+      const fieldErrors = parseFieldErrors(error);
+
+      fieldErrors.forEach(({ field, message }) => {
+        setError(field, { type: 'server', message });
+      });
+
+      const message = parseError(error);
+
+      if (!fieldErrors.length) {
+        if (message === 'User does not exist with this email') {
+          setError('email', { type: 'server', message });
+        } else if (message === 'Incorrect password') {
+          setError('password', { type: 'server', message });
+        } else if (message.toLowerCase().includes('email')) {
+          setError('email', { type: 'server', message });
+        } else if (message.toLowerCase().includes('password')) {
+          setError('password', { type: 'server', message });
+        }
+      }
+
+      toast.error(message);
     } finally {
       setLoading(false);
     }

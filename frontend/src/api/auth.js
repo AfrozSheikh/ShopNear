@@ -3,13 +3,19 @@ import axios from './axios';
 export const authApi = {
   // Register new user
   register: async (userData) => {
-    const response = await axios.post('/auth/register', userData);
+    const response = await axios.post('/auth/register', userData, {
+      skipAuthRefresh: true,
+      skipErrorToast: true,
+    });
     return response.data;
   },
 
   // Login user
   login: async (credentials) => {
-    const response = await axios.post('/auth/login', credentials);
+    const response = await axios.post('/auth/login', credentials, {
+      skipAuthRefresh: true,
+      skipErrorToast: true,
+    });
     return response.data;
   },
 

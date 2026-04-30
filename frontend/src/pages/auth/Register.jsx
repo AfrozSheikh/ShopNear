@@ -17,6 +17,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { USER_ROLES } from '../../utils/constants';
 import toast from 'react-hot-toast';
+import { parseError, parseFieldErrors } from '../../utils/helpers';
 
 const Register = () => {
   const [searchParams] = useSearchParams();
@@ -38,6 +39,7 @@ const Register = () => {
     watch,
     formState: { errors },
     setValue,
+    setError,
   } = useForm({
     defaultValues: {
       role: defaultRole,
@@ -83,7 +85,19 @@ const Register = () => {
       await registerUser(userData);
       navigate('/verify-otp', { state: { email: data.email } });
     } catch (error) {
-      // Error handled in context
+      const fieldErrors = parseFieldErrors(error);
+
+      fieldErrors.forEach(({ field, message }) => {
+        setError(field, { type: 'server', message });
+      });
+
+      const message = parseError(error);
+
+      if (!fieldErrors.length && message.toLowerCase().includes('email')) {
+        setError('email', { type: 'server', message });
+      }
+
+      toast.error(message);
     } finally {
       setLoading(false);
     }
