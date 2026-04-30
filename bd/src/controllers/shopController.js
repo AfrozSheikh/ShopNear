@@ -199,6 +199,15 @@ export const getShopStatistics = catchAsync(async (req, res, next) => {
   });
 });
 
+export const getShopPendingSummary = catchAsync(async (req, res, next) => {
+  const summary = await ShopService.getShopPendingSummary(req.params.id);
+
+  res.status(200).json({
+    status: 'success',
+    data: { summary },
+  });
+});
+
 export const verifyShop = catchAsync(async (req, res, next) => {
   const { status, reason } = req.body;
 

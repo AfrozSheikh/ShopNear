@@ -47,6 +47,11 @@ export const shopsApi = {
     return response.data;
   },
 
+  getShopPendingSummary: async (id) => {
+    const response = await axios.get(`/shops/${id}/pending-summary`);
+    return response.data;
+  },
+
   // Verify shop (admin)
   verifyShop: async (id, data) => {
     const response = await axios.patch(`/shops/${id}/verify`, data);

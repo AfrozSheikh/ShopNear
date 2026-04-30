@@ -17,6 +17,7 @@ import {
   ChartBarIcon,
   ShieldCheckIcon,
   CalendarDaysIcon,
+  CreditCardIcon,
   ArrowLeftIcon,
   ShoppingBagIcon,
   WrenchScrewdriverIcon,
@@ -34,6 +35,7 @@ import { shopsApi } from '../../api/shops';
 import { productsApi } from '../../api/products';
 import { SHOP_STATUS, BUSINESS_CATEGORIES } from '../../utils/constants';
 import { formatDate, formatCurrency } from '../../utils/helpers';
+import { useShopPendingSummary } from '../../hooks/useShopPendingSummary';
 import toast from 'react-hot-toast';
 
 const FRONTEND_BASE_URL = 'https://shopnear.kodeneurons.in';
@@ -75,6 +77,7 @@ const MyShopDetails = () => {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
   const qrRef = useRef(null);
+  const { summary: pendingSummary } = useShopPendingSummary(shopId);
 
   const shopPublicUrl = `${FRONTEND_BASE_URL}/shops/${shopId}`;
 
@@ -244,9 +247,10 @@ const MyShopDetails = () => {
   const quickActions = [
     { to: `/dashboard/shop/${shopId}/products`, label: 'Products', count: products.length, icon: CubeTransparentIcon, from: 'from-blue-50', to_c: 'to-indigo-50', text: 'text-indigo-700', border: 'border-indigo-100', hover: 'hover:from-blue-100 hover:to-indigo-100' },
     { to: `/dashboard/shop/${shopId}/inventory`, label: 'Inventory', icon: ClipboardDocumentListIcon, from: 'from-purple-50', to_c: 'to-fuchsia-50', text: 'text-purple-700', border: 'border-purple-100', hover: 'hover:from-purple-100 hover:to-fuchsia-100' },
-    { to: `/dashboard/shop/${shopId}/orders`, label: 'Orders', icon: ChartBarIcon, from: 'from-emerald-50', to_c: 'to-teal-50', text: 'text-emerald-700', border: 'border-emerald-100', hover: 'hover:from-emerald-100 hover:to-teal-100' },
-    { to: `/dashboard/shop/${shopId}/services`, label: 'Services', icon: WrenchScrewdriverIcon, from: 'from-orange-50', to_c: 'to-amber-50', text: 'text-orange-700', border: 'border-orange-100', hover: 'hover:from-orange-100 hover:to-amber-100' },
-    { to: `/dashboard/shop/${shopId}/appointments`, label: 'Appointments', icon: CalendarDaysIcon, from: 'from-pink-50', to_c: 'to-rose-50', text: 'text-pink-700', border: 'border-pink-100', hover: 'hover:from-pink-100 hover:to-rose-100' },
+    { to: `/dashboard/shop/${shopId}/orders`, label: 'Orders', icon: ChartBarIcon, badgeCount: pendingSummary.orders, from: 'from-emerald-50', to_c: 'to-teal-50', text: 'text-emerald-700', border: 'border-emerald-100', hover: 'hover:from-emerald-100 hover:to-teal-100' },
+    { to: `/dashboard/shop/${shopId}/credit-accounts`, label: 'Customer Credit', icon: CreditCardIcon, badgeCount: pendingSummary.customerCredit, from: 'from-sky-50', to_c: 'to-blue-50', text: 'text-sky-700', border: 'border-sky-100', hover: 'hover:from-sky-100 hover:to-blue-100' },
+    { to: `/dashboard/shop/${shopId}/services`, label: 'Services', icon: WrenchScrewdriverIcon, badgeCount: pendingSummary.services, from: 'from-orange-50', to_c: 'to-amber-50', text: 'text-orange-700', border: 'border-orange-100', hover: 'hover:from-orange-100 hover:to-amber-100' },
+    { to: `/dashboard/shop/${shopId}/appointments`, label: 'Appointments', icon: CalendarDaysIcon, badgeCount: pendingSummary.appointments, from: 'from-pink-50', to_c: 'to-rose-50', text: 'text-pink-700', border: 'border-pink-100', hover: 'hover:from-pink-100 hover:to-rose-100' },
   ];
 
   return (
@@ -420,13 +424,18 @@ const MyShopDetails = () => {
                 className="bg-white rounded-2xl border border-secondary-100 shadow-sm p-6"
               >
                 <h2 className="text-sm font-extrabold text-secondary-400 uppercase tracking-widest mb-4">Quick Actions</h2>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
                   {quickActions.map((action) => (
                     <Link
                       key={action.to}
                       to={action.to}
-                      className={`flex flex-col items-center justify-center p-4 bg-gradient-to-b ${action.from} ${action.to_c} ${action.hover} ${action.text} rounded-xl transition-all border ${action.border} hover:shadow-md hover:-translate-y-0.5 group`}
+                      className={`relative flex flex-col items-center justify-center p-4 bg-gradient-to-b ${action.from} ${action.to_c} ${action.hover} ${action.text} rounded-xl transition-all border ${action.border} hover:shadow-md hover:-translate-y-0.5 group`}
                     >
+                      {action.badgeCount > 0 && (
+                        <span className="absolute right-2 top-2 inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-rose-500 px-1.5 text-[11px] font-bold text-white shadow-sm">
+                          {action.badgeCount > 99 ? '99+' : action.badgeCount}
+                        </span>
+                      )}
                       <action.icon className="h-7 w-7 mb-2 group-hover:scale-110 transition-transform" />
                       <span className="text-xs font-extrabold uppercase tracking-wider text-center">{action.label}</span>
                       {action.count !== undefined && (

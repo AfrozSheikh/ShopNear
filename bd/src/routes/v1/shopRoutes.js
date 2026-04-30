@@ -7,6 +7,7 @@ import {
   deleteShop,
   searchNearbyShops,
   getShopStatistics,
+  getShopPendingSummary,
   verifyShop,
   getPendingShops,
 } from '../../controllers/shopController.js';
@@ -115,6 +116,13 @@ router.get(
   validate(objectIdValidation),
   checkShopOwnership,
   getShopStatistics
+);
+
+router.get(
+  '/:id/pending-summary',
+  validate(objectIdValidation),
+  checkShopOwnership,
+  getShopPendingSummary
 );
 
 export default router;

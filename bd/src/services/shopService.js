@@ -2,7 +2,13 @@ import Shop from '../models/Shop.js';
 import User from '../models/User.js';
 import AppError from '../utils/AppError.js';
 import { getCoordinatesFromAddress } from '../utils/geocoding.js';
-import { SHOP_STATUS, USER_ROLES } from '../config/constants.js';
+import {
+  APPOINTMENT_STATUS,
+  CREDIT_ACCOUNT_STATUS,
+  ORDER_STATUS,
+  SHOP_STATUS,
+  USER_ROLES,
+} from '../config/constants.js';
 import AuditLog from '../models/AuditLog.js';
 import mongoose from 'mongoose';
 
@@ -390,6 +396,55 @@ class ShopService {
       completedOrders,
       lowStockItems,
       totalRevenue: totalRevenue[0]?.total || 0,
+    };
+  }
+
+  async getShopPendingSummary(shopId) {
+    const Order = (await import('../models/Order.js')).default;
+    const Appointment = (await import('../models/Appointment.js')).default;
+    const CreditAccount = (await import('../models/CreditAccount.js')).default;
+    const Service = (await import('../models/Service.js')).default;
+
+    const [pendingOrders, pendingAppointments, pendingCreditAccounts, pendingServices] =
+      await Promise.all([
+        Order.countDocuments({
+          shop: shopId,
+          status: {
+            $in: [
+              ORDER_STATUS.REQUESTED,
+              ORDER_STATUS.ACCEPTED,
+              ORDER_STATUS.PREPARING,
+              ORDER_STATUS.READY_FOR_PICKUP,
+              ORDER_STATUS.OUT_FOR_DELIVERY,
+            ],
+          },
+        }),
+        Appointment.countDocuments({
+          shop: shopId,
+          status: {
+            $in: [APPOINTMENT_STATUS.PENDING, APPOINTMENT_STATUS.CONFIRMED],
+          },
+        }),
+        CreditAccount.countDocuments({
+          shop: shopId,
+          status: CREDIT_ACCOUNT_STATUS.REQUESTED,
+        }),
+        Service.countDocuments({
+          shop: shopId,
+          isActive: false,
+        }),
+      ]);
+
+    return {
+      orders: pendingOrders,
+      appointments: pendingAppointments,
+      customerCredit: pendingCreditAccounts,
+      services: pendingServices,
+      total:
+        pendingOrders +
+        pendingAppointments +
+        pendingCreditAccounts +
+        pendingServices,
     };
   }
 }

@@ -16,6 +16,7 @@ import {
   GlobeAltIcon,
 } from '@heroicons/react/24/outline';
 import { useAuth } from '../../context/AuthContext';
+import { useShopPendingSummary } from '../../hooks/useShopPendingSummary';
 
 const ShopLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -31,17 +32,18 @@ const ShopLayout = () => {
   // Extract shop ID from URL if inside a shop route
   const shopMatch = location.pathname.match(/\/dashboard\/shop\/([^/]+)/);
   const shopId = shopMatch ? shopMatch[1] : null;
+  const { summary } = useShopPendingSummary(shopId);
 
   const shopNavItems = shopId ? [
     { href: `/dashboard/shop/${shopId}/products`, icon: CubeIcon, label: 'Products', color: 'from-blue-500 to-cyan-500' },
     { href: `/dashboard/shop/${shopId}/inventory`, icon: ClipboardDocumentListIcon, label: 'Inventory', color: 'from-amber-500 to-orange-500' },
-    { href: `/dashboard/shop/${shopId}/orders`, icon: ShoppingBagIcon, label: 'Orders', color: 'from-emerald-500 to-teal-500' },
-    { href: `/dashboard/shop/${shopId}/credit-accounts`, icon: CreditCardIcon, label: 'Customer Credit', color: 'from-sky-500 to-blue-600' },
-    { href: `/dashboard/shop/${shopId}/services`, icon: WrenchScrewdriverIcon, label: 'Services', color: 'from-purple-500 to-pink-500' },
-    { href: `/dashboard/shop/${shopId}/appointments`, icon: CalendarDaysIcon, label: 'Appointments', color: 'from-rose-500 to-red-500' },
+    { href: `/dashboard/shop/${shopId}/orders`, icon: ShoppingBagIcon, label: 'Orders', color: 'from-emerald-500 to-teal-500', badgeCount: summary.orders },
+    { href: `/dashboard/shop/${shopId}/credit-accounts`, icon: CreditCardIcon, label: 'Customer Credit', color: 'from-sky-500 to-blue-600', badgeCount: summary.customerCredit },
+    { href: `/dashboard/shop/${shopId}/services`, icon: WrenchScrewdriverIcon, label: 'Services', color: 'from-purple-500 to-pink-500', badgeCount: summary.services },
+    { href: `/dashboard/shop/${shopId}/appointments`, icon: CalendarDaysIcon, label: 'Appointments', color: 'from-rose-500 to-red-500', badgeCount: summary.appointments },
   ] : [];
 
-  const NavLink = ({ href, icon: Icon, label, color, onClick }) => {
+  const NavLink = ({ href, icon: Icon, label, color, badgeCount, onClick }) => {
     const active = location.pathname.startsWith(href);
     return (
       <Link
@@ -67,7 +69,12 @@ const ShopLayout = () => {
         }`}>
           <Icon className="text-white" style={{ width: '18px', height: '18px' }} />
         </div>
-        <span className="text-sm">{label}</span>
+        <span className="text-sm flex-1">{label}</span>
+        {badgeCount > 0 && (
+          <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-rose-500 px-1.5 text-[11px] font-bold text-white shadow-sm">
+            {badgeCount > 99 ? '99+' : badgeCount}
+          </span>
+        )}
       </Link>
     );
   };

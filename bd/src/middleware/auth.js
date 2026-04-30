@@ -105,7 +105,7 @@ export const optionalAuth = catchAsync(async (req, res, next) => {
 
 // Middleware to check shop ownership
 export const checkShopOwnership = catchAsync(async (req, res, next) => {
-  const { shopId } = req.params;
+  const shopId = req.params.shopId || req.params.id;
   
   if (!shopId) {
     return next();
