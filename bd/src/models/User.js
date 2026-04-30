@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
-import { USER_ROLES } from '../config/constants.js';
+import { OTP_EXPIRY, USER_ROLES } from '../config/constants.js';
 
 const userSchema = new mongoose.Schema(
   {
@@ -125,6 +125,13 @@ const userSchema = new mongoose.Schema(
 userSchema.index({ email: 1, isActive: 1 });
 userSchema.index({ role: 1, isActive: 1 });
 userSchema.index({ 'favoriteShops.shop': 1 });
+userSchema.index(
+  { createdAt: 1 },
+  {
+    expireAfterSeconds: Math.floor(OTP_EXPIRY / 1000),
+    partialFilterExpression: { isEmailVerified: false },
+  }
+);
 
 // Virtual for shops (if user is shop owner)
 userSchema.virtual('shops', {
@@ -163,9 +170,13 @@ userSchema.methods.generateEmailOTP = function () {
   const otp = Math.floor(100000 + Math.random() * 900000).toString();
   this.emailOTP = {
     code: otp,
-    expiresAt: new Date(Date.now() + 10 * 60 * 1000), // 10 minutes
+    expiresAt: new Date(Date.now() + OTP_EXPIRY),
   };
   return otp;
+};
+
+userSchema.methods.isVerificationWindowExpired = function () {
+  return !this.isEmailVerified && this.createdAt && (Date.now() - this.createdAt.getTime()) >= OTP_EXPIRY;
 };
 
 // Verify email OTP

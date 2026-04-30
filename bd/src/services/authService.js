@@ -10,6 +10,19 @@ class AuthService {
     this.emailService = EmailService;
   }
 
+  async purgeExpiredUnverifiedUser(user) {
+    if (!user || user.isEmailVerified || typeof user.isVerificationWindowExpired !== 'function') {
+      return false;
+    }
+
+    if (!user.isVerificationWindowExpired()) {
+      return false;
+    }
+
+    await User.deleteOne({ _id: user._id, isEmailVerified: false });
+    return true;
+  }
+
   /**
    * Generate JWT access and refresh tokens
    * @param {string} userId - User ID
@@ -84,6 +97,10 @@ class AuthService {
 
       // Check if user exists
       const existingUser = await User.findOne({ email }).collation({ locale: 'en', strength: 2 });
+      if (await this.purgeExpiredUnverifiedUser(existingUser)) {
+        return this.register(userData);
+      }
+
       if (existingUser) {
         throw new AppError('User already exists with this email', 400);
       }
@@ -147,6 +164,10 @@ class AuthService {
       // Check if user exists
       const user = await User.findOne({ email: email.toLowerCase() })
         .select('+password +loginAttempts +lockUntil +refreshToken');
+
+      if (await this.purgeExpiredUnverifiedUser(user)) {
+        throw new AppError('Your signup expired because the email was not verified within 10 minutes. Please register again.', 401);
+      }
 
       if (!user) {
         throw new AppError('User does not exist with this email', 401);
@@ -226,6 +247,10 @@ class AuthService {
       }
 
       const user = await User.findOne({ email: email.toLowerCase() });
+      if (await this.purgeExpiredUnverifiedUser(user)) {
+        throw new AppError('Your signup expired because the email was not verified within 10 minutes. Please register again.', 400);
+      }
+
       if (!user) {
         throw new AppError('User not found', 404);
       }
@@ -269,6 +294,10 @@ class AuthService {
       }
 
       const user = await User.findOne({ email: email.toLowerCase() });
+      if (await this.purgeExpiredUnverifiedUser(user)) {
+        throw new AppError('Your signup expired because the email was not verified within 10 minutes. Please register again.', 400);
+      }
+
       if (!user) {
         throw new AppError('User not found', 404);
       }
