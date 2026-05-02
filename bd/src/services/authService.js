@@ -405,31 +405,72 @@ class AuthService {
       }
 
       const user = await User.findOne({ email: email.toLowerCase() });
-      if (!user) {
-        // Don't reveal if user exists or not
+      if (await this.purgeExpiredUnverifiedUser(user)) {
         return null;
       }
 
-      // Generate reset token
+      if (!user || !user.isActive || !user.isEmailVerified) {
+        return null;
+      }
+
+      const otp = user.generateEmailOTP();
+      user.passwordResetToken = undefined;
+      user.passwordResetExpires = undefined;
+
+      await user.save({ validateBeforeSave: false });
+
+      await this.emailService.sendPasswordResetOTPEmail(user.email, otp);
+
+      return true;
+    } catch (error) {
+      if (error instanceof AppError) throw error;
+      console.error('Forgot password error:', error);
+      throw new AppError('Failed to process password reset request', 500);
+    }
+  }
+
+  /**
+   * Verify password reset OTP and issue a short-lived reset token
+   * @param {string} email - User email
+   * @param {string} otp - Password reset OTP
+   * @returns {string} Reset token
+   */
+  async verifyPasswordResetOTP(email, otp) {
+    try {
+      if (!email || !otp) {
+        throw new AppError('Email and OTP are required', 400);
+      }
+
+      const user = await User.findOne({
+        email: email.toLowerCase(),
+        isActive: true,
+        isEmailVerified: true,
+      });
+
+      const isValidOTP =
+        user?.emailOTP?.code === otp &&
+        user?.emailOTP?.expiresAt > new Date();
+
+      if (!isValidOTP) {
+        throw new AppError('Invalid or expired OTP', 400);
+      }
+
       const resetToken = crypto.randomBytes(32).toString('hex');
-      
-      // Hash token for storage
+
+      user.emailOTP = undefined;
       user.passwordResetToken = crypto
         .createHash('sha256')
         .update(resetToken)
         .digest('hex');
-      
-      user.passwordResetExpires = Date.now() + 10 * 60 * 1000; // 10 minutes
+      user.passwordResetExpires = Date.now() + OTP_EXPIRY;
 
       await user.save({ validateBeforeSave: false });
 
-      // Send reset email
-      await this.emailService.sendPasswordResetEmail(user.email, resetToken);
-
       return resetToken;
     } catch (error) {
-      console.error('Forgot password error:', error);
-      throw new AppError('Failed to process password reset request', 500);
+      if (error instanceof AppError) throw error;
+      console.error('Verify password reset OTP error:', error);
+      throw new AppError('Failed to verify password reset OTP', 500);
     }
   }
 
@@ -457,6 +498,7 @@ class AuthService {
 
       // Update password
       user.password = newPassword;
+      user.emailOTP = undefined;
       user.passwordResetToken = undefined;
       user.passwordResetExpires = undefined;
       user.passwordChangedAt = new Date();

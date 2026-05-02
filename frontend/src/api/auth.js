@@ -49,6 +49,11 @@ export const authApi = {
     return response.data;
   },
 
+  verifyPasswordResetOTP: async (data) => {
+    const response = await axios.post('/auth/verify-password-reset-otp', data);
+    return response.data;
+  },
+
   // Reset password
   resetPassword: async (data) => {
     const response = await axios.post('/auth/reset-password', data);

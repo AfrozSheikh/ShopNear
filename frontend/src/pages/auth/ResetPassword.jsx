@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { LockClosedIcon, EyeIcon, EyeSlashIcon, CheckCircleIcon, ShoppingBagIcon, ShieldCheckIcon } from '@heroicons/react/24/outline';
 import { authApi } from '../../api/auth';
 import toast from 'react-hot-toast';
+import { parseError } from '../../utils/helpers';
 
 const ResetPassword = () => {
   const [searchParams] = useSearchParams();
@@ -46,7 +47,7 @@ const ResetPassword = () => {
       toast.success('Password reset successfully!');
       setTimeout(() => navigate('/login'), 3000);
     } catch (error) {
-      toast.error('Failed to reset password. Please try again.');
+      toast.error(parseError(error));
     } finally { setLoading(false); }
   };
 

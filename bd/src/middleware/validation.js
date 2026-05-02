@@ -64,6 +64,14 @@ export const forgotPasswordValidation = [
   body('email').isEmail().withMessage('Please provide a valid email').normalizeEmail(),
 ];
 
+export const verifyPasswordResetOTPValidation = [
+  body('email').isEmail().withMessage('Please provide a valid email').normalizeEmail(),
+  body('otp')
+    .isLength({ min: 6, max: 6 })
+    .isNumeric()
+    .withMessage('OTP must be a 6-digit number'),
+];
+
 export const resetPasswordValidation = [
   body('token').notEmpty().withMessage('Reset token is required'),
   body('password')

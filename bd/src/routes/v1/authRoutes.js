@@ -7,6 +7,7 @@ import {
   refreshToken,
   logout,
   forgotPassword,
+  verifyPasswordResetOTP,
   resetPassword,
   changePassword,
   getMe,
@@ -25,6 +26,7 @@ import {
   loginValidation,
   verifyOTPValidation,
   forgotPasswordValidation,
+  verifyPasswordResetOTPValidation,
   resetPasswordValidation,
   validate,
   shopIdValidation,
@@ -39,6 +41,7 @@ router.post('/verify-email', validate(verifyOTPValidation), verifyEmail);
 router.post('/resend-otp', resendOTP);
 router.post('/refresh-token', refreshToken);
 router.post('/forgot-password', validate(forgotPasswordValidation), forgotPassword);
+router.post('/verify-password-reset-otp', validate(verifyPasswordResetOTPValidation), verifyPasswordResetOTP);
 router.post('/reset-password', validate(resetPasswordValidation), resetPassword);
 
 // Protected routes

@@ -145,6 +145,37 @@ class EmailService {
     return this.sendEmail({ to: email, subject, html });
   }
 
+  async sendPasswordResetOTPEmail(email, otp) {
+    const subject = 'ShopNear Password Reset OTP';
+    const html = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Password Reset OTP</title>
+      </head>
+      <body style="margin:0;padding:0;background:#f4f4f5;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+        <div style="max-width:600px;margin:24px auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e5e7eb;">
+          <div style="background:linear-gradient(135deg,#1d4ed8 0%,#2563eb 100%);padding:30px;color:#ffffff;text-align:center;">
+            <h1 style="margin:0;">Reset Your Password</h1>
+          </div>
+          <div style="padding:32px;text-align:center;color:#374151;line-height:1.6;">
+            <p style="margin-top:0;">Use the OTP below to continue resetting your ShopNear password.</p>
+            <div style="display:inline-block;margin:20px 0;padding:18px 24px;border:2px dashed #2563eb;border-radius:12px;background:#eff6ff;font-size:32px;font-weight:800;letter-spacing:6px;color:#1d4ed8;">
+              ${otp}
+            </div>
+            <p style="margin:0;">This OTP will expire in 10 minutes.</p>
+            <p style="margin-bottom:0;color:#6b7280;font-size:14px;">If you did not request a password reset, you can ignore this email.</p>
+          </div>
+        </div>
+      </body>
+      </html>
+    `;
+
+    return this.sendEmail({ to: email, subject, html });
+  }
+
   async sendWelcomeEmail(email, name) {
     const subject = 'Welcome to ShopNear!';
     const html = `
@@ -163,6 +194,34 @@ class EmailService {
           <div style="padding:32px;color:#374151;line-height:1.6;">
             <h2 style="margin-top:0;color:#111827;">Hello ${name},</h2>
             <p>Welcome to ShopNear. You can now discover local shops, check product availability, and place orders online.</p>
+          </div>
+        </div>
+      </body>
+      </html>
+    `;
+
+    return this.sendEmail({ to: email, subject, html });
+  }
+
+  async sendPasswordChangeConfirmation(email) {
+    const subject = 'ShopNear Password Changed';
+    const html = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Password Changed</title>
+      </head>
+      <body style="margin:0;padding:0;background:#f4f4f5;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+        <div style="max-width:600px;margin:24px auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e5e7eb;">
+          <div style="background:linear-gradient(135deg,#059669 0%,#10b981 100%);padding:30px;color:#ffffff;text-align:center;">
+            <h1 style="margin:0;">Password Updated</h1>
+          </div>
+          <div style="padding:32px;color:#374151;line-height:1.6;">
+            <p style="margin-top:0;">Your ShopNear password was changed successfully.</p>
+            <p>If you made this change, no further action is required.</p>
+            <p style="margin-bottom:0;color:#6b7280;font-size:14px;">If you did not change your password, contact support immediately and secure your account.</p>
           </div>
         </div>
       </body>

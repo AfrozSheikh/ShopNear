@@ -88,14 +88,23 @@ export const logout = catchAsync(async (req, res, next) => {
 export const forgotPassword = catchAsync(async (req, res, next) => {
   const { email } = req.body;
 
-  const resetToken = await AuthService.forgotPassword(email);
+  await AuthService.forgotPassword(email);
 
-  // In production, send email with reset token
-  // For development, return token
   res.status(200).json({
     status: 'success',
-    message: 'Password reset email sent',
-    ...(process.env.NODE_ENV === 'development' && { resetToken }),
+    message: 'If an account exists, a password reset OTP has been sent to the email address',
+  });
+});
+
+export const verifyPasswordResetOTP = catchAsync(async (req, res, next) => {
+  const { email, otp } = req.body;
+
+  const resetToken = await AuthService.verifyPasswordResetOTP(email, otp);
+
+  res.status(200).json({
+    status: 'success',
+    message: 'OTP verified successfully',
+    data: { resetToken },
   });
 });
 
