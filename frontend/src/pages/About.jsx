@@ -1,8 +1,7 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import {
-  BuildingStorefrontIcon,
   CubeIcon,
   MapPinIcon,
   UserGroupIcon,
@@ -11,9 +10,6 @@ import {
   HeartIcon,
   SparklesIcon,
   ArrowRightIcon,
-  GlobeAltIcon,
-  RocketLaunchIcon,
-  LightBulbIcon,
   CheckBadgeIcon,
 } from '@heroicons/react/24/outline';
 
@@ -31,36 +27,15 @@ const Reveal = ({ children, delay = 0, direction = 'up', className = '' }) => {
 };
 
 /* ── Animated counter ── */
-const Counter = ({ target, suffix = '', duration = 2 }) => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true });
-  const [count, setCount] = useState(0);
-  useEffect(() => {
-    if (!isInView) return;
-    let start = 0;
-    const increment = target / (duration * 60);
-    const timer = setInterval(() => {
-      start += increment;
-      if (start >= target) { setCount(target); clearInterval(timer); }
-      else setCount(Math.floor(start));
-    }, 1000 / 60);
-    return () => clearInterval(timer);
-  }, [isInView, target, duration]);
-  return <span ref={ref}>{count.toLocaleString()}{suffix}</span>;
-};
-
-const stats = [
-  { icon: BuildingStorefrontIcon, value: 1200, suffix: '+', label: 'Shops Onboarded', color: 'from-blue-500 to-indigo-600' },
-  { icon: CubeIcon, value: 25000, suffix: '+', label: 'Products Listed', color: 'from-purple-500 to-pink-600' },
-  { icon: MapPinIcon, value: 12, suffix: '+', label: 'Cities Active', color: 'from-emerald-500 to-teal-600' },
-  { icon: UserGroupIcon, value: 80000, suffix: '+', label: 'Happy Customers', color: 'from-orange-500 to-red-500' },
-];
-
 const team = [
-  { name: 'Rajesh Kumar', role: 'Founder & CEO', bio: 'Former retail exec. Believes local shops deserve a digital future.', gradient: 'from-blue-400 to-indigo-600' },
-  { name: 'Priya Sharma', role: 'CTO', bio: 'Ex-Amazon engineer. Building the tech that powers local commerce.', gradient: 'from-purple-400 to-pink-600' },
-  { name: 'Amit Patel', role: 'Head of Growth', bio: 'Obsessed with helping shop owners grow their customer base.', gradient: 'from-emerald-400 to-teal-600' },
-  { name: 'Neha Singh', role: 'Customer Success', bio: 'Makes sure every shop owner and customer feels supported.', gradient: 'from-amber-400 to-orange-500' },
+  'Pavan Jadhav',
+  'Nachiket Shinde',
+    'Santosh',
+  'Shoyeb Chaudhari',
+
+  'Saybu Dikale',
+    'Afroz Sheikh',
+
 ];
 
 const values = [
@@ -69,11 +44,13 @@ const values = [
   { icon: BoltIcon, title: 'Move Fast', desc: 'We are a startup. We ship, learn, and improve every week.', gradient: 'from-amber-500 to-orange-500', bg: 'bg-amber-50' },
 ];
 
-const milestones = [
-  { year: '2023', title: 'The Idea', desc: 'Frustrated by the gap between local shops and online convenience, we sketched the first prototype.', icon: LightBulbIcon, gradient: 'from-amber-500 to-orange-600' },
-  { year: '2024', title: 'First 100 Shops', desc: 'Onboarded our first 100 shops in Bangalore. Customers loved the hyperlocal experience.', icon: RocketLaunchIcon, gradient: 'from-blue-500 to-indigo-600' },
-  { year: '2024', title: 'Expansion', desc: 'Expanded to Mumbai and Pune. Hit 1,000+ shops and 50,000+ products on the platform.', icon: GlobeAltIcon, gradient: 'from-emerald-500 to-teal-600' },
-  { year: '2025', title: 'The Future', desc: 'Building AI-powered recommendations, same-hour delivery, and expanding to 25+ cities.', icon: SparklesIcon, gradient: 'from-purple-500 to-pink-600' },
+const teamGradients = [
+  'from-blue-400 to-indigo-600',
+  'from-purple-400 to-pink-600',
+  'from-emerald-400 to-teal-600',
+  'from-amber-400 to-orange-500',
+  'from-cyan-400 to-blue-500',
+  'from-rose-400 to-red-500',
 ];
 
 const About = () => {
@@ -194,6 +171,7 @@ const About = () => {
       {/* ═══════════════════════════════════════════════════════════
            STATS WITH ANIMATED COUNTERS
          ═══════════════════════════════════════════════════════════ */}
+      {false && (
       <section className="py-20 hero-gradient text-white relative overflow-hidden">
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-10 left-[20%] w-72 h-72 bg-primary-400/10 rounded-full blur-3xl animate-float" />
@@ -225,10 +203,12 @@ const About = () => {
           </div>
         </div>
       </section>
+      )}
 
       {/* ═══════════════════════════════════════════════════════════
            OUR JOURNEY TIMELINE
          ═══════════════════════════════════════════════════════════ */}
+      {false && (
       <section className="py-24 bg-white relative">
         <div className="container-custom">
           <Reveal className="text-center mb-16">
@@ -265,6 +245,7 @@ const About = () => {
           </div>
         </div>
       </section>
+      )}
 
       {/* ═══════════════════════════════════════════════════════════
            VALUES
@@ -310,18 +291,16 @@ const About = () => {
             <p className="text-secondary-500 mt-2 max-w-xl mx-auto">A small, passionate team working to revolutionise how India shops locally.</p>
           </Reveal>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-5xl mx-auto">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
             {team.map((member, i) => (
               <Reveal key={i} delay={i * 0.1}>
                 <motion.div whileHover={{ y: -8 }}
                   className="bg-white rounded-2xl p-7 border border-secondary-100 shadow-sm hover:shadow-2xl transition-all duration-300 text-center group"
                 >
-                  <div className={`w-20 h-20 mx-auto mb-5 rounded-full bg-gradient-to-br ${member.gradient} flex items-center justify-center text-white text-2xl font-extrabold shadow-lg ring-4 ring-white group-hover:ring-primary-100 transition-all duration-300 group-hover:scale-110`}>
-                    {member.name.charAt(0)}
+                  <div className={`w-20 h-20 mx-auto mb-5 rounded-full bg-gradient-to-br ${teamGradients[i % teamGradients.length]} flex items-center justify-center text-white text-2xl font-extrabold shadow-lg ring-4 ring-white group-hover:ring-primary-100 transition-all duration-300 group-hover:scale-110`}>
+                    {member.charAt(0)}
                   </div>
-                  <h3 className="font-bold text-secondary-900 text-lg group-hover:text-primary-600 transition-colors">{member.name}</h3>
-                  <p className="text-sm text-primary-600 font-semibold mb-3">{member.role}</p>
-                  <p className="text-xs text-secondary-500 leading-relaxed">{member.bio}</p>
+                  <h3 className="font-bold text-secondary-900 text-lg group-hover:text-primary-600 transition-colors">{member}</h3>
                 </motion.div>
               </Reveal>
             ))}
