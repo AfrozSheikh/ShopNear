@@ -30,11 +30,12 @@ const Reveal = ({ children, delay = 0, direction = 'up', className = '' }) => {
 const team = [
   'Pavan Jadhav',
   'Nachiket Shinde',
-    'Santosh',
+    'Santosh Jadhav',
   'Shoyeb Chaudhari',
 
   'Saybu Dikale',
     'Afroz Sheikh',
+    '+ Many More'
 
 ];
 
