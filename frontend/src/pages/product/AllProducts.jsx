@@ -16,6 +16,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
 import { productsApi } from '../../api/products';
+import PublicCatalogFilters from '../../components/catalog/PublicCatalogFilters';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import { formatCurrency } from '../../utils/helpers';
@@ -62,7 +63,14 @@ const AllProducts = () => {
 
   const [search, setSearch] = useState(searchParams.get('q') || '');
   const [searchInput, setSearchInput] = useState(searchParams.get('q') || '');
-  const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') || '');
+  const [catalogFilters, setCatalogFilters] = useState(() => {
+    return {
+      categoryId: searchParams.get('categoryId') || '',
+      subcategoryId: searchParams.get('subcategoryId') || '',
+      masterProductId: searchParams.get('masterProductId') || '',
+      productVariantId: searchParams.get('productVariantId') || '',
+    };
+  });
   const [inStock, setInStock] = useState(false);
   const [priceRange, setPriceRange] = useState({ min: '', max: '' });
   const [sort, setSort] = useState('createdAt:-1');
@@ -77,12 +85,19 @@ const AllProducts = () => {
       sortBy,
       sortOrder,
       ...(search && { search }),
-      ...(selectedCategory && { category: selectedCategory }),
+      ...(catalogFilters.categoryId && { categoryId: catalogFilters.categoryId }),
+      ...(catalogFilters.subcategoryId && { subcategoryId: catalogFilters.subcategoryId }),
+      ...(catalogFilters.masterProductId && {
+        masterProductId: catalogFilters.masterProductId,
+      }),
+      ...(catalogFilters.productVariantId && {
+        productVariantId: catalogFilters.productVariantId,
+      }),
       ...(inStock && { inStock: 'true' }),
       ...(priceRange.min && { minPrice: priceRange.min }),
       ...(priceRange.max && { maxPrice: priceRange.max }),
     };
-  }, [search, selectedCategory, inStock, priceRange, sort]);
+  }, [search, catalogFilters, inStock, priceRange, sort]);
 
   const fetchProducts = useCallback(async (pg = 1, append = false) => {
     try {
@@ -107,15 +122,11 @@ const AllProducts = () => {
 
   useEffect(() => {
     fetchProducts(1, false);
-  }, [search, selectedCategory, inStock, priceRange, sort]);
+  }, [search, catalogFilters, inStock, priceRange, sort]);
 
   const handleSearch = (e) => {
     e.preventDefault();
     setSearch(searchInput);
-  };
-
-  const handleCategorySelect = (cat) => {
-    setSelectedCategory(cat);
   };
 
   const handleLoadMore = () => {
@@ -135,13 +146,23 @@ const AllProducts = () => {
   const clearFilters = () => {
     setSearch('');
     setSearchInput('');
-    setSelectedCategory('');
+    setCatalogFilters({
+      categoryId: '',
+      subcategoryId: '',
+      masterProductId: '',
+      productVariantId: '',
+    });
     setInStock(false);
     setPriceRange({ min: '', max: '' });
     setSort('createdAt:-1');
   };
 
-  const hasActiveFilters = search || selectedCategory || inStock || priceRange.min || priceRange.max;
+  const hasCatalogFilters =
+    catalogFilters.categoryId ||
+    catalogFilters.subcategoryId ||
+    catalogFilters.masterProductId ||
+    catalogFilters.productVariantId;
+  const hasActiveFilters = search || hasCatalogFilters || inStock || priceRange.min || priceRange.max;
 
   return (
     <div className="min-h-screen bg-secondary-50">
@@ -209,13 +230,22 @@ const AllProducts = () => {
               }`}
             >
               <AdjustmentsHorizontalIcon className="h-4 w-4" />
-              Filters
-              {hasActiveFilters && (
-                <span className="bg-primary-600 text-white text-xs rounded-full px-1.5 py-0.5">
-                  {[search, selectedCategory, inStock, priceRange.min, priceRange.max].filter(Boolean).length}
+                  Filters
+                  {hasActiveFilters && (
+                    <span className="bg-primary-600 text-white text-xs rounded-full px-1.5 py-0.5">
+                  {[
+                    search,
+                    catalogFilters.categoryId,
+                    catalogFilters.subcategoryId,
+                    catalogFilters.masterProductId,
+                    catalogFilters.productVariantId,
+                    inStock,
+                    priceRange.min,
+                    priceRange.max,
+                  ].filter(Boolean).length}
                 </span>
-              )}
-            </button>
+                  )}
+                </button>
 
             {/* Sort */}
             <div className="relative">
@@ -243,7 +273,12 @@ const AllProducts = () => {
               className="overflow-hidden mb-6"
             >
               <div className="bg-white rounded-2xl border border-secondary-100 p-6 shadow-sm">
-                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <PublicCatalogFilters
+                  value={catalogFilters}
+                  onChange={setCatalogFilters}
+                />
+
+                <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
                   {/* In Stock */}
                   <label className="flex items-center gap-3 cursor-pointer group">
                     <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all ${

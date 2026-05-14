@@ -11,6 +11,7 @@ import {
 } from '../config/constants.js';
 import AuditLog from '../models/AuditLog.js';
 import mongoose from 'mongoose';
+import productProjectionService from './projections/productProjectionService.js';
 
 class ShopService {
   // Create a new shop
@@ -366,6 +367,10 @@ class ShopService {
     const Order = (await import('../models/Order.js')).default;
     const Product = (await import('../models/Product.js')).default;
     const Inventory = (await import('../models/Inventory.js')).default;
+    await productProjectionService.ensureBackfillCoverage();
+    const visibilityMatch = await productProjectionService.getPublicProductVisibilityMatch({
+      shopId,
+    });
 
     const [
       totalProducts,
@@ -375,12 +380,17 @@ class ShopService {
       lowStockItems,
       totalRevenue,
     ] = await Promise.all([
-      Product.countDocuments({ shop: shopId, isActive: true }),
+      Product.countDocuments({
+        shop: shopId,
+        isActive: true,
+        ...visibilityMatch,
+      }),
       Order.countDocuments({ shop: shopId }),
       Order.countDocuments({ shop: shopId, status: 'requested' }),
       Order.countDocuments({ shop: shopId, status: 'completed' }),
       Inventory.find({
         shop: shopId,
+        isActive: true,
         $expr: { $lte: ['$quantity', '$lowStockThreshold'] },
       }).countDocuments(),
       Order.aggregate([

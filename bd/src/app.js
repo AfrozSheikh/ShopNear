@@ -10,6 +10,7 @@ import 'express-async-errors';
 
 import connectDB from './config/database.js';
 import routes from './routes/index.js';
+import routesV2 from './routes/v2/index.js';
 import errorHandler from './middleware/errorHandler.js';
 import AppError from './utils/AppError.js';
 import logger from './utils/logger.js';
@@ -75,6 +76,7 @@ app.use((req, res, next) => {
 
 // API routes
 app.use('/api/v1', routes);
+app.use('/api/v2', routesV2);
 
 // Handle undefined routes
 app.all('*', (req, res, next) => {

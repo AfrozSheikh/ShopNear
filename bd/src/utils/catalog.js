@@ -1,0 +1,116 @@
+import mongoose from 'mongoose';
+
+export const normalizeName = (value) =>
+  (value ?? '')
+    .toString()
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, ' ');
+
+export const slugify = (value = '') => {
+  const normalized = normalizeName(value)
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
+  return normalized || 'item';
+};
+
+export const escapeRegex = (value = '') =>
+  value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+export const parsePagination = (
+  query = {},
+  { defaultPage = 1, defaultLimit = 20, maxLimit = 100 } = {}
+) => {
+  const page = Math.max(parseInt(query.page, 10) || defaultPage, 1);
+  const limit = Math.min(
+    Math.max(parseInt(query.limit, 10) || defaultLimit, 1),
+    maxLimit
+  );
+
+  return {
+    page,
+    limit,
+    skip: (page - 1) * limit,
+  };
+};
+
+export const parseStringArray = (value) => {
+  if (Array.isArray(value)) {
+    return value
+      .flatMap((item) => parseStringArray(item))
+      .filter(Boolean);
+  }
+
+  if (value === undefined || value === null) {
+    return [];
+  }
+
+  if (typeof value !== 'string') {
+    return [String(value).trim()].filter(Boolean);
+  }
+
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return [];
+  }
+
+  if (trimmed.startsWith('[') && trimmed.endsWith(']')) {
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (Array.isArray(parsed)) {
+        return parsed
+          .map((item) => String(item).trim())
+          .filter(Boolean);
+      }
+    } catch {
+      // Fall back to comma-separated parsing.
+    }
+  }
+
+  return trimmed
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+};
+
+export const toObjectId = (value) => new mongoose.Types.ObjectId(value);
+
+export const buildDuplicateKey = ({
+  brandName = '',
+  productName = '',
+  unitType = '',
+  unitValue = '',
+}) =>
+  [
+    normalizeName(brandName || 'unbranded'),
+    normalizeName(productName),
+    normalizeName(unitType),
+    String(unitValue).trim(),
+  ].join('::');
+
+export const generateUniqueSlug = async (
+  Model,
+  baseValue,
+  { excludeId = null, extraFilter = {} } = {}
+) => {
+  const baseSlug = slugify(baseValue);
+  let candidate = baseSlug;
+  let counter = 1;
+
+  while (true) {
+    const filter = { slug: candidate, ...extraFilter };
+    if (excludeId) {
+      filter._id = { $ne: excludeId };
+    }
+
+    const exists = await Model.exists(filter);
+    if (!exists) {
+      return candidate;
+    }
+
+    counter += 1;
+    candidate = `${baseSlug}-${counter}`;
+  }
+};

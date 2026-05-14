@@ -4,7 +4,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   BuildingStorefrontIcon,
   ShoppingBagIcon,
-  CubeIcon,
   ClipboardDocumentListIcon,
   CreditCardIcon,
   ArrowRightOnRectangleIcon,
@@ -17,6 +16,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { useAuth } from '../../context/AuthContext';
 import { useShopPendingSummary } from '../../hooks/useShopPendingSummary';
+import ThemeToggleButton from './ThemeToggleButton';
 
 const ShopLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -35,7 +35,6 @@ const ShopLayout = () => {
   const { summary } = useShopPendingSummary(shopId);
 
   const shopNavItems = shopId ? [
-    { href: `/dashboard/shop/${shopId}/products`, icon: CubeIcon, label: 'Products', color: 'from-blue-500 to-cyan-500' },
     { href: `/dashboard/shop/${shopId}/inventory`, icon: ClipboardDocumentListIcon, label: 'Inventory', color: 'from-amber-500 to-orange-500' },
     { href: `/dashboard/shop/${shopId}/orders`, icon: ShoppingBagIcon, label: 'Orders', color: 'from-emerald-500 to-teal-500', badgeCount: summary.orders },
     { href: `/dashboard/shop/${shopId}/credit-accounts`, icon: CreditCardIcon, label: 'Customer Credit', color: 'from-sky-500 to-blue-600', badgeCount: summary.customerCredit },
@@ -44,7 +43,19 @@ const ShopLayout = () => {
   ] : [];
 
   const NavLink = ({ href, icon: Icon, label, color, badgeCount, onClick }) => {
-    const active = location.pathname.startsWith(href);
+    const inventorySectionPrefixes = shopId ? [
+      `/dashboard/shop/${shopId}/inventory`,
+      `/dashboard/shop/${shopId}/create-product`,
+      `/dashboard/shop/${shopId}/add-inventory`,
+      `/dashboard/shop/${shopId}/update-inventory`,
+      `/dashboard/shop/${shopId}/low-stock`,
+      `/dashboard/shop/${shopId}/products`,
+      `/dashboard/shop/${shopId}/edit-product`,
+      `/dashboard/shop/${shopId}/bulk-upload`,
+    ] : [];
+    const active = href.includes('/inventory')
+      ? inventorySectionPrefixes.some((prefix) => location.pathname.startsWith(prefix))
+      : location.pathname.startsWith(href);
     return (
       <Link
         to={href}
@@ -141,6 +152,9 @@ const ShopLayout = () => {
 
       {/* User Profile Footer */}
       <div className="p-4 border-t border-white/10 shrink-0">
+        <div className="mb-3">
+          <ThemeToggleButton variant="sidebar" />
+        </div>
         <div className="flex items-center space-x-3 px-2 mb-3">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-400 to-pink-500 flex items-center justify-center text-white font-bold text-sm shadow-lg shadow-purple-500/30">
             {user?.fullName?.charAt(0)?.toUpperCase() || 'S'}
@@ -207,7 +221,7 @@ const ShopLayout = () => {
             </button>
             <div>
               <h1 className="text-lg font-bold text-secondary-900">Shop Owner Portal</h1>
-              <p className="text-xs text-secondary-400 -mt-0.5 hidden sm:block">Manage your shops & products</p>
+              <p className="text-xs text-secondary-400 -mt-0.5 hidden sm:block">Manage your shops and inventory</p>
             </div>
           </div>
 

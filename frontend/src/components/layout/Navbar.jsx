@@ -20,6 +20,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useLocation } from '../../context/LocationContext';
+import ThemeToggleButton from './ThemeToggleButton';
 
 const CATEGORIES = [
   { label: 'Grocery', value: 'grocery', emoji: '🛒' },
@@ -247,6 +248,8 @@ const Navbar = () => {
               >
                 Sell
               </Link>
+
+              <ThemeToggleButton variant="topbar" />
 
               <div className="w-px h-6 bg-secondary-200 mx-1" />
 
@@ -495,6 +498,11 @@ const Navbar = () => {
                       </Link>
                     </motion.div>
                   ))}
+                </div>
+
+                <div className="px-4 mt-4">
+                  <p className="text-xs font-semibold text-secondary-400 uppercase tracking-wider mb-2">Appearance</p>
+                  <ThemeToggleButton variant="panel" />
                 </div>
 
                 <div className="px-4 mt-3 border-t border-secondary-100 pt-3 space-y-1">

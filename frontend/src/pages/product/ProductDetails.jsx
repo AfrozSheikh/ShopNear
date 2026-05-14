@@ -73,7 +73,11 @@ const ProductDetails = () => {
 
       const [shopRes, relatedRes] = await Promise.all([
         shopsApi.getShopById(productData.shop),
-        productsApi.getShopProducts(productData.shop, { category: productData.category, limit: 5 }),
+        productsApi.getShopProducts(productData.shop, {
+          categoryId: productData.meta?.catalogCategoryId,
+          subcategoryId: productData.meta?.catalogSubcategoryId,
+          limit: 5,
+        }),
       ]);
       setShop(shopRes.data.shop);
       setRelatedProducts(relatedRes.data.products.filter(p => p._id !== id).slice(0, 4));
@@ -136,6 +140,13 @@ const ProductDetails = () => {
   if (!product || !shop) return null;
 
   const images = product.images?.length > 0 ? product.images : [{ url: null }];
+  const catalogLabels = [
+    product.meta?.catalogCategoryName,
+    product.meta?.catalogSubcategoryName,
+  ].filter(Boolean);
+  const specificationName = product.meta?.productVariantName;
+  const catalogAttributes = Object.entries(product.meta?.catalogAttributes || {})
+    .filter(([, value]) => value !== undefined && value !== null && value !== '');
   const discountPct = product.mrp > product.price
     ? Math.round(((product.mrp - product.price) / product.mrp) * 100)
     : 0;
@@ -228,8 +239,13 @@ const ProductDetails = () => {
             <div>
               <div className="flex flex-wrap gap-2 mb-2">
                 <span className="px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-semibold capitalize">
-                  {product.category}
+                  {catalogLabels[0] || product.category}
                 </span>
+                {specificationName && (
+                  <span className="px-3 py-1 rounded-full bg-secondary-100 text-secondary-700 text-xs font-semibold">
+                    {specificationName}
+                  </span>
+                )}
                 {product.tags?.slice(0, 2).map(tag => (
                   <span key={tag} className="px-3 py-1 rounded-full bg-secondary-100 text-secondary-600 text-xs font-medium">
                     {tag}
@@ -237,8 +253,10 @@ const ProductDetails = () => {
                 ))}
               </div>
               <h1 className="text-2xl md:text-3xl font-extrabold text-secondary-900 leading-tight">{product.name}</h1>
-              {product.brand && (
-                <p className="text-sm text-secondary-500 mt-1">by <span className="text-secondary-700 font-medium">{product.brand}</span></p>
+              {catalogLabels.length > 1 && (
+                <p className="text-sm text-secondary-500 mt-1">
+                  {catalogLabels.slice(1).join(' / ')}
+                </p>
               )}
             </div>
 
@@ -293,7 +311,7 @@ const ProductDetails = () => {
             )}
 
             {/* Product details grid */}
-            {(product.quantity || product.sku || product.hsnCode) && (
+            {(product.quantity || product.sku || product.hsnCode || catalogAttributes.length > 0) && (
               <div className="grid grid-cols-2 gap-3">
                 {product.quantity && (
                   <div className="bg-secondary-50 rounded-xl p-3">
@@ -313,6 +331,24 @@ const ProductDetails = () => {
                     <p className="text-sm font-semibold text-secondary-900 mt-0.5">{product.hsnCode}</p>
                   </div>
                 )}
+                {specificationName && (
+                  <div className="bg-secondary-50 rounded-xl p-3">
+                    <p className="text-xs text-secondary-400 font-medium">Specification</p>
+                    <p className="text-sm font-semibold text-secondary-900 mt-0.5">
+                      {specificationName}
+                    </p>
+                  </div>
+                )}
+                {catalogAttributes.map(([key, value]) => (
+                  <div key={key} className="bg-secondary-50 rounded-xl p-3">
+                    <p className="text-xs text-secondary-400 font-medium capitalize">
+                      {key.replace(/_/g, ' ')}
+                    </p>
+                    <p className="text-sm font-semibold text-secondary-900 mt-0.5">
+                      {String(value)}
+                    </p>
+                  </div>
+                ))}
               </div>
             )}
 
@@ -421,7 +457,11 @@ const ProductDetails = () => {
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-2xl font-extrabold text-secondary-900">You might also like</h2>
               <Link
-                to={`/products?category=${product.category}`}
+                to={
+                  product.meta?.catalogCategoryId
+                    ? `/products?categoryId=${product.meta.catalogCategoryId}`
+                    : '/products'
+                }
                 className="text-sm text-primary-600 hover:text-primary-700 font-semibold flex items-center gap-1 group"
               >
                 View all <ArrowRightIcon className="h-4 w-4 group-hover:translate-x-1 transition-transform" />

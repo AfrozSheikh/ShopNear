@@ -1,0 +1,160 @@
+import mongoose from 'mongoose';
+import {
+  INVENTORY_AVAILABILITY_STATUSES,
+  PRICE_MODES,
+} from '../../config/catalogConstants.js';
+
+const shopInventorySchema = new mongoose.Schema(
+  {
+    shopId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Shop',
+      required: true,
+      index: true,
+    },
+    masterProductId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'MasterProduct',
+      required: true,
+      index: true,
+    },
+    productVariantId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'ProductVariant',
+      index: true,
+    },
+    pricing: {
+      mode: {
+        type: String,
+        enum: Object.values(PRICE_MODES),
+        default: PRICE_MODES.DEFAULT,
+      },
+      useDefaultPrice: {
+        type: Boolean,
+        default: true,
+      },
+      customPrice: {
+        type: Number,
+        min: [0, 'Custom price cannot be negative'],
+      },
+      discountPrice: {
+        type: Number,
+        min: [0, 'Discount price cannot be negative'],
+      },
+      effectivePrice: {
+        type: Number,
+        min: [0, 'Effective price cannot be negative'],
+      },
+      lastPriceSyncAt: Date,
+    },
+    stock: {
+      stockQuantity: {
+        type: Number,
+        default: 0,
+        min: [0, 'Stock quantity cannot be negative'],
+      },
+      reservedQuantity: {
+        type: Number,
+        default: 0,
+        min: [0, 'Reserved quantity cannot be negative'],
+      },
+      availableQuantity: {
+        type: Number,
+        default: 0,
+        min: [0, 'Available quantity cannot be negative'],
+      },
+      minimumStockAlert: {
+        type: Number,
+        default: 5,
+        min: [0, 'Minimum stock alert cannot be negative'],
+      },
+      reorderPoint: {
+        type: Number,
+        default: 10,
+        min: [0, 'Reorder point cannot be negative'],
+      },
+      maxStockLevel: {
+        type: Number,
+        min: [0, 'Max stock level cannot be negative'],
+      },
+    },
+    availabilityStatus: {
+      type: String,
+      enum: Object.values(INVENTORY_AVAILABILITY_STATUSES),
+      default: INVENTORY_AVAILABILITY_STATUSES.AVAILABLE,
+      index: true,
+    },
+    isActive: {
+      type: Boolean,
+      default: true,
+      index: true,
+    },
+    merchandising: {
+      featuredRank: Number,
+      shelfLabel: String,
+    },
+    operational: {
+      locationInShop: String,
+      batchNumber: String,
+      expiryDate: Date,
+    },
+    createdBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+    },
+    updatedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+    },
+  },
+  {
+    timestamps: true,
+    collection: 'shop_inventories',
+  }
+);
+
+shopInventorySchema.index(
+  { shopId: 1, masterProductId: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { productVariantId: { $exists: false } },
+  }
+);
+shopInventorySchema.index(
+  { shopId: 1, masterProductId: 1, productVariantId: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { productVariantId: { $exists: true } },
+  }
+);
+shopInventorySchema.index({ shopId: 1, isActive: 1, availabilityStatus: 1 });
+shopInventorySchema.index({
+  shopId: 1,
+  'stock.availableQuantity': 1,
+  'stock.minimumStockAlert': 1,
+});
+
+shopInventorySchema.pre('validate', function (next) {
+  const stock = this.stock || {};
+  stock.stockQuantity = stock.stockQuantity || 0;
+  stock.reservedQuantity = stock.reservedQuantity || 0;
+  stock.availableQuantity = Math.max(
+    0,
+    stock.stockQuantity - stock.reservedQuantity
+  );
+  this.stock = stock;
+
+  const pricing = this.pricing || {};
+  pricing.mode = pricing.useDefaultPrice === false
+    ? PRICE_MODES.CUSTOM
+    : (pricing.mode || PRICE_MODES.DEFAULT);
+  pricing.useDefaultPrice = pricing.mode === PRICE_MODES.DEFAULT;
+  this.pricing = pricing;
+
+  next();
+});
+
+const ShopInventory = mongoose.model('ShopInventory', shopInventorySchema);
+
+export default ShopInventory;

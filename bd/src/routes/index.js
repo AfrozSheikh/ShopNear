@@ -16,6 +16,7 @@ import serviceRoutes from './v1/serviceRoutes.js';
 import appointmentRoutes from './v1/appointmentRoutes.js';
 import trendingRoutes from './v1/trendingRoutes.js';
 import trendingService from '../services/trendingService.js';
+import productProjectionService from '../services/projections/productProjectionService.js';
 
 const router = express.Router();
 
@@ -41,9 +42,36 @@ mongoose.connection.once('open', () => {
 // Public platform stats
 router.get('/stats', async (req, res) => {
   try {
+    await productProjectionService.ensureBackfillCoverage();
+    const visibilityMatch =
+      await productProjectionService.getPublicProductVisibilityMatch();
+
     const [totalShops, totalProducts, totalCustomers] = await Promise.all([
       Shop.countDocuments({ status: 'approved', isActive: true }),
-      Product.countDocuments({ isActive: true }),
+      Product.aggregate([
+        {
+          $match: {
+            isActive: true,
+            ...visibilityMatch,
+          },
+        },
+        {
+          $lookup: {
+            from: 'shops',
+            localField: 'shop',
+            foreignField: '_id',
+            as: 'shop',
+          },
+        },
+        { $unwind: '$shop' },
+        {
+          $match: {
+            'shop.status': 'approved',
+            'shop.isActive': true,
+          },
+        },
+        { $count: 'total' },
+      ]).then((result) => result[0]?.total || 0),
       User.countDocuments({ role: 'customer', isActive: true }),
     ]);
     res.status(200).json({

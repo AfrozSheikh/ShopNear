@@ -83,7 +83,8 @@ export const getSuggestions = catchAsync(async (req, res, next) => {
     q,
     parseFloat(lat),
     parseFloat(lng),
-    req.query.limit ? parseInt(req.query.limit) : 5
+    req.query.limit ? parseInt(req.query.limit) : 5,
+    req.query.radius ? parseFloat(req.query.radius) : 10
   );
 
   res.status(200).json({

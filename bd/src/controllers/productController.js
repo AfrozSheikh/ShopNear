@@ -5,6 +5,8 @@ import { sanitizeObject } from '../utils/validators.js';
 import { uploadMultiple, processImage } from '../middleware/upload.js';
 import Product from '../models/Product.js';
 import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from '../config/constants.js';
+import productProjectionService from '../services/projections/productProjectionService.js';
+import { buildCatalogProductMatch } from '../utils/publicProductFilters.js';
 
 export const getAllProducts = catchAsync(async (req, res, next) => {
   const {
@@ -15,15 +17,36 @@ export const getAllProducts = catchAsync(async (req, res, next) => {
     search,
     minPrice,
     maxPrice,
+    categoryId,
+    subcategoryId,
+    masterProductId,
+    productVariantId,
+    productTypeId,
+    attributes,
     sortBy = 'createdAt',
     sortOrder = '-1',
   } = req.query;
+
+  await productProjectionService.ensureBackfillCoverage();
+  const visibilityMatch =
+    await productProjectionService.getPublicProductVisibilityMatch();
 
   const parsedLimit = Math.min(parseInt(limit), MAX_PAGE_SIZE);
   const skip = (parseInt(page) - 1) * parsedLimit;
 
   // Base match filter
-  const matchFilter = { isActive: true };
+  const matchFilter = {
+    isActive: true,
+    ...visibilityMatch,
+    ...buildCatalogProductMatch({
+      categoryId,
+      subcategoryId,
+      masterProductId,
+      productVariantId,
+      productTypeId,
+      attributes,
+    }),
+  };
   if (category) matchFilter.category = { $regex: new RegExp(category, 'i') };
   if (minPrice || maxPrice) {
     matchFilter.price = {};
@@ -79,22 +102,45 @@ export const getAllProducts = catchAsync(async (req, res, next) => {
     { $limit: parsedLimit },
   ];
 
+  const countPipeline = [
+    { $match: matchFilter },
+    {
+      $lookup: {
+        from: 'inventories',
+        localField: '_id',
+        foreignField: 'product',
+        as: 'inventory',
+      },
+    },
+    { $unwind: { path: '$inventory', preserveNullAndEmptyArrays: true } },
+    {
+      $addFields: {
+        availableQuantity: { $ifNull: ['$inventory.availableQuantity', '$stock'] },
+        isInStock: { $gt: [{ $ifNull: ['$inventory.availableQuantity', '$stock'] }, 0] },
+      },
+    },
+    ...(inStock === 'true' ? [{ $match: { isInStock: true } }] : []),
+    {
+      $lookup: {
+        from: 'shops',
+        localField: 'shop',
+        foreignField: '_id',
+        as: 'shop',
+      },
+    },
+    { $unwind: { path: '$shop', preserveNullAndEmptyArrays: true } },
+    {
+      $match: {
+        'shop.isActive': true,
+        'shop.status': 'approved',
+      },
+    },
+    { $count: 'total' },
+  ];
+
   const [products, countResult] = await Promise.all([
     Product.aggregate(pipeline),
-    Product.aggregate([
-      { $match: matchFilter },
-      {
-        $lookup: {
-          from: 'shops',
-          localField: 'shop',
-          foreignField: '_id',
-          as: 'shop',
-        },
-      },
-      { $unwind: '$shop' },
-      { $match: { 'shop.isActive': true, 'shop.status': 'approved' } },
-      { $count: 'total' },
-    ]),
+    Product.aggregate(countPipeline),
   ]);
 
   const total = countResult[0]?.total || 0;

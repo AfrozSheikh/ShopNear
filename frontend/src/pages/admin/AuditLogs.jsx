@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import {
   ClockIcon,
@@ -10,6 +10,7 @@ import {
   ShoppingBagIcon,
   CreditCardIcon,
   DocumentTextIcon,
+  ArrowPathIcon,
 } from '@heroicons/react/24/outline';
 import { adminApi } from '../../api/admin';
 import { formatDate, formatRelativeTime } from '../../utils/helpers';
@@ -19,6 +20,7 @@ const AuditLogs = () => {
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [showFilters, setShowFilters] = useState(false);
   const [filters, setFilters] = useState({
     entityType: '',
@@ -26,6 +28,7 @@ const AuditLogs = () => {
     fromDate: '',
     toDate: '',
   });
+  const debounceTimer = useRef(null);
 
   const [stats, setStats] = useState({
     total: 0,
@@ -33,9 +36,16 @@ const AuditLogs = () => {
     thisWeek: 0,
   });
 
+  const handleSearchChange = (e) => {
+    const value = e.target.value;
+    setSearchTerm(value);
+    clearTimeout(debounceTimer.current);
+    debounceTimer.current = setTimeout(() => setDebouncedSearch(value), 400);
+  };
+
   useEffect(() => {
     fetchLogs();
-  }, [filters, searchTerm]);
+  }, [filters, debouncedSearch]);
 
   const fetchLogs = async () => {
     try {
@@ -44,19 +54,19 @@ const AuditLogs = () => {
         page: 1,
         limit: 100,
         ...filters,
-        search: searchTerm,
+        ...(debouncedSearch ? { search: debouncedSearch } : {}),
       };
       const response = await adminApi.getAuditLogs(params);
-      setLogs(response.data.logs);
-      
-      // Calculate stats
+      const logsData = response.data.logs || [];
+      setLogs(logsData);
+
       const today = new Date().setHours(0, 0, 0, 0);
-      const weekAgo = new Date().setDate(new Date().getDate() - 7);
+      const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
 
       setStats({
-        total: response.data.pagination.total,
-        today: response.data.logs.filter(log => new Date(log.createdAt) >= today).length,
-        thisWeek: response.data.logs.filter(log => new Date(log.createdAt) >= weekAgo).length,
+        total: response.data.pagination?.total ?? logsData.length,
+        today: logsData.filter(log => new Date(log.createdAt) >= today).length,
+        thisWeek: logsData.filter(log => new Date(log.createdAt) >= weekAgo).length,
       });
     } catch (error) {
       toast.error('Failed to load audit logs');
@@ -127,12 +137,22 @@ const AuditLogs = () => {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mb-8"
+            className="flex justify-between items-center mb-8"
           >
-            <h1 className="text-3xl font-bold mb-2">Audit Logs</h1>
-            <p className="text-secondary-600">
-              Track all system activities and changes
-            </p>
+            <div>
+              <h1 className="text-3xl font-bold mb-2">Audit Logs</h1>
+              <p className="text-secondary-600">
+                Track all system activities and changes
+              </p>
+            </div>
+            <button
+              onClick={fetchLogs}
+              disabled={loading}
+              className="inline-flex items-center px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-50"
+            >
+              <ArrowPathIcon className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+              Refresh
+            </button>
           </motion.div>
 
           {/* Stats */}
@@ -174,8 +194,8 @@ const AuditLogs = () => {
                   <input
                     type="text"
                     value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    placeholder="Search logs..."
+                    onChange={handleSearchChange}
+                    placeholder="Search by email, description or action..."
                     className="w-full px-4 py-2 pl-10 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
                   />
                   <MagnifyingGlassIcon className="absolute left-3 top-2.5 h-5 w-5 text-secondary-400" />
@@ -275,7 +295,9 @@ const AuditLogs = () => {
                   <div className="flex-1">
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                       <div className="flex items-center space-x-2">
-                        <span className="font-medium">{log.userEmail}</span>
+                        <span className="font-medium">
+                          {log.user?.fullName || log.userEmail || 'Unknown'}
+                        </span>
                         <span className="text-secondary-400">•</span>
                         <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${getActionColor(log.action)}`}>
                           {log.action}
@@ -336,7 +358,10 @@ const AuditLogs = () => {
                         <span>URL: {log.metadata.url}</span>
                       )}
                       {log.shop && (
-                        <span>Shop ID: {log.shop}</span>
+                        <span>Shop: {log.shop?.name || log.shop?._id || log.shop}</span>
+                      )}
+                      {log.userRole && (
+                        <span>Role: {log.userRole}</span>
                       )}
                     </div>
                   </div>

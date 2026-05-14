@@ -32,9 +32,10 @@ import {
   ShareIcon,
 } from '@heroicons/react/24/outline';
 import { shopsApi } from '../../api/shops';
-import { productsApi } from '../../api/products';
+import { shopInventoryV2Api } from '../../api/shopInventoryV2';
 import { SHOP_STATUS, BUSINESS_CATEGORIES } from '../../utils/constants';
 import { formatDate, formatCurrency } from '../../utils/helpers';
+import { mapInventoryItemToSnapshotProduct } from '../../utils/catalogInventory';
 import { useShopPendingSummary } from '../../hooks/useShopPendingSummary';
 import toast from 'react-hot-toast';
 
@@ -178,12 +179,14 @@ const MyShopDetails = () => {
   const fetchShopDetails = async () => {
     try {
       setLoading(true);
-      const [shopRes, productsRes] = await Promise.all([
+      const [shopRes, inventoryRes] = await Promise.all([
         shopsApi.getShopById(shopId),
-        productsApi.getShopProducts(shopId, { limit: 50 }),
+        shopInventoryV2Api.getInventory(shopId, { limit: 50 }),
       ]);
       setShop(shopRes.data.shop);
-      setProducts(productsRes.data.products);
+      setProducts(
+        (inventoryRes.data.inventory || []).map(mapInventoryItemToSnapshotProduct)
+      );
     } catch (error) {
       toast.error('Failed to load shop details');
       navigate('/dashboard/my-shops');
@@ -245,8 +248,8 @@ const MyShopDetails = () => {
   const images = shop.images?.length > 0 ? shop.images : [];
 
   const quickActions = [
-    { to: `/dashboard/shop/${shopId}/products`, label: 'Products', count: products.length, icon: CubeTransparentIcon, from: 'from-blue-50', to_c: 'to-indigo-50', text: 'text-indigo-700', border: 'border-indigo-100', hover: 'hover:from-blue-100 hover:to-indigo-100' },
-    { to: `/dashboard/shop/${shopId}/inventory`, label: 'Inventory', icon: ClipboardDocumentListIcon, from: 'from-purple-50', to_c: 'to-fuchsia-50', text: 'text-purple-700', border: 'border-purple-100', hover: 'hover:from-purple-100 hover:to-fuchsia-100' },
+    { to: `/dashboard/shop/${shopId}/create-product`, label: 'Add Inventory', icon: CubeTransparentIcon, from: 'from-blue-50', to_c: 'to-indigo-50', text: 'text-indigo-700', border: 'border-indigo-100', hover: 'hover:from-blue-100 hover:to-indigo-100' },
+    { to: `/dashboard/shop/${shopId}/inventory`, label: 'Inventory', count: products.length, icon: ClipboardDocumentListIcon, from: 'from-purple-50', to_c: 'to-fuchsia-50', text: 'text-purple-700', border: 'border-purple-100', hover: 'hover:from-purple-100 hover:to-fuchsia-100' },
     { to: `/dashboard/shop/${shopId}/orders`, label: 'Orders', icon: ChartBarIcon, badgeCount: pendingSummary.orders, from: 'from-emerald-50', to_c: 'to-teal-50', text: 'text-emerald-700', border: 'border-emerald-100', hover: 'hover:from-emerald-100 hover:to-teal-100' },
     { to: `/dashboard/shop/${shopId}/credit-accounts`, label: 'Customer Credit', icon: CreditCardIcon, badgeCount: pendingSummary.customerCredit, from: 'from-sky-50', to_c: 'to-blue-50', text: 'text-sky-700', border: 'border-sky-100', hover: 'hover:from-sky-100 hover:to-blue-100' },
     { to: `/dashboard/shop/${shopId}/services`, label: 'Services', icon: WrenchScrewdriverIcon, badgeCount: pendingSummary.services, from: 'from-orange-50', to_c: 'to-amber-50', text: 'text-orange-700', border: 'border-orange-100', hover: 'hover:from-orange-100 hover:to-amber-100' },
@@ -499,10 +502,10 @@ const MyShopDetails = () => {
                 <div className="px-6 py-4 border-b border-secondary-100 flex justify-between items-center">
                   <div className="flex items-center space-x-2">
                     <ShoppingBagIcon className="h-5 w-5 text-primary-500" />
-                    <h2 className="font-bold text-secondary-900">Products ({products.length})</h2>
+                    <h2 className="font-bold text-secondary-900">Inventory Preview ({products.length})</h2>
                   </div>
                   <Link
-                    to={`/dashboard/shop/${shopId}/products`}
+                    to={`/dashboard/shop/${shopId}/inventory`}
                     className="text-sm font-semibold text-primary-600 hover:text-primary-700 transition-colors"
                   >
                     Manage All →

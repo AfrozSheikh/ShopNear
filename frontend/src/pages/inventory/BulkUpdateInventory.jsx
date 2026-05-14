@@ -1,22 +1,22 @@
-import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
-  DocumentArrowUpIcon,
-  CheckCircleIcon,
-  XCircleIcon,
   ArrowDownTrayIcon,
+  CheckCircleIcon,
+  DocumentArrowUpIcon,
   InformationCircleIcon,
+  XCircleIcon,
 } from '@heroicons/react/24/outline';
-import { inventoryApi } from '../../api/inventory';
-import { productsApi } from '../../api/products';
 import Papa from 'papaparse';
 import toast from 'react-hot-toast';
+import { shopInventoryV2Api } from '../../api/shopInventoryV2';
 
 const BulkUpdateInventory = () => {
   const { shopId } = useParams();
   const navigate = useNavigate();
-  
+  const fileInputRef = useRef(null);
+
   const [loading, setLoading] = useState(false);
   const [inventory, setInventory] = useState([]);
   const [file, setFile] = useState(null);
@@ -25,160 +25,146 @@ const BulkUpdateInventory = () => {
   const [errors, setErrors] = useState([]);
 
   useEffect(() => {
+    const fetchInventory = async () => {
+      try {
+        const response = await shopInventoryV2Api.getInventory(shopId, { limit: 100 });
+        setInventory(response.data.inventory || []);
+      } catch (error) {
+        toast.error('Failed to load inventory data');
+      }
+    };
+
     fetchInventory();
   }, [shopId]);
 
-  const fetchInventory = async () => {
-    try {
-      const response = await inventoryApi.getShopInventory(shopId, { limit: 1000 });
-      setInventory(response.data.inventory);
-    } catch (error) {
-      toast.error('Failed to load inventory data');
-    }
-  };
-
   const downloadTemplate = () => {
-    const headers = ['productId', 'productName', 'currentStock', 'newStock'];
-    const sampleRows = inventory.slice(0, 5).map(item => [
-      item.product,
-      item.productDetails?.name || 'Unknown',
-      item.quantity,
-      item.quantity, // Default to current stock
+    const headers = ['inventoryId', 'productName', 'currentStock', 'newStock'];
+    const data = inventory.slice(0, 5).map((item) => [
+      item._id,
+      item.masterProduct?.productName || 'Unknown',
+      item.stock?.stockQuantity || 0,
+      item.stock?.stockQuantity || 0,
     ]);
 
-    const csv = Papa.unparse({
-      fields: headers,
-      data: sampleRows,
-    });
-
+    const csv = Papa.unparse({ fields: headers, data });
     const blob = new Blob([csv], { type: 'text/csv' });
     const url = window.URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'inventory-update-template.csv';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'inventory-v2-update-template.csv';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
     window.URL.revokeObjectURL(url);
   };
 
   const downloadCurrentInventory = () => {
-    const headers = ['productId', 'productName', 'sku', 'category', 'currentStock', 'unit'];
-    const data = inventory.map(item => [
-      item.product,
-      item.productDetails?.name || 'Unknown',
-      item.productDetails?.sku || 'N/A',
-      item.productDetails?.category || 'N/A',
-      item.quantity,
-      item.productDetails?.unit || 'N/A',
+    const headers = [
+      'inventoryId',
+      'masterProductId',
+      'productName',
+      'sku',
+      'currentStock',
+      'availableStock',
+    ];
+    const data = inventory.map((item) => [
+      item._id,
+      item.masterProductId,
+      item.masterProduct?.productName || 'Unknown',
+      item.masterProduct?.identifiers?.sku || '',
+      item.stock?.stockQuantity || 0,
+      item.stock?.availableQuantity || 0,
     ]);
 
-    const csv = Papa.unparse({
-      fields: headers,
-      data,
-    });
-
+    const csv = Papa.unparse({ fields: headers, data });
     const blob = new Blob([csv], { type: 'text/csv' });
     const url = window.URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `inventory-${shopId}-${new Date().toISOString().split('T')[0]}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `inventory-v2-${shopId}-${new Date().toISOString().split('T')[0]}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
     window.URL.revokeObjectURL(url);
   };
 
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
+  const validateData = (rows) => {
+    const nextErrors = [];
+    const validUpdates = [];
+    const inventoryMap = new Map(inventory.map((item) => [item._id, item]));
 
-    if (file.type !== 'text/csv' && !file.name.endsWith('.csv')) {
+    rows.forEach((row, index) => {
+      const rowErrors = [];
+      const inventoryId = row.inventoryId?.trim();
+      const inventoryItem = inventoryMap.get(inventoryId);
+      const parsedStock = Number(row.newStock);
+
+      if (!inventoryId) {
+        rowErrors.push('Missing inventoryId');
+      } else if (!inventoryItem) {
+        rowErrors.push('Inventory item not found');
+      }
+
+      if (row.newStock === undefined || row.newStock === '') {
+        rowErrors.push('Missing newStock');
+      } else if (Number.isNaN(parsedStock) || parsedStock < 0) {
+        rowErrors.push('newStock must be 0 or more');
+      }
+
+      if (rowErrors.length > 0) {
+        nextErrors.push({
+          row: index + 2,
+          errors: rowErrors,
+        });
+        return;
+      }
+
+      validUpdates.push({
+        inventoryId,
+        productName: inventoryItem.masterProduct?.productName || row.productName,
+        currentStock: inventoryItem.stock?.stockQuantity || 0,
+        newStock: parsedStock,
+      });
+    });
+
+    setErrors(nextErrors);
+    setPreview(validUpdates.slice(0, 10));
+  };
+
+  const handleFileChange = (event) => {
+    const nextFile = event.target.files?.[0];
+    if (!nextFile) return;
+
+    if (nextFile.type !== 'text/csv' && !nextFile.name.endsWith('.csv')) {
       toast.error('Please upload a CSV file');
       return;
     }
 
-    setFile(file);
-    parseCSV(file);
-  };
+    setFile(nextFile);
 
-  const parseCSV = (file) => {
-    Papa.parse(file, {
+    Papa.parse(nextFile, {
       header: true,
       skipEmptyLines: true,
-      complete: (results) => {
-        validateData(results.data);
-      },
-      error: (error) => {
-        toast.error('Failed to parse CSV file');
-        console.error(error);
-      },
+      complete: (result) => validateData(result.data || []),
+      error: () => toast.error('Failed to parse CSV file'),
     });
-  };
-
-  const validateData = (data) => {
-    const validationErrors = [];
-    const validUpdates = [];
-    const productMap = new Map(inventory.map(item => [item.product, item]));
-
-    data.forEach((row, index) => {
-      const rowErrors = [];
-
-      // Check required fields
-      if (!row.productId) {
-        rowErrors.push('Missing productId');
-      }
-      if (!row.newStock && row.newStock !== 0) {
-        rowErrors.push('Missing newStock');
-      }
-
-      // Validate product exists
-      const inventoryItem = productMap.get(row.productId);
-      if (!inventoryItem) {
-        rowErrors.push('Product not found in inventory');
-      }
-
-      // Validate newStock is a number
-      if (row.newStock && isNaN(parseInt(row.newStock))) {
-        rowErrors.push('newStock must be a number');
-      }
-
-      if (rowErrors.length > 0) {
-        validationErrors.push({
-          row: index + 2,
-          errors: rowErrors,
-          data: row,
-        });
-      } else {
-        validUpdates.push({
-          productId: row.productId,
-          quantity: parseInt(row.newStock),
-          productName: inventoryItem?.productDetails?.name || row.productName,
-          currentStock: inventoryItem?.quantity,
-        });
-      }
-    });
-
-    setErrors(validationErrors);
-    setPreview(validUpdates.slice(0, 10)); // Show first 10 valid updates
   };
 
   const handleUpload = async () => {
     if (errors.length > 0) {
-      toast.error('Please fix errors before uploading');
+      toast.error('Please fix CSV errors before uploading');
       return;
     }
 
     if (preview.length === 0) {
-      toast.error('No valid updates to process');
+      toast.error('No valid updates found');
       return;
     }
 
     try {
       setLoading(true);
-      
-      // Parse the full valid data again
-      const result = await new Promise((resolve) => {
+
+      const parsed = await new Promise((resolve) => {
         Papa.parse(file, {
           header: true,
           skipEmptyLines: true,
@@ -186,19 +172,19 @@ const BulkUpdateInventory = () => {
         });
       });
 
-      const updates = result.data
-        .filter(row => row.productId && row.newStock)
-        .map(row => ({
-          productId: row.productId,
-          quantity: parseInt(row.newStock),
+      const items = (parsed.data || [])
+        .filter((row) => row.inventoryId && row.newStock !== undefined && row.newStock !== '')
+        .map((row) => ({
+          inventoryId: row.inventoryId.trim(),
+          stockQuantity: Number(row.newStock),
+          reason: 'Bulk inventory update',
         }));
 
-      const response = await inventoryApi.bulkUpdateInventory(shopId, updates);
+      const response = await shopInventoryV2Api.bulkUpsertInventory(shopId, items);
       setResults(response.data);
-      
-      toast.success(`Successfully updated ${response.data.successful.length} products`);
+      toast.success(`Updated ${response.data.updated.length} inventory items`);
     } catch (error) {
-      toast.error('Failed to update inventory');
+      toast.error('Failed to process bulk inventory update');
     } finally {
       setLoading(false);
     }
@@ -209,214 +195,257 @@ const BulkUpdateInventory = () => {
     setPreview([]);
     setResults(null);
     setErrors([]);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
   };
 
-  return (
-    <div className="min-h-screen bg-secondary-50 py-12">
-      <div className="container-custom">
-        <div className="max-w-4xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="card p-8"
+  if (inventory.length === 0 && !results) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <div className="max-w-xl rounded-3xl border border-secondary-200 bg-white p-10 text-center shadow-sm">
+          <h1 className="text-3xl font-bold text-secondary-900">
+            Bulk stock updates need existing inventory
+          </h1>
+          <p className="mt-3 text-sm text-secondary-600">
+            Add products from the master catalog first, then use this screen to
+            update stock in bulk.
+          </p>
+          <button
+            type="button"
+            onClick={() => navigate(`/dashboard/shop/${shopId}/create-product`)}
+            className="mt-6 rounded-xl bg-primary-600 px-5 py-3 font-semibold text-white transition-colors hover:bg-primary-700"
           >
-            {/* Header */}
-            <div className="text-center mb-8">
-              <div className="bg-primary-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
-                <DocumentArrowUpIcon className="h-10 w-10 text-primary-600" />
+            Add inventory from catalog
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-8 pb-10">
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight text-secondary-900">
+          Bulk Inventory Update
+        </h1>
+        <p className="mt-2 text-sm text-secondary-500">
+          Upload a CSV to update stock quantities for existing `v2` inventory items.
+        </p>
+      </div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="rounded-3xl border border-secondary-200 bg-white p-8 shadow-sm"
+      >
+        {!results ? (
+          <>
+            <div className="mb-8 rounded-2xl bg-primary-50 p-5">
+              <div className="flex items-start gap-3">
+                <InformationCircleIcon className="mt-0.5 h-5 w-5 text-primary-700" />
+                <div className="flex-1">
+                  <p className="text-sm text-primary-800">
+                    Use the export to get real `inventoryId` values, then upload a CSV with the new stock quantities.
+                  </p>
+                  <div className="mt-4 flex flex-wrap gap-3">
+                    <button
+                      type="button"
+                      onClick={downloadTemplate}
+                      className="inline-flex items-center rounded-lg bg-primary-600 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
+                    >
+                      <ArrowDownTrayIcon className="mr-2 h-4 w-4" />
+                      Download Template
+                    </button>
+                    <button
+                      type="button"
+                      onClick={downloadCurrentInventory}
+                      className="inline-flex items-center rounded-lg border border-primary-300 bg-white px-3 py-2 text-sm font-semibold text-primary-700 transition-colors hover:bg-primary-100"
+                    >
+                      <ArrowDownTrayIcon className="mr-2 h-4 w-4" />
+                      Export Current Inventory
+                    </button>
+                  </div>
+                </div>
               </div>
-              <h1 className="text-3xl font-bold mb-2">Bulk Inventory Update</h1>
-              <p className="text-secondary-600">
-                Update multiple product stock levels at once using a CSV file
-              </p>
             </div>
 
-            {!results ? (
-              <>
-                {/* Template Download */}
-                <div className="mb-8 p-4 bg-primary-50 rounded-lg">
-                  <div className="flex items-start space-x-3">
-                    <InformationCircleIcon className="h-5 w-5 text-primary-600 mt-0.5" />
-                    <div className="flex-1">
-                      <p className="text-sm text-primary-800 mb-3">
-                        Download templates or export current inventory to get started
-                      </p>
-                      <div className="flex flex-wrap gap-3">
-                        <button
-                          onClick={downloadTemplate}
-                          className="inline-flex items-center px-3 py-1 bg-primary-600 text-white text-sm rounded hover:bg-primary-700"
-                        >
-                          <ArrowDownTrayIcon className="h-4 w-4 mr-1" />
-                          Download Template
-                        </button>
-                        <button
-                          onClick={downloadCurrentInventory}
-                          className="inline-flex items-center px-3 py-1 border border-primary-600 text-primary-600 text-sm rounded hover:bg-primary-50"
-                        >
-                          <ArrowDownTrayIcon className="h-4 w-4 mr-1" />
-                          Export Current Inventory
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+            <div className="mb-8">
+              <label className="flex h-44 w-full cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-secondary-300 bg-secondary-50 transition-colors hover:bg-secondary-100">
+                <DocumentArrowUpIcon className="mb-3 h-10 w-10 text-secondary-400" />
+                <p className="text-sm font-semibold text-secondary-700">
+                  Click to upload CSV
+                </p>
+                <p className="mt-1 text-xs text-secondary-500">
+                  Required columns: `inventoryId`, `newStock`
+                </p>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".csv"
+                  onChange={handleFileChange}
+                  className="hidden"
+                />
+              </label>
+            </div>
 
-                {/* File Upload */}
-                <div className="mb-8">
-                  <div className="flex items-center justify-center w-full">
-                    <label className="flex flex-col items-center justify-center w-full h-40 border-2 border-dashed border-secondary-300 rounded-lg cursor-pointer hover:bg-secondary-50">
-                      <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                        <DocumentArrowUpIcon className="h-10 w-10 text-secondary-400 mb-3" />
-                        <p className="text-sm text-secondary-600 mb-1">
-                          <span className="font-semibold">Click to upload</span> or drag and drop
-                        </p>
-                        <p className="text-xs text-secondary-500">
-                          CSV file with productId and newStock columns
-                        </p>
-                      </div>
-                      <input
-                        type="file"
-                        accept=".csv"
-                        onChange={handleFileChange}
-                        className="hidden"
-                      />
-                    </label>
-                  </div>
-                </div>
-
-                {/* Validation Errors */}
-                {errors.length > 0 && (
-                  <div className="mb-8 p-4 bg-red-50 rounded-lg">
-                    <h3 className="font-semibold text-red-800 mb-2 flex items-center">
-                      <XCircleIcon className="h-5 w-5 mr-2" />
-                      Found {errors.length} error(s) in your CSV
-                    </h3>
-                    <div className="space-y-2 max-h-60 overflow-y-auto">
-                      {errors.map((error, index) => (
-                        <div key={index} className="text-sm">
-                          <span className="font-medium text-red-700">Row {error.row}:</span>
-                          <span className="text-red-600 ml-2">{error.errors.join(', ')}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Preview */}
-                {preview.length > 0 && (
-                  <div className="mb-8">
-                    <h3 className="font-semibold mb-4">Preview (First {preview.length} updates)</h3>
-                    <div className="overflow-x-auto">
-                      <table className="min-w-full divide-y divide-secondary-200">
-                        <thead className="bg-secondary-50">
-                          <tr>
-                            <th className="px-4 py-2 text-left text-xs font-medium text-secondary-500 uppercase">Product</th>
-                            <th className="px-4 py-2 text-right text-xs font-medium text-secondary-500 uppercase">Current Stock</th>
-                            <th className="px-4 py-2 text-right text-xs font-medium text-secondary-500 uppercase">New Stock</th>
-                            <th className="px-4 py-2 text-right text-xs font-medium text-secondary-500 uppercase">Change</th>
-                          </tr>
-                        </thead>
-                        <tbody className="bg-white divide-y divide-secondary-200">
-                          {preview.map((item, index) => {
-                            const change = item.quantity - item.currentStock;
-                            return (
-                              <tr key={index}>
-                                <td className="px-4 py-2 text-sm">{item.productName}</td>
-                                <td className="px-4 py-2 text-sm text-right">{item.currentStock}</td>
-                                <td className="px-4 py-2 text-sm text-right font-semibold">
-                                  {item.quantity}
-                                </td>
-                                <td className={`px-4 py-2 text-sm text-right font-medium ${
-                                  change > 0 ? 'text-green-600' : change < 0 ? 'text-red-600' : 'text-secondary-500'
-                                }`}>
-                                  {change > 0 ? `+${change}` : change}
-                                </td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                )}
-
-                {/* Action Buttons */}
-                {file && (
-                  <div className="flex space-x-4">
-                    <button
-                      onClick={resetUpload}
-                      className="flex-1 btn-secondary"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      onClick={handleUpload}
-                      disabled={loading || errors.length > 0}
-                      className="flex-1 btn-primary"
-                    >
-                      {loading ? (
-                        <div className="flex items-center justify-center">
-                          <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
-                          Updating...
-                        </div>
-                      ) : (
-                        'Update Inventory'
-                      )}
-                    </button>
-                  </div>
-                )}
-              </>
-            ) : (
-              /* Results */
-              <div className="text-center">
-                <div className="bg-green-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <CheckCircleIcon className="h-10 w-10 text-green-600" />
-                </div>
-                <h2 className="text-2xl font-bold mb-4">Update Complete!</h2>
-                
-                <div className="grid grid-cols-2 gap-4 mb-8">
-                  <div className="p-4 bg-green-50 rounded-lg">
-                    <p className="text-3xl font-bold text-green-600">{results.successful.length}</p>
-                    <p className="text-sm text-green-700">Products Updated</p>
-                  </div>
-                  <div className="p-4 bg-red-50 rounded-lg">
-                    <p className="text-3xl font-bold text-red-600">{results.failed.length}</p>
-                    <p className="text-sm text-red-700">Failed</p>
-                  </div>
-                </div>
-
-                {results.failed.length > 0 && (
-                  <div className="mb-8 p-4 bg-yellow-50 rounded-lg text-left">
-                    <p className="font-semibold text-yellow-800 mb-2">Failed Updates:</p>
-                    <div className="space-y-2 max-h-40 overflow-y-auto">
-                      {results.failed.map((fail, index) => (
-                        <div key={index} className="text-sm text-yellow-700">
-                          Product {fail.productId}: {fail.error}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                <div className="flex space-x-4">
-                  <button
-                    onClick={resetUpload}
-                    className="flex-1 btn-secondary"
-                  >
-                    Update More
-                  </button>
-                  <button
-                    onClick={() => navigate(`/dashboard/shop/${shopId}/inventory`)}
-                    className="flex-1 btn-primary"
-                  >
-                    View Inventory
-                  </button>
+            {errors.length > 0 && (
+              <div className="mb-8 rounded-2xl border border-red-200 bg-red-50 p-5">
+                <h3 className="mb-3 flex items-center text-sm font-semibold text-red-800">
+                  <XCircleIcon className="mr-2 h-5 w-5" />
+                  Found {errors.length} CSV error(s)
+                </h3>
+                <div className="max-h-60 space-y-2 overflow-y-auto text-sm text-red-700">
+                  {errors.map((error, index) => (
+                    <p key={index}>
+                      Row {error.row}: {error.errors.join(', ')}
+                    </p>
+                  ))}
                 </div>
               </div>
             )}
-          </motion.div>
-        </div>
-      </div>
+
+            {preview.length > 0 && (
+              <div className="mb-8">
+                <h3 className="mb-4 text-lg font-bold text-secondary-900">
+                  Preview ({preview.length} rows)
+                </h3>
+                <div className="overflow-x-auto rounded-2xl border border-secondary-200">
+                  <table className="min-w-full divide-y divide-secondary-200 text-sm">
+                    <thead className="bg-secondary-50">
+                      <tr>
+                        <th className="px-4 py-3 text-left font-semibold text-secondary-500">
+                          Product
+                        </th>
+                        <th className="px-4 py-3 text-right font-semibold text-secondary-500">
+                          Current Stock
+                        </th>
+                        <th className="px-4 py-3 text-right font-semibold text-secondary-500">
+                          New Stock
+                        </th>
+                        <th className="px-4 py-3 text-right font-semibold text-secondary-500">
+                          Change
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-secondary-100 bg-white">
+                      {preview.map((item, index) => {
+                        const change = item.newStock - item.currentStock;
+                        return (
+                          <tr key={index}>
+                            <td className="px-4 py-3">{item.productName}</td>
+                            <td className="px-4 py-3 text-right">{item.currentStock}</td>
+                            <td className="px-4 py-3 text-right font-semibold">
+                              {item.newStock}
+                            </td>
+                            <td
+                              className={`px-4 py-3 text-right font-semibold ${
+                                change > 0
+                                  ? 'text-emerald-700'
+                                  : change < 0
+                                    ? 'text-red-700'
+                                    : 'text-secondary-500'
+                              }`}
+                            >
+                              {change > 0 ? `+${change}` : change}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {file && (
+              <div className="flex gap-3">
+                <button
+                  type="button"
+                  onClick={resetUpload}
+                  className="flex-1 rounded-xl border border-secondary-200 bg-white px-4 py-3 font-semibold text-secondary-700 transition-colors hover:bg-secondary-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleUpload}
+                  disabled={loading || errors.length > 0}
+                  className="flex-1 rounded-xl bg-primary-600 px-4 py-3 font-semibold text-white transition-colors hover:bg-primary-700 disabled:cursor-not-allowed disabled:bg-primary-300"
+                >
+                  {loading ? 'Updating inventory...' : 'Process bulk update'}
+                </button>
+              </div>
+            )}
+          </>
+        ) : (
+          <div className="text-center">
+            <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-emerald-100">
+              <CheckCircleIcon className="h-10 w-10 text-emerald-700" />
+            </div>
+            <h2 className="text-2xl font-bold text-secondary-900">
+              Bulk update complete
+            </h2>
+
+            <div className="mt-8 grid gap-4 md:grid-cols-3">
+              <div className="rounded-2xl bg-emerald-50 p-5">
+                <p className="text-3xl font-extrabold text-emerald-700">
+                  {results.updated.length}
+                </p>
+                <p className="mt-1 text-sm font-semibold text-emerald-800">
+                  Updated
+                </p>
+              </div>
+              <div className="rounded-2xl bg-blue-50 p-5">
+                <p className="text-3xl font-extrabold text-blue-700">
+                  {results.created.length}
+                </p>
+                <p className="mt-1 text-sm font-semibold text-blue-800">
+                  Created
+                </p>
+              </div>
+              <div className="rounded-2xl bg-red-50 p-5">
+                <p className="text-3xl font-extrabold text-red-700">
+                  {results.failed.length}
+                </p>
+                <p className="mt-1 text-sm font-semibold text-red-800">
+                  Failed
+                </p>
+              </div>
+            </div>
+
+            {results.failed.length > 0 && (
+              <div className="mt-8 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-left">
+                <p className="font-semibold text-amber-800">Failed rows</p>
+                <div className="mt-3 space-y-2 text-sm text-amber-700">
+                  {results.failed.map((item, index) => (
+                    <p key={index}>
+                      {item.masterProductId || item.inventoryId || 'Unknown item'}: {item.error}
+                    </p>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="mt-8 flex gap-3">
+              <button
+                type="button"
+                onClick={resetUpload}
+                className="flex-1 rounded-xl border border-secondary-200 bg-white px-4 py-3 font-semibold text-secondary-700 transition-colors hover:bg-secondary-50"
+              >
+                Upload another file
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate(`/dashboard/shop/${shopId}/inventory`)}
+                className="flex-1 rounded-xl bg-primary-600 px-4 py-3 font-semibold text-white transition-colors hover:bg-primary-700"
+              >
+                View inventory
+              </button>
+            </div>
+          </div>
+        )}
+      </motion.div>
     </div>
   );
 };

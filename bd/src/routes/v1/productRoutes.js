@@ -1,11 +1,7 @@
 import express from 'express';
 import {
-  createProduct,
   getShopProducts,
   getProduct,
-  updateProduct,
-  deleteProduct,
-  bulkUpsertProducts,
   searchProducts,
   getAllProducts,
 } from '../../controllers/productController.js';
@@ -16,9 +12,15 @@ import {
   objectIdValidation,
   shopIdValidation,
 } from '../../middleware/validation.js';
-import { uploadMultiple } from '../../middleware/upload.js';
+import AppError from '../../utils/AppError.js';
 
 const router = express.Router();
+const legacyWriteDeprecationMessage =
+  'Manual shop product writes are retired. Use the admin master catalog and the /api/v2/shops/:shopId/inventory flow instead.';
+
+const blockLegacyProductWrite = (req, res, next) => {
+  next(new AppError(legacyWriteDeprecationMessage, 410));
+};
 
 // Public routes
 router.get('/', getAllProducts);
@@ -36,27 +38,25 @@ router.post(
   '/shop/:shopId',
   validate(shopIdValidation),
   checkShopOwnership,
-  uploadMultiple,
-  createProduct
+  blockLegacyProductWrite
 );
 
 router.post(
   '/shop/:shopId/bulk',
   validate(shopIdValidation),
   checkShopOwnership,
-  bulkUpsertProducts
+  blockLegacyProductWrite
 );
 
 router
   .route('/:id')
   .patch(
     validate(objectIdValidation),
-    uploadMultiple,
-    updateProduct
+    blockLegacyProductWrite
   )
   .delete(
     validate(objectIdValidation),
-    deleteProduct
+    blockLegacyProductWrite
   );
 
 export default router;

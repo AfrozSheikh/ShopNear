@@ -7,6 +7,11 @@ import Inventory from '../src/models/Inventory.js';
 import Order from '../src/models/Order.js';
 import Payment from '../src/models/Payment.js';
 import AuditLog from '../src/models/AuditLog.js';
+import CatalogCategory from '../src/models/catalog/CatalogCategory.js';
+import ProductType from '../src/models/catalog/ProductType.js';
+import AttributeDefinition from '../src/models/catalog/AttributeDefinition.js';
+import ProductVariant from '../src/models/catalog/ProductVariant.js';
+import ShopInventory from '../src/models/inventory/ShopInventory.js';
 
 dotenv.config();
 
@@ -41,6 +46,51 @@ async function createIndexes() {
     await Inventory.collection.createIndex({ quantity: 1, lowStockThreshold: 1 });
     await Inventory.collection.createIndex({ expiryDate: 1 }, { sparse: true });
     console.log('✓ Inventory indexes created');
+
+    // Flipkart-style catalog and variant listing indexes
+    for (const legacyIndexName of ['normalizedName_1', 'slug_1']) {
+      try {
+        await CatalogCategory.collection.dropIndex(legacyIndexName);
+      } catch (error) {
+        if (error.codeName !== 'IndexNotFound') {
+          throw error;
+        }
+      }
+    }
+    await CatalogCategory.collection.createIndex({ parentId: 1, normalizedName: 1 });
+    await CatalogCategory.collection.createIndex({ parentId: 1, slug: 1 });
+    await CatalogCategory.collection.createIndex({ ancestors: 1, isActive: 1 });
+    await ProductType.collection.createIndex(
+      { categoryId: 1, subcategoryId: 1, normalizedName: 1 },
+      { unique: true }
+    );
+    await AttributeDefinition.collection.createIndex(
+      { productTypeId: 1, key: 1 },
+      { unique: true }
+    );
+    await ProductVariant.collection.createIndex({ duplicateKey: 1 }, { unique: true });
+    try {
+      await ShopInventory.collection.dropIndex('shopId_1_masterProductId_1');
+    } catch (error) {
+      if (error.codeName !== 'IndexNotFound') {
+        throw error;
+      }
+    }
+    await ShopInventory.collection.createIndex(
+      { shopId: 1, masterProductId: 1 },
+      {
+        unique: true,
+        partialFilterExpression: { productVariantId: { $exists: false } },
+      }
+    );
+    await ShopInventory.collection.createIndex(
+      { shopId: 1, masterProductId: 1, productVariantId: 1 },
+      {
+        unique: true,
+        partialFilterExpression: { productVariantId: { $exists: true } },
+      }
+    );
+    console.log('Catalog tree, type, attribute, variant, and listing indexes created');
 
     // Order indexes
     await Order.collection.createIndex({ orderNumber: 1 }, { unique: true });

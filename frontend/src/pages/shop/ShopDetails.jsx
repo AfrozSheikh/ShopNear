@@ -654,7 +654,7 @@ const ShopDetails = () => {
                 <div className="space-y-2">
                   {[
                     { to: `/dashboard/edit-shop/${shop._id}`, label: 'Edit Shop', primary: true },
-                    { to: `/dashboard/shop/${shop._id}/products`, label: 'Manage Products' },
+                    { to: `/dashboard/shop/${shop._id}/create-product`, label: 'Add Inventory' },
                     { to: `/dashboard/shop/${shop._id}/inventory`, label: 'Manage Inventory' },
                     { to: `/dashboard/shop/${shop._id}/orders`, label: 'View Orders' },
                     { to: `/dashboard/shop/${shop._id}/services`, label: 'Manage Services' },

@@ -1,6 +1,0 @@
-P - Pending
-OK - Verified
-R - Remaining
-VP - Verification Pending
-
-

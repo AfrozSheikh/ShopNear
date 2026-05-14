@@ -321,11 +321,11 @@ const MyShops = () => {
                       {shop.status === SHOP_STATUS.APPROVED && (
                         <div className="grid grid-cols-2 gap-3 w-full mb-2">
                           <Link
-                            to={`/dashboard/shop/${shop._id}/products`}
+                            to={`/dashboard/shop/${shop._id}/create-product`}
                             className="flex flex-col items-center justify-center p-3 bg-gradient-to-b from-blue-50 to-indigo-50 hover:from-blue-100 hover:to-indigo-100 text-indigo-700 rounded-xl transition-all border border-indigo-100 hover:shadow-sm"
                           >
                             <CubeTransparentIcon className="h-6 w-6 mb-1" />
-                            <span className="text-xs font-extrabold uppercase tracking-wider">Products</span>
+                            <span className="text-xs font-extrabold uppercase tracking-wider">Add Inventory</span>
                           </Link>
 
                           <Link

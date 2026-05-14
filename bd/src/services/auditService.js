@@ -148,6 +148,7 @@ class AuditService {
       entityType,
       action,
       userId,
+      search,
     } = query;
 
     const skip = (page - 1) * limit;
@@ -164,6 +165,14 @@ class AuditService {
 
     if (userId) {
       filter.user = userId;
+    }
+
+    if (search) {
+      filter.$or = [
+        { userEmail: { $regex: search, $options: 'i' } },
+        { description: { $regex: search, $options: 'i' } },
+        { action: { $regex: search, $options: 'i' } },
+      ];
     }
 
     if (fromDate || toDate) {

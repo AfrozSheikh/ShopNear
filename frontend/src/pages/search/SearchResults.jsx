@@ -16,6 +16,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
 import { searchApi } from '../../api/search';
+import PublicCatalogFilters from '../../components/catalog/PublicCatalogFilters';
 import { useLocation } from '../../context/LocationContext';
 import { useDebounce } from '../../hooks/useDebounce';
 import { BUSINESS_CATEGORIES, HOMEPAGE_CATEGORY_GROUPS, SORT_OPTIONS } from '../../utils/constants';
@@ -41,6 +42,10 @@ const SearchResults = () => {
   const [filters, setFilters] = useState({
     category: searchParams.get('category') || '',
     categoryGroup: searchParams.get('categoryGroup') || '',
+    categoryId: searchParams.get('categoryId') || '',
+    subcategoryId: searchParams.get('subcategoryId') || '',
+    masterProductId: searchParams.get('masterProductId') || '',
+    productVariantId: searchParams.get('productVariantId') || '',
     minPrice: searchParams.get('minPrice') || '',
     maxPrice: searchParams.get('maxPrice') || '',
     radius: searchParams.get('radius') || '10',
@@ -53,6 +58,7 @@ const SearchResults = () => {
   const [showSuggestions, setShowSuggestions] = useState(false);
 
   const debouncedSearch = useDebounce(searchTerm, 300);
+  const requestFilters = filters;
 
   useEffect(() => {
     if (debouncedSearch) {
@@ -91,7 +97,7 @@ const SearchResults = () => {
           q: searchTerm,
           lat: location.lat,
           lng: location.lng,
-          ...filters,
+          ...requestFilters,
         });
         setResults(response.data);
       } else if (activeTab === 'shops') {
@@ -99,7 +105,7 @@ const SearchResults = () => {
           q: searchTerm,
           lat: location.lat,
           lng: location.lng,
-          ...filters,
+          ...requestFilters,
         });
         setResults({
           shops: response.data.shops,
@@ -112,7 +118,7 @@ const SearchResults = () => {
           q: searchTerm,
           lat: location.lat,
           lng: location.lng,
-          ...filters,
+          ...requestFilters,
         });
         setResults({
           shops: [],
@@ -134,7 +140,9 @@ const SearchResults = () => {
     const params = new URLSearchParams();
     if (searchTerm) params.set('q', searchTerm);
     Object.entries(filters).forEach(([key, value]) => {
-      if (value) params.set(key, value);
+      if (value) {
+        params.set(key, value);
+      }
     });
     setSearchParams(params);
   };
@@ -169,6 +177,10 @@ const SearchResults = () => {
     const defaultFilters = {
       category: '',
       categoryGroup: '',
+      categoryId: '',
+      subcategoryId: '',
+      masterProductId: '',
+      productVariantId: '',
       minPrice: '',
       maxPrice: '',
       radius: '10',
@@ -199,9 +211,10 @@ const SearchResults = () => {
     </div>
   );
 
-  const activeFilterCount = Object.entries(filters).filter(
-    ([key, value]) => value && key !== 'sortBy' && key !== 'radius'
-  ).length;
+  const activeFilterCount = Object.entries(filters).filter(([key, value]) => {
+    if (key === 'sortBy' || key === 'radius') return false;
+    return Boolean(value);
+  }).length;
 
   const activeCategoryGroup = HOMEPAGE_CATEGORY_GROUPS.find(
     (group) => group.value === filters.categoryGroup
@@ -397,7 +410,7 @@ const SearchResults = () => {
                 <div className="py-6">
                   <div className="grid md:grid-cols-4 gap-4">
                     <div>
-                      <label className="block text-xs font-bold text-secondary-500 uppercase tracking-wider mb-2">Category</label>
+                      <label className="block text-xs font-bold text-secondary-500 uppercase tracking-wider mb-2">Shop category</label>
                       <select
                         value={tempFilters.category}
                         onChange={(e) => handleFilterChange('category', e.target.value)}
@@ -408,6 +421,12 @@ const SearchResults = () => {
                           <option key={cat.value} value={cat.value}>{cat.label}</option>
                         ))}
                       </select>
+                    </div>
+                    <div className="md:col-span-4">
+                      <PublicCatalogFilters
+                        value={tempFilters}
+                        onChange={setTempFilters}
+                      />
                     </div>
                     <div>
                       <label className="block text-xs font-bold text-secondary-500 uppercase tracking-wider mb-2">Min Price (₹)</label>

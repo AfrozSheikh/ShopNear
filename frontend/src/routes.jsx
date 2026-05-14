@@ -34,7 +34,6 @@ import BulkUpload from './pages/product/BulkUpload';
 import InventoryList from './pages/inventory/InventoryList';
 import UpdateInventory from './pages/inventory/UpdateInventory';
 import LowStockAlerts from './pages/inventory/LowStockAlerts';
-import BulkUpdateInventory from './pages/inventory/BulkUpdateInventory';
 
 import SearchResults from './pages/search/SearchResults';
 
@@ -59,6 +58,7 @@ import UsersList from './pages/admin/UsersList';
 import ShopsVerification from './pages/admin/ShopsVerification';
 import AuditLogs from './pages/admin/AuditLogs';
 import SystemHealth from './pages/admin/SystemHealth';
+import CatalogControlCenter from './pages/admin/catalog/CatalogControlCenter';
 
 // Route categories for organization
 export const publicRoutes = [
@@ -102,12 +102,13 @@ export const shopOwnerRoutes = [
   { path: '/dashboard/edit-shop/:id', component: EditShop, name: 'Edit Shop' },
   { path: '/dashboard/shop/:shopId/products', component: ProductList, name: 'Shop Products' },
   { path: '/dashboard/shop/:shopId/create-product', component: CreateProduct, name: 'Create Product' },
+  { path: '/dashboard/shop/:shopId/add-inventory', component: CreateProduct, name: 'Add Inventory' },
   { path: '/dashboard/shop/:shopId/edit-product/:productId', component: EditProduct, name: 'Edit Product' },
   { path: '/dashboard/shop/:shopId/bulk-upload', component: BulkUpload, name: 'Bulk Upload' },
   { path: '/dashboard/shop/:shopId/inventory', component: InventoryList, name: 'Inventory' },
   { path: '/dashboard/shop/:shopId/update-inventory/:productId', component: UpdateInventory, name: 'Update Inventory' },
+  { path: '/dashboard/shop/:shopId/inventory/:inventoryId', component: UpdateInventory, name: 'Inventory Item Details' },
   { path: '/dashboard/shop/:shopId/low-stock', component: LowStockAlerts, name: 'Low Stock Alerts' },
-  { path: '/dashboard/shop/:shopId/bulk-update-inventory', component: BulkUpdateInventory, name: 'Bulk Update Inventory' },
   { path: '/dashboard/shop/:shopId/orders', component: ShopOrders, name: 'Shop Orders' },
   { path: '/dashboard/shop/:shopId/credit-accounts', component: ShopCreditAccounts, name: 'Customer Credit Accounts' },
   { path: '/dashboard/shop/:shopId/details', component: MyShopDetails, name: 'My Shop Details' },
@@ -115,6 +116,7 @@ export const shopOwnerRoutes = [
 
 export const adminRoutes = [
   { path: '/admin/dashboard', component: AdminDashboard, name: 'Admin Dashboard' },
+  { path: '/admin/catalog', component: CatalogControlCenter, name: 'Catalog Control Center' },
   { path: '/admin/analytics', component: Reports, name: 'Analytics' },
   { path: '/admin/users', component: UsersList, name: 'User Management' },
   { path: '/admin/shops-verification', component: ShopsVerification, name: 'Shop Verification' },

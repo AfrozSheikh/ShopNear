@@ -12,8 +12,10 @@ import {
   XMarkIcon,
   ShoppingBagIcon,
   GlobeAltIcon,
+  Squares2X2Icon,
 } from '@heroicons/react/24/outline';
 import { useAuth } from '../../context/AuthContext';
+import ThemeToggleButton from './ThemeToggleButton';
 
 const AdminLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -22,12 +24,13 @@ const AdminLayout = () => {
   const navigate = useNavigate();
 
   const navigation = [
-    { name: 'Dashboard', href: '/admin/dashboard', icon: HomeIcon, color: 'from-blue-500 to-cyan-500' },
-    { name: 'Analytics', href: '/admin/analytics', icon: ChartBarIcon, color: 'from-indigo-500 to-blue-500' },
-    { name: 'Users', href: '/admin/users', icon: UsersIcon, color: 'from-purple-500 to-pink-500' },
-    { name: 'Shop Verification', href: '/admin/shops-verification', icon: BuildingStorefrontIcon, color: 'from-emerald-500 to-teal-500' },
-    { name: 'Audit Logs', href: '/admin/audit-logs', icon: ClipboardDocumentListIcon, color: 'from-amber-500 to-orange-500' },
-    { name: 'System Health', href: '/admin/system-health', icon: ChartBarIcon, color: 'from-rose-500 to-red-500' },
+    { name: 'Dashboard', href: '/admin/dashboard', icon: HomeIcon, color: 'from-blue-500 to-cyan-500', matchPaths: ['/admin/dashboard'] },
+    { name: 'Catalog', href: '/admin/catalog', icon: Squares2X2Icon, color: 'from-primary-500 to-indigo-600', matchPaths: ['/admin/catalog'] },
+    { name: 'Analytics', href: '/admin/analytics', icon: ChartBarIcon, color: 'from-indigo-500 to-blue-500', matchPaths: ['/admin/analytics'] },
+    { name: 'Users', href: '/admin/users', icon: UsersIcon, color: 'from-purple-500 to-pink-500', matchPaths: ['/admin/users'] },
+    { name: 'Shop Verification', href: '/admin/shops-verification', icon: BuildingStorefrontIcon, color: 'from-emerald-500 to-teal-500', matchPaths: ['/admin/shops-verification'] },
+    { name: 'Audit Logs', href: '/admin/audit-logs', icon: ClipboardDocumentListIcon, color: 'from-amber-500 to-orange-500', matchPaths: ['/admin/audit-logs'] },
+    { name: 'System Health', href: '/admin/system-health', icon: ChartBarIcon, color: 'from-rose-500 to-red-500', matchPaths: ['/admin/system-health'] },
   ];
 
   const handleLogout = () => {
@@ -35,7 +38,10 @@ const AdminLayout = () => {
     navigate('/login');
   };
 
-  const isActive = (path) => location.pathname === path;
+  const isActive = (item) =>
+    (item.matchPaths || [item.href]).some((path) =>
+      location.pathname === path || location.pathname.startsWith(`${path}/`)
+    );
 
   const SidebarContent = () => (
     <>
@@ -72,12 +78,12 @@ const AdminLayout = () => {
             to={item.href}
             onClick={() => setSidebarOpen(false)}
             className={`flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 group relative ${
-              isActive(item.href)
+              isActive(item)
                 ? 'bg-white/10 text-white font-semibold'
                 : 'text-secondary-400 hover:bg-white/5 hover:text-white font-medium'
             }`}
           >
-            {isActive(item.href) && (
+            {isActive(item) && (
               <motion.div
                 layoutId="admin-active-indicator"
                 className={`absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 rounded-r-full bg-gradient-to-b ${item.color}`}
@@ -85,7 +91,7 @@ const AdminLayout = () => {
               />
             )}
             <div className={`p-1.5 rounded-lg transition-all duration-200 ${
-              isActive(item.href)
+              isActive(item)
                 ? `bg-gradient-to-br ${item.color} shadow-lg`
                 : 'bg-white/5 group-hover:bg-white/10'
             }`}>
@@ -98,6 +104,9 @@ const AdminLayout = () => {
 
       {/* User Profile Footer */}
       <div className="p-4 border-t border-white/10 shrink-0">
+        <div className="mb-3">
+          <ThemeToggleButton variant="sidebar" />
+        </div>
         <div className="flex items-center space-x-3 px-2 mb-3">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white font-bold text-sm shadow-lg shadow-amber-500/30">
             {user?.fullName?.charAt(0)?.toUpperCase() || 'A'}
@@ -163,8 +172,8 @@ const AdminLayout = () => {
               <Bars3Icon className="h-6 w-6" />
             </button>
             <div>
-              <h1 className="text-lg font-bold text-secondary-900">
-                {navigation.find(n => isActive(n.href))?.name || 'Admin Panel'}
+                <h1 className="text-lg font-bold text-secondary-900">
+                {navigation.find((item) => isActive(item))?.name || 'Admin Panel'}
               </h1>
               <p className="text-xs text-secondary-400 -mt-0.5 hidden sm:block">Manage your platform</p>
             </div>

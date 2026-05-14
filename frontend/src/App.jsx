@@ -43,9 +43,10 @@ import BulkUpload from './pages/product/BulkUpload';
 
 // Inventory Pages
 import InventoryList from './pages/inventory/InventoryList';
+import AddInventoryItem from './pages/inventory/AddInventoryItem';
 import UpdateInventory from './pages/inventory/UpdateInventory';
-import LowStockAlerts from './pages/inventory/LowStockAlerts';
 import BulkUpdateInventory from './pages/inventory/BulkUpdateInventory';
+import LowStockAlerts from './pages/inventory/LowStockAlerts';
 
 // Search Pages
 import SearchResults from './pages/search/SearchResults';
@@ -94,6 +95,7 @@ import ShopsVerification from './pages/admin/ShopsVerification';
 import AuditLogs from './pages/admin/AuditLogs';
 import SystemHealth from './pages/admin/SystemHealth';
 import AdminReports from './pages/admin/Reports';
+import CatalogControlCenter from './pages/admin/catalog/CatalogControlCenter';
 
 // Protected Route Component
 import ProtectedRoute from './components/layout/ProtectedRoute';
@@ -138,6 +140,11 @@ function App() {
               <CreateProduct />
             </ProtectedRoute>
           } />
+          <Route path="shop/:shopId/add-inventory" element={
+            <ProtectedRoute requiredRole="shop_owner">
+              <AddInventoryItem />
+            </ProtectedRoute>
+          } />
           <Route path="shop/:shopId/edit-product/:productId" element={
             <ProtectedRoute requiredRole="shop_owner">
               <EditProduct />
@@ -154,6 +161,11 @@ function App() {
             </ProtectedRoute>
           } />
           <Route path="shop/:shopId/update-inventory/:productId" element={
+            <ProtectedRoute requiredRole="shop_owner">
+              <UpdateInventory />
+            </ProtectedRoute>
+          } />
+          <Route path="shop/:shopId/inventory/:inventoryId" element={
             <ProtectedRoute requiredRole="shop_owner">
               <UpdateInventory />
             </ProtectedRoute>
@@ -222,6 +234,11 @@ function App() {
           <Route path="users" element={
             <ProtectedRoute requiredRole="admin">
               <UsersList />
+            </ProtectedRoute>
+          } />
+          <Route path="catalog" element={
+            <ProtectedRoute requiredRole="admin">
+              <CatalogControlCenter />
             </ProtectedRoute>
           } />
           <Route path="shops-verification" element={

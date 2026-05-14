@@ -28,7 +28,9 @@
 
 import Order from '../models/Order.js';
 import ProductTrendScore from '../models/ProductTrendScore.js';
+import Shop from '../models/Shop.js';
 import logger from '../utils/logger.js';
+import productProjectionService from './projections/productProjectionService.js';
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 const GRAVITY          = 1.8;
@@ -70,6 +72,61 @@ const cache = new MemoryCache();
 class TrendingService {
   constructor() {
     this._jobTimer = null;
+  }
+
+  async _filterVisibleTrendDocs(docs = [], limit = 4) {
+    if (!Array.isArray(docs) || docs.length === 0) {
+      return [];
+    }
+
+    const [visibleProductIds, activeShops] = await Promise.all([
+      productProjectionService.getVisiblePublicProductIds(
+        docs.map((doc) => doc.product || doc.productId)
+      ),
+      Shop.find({
+        _id: {
+          $in: docs.map((doc) => doc.shop || doc.shopId).filter(Boolean),
+        },
+        status: 'approved',
+        isActive: true,
+      })
+        .select('_id')
+        .lean(),
+    ]);
+
+    const activeShopIds = new Set(activeShops.map((shop) => String(shop._id)));
+
+    return docs
+      .filter((doc) => {
+        const productId = String(doc.product || doc.productId || '');
+        const shopId = String(doc.shop || doc.shopId || '');
+        return (
+          visibleProductIds.has(productId) &&
+          activeShopIds.has(shopId)
+        );
+      })
+      .slice(0, limit);
+  }
+
+  _mergeTrendDocs(primaryDocs = [], fallbackDocs = [], limit = 4) {
+    const merged = [];
+    const seen = new Set();
+
+    for (const doc of [...primaryDocs, ...fallbackDocs]) {
+      const key = `${String(doc.product || doc.productId || '')}:${String(doc.shop || doc.shopId || '')}`;
+      if (!key || seen.has(key)) {
+        continue;
+      }
+
+      seen.add(key);
+      merged.push(doc);
+
+      if (merged.length >= limit) {
+        break;
+      }
+    }
+
+    return merged;
   }
 
   // ── COMPUTE cycle ───────────────────────────────────────────────────────────
@@ -270,6 +327,8 @@ class TrendingService {
     const cached = cache.get(key);
     if (cached) return cached;
 
+    await productProjectionService.ensureBackfillCoverage();
+
     let docs = await ProductTrendScore.find({
       shopLocation: {
         $near: {
@@ -279,12 +338,13 @@ class TrendingService {
       },
     })
       .sort({ globalScore: -1 })
-      .limit(limit)
+      .limit(Math.max(limit * 6, 20))
       .lean();
+    docs = await this._filterVisibleTrendDocs(docs, limit);
 
-    // Fallback: fresh DB has no scores yet
     if (docs.length < limit) {
-      docs = await this._fallbackArea(lat, lng, radius, limit);
+      const fallbackDocs = await this._fallbackArea(lat, lng, radius, limit);
+      docs = this._mergeTrendDocs(docs, fallbackDocs, limit);
     }
 
     const result = docs.map((d, i) => this._shape(d, i + 1, lat, lng));
@@ -298,13 +358,17 @@ class TrendingService {
     const cached = cache.get(key);
     if (cached) return cached;
 
+    await productProjectionService.ensureBackfillCoverage();
+
     let docs = await ProductTrendScore.find({})
       .sort({ globalScore: -1 })
-      .limit(limit)
+      .limit(Math.max(limit * 6, 20))
       .lean();
+    docs = await this._filterVisibleTrendDocs(docs, limit);
 
     if (docs.length < limit) {
-      docs = await this._fallbackPlatform(limit);
+      const fallbackDocs = await this._fallbackPlatform(limit);
+      docs = this._mergeTrendDocs(docs, fallbackDocs, limit);
     }
 
     const result = docs.map((d, i) => this._shape(d, i + 1));
@@ -316,6 +380,8 @@ class TrendingService {
   async _fallbackArea(lat, lng, radius, limit) {
     const { default: Shop }    = await import('../models/Shop.js');
     const { default: Product } = await import('../models/Product.js');
+    const visibilityMatch =
+      await productProjectionService.getPublicProductVisibilityMatch();
 
     // Find nearby approved shops
     const shops = await Shop.find({
@@ -336,7 +402,11 @@ class TrendingService {
     const shopIds = shops.map((s) => s._id);
     const shopMap = Object.fromEntries(shops.map((s) => [s._id.toString(), s]));
 
-    const products = await Product.find({ shop: { $in: shopIds }, isActive: true })
+    const products = await Product.find({
+      shop: { $in: shopIds },
+      isActive: true,
+      ...visibilityMatch,
+    })
       .sort({ isFeatured: -1, createdAt: -1 })
       .limit(limit)
       .lean();
@@ -366,17 +436,33 @@ class TrendingService {
   async _fallbackPlatform(limit) {
     const { default: Product } = await import('../models/Product.js');
     const { default: Shop }    = await import('../models/Shop.js');
+    const visibilityMatch =
+      await productProjectionService.getPublicProductVisibilityMatch();
 
-    const products = await Product.find({ isActive: true })
+    const approvedShops = await Shop.find({
+      status: 'approved',
+      isActive: true,
+    })
+      .select('_id name rating address')
+      .lean();
+
+    if (approvedShops.length === 0) {
+      return [];
+    }
+
+    const shopIds = approvedShops.map((shop) => shop._id);
+    const shopMap = Object.fromEntries(
+      approvedShops.map((shop) => [shop._id.toString(), shop])
+    );
+
+    const products = await Product.find({
+      isActive: true,
+      shop: { $in: shopIds },
+      ...visibilityMatch,
+    })
       .sort({ isFeatured: -1, createdAt: -1 })
       .limit(limit)
       .lean();
-
-    const shopIds = [...new Set(products.map((p) => p.shop.toString()))];
-    const shops   = await Shop.find({ _id: { $in: shopIds } })
-      .select('_id name rating address')
-      .lean();
-    const shopMap = Object.fromEntries(shops.map((s) => [s._id.toString(), s]));
 
     return products.map((p) => {
       const s = shopMap[p.shop.toString()] || {};

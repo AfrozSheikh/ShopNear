@@ -1,333 +1,531 @@
-import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   ArrowPathIcon,
   ExclamationTriangleIcon,
-  CheckCircleIcon,
 } from '@heroicons/react/24/outline';
-import { inventoryApi } from '../../api/inventory';
-import { productsApi } from '../../api/products';
-import { formatCurrency } from '../../utils/helpers';
 import toast from 'react-hot-toast';
+import ProductPreviewCard from '../../components/catalog/ProductPreviewCard';
+import PricingModeToggle from '../../components/inventory/PricingModeToggle';
+import { shopInventoryV2Api } from '../../api/shopInventoryV2';
+import { formatCurrency, parseError } from '../../utils/helpers';
+import {
+  getCatalogItemDefaultPrice,
+  getInventoryDisplayPrice,
+  getInventoryStockStatus,
+} from '../../utils/catalogInventory';
+
+const defaultSettings = {
+  useDefaultPrice: true,
+  customPrice: '',
+  discountPrice: '',
+  availabilityStatus: 'available',
+  minimumStockAlert: '5',
+  reorderPoint: '10',
+  locationInShop: '',
+  batchNumber: '',
+  expiryDate: '',
+};
 
 const UpdateInventory = () => {
-  const { shopId, productId } = useParams();
+  const { shopId, inventoryId, productId } = useParams();
   const navigate = useNavigate();
+  const itemId = inventoryId || productId;
 
   const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
-  const [product, setProduct] = useState(null);
+  const [savingStock, setSavingStock] = useState(false);
+  const [savingDetails, setSavingDetails] = useState(false);
   const [inventory, setInventory] = useState(null);
-  const [quantity, setQuantity] = useState('');
-  const [adjustment, setAdjustment] = useState('set'); // 'set' or 'add' or 'remove'
-  const [reason, setReason] = useState('');
+  const [adjustmentType, setAdjustmentType] = useState('set');
+  const [adjustmentQuantity, setAdjustmentQuantity] = useState('');
+  const [adjustmentReason, setAdjustmentReason] = useState('');
+  const [settings, setSettings] = useState(defaultSettings);
+  const [errors, setErrors] = useState({});
 
-  useEffect(() => {
-    fetchData();
-  }, [productId]);
-
-  const fetchData = async () => {
+  const loadInventoryItem = async () => {
     try {
       setLoading(true);
-      const [productRes, inventoryRes] = await Promise.all([
-        productsApi.getProductById(productId),
-        inventoryApi.getInventory(shopId, productId),
-      ]);
-
-      setProduct(productRes.data.product);
-      setInventory(inventoryRes.data.inventory);
-      setQuantity(inventoryRes.data.inventory.quantity.toString());
+      const response = await shopInventoryV2Api.getInventoryItemById(shopId, itemId);
+      const item = response.data.inventory;
+      setInventory(item);
+      setAdjustmentQuantity(String(item.stock?.stockQuantity || 0));
+      setSettings({
+        useDefaultPrice: item.pricing?.useDefaultPrice !== false,
+        customPrice:
+          item.pricing?.useDefaultPrice === false && item.pricing?.customPrice !== undefined
+            ? String(item.pricing.customPrice)
+            : '',
+        discountPrice:
+          item.pricing?.discountPrice !== undefined && item.pricing?.discountPrice !== null
+            ? String(item.pricing.discountPrice)
+            : '',
+        availabilityStatus: item.availabilityStatus || 'available',
+        minimumStockAlert: String(item.stock?.minimumStockAlert ?? 5),
+        reorderPoint: String(item.stock?.reorderPoint ?? 10),
+        locationInShop: item.operational?.locationInShop || '',
+        batchNumber: item.operational?.batchNumber || '',
+        expiryDate: item.operational?.expiryDate
+          ? new Date(item.operational.expiryDate).toISOString().split('T')[0]
+          : '',
+      });
     } catch (error) {
-      toast.error('Failed to load inventory data');
+      toast.error('Failed to load inventory item');
       navigate(`/dashboard/shop/${shopId}/inventory`);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  useEffect(() => {
+    loadInventoryItem();
+  }, [itemId, shopId]);
 
-    if (!quantity || isNaN(parseInt(quantity)) || parseInt(quantity) < 0) {
+  const updateSettingsField = (key, value) => {
+    setSettings((prev) => ({ ...prev, [key]: value }));
+    setErrors((prev) => ({ ...prev, [key]: '' }));
+  };
+
+  const validateSettings = () => {
+    const nextErrors = {};
+    const customPrice =
+      settings.customPrice === '' ? null : Number(settings.customPrice);
+    const discountPrice =
+      settings.discountPrice === '' ? null : Number(settings.discountPrice);
+    const sellingPrice = settings.useDefaultPrice
+      ? getCatalogItemDefaultPrice(inventory?.masterProduct, inventory?.productVariant)
+      : customPrice;
+
+    if (!settings.useDefaultPrice) {
+      if (settings.customPrice === '') {
+        nextErrors.customPrice = 'Custom selling price is required';
+      } else if (Number.isNaN(customPrice) || customPrice < 0) {
+        nextErrors.customPrice = 'Custom selling price must be 0 or more';
+      }
+    }
+
+    if (settings.discountPrice !== '') {
+      if (Number.isNaN(discountPrice) || discountPrice < 0) {
+        nextErrors.discountPrice = 'Discount price must be 0 or more';
+      } else if (discountPrice > sellingPrice) {
+        nextErrors.discountPrice = 'Discount price cannot exceed the selling price';
+      }
+    }
+
+    if (
+      Number.isNaN(Number(settings.minimumStockAlert)) ||
+      Number(settings.minimumStockAlert) < 0
+    ) {
+      nextErrors.minimumStockAlert = 'Minimum stock alert must be 0 or more';
+    }
+
+    if (
+      Number.isNaN(Number(settings.reorderPoint)) ||
+      Number(settings.reorderPoint) < 0
+    ) {
+      nextErrors.reorderPoint = 'Reorder point must be 0 or more';
+    }
+
+    setErrors(nextErrors);
+    return Object.keys(nextErrors).length === 0;
+  };
+
+  const handleStockSubmit = async (event) => {
+    event.preventDefault();
+
+    const quantity = Number(adjustmentQuantity);
+    if (Number.isNaN(quantity) || quantity < 0) {
       toast.error('Please enter a valid quantity');
       return;
     }
 
     try {
-      setSubmitting(true);
-      await inventoryApi.updateInventory(shopId, productId, {
-        quantity: parseInt(quantity),
-        adjustmentType: adjustment,
-        reason: reason || undefined,
+      setSavingStock(true);
+      await shopInventoryV2Api.updateInventoryStock(shopId, itemId, {
+        adjustmentType,
+        quantity,
+        reason: adjustmentReason || undefined,
       });
 
-      toast.success('Inventory updated successfully!');
-      navigate(`/dashboard/shop/${shopId}/inventory`);
+      toast.success('Stock updated successfully');
+      await loadInventoryItem();
+      setAdjustmentReason('');
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Failed to update inventory');
+      toast.error(parseError(error));
     } finally {
-      setSubmitting(false);
+      setSavingStock(false);
+    }
+  };
+
+  const handleDetailsSubmit = async (event) => {
+    event.preventDefault();
+    if (!validateSettings()) return;
+
+    try {
+      setSavingDetails(true);
+      await shopInventoryV2Api.updateInventoryItem(shopId, itemId, {
+        useDefaultPrice: settings.useDefaultPrice,
+        customPrice: settings.useDefaultPrice ? null : Number(settings.customPrice),
+        discountPrice:
+          settings.discountPrice === '' ? null : Number(settings.discountPrice),
+        availabilityStatus: settings.availabilityStatus,
+        minimumStockAlert: Number(settings.minimumStockAlert),
+        reorderPoint: Number(settings.reorderPoint),
+        locationInShop: settings.locationInShop || undefined,
+        batchNumber: settings.batchNumber || undefined,
+        expiryDate: settings.expiryDate || undefined,
+      });
+
+      toast.success('Inventory settings updated');
+      await loadInventoryItem();
+    } catch (error) {
+      toast.error(parseError(error));
+    } finally {
+      setSavingDetails(false);
     }
   };
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-secondary-50 py-12">
-        <div className="container-custom">
-          <div className="max-w-md mx-auto">
-            <div className="animate-pulse space-y-6">
-              <div className="h-8 bg-secondary-200 rounded w-1/2 mx-auto"></div>
-              <div className="h-40 bg-secondary-200 rounded"></div>
-              <div className="h-12 bg-secondary-200 rounded"></div>
-            </div>
+      <div className="space-y-6">
+        <div className="animate-pulse space-y-6">
+          <div className="h-8 w-72 rounded bg-secondary-200" />
+          <div className="grid gap-6 xl:grid-cols-2">
+            <div className="h-[560px] rounded-3xl bg-secondary-200" />
+            <div className="h-[560px] rounded-3xl bg-secondary-200" />
           </div>
         </div>
       </div>
     );
   }
 
-  if (!product || !inventory) return null;
+  if (!inventory) return null;
 
-  const getStockStatus = () => {
-    if (inventory.quantity === 0) return { text: 'Out of Stock', color: 'text-red-600' };
-    if (inventory.quantity <= (inventory.lowStockThreshold || 5)) {
-      return { text: 'Low Stock', color: 'text-yellow-600' };
-    }
-    return { text: 'In Stock', color: 'text-green-600' };
-  };
-
-  const stockStatus = getStockStatus();
+  const stockStatus = getInventoryStockStatus(inventory);
+  const currentPrice = getInventoryDisplayPrice(inventory);
+  const currentStock = inventory.stock?.stockQuantity || 0;
+  const projectedStock =
+    adjustmentType === 'set'
+      ? Number(adjustmentQuantity || 0)
+      : adjustmentType === 'add'
+        ? currentStock + Number(adjustmentQuantity || 0)
+        : currentStock - Number(adjustmentQuantity || 0);
 
   return (
-    <div className="min-h-screen bg-secondary-50 py-12">
-      <div className="container-custom">
-        <div className="max-w-md mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="card p-8"
-          >
-            {/* Header */}
-            <div className="text-center mb-8">
-              <div className="bg-primary-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
-                <ArrowPathIcon className="h-10 w-10 text-primary-600" />
-              </div>
-              <h1 className="text-3xl font-bold mb-2">Update Inventory</h1>
-              <p className="text-secondary-600">
-                Adjust stock levels for your product
-              </p>
-            </div>
-
-            {/* Product Info */}
-            <div className="bg-secondary-50 p-4 rounded-lg mb-6">
-              <div className="flex items-center space-x-4">
-                <img
-                  src={product.images?.[0]?.url || '/images/product-placeholder.jpg'}
-                  alt={product.name}
-                  className="w-16 h-16 object-cover rounded-lg"
-                />
-                <div className="flex-1">
-                  <h3 className="font-semibold">{product.name}</h3>
-                  <p className="text-sm text-secondary-600">{product.category}</p>
-                  <p className="text-primary-600 font-bold mt-1">
-                    {formatCurrency(product.price)} / {product.unit}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Current Stock */}
-            <div className="grid grid-cols-2 gap-4 mb-6">
-              <div className="text-center p-4 bg-secondary-50 rounded-lg">
-                <p className="text-sm text-secondary-600 mb-1">Current Stock</p>
-                <p className="text-2xl font-bold">{inventory.quantity}</p>
-              </div>
-              <div className="text-center p-4 bg-secondary-50 rounded-lg">
-                <p className="text-sm text-secondary-600 mb-1">Available</p>
-                <p className="text-2xl font-bold">{inventory.availableQuantity}</p>
-              </div>
-            </div>
-
-            {/* Status Badge */}
-            <div className={`text-center p-3 rounded-lg mb-6 ${
-              stockStatus.color === 'text-red-600' ? 'bg-red-50' :
-              stockStatus.color === 'text-yellow-600' ? 'bg-yellow-50' :
-              'bg-green-50'
-            }`}>
-              <p className={`font-semibold ${stockStatus.color}`}>
-                {stockStatus.text}
-              </p>
-            </div>
-
-            {/* Adjustment Form */}
-            <form onSubmit={handleSubmit} className="space-y-6">
-              {/* Adjustment Type */}
-              <div>
-                <label className="block text-sm font-medium text-secondary-700 mb-3">
-                  Adjustment Type
-                </label>
-                <div className="grid grid-cols-3 gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setAdjustment('set')}
-                    className={`p-3 border rounded-lg text-center transition-colors ${
-                      adjustment === 'set'
-                        ? 'border-primary-600 bg-primary-50 text-primary-600'
-                        : 'border-secondary-200 hover:border-primary-300'
-                    }`}
-                  >
-                    <span className="block font-semibold">Set</span>
-                    <span className="text-xs">Exact quantity</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setAdjustment('add')}
-                    className={`p-3 border rounded-lg text-center transition-colors ${
-                      adjustment === 'add'
-                        ? 'border-green-600 bg-green-50 text-green-600'
-                        : 'border-secondary-200 hover:border-green-300'
-                    }`}
-                  >
-                    <span className="block font-semibold">Add</span>
-                    <span className="text-xs">Increase stock</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setAdjustment('remove')}
-                    className={`p-3 border rounded-lg text-center transition-colors ${
-                      adjustment === 'remove'
-                        ? 'border-red-600 bg-red-50 text-red-600'
-                        : 'border-secondary-200 hover:border-red-300'
-                    }`}
-                  >
-                    <span className="block font-semibold">Remove</span>
-                    <span className="text-xs">Decrease stock</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Quantity */}
-              <div>
-                <label className="block text-sm font-medium text-secondary-700 mb-2">
-                  {adjustment === 'set' ? 'New Quantity' : 
-                   adjustment === 'add' ? 'Quantity to Add' : 
-                   'Quantity to Remove'} *
-                </label>
-                <input
-                  type="number"
-                  min="0"
-                  value={quantity}
-                  onChange={(e) => setQuantity(e.target.value)}
-                  className="input-field"
-                  placeholder="Enter quantity"
-                  required
-                />
-                {adjustment === 'remove' && (
-                  <p className="mt-1 text-xs text-secondary-500">
-                    Max: {inventory.quantity}
-                  </p>
-                )}
-              </div>
-
-              {/* Reason */}
-              <div>
-                <label className="block text-sm font-medium text-secondary-700 mb-2">
-                  Reason for Adjustment (Optional)
-                </label>
-                <select
-                  value={reason}
-                  onChange={(e) => setReason(e.target.value)}
-                  className="input-field"
-                >
-                  <option value="">Select a reason</option>
-                  <option value="restock">Restock</option>
-                  <option value="sale">Sale</option>
-                  <option value="damage">Damaged Goods</option>
-                  <option value="return">Customer Return</option>
-                  <option value="correction">Inventory Correction</option>
-                  <option value="other">Other</option>
-                </select>
-              </div>
-
-              {/* Preview */}
-              {quantity && !isNaN(parseInt(quantity)) && (
-                <div className="bg-primary-50 p-4 rounded-lg">
-                  <h4 className="font-semibold text-primary-800 mb-2">Preview</h4>
-                  <div className="space-y-1 text-sm">
-                    <div className="flex justify-between">
-                      <span className="text-primary-700">Current Stock:</span>
-                      <span className="font-medium">{inventory.quantity}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-primary-700">Adjustment:</span>
-                      <span className="font-medium">
-                        {adjustment === 'set' ? 'Set to' :
-                         adjustment === 'add' ? 'Add' : 'Remove'} {quantity}
-                      </span>
-                    </div>
-                    <div className="flex justify-between pt-2 border-t border-primary-200">
-                      <span className="font-semibold text-primary-800">New Stock:</span>
-                      <span className="font-bold text-primary-800">
-                        {adjustment === 'set' ? parseInt(quantity) :
-                         adjustment === 'add' ? inventory.quantity + parseInt(quantity) :
-                         inventory.quantity - parseInt(quantity)}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Warning for low stock */}
-              {inventory.quantity <= (inventory.lowStockThreshold || 5) && (
-                <div className="bg-yellow-50 p-4 rounded-lg flex items-start space-x-3">
-                  <ExclamationTriangleIcon className="h-5 w-5 text-yellow-600 mt-0.5" />
-                  <div className="text-sm text-yellow-700">
-                    <p className="font-medium">Low Stock Alert</p>
-                    <p>Current stock is below the threshold. Consider restocking soon.</p>
-                  </div>
-                </div>
-              )}
-
-              {/* Form Actions */}
-              <div className="flex space-x-4 pt-6">
-                <button
-                  type="button"
-                  onClick={() => navigate(`/dashboard/shop/${shopId}/inventory`)}
-                  className="flex-1 btn-secondary"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="flex-1 btn-primary"
-                >
-                  {submitting ? (
-                    <div className="flex items-center justify-center">
-                      <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
-                      Updating...
-                    </div>
-                  ) : (
-                    'Update Stock'
-                  )}
-                </button>
-              </div>
-            </form>
-
-            {/* Threshold Info */}
-            <div className="mt-6 pt-6 border-t">
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-secondary-600">Low Stock Threshold:</span>
-                <span className="font-medium">{inventory.lowStockThreshold || 5} units</span>
-              </div>
-              <div className="flex items-center justify-between text-sm mt-1">
-                <span className="text-secondary-600">Reorder Point:</span>
-                <span className="font-medium">{inventory.reorderPoint || 10} units</span>
-              </div>
-            </div>
-          </motion.div>
+    <div className="space-y-8 pb-10">
+      <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-secondary-900">
+            Update Inventory Item
+          </h1>
+          <p className="mt-2 text-sm text-secondary-500">
+            Manage stock movements, pricing overrides, and local availability
+            for this catalog product.
+          </p>
         </div>
+        <button
+          type="button"
+          onClick={() => navigate(`/dashboard/shop/${shopId}/inventory`)}
+          className="inline-flex items-center justify-center rounded-xl border border-secondary-200 bg-white px-4 py-2.5 text-sm font-semibold text-secondary-700 transition-colors hover:bg-secondary-50"
+        >
+          Back to inventory
+        </button>
+      </div>
+
+      <ProductPreviewCard
+        product={inventory.masterProduct}
+        variant={inventory.productVariant}
+      />
+
+      <div className="grid gap-6 xl:grid-cols-2">
+        <motion.form
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          onSubmit={handleStockSubmit}
+          className="space-y-6 rounded-3xl border border-secondary-200 bg-white p-6 shadow-sm"
+        >
+          <div className="flex items-center gap-3">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-100">
+              <ArrowPathIcon className="h-6 w-6 text-primary-700" />
+            </div>
+            <div>
+              <h2 className="text-xl font-bold text-secondary-900">
+                Stock adjustment
+              </h2>
+              <p className="text-sm text-secondary-500">
+                Current customer price {formatCurrency(currentPrice)}
+              </p>
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="rounded-2xl bg-secondary-50 p-4 text-center">
+              <p className="text-xs font-bold uppercase tracking-wider text-secondary-500">
+                Current Stock
+              </p>
+              <p className="mt-2 text-3xl font-extrabold text-secondary-900">
+                {inventory.stock?.stockQuantity || 0}
+              </p>
+            </div>
+            <div className="rounded-2xl bg-secondary-50 p-4 text-center">
+              <p className="text-xs font-bold uppercase tracking-wider text-secondary-500">
+                Available
+              </p>
+              <p className="mt-2 text-3xl font-extrabold text-secondary-900">
+                {inventory.stock?.availableQuantity || 0}
+              </p>
+            </div>
+            <div className={`rounded-2xl p-4 text-center ${stockStatus.bg}`}>
+              <p className="text-xs font-bold uppercase tracking-wider text-secondary-500">
+                Stock Status
+              </p>
+              <p className={`mt-2 text-xl font-extrabold ${stockStatus.color}`}>
+                {stockStatus.label}
+              </p>
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-3 block text-sm font-medium text-secondary-700">
+              Adjustment type
+            </label>
+            <div className="grid gap-3 sm:grid-cols-3">
+              {[
+                { value: 'set', label: 'Set exact stock', accent: 'primary' },
+                { value: 'add', label: 'Add units', accent: 'emerald' },
+                { value: 'remove', label: 'Remove units', accent: 'red' },
+              ].map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => setAdjustmentType(option.value)}
+                  className={`rounded-2xl border p-4 text-left transition-colors ${
+                    adjustmentType === option.value
+                      ? option.accent === 'primary'
+                        ? 'border-primary-300 bg-primary-50'
+                        : option.accent === 'emerald'
+                          ? 'border-emerald-300 bg-emerald-50'
+                          : 'border-red-300 bg-red-50'
+                      : 'border-secondary-200 bg-white hover:border-secondary-300'
+                  }`}
+                >
+                  <p className="font-semibold text-secondary-900">{option.label}</p>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-2 block text-sm font-medium text-secondary-700">
+              {adjustmentType === 'set'
+                ? 'New stock quantity'
+                : adjustmentType === 'add'
+                  ? 'Units to add'
+                  : 'Units to remove'}
+            </label>
+            <input
+              type="number"
+              min="0"
+              value={adjustmentQuantity}
+              onChange={(event) => setAdjustmentQuantity(event.target.value)}
+              className="input-field"
+            />
+          </div>
+
+          <div>
+            <label className="mb-2 block text-sm font-medium text-secondary-700">
+              Reason
+            </label>
+            <input
+              type="text"
+              value={adjustmentReason}
+              onChange={(event) => setAdjustmentReason(event.target.value)}
+              className="input-field"
+              placeholder="Restock, sale correction, damaged stock..."
+            />
+          </div>
+
+          <div className="rounded-2xl bg-primary-50 p-4 text-sm text-primary-800">
+            <p className="font-semibold">Preview</p>
+            <div className="mt-3 flex items-center justify-between">
+              <span>Projected stock after update</span>
+              <span className="text-lg font-extrabold">
+                {Number.isNaN(projectedStock) ? '-' : Math.max(projectedStock, 0)}
+              </span>
+            </div>
+          </div>
+
+          {(inventory.stock?.availableQuantity || 0) <=
+            (inventory.stock?.minimumStockAlert ?? 5) && (
+            <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+              <ExclamationTriangleIcon className="mt-0.5 h-5 w-5" />
+              <div>
+                <p className="font-semibold">Low stock warning</p>
+                <p className="mt-1">
+                  This item is already at or below its alert threshold.
+                </p>
+              </div>
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={savingStock}
+            className="w-full rounded-xl bg-primary-600 px-4 py-3 font-semibold text-white transition-colors hover:bg-primary-700 disabled:cursor-not-allowed disabled:bg-primary-300"
+          >
+            {savingStock ? 'Updating stock...' : 'Save stock movement'}
+          </button>
+        </motion.form>
+
+        <motion.form
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.05 }}
+          onSubmit={handleDetailsSubmit}
+          className="space-y-6 rounded-3xl border border-secondary-200 bg-white p-6 shadow-sm"
+        >
+          <div>
+            <h2 className="text-xl font-bold text-secondary-900">
+              Pricing and availability
+            </h2>
+            <p className="mt-1 text-sm text-secondary-500">
+              Adjust shop-level selling rules while keeping the catalog product unchanged.
+            </p>
+          </div>
+
+          <PricingModeToggle
+            product={{
+              ...inventory.masterProduct,
+              pricing: inventory.productVariant?.pricing || inventory.masterProduct?.pricing,
+              unit: inventory.productVariant?.unit || inventory.masterProduct?.unit,
+            }}
+            useDefaultPrice={settings.useDefaultPrice}
+            customPrice={settings.customPrice}
+            onUseDefaultPriceChange={(value) =>
+              setSettings((prev) => ({
+                ...prev,
+                useDefaultPrice: value,
+                customPrice: value ? '' : prev.customPrice,
+              }))
+            }
+            onCustomPriceChange={(value) => updateSettingsField('customPrice', value)}
+            discountPrice={settings.discountPrice}
+            onDiscountPriceChange={(value) =>
+              updateSettingsField('discountPrice', value)
+            }
+            customPriceError={errors.customPrice}
+            discountPriceError={errors.discountPrice}
+          />
+
+          <div className="grid gap-4 md:grid-cols-2">
+            <div>
+              <label className="mb-2 block text-sm font-medium text-secondary-700">
+                Availability
+              </label>
+              <select
+                value={settings.availabilityStatus}
+                onChange={(event) =>
+                  updateSettingsField('availabilityStatus', event.target.value)
+                }
+                className="input-field"
+              >
+                <option value="available">Available</option>
+                <option value="unavailable">Unavailable</option>
+                <option value="discontinued">Discontinued</option>
+              </select>
+            </div>
+            <div>
+              <label className="mb-2 block text-sm font-medium text-secondary-700">
+                Minimum stock alert
+              </label>
+              <input
+                type="number"
+                min="0"
+                value={settings.minimumStockAlert}
+                onChange={(event) =>
+                  updateSettingsField('minimumStockAlert', event.target.value)
+                }
+                className={`input-field ${errors.minimumStockAlert ? 'border-red-500' : ''}`}
+              />
+              {errors.minimumStockAlert && (
+                <p className="mt-1 text-sm text-red-600">
+                  {errors.minimumStockAlert}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2">
+            <div>
+              <label className="mb-2 block text-sm font-medium text-secondary-700">
+                Reorder point
+              </label>
+              <input
+                type="number"
+                min="0"
+                value={settings.reorderPoint}
+                onChange={(event) =>
+                  updateSettingsField('reorderPoint', event.target.value)
+                }
+                className={`input-field ${errors.reorderPoint ? 'border-red-500' : ''}`}
+              />
+              {errors.reorderPoint && (
+                <p className="mt-1 text-sm text-red-600">{errors.reorderPoint}</p>
+              )}
+            </div>
+            <div>
+              <label className="mb-2 block text-sm font-medium text-secondary-700">
+                Shelf or location
+              </label>
+              <input
+                type="text"
+                value={settings.locationInShop}
+                onChange={(event) =>
+                  updateSettingsField('locationInShop', event.target.value)
+                }
+                className="input-field"
+                placeholder="Aisle 2 / Rack B"
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2">
+            <div>
+              <label className="mb-2 block text-sm font-medium text-secondary-700">
+                Batch number
+              </label>
+              <input
+                type="text"
+                value={settings.batchNumber}
+                onChange={(event) =>
+                  updateSettingsField('batchNumber', event.target.value)
+                }
+                className="input-field"
+              />
+            </div>
+            <div>
+              <label className="mb-2 block text-sm font-medium text-secondary-700">
+                Expiry date
+              </label>
+              <input
+                type="date"
+                value={settings.expiryDate}
+                onChange={(event) =>
+                  updateSettingsField('expiryDate', event.target.value)
+                }
+                className="input-field"
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={savingDetails}
+            className="w-full rounded-xl bg-secondary-900 px-4 py-3 font-semibold text-white transition-colors hover:bg-secondary-800 disabled:cursor-not-allowed disabled:bg-secondary-500"
+          >
+            {savingDetails ? 'Saving details...' : 'Save pricing and availability'}
+          </button>
+        </motion.form>
       </div>
     </div>
   );

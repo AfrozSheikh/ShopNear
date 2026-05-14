@@ -2,6 +2,8 @@ import mongoose from 'mongoose';
 import Shop from '../models/Shop.js';
 import Product from '../models/Product.js';
 import { SHOP_STATUS, MAX_DISTANCE_KM } from '../config/constants.js';
+import productProjectionService from './projections/productProjectionService.js';
+import { buildCatalogProductMatch } from '../utils/publicProductFilters.js';
 
 const SEARCH_CATEGORY_GROUPS = {
   essentials: ['grocery', 'dairy', 'vegetables_fruits', 'meat_seafood'],
@@ -193,6 +195,12 @@ class SearchService {
       limit = 20,
       category,
       categoryGroup,
+      categoryId,
+      subcategoryId,
+      masterProductId,
+      productVariantId,
+      productTypeId,
+      attributes,
       minPrice,
       maxPrice,
       radius = MAX_DISTANCE_KM,
@@ -200,13 +208,29 @@ class SearchService {
       shopId,
     } = filters;
 
+    await productProjectionService.ensureBackfillCoverage();
+    const visibilityMatch = await productProjectionService.getPublicProductVisibilityMatch(
+      shopId ? { shopId } : {}
+    );
+
     const skip = (page - 1) * limit;
 
     // Build pipeline
     const pipeline = [];
 
     // Match products
-    const matchStage = { isActive: true };
+    const matchStage = {
+      isActive: true,
+      ...visibilityMatch,
+      ...buildCatalogProductMatch({
+        categoryId,
+        subcategoryId,
+        masterProductId,
+        productVariantId,
+        productTypeId,
+        attributes,
+      }),
+    };
     
     if (query && typeof query === 'string' && query.trim() !== '') {
       matchStage.$text = { $search: query };
@@ -223,7 +247,7 @@ class SearchService {
     }
 
     if (shopId) {
-      matchStage.shop = mongoose.Types.ObjectId(shopId);
+      matchStage.shop = new mongoose.Types.ObjectId(shopId);
     }
 
     pipeline.push({ $match: matchStage });
@@ -323,6 +347,7 @@ class SearchService {
         }
         break;
     }
+    if (Object.keys(sortStage).length === 0) sortStage.createdAt = -1;
     pipeline.push({ $sort: sortStage });
 
     // Add pagination
@@ -388,12 +413,17 @@ class SearchService {
   }
 
   // Get autocomplete suggestions
-  async getSuggestions(query, lat, lng, limit = 5) {
+  async getSuggestions(query, lat, lng, limit = 5, radius = 10) {
+    await productProjectionService.ensureBackfillCoverage();
+    const visibilityMatch =
+      await productProjectionService.getPublicProductVisibilityMatch();
+
     const suggestions = await Product.aggregate([
       {
         $match: {
           name: { $regex: query || '', $options: 'i' },
           isActive: true,
+          ...visibilityMatch,
         },
       },
       {
@@ -416,19 +446,22 @@ class SearchService {
     if (suggestions.length < limit) {
       const shopSuggestions = await Shop.aggregate([
         {
-        $geoNear: {
-          near: { type: 'Point', coordinates: [lng, lat] },
-          distanceField: 'distance',
-          spherical: true,
+          $geoNear: {
+            near: { type: 'Point', coordinates: [lng, lat] },
+            distanceField: 'distance',
+            maxDistance: radius * 1000,
+            spherical: true,
+            query: {
+              status: SHOP_STATUS.APPROVED,
+              isActive: true,
+            },
+          },
         },
-      },
-      {
-        $match: {
-          name: { $regex: query || '', $options: 'i' },
-          status: SHOP_STATUS.APPROVED,
-          isActive: true,
+        {
+          $match: {
+            name: { $regex: query || '', $options: 'i' },
+          },
         },
-      },
         { $sort: { distance: 1 } },
         { $limit: limit - suggestions.length },
         {

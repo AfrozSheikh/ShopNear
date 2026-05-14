@@ -5,6 +5,8 @@ import AppError from '../utils/AppError.js';
 import AuditLog from '../models/AuditLog.js';
 import mongoose from 'mongoose';
 import { imageToBase64 } from '../middleware/upload.js';
+import productProjectionService from './projections/productProjectionService.js';
+import { buildCatalogProductMatch } from '../utils/publicProductFilters.js';
 
 class ProductService {
   // Create product
@@ -71,6 +73,12 @@ class ProductService {
       page = 1,
       limit = 20,
       category,
+      categoryId,
+      subcategoryId,
+      masterProductId,
+      productVariantId,
+      productTypeId,
+      attributes,
       search,
       inStock,
       sortBy = 'createdAt',
@@ -79,8 +87,25 @@ class ProductService {
 
     const skip = (page - 1) * limit;
 
+    await productProjectionService.ensureBackfillCoverage();
+    const visibilityMatch = await productProjectionService.getPublicProductVisibilityMatch({
+      shopId,
+    });
+
     // Build filter
-    const filter = { shop: new mongoose.Types.ObjectId(shopId), isActive: true };
+    const filter = {
+      shop: new mongoose.Types.ObjectId(shopId),
+      isActive: true,
+      ...visibilityMatch,
+      ...buildCatalogProductMatch({
+        categoryId,
+        subcategoryId,
+        masterProductId,
+        productVariantId,
+        productTypeId,
+        attributes,
+      }),
+    };
     
     if (category) {
       filter.category = category;
@@ -90,8 +115,7 @@ class ProductService {
       filter.$text = { $search: search };
     }
 
-    // Get products with inventory
-    const products = await Product.aggregate([
+    const pipeline = [
       { $match: filter },
       {
         $lookup: {
@@ -108,14 +132,31 @@ class ProductService {
           isInStock: { $gt: [{ $ifNull: ['$inventory.availableQuantity', 0] }, 0] },
         },
       },
-      { $match: inStock === 'true' ? { isInStock: true } : {} },
-      { $sort: { [sortBy]: parseInt(sortOrder) } },
-      { $skip: skip },
-      { $limit: parseInt(limit) },
+    ];
+
+    if (inStock === 'true') {
+      pipeline.push({ $match: { isInStock: true } });
+    }
+
+    if (search) {
+      pipeline.push({
+        $addFields: {
+          score: { $meta: 'textScore' },
+        },
+      });
+    }
+
+    const [products, countResult] = await Promise.all([
+      Product.aggregate([
+        ...pipeline,
+        { $sort: { [sortBy]: parseInt(sortOrder) } },
+        { $skip: skip },
+        { $limit: parseInt(limit) },
+      ]),
+      Product.aggregate([...pipeline, { $count: 'total' }]),
     ]);
 
-    // Get total count
-    const total = await Product.countDocuments(filter);
+    const total = countResult[0]?.total || 0;
 
     return {
       products,
@@ -130,14 +171,32 @@ class ProductService {
 
   // Get product by ID
   async getProductById(productId, includeInventory = true) {
-    const product = await Product.findById(productId).lean();
-    
+    let product = await Product.findById(productId).lean();
+
     if (!product) {
+      await productProjectionService.ensureProjectedProductById(productId);
+      product = await Product.findById(productId).lean();
+    }
+
+    if (!product || !product.isActive) {
       throw new AppError('Product not found', 404);
     }
 
+    const shop = await Shop.findById(product.shop)
+      .select('name status isActive address rating images businessCategory businessHours phone email isDeliveryAvailable')
+      .lean();
+
+    if (!shop || !shop.isActive || shop.status !== 'approved') {
+      throw new AppError('Product not found', 404);
+    }
+
+    product.shopDetails = shop;
+
     if (includeInventory) {
-      const inventory = await Inventory.findOne({ product: productId }).lean();
+      const inventory = await Inventory.findOne({
+        shop: product.shop,
+        product: productId,
+      }).lean();
       product.inventory = inventory || { quantity: 0, availableQuantity: 0 };
       product.availableQuantity = product.inventory.availableQuantity || 0;
       product.isInStock = product.availableQuantity > 0;
@@ -335,12 +394,21 @@ class ProductService {
       page = 1,
       limit = 20,
       category,
+      categoryId,
+      subcategoryId,
+      masterProductId,
+      productVariantId,
+      productTypeId,
+      attributes,
       minPrice,
       maxPrice,
       sortBy = 'relevance',
     } = filters;
 
     const skip = (page - 1) * limit;
+
+    await productProjectionService.ensureBackfillCoverage();
+    const visibilityMatch = await productProjectionService.getPublicProductVisibilityMatch();
 
     // Build pipeline
     const pipeline = [];
@@ -350,11 +418,31 @@ class ProductService {
         $match: {
           $text: { $search: query },
           isActive: true,
+          ...visibilityMatch,
+          ...buildCatalogProductMatch({
+            categoryId,
+            subcategoryId,
+            masterProductId,
+            productVariantId,
+            productTypeId,
+            attributes,
+          }),
         },
       });
     } else {
       pipeline.push({
-        $match: { isActive: true },
+        $match: {
+          isActive: true,
+          ...visibilityMatch,
+          ...buildCatalogProductMatch({
+            categoryId,
+            subcategoryId,
+            masterProductId,
+            productVariantId,
+            productTypeId,
+            attributes,
+          }),
+        },
       });
     }
 

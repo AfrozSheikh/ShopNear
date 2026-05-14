@@ -445,19 +445,36 @@ export const getAuditSummary = catchAsync(async (req, res, next) => {
 });
 
 export const getSystemHealth = catchAsync(async (req, res, next) => {
-  // This would typically include more comprehensive health checks
+  const processUptime = process.uptime();
+  const memUsage = process.memoryUsage();
+
+  const [dbStatus, totalUsers, activeShops, pendingOrders, totalOrders] = await Promise.all([
+    checkDatabaseHealth(),
+    User.countDocuments({ isActive: true }),
+    Shop.countDocuments({ isActive: true, status: SHOP_STATUS.APPROVED }),
+    Order.countDocuments({ status: 'requested' }),
+    Order.countDocuments(),
+  ]);
+
   const health = {
-    status: 'healthy',
+    status: dbStatus === 'healthy' ? 'healthy' : 'degraded',
     timestamp: new Date(),
+    uptime: processUptime,
+    process: {
+      heapUsedMB: Math.round(memUsage.heapUsed / 1024 / 1024),
+      heapTotalMB: Math.round(memUsage.heapTotal / 1024 / 1024),
+      rssMB: Math.round(memUsage.rss / 1024 / 1024),
+    },
     services: {
-      database: await checkDatabaseHealth(),
+      database: dbStatus,
       storage: 'healthy',
       api: 'healthy',
     },
     metrics: {
-      activeUsers: await User.countDocuments({ isActive: true, lastLoginAt: { $gte: new Date(Date.now() - 24*60*60*1000) } }),
-      activeShops: await Shop.countDocuments({ isActive: true, status: SHOP_STATUS.APPROVED }),
-      pendingOrders: await Order.countDocuments({ status: 'requested' }),
+      totalUsers,
+      activeShops,
+      pendingOrders,
+      totalOrders,
     },
   };
 
