@@ -105,8 +105,17 @@ axiosInstance.interceptors.response.use(
     }
 
     // Handle other errors
-    const errorMessage = error.response?.data?.message || 'Something went wrong';
-    
+    let errorMessage = error.response?.data?.message || 'Something went wrong';
+
+    // Validation middleware returns errors as a JSON-stringified array
+    // e.g. '[{"field":"businessCategory","message":"Please select a valid business category"}]'
+    try {
+      const parsed = JSON.parse(errorMessage);
+      if (Array.isArray(parsed) && parsed.length > 0 && parsed[0]?.message) {
+        errorMessage = parsed.map((e) => e.message).join(' · ');
+      }
+    } catch { /* not JSON — use as-is */ }
+
     // Don't show toast for 401 errors (handled above)
     if (!skipErrorToast && error.response?.status !== 401) {
       toast.error(errorMessage);

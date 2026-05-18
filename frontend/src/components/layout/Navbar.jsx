@@ -16,13 +16,9 @@ import {
   ClipboardDocumentListIcon,
   ChevronDownIcon,
 } from '@heroicons/react/24/outline';
-import {
-  FaStore, FaBagShopping, FaBriefcase, FaHandshake,
-} from 'react-icons/fa6';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useLocation } from '../../context/LocationContext';
-import ThemeToggleButton from './ThemeToggleButton';
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -187,36 +183,6 @@ const Navbar = () => {
 
             {/* Right nav links + auth */}
             <div className="hidden md:flex items-center space-x-1">
-              {/* Nav links */}
-              <Link
-                to="/search?type=shops"
-                className="px-3 py-2 text-sm font-medium text-secondary-600 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-all duration-200"
-              >
-                Shops
-              </Link>
-              <Link
-                to="/products"
-                className="px-3 py-2 text-sm font-medium text-secondary-600 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-all duration-200"
-              >
-                Products
-              </Link>
-              <Link
-                to="/services"
-                className="px-3 py-2 text-sm font-medium text-secondary-600 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-all duration-200"
-              >
-                Services
-              </Link>
-              <Link
-                to="/sell"
-                className="px-3 py-2 text-sm font-medium text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-all duration-200"
-              >
-                Sell
-              </Link>
-
-              <ThemeToggleButton variant="topbar" />
-
-              <div className="w-px h-6 bg-secondary-200 mx-1" />
-
               {isAuthenticated ? (
                 <>
                   {/* Cart (Hidden for Admin & Shop Owner) */}
@@ -393,33 +359,6 @@ const Navbar = () => {
                     </div>
                     <span>{locationLoading ? 'Detecting…' : location ? 'Update Location' : 'Set location'}</span>
                   </motion.button>
-                </div>
-
-
-                {/* Mobile nav items */}
-                <div className="px-4 mt-4 space-y-1">
-                  {[
-                    { to: '/search?type=shops', label: 'Shops', Icon: FaStore },
-                    { to: '/products', label: 'All Products', Icon: FaBagShopping },
-                    { to: '/services', label: 'All Services', Icon: FaBriefcase },
-                    { to: '/sell', label: 'Sell on ShopNear', Icon: FaHandshake },
-                  ].map((item, i) => (
-                    <motion.div key={item.to} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 + i * 0.05 }}>
-                      <Link
-                        to={item.to}
-                        onClick={() => setIsOpen(false)}
-                        className="flex items-center space-x-3 px-4 py-3 text-secondary-700 hover:bg-secondary-50 rounded-xl text-sm font-medium"
-                      >
-                        <item.Icon size={16} className="text-secondary-400" />
-                        <span>{item.label}</span>
-                      </Link>
-                    </motion.div>
-                  ))}
-                </div>
-
-                <div className="px-4 mt-4">
-                  <p className="text-xs font-semibold text-secondary-400 uppercase tracking-wider mb-2">Appearance</p>
-                  <ThemeToggleButton variant="panel" />
                 </div>
 
                 <div className="px-4 mt-3 border-t border-secondary-100 pt-3 space-y-1">

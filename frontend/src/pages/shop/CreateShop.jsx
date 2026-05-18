@@ -18,6 +18,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { shopsApi } from '../../api/shops';
 import { BUSINESS_CATEGORIES } from '../../utils/constants';
+
 import { FaBagShopping, FaWrench, FaStore } from 'react-icons/fa6';
 import { useLocation } from '../../context/LocationContext';
 import PhoneInput from 'react-phone-input-2';
@@ -32,6 +33,8 @@ const CreateShop = () => {
   const [imagePreviews, setImagePreviews] = useState([]);
   const [phone, setPhone] = useState('');
   const [alternatePhone, setAlternatePhone] = useState('');
+  const [phoneTouched, setPhoneTouched] = useState(false);
+  const [customCategory, setCustomCategory] = useState('');
   const [governmentIdFile, setGovernmentIdFile] = useState(null);
   const [governmentIdPreview, setGovernmentIdPreview] = useState(null);
   const [businessHours, setBusinessHours] = useState({
@@ -59,22 +62,68 @@ const CreateShop = () => {
     formState: { errors },
   } = useForm();
 
-  const handleImageChange = (e) => {
+  /* Min: 600×400. Max: 5 MB. Recommended: 1280×720 (16:9) or 1200×900 (4:3). */
+  const MIN_W = 600;
+  const MIN_H = 400;
+  const MAX_BYTES = 5 * 1024 * 1024;
+
+  const checkDimensions = (file) =>
+    new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        if (img.width < MIN_W || img.height < MIN_H) {
+          reject(`Too small (${img.width}×${img.height}px). Minimum ${MIN_W}×${MIN_H}px.`);
+          return;
+        }
+        const ratio = img.width / img.height;
+        if (ratio < 1.2) {
+          reject(`"${file.name}" is portrait/square. Only landscape images (4:3 or 16:9) are allowed for the shop slider.`);
+          return;
+        }
+        if (ratio > 2.4) {
+          reject(`"${file.name}" is too wide. Use 4:3 (1200×900) or 16:9 (1280×720) ratio.`);
+          return;
+        }
+        resolve();
+      };
+      img.onerror = () => reject('Cannot read image.');
+      img.src = url;
+    });
+
+  const handleImageChange = async (e) => {
     const files = Array.from(e.target.files);
     if (files.length + images.length > 5) {
       toast.error('Maximum 5 images allowed');
       return;
     }
 
-    setImages([...images, ...files]);
+    const validFiles = [];
+    const validPreviews = [];
 
-    files.forEach(file => {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setImagePreviews(prev => [...prev, reader.result]);
-      };
-      reader.readAsDataURL(file);
-    });
+    for (const file of files) {
+      if (file.size > MAX_BYTES) {
+        toast.error(`"${file.name}" is too large (max 5 MB).`);
+        continue;
+      }
+      try {
+        await checkDimensions(file);
+        validFiles.push(file);
+        await new Promise((res) => {
+          const reader = new FileReader();
+          reader.onloadend = () => { validPreviews.push(reader.result); res(); };
+          reader.readAsDataURL(file);
+        });
+      } catch (err) {
+        toast.error(`"${file.name}": ${err}`);
+      }
+    }
+
+    if (validFiles.length) {
+      setImages(prev => [...prev, ...validFiles]);
+      setImagePreviews(prev => [...prev, ...validPreviews]);
+    }
   };
 
   const removeImage = (index) => {
@@ -92,18 +141,38 @@ const CreateShop = () => {
 
       // Validate location
       if (!userLocation) {
-        toast.error('Please set your shop location');
+        toast.error('Please detect your shop location first');
+        return;
+      }
+
+      // Validate phone number (not registered with react-hook-form)
+      const cleanPhone = phone.replace(/\D/g, '');
+      if (!phone || cleanPhone.length < 10) {
+        toast.error('Please enter a valid contact number');
+        return;
+      }
+
+      // Validate custom category when "other" is selected
+      if (data.businessCategory === 'other' && !customCategory.trim()) {
+        toast.error('Please describe your business type');
         return;
       }
 
       const formData = new FormData();
-      
+
       // Append form fields
       Object.keys(data).forEach(key => {
         if (key === 'address') {
           Object.keys(data[key]).forEach(addressKey => {
             formData.append(`address[${addressKey}]`, data[key][addressKey]);
           });
+        } else if (key === 'description' && data.businessCategory === 'other' && customCategory.trim()) {
+          // Prepend custom business type to description
+          const baseDesc = data[key] ? data[key].trim() : '';
+          const fullDesc = baseDesc
+            ? `Business type: ${customCategory.trim()}. ${baseDesc}`
+            : `Business type: ${customCategory.trim()}.`;
+          formData.append(key, fullDesc);
         } else {
           formData.append(key, data[key]);
         }
@@ -147,8 +216,8 @@ const CreateShop = () => {
       
       toast.success('Shop created successfully! Pending admin approval.');
       navigate(`/dashboard/my-shops`);
-    } catch (error) {
-      toast.error(error.response?.data?.message || 'Failed to create shop');
+    } catch {
+      // error toast is already shown by the axios response interceptor
     } finally {
       setLoading(false);
     }
@@ -239,6 +308,21 @@ const CreateShop = () => {
                         ))}
                       </select>
                       {errors.businessCategory && <p className="mt-1.5 text-xs font-bold text-red-600">{errors.businessCategory.message}</p>}
+                      {watch('businessCategory') === 'other' && (
+                        <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="mt-3">
+                          <label className="block text-xs font-extrabold text-secondary-500 uppercase tracking-widest mb-2">
+                            Describe Your Business Type <span className="text-red-500">*</span>
+                          </label>
+                          <input
+                            type="text"
+                            value={customCategory}
+                            onChange={(e) => setCustomCategory(e.target.value)}
+                            className="input-field bg-white border-secondary-300 focus:border-primary-500"
+                            placeholder="e.g. Flower Shop, Car Wash, Pet Store..."
+                            maxLength={80}
+                          />
+                        </motion.div>
+                      )}
                     </div>
                   </div>
 
@@ -302,11 +386,18 @@ const CreateShop = () => {
                           Main Hotline <span className="text-red-500">*</span>
                         </label>
                         <PhoneInput
-                          country={'in'} value={phone} onChange={setPhone} inputProps={{ required: true }} containerClass="w-full"
+                          country={'in'}
+                          value={phone}
+                          onChange={(val) => { setPhone(val); setPhoneTouched(true); }}
+                          onBlur={() => setPhoneTouched(true)}
+                          containerClass="w-full"
                           inputClass="!w-full !h-12 !pl-12 !bg-secondary-50 !border-secondary-200 !rounded-xl !font-bold !text-secondary-900 focus:!bg-white focus:!border-emerald-500 focus:!ring-1 focus:!ring-emerald-500"
-                          buttonClass="!border-secondary-200 !rounded-l-xl !bg-secondary-50" dropdownClass="!rounded-xl !shadow-xl"
+                          buttonClass="!border-secondary-200 !rounded-l-xl !bg-secondary-50"
+                          dropdownClass="!rounded-xl !shadow-xl"
                         />
-                        {!phone && <p className="mt-1.5 text-xs font-bold text-red-600">Hotline binding is mandatory.</p>}
+                        {phoneTouched && !phone && (
+                          <p className="mt-1.5 text-xs font-bold text-red-600">Contact number is required.</p>
+                        )}
                       </div>
 
                       <div>
@@ -600,36 +691,80 @@ const CreateShop = () => {
                      <label className="block text-xs font-extrabold text-secondary-700 uppercase tracking-widest mb-1.5">
                        Storefront Assets (Max 5)
                      </label>
-                     <p className="text-xs text-secondary-500 mb-5 font-medium">Clear, bright photos of your exterior and interior boost customer trust significantly.</p>
-                     
+                     <p className="text-xs text-secondary-500 mb-3 font-medium">Clear, bright photos of your exterior and interior boost customer trust significantly.</p>
+
+                     {/* Dimension guidelines */}
+                     <div className="flex flex-wrap gap-2 mb-5">
+                       {[
+                         { label: 'Best', value: '1280 × 720 (16:9)', color: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+                         { label: 'Also good', value: '1200 × 900 (4:3)', color: 'bg-blue-50 text-blue-700 border-blue-200' },
+                         { label: 'Minimum', value: '600 × 400 px', color: 'bg-amber-50 text-amber-700 border-amber-200' },
+                         { label: 'Max size', value: '5 MB / image', color: 'bg-secondary-50 text-secondary-600 border-secondary-200' },
+                         { label: 'Ratio', value: 'Landscape only (no portrait)', color: 'bg-rose-50 text-rose-700 border-rose-200' },
+                       ].map((spec) => (
+                         <span key={spec.label} className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-lg border ${spec.color}`}>
+                           <span className="opacity-60">{spec.label}:</span>
+                           <span>{spec.value}</span>
+                         </span>
+                       ))}
+                     </div>
+
                      <div className="flex items-center justify-center w-full mb-6">
                        <label className="flex flex-col items-center justify-center w-full h-44 border-2 border-dashed border-rose-300 bg-white rounded-2xl cursor-pointer hover:border-rose-500 hover:bg-rose-50 transition-colors shadow-sm relative overflow-hidden group">
-                         <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10 pointer-events-none"></div>
                          <div className="flex flex-col items-center justify-center pt-5 pb-6 relative z-10 group-hover:-translate-y-1 transition-transform">
                            <div className="p-4 bg-rose-100 rounded-full mb-3 shadow-inner group-hover:bg-rose-200 transition-colors">
                              <PhotoIcon className="h-8 w-8 text-rose-600" />
                            </div>
-                           <p className="text-sm font-black text-secondary-800">Add Establishment Photography</p>
-                           <p className="text-[10px] font-bold text-secondary-400 mt-1 uppercase tracking-widest">JPG, PNG sequence max 5MB/asset</p>
+                           <p className="text-sm font-black text-secondary-800">Add Shop Photos</p>
+                           <p className="text-[10px] font-semibold text-secondary-400 mt-1">Landscape · 1280×720 px recommended · 5 MB max</p>
                          </div>
-                         <input type="file" multiple accept="image/*" onChange={handleImageChange} className="hidden" />
+                         <input type="file" multiple accept="image/*,image/webp" onChange={handleImageChange} className="hidden" />
                        </label>
                      </div>
 
                      {/* Previews */}
                      {imagePreviews.length > 0 && (
-                       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
-                         <AnimatePresence>
-                           {imagePreviews.map((preview, index) => (
-                             <motion.div key={preview} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }} className="relative group p-1 bg-white border border-secondary-200 rounded-xl shadow-sm hover:shadow-md transition-all">
-                               <img src={preview} alt="Frame" className="w-full h-24 object-cover rounded-lg opacity-90 group-hover:opacity-100" />
-                               <button type="button" onClick={() => removeImage(index)} className="absolute -top-2 -right-2 bg-secondary-900 text-white rounded-full p-1.5 shadow-xl border-2 border-white hover:bg-red-500 transition-colors hover:scale-110">
-                                 <XMarkIcon className="h-3 w-3" />
-                               </button>
-                               <span className="absolute bottom-2 right-2 px-1.5 py-0.5 bg-secondary-900/80 backdrop-blur-sm text-white text-[9px] font-extrabold rounded shadow-sm border border-white/20">{index + 1}</span>
-                             </motion.div>
-                           ))}
-                         </AnimatePresence>
+                       <div>
+                         <p className="text-[11px] text-secondary-500 font-semibold mb-3 uppercase tracking-wide">
+                           {imagePreviews.length} / 5 photos — preview shown in slider ratio (4:3)
+                         </p>
+                         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                           <AnimatePresence>
+                             {imagePreviews.map((preview, index) => (
+                               <motion.div
+                                 key={preview}
+                                 initial={{ opacity: 0, scale: 0.9 }}
+                                 animate={{ opacity: 1, scale: 1 }}
+                                 exit={{ opacity: 0, scale: 0.9 }}
+                                 className="relative group bg-secondary-900 rounded-xl shadow-sm hover:shadow-md transition-all overflow-hidden border border-secondary-200"
+                               >
+                                 {/* 4:3 aspect ratio container — matches the shop slider */}
+                                 <div className="aspect-[4/3] w-full">
+                                   <img
+                                     src={preview}
+                                     alt={`Shop photo ${index + 1}`}
+                                     className="w-full h-full object-cover"
+                                   />
+                                 </div>
+                                 {index === 0 && (
+                                   <span className="absolute top-2 left-2 bg-primary-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-lg shadow">
+                                     Cover
+                                   </span>
+                                 )}
+                                 <button
+                                   type="button"
+                                   onClick={() => removeImage(index)}
+                                   className="absolute top-2 right-2 bg-black/60 backdrop-blur text-white rounded-full p-1.5 shadow hover:bg-red-500 transition-colors opacity-0 group-hover:opacity-100"
+                                 >
+                                   <XMarkIcon className="h-3.5 w-3.5" />
+                                 </button>
+                                 <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/60 to-transparent px-3 py-2">
+                                   <span className="text-white text-[11px] font-semibold">Photo {index + 1}</span>
+                                 </div>
+                               </motion.div>
+                             ))}
+                           </AnimatePresence>
+                         </div>
                        </div>
                      )}
                    </div>

@@ -12,7 +12,6 @@ import {
   ShoppingBagIcon,
   TruckIcon,
   CheckBadgeIcon,
-  CalendarDaysIcon,
   WrenchScrewdriverIcon,
   ArrowUpOnSquareIcon,
 } from '@heroicons/react/24/outline';
@@ -134,10 +133,7 @@ const ShopDetails = () => {
       categoryLabel ? `Category: ${categoryLabel}` : null,
       locationLabel ? `Location: ${locationLabel}` : null,
       window.location.href,
-    ]
-      .filter(Boolean)
-      .join('\n');
-
+    ].filter(Boolean).join('\n');
     window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank', 'noopener,noreferrer');
   };
 
@@ -187,7 +183,6 @@ const ShopDetails = () => {
       navigate('/login', { state: { from: `/shops/${id}` } });
       return;
     }
-
     try {
       const wasFavorited = isShopFavorited(id);
       await toggleFavoriteShop(id);
@@ -207,20 +202,26 @@ const ShopDetails = () => {
   const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   const today = days[new Date().getDay() === 0 ? 6 : new Date().getDay() - 1];
 
-  // ── Loading ───────────────────────────────────────────────────
+  // ── Loading ──────────────────────────────────────────────────
   if (loading) {
     return (
       <div className="min-h-screen bg-secondary-50">
-        <div className="h-80 bg-secondary-200 animate-pulse" />
-        <div className="container-custom py-8">
-          <div className="grid lg:grid-cols-3 gap-8">
-            <div className="lg:col-span-2 space-y-4">
-              <div className="h-10 bg-secondary-200 rounded-2xl animate-pulse w-2/3" />
-              <div className="h-6 bg-secondary-200 rounded-2xl animate-pulse w-1/2" />
-              <div className="h-40 bg-secondary-200 rounded-2xl animate-pulse" />
+        <div className="bg-white border-b h-14" />
+        <div className="bg-white border-b">
+          <div className="container-custom py-8">
+            <div className="grid lg:grid-cols-2 gap-8">
+              <div className="aspect-[4/3] bg-secondary-200 rounded-2xl animate-pulse" />
+              <div className="space-y-4">
+                <div className="h-8 bg-secondary-200 rounded-xl animate-pulse w-3/4" />
+                <div className="h-5 bg-secondary-200 rounded-xl animate-pulse w-1/2" />
+                <div className="h-5 bg-secondary-200 rounded-xl animate-pulse w-2/3" />
+                <div className="h-20 bg-secondary-200 rounded-xl animate-pulse mt-6" />
+              </div>
             </div>
-            <div className="h-60 bg-secondary-200 rounded-2xl animate-pulse" />
           </div>
+        </div>
+        <div className="container-custom py-6">
+          <div className="h-96 bg-secondary-200 rounded-2xl animate-pulse" />
         </div>
       </div>
     );
@@ -234,10 +235,12 @@ const ShopDetails = () => {
     return true;
   });
   const isFavorited = isShopFavorited(id);
+  const categoryLabel = BUSINESS_CATEGORIES.find(c => c.value === shop.businessCategory)?.label || shop.businessCategory;
 
   return (
     <div className="min-h-screen bg-secondary-50">
-      {/* Back bar */}
+
+      {/* ── Sticky Back Bar ── */}
       <div className="bg-white border-b sticky top-16 z-30 shadow-sm">
         <div className="container-custom py-3 flex items-center justify-between">
           <button
@@ -245,99 +248,98 @@ const ShopDetails = () => {
             className="inline-flex items-center gap-1.5 text-secondary-600 hover:text-primary-600 font-medium text-sm transition-colors"
           >
             <ChevronLeftIcon className="h-4 w-4" />
-            Back to Shops
+            Back
           </button>
+          <p className="text-sm font-semibold text-secondary-800 truncate max-w-[200px] hidden sm:block">{shop.name}</p>
           <div className="flex items-center gap-2">
-            <button onClick={handleShare} className="p-2 rounded-xl bg-secondary-100 hover:bg-secondary-200 transition-colors">
+            <button
+              onClick={handleShare}
+              className="p-2 rounded-xl bg-secondary-100 hover:bg-secondary-200 transition-colors"
+              title="Share"
+            >
               <ShareIcon className="h-4 w-4 text-secondary-600" />
             </button>
             <button
               onClick={handleFavoriteToggle}
-              className={`p-2 rounded-xl transition-colors ${
-                isFavorited ? 'bg-rose-50 text-rose-500' : 'bg-secondary-100 hover:bg-rose-50'
-              }`}
+              className={`p-2 rounded-xl transition-colors ${isFavorited ? 'bg-rose-50 text-rose-500' : 'bg-secondary-100 hover:bg-rose-50'}`}
+              title={isFavorited ? 'Remove from favorites' : 'Add to favorites'}
             >
-              {isFavorited ? (
-                <HeartSolid className="h-4 w-4" />
-              ) : (
-                <HeartIcon className="h-4 w-4 text-secondary-600 hover:text-red-500" />
-              )}
+              {isFavorited
+                ? <HeartSolid className="h-4 w-4 text-rose-500" />
+                : <HeartIcon className="h-4 w-4 text-secondary-600" />}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Image gallery */}
-      <div className="relative h-80 md:h-96 bg-black">
-        <Swiper
-          modules={[Navigation, Pagination]}
-          navigation
-          pagination={{ clickable: true }}
-          className="h-full"
-          onSlideChange={(swiper) => setSelectedImage(swiper.activeIndex)}
-        >
-          {(shop.images?.length > 0 ? shop.images : [{ url: null }]).map((image, idx) => (
-            <SwiperSlide key={idx} className="relative overflow-hidden w-full h-full bg-gray-900">
-              <div
-                className="absolute inset-0 bg-cover bg-center blur-2xl scale-125 opacity-50"
-                style={{ backgroundImage: `url(${getImgUrl(image.url)})` }}
-              />
-              <div className="absolute inset-0 bg-black/30" />
-              <img
-                src={getImgUrl(image.url)}
-                onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
-                alt={`${shop.name} ${idx + 1}`}
-                className="relative w-full h-full object-contain z-10 drop-shadow-2xl"
-              />
-            </SwiperSlide>
-          ))}
-        </Swiper>
-        {shop.status === 'approved' && (
-          <div className="absolute bottom-4 left-4 bg-emerald-500/90 backdrop-blur-sm text-white px-3 py-1.5 rounded-full text-sm font-semibold z-10 flex items-center gap-1.5">
-            <CheckBadgeIcon className="h-4 w-4" /> Verified Shop
-          </div>
-        )}
-        <div className="absolute bottom-4 right-4 bg-black/50 text-white px-3 py-1 rounded-full text-xs z-10">
-          {selectedImage + 1} / {shop.images?.length || 1}
-        </div>
-      </div>
+      {/* ── Hero Section: Image + Info ── */}
+      <div className="bg-white border-b border-secondary-100">
+        <div className="container-custom py-6 md:py-8">
+          <div className="grid lg:grid-cols-2 gap-6 lg:gap-10">
 
-      {/* Content */}
-      <div className="container-custom py-8">
-        <div className="grid lg:grid-cols-3 gap-8">
-          {/* Main */}
-          <div className="lg:col-span-2 space-y-6">
-            {/* Shop header card */}
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-secondary-100">
-              <div className="flex justify-between items-start mb-4">
-                <div>
-                  <h1 className="text-2xl md:text-3xl font-extrabold text-secondary-900 mb-2">{shop.name}</h1>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-sm font-semibold">
-                      {BUSINESS_CATEGORIES.find(c => c.value === shop.businessCategory)?.label || shop.businessCategory}
-                    </span>
-                    {shop.businessType && BIZ_TYPE[shop.businessType] && (
-                      <span className={`px-3 py-1 rounded-full text-xs font-semibold ${BIZ_TYPE[shop.businessType].cls}`}>
-                        {BIZ_TYPE[shop.businessType].label}
-                      </span>
-                    )}
-                    {shop.isHomeServiceAvailable && (
-                      <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-orange-100 text-orange-700">
-                        <FaHouse size={11} /> Home Service
-                      </span>
-                    )}
-                  </div>
+            {/* Left: Image Gallery */}
+            <div className="rounded-2xl overflow-hidden bg-secondary-900 aspect-[4/3] relative">
+              <Swiper
+                modules={[Navigation, Pagination]}
+                navigation
+                pagination={{ clickable: true }}
+                className="h-full"
+                onSlideChange={(swiper) => setSelectedImage(swiper.activeIndex)}
+              >
+                {(shop.images?.length > 0 ? shop.images : [{ url: null }]).map((image, idx) => (
+                  <SwiperSlide key={idx} className="relative overflow-hidden w-full h-full bg-gray-900">
+                    <div
+                      className="absolute inset-0 bg-cover bg-center blur-2xl scale-125 opacity-40"
+                      style={{ backgroundImage: `url(${getImgUrl(image.url)})` }}
+                    />
+                    <div className="absolute inset-0 bg-black/20" />
+                    <img
+                      src={getImgUrl(image.url)}
+                      onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
+                      alt={`${shop.name} ${idx + 1}`}
+                      className="relative w-full h-full object-contain z-10"
+                    />
+                  </SwiperSlide>
+                ))}
+              </Swiper>
+              {shop.status === 'approved' && (
+                <div className="absolute bottom-3 left-3 bg-emerald-500/90 backdrop-blur-sm text-white px-2.5 py-1 rounded-full text-xs font-semibold z-20 flex items-center gap-1">
+                  <CheckBadgeIcon className="h-3.5 w-3.5" /> Verified
                 </div>
-                {distance && (
-                  <div className="text-right flex-shrink-0">
-                    <p className="text-2xl font-extrabold text-primary-600">{distance} km</p>
-                    <p className="text-xs text-secondary-400">from you</p>
-                  </div>
+              )}
+              <div className="absolute bottom-3 right-3 bg-black/50 text-white px-2.5 py-1 rounded-full text-xs z-20">
+                {selectedImage + 1} / {shop.images?.length || 1}
+              </div>
+            </div>
+
+            {/* Right: Shop Info */}
+            <div className="flex flex-col">
+
+              {/* Badges */}
+              <div className="flex flex-wrap gap-2 mb-3">
+                <span className="px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-semibold">
+                  {categoryLabel}
+                </span>
+                {shop.businessType && BIZ_TYPE[shop.businessType] && (
+                  <span className={`px-3 py-1 rounded-full text-xs font-semibold ${BIZ_TYPE[shop.businessType].cls}`}>
+                    {BIZ_TYPE[shop.businessType].label}
+                  </span>
+                )}
+                {shop.isHomeServiceAvailable && (
+                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-orange-100 text-orange-700">
+                    <FaHouse size={10} /> Home Service
+                  </span>
                 )}
               </div>
 
+              {/* Name */}
+              <h1 className="text-2xl md:text-3xl font-extrabold text-secondary-900 leading-tight mb-3">
+                {shop.name}
+              </h1>
+
+              {/* Rating */}
               {shop.rating > 0 && (
-                <div className="flex items-center gap-2 mb-4">
+                <div className="flex items-center gap-2 mb-3">
                   <div className="flex items-center">
                     {[1,2,3,4,5].map(s => (
                       <StarIconSolid key={s} className={`h-4 w-4 ${s <= Math.round(shop.rating) ? 'text-amber-400' : 'text-secondary-200'}`} />
@@ -348,389 +350,378 @@ const ShopDetails = () => {
                 </div>
               )}
 
+              {/* Quick info pills */}
+              <div className="flex flex-wrap gap-2 mb-4">
+                {distance && (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary-50 text-primary-700 rounded-full text-sm font-semibold">
+                    <MapPinIcon className="h-3.5 w-3.5" /> {distance} km away
+                  </span>
+                )}
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-secondary-100 text-secondary-700 rounded-full text-sm">
+                  <ClockIcon className="h-3.5 w-3.5" /> {getDayStatus(today) || 'Hours not set'}
+                </span>
+                {shop.isDeliveryAvailable && (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-full text-sm font-medium">
+                    <TruckIcon className="h-3.5 w-3.5" /> Delivery available
+                  </span>
+                )}
+              </div>
+
+              {/* Address */}
+              {(shop.address?.city || shop.address?.fullAddress) && (
+                <p className="flex items-start gap-1.5 text-sm text-secondary-600 mb-4">
+                  <MapPinIcon className="h-4 w-4 text-secondary-400 flex-shrink-0 mt-0.5" />
+                  <span>{shop.address?.fullAddress || `${shop.address?.street ? shop.address.street + ', ' : ''}${shop.address?.city}, ${shop.address?.state}`}</span>
+                </p>
+              )}
+
+              {/* Stats row */}
+              {(shop.businessType !== 'service_center' || services.length > 0) && (
+                <div className="flex gap-5 mb-5 pb-5 border-b border-secondary-100">
+                  {shop.businessType !== 'service_center' && (
+                    <div>
+                      <p className="text-xl font-extrabold text-secondary-900">{products.length}</p>
+                      <p className="text-xs text-secondary-500 mt-0.5">Products</p>
+                    </div>
+                  )}
+                  {services.length > 0 && (
+                    <div>
+                      <p className="text-xl font-extrabold text-secondary-900">{services.length}</p>
+                      <p className="text-xs text-secondary-500 mt-0.5">Services</p>
+                    </div>
+                  )}
+                  {shop.totalRatings > 0 && (
+                    <div>
+                      <p className="text-xl font-extrabold text-secondary-900">{shop.totalRatings}</p>
+                      <p className="text-xs text-secondary-500 mt-0.5">Reviews</p>
+                    </div>
+                  )}
+                </div>
+              )}
+
               {/* Action buttons */}
-              <div className="flex flex-wrap gap-3">
+              <div className="flex flex-wrap gap-2 mt-auto">
                 <a
                   href={`tel:${shop.contactNumber}`}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary-600 text-white rounded-xl font-semibold text-sm hover:bg-primary-700 transition-colors shadow-md shadow-primary-500/20"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary-600 text-white rounded-xl font-semibold text-sm hover:bg-primary-700 transition-colors shadow-md shadow-primary-500/20"
                 >
-                  <PhoneIcon className="h-4 w-4" />
-                  Call Shop
+                  <PhoneIcon className="h-4 w-4" /> Call
                 </a>
                 <a
                   href={`https://maps.google.com/?q=${shop.location.coordinates[1]},${shop.location.coordinates[0]}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 border-2 border-primary-200 text-primary-600 rounded-xl font-semibold text-sm hover:border-primary-400 hover:bg-primary-50 transition-all"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 border-2 border-secondary-200 text-secondary-700 rounded-xl font-semibold text-sm hover:border-primary-300 hover:text-primary-600 hover:bg-primary-50 transition-all"
                 >
-                  <MapPinIcon className="h-4 w-4" />
-                  Get Directions
+                  <MapPinIcon className="h-4 w-4" /> Directions
                 </a>
                 <button
+                  onClick={handleWhatsApp}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#25D366] text-white rounded-xl font-semibold text-sm hover:bg-[#1ebe5d] transition-colors"
+                >
+                  <FaComments size={14} /> WhatsApp
+                </button>
+                <button
                   onClick={handleFavoriteToggle}
-                  className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm transition-colors ${
-                    isFavorited
-                      ? 'bg-rose-50 text-rose-600 border border-rose-200'
-                      : 'border-2 border-rose-200 text-rose-600 hover:bg-rose-50'
+                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm transition-colors ${
+                    isFavorited ? 'bg-rose-50 text-rose-600 border border-rose-200' : 'border-2 border-secondary-200 text-secondary-700 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600'
                   }`}
                 >
                   {isFavorited ? <HeartSolid className="h-4 w-4" /> : <HeartIcon className="h-4 w-4" />}
-                  {isFavorited ? 'Saved to Favorites' : 'Save Shop'}
+                  {isFavorited ? 'Saved' : 'Save'}
                 </button>
                 <button
                   onClick={handleWhatsAppShare}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 border border-[#25D366] text-[#128C4A] rounded-xl font-semibold text-sm hover:bg-[#25D366]/10 transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 border border-[#25D366] text-[#128C4A] rounded-xl font-semibold text-sm hover:bg-[#25D366]/10 transition-colors"
                 >
-                  <ArrowUpOnSquareIcon className="h-4 w-4" />
-                  Share via WhatsApp
+                  <ArrowUpOnSquareIcon className="h-4 w-4" /> Share
                 </button>
-                <button
-                  onClick={handleWhatsApp}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#25D366] text-white rounded-xl font-semibold text-sm hover:bg-[#1ebe5d] transition-colors"
-                >
-                  <FaComments size={15} />
-                  Chat on WhatsApp
-                </button>
-                {/* Create List Order button — only for shops with products */}
                 {shop.businessType !== 'service_center' && products.length > 0 && (
                   <button
                     onClick={handleOpenListModal}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-purple-600 to-primary-600 text-white rounded-xl font-bold text-sm hover:opacity-90 transition-all shadow-md shadow-purple-500/20"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-purple-600 to-primary-600 text-white rounded-xl font-bold text-sm hover:opacity-90 transition-all shadow-md shadow-purple-500/20"
                   >
-                    <FaClipboardList size={14} />
-                    Create List Order
+                    <FaClipboardList size={13} /> List Order
                   </button>
                 )}
-              </div>
-            </div>
-
-            {/* Tabs */}
-            <div className="bg-white rounded-2xl shadow-sm border border-secondary-100 overflow-hidden">
-              {/* Tab nav — pills */}
-              <div className="flex items-center gap-2 p-4 border-b border-secondary-100 overflow-x-auto scrollbar-hide">
-                {visibleTabs.map(tab => (
-                  <button
-                    key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`flex-shrink-0 flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 ${
-                      activeTab === tab.id
-                        ? 'bg-primary-600 text-white shadow-md shadow-primary-500/30'
-                        : 'bg-secondary-100 text-secondary-600 hover:bg-secondary-200'
-                    }`}
-                  >
-                    <tab.icon className="h-4 w-4" />
-                    {tab.label}
-                    {tab.id === 'products' && products.length > 0 && (
-                      <span className={`ml-1 text-xs px-1.5 py-0.5 rounded-full font-bold ${activeTab === tab.id ? 'bg-white/20' : 'bg-secondary-200'}`}>
-                        {products.length}
-                      </span>
-                    )}
-                    {tab.id === 'services' && services.length > 0 && (
-                      <span className={`ml-1 text-xs px-1.5 py-0.5 rounded-full font-bold ${activeTab === tab.id ? 'bg-white/20' : 'bg-secondary-200'}`}>
-                        {services.length}
-                      </span>
-                    )}
-                  </button>
-                ))}
-              </div>
-
-              <div className="p-6">
-                <AnimatePresence mode="wait">
-                  {/* Products */}
-                  {activeTab === 'products' && (
-                    <motion.div key="products" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                      {products.length === 0 ? (
-                        <div className="text-center py-12 text-secondary-400">
-                          <ShoppingBagIcon className="h-12 w-12 mx-auto mb-3 opacity-50" />
-                          <p>No products available yet</p>
-                        </div>
-                      ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          {products.map((product) => (
-                            <motion.div
-                              key={product._id}
-                              whileHover={{ y: -2 }}
-                              className="flex space-x-3 p-4 rounded-xl border border-secondary-100 hover:border-primary-200 hover:shadow-md transition-all duration-200 bg-white group"
-                            >
-                              <div className="relative flex-shrink-0">
-                                <img
-                                  src={getImgUrl(product.images?.[0]?.url)}
-                                  alt={product.name}
-                                  className="w-20 h-20 object-cover rounded-xl"
-                                  onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
-                                />
-                                {!product.isInStock && (
-                                  <div className="absolute inset-0 bg-black/50 rounded-xl flex items-center justify-center">
-                                    <span className="text-white text-xs font-bold">Out of Stock</span>
-                                  </div>
-                                )}
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <Link to={`/products/${product._id}`} className="font-semibold text-secondary-900 hover:text-primary-600 transition-colors block truncate">
-                                  {product.name}
-                                </Link>
-                                {product.quantity && (
-                                  <p className="text-xs text-secondary-400 mt-0.5">{product.quantity} {product.unit}</p>
-                                )}
-                                <div className="flex items-center gap-2 mt-1.5">
-                                  <span className="text-primary-600 font-bold">{formatCurrency(product.price)}</span>
-                                  {product.mrp > product.price && (
-                                    <span className="text-xs text-secondary-400 line-through">{formatCurrency(product.mrp)}</span>
-                                  )}
-                                </div>
-                                <div className="flex gap-2 mt-2.5">
-                                  <Link
-                                    to={`/products/${product._id}`}
-                                    className="flex-1 px-2 py-1.5 border border-primary-200 text-primary-600 text-xs rounded-lg text-center hover:bg-primary-50 font-medium transition-colors"
-                                  >
-                                    Details
-                                  </Link>
-                                  <button
-                                    onClick={() => handleAddToCart(product)}
-                                    disabled={!product.isInStock}
-                                    className="flex-1 px-2 py-1.5 bg-primary-600 text-white text-xs rounded-lg hover:bg-primary-700 font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-                                  >
-                                    Add to Cart
-                                  </button>
-                                </div>
-                              </div>
-                            </motion.div>
-                          ))}
-                        </div>
-                      )}
-                    </motion.div>
-                  )}
-
-                  {/* Services */}
-                  {activeTab === 'services' && (
-                    <motion.div key="services" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                      {services.length === 0 ? (
-                        <div className="text-center py-12 text-secondary-400">
-                          <WrenchScrewdriverIcon className="h-12 w-12 mx-auto mb-3 opacity-50" />
-                          <p>No services listed yet</p>
-                        </div>
-                      ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          {services.map((service) => {
-                            const effectivePrice = service.discountPrice && service.discountPrice < service.basePrice
-                              ? service.discountPrice : service.basePrice;
-                            const hasDiscount = service.discountPrice && service.discountPrice < service.basePrice;
-                            return (
-                              <motion.div
-                                key={service._id}
-                                whileHover={{ y: -2 }}
-                                className="p-4 rounded-xl border border-purple-100 bg-gradient-to-br from-white to-purple-50 hover:shadow-md transition-all duration-200"
-                              >
-                                <div className="flex items-start justify-between mb-2">
-                                  <div className="flex items-center gap-2">
-                                    {React.createElement(SERVICE_ICONS[service.category] || FaScrewdriverWrench, { size: 20, className: 'text-purple-500' })}
-                                    <div>
-                                      <h3 className="font-semibold text-secondary-900 leading-tight">{service.name}</h3>
-                                      <span className="text-xs text-purple-600 capitalize">{service.category}</span>
-                                    </div>
-                                  </div>
-                                  <span className={`text-xs px-2 py-1 rounded-full font-medium flex-shrink-0 ${
-                                    service.serviceType === 'home_service' ? 'bg-orange-100 text-orange-700' :
-                                    service.serviceType === 'both' ? 'bg-green-100 text-green-700' :
-                                    'bg-blue-100 text-blue-700'
-                                  }`}>
-                                    {service.serviceType === 'home_service' ? 'Home' :
-                                     service.serviceType === 'both' ? 'Home+Visit' : 'Visit'}
-                                  </span>
-                                </div>
-                                {service.description && (
-                                  <p className="text-xs text-secondary-500 mb-3 line-clamp-2">{service.description}</p>
-                                )}
-                                <div className="flex items-center justify-between">
-                                  <div>
-                                    <div className="flex items-center gap-1.5">
-                                      <span className="text-primary-600 font-bold text-lg">₹{effectivePrice.toLocaleString('en-IN')}</span>
-                                      {hasDiscount && (
-                                        <span className="text-xs text-secondary-400 line-through">₹{service.basePrice.toLocaleString('en-IN')}</span>
-                                      )}
-                                    </div>
-                                    <p className="text-xs text-secondary-400 flex items-center gap-1 mt-0.5">
-                                      <ClockIcon className="h-3 w-3" /> {service.durationMinutes} min
-                                    </p>
-                                  </div>
-                                  <div className="flex flex-col gap-1.5 items-end">
-                                    <Link
-                                      to={`/services/${service._id}`}
-                                      className="px-4 py-1.5 border border-primary-200 text-primary-600 text-xs rounded-lg hover:bg-primary-50 font-medium"
-                                    >
-                                      Details
-                                    </Link>
-                                    <Link
-                                      to={`/book/${shop._id}/${service._id}`}
-                                      className="px-4 py-1.5 bg-primary-600 text-white text-xs rounded-lg hover:bg-primary-700 font-medium"
-                                    >
-                                      Book Now
-                                    </Link>
-                                  </div>
-                                </div>
-                              </motion.div>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </motion.div>
-                  )}
-
-                  {/* About */}
-                  {activeTab === 'about' && (
-                    <motion.div key="about" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-6">
-                      {shop.description && (
-                        <div className="p-4 bg-secondary-50 rounded-xl">
-                          <h3 className="font-semibold text-secondary-900 mb-2">About</h3>
-                          <p className="text-secondary-600 text-sm leading-relaxed">{shop.description}</p>
-                        </div>
-                      )}
-                      <div className="grid sm:grid-cols-2 gap-4">
-                        <div className="p-4 bg-secondary-50 rounded-xl">
-                          <h3 className="font-semibold text-secondary-900 mb-2">Location</h3>
-                          <p className="text-secondary-600 text-sm">{shop.address?.fullAddress || `${shop.address?.street}, ${shop.address?.city}`}</p>
-                        </div>
-                        <div className="p-4 bg-secondary-50 rounded-xl">
-                          <h3 className="font-semibold text-secondary-900 mb-2">Contact</h3>
-                          <p className="text-secondary-600 text-sm">{shop.contactNumber}</p>
-                          {shop.alternateNumber && <p className="text-secondary-600 text-sm">{shop.alternateNumber}</p>}
-                          {shop.email && <p className="text-secondary-600 text-sm">{shop.email}</p>}
-                        </div>
-                      </div>
-
-                      <div className="p-4 bg-secondary-50 rounded-xl">
-                        <h3 className="font-semibold text-secondary-900 mb-3 flex items-center gap-2">
-                          <ClockIcon className="h-4 w-4" /> Business Hours
-                        </h3>
-                        <div className="space-y-2">
-                          {days.map((day) => (
-                            <div key={day} className={`flex justify-between text-sm py-1.5 px-2 rounded-lg ${day === today ? 'bg-primary-50 font-semibold' : ''}`}>
-                              <span className={day === today ? 'text-primary-700' : 'text-secondary-600'}>{day}</span>
-                              <span className={day === today ? 'text-primary-600' : 'text-secondary-500'}>{getDayStatus(day)}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-
-                      {shop.isDeliveryAvailable && (
-                        <div className="p-4 bg-emerald-50 border border-emerald-100 rounded-xl">
-                          <div className="flex items-center gap-2 mb-1">
-                            <TruckIcon className="h-5 w-5 text-emerald-600" />
-                            <h3 className="font-semibold text-emerald-800">Delivery Available</h3>
-                          </div>
-                          <p className="text-sm text-emerald-700">
-                            Within {shop.deliveryRadius} km
-                            {shop.minOrderAmount > 0 && ` • Min order: ${formatCurrency(shop.minOrderAmount)}`}
-                          </p>
-                        </div>
-                      )}
-
-                      {shop.gstNumber && (
-                        <p className="text-sm text-secondary-500">GST: {shop.gstNumber}</p>
-                      )}
-                    </motion.div>
-                  )}
-
-                  {/* Reviews */}
-                  {activeTab === 'reviews' && (
-                    <motion.div key="reviews" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                      <div className="text-center py-12 text-secondary-400">
-                        <StarIcon className="h-12 w-12 mx-auto mb-3 opacity-50" />
-                        <p className="font-medium">Reviews coming soon</p>
-                        <p className="text-sm mt-1">Be the first to rate this shop!</p>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
               </div>
             </div>
           </div>
+        </div>
+      </div>
 
-          {/* Sidebar */}
-          <div className="lg:col-span-1 space-y-4">
-            {/* Owner actions */}
-            {user && user._id === shop.owner && (
-              <div className="bg-white rounded-2xl p-5 shadow-sm border border-secondary-100">
-                <h3 className="font-bold text-secondary-900 mb-4 text-sm uppercase tracking-wider">Owner Actions</h3>
-                <div className="space-y-2">
-                  {[
-                    { to: `/dashboard/edit-shop/${shop._id}`, label: 'Edit Shop', primary: true },
-                    { to: `/dashboard/shop/${shop._id}/create-product`, label: 'Add Inventory' },
-                    { to: `/dashboard/shop/${shop._id}/inventory`, label: 'Manage Inventory' },
-                    { to: `/dashboard/shop/${shop._id}/orders`, label: 'View Orders' },
-                    { to: `/dashboard/shop/${shop._id}/services`, label: 'Manage Services' },
-                  ].map((item) => (
-                    <Link
-                      key={item.to}
-                      to={item.to}
-                      className={`block w-full px-4 py-2.5 text-center rounded-xl text-sm font-semibold transition-all ${
-                        item.primary
-                          ? 'bg-primary-600 text-white hover:bg-primary-700'
-                          : 'border border-secondary-200 text-secondary-700 hover:border-primary-300 hover:text-primary-600 hover:bg-primary-50'
-                      }`}
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
+      {/* ── Content Area ── */}
+      <div className="container-custom py-6 space-y-4">
 
-            {/* Quick info */}
-            <div className="bg-white rounded-2xl p-5 shadow-sm border border-secondary-100">
-              <h3 className="font-bold text-secondary-900 mb-4 text-sm uppercase tracking-wider">Quick Info</h3>
-              <div className="space-y-4">
-                <div className="flex items-start gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-primary-50 flex items-center justify-center flex-shrink-0">
-                    <MapPinIcon className="h-5 w-5 text-primary-600" />
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold text-secondary-500 uppercase tracking-wider">Location</p>
-                    <p className="text-sm text-secondary-700 mt-0.5">{shop.address?.city}, {shop.address?.state}</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-amber-50 flex items-center justify-center flex-shrink-0">
-                    <ClockIcon className="h-5 w-5 text-amber-600" />
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold text-secondary-500 uppercase tracking-wider">Today</p>
-                    <p className="text-sm text-secondary-700 mt-0.5">{getDayStatus(today) || 'Hours not set'}</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-blue-50 flex items-center justify-center flex-shrink-0">
-                    <ShoppingBagIcon className="h-5 w-5 text-blue-600" />
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold text-secondary-500 uppercase tracking-wider">Products</p>
-                    <p className="text-sm text-secondary-700 mt-0.5">{products.length} items available</p>
-                  </div>
-                </div>
-                {services.length > 0 && (
-                  <div className="flex items-start gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-purple-50 flex items-center justify-center flex-shrink-0">
-                      <WrenchScrewdriverIcon className="h-5 w-5 text-purple-600" />
-                    </div>
-                    <div>
-                      <p className="text-xs font-semibold text-secondary-500 uppercase tracking-wider">Services</p>
-                      <p className="text-sm text-secondary-700 mt-0.5">{services.length} services listed</p>
-                    </div>
-                  </div>
-                )}
-                {shop.isDeliveryAvailable && (
-                  <div className="flex items-start gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-emerald-50 flex items-center justify-center flex-shrink-0">
-                      <TruckIcon className="h-5 w-5 text-emerald-600" />
-                    </div>
-                    <div>
-                      <p className="text-xs font-semibold text-secondary-500 uppercase tracking-wider">Delivery</p>
-                      <p className="text-sm text-secondary-700 mt-0.5">Within {shop.deliveryRadius} km</p>
-                    </div>
-                  </div>
-                )}
-              </div>
+        {/* Owner Actions */}
+        {user && user._id === shop.owner && (
+          <div className="bg-white rounded-2xl p-4 shadow-sm border border-secondary-100">
+            <p className="text-xs font-bold text-secondary-500 uppercase tracking-wider mb-3">Owner Actions</p>
+            <div className="flex flex-wrap gap-2">
+              {[
+                { to: `/dashboard/edit-shop/${shop._id}`, label: 'Edit Shop', primary: true },
+                { to: `/dashboard/shop/${shop._id}/create-product`, label: 'Add Inventory' },
+                { to: `/dashboard/shop/${shop._id}/inventory`, label: 'Manage Inventory' },
+                { to: `/dashboard/shop/${shop._id}/orders`, label: 'View Orders' },
+                { to: `/dashboard/shop/${shop._id}/services`, label: 'Manage Services' },
+              ].map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className={`px-4 py-2 text-sm font-semibold rounded-xl transition-all ${
+                    item.primary
+                      ? 'bg-primary-600 text-white hover:bg-primary-700 shadow-sm shadow-primary-500/20'
+                      : 'border border-secondary-200 text-secondary-700 hover:border-primary-300 hover:text-primary-600 hover:bg-primary-50'
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              ))}
             </div>
+          </div>
+        )}
+
+        {/* Tabs + Content */}
+        <div className="bg-white rounded-2xl shadow-sm border border-secondary-100 overflow-hidden">
+          {/* Tab nav */}
+          <div className="flex items-center gap-2 p-4 border-b border-secondary-100 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
+            {visibleTabs.map(tab => (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex-shrink-0 flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 ${
+                  activeTab === tab.id
+                    ? 'bg-primary-600 text-white shadow-md shadow-primary-500/25'
+                    : 'bg-secondary-100 text-secondary-600 hover:bg-secondary-200'
+                }`}
+              >
+                <tab.icon className="h-4 w-4" />
+                {tab.label}
+                {tab.id === 'products' && products.length > 0 && (
+                  <span className={`text-xs px-1.5 py-0.5 rounded-full font-bold ${activeTab === tab.id ? 'bg-white/20' : 'bg-secondary-200'}`}>
+                    {products.length}
+                  </span>
+                )}
+                {tab.id === 'services' && services.length > 0 && (
+                  <span className={`text-xs px-1.5 py-0.5 rounded-full font-bold ${activeTab === tab.id ? 'bg-white/20' : 'bg-secondary-200'}`}>
+                    {services.length}
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+
+          <div className="p-6">
+            <AnimatePresence mode="wait">
+
+              {/* Products */}
+              {activeTab === 'products' && (
+                <motion.div key="products" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                  {products.length === 0 ? (
+                    <div className="text-center py-16 text-secondary-400">
+                      <ShoppingBagIcon className="h-12 w-12 mx-auto mb-3 opacity-50" />
+                      <p className="font-medium">No products available yet</p>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {products.map((product) => (
+                        <motion.div
+                          key={product._id}
+                          whileHover={{ y: -2 }}
+                          className="flex flex-col rounded-xl border border-secondary-100 hover:border-primary-200 hover:shadow-md transition-all duration-200 bg-white overflow-hidden group"
+                        >
+                          <div className="relative">
+                            <img
+                              src={getImgUrl(product.images?.[0]?.url)}
+                              alt={product.name}
+                              className="w-full h-36 object-cover group-hover:scale-105 transition-transform duration-500"
+                              onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
+                            />
+                            {!product.isInStock && (
+                              <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                                <span className="text-white text-xs font-bold px-3 py-1 bg-black/60 rounded-full">Out of Stock</span>
+                              </div>
+                            )}
+                            {product.mrp > product.price && (
+                              <span className="absolute top-2 right-2 bg-rose-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
+                                {Math.round((1 - product.price / product.mrp) * 100)}% off
+                              </span>
+                            )}
+                          </div>
+                          <div className="p-3 flex flex-col flex-1">
+                            <Link to={`/products/${product._id}`} className="font-semibold text-secondary-900 hover:text-primary-600 transition-colors text-sm leading-snug mb-1 line-clamp-2">
+                              {product.name}
+                            </Link>
+                            {product.quantity && (
+                              <p className="text-xs text-secondary-400 mb-2">{product.quantity} {product.unit}</p>
+                            )}
+                            <div className="flex items-center gap-2 mb-3 mt-auto">
+                              <span className="text-primary-600 font-bold">{formatCurrency(product.price)}</span>
+                              {product.mrp > product.price && (
+                                <span className="text-xs text-secondary-400 line-through">{formatCurrency(product.mrp)}</span>
+                              )}
+                            </div>
+                            <div className="flex gap-2">
+                              <Link
+                                to={`/products/${product._id}`}
+                                className="flex-1 py-1.5 border border-primary-200 text-primary-600 text-xs rounded-lg text-center hover:bg-primary-50 font-medium transition-colors"
+                              >
+                                Details
+                              </Link>
+                              <button
+                                onClick={() => handleAddToCart(product)}
+                                disabled={!product.isInStock}
+                                className="flex-1 py-1.5 bg-primary-600 text-white text-xs rounded-lg hover:bg-primary-700 font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                              >
+                                Add to Cart
+                              </button>
+                            </div>
+                          </div>
+                        </motion.div>
+                      ))}
+                    </div>
+                  )}
+                </motion.div>
+              )}
+
+              {/* Services */}
+              {activeTab === 'services' && (
+                <motion.div key="services" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                  {services.length === 0 ? (
+                    <div className="text-center py-16 text-secondary-400">
+                      <WrenchScrewdriverIcon className="h-12 w-12 mx-auto mb-3 opacity-50" />
+                      <p className="font-medium">No services listed yet</p>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {services.map((service) => {
+                        const effectivePrice = service.discountPrice && service.discountPrice < service.basePrice
+                          ? service.discountPrice : service.basePrice;
+                        const hasDiscount = service.discountPrice && service.discountPrice < service.basePrice;
+                        return (
+                          <motion.div
+                            key={service._id}
+                            whileHover={{ y: -2 }}
+                            className="p-4 rounded-xl border border-purple-100 bg-gradient-to-br from-white to-purple-50 hover:shadow-md transition-all duration-200"
+                          >
+                            <div className="flex items-start justify-between mb-2">
+                              <div className="flex items-center gap-2">
+                                {React.createElement(SERVICE_ICONS[service.category] || FaScrewdriverWrench, { size: 18, className: 'text-purple-500 flex-shrink-0' })}
+                                <div>
+                                  <h3 className="font-semibold text-secondary-900 leading-tight text-sm">{service.name}</h3>
+                                  <span className="text-xs text-purple-600 capitalize">{service.category}</span>
+                                </div>
+                              </div>
+                              <span className={`text-xs px-2 py-0.5 rounded-full font-medium flex-shrink-0 ${
+                                service.serviceType === 'home_service' ? 'bg-orange-100 text-orange-700' :
+                                service.serviceType === 'both' ? 'bg-green-100 text-green-700' :
+                                'bg-blue-100 text-blue-700'
+                              }`}>
+                                {service.serviceType === 'home_service' ? 'Home' :
+                                 service.serviceType === 'both' ? 'Home+Visit' : 'Visit'}
+                              </span>
+                            </div>
+                            {service.description && (
+                              <p className="text-xs text-secondary-500 mb-3 line-clamp-2">{service.description}</p>
+                            )}
+                            <div className="flex items-center justify-between mt-3">
+                              <div>
+                                <div className="flex items-center gap-1.5">
+                                  <span className="text-primary-600 font-bold">₹{effectivePrice.toLocaleString('en-IN')}</span>
+                                  {hasDiscount && (
+                                    <span className="text-xs text-secondary-400 line-through">₹{service.basePrice.toLocaleString('en-IN')}</span>
+                                  )}
+                                </div>
+                                <p className="text-xs text-secondary-400 flex items-center gap-1 mt-0.5">
+                                  <ClockIcon className="h-3 w-3" /> {service.durationMinutes} min
+                                </p>
+                              </div>
+                              <div className="flex flex-col gap-1.5 items-end">
+                                <Link
+                                  to={`/services/${service._id}`}
+                                  className="px-3 py-1.5 border border-primary-200 text-primary-600 text-xs rounded-lg hover:bg-primary-50 font-medium"
+                                >
+                                  Details
+                                </Link>
+                                <Link
+                                  to={`/book/${shop._id}/${service._id}`}
+                                  className="px-3 py-1.5 bg-primary-600 text-white text-xs rounded-lg hover:bg-primary-700 font-medium"
+                                >
+                                  Book Now
+                                </Link>
+                              </div>
+                            </div>
+                          </motion.div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </motion.div>
+              )}
+
+              {/* About */}
+              {activeTab === 'about' && (
+                <motion.div key="about" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-5">
+                  {shop.description && (
+                    <div className="p-4 bg-secondary-50 rounded-xl">
+                      <h3 className="font-semibold text-secondary-900 mb-2">About</h3>
+                      <p className="text-secondary-600 text-sm leading-relaxed">{shop.description}</p>
+                    </div>
+                  )}
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div className="p-4 bg-secondary-50 rounded-xl">
+                      <h3 className="font-semibold text-secondary-900 mb-2">Location</h3>
+                      <p className="text-secondary-600 text-sm">{shop.address?.fullAddress || `${shop.address?.street}, ${shop.address?.city}`}</p>
+                    </div>
+                    <div className="p-4 bg-secondary-50 rounded-xl">
+                      <h3 className="font-semibold text-secondary-900 mb-2">Contact</h3>
+                      <p className="text-secondary-600 text-sm">{shop.contactNumber}</p>
+                      {shop.alternateNumber && <p className="text-secondary-600 text-sm">{shop.alternateNumber}</p>}
+                      {shop.email && <p className="text-secondary-600 text-sm">{shop.email}</p>}
+                    </div>
+                  </div>
+                  <div className="p-4 bg-secondary-50 rounded-xl">
+                    <h3 className="font-semibold text-secondary-900 mb-3 flex items-center gap-2">
+                      <ClockIcon className="h-4 w-4" /> Business Hours
+                    </h3>
+                    <div className="space-y-1.5">
+                      {days.map((day) => (
+                        <div key={day} className={`flex justify-between text-sm py-1.5 px-2 rounded-lg ${day === today ? 'bg-primary-50 font-semibold' : ''}`}>
+                          <span className={day === today ? 'text-primary-700' : 'text-secondary-600'}>{day}</span>
+                          <span className={day === today ? 'text-primary-600' : 'text-secondary-500'}>{getDayStatus(day)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  {shop.isDeliveryAvailable && (
+                    <div className="p-4 bg-emerald-50 border border-emerald-100 rounded-xl">
+                      <div className="flex items-center gap-2 mb-1">
+                        <TruckIcon className="h-5 w-5 text-emerald-600" />
+                        <h3 className="font-semibold text-emerald-800">Delivery Available</h3>
+                      </div>
+                      <p className="text-sm text-emerald-700">
+                        Within {shop.deliveryRadius} km
+                        {shop.minOrderAmount > 0 && ` • Min order: ${formatCurrency(shop.minOrderAmount)}`}
+                      </p>
+                    </div>
+                  )}
+                  {shop.gstNumber && (
+                    <p className="text-sm text-secondary-500 px-1">GST: {shop.gstNumber}</p>
+                  )}
+                </motion.div>
+              )}
+
+              {/* Reviews */}
+              {activeTab === 'reviews' && (
+                <motion.div key="reviews" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                  <div className="text-center py-16 text-secondary-400">
+                    <StarIcon className="h-12 w-12 mx-auto mb-3 opacity-50" />
+                    <p className="font-medium">Reviews coming soon</p>
+                    <p className="text-sm mt-1">Be the first to rate this shop!</p>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </div>
       </div>

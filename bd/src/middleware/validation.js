@@ -127,16 +127,11 @@ export const createShopValidation = [
     .withMessage('Please provide a valid GST number'),
   body('businessCategory')
     .isIn([
-      'grocery',
-      'electronics',
-      'fashion',
-      'pharmacy',
-      'restaurant',
-      'bakery',
-      'stationery',
-      'hardware',
-      'furniture',
-      'other',
+      'grocery', 'dairy', 'electronics', 'mobile_accessories', 'fashion', 'textile',
+      'footwear', 'pharmacy', 'ayurveda', 'health_fitness', 'baby_products',
+      'personal_care', 'restaurant', 'bakery', 'paan_tobacco', 'stationery',
+      'hardware', 'furniture', 'jewellery', 'vegetables_fruits', 'meat_seafood',
+      'salon', 'other',
     ])
     .withMessage('Please select a valid business category'),
   body('location.latitude')
