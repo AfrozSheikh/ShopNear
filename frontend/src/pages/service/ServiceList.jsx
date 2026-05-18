@@ -5,11 +5,12 @@ import { PlusIcon, PencilIcon, TrashIcon, ScissorsIcon } from '@heroicons/react/
 import { servicesApi } from '../../api/services';
 import { shopsApi } from '../../api/shops';
 import toast from 'react-hot-toast';
+import { FaScissors, FaWrench, FaShirt, FaBolt, FaDroplet, FaBroom, FaBook, FaHeartPulse, FaDumbbell, FaCamera, FaScrewdriverWrench } from 'react-icons/fa6';
 
 const SERVICE_CATEGORY_ICONS = {
-  salon: '✂️', repair: '🔧', tailoring: '🧵', electrical: '⚡',
-  plumbing: '🔩', cleaning: '🧹', tutoring: '📚', healthcare: '🏥',
-  fitness: '💪', photography: '📷', other: '🛠️',
+  salon: FaScissors, repair: FaWrench, tailoring: FaShirt, electrical: FaBolt,
+  plumbing: FaDroplet, cleaning: FaBroom, tutoring: FaBook, healthcare: FaHeartPulse,
+  fitness: FaDumbbell, photography: FaCamera, other: FaScrewdriverWrench,
 };
 
 const ServiceList = () => {
@@ -89,7 +90,7 @@ const ServiceList = () => {
           animate={{ opacity: 1, y: 0 }}
           className="text-center py-20 bg-white rounded-2xl border border-secondary-100"
         >
-          <div className="text-6xl mb-4">🛠️</div>
+          <div className="flex items-center justify-center mb-4 text-secondary-300"><FaScrewdriverWrench size={48} /></div>
           <h3 className="text-xl font-semibold text-secondary-700 mb-2">No Services Yet</h3>
           <p className="text-secondary-500 mb-6">Start adding services that you offer to customers.</p>
           <Link
@@ -110,7 +111,7 @@ const ServiceList = () => {
             >
               <div className="flex justify-between items-start mb-3">
                 <div className="flex items-center gap-3">
-                  <span className="text-3xl">{SERVICE_CATEGORY_ICONS[service.category] || '🛠️'}</span>
+                  <div className="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center text-purple-500">{React.createElement(SERVICE_CATEGORY_ICONS[service.category] || FaScrewdriverWrench, { size: 18 })}</div>
                   <div>
                     <h3 className="font-semibold text-secondary-900">{service.name}</h3>
                     <span className="text-xs text-secondary-500 capitalize">{service.category} • {service.durationMinutes} min</span>

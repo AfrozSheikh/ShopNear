@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import api from '../../services/api';
 import toast from 'react-hot-toast';
+import { FaClipboardList, FaHourglassHalf, FaCircleCheck, FaGears, FaTruck, FaBoxOpen, FaPartyPopper, FaCircleXmark } from 'react-icons/fa6';
 import { format } from 'date-fns';
 import {
   EyeIcon,
@@ -61,14 +62,14 @@ function ShopOrders() {
   };
 
   const statusTabs = [
-    { value: 'all', label: 'All Log', emoji: '📋' },
-    { value: 'pending', label: 'Pending Assessment', emoji: '⏳' },
-    { value: 'confirmed', label: 'Confirmed', emoji: '✅' },
-    { value: 'processing', label: 'In Assembly', emoji: '⚙️' },
-    { value: 'out_for_delivery', label: 'In Transit', emoji: '🚚' },
-    { value: 'delivered', label: 'Arrived', emoji: '📦' },
-    { value: 'completed', label: 'Finalized', emoji: '🎉' },
-    { value: 'cancelled', label: 'Voided', emoji: '❌' },
+    { value: 'all', label: 'All Log', Icon: FaClipboardList },
+    { value: 'pending', label: 'Pending', Icon: FaHourglassHalf },
+    { value: 'confirmed', label: 'Confirmed', Icon: FaCircleCheck },
+    { value: 'processing', label: 'In Assembly', Icon: FaGears },
+    { value: 'out_for_delivery', label: 'In Transit', Icon: FaTruck },
+    { value: 'delivered', label: 'Arrived', Icon: FaBoxOpen },
+    { value: 'completed', label: 'Finalized', Icon: FaPartyPopper },
+    { value: 'cancelled', label: 'Voided', Icon: FaCircleXmark },
   ];
 
   if (isLoading) {
@@ -126,7 +127,7 @@ function ShopOrders() {
                       : 'bg-white/10 text-white hover:bg-white/20 backdrop-blur-md border-white/15'
                   }`}
                 >
-                  <span className="text-base">{tab.emoji}</span>
+                  <tab.Icon size={13} />
                   <span>{tab.label}</span>
                 </button>
               ))}

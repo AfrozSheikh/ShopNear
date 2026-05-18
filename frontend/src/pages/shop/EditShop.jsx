@@ -484,7 +484,7 @@ const EditShop = () => {
                   </button>
                   {useNewLocation && userLocation && (
                     <p className="mt-2 text-sm text-green-600">
-                      ✓ New location detected: {userLocation.lat}, {userLocation.lng}
+                      New location detected: {userLocation.lat}, {userLocation.lng}
                     </p>
                   )}
                 </div>

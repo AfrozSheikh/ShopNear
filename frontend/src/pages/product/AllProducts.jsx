@@ -11,29 +11,30 @@ import {
   CubeTransparentIcon,
   AdjustmentsHorizontalIcon,
   ChevronDownIcon,
-  ArrowUpIcon,
-  ArrowDownIcon,
 } from '@heroicons/react/24/outline';
+import { FaBagShopping } from 'react-icons/fa6';
 import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
 import { productsApi } from '../../api/products';
 import PublicCatalogFilters from '../../components/catalog/PublicCatalogFilters';
+import RadiusSelector from '../../components/RadiusSelector';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
+import { useLocation } from '../../context/LocationContext';
 import { formatCurrency } from '../../utils/helpers';
 import { BUSINESS_CATEGORIES } from '../../utils/constants';
 import toast from 'react-hot-toast';
 
 const PRODUCT_CATEGORIES = [
-  { value: '', label: 'All', emoji: '🛍️' },
-  { value: 'grocery', label: 'Grocery', emoji: '🛒' },
-  { value: 'electronics', label: 'Electronics', emoji: '📱' },
-  { value: 'fashion', label: 'Fashion', emoji: '👗' },
-  { value: 'pharmacy', label: 'Pharmacy', emoji: '💊' },
-  { value: 'restaurant', label: 'Food', emoji: '🍽️' },
-  { value: 'bakery', label: 'Bakery', emoji: '🧁' },
-  { value: 'hardware', label: 'Hardware', emoji: '🔧' },
-  { value: 'stationery', label: 'Stationery', emoji: '✏️' },
-  { value: 'other', label: 'Other', emoji: '📦' },
+  { value: '', label: 'All' },
+  { value: 'grocery', label: 'Grocery' },
+  { value: 'electronics', label: 'Electronics' },
+  { value: 'fashion', label: 'Fashion' },
+  { value: 'pharmacy', label: 'Pharmacy' },
+  { value: 'restaurant', label: 'Food' },
+  { value: 'bakery', label: 'Bakery' },
+  { value: 'hardware', label: 'Hardware' },
+  { value: 'stationery', label: 'Stationery' },
+  { value: 'other', label: 'Other' },
 ];
 
 const SORT_OPTIONS = [
@@ -52,6 +53,8 @@ const AllProducts = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { addToCart } = useCart();
   const { isAuthenticated } = useAuth();
+  const { location, getCurrentLocation } = useLocation();
+  const [searchRadius, setSearchRadius] = useState(10);
 
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -87,24 +90,22 @@ const AllProducts = () => {
       ...(search && { search }),
       ...(catalogFilters.categoryId && { categoryId: catalogFilters.categoryId }),
       ...(catalogFilters.subcategoryId && { subcategoryId: catalogFilters.subcategoryId }),
-      ...(catalogFilters.masterProductId && {
-        masterProductId: catalogFilters.masterProductId,
-      }),
-      ...(catalogFilters.productVariantId && {
-        productVariantId: catalogFilters.productVariantId,
-      }),
+      ...(catalogFilters.masterProductId && { masterProductId: catalogFilters.masterProductId }),
+      ...(catalogFilters.productVariantId && { productVariantId: catalogFilters.productVariantId }),
       ...(inStock && { inStock: 'true' }),
       ...(priceRange.min && { minPrice: priceRange.min }),
       ...(priceRange.max && { maxPrice: priceRange.max }),
+      ...(location && { lat: location.lat, lng: location.lng, radius: searchRadius }),
     };
-  }, [search, catalogFilters, inStock, priceRange, sort]);
+  }, [search, catalogFilters, inStock, priceRange, sort, location, searchRadius]);
 
   const fetchProducts = useCallback(async (pg = 1, append = false) => {
     try {
       if (pg === 1) setLoading(true);
       else setLoadingMore(true);
 
-      const res = await productsApi.getAllProducts(buildParams(pg));
+      const apiCall = location ? productsApi.searchProducts : productsApi.getAllProducts;
+      const res = await apiCall(buildParams(pg));
       const newProducts = res.data.products || [];
       const pagination = res.data.pagination;
 
@@ -122,7 +123,7 @@ const AllProducts = () => {
 
   useEffect(() => {
     fetchProducts(1, false);
-  }, [search, catalogFilters, inStock, priceRange, sort]);
+  }, [search, catalogFilters, inStock, priceRange, sort, location, searchRadius]);
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -166,46 +167,51 @@ const AllProducts = () => {
 
   return (
     <div className="min-h-screen bg-secondary-50">
-      {/* ── Hero Banner ── */}
-      <div className="bg-gradient-to-br from-primary-600 via-primary-700 to-purple-800 text-white">
-        <div className="container-custom py-14">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-center max-w-2xl mx-auto"
-          >
-            <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm px-4 py-1.5 rounded-full text-sm font-medium mb-4">
-              🛍️ <span>{total > 0 ? `${total.toLocaleString()} products available` : 'Discover local products'}</span>
+      {/* ── Page Header ── */}
+      <div className="bg-white border-b border-secondary-100">
+        <div className="container-custom py-8">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h1 className="text-2xl md:text-3xl font-extrabold text-secondary-900">All Products</h1>
+              <p className="text-secondary-500 text-sm mt-1">
+                {location
+                  ? `Products from shops within ${searchRadius} km of your location`
+                  : 'Enable location to see products from nearby shops'}
+              </p>
             </div>
-            <h1 className="text-4xl md:text-5xl font-extrabold mb-4 leading-tight">
-              Browse All Products
-            </h1>
-            <p className="text-primary-100 text-lg mb-8">
-              Discover products from verified local shops near you
-            </p>
-
-            {/* Search Bar */}
-            <form onSubmit={handleSearch} className="relative max-w-xl mx-auto">
+            {/* Search */}
+            <form onSubmit={handleSearch} className="relative w-full sm:max-w-sm">
               <input
                 type="text"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Search products..."
-                className="w-full px-5 py-4 pl-13 rounded-2xl text-secondary-900 text-base font-medium shadow-2xl focus:outline-none focus:ring-4 focus:ring-white/30"
+                className="w-full px-4 py-2.5 pl-10 border border-secondary-200 rounded-xl text-sm bg-secondary-50 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:bg-white transition-all"
               />
-              <MagnifyingGlassIcon className="absolute left-4 top-4 h-5 w-5 text-secondary-400" />
-              <button
-                type="submit"
-                className="absolute right-2 top-2 px-5 py-2 bg-primary-600 text-white rounded-xl font-semibold hover:bg-primary-700 transition-colors"
-              >
-                Search
-              </button>
+              <MagnifyingGlassIcon className="absolute left-3 top-2.5 h-5 w-5 text-secondary-400" />
             </form>
-          </motion.div>
+          </div>
+
+          {/* Location prompt or radius selector */}
+          <div className="mt-4">
+            {location ? (
+              <RadiusSelector value={searchRadius} onChange={setSearchRadius} />
+            ) : (
+              <div className="flex items-center gap-3 p-3 bg-primary-50 border border-primary-100 rounded-xl">
+                <MapPinIcon className="h-5 w-5 text-primary-500 flex-shrink-0" />
+                <p className="text-sm text-primary-700 flex-1">Set your location to see products from nearby shops.</p>
+                <button
+                  onClick={getCurrentLocation}
+                  className="px-4 py-1.5 bg-primary-600 text-white rounded-lg text-xs font-semibold hover:bg-primary-700 transition-colors flex-shrink-0"
+                >
+                  Enable Location
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
-      {/* ── Category Pills ── */}
       <div className="container-custom py-8">
         {/* ── Toolbar ── */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">

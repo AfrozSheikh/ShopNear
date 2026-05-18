@@ -1,33 +1,59 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion, useInView, AnimatePresence } from 'framer-motion';
+import { motion, useInView } from 'framer-motion';
 import {
-  MagnifyingGlassIcon,
-  ShoppingBagIcon,
-  TruckIcon,
-  ShieldCheckIcon,
   MapPinIcon,
   ArrowRightIcon,
-  SparklesIcon,
   UserGroupIcon,
   BuildingStorefrontIcon,
   CubeIcon,
   HeartIcon,
   CheckBadgeIcon,
-  BoltIcon,
-  ClockIcon,
-  GlobeAltIcon,
-  StarIcon,
 } from '@heroicons/react/24/outline';
 import { StarIcon as StarSolid } from '@heroicons/react/24/solid';
+import {
+  FaCartShopping, FaMicrochip, FaShirt, FaHeartPulse, FaBaby,
+  FaUtensils, FaScissors, FaBookOpen, FaHammer, FaStore,
+  FaLocationDot, FaMagnifyingGlass, FaBagShopping, FaTruck,
+} from 'react-icons/fa6';
 import { useLocation } from '../context/LocationContext';
 import { useAuth } from '../context/AuthContext';
 import { authApi } from '../api/auth';
 import { shopsApi } from '../api/shops';
-import { productsApi } from '../api/products';
 import axiosInstance from '../api/axios';
 import { BUSINESS_CATEGORIES, HOMEPAGE_CATEGORY_GROUPS } from '../utils/constants';
 import RadiusSelector from '../components/RadiusSelector';
+
+/* ─── Icon & color maps ─────────────────────────────────────── */
+
+const CATEGORY_ICONS = {
+  essentials:         FaCartShopping,
+  electronics_mobile: FaMicrochip,
+  fashion_lifestyle:  FaShirt,
+  health_wellness:    FaHeartPulse,
+  baby_kids:          FaBaby,
+  food_drink:         FaUtensils,
+  beauty_salon:       FaScissors,
+  books_stationery:   FaBookOpen,
+  home_hardware:      FaHammer,
+  speciality:         FaStore,
+};
+
+// Full class strings so Tailwind v4 detects them at build time
+const CATEGORY_COLORS = {
+  essentials:         'bg-emerald-50 text-emerald-600',
+  electronics_mobile: 'bg-blue-50 text-blue-600',
+  fashion_lifestyle:  'bg-purple-50 text-purple-600',
+  health_wellness:    'bg-rose-50 text-rose-600',
+  baby_kids:          'bg-pink-50 text-pink-600',
+  food_drink:         'bg-orange-50 text-orange-600',
+  beauty_salon:       'bg-fuchsia-50 text-fuchsia-600',
+  books_stationery:   'bg-indigo-50 text-indigo-600',
+  home_hardware:      'bg-amber-50 text-amber-600',
+  speciality:         'bg-teal-50 text-teal-600',
+};
+
+/* ─── Helpers ───────────────────────────────────────────────── */
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
 const PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(
@@ -45,523 +71,356 @@ const getCategoryLabel = (category) =>
 
 const calculateDistanceKm = (origin, coordinates = []) => {
   if (!origin || coordinates.length < 2) return null;
-
   const [lng, lat] = coordinates;
-  const toRadians = (degrees) => degrees * (Math.PI / 180);
-  const earthRadiusKm = 6371;
-  const latDiff = toRadians(lat - origin.lat);
-  const lngDiff = toRadians(lng - origin.lng);
+  const R = 6371;
+  const dLat = ((lat - origin.lat) * Math.PI) / 180;
+  const dLng = ((lng - origin.lng) * Math.PI) / 180;
   const a =
-    Math.sin(latDiff / 2) * Math.sin(latDiff / 2) +
-    Math.cos(toRadians(origin.lat)) * Math.cos(toRadians(lat)) *
-    Math.sin(lngDiff / 2) * Math.sin(lngDiff / 2);
-
-  return Math.round(earthRadiusKm * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * 10) / 10;
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos((origin.lat * Math.PI) / 180) * Math.cos((lat * Math.PI) / 180) * Math.sin(dLng / 2) ** 2;
+  return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * 10) / 10;
 };
 
-// ─── Scroll-reveal wrapper ────────────────────────────────────
+/* ─── Shared animation wrapper ──────────────────────────────── */
+
 const Reveal = ({ children, delay = 0, direction = 'up', className = '' }) => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-60px' });
-  const dirs = { up: [40, 0], down: [-40, 0], left: [0, -40], right: [0, 40] };
-  const [y, x] = dirs[direction] || [40, 0];
+  const dirs = { up: [32, 0], down: [-32, 0], left: [0, -32], right: [0, 32] };
+  const [y, x] = dirs[direction] || [32, 0];
   return (
-    <motion.div ref={ref} initial={{ opacity: 0, y, x }} animate={isInView ? { opacity: 1, y: 0, x: 0 } : {}} transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }} className={className}>
+    <motion.div
+      ref={ref}
+      initial={{ opacity: 0, y, x }}
+      animate={isInView ? { opacity: 1, y: 0, x: 0 } : {}}
+      transition={{ duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] }}
+      className={className}
+    >
       {children}
     </motion.div>
   );
 };
 
-// ─── Animated counter ─────────────────────────────────────────
-const Counter = ({ target, suffix = '', duration = 2 }) => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true });
-  const [count, setCount] = useState(0);
-  useEffect(() => {
-    if (!isInView) return;
-    let start = 0;
-    const increment = target / (duration * 60);
-    const timer = setInterval(() => {
-      start += increment;
-      if (start >= target) { setCount(target); clearInterval(timer); }
-      else setCount(Math.floor(start));
-    }, 1000 / 60);
-    return () => clearInterval(timer);
-  }, [isInView, target, duration]);
-  return <span ref={ref}>{count.toLocaleString()}{suffix}</span>;
-};
+/* ─── Shop card ─────────────────────────────────────────────── */
 
-// ─── Typing effect for hero ───────────────────────────────────
-const TypingWords = ({ words, className = '' }) => {
-  const [current, setCurrent] = useState(0);
-  useEffect(() => {
-    const interval = setInterval(() => setCurrent(prev => (prev + 1) % words.length), 3000);
-    return () => clearInterval(interval);
-  }, [words.length]);
-  return (
-    <AnimatePresence mode="wait">
-      <motion.span key={current} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.4 }} className={className}>
-        {words[current]}
-      </motion.span>
-    </AnimatePresence>
-  );
-};
+const ShopCard = ({ shop, distance, badge, onClick }) => (
+  <motion.div
+    whileHover={{ y: -4 }}
+    className="bg-white rounded-2xl overflow-hidden border border-secondary-100 shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer group"
+    onClick={onClick}
+  >
+    <div className="relative h-44 overflow-hidden bg-secondary-100">
+      <img
+        src={getImgUrl(shop.images?.[0]?.url)}
+        alt={shop.name}
+        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+        onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
+      />
+      {/* Dark gradient so overlay text is legible */}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
 
-// ─── Category maps ────────────────────────────────────────────
-const categoryEmojis = {
-  grocery: '🛒', dairy: '🥛', electronics: '📱', mobile_accessories: '🎧',
-  fashion: '👗', textile: '🧵', footwear: '👟', pharmacy: '💊',
-  ayurveda: '🌿', health_fitness: '💪', baby_products: '🍼', personal_care: '🧴',
-  restaurant: '🍽️', bakery: '🧁', paan_tobacco: '🌿', stationery: '✏️',
-  hardware: '🔧', furniture: '🪑', jewellery: '💍', vegetables_fruits: '🥦',
-  meat_seafood: '🐟', salon: '✂️', other: '🏷️',
-};
-const categoryColors = {
-  grocery: 'from-green-400 to-emerald-500',
-  dairy: 'from-sky-300 to-blue-400',
-  electronics: 'from-blue-400 to-indigo-500',
-  mobile_accessories: 'from-cyan-400 to-blue-500',
-  fashion: 'from-pink-400 to-rose-500',
-  textile: 'from-purple-300 to-violet-500',
-  footwear: 'from-amber-500 to-orange-600',
-  pharmacy: 'from-teal-400 to-cyan-500',
-  ayurveda: 'from-lime-400 to-green-500',
-  health_fitness: 'from-red-400 to-pink-500',
-  baby_products: 'from-yellow-300 to-amber-400',
-  personal_care: 'from-fuchsia-400 to-purple-500',
-  restaurant: 'from-orange-400 to-red-500',
-  bakery: 'from-amber-400 to-yellow-500',
-  paan_tobacco: 'from-green-500 to-teal-600',
-  stationery: 'from-violet-400 to-purple-500',
-  hardware: 'from-slate-400 to-gray-500',
-  furniture: 'from-lime-400 to-green-500',
-  jewellery: 'from-yellow-400 to-amber-500',
-  vegetables_fruits: 'from-emerald-400 to-green-600',
-  meat_seafood: 'from-red-300 to-rose-500',
-  salon: 'from-rose-400 to-pink-600',
-  other: 'from-fuchsia-400 to-pink-500',
-};
+      {/* Top badges */}
+      {badge}
+      {distance != null && (
+        <span className="absolute top-3 right-3 bg-white/95 backdrop-blur-sm px-2 py-1 rounded-full text-xs font-semibold text-secondary-700 shadow-sm flex items-center gap-1">
+          <MapPinIcon className="h-3 w-3 text-primary-500" /> {distance} km
+        </span>
+      )}
+      {shop.isDeliveryAvailable && !badge && (
+        <span className="absolute top-3 left-3 bg-emerald-500 text-white px-2 py-1 rounded-full text-xs font-semibold flex items-center gap-1">
+          <FaTruck size={10} /> Delivery
+        </span>
+      )}
 
-const FEATURED_CATEGORIES = ['health_fitness', 'baby_products', 'personal_care'];
-
-// ─── Trending product card ─────────────────────────────────────
-const RANK_GRADIENTS = [
-  'from-yellow-400 to-amber-500',
-  'from-slate-300 to-slate-400',
-  'from-amber-600 to-orange-700',
-  'from-primary-400 to-purple-500',
-];
-const TrendCard = ({ item, rank, navigate, showDistance = false }) => {
-  const discount = item.mrp && item.mrp > item.price
-    ? Math.round(((item.mrp - item.price) / item.mrp) * 100)
-    : 0;
-  return (
-    <motion.div
-      whileHover={{ y: -6, scale: 1.02 }}
-      whileTap={{ scale: 0.97 }}
-      onClick={() => navigate(`/products/${item._id}`)}
-      className="cursor-pointer rounded-2xl overflow-hidden bg-white/5 border border-white/10 hover:bg-white/10 hover:border-white/20 transition-all duration-300 group"
-    >
-      {/* Image */}
-      <div className="relative h-36 overflow-hidden">
-        <img
-          src={item.images?.[0]?.url || '/images/product-placeholder.jpg'}
-          alt={item.name}
-          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-
-        {/* Rank badge */}
-        <div className={`absolute top-2 left-2 w-7 h-7 rounded-full bg-gradient-to-br ${RANK_GRADIENTS[rank - 1] || RANK_GRADIENTS[3]} flex items-center justify-center shadow-lg`}>
-          <span className="text-[10px] font-black text-white">#{rank}</span>
-        </div>
-
-        {/* Discount badge */}
-        {discount > 0 && (
-          <span className="absolute top-2 right-2 bg-red-500 text-white px-1.5 py-0.5 rounded-full text-[10px] font-bold shadow">
-            {discount}% OFF
+      {/* Bottom: rating + category on image */}
+      <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between">
+        {shop.rating > 0 ? (
+          <span className="flex items-center gap-1 bg-black/40 backdrop-blur-sm px-2 py-0.5 rounded-full">
+            <StarSolid className="h-3 w-3 text-amber-400" />
+            <span className="text-xs font-bold text-white">{shop.rating.toFixed(1)}</span>
           </span>
-        )}
-
-        {/* Fire + orders indicator */}
-        {item.ordersLast7d > 0 && (
-          <div className="absolute bottom-2 left-2 inline-flex items-center gap-1 bg-black/50 backdrop-blur-sm px-2 py-0.5 rounded-full">
-            <span className="text-[10px]">🔥</span>
-            <span className="text-[10px] text-white/80 font-bold">{item.ordersLast7d} this week</span>
-          </div>
-        )}
+        ) : <span />}
+        <span className="text-[10px] text-white/85 bg-black/35 backdrop-blur-sm px-2 py-0.5 rounded-full font-medium">
+          {getCategoryLabel(shop.businessCategory)}
+        </span>
       </div>
+    </div>
 
-      {/* Info */}
-      <div className="p-3">
-        <h3 className="text-white font-bold text-xs truncate group-hover:text-red-300 transition-colors">{item.name}</h3>
-        <p className="text-white/40 text-[10px] truncate mt-0.5 flex items-center gap-1">
-          <BuildingStorefrontIcon className="h-2.5 w-2.5 flex-shrink-0" />
-          {item.shopName}
-        </p>
-        <div className="flex items-center justify-between mt-2">
-          <div className="flex items-baseline gap-1">
-            <span className="text-sm font-extrabold text-white">₹{item.price}</span>
-            {item.mrp && item.mrp > item.price && (
-              <span className="text-[10px] text-white/30 line-through">₹{item.mrp}</span>
-            )}
-          </div>
-          {showDistance && item.distance != null ? (
-            <span className="text-[10px] text-white/40 flex items-center gap-0.5 bg-white/10 px-1.5 py-0.5 rounded-full">
-              <MapPinIcon className="h-2.5 w-2.5" />{item.distance} km
-            </span>
-          ) : (
-            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${item.isInStock ? 'text-emerald-400 bg-emerald-500/15' : 'text-red-400 bg-red-500/15'}`}>
-              {item.isInStock ? '✓ Stock' : 'Sold Out'}
-            </span>
-          )}
-        </div>
-      </div>
-    </motion.div>
-  );
-};
+    <div className="p-4">
+      <h3 className="font-bold text-secondary-900 truncate group-hover:text-primary-600 transition-colors">{shop.name}</h3>
+      <p className="text-secondary-400 text-xs mt-0.5 flex items-center gap-1">
+        <MapPinIcon className="h-3 w-3 flex-shrink-0" />
+        <span className="truncate">{shop.address?.city}{shop.address?.state ? `, ${shop.address.state}` : ''}</span>
+      </p>
+    </div>
+  </motion.div>
+);
+
+/* ─── Skeleton card ─────────────────────────────────────────── */
+const SkeletonCard = () => (
+  <div className="rounded-2xl overflow-hidden animate-pulse border border-secondary-100 bg-white">
+    <div className="h-44 bg-secondary-100" />
+    <div className="p-4 space-y-2">
+      <div className="h-4 bg-secondary-100 rounded-lg w-3/4" />
+      <div className="h-3 bg-secondary-100 rounded-lg w-1/2" />
+    </div>
+  </div>
+);
+
+/* ═══════════════════════════════════════════════════════════════
+   HOME PAGE
+   ═══════════════════════════════════════════════════════════════ */
 
 const Home = () => {
   const { location, getCurrentLocation } = useLocation();
   const { user, isAuthenticated } = useAuth();
-  const [nearbyShops, setNearbyShops] = useState([]);
-  const [favoriteShops, setFavoriteShops] = useState([]);
-  const [favoriteShopsLoading, setFavoriteShopsLoading] = useState(false);
-  const [popularProducts, setPopularProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [searchRadius, setSearchRadius] = useState(10);
-  const [platformStats, setPlatformStats] = useState({ totalShops: 0, totalProducts: 0, totalCustomers: 0 });
-  // ── Trending state ──────────────────────────────────────────────────────────
-  const [trendingArea, setTrendingArea] = useState([]);
-  const [trendingPlatform, setTrendingPlatform] = useState([]);
-  const [trendingLoading, setTrendingLoading] = useState(true);
-  const [trendTab, setTrendTab] = useState('area'); // 'area' | 'platform'
+  const [nearbyShops, setNearbyShops]         = useState([]);
+  const [favoriteShops, setFavoriteShops]     = useState([]);
+  const [favoriteShopsLoading, setFavLoading] = useState(false);
+  const [loading, setLoading]                 = useState(true);
+  const [searchRadius, setSearchRadius]       = useState(10);
+  const [platformStats, setPlatformStats]     = useState({ totalShops: 0, totalProducts: 0, totalCustomers: 0 });
   const navigate = useNavigate();
+
   const favoriteShopIdsKey = user?.favoriteShops
-    ?.map((favorite) => favorite?.shop?._id || favorite?.shop || '')
-    .filter(Boolean)
-    .join(',') || '';
+    ?.map((f) => f?.shop?._id || f?.shop || '').filter(Boolean).join(',') || '';
 
   useEffect(() => { if (location) fetchNearbyData(); }, [location, searchRadius]);
-  useEffect(() => { fetchPlatformStats(); fetchTrending(); }, []);
-  useEffect(() => { if (location) fetchTrending(); }, [location]);
+  useEffect(() => { fetchPlatformStats(); }, []);
   useEffect(() => {
-    let isMounted = true;
-
-    const fetchFavoriteShops = async () => {
+    let alive = true;
+    if (!isAuthenticated || user?.role !== 'customer' || !user?.favoriteShops?.length) {
+      setFavoriteShops([]); setFavLoading(false);
+      return () => { alive = false; };
+    }
+    const run = async () => {
       try {
-        setFavoriteShopsLoading(true);
-        const response = await authApi.getFavoriteShops({ limit: 6 });
-        if (isMounted) {
-          setFavoriteShops(response.data.favoriteShops || []);
-        }
-      } catch (error) {
-        console.error('Failed to fetch favorite shops:', error);
-        if (isMounted) {
-          setFavoriteShops([]);
-        }
+        setFavLoading(true);
+        const res = await authApi.getFavoriteShops({ limit: 6 });
+        if (alive) setFavoriteShops(res.data.favoriteShops || []);
+      } catch {
+        if (alive) setFavoriteShops([]);
       } finally {
-        if (isMounted) {
-          setFavoriteShopsLoading(false);
-        }
+        if (alive) setFavLoading(false);
       }
     };
-
-    if (!isAuthenticated || user?.role !== 'customer' || !user?.favoriteShops?.length) {
-      setFavoriteShops([]);
-      setFavoriteShopsLoading(false);
-      return () => {
-        isMounted = false;
-      };
-    }
-
-    fetchFavoriteShops();
-
-    return () => {
-      isMounted = false;
-    };
+    run();
+    return () => { alive = false; };
   }, [favoriteShopIdsKey, isAuthenticated, user?.role]);
 
   const fetchNearbyData = async () => {
     try {
       setLoading(true);
-      const [shopsRes, productsRes] = await Promise.all([
-        shopsApi.searchNearbyShops({ lat: location.lat, lng: location.lng, radius: searchRadius, limit: 6 }),
-        productsApi.searchProducts({ lat: location.lat, lng: location.lng, radius: searchRadius, limit: 8, sortBy: 'relevance' }),
-      ]);
-      setNearbyShops(shopsRes.data.shops);
-      setPopularProducts(productsRes.data.products);
-    } catch (error) { console.error('Failed to fetch nearby data:', error); }
-    finally { setLoading(false); }
-  };
-
-  const fetchTrending = async () => {
-    try {
-      setTrendingLoading(true);
-      const params = { limit: 4 };
-      if (location) { params.lat = location.lat; params.lng = location.lng; params.radius = 25; }
-      const res = await productsApi.getTrending(params);
-      if (res.data) {
-        setTrendingArea(res.data.area || []);
-        setTrendingPlatform(res.data.platform || []);
-        // default to platform tab when no location
-        if (!location) setTrendTab('platform');
-      }
-    } catch (err) { console.error('Trending fetch failed:', err); }
-    finally { setTrendingLoading(false); }
+      const res = await shopsApi.searchNearbyShops({ lat: location.lat, lng: location.lng, radius: searchRadius, limit: 6 });
+      setNearbyShops(res.data.shops || []);
+    } catch { /* silent */ } finally { setLoading(false); }
   };
 
   const fetchPlatformStats = async () => {
     try {
-      const response = await axiosInstance.get('/stats');
-      if (response.data?.data) setPlatformStats(response.data.data);
-    } catch { /* stats are non-critical */ }
+      const res = await axiosInstance.get('/stats');
+      if (res.data?.data) setPlatformStats(res.data.data);
+    } catch { /* non-critical */ }
   };
 
-  const handleSearch = (e) => {
-    e.preventDefault();
-    if (searchQuery.trim()) navigate(`/search?q=${encodeURIComponent(searchQuery)}`);
-  };
-
+  /* ── render ──────────────────────────────────────────────── */
   return (
-    <div className="min-h-screen overflow-hidden">
+    <div className="min-h-screen bg-white">
 
-      {/* ═══════════════════════════════════════════════════════════
-           SECTION 1 — HERO
-         ═══════════════════════════════════════════════════════════ */}
-      <section className="relative min-h-[94vh] flex items-center hero-gradient overflow-hidden">
-        {/* Ambient shapes */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-20 left-[8%] w-80 h-80 bg-primary-500/15 rounded-full blur-3xl animate-float" />
-          <div className="absolute bottom-24 right-[12%] w-[28rem] h-[28rem] bg-purple-500/12 rounded-full blur-3xl animate-float-slow" />
-          <div className="absolute top-1/3 right-[8%] w-56 h-56 bg-pink-500/10 rounded-full blur-2xl animate-float-delay" />
-          <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '32px 32px' }} />
-        </div>
+      {/* ══════════════════════════════════════════════════════
+          HERO
+         ══════════════════════════════════════════════════════ */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-primary-50 via-white to-secondary-50 py-10">
+        <div className="pointer-events-none absolute -top-20 -right-20 w-72 h-72 bg-primary-100/50 rounded-full blur-3xl" />
 
-        <div className="container-custom relative z-10 text-center py-20">
-          {/* Badge */}
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-            className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-white/90 text-sm font-medium mb-8"
-          >
-            <SparklesIcon className="h-4 w-4 text-amber-400" />
-            <span>India's Hyper-Local Shopping Platform</span>
-            <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          </motion.div>
-
-          {/* Headline */}
-          <motion.h1 className="text-5xl md:text-6xl lg:text-7xl font-extrabold text-white leading-tight mb-6"
-            initial="hidden" animate="visible"
-            variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.08 } } }}
-          >
-            {['Shop', 'Local,', 'Shop'].map((word, i) => (
-              <motion.span key={i} className="inline-block mr-3" variants={{ hidden: { opacity: 0, y: 30 }, visible: { opacity: 1, y: 0, transition: { duration: 0.5 } } }}>
-                {word}
-              </motion.span>
-            ))}
-            <br className="hidden md:block" />
-            <TypingWords words={['Smarter 🧠', 'Faster ⚡', 'Better 🎯', 'Cheaper 💰']} className="bg-gradient-to-r from-primary-300 via-purple-300 to-pink-300 bg-clip-text text-transparent" />
-          </motion.h1>
-
-          <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7 }}
-            className="text-lg md:text-xl text-white/55 max-w-xl mx-auto mb-10 leading-relaxed"
-          >
-            Discover nearby stores, check real-time stock, and get doorstep delivery — all in one place.
-          </motion.p>
-
-          {/* Search bar */}
-          <motion.form onSubmit={handleSearch} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9 }} className="max-w-2xl mx-auto relative group">
-            <div className="absolute -inset-1 bg-gradient-to-r from-primary-500/20 via-purple-500/20 to-pink-500/20 rounded-3xl blur-xl opacity-0 group-focus-within:opacity-100 transition-opacity duration-500" />
-            <div className="relative flex items-center">
-              <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search products, shops, or categories..."
-                className="w-full px-6 py-5 pl-14 pr-36 rounded-2xl bg-white/10 backdrop-blur-lg border border-white/20 text-white placeholder-white/35 text-lg focus:outline-none focus:ring-2 focus:ring-primary-400/50 focus:bg-white/15 transition-all duration-300"
-              />
-              <MagnifyingGlassIcon className="absolute left-5 h-6 w-6 text-white/40" />
-              <button type="submit" className="absolute right-2.5 px-7 py-3 bg-gradient-to-r from-primary-500 to-purple-600 text-white rounded-xl font-bold text-sm hover:shadow-xl hover:shadow-primary-500/30 active:scale-95 transition-all duration-300">
-                Search
-              </button>
+        <div className="container-custom relative">
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              {location ? (
+                <span className="inline-flex items-center gap-2 bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full text-xs font-semibold mb-3">
+                  <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" /> Location active
+                </span>
+              ) : (
+                <button onClick={getCurrentLocation} className="inline-flex items-center gap-2 bg-amber-50 text-amber-700 border border-amber-200 px-3 py-1 rounded-full text-xs font-semibold hover:bg-amber-100 transition-colors mb-3">
+                  <MapPinIcon className="h-3 w-3" /> Enable location
+                </button>
+              )}
+              <h1 className="text-3xl md:text-4xl font-extrabold text-secondary-900 leading-tight">
+                Discover shops{' '}
+                <span className="bg-gradient-to-r from-primary-600 to-purple-600 bg-clip-text text-transparent">near you</span>
+              </h1>
+              <p className="text-secondary-500 text-sm mt-1">Real-time stock · local prices · same-day delivery</p>
             </div>
-          </motion.form>
 
-          {/* Quick trust indicators */}
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }} className="flex flex-wrap justify-center gap-6 mt-10">
-            {[
-              { icon: ShieldCheckIcon, color: 'text-emerald-400', text: 'Verified Shops' },
-              { icon: ClockIcon, color: 'text-blue-400', text: 'Real-Time Stock' },
-              { icon: TruckIcon, color: 'text-amber-400', text: 'Same-Day Delivery' },
-            ].map((stat, i) => (
-              <span key={i} className="flex items-center space-x-2 text-white/50 text-sm">
-                <stat.icon className={`h-4 w-4 ${stat.color}`} />
-                <span>{stat.text}</span>
-              </span>
-            ))}
+            {(platformStats.totalShops > 0 || platformStats.totalProducts > 0) && (
+              <div className="flex items-center gap-5 text-sm text-secondary-500">
+                <span className="flex items-center gap-1.5"><BuildingStorefrontIcon className="h-4 w-4 text-primary-500" /><b className="text-secondary-800">{platformStats.totalShops.toLocaleString()}+</b> shops</span>
+                <span className="h-3.5 w-px bg-secondary-200" />
+                <span className="flex items-center gap-1.5"><CubeIcon className="h-4 w-4 text-primary-500" /><b className="text-secondary-800">{platformStats.totalProducts.toLocaleString()}+</b> products</span>
+              </div>
+            )}
           </motion.div>
         </div>
-
-        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-white to-transparent" />
       </section>
 
-      {/* ═══════════════════════════════════════════════════════════
-           SECTION 2 — BROWSE CATEGORIES
-         ═══════════════════════════════════════════════════════════ */}
-      <section className="py-20 bg-white">
+      {/* ══════════════════════════════════════════════════════
+          NEARBY SHOPS
+         ══════════════════════════════════════════════════════ */}
+      <section className="py-14 bg-white">
         <div className="container-custom">
           <Reveal>
-            <div className="text-center mb-14">
-              <span className="inline-flex items-center px-3 py-1 rounded-full bg-primary-50 text-primary-600 text-xs font-bold uppercase tracking-wider mb-3">
-                <CubeIcon className="h-3.5 w-3.5 mr-1" /> Browse by Category
-              </span>
-              <h2 className="text-3xl md:text-4xl font-extrabold text-secondary-900">10 Smart Category Groups</h2>
-              <p className="text-secondary-500 mt-2 max-w-2xl mx-auto">
-                Similar categories are merged here so customers can browse faster without scanning a long list of nearly identical options.
-              </p>
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6">
+              <div>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-semibold uppercase tracking-wider mb-2">
+                  <MapPinIcon className="h-3.5 w-3.5" /> Near You
+                </span>
+                <h2 className="text-2xl md:text-3xl font-extrabold text-secondary-900">Shops in Your Area</h2>
+              </div>
+              <Link
+                to="/search?type=shops"
+                className="mt-3 sm:mt-0 inline-flex items-center gap-1.5 text-primary-600 font-semibold text-sm hover:text-primary-700 group"
+              >
+                View all <ArrowRightIcon className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
+              </Link>
             </div>
           </Reveal>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5 mb-4">
-            {HOMEPAGE_CATEGORY_GROUPS.map((group, i) => (
-              <Reveal key={group.value} delay={i * 0.04}>
-                <motion.div
-                  whileHover={{ y: -8, scale: 1.03 }}
-                  whileTap={{ scale: 0.97 }}
-                  onClick={() => navigate(`/search?categoryGroup=${group.value}`)}
-                  className="cursor-pointer rounded-2xl overflow-hidden border border-secondary-100 shadow-sm hover:shadow-xl hover:border-primary-200 transition-all duration-300 group bg-white"
-                >
-                  <div className={`h-2 bg-gradient-to-r ${group.gradient}`} />
-                  <div className="p-5">
-                    <div className={`w-12 h-12 mb-4 rounded-2xl bg-gradient-to-br ${group.gradient} flex items-center justify-center text-2xl shadow-md group-hover:scale-110 transition-transform duration-300`}>
-                      {group.emoji}
-                    </div>
-                    <h3 className="text-sm font-extrabold text-secondary-900 group-hover:text-primary-600 transition-colors">
-                      {group.label}
-                    </h3>
-                    <p className="text-xs text-secondary-500 mt-2 leading-relaxed min-h-[3rem]">
-                      {group.description}
-                    </p>
-                    <p className="text-[11px] font-semibold text-secondary-400 mt-3">
-                      {group.categories.length} subcategories merged
-                    </p>
-                    <div className="mt-4 inline-flex items-center text-primary-600 text-xs font-bold group-hover:text-primary-700 transition-colors">
-                      <span>Explore</span>
-                      <ArrowRightIcon className="h-3.5 w-3.5 ml-1 group-hover:translate-x-1 transition-transform" />
-                    </div>
-                  </div>
-                </motion.div>
-              </Reveal>
-            ))}
-          </div>
+          {location && (
+            <Reveal delay={0.06}>
+              <div className="mb-6">
+                <RadiusSelector value={searchRadius} onChange={setSearchRadius} />
+              </div>
+            </Reveal>
+          )}
 
+          {loading ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {[1, 2, 3].map((i) => <SkeletonCard key={i} />)}
+            </div>
+          ) : nearbyShops.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {nearbyShops.map((shop, i) => (
+                <Reveal key={shop._id} delay={i * 0.06}>
+                  <ShopCard
+                    shop={shop}
+                    distance={shop.distance != null ? +(shop.distance / 1000).toFixed(1) : null}
+                    onClick={() => navigate(`/shops/${shop._id}`)}
+                  />
+                </Reveal>
+              ))}
+            </div>
+          ) : !location ? (
+            <Reveal>
+              <div className="text-center py-16 bg-gradient-to-br from-primary-50 to-purple-50/30 rounded-2xl border border-primary-100">
+                <div className="w-14 h-14 rounded-2xl bg-white border border-primary-100 shadow-sm flex items-center justify-center mx-auto mb-4">
+                  <MapPinIcon className="h-7 w-7 text-primary-500" />
+                </div>
+                <h3 className="text-lg font-bold text-secondary-900 mb-2">Enable Location Access</h3>
+                <p className="text-secondary-500 mb-6 text-sm max-w-xs mx-auto">
+                  Allow location access to discover shops in your neighbourhood.
+                </p>
+                <motion.button
+                  onClick={getCurrentLocation}
+                  whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
+                  className="inline-flex items-center gap-2 px-6 py-2.5 bg-primary-600 text-white rounded-xl font-semibold text-sm hover:bg-primary-700 transition-colors"
+                >
+                  <FaLocationDot size={13} /> Set My Location
+                </motion.button>
+              </div>
+            </Reveal>
+          ) : (
+            <Reveal>
+              <div className="text-center py-14 bg-secondary-50 rounded-2xl border border-secondary-100">
+                <BuildingStorefrontIcon className="h-10 w-10 text-secondary-300 mx-auto mb-3" />
+                <p className="text-secondary-600 font-medium">No shops found nearby</p>
+                <p className="text-secondary-400 text-sm mt-1">Try expanding the search radius above.</p>
+              </div>
+            </Reveal>
+          )}
         </div>
       </section>
 
-      {/* ═══════════════════════════════════════════════════════════
-           SECTION 3 — NEARBY SHOPS
-         ═══════════════════════════════════════════════════════════ */}
+      {/* ══════════════════════════════════════════════════════
+          BROWSE BY CATEGORY
+         ══════════════════════════════════════════════════════ */}
+      <section className="py-14 bg-secondary-50 border-t border-secondary-100">
+        <div className="container-custom">
+          <Reveal>
+            <div className="mb-8">
+              <h2 className="text-2xl md:text-3xl font-extrabold text-secondary-900">Shop by Category</h2>
+              <p className="text-secondary-500 mt-1 text-sm">Find exactly what you need from local stores near you</p>
+            </div>
+          </Reveal>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+            {HOMEPAGE_CATEGORY_GROUPS.map((group, i) => {
+              const color = CATEGORY_COLORS[group.value] || 'bg-secondary-50 text-secondary-600';
+              const Icon  = CATEGORY_ICONS[group.value]  || FaStore;
+              return (
+                <Reveal key={group.value} delay={i * 0.04}>
+                  <motion.button
+                    whileHover={{ y: -3 }} whileTap={{ scale: 0.97 }}
+                    onClick={() => navigate(`/search?categoryGroup=${group.value}`)}
+                    className="w-full bg-white rounded-2xl p-4 border border-secondary-100 hover:border-secondary-200 hover:shadow-md transition-all duration-300 group text-left"
+                  >
+                    <div className={`w-11 h-11 rounded-xl flex items-center justify-center mb-3 ${color}`}>
+                      <Icon size={20} />
+                    </div>
+                    <p className="text-sm font-bold text-secondary-800 group-hover:text-secondary-900 leading-tight">{group.label}</p>
+                    <p className="text-[11px] text-secondary-400 mt-0.5">{group.categories.length} types</p>
+                  </motion.button>
+                </Reveal>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════════════════════
+          FAVORITE SHOPS  (authenticated customers only)
+         ══════════════════════════════════════════════════════ */}
       {(favoriteShopsLoading || favoriteShops.length > 0) && (
-        <section className="py-20 bg-white">
+        <section className="py-14 bg-white border-t border-secondary-100">
           <div className="container-custom">
             <Reveal>
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between mb-10">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6">
                 <div>
-                  <span className="inline-flex items-center px-3 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-bold uppercase tracking-wider mb-3">
-                    <HeartIcon className="h-3.5 w-3.5 mr-1" /> Just For You
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 text-rose-600 text-xs font-semibold uppercase tracking-wider mb-2">
+                    <HeartIcon className="h-3.5 w-3.5" /> Saved
                   </span>
-                  <h2 className="text-3xl md:text-4xl font-extrabold text-secondary-900">Your Favorite Shops</h2>
-                  <p className="text-secondary-500 mt-1">Jump straight back to the local stores you have already saved.</p>
+                  <h2 className="text-2xl md:text-3xl font-extrabold text-secondary-900">Your Favorites</h2>
                 </div>
-                <Link to="/favorites" className="inline-flex items-center space-x-1.5 text-rose-600 hover:text-rose-700 font-bold text-sm bg-rose-50 px-4 py-2 rounded-xl hover:bg-rose-100 transition-colors group">
-                  <span>View All Favorites</span>
-                  <ArrowRightIcon className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                <Link
+                  to="/favorites"
+                  className="mt-3 sm:mt-0 inline-flex items-center gap-1.5 text-rose-500 font-semibold text-sm hover:text-rose-600 group"
+                >
+                  View all <ArrowRightIcon className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
                 </Link>
               </div>
             </Reveal>
 
             {favoriteShopsLoading ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {[1, 2, 3].map((item) => (
-                  <div key={item} className="rounded-2xl overflow-hidden animate-pulse border border-secondary-100">
-                    <div className="h-52 bg-secondary-200" />
-                    <div className="p-5 space-y-3">
-                      <div className="h-5 bg-secondary-200 rounded w-2/3" />
-                      <div className="h-4 bg-secondary-200 rounded w-1/2" />
-                      <div className="h-4 bg-secondary-200 rounded w-1/3" />
-                    </div>
-                  </div>
-                ))}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {[1, 2, 3].map((i) => <SkeletonCard key={i} />)}
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {favoriteShops.map((favorite, index) => {
-                  const shop = favorite.shop;
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {favoriteShops.map((fav, idx) => {
+                  const shop = fav.shop;
                   if (!shop) return null;
-
-                  const distance = calculateDistanceKm(location, shop.location?.coordinates);
-
+                  const dist = calculateDistanceKm(location, shop.location?.coordinates);
                   return (
-                    <Reveal key={shop._id} delay={index * 0.08}>
-                      <motion.div
-                        whileHover={{ y: -6 }}
-                        className="bg-white rounded-2xl overflow-hidden border border-secondary-100 shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer group"
-                        onClick={() => navigate(`/shops/${shop._id}`)}
-                      >
-                        <div className="relative h-52 overflow-hidden">
-                          <img
-                            src={getImgUrl(shop.images?.[0]?.url)}
-                            alt={shop.name}
-                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                            onError={(event) => {
-                              event.target.onerror = null;
-                              event.target.src = PLACEHOLDER;
-                            }}
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                          <span className="absolute top-3 left-3 bg-rose-500 text-white px-3 py-1.5 rounded-full text-xs font-bold shadow-sm flex items-center">
-                            <HeartIcon className="h-3.5 w-3.5 mr-1.5" /> Favorite
+                    <Reveal key={shop._id} delay={idx * 0.07}>
+                      <ShopCard
+                        shop={shop}
+                        distance={dist}
+                        badge={
+                          <span className="absolute top-3 left-3 bg-rose-500 text-white px-2 py-1 rounded-full text-xs font-semibold flex items-center gap-1">
+                            <HeartIcon className="h-3 w-3" /> Saved
                           </span>
-                          {distance != null && (
-                            <span className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-full text-xs font-bold text-secondary-700 shadow-sm flex items-center">
-                              <MapPinIcon className="h-3 w-3 mr-1 text-primary-500" /> {distance} km
-                            </span>
-                          )}
-                          <div className="absolute bottom-0 left-0 right-0 p-4">
-                            <h3 className="font-bold text-lg text-white drop-shadow-lg">{shop.name}</h3>
-                            <p className="text-xs text-white/75 mt-1">
-                              Saved on {new Date(favorite.addedAt).toLocaleDateString('en-IN', {
-                                day: 'numeric',
-                                month: 'short',
-                                year: 'numeric',
-                              })}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="p-5">
-                          <p className="text-secondary-500 text-sm mb-3 flex items-center space-x-1.5">
-                            <MapPinIcon className="h-3.5 w-3.5 text-secondary-400" />
-                            <span>
-                              {shop.address?.city}
-                              {shop.address?.state ? `, ${shop.address.state}` : ''}
-                            </span>
-                          </p>
-                          <div className="flex items-center justify-between gap-3">
-                            <span className="px-3 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-bold">
-                              {getCategoryLabel(shop.businessCategory)}
-                            </span>
-                            {shop.rating > 0 && (
-                              <div className="flex items-center space-x-1 bg-amber-50 px-2.5 py-1 rounded-full">
-                                <StarSolid className="h-3.5 w-3.5 text-amber-400" />
-                                <span className="text-xs font-bold text-amber-700">{shop.rating.toFixed(1)}</span>
-                                {shop.totalRatings > 0 && (
-                                  <span className="text-[11px] text-amber-600/70">({shop.totalRatings})</span>
-                                )}
-                              </div>
-                            )}
-                          </div>
-                          {shop.description && (
-                            <p className="text-sm text-secondary-500 mt-4 line-clamp-2">{shop.description}</p>
-                          )}
-                        </div>
-                      </motion.div>
+                        }
+                        onClick={() => navigate(`/shops/${shop._id}`)}
+                      />
                     </Reveal>
                   );
                 })}
@@ -571,381 +430,115 @@ const Home = () => {
         </section>
       )}
 
-      <section className="py-20 bg-secondary-50">
+      {/* ══════════════════════════════════════════════════════
+          HOW IT WORKS
+         ══════════════════════════════════════════════════════ */}
+      <section className="py-14 bg-secondary-50 border-t border-secondary-100">
         <div className="container-custom">
           <Reveal>
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-10">
-              <div>
-                <span className="inline-flex items-center px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold uppercase tracking-wider mb-3">
-                  <MapPinIcon className="h-3.5 w-3.5 mr-1" /> Near You
-                </span>
-                <h2 className="text-3xl md:text-4xl font-extrabold text-secondary-900">Shops in Your Neighbourhood</h2>
-                <p className="text-secondary-500 mt-1">Verified local stores, ready to serve you today.</p>
-              </div>
-              <Link to="/search?type=shops" className="mt-4 sm:mt-0 inline-flex items-center space-x-1.5 text-primary-600 hover:text-primary-700 font-bold text-sm bg-primary-50 px-4 py-2 rounded-xl hover:bg-primary-100 transition-colors group">
-                <span>View All Shops</span>
-                <ArrowRightIcon className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
-              </Link>
+            <div className="text-center mb-10">
+              <h2 className="text-2xl md:text-3xl font-extrabold text-secondary-900">How it works</h2>
+              <p className="text-secondary-500 mt-2 text-sm">Start shopping locally in 3 simple steps</p>
             </div>
           </Reveal>
 
-          {location && (
-            <Reveal delay={0.1}>
-              <div className="mb-8">
-                <RadiusSelector value={searchRadius} onChange={setSearchRadius} />
-              </div>
-            </Reveal>
-          )}
+          <div className="relative max-w-4xl mx-auto">
+            {/* Connecting line on desktop */}
+            <div className="hidden md:block absolute top-[2.2rem] left-[calc(16.67%+2rem)] right-[calc(16.67%+2rem)] h-px bg-secondary-200" />
 
-          {loading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="rounded-2xl overflow-hidden animate-pulse border border-secondary-100">
-                  <div className="h-52 bg-secondary-200" />
-                  <div className="p-5 space-y-3"><div className="h-5 bg-secondary-200 rounded w-3/4" /><div className="h-4 bg-secondary-200 rounded w-1/2" /></div>
-                </div>
-              ))}
-            </div>
-          ) : nearbyShops.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {nearbyShops.map((shop, i) => (
-                <Reveal key={shop._id} delay={i * 0.08}>
-                  <motion.div whileHover={{ y: -6 }}
-                    className="bg-white rounded-2xl overflow-hidden border border-secondary-100 shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer group"
-                    onClick={() => navigate(`/shops/${shop._id}`)}
-                  >
-                    <div className="relative h-52 overflow-hidden">
-                      <img src={shop.images?.[0]?.url || '/images/shop-placeholder.jpg'} alt={shop.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-                      {shop.distance && (
-                        <span className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-full text-xs font-bold text-secondary-700 shadow-sm flex items-center">
-                          <MapPinIcon className="h-3 w-3 mr-1 text-primary-500" /> {shop.distance} km
-                        </span>
-                      )}
-                      {shop.isDeliveryAvailable && (
-                        <span className="absolute top-3 left-3 bg-emerald-500 text-white px-3 py-1.5 rounded-full text-xs font-bold shadow-sm">🚚 Delivery</span>
-                      )}
-                      <div className="absolute bottom-0 left-0 right-0 p-4">
-                        <h3 className="font-bold text-lg text-white drop-shadow-lg">{shop.name}</h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {[
+                { num: '01', color: 'bg-primary-600', Icon: FaLocationDot,   title: 'Set Your Location',   desc: "Share your location and we'll instantly surface shops right around the corner." },
+                { num: '02', color: 'bg-purple-600',  Icon: FaMagnifyingGlass, title: 'Browse & Discover',  desc: 'Explore verified shops, check real-time stock, and compare local prices.'     },
+                { num: '03', color: 'bg-emerald-600', Icon: FaBagShopping,   title: 'Order & Enjoy',       desc: 'Place your order for same-day delivery or in-store pickup — your choice.'  },
+              ].map((step, i) => (
+                <Reveal key={i} delay={i * 0.1}>
+                  <div className="relative bg-white rounded-2xl p-6 border border-secondary-100 shadow-sm text-center md:text-left">
+                    <div className="flex flex-col md:flex-row items-center md:items-start gap-4 mb-4">
+                      <div className={`w-10 h-10 rounded-xl ${step.color} text-white flex items-center justify-center text-xs font-black flex-shrink-0`}>
+                        {step.num}
+                      </div>
+                      <div className="text-secondary-400 flex items-center justify-center md:justify-start pt-1">
+                        <step.Icon size={18} />
                       </div>
                     </div>
-                    <div className="p-5">
-                      <p className="text-secondary-500 text-sm mb-3 flex items-center space-x-1.5">
-                        <MapPinIcon className="h-3.5 w-3.5 text-secondary-400" />
-                        <span>{shop.address?.city}</span>
-                      </p>
-                      <div className="flex items-center justify-between">
-                        <span className="px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-bold capitalize">{shop.businessCategory}</span>
-                        {shop.rating > 0 && (
-                          <div className="flex items-center space-x-1 bg-amber-50 px-2.5 py-1 rounded-full">
-                            <StarSolid className="h-3.5 w-3.5 text-amber-400" />
-                            <span className="text-xs font-bold text-amber-700">{shop.rating.toFixed(1)}</span>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </motion.div>
+                    <h3 className="font-bold text-secondary-900 mb-2">{step.title}</h3>
+                    <p className="text-sm text-secondary-500 leading-relaxed">{step.desc}</p>
+                  </div>
                 </Reveal>
               ))}
             </div>
-          ) : !location ? (
-            <Reveal>
-              <div className="text-center py-16 bg-gradient-to-br from-primary-50 to-purple-50 rounded-2xl border border-primary-100">
-                <div className="w-16 h-16 rounded-2xl bg-primary-100 flex items-center justify-center mx-auto mb-5">
-                  <MapPinIcon className="h-8 w-8 text-primary-500" />
-                </div>
-                <h3 className="text-xl font-bold text-secondary-900 mb-2">Enable Location</h3>
-                <p className="text-secondary-500 mb-6 text-sm max-w-sm mx-auto">Allow location access to discover amazing shops right in your neighbourhood.</p>
-                <motion.button onClick={getCurrentLocation} className="px-8 py-3 bg-gradient-to-r from-primary-600 to-purple-600 text-white rounded-xl font-bold shadow-lg shadow-primary-500/30 hover:shadow-xl transition-all" whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}>
-                  📍 Set My Location
-                </motion.button>
-              </div>
-            </Reveal>
-          ) : (
-            <Reveal>
-              <div className="text-center py-16 bg-white rounded-2xl border border-secondary-100">
-                <div className="w-16 h-16 rounded-2xl bg-secondary-100 flex items-center justify-center mx-auto mb-4">
-                  <BuildingStorefrontIcon className="h-8 w-8 text-secondary-300" />
-                </div>
-                <p className="text-secondary-500 font-medium mb-2">No shops found nearby</p>
-                <p className="text-secondary-400 text-sm">Try expanding your search radius above.</p>
-              </div>
-            </Reveal>
-          )}
+          </div>
         </div>
       </section>
 
-      {/* ═══════════════════════════════════════════════════════════
-           SECTION 4 — TRENDING NOW (Area + Platform split 50/50)
-         ═══════════════════════════════════════════════════════════ */}
-      <section className="py-20 bg-gradient-to-br from-secondary-950 via-secondary-900 to-secondary-800 relative overflow-hidden"
-        style={{ background: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%)' }}>
-        {/* ambient blobs */}
-        <div className="absolute inset-0 pointer-events-none overflow-hidden">
-          <div className="absolute top-10 left-[10%] w-64 h-64 bg-red-500/10 rounded-full blur-3xl animate-float" />
-          <div className="absolute bottom-10 right-[15%] w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-float-slow" />
-          <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '28px 28px' }} />
-        </div>
-
-        <div className="container-custom relative z-10">
-          {/* Header */}
-          <Reveal>
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-10">
-              <div>
-                <span className="inline-flex items-center px-3 py-1 rounded-full bg-red-500/20 text-red-400 text-xs font-bold uppercase tracking-wider mb-3 border border-red-500/25">
-                  🔥 Trending Now
-                </span>
-                <h2 className="text-3xl md:text-4xl font-extrabold text-white">What's Flying Off Shelves</h2>
-                <p className="text-white/40 mt-1 text-sm">Scores refresh every 15 min · powered by order velocity + recency signals</p>
-              </div>
-              <Link to="/search?type=products"
-                className="mt-4 sm:mt-0 inline-flex items-center space-x-1.5 text-white/70 hover:text-white font-bold text-sm bg-white/10 px-4 py-2 rounded-xl hover:bg-white/15 transition-colors group border border-white/10">
-                <span>View All</span>
-                <ArrowRightIcon className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
-              </Link>
-            </div>
-          </Reveal>
-
-          {/* ── Mobile tabs (hidden on md+) ──────────────────────────────────── */}
-          {location && (
-            <div className="flex md:hidden gap-2 mb-6">
-              {[{ key: 'area', label: '📍 Near You' }, { key: 'platform', label: '🌍 Platform Wide' }].map(tab => (
-                <button key={tab.key}
-                  onClick={() => setTrendTab(tab.key)}
-                  className={`flex-1 py-2.5 rounded-xl text-sm font-bold transition-all duration-200 ${
-                    trendTab === tab.key
-                      ? 'bg-gradient-to-r from-red-500 to-pink-600 text-white shadow-lg shadow-red-500/25'
-                      : 'bg-white/10 text-white/60 hover:bg-white/15'
-                  }`}>
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-          )}
-
-          {/* ── Desktop: side-by-side 50/50; Mobile: single active tab ─────── */}
-          {trendingLoading ? (
-            // Skeleton
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {[0, 1].map(col => (
-                <div key={col}>
-                  <div className="h-8 w-40 bg-white/10 rounded-lg mb-4 animate-pulse" />
-                  <div className="grid grid-cols-2 gap-3">
-                    {[1, 2, 3, 4].map(i => (
-                      <div key={i} className="rounded-2xl overflow-hidden bg-white/5 animate-pulse">
-                        <div className="h-36 bg-white/10" />
-                        <div className="p-3 space-y-2">
-                          <div className="h-3 bg-white/10 rounded w-3/4" />
-                          <div className="h-3 bg-white/10 rounded w-1/2" />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-              {/* ── LEFT: Area Trending ─────────────────────────────────────── */}
-              <div className={location ? 'block' : 'hidden md:block'}>
-                <div className={`md:block ${trendTab === 'area' ? 'block' : 'hidden'}`}>
-                  <div className="flex items-center gap-3 mb-4">
-                    <span className="text-sm font-extrabold text-white uppercase tracking-wide">📍 Trending Near You</span>
-                    <div className="flex-1 h-px bg-gradient-to-r from-red-500/40 to-transparent" />
-                    {location && <span className="text-[10px] text-white/30 font-medium">{location.city || 'Your Area'}</span>}
-                  </div>
-
-                  {!location ? (
-                    <div className="flex flex-col items-center justify-center py-12 bg-white/5 rounded-2xl border border-white/10 text-center">
-                      <MapPinIcon className="h-10 w-10 text-white/20 mb-3" />
-                      <p className="text-white/40 text-sm mb-4">Share your location to see what's trending nearby</p>
-                      <motion.button onClick={getCurrentLocation}
-                        whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}
-                        className="px-6 py-2.5 bg-gradient-to-r from-primary-500 to-purple-600 text-white rounded-xl font-bold text-sm shadow-lg">
-                        📍 Enable Location
-                      </motion.button>
-                    </div>
-                  ) : trendingArea.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-12 bg-white/5 rounded-2xl border border-white/10 text-center">
-                      <CubeIcon className="h-10 w-10 text-white/20 mb-3" />
-                      <p className="text-white/40 text-sm">No trending data for your area yet. Check back soon!</p>
-                    </div>
-                  ) : (
-                    <div className="grid grid-cols-2 gap-3">
-                      {trendingArea.map((item, i) => (
-                        <Reveal key={item._id || i} delay={i * 0.07}>
-                          <TrendCard item={item} rank={i + 1} navigate={navigate} showDistance />
-                        </Reveal>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* ── RIGHT: Platform Trending ────────────────────────────────── */}
-              <div>
-                <div className={`md:block ${trendTab === 'platform' ? 'block' : 'hidden'}`}>
-                  <div className="flex items-center gap-3 mb-4">
-                    <span className="text-sm font-extrabold text-white uppercase tracking-wide">🌍 Platform Wide</span>
-                    <div className="flex-1 h-px bg-gradient-to-r from-purple-500/40 to-transparent" />
-                    <span className="text-[10px] text-white/30 font-medium">All India</span>
-                  </div>
-
-                  {trendingPlatform.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-12 bg-white/5 rounded-2xl border border-white/10 text-center">
-                      <SparklesIcon className="h-10 w-10 text-white/20 mb-3" />
-                      <p className="text-white/40 text-sm">Trending data is being computed…</p>
-                    </div>
-                  ) : (
-                    <div className="grid grid-cols-2 gap-3">
-                      {trendingPlatform.map((item, i) => (
-                        <Reveal key={item._id || i} delay={i * 0.07}>
-                          <TrendCard item={item} rank={i + 1} navigate={navigate} />
-                        </Reveal>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* ═══════════════════════════════════════════════════════════
-           SECTION 5 — HOW IT WORKS
-         ═══════════════════════════════════════════════════════════ */}
-      <section className="py-24 bg-secondary-50 relative">
+      {/* ══════════════════════════════════════════════════════
+          CTA — customers + shop owners
+         ══════════════════════════════════════════════════════ */}
+      <section className="py-14 bg-white border-t border-secondary-100">
         <div className="container-custom">
-          <Reveal>
-            <div className="text-center mb-16">
-              <span className="inline-flex items-center px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold uppercase tracking-wider mb-3">
-                <GlobeAltIcon className="h-3.5 w-3.5 mr-1" /> How It Works
-              </span>
-              <h2 className="text-3xl md:text-4xl font-extrabold text-secondary-900">Three simple steps to start</h2>
-              <p className="text-secondary-500 mt-2 max-w-lg mx-auto">Shopping local has never been this easy.</p>
-            </div>
-          </Reveal>
+          <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-5">
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto relative">
-            <div className="hidden md:block absolute top-20 left-[20%] right-[20%] h-0.5 bg-gradient-to-r from-primary-200 via-purple-200 to-emerald-200" />
-            {[
-              { step: '01', emoji: '📍', title: 'Set Your Location', desc: 'Share your location or enter your address. We\'ll find everything nearby.', gradient: 'from-blue-500 to-indigo-600' },
-              { step: '02', emoji: '🔍', title: 'Explore & Compare', desc: 'Browse shops, compare prices, check real-time stock — all in one place.', gradient: 'from-purple-500 to-pink-600' },
-              { step: '03', emoji: '🛒', title: 'Order & Enjoy', desc: 'Place your order for delivery or pickup. It arrives from down the street, not a warehouse.', gradient: 'from-emerald-500 to-teal-600' },
-            ].map((item, i) => (
-              <Reveal key={i} delay={i * 0.15}>
-                <motion.div whileHover={{ y: -8 }} className="relative text-center bg-white rounded-2xl p-8 border border-secondary-100 shadow-sm hover:shadow-xl transition-all duration-300">
-                  <div className={`absolute -top-4 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-gradient-to-r ${item.gradient} text-white text-xs font-extrabold shadow-lg`}>
-                    STEP {item.step}
+            {/* Customer card — primary blue */}
+            <Reveal direction="left">
+              <div className="relative overflow-hidden bg-gradient-to-br from-primary-600 to-primary-700 rounded-3xl p-8 text-white h-full flex flex-col">
+                <div className="pointer-events-none absolute -top-8 -right-8 w-36 h-36 bg-white/10 rounded-full" />
+                <div className="pointer-events-none absolute bottom-6 right-10 w-20 h-20 bg-white/10 rounded-full" />
+                <div className="relative flex flex-col flex-1">
+                  <div className="mb-5 w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center">
+                    <FaBagShopping size={22} />
                   </div>
-                  <div className="text-5xl mb-5 mt-3">{item.emoji}</div>
-                  <h3 className="font-bold text-xl text-secondary-900 mb-2">{item.title}</h3>
-                  <p className="text-sm text-secondary-500 leading-relaxed">{item.desc}</p>
-                </motion.div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ═══════════════════════════════════════════════════════════
-           SECTION 6 — PLATFORM STATS (dynamic from DB)
-         ═══════════════════════════════════════════════════════════ */}
-      <section className="py-24 hero-gradient text-white relative overflow-hidden">
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-10 left-[20%] w-72 h-72 bg-primary-400/10 rounded-full blur-3xl animate-float" />
-          <div className="absolute bottom-10 right-[20%] w-96 h-96 bg-purple-400/10 rounded-full blur-3xl animate-float-slow" />
-          <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '28px 28px' }} />
-        </div>
-        <div className="container-custom relative z-10">
-          <Reveal>
-            <div className="text-center mb-14">
-              <span className="inline-flex items-center px-3 py-1 rounded-full bg-white/10 text-white/80 text-xs font-bold uppercase tracking-wider mb-3 border border-white/10">
-                📊 Our Impact
-              </span>
-              <h2 className="text-3xl md:text-4xl font-extrabold">Empowering local commerce across India</h2>
-              <p className="text-white/50 mt-2 max-w-lg mx-auto">Growing every day with a mission to digitise neighbourhood shopping.</p>
-            </div>
-          </Reveal>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
-            {[
-              { icon: BuildingStorefrontIcon, value: platformStats.totalShops, suffix: '+', label: 'Verified Shops', color: 'from-blue-400 to-indigo-500' },
-              { icon: CubeIcon, value: platformStats.totalProducts, suffix: '+', label: 'Products Listed', color: 'from-emerald-400 to-teal-500' },
-              { icon: UserGroupIcon, value: platformStats.totalCustomers, suffix: '+', label: 'Happy Customers', color: 'from-amber-400 to-orange-500' },
-            ].map((stat, i) => (
-              <Reveal key={i} delay={i * 0.1}>
-                <div className="text-center bg-white/5 backdrop-blur-sm rounded-2xl p-8 border border-white/10 hover:bg-white/10 transition-colors duration-300">
-                  <div className={`w-12 h-12 mx-auto mb-4 rounded-xl bg-gradient-to-br ${stat.color} flex items-center justify-center shadow-lg`}>
-                    <stat.icon className="h-6 w-6 text-white" />
-                  </div>
-                  <div className="text-4xl font-extrabold mb-1">
-                    <Counter target={stat.value} suffix={stat.suffix} />
-                  </div>
-                  <p className="text-white/50 text-sm font-medium">{stat.label}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ═══════════════════════════════════════════════════════════
-           SECTION 7 — DUAL CTA
-         ═══════════════════════════════════════════════════════════ */}
-      <section className="py-24 bg-gradient-to-br from-primary-600 via-primary-700 to-purple-800 text-white relative overflow-hidden">
-        <div className="absolute inset-0 pointer-events-none overflow-hidden">
-          <div className="absolute -top-20 -left-20 w-72 h-72 bg-white/5 rounded-full blur-3xl animate-float" />
-          <div className="absolute -bottom-20 -right-20 w-96 h-96 bg-white/5 rounded-full blur-3xl animate-float-slow" />
-          <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '28px 28px' }} />
-        </div>
-        <div className="container-custom relative z-10">
-          <Reveal>
-            <div className="max-w-4xl mx-auto">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                {/* For Customers */}
-                <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/10">
-                  <span className="text-3xl mb-4 block">🛍️</span>
-                  <h3 className="text-2xl font-extrabold mb-3">For Customers</h3>
-                  <p className="text-white/60 text-sm leading-relaxed mb-6">Discover the best of your neighbourhood. Find products, compare prices, and get everything delivered — quickly.</p>
-                  <ul className="space-y-2 mb-8">
+                  <h3 className="text-xl font-extrabold mb-2">For Customers</h3>
+                  <p className="text-primary-100 text-sm leading-relaxed mb-5">
+                    Discover local shops, check real-time stock, and get same-day delivery from your neighbourhood.
+                  </p>
+                  <ul className="space-y-2 mb-8 flex-1">
                     {['Real-time stock visibility', 'Same-day local delivery', 'Support local businesses'].map((item, i) => (
-                      <li key={i} className="flex items-center text-sm text-white/70"><CheckBadgeIcon className="h-4 w-4 text-emerald-400 mr-2 flex-shrink-0" />{item}</li>
+                      <li key={i} className="flex items-center text-sm gap-2 text-white/90">
+                        <CheckBadgeIcon className="h-4 w-4 text-white flex-shrink-0" />{item}
+                      </li>
                     ))}
                   </ul>
-                  <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}>
-                    <Link to="/register" className="inline-flex items-center space-x-2 bg-white text-primary-700 px-7 py-3.5 rounded-xl font-bold shadow-xl hover:shadow-2xl transition-all duration-300">
-                      <span>Start Shopping</span>
-                      <ArrowRightIcon className="h-4 w-4" />
-                    </Link>
-                  </motion.div>
-                </div>
-
-                {/* For Shop Owners */}
-                <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/10">
-                  <span className="text-3xl mb-4 block">🏪</span>
-                  <h3 className="text-2xl font-extrabold mb-3">For Shop Owners</h3>
-                  <p className="text-white/60 text-sm leading-relaxed mb-6">Put your shop on the digital map. Reach thousands of nearby customers and grow your business effortlessly.</p>
-                  <ul className="space-y-2 mb-8">
-                    {['No monthly fees, ever', '24-48 hr onboarding', 'Easy inventory management'].map((item, i) => (
-                      <li key={i} className="flex items-center text-sm text-white/70"><CheckBadgeIcon className="h-4 w-4 text-emerald-400 mr-2 flex-shrink-0" />{item}</li>
-                    ))}
-                  </ul>
-                  <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}>
-                    <Link to="/register?role=shop_owner" className="inline-flex items-center space-x-2 bg-white text-primary-700 px-7 py-3.5 rounded-xl font-bold shadow-xl hover:shadow-2xl transition-all duration-300">
-                      <span>Register Your Shop</span>
-                      <ArrowRightIcon className="h-4 w-4" />
-                    </Link>
-                  </motion.div>
+                  <Link
+                    to="/register"
+                    className="inline-flex items-center gap-2 px-6 py-2.5 bg-white text-primary-700 rounded-xl font-bold text-sm hover:bg-primary-50 transition-colors w-fit"
+                  >
+                    Start Shopping <ArrowRightIcon className="h-4 w-4" />
+                  </Link>
                 </div>
               </div>
-            </div>
-          </Reveal>
+            </Reveal>
+
+            {/* Shop owner card — neutral dark */}
+            <Reveal direction="right">
+              <div className="bg-secondary-900 rounded-3xl p-8 text-white h-full flex flex-col">
+                <div className="mb-5 w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center">
+                  <FaStore size={22} />
+                </div>
+                <h3 className="text-xl font-extrabold mb-2">For Shop Owners</h3>
+                <p className="text-secondary-300 text-sm leading-relaxed mb-5">
+                  Put your shop on the digital map and reach customers right around the corner — no tech skills needed.
+                </p>
+                <ul className="space-y-2 mb-8 flex-1">
+                  {['No monthly fees, ever', '24–48 hr onboarding', 'Easy inventory management'].map((item, i) => (
+                    <li key={i} className="flex items-center text-sm gap-2 text-secondary-300">
+                      <CheckBadgeIcon className="h-4 w-4 text-emerald-400 flex-shrink-0" />{item}
+                    </li>
+                  ))}
+                </ul>
+                <Link
+                  to="/register?role=shop_owner"
+                  className="inline-flex items-center gap-2 px-6 py-2.5 bg-white text-secondary-900 rounded-xl font-bold text-sm hover:bg-secondary-100 transition-colors w-fit"
+                >
+                  Register Your Shop <ArrowRightIcon className="h-4 w-4" />
+                </Link>
+              </div>
+            </Reveal>
+
+          </div>
         </div>
       </section>
+
     </div>
   );
 };

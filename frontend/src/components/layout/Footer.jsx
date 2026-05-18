@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ShoppingBagIcon } from '@heroicons/react/24/outline';
+import { FaHeart } from 'react-icons/fa6';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -9,7 +10,7 @@ const Footer = () => {
     {
       title: 'Discover',
       links: [
-        { label: 'Browse Shops', to: '/shops' },
+        { label: 'Browse Shops', to: '/search?type=shops' },
         { label: 'All Products', to: '/products' },
         { label: 'All Services', to: '/services' },
         { label: 'Salon & Beauty', to: '/services?category=salon' },
@@ -152,8 +153,8 @@ const Footer = () => {
       {/* Bottom bar */}
       <div className="border-t border-secondary-800">
         <div className="container-custom py-5 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-secondary-500 text-sm">
-            © {currentYear} ShopNear. All rights reserved. &nbsp;·&nbsp; Made with ❤️ for local businesses
+          <p className="text-secondary-500 text-sm flex items-center gap-1.5 flex-wrap">
+            © {currentYear} ShopNear. All rights reserved. &nbsp;·&nbsp; Made with <FaHeart size={12} className="text-rose-400" /> for local businesses
           </p>
 
           {/* Payment badges */}

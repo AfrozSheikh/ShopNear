@@ -18,6 +18,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useLocation } from '../../context/LocationContext';
 import { calculateDistance } from '../../utils/helpers';
 import toast from 'react-hot-toast';
+import { FaScissors, FaWrench, FaShirt, FaBolt, FaDroplet, FaBroom, FaBook, FaHeartPulse, FaDumbbell, FaCamera, FaScrewdriverWrench, FaWhatsapp } from 'react-icons/fa6';
 
 const PLACEHOLDER_IMAGE = 'data:image/svg+xml,' + encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" fill="%23f3e8ff"><rect width="800" height="600"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="32" fill="%239333ea">No Image</text></svg>'
@@ -30,9 +31,9 @@ const getImageUrl = (url) => {
 };
 
 const SERVICE_CATEGORY_ICONS = {
-  salon: '✂️', repair: '🔧', tailoring: '🧵', electrical: '⚡',
-  plumbing: '🔩', cleaning: '🧹', tutoring: '📚', healthcare: '🏥',
-  fitness: '💪', photography: '📷', other: '🛠️',
+  salon: FaScissors, repair: FaWrench, tailoring: FaShirt, electrical: FaBolt,
+  plumbing: FaDroplet, cleaning: FaBroom, tutoring: FaBook, healthcare: FaHeartPulse,
+  fitness: FaDumbbell, photography: FaCamera, other: FaScrewdriverWrench,
 };
 
 const ServiceDetails = () => {
@@ -153,9 +154,9 @@ const ServiceDetails = () => {
   const hasDiscount = service.discountPrice && service.discountPrice < service.basePrice;
 
   const serviceTypeBadge = {
-    home_service: { label: '🏠 Home Service', cls: 'bg-orange-100 text-orange-700' },
-    visit_shop: { label: '🏪 Visit Shop', cls: 'bg-blue-100 text-blue-700' },
-    both: { label: '🏠 + 🏪 Both', cls: 'bg-green-100 text-green-700' },
+    home_service: { label: 'Home Service', cls: 'bg-orange-100 text-orange-700' },
+    visit_shop: { label: 'Visit Shop', cls: 'bg-blue-100 text-blue-700' },
+    both: { label: 'Both', cls: 'bg-green-100 text-green-700' },
   };
   const typeBadge = serviceTypeBadge[service.serviceType] || serviceTypeBadge.visit_shop;
 
@@ -187,8 +188,8 @@ const ServiceDetails = () => {
               />
               {/* Category icon overlay */}
               {!images[selectedImage]?.url && (
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <span className="text-8xl opacity-30">{SERVICE_CATEGORY_ICONS[service.category] || '🛠️'}</span>
+                <div className="absolute inset-0 flex items-center justify-center text-purple-300 opacity-30">
+                  {React.createElement(SERVICE_CATEGORY_ICONS[service.category] || FaScrewdriverWrench, { size: 80 })}
                 </div>
               )}
             </motion.div>
@@ -226,7 +227,7 @@ const ServiceDetails = () => {
               <div className="flex justify-between items-start mb-3">
                 <div className="flex-1 pr-4">
                   <div className="flex items-center gap-2 mb-2">
-                    <span className="text-2xl">{SERVICE_CATEGORY_ICONS[service.category] || '🛠️'}</span>
+                    <span className="text-purple-600">{React.createElement(SERVICE_CATEGORY_ICONS[service.category] || FaScrewdriverWrench, { size: 20 })}</span>
                     <span className="text-xs font-semibold text-purple-600 uppercase tracking-wider capitalize bg-purple-50 px-2 py-0.5 rounded-full">
                       {service.category}
                     </span>
@@ -329,7 +330,7 @@ const ServiceDetails = () => {
               onClick={handleWhatsApp}
               className="w-full flex items-center justify-center gap-2 py-3 bg-green-500 text-white font-semibold rounded-xl hover:bg-green-600 transition-colors"
             >
-              <span className="text-lg">💬</span>
+              <FaWhatsapp size={20} />
               Talk on WhatsApp
             </button>
 
@@ -405,8 +406,8 @@ const ServiceDetails = () => {
                           onError={(e) => { e.target.src = PLACEHOLDER_IMAGE; }}
                         />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center">
-                          <span className="text-5xl opacity-30">{SERVICE_CATEGORY_ICONS[s.category] || '🛠️'}</span>
+                        <div className="w-full h-full flex items-center justify-center text-purple-300 opacity-30">
+                          {React.createElement(SERVICE_CATEGORY_ICONS[s.category] || FaScrewdriverWrench, { size: 48 })}
                         </div>
                       )}
                     </div>

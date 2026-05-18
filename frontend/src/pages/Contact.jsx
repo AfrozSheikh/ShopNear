@@ -15,6 +15,7 @@ import {
   PaperAirplaneIcon,
   MapPinIcon,
 } from '@heroicons/react/24/outline';
+import { FaLightbulb, FaGlobe } from 'react-icons/fa6';
 
 /* ── Scroll-reveal ── */
 const Reveal = ({ children, delay = 0, className = '' }) => {
@@ -28,9 +29,9 @@ const Reveal = ({ children, delay = 0, className = '' }) => {
 };
 
 const TABS = [
-  { id: 'general', label: 'General', icon: QuestionMarkCircleIcon, emoji: '❓' },
-  { id: 'orders', label: 'Order Support', icon: ShoppingBagIcon, emoji: '📦' },
-  { id: 'owners', label: 'Shop Owners', icon: BuildingStorefrontIcon, emoji: '🏪' },
+  { id: 'general', label: 'General', icon: QuestionMarkCircleIcon },
+  { id: 'orders', label: 'Order Support', icon: ShoppingBagIcon },
+  { id: 'owners', label: 'Shop Owners', icon: BuildingStorefrontIcon },
 ];
 
 const tabFAQs = {
@@ -213,8 +214,8 @@ const Contact = () => {
             {/* FAQ Tabs */}
             <Reveal>
               <div>
-                <span className="inline-flex items-center px-3 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-bold uppercase tracking-wider mb-3">
-                  💡 Quick Answers
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-bold uppercase tracking-wider mb-3">
+                  <FaLightbulb size={11} /> Quick Answers
                 </span>
                 <h2 className="text-2xl md:text-3xl font-extrabold text-secondary-900 mb-2">How can we help?</h2>
                 <p className="text-secondary-500 text-sm mb-8">Pick a topic and find your answer instantly.</p>
@@ -231,7 +232,7 @@ const Contact = () => {
                           : 'bg-white text-secondary-600 border border-secondary-200 hover:border-primary-300 hover:text-primary-600 shadow-sm'
                       }`}
                     >
-                      <span>{tab.emoji}</span>
+                      <tab.icon className="h-4 w-4" />
                       <span>{tab.label}</span>
                     </button>
                   ))}
@@ -355,8 +356,8 @@ const Contact = () => {
         <div className="container-custom">
           <Reveal>
             <div className="max-w-3xl mx-auto bg-gradient-to-br from-primary-50 to-purple-50 rounded-2xl p-8 border border-primary-100 text-center">
-              <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg">
-                <span className="text-3xl">🌍</span>
+              <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg text-white">
+                <FaGlobe size={28} />
               </div>
               <h3 className="text-xl font-extrabold text-secondary-900 mb-2">We're a remote-first team</h3>
               <p className="text-secondary-500 text-sm leading-relaxed mb-6">Our team works across India — Bangalore, Mumbai, Hyderabad. We don't have a single office, but we're always reachable.</p>

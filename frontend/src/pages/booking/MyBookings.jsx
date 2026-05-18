@@ -84,8 +84,8 @@ const MyBookings = () => {
   };
 
   const statusTabs = [
-    { key: 'upcoming', label: '📅 Upcoming' },
-    { key: 'past', label: '🕐 Past' },
+    { key: 'upcoming', label: 'Upcoming' },
+    { key: 'past', label: 'Past' },
     { key: 'all', label: 'All' },
   ];
 
@@ -122,7 +122,7 @@ const MyBookings = () => {
             <CalendarDaysIcon className="h-16 w-16 text-secondary-300 mx-auto mb-4" />
             <h3 className="text-lg font-semibold text-secondary-600 mb-2">No bookings yet</h3>
             <p className="text-secondary-400 text-sm mb-6">Discover local services and book your first appointment</p>
-            <Link to="/shops" className="inline-block px-6 py-3 bg-primary-600 text-white rounded-xl font-medium hover:bg-primary-700">
+            <Link to="/services" className="inline-block px-6 py-3 bg-primary-600 text-white rounded-xl font-medium hover:bg-primary-700">
               Explore Services
             </Link>
           </div>

@@ -211,7 +211,7 @@ const SystemHealth = () => {
               </div>
               <p className="text-sm text-secondary-600">Server Uptime</p>
               <p className={`text-xs mt-2 ${overallStatus === 'healthy' ? 'text-green-600' : 'text-yellow-600'}`}>
-                {overallStatus === 'healthy' ? '✓ All systems operational' : '⚠ Check services below'}
+                {overallStatus === 'healthy' ? 'All systems operational' : 'Check services below'}
               </p>
             </motion.div>
 

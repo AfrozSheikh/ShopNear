@@ -7,17 +7,17 @@ import { servicesApi } from '../../api/services';
 import toast from 'react-hot-toast';
 
 const SERVICE_CATEGORIES = [
-  { value: 'salon', label: '✂️ Salon / Beauty' },
-  { value: 'repair', label: '🔧 Repair' },
-  { value: 'tailoring', label: '🧵 Tailoring' },
-  { value: 'electrical', label: '⚡ Electrical' },
-  { value: 'plumbing', label: '🔩 Plumbing' },
-  { value: 'cleaning', label: '🧹 Cleaning' },
-  { value: 'tutoring', label: '📚 Tutoring / Education' },
-  { value: 'healthcare', label: '🏥 Healthcare' },
-  { value: 'fitness', label: '💪 Fitness' },
-  { value: 'photography', label: '📷 Photography' },
-  { value: 'other', label: '🛠️ Other' },
+  { value: 'salon', label: 'Salon / Beauty' },
+  { value: 'repair', label: 'Repair' },
+  { value: 'tailoring', label: 'Tailoring' },
+  { value: 'electrical', label: 'Electrical' },
+  { value: 'plumbing', label: 'Plumbing' },
+  { value: 'cleaning', label: 'Cleaning' },
+  { value: 'tutoring', label: 'Tutoring / Education' },
+  { value: 'healthcare', label: 'Healthcare' },
+  { value: 'fitness', label: 'Fitness' },
+  { value: 'photography', label: 'Photography' },
+  { value: 'other', label: 'Other' },
 ];
 
 const CreateService = () => {
@@ -163,9 +163,9 @@ const CreateService = () => {
           <h2 className="font-semibold text-secondary-800">Service Type</h2>
           <div className="grid grid-cols-3 gap-3">
             {[
-              { value: 'visit_shop', label: '🏪 Visit Shop', desc: 'Customer comes to you' },
-              { value: 'home_service', label: '🏠 Home Service', desc: 'You go to customer' },
-              { value: 'both', label: '🔄 Both', desc: 'Either way works' },
+              { value: 'visit_shop', label: 'Visit Shop', desc: 'Customer comes to you' },
+              { value: 'home_service', label: 'Home Service', desc: 'You go to customer' },
+              { value: 'both', label: 'Both', desc: 'Either way works' },
             ].map((t) => {
               const selected = watch('serviceType') === t.value;
               return (

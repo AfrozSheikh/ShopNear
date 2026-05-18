@@ -13,6 +13,7 @@ import {
   BriefcaseIcon,
   CheckBadgeIcon,
   PlusIcon,
+  ClipboardDocumentListIcon,
 } from '@heroicons/react/24/outline';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
@@ -395,7 +396,7 @@ const Checkout = () => {
               {/* List Order notice */}
               {cart.orderType === ORDER_TYPE.LIST && (
                 <div className="flex items-start gap-3 p-4 bg-gradient-to-r from-purple-50 to-primary-50 border-2 border-purple-200 rounded-2xl">
-                  <span className="text-2xl flex-shrink-0">📋</span>
+                  <ClipboardDocumentListIcon className="h-6 w-6 text-purple-600 flex-shrink-0 mt-0.5" />
                   <div>
                     <p className="font-bold text-purple-800">List Order Checkout</p>
                     <p className="text-sm text-purple-600 mt-0.5">
@@ -476,7 +477,7 @@ const Checkout = () => {
 
                   {fulfillmentType === FULFILLMENT_TYPE.PICKUP && (
                     <div className="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg flex items-start gap-2">
-                      <span className="text-amber-500 mt-0.5">🏪</span>
+                      <BuildingStorefrontIcon className="h-5 w-5 text-amber-500 mt-0.5 flex-shrink-0" />
                       <div>
                         <p className="text-sm font-semibold text-amber-800">Store Pickup Selected</p>
                         <p className="text-xs text-amber-700 mt-0.5">
@@ -716,9 +717,9 @@ const Checkout = () => {
                       </p>
                     </div>
                     <div className="flex gap-2">
-                      <span className="px-2 py-1 bg-secondary-100 text-secondary-700 text-[10px] font-bold rounded-md tracking-wide">💳 CARDS</span>
-                      <span className="px-2 py-1 bg-secondary-100 text-secondary-700 text-[10px] font-bold rounded-md tracking-wide">🔗 UPI</span>
-                      <span className="px-2 py-1 bg-secondary-100 text-secondary-700 text-[10px] font-bold rounded-md tracking-wide">🏦 NETBANKING</span>
+                      <span className="px-2 py-1 bg-secondary-100 text-secondary-700 text-[10px] font-bold rounded-md tracking-wide">CARDS</span>
+                      <span className="px-2 py-1 bg-secondary-100 text-secondary-700 text-[10px] font-bold rounded-md tracking-wide">UPI</span>
+                      <span className="px-2 py-1 bg-secondary-100 text-secondary-700 text-[10px] font-bold rounded-md tracking-wide">NETBANKING</span>
                     </div>
                   </label>
 

@@ -2,14 +2,15 @@ import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDownIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import { Link } from 'react-router-dom';
+import { FaCircleQuestion, FaBagShopping, FaStore, FaCreditCard, FaTruck, FaLock } from 'react-icons/fa6';
 
 const CATEGORIES = [
-  { id: 'general', label: 'General', emoji: '❓' },
-  { id: 'customers', label: 'For Customers', emoji: '🛍️' },
-  { id: 'shop-owners', label: 'For Shop Owners', emoji: '🏪' },
-  { id: 'orders', label: 'Orders & Payments', emoji: '💳' },
-  { id: 'delivery', label: 'Delivery & Pickup', emoji: '🚚' },
-  { id: 'account', label: 'Account', emoji: '🔒' },
+  { id: 'general', label: 'General', Icon: FaCircleQuestion },
+  { id: 'customers', label: 'For Customers', Icon: FaBagShopping },
+  { id: 'shop-owners', label: 'For Shop Owners', Icon: FaStore },
+  { id: 'orders', label: 'Orders & Payments', Icon: FaCreditCard },
+  { id: 'delivery', label: 'Delivery & Pickup', Icon: FaTruck },
+  { id: 'account', label: 'Account', Icon: FaLock },
 ];
 
 const ALL_FAQS = {
@@ -115,7 +116,7 @@ const FAQ = () => {
               />
               <MagnifyingGlassIcon className="absolute left-4 top-3.5 h-5 w-5 text-white/40" />
               {searchQuery && (
-                <button onClick={() => setSearchQuery('')} className="absolute right-4 top-3.5 text-white/40 hover:text-white text-sm">✕</button>
+                <button onClick={() => setSearchQuery('')} className="absolute right-4 top-3.5 text-white/40 hover:text-white text-sm">×</button>
               )}
             </div>
           </motion.div>
@@ -140,7 +141,7 @@ const FAQ = () => {
                       : 'bg-white text-secondary-600 border border-secondary-200 hover:border-primary-300 hover:text-primary-600'
                   }`}
                 >
-                  <span>{cat.emoji}</span>
+                  <cat.Icon size={14} />
                   <span>{cat.label}</span>
                 </motion.button>
               ))}
@@ -170,7 +171,7 @@ const FAQ = () => {
                   ))
                 ) : (
                   <div className="text-center py-16 bg-secondary-50 rounded-2xl">
-                    <div className="text-5xl mb-4">🔍</div>
+                    <div className="flex justify-center mb-4 text-secondary-300"><MagnifyingGlassIcon className="h-14 w-14" /></div>
                     <p className="text-secondary-600 font-semibold">No results found</p>
                     <p className="text-secondary-400 text-sm mt-1">Try different keywords or browse by category</p>
                   </div>
@@ -182,7 +183,7 @@ const FAQ = () => {
           {/* CTA */}
           <div className="max-w-3xl mx-auto mt-10">
             <div className="bg-gradient-to-r from-primary-50 to-purple-50 border border-primary-100 rounded-2xl p-8 text-center">
-              <div className="text-3xl mb-3">🙋</div>
+              <div className="flex justify-center mb-3 text-secondary-400"><FaCircleQuestion size={36} /></div>
               <h3 className="text-xl font-bold text-secondary-900 mb-2">Still have questions?</h3>
               <p className="text-secondary-500 text-sm mb-5">Our team is reachable via WhatsApp, email, or the contact form.</p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">

@@ -86,7 +86,6 @@ export const HOMEPAGE_CATEGORY_GROUPS = [
   {
     value: 'essentials',
     label: 'Daily Essentials',
-    emoji: '🛒',
     description: 'Grocery, dairy, vegetables, fruits, and meat shops.',
     gradient: 'from-green-400 to-emerald-600',
     categories: ['grocery', 'dairy', 'vegetables_fruits', 'meat_seafood'],
@@ -94,7 +93,6 @@ export const HOMEPAGE_CATEGORY_GROUPS = [
   {
     value: 'electronics_mobile',
     label: 'Electronics & Mobile',
-    emoji: '📱',
     description: 'Electronics stores and mobile accessory shops.',
     gradient: 'from-sky-400 to-blue-600',
     categories: ['electronics', 'mobile_accessories'],
@@ -102,7 +100,6 @@ export const HOMEPAGE_CATEGORY_GROUPS = [
   {
     value: 'fashion_lifestyle',
     label: 'Fashion & Lifestyle',
-    emoji: '👗',
     description: 'Clothing, textile, footwear, and jewellery stores.',
     gradient: 'from-pink-400 to-rose-600',
     categories: ['fashion', 'textile', 'footwear', 'jewellery'],
@@ -110,7 +107,6 @@ export const HOMEPAGE_CATEGORY_GROUPS = [
   {
     value: 'health_wellness',
     label: 'Health & Wellness',
-    emoji: '💊',
     description: 'Pharmacy, ayurveda, fitness, and personal care shops.',
     gradient: 'from-teal-400 to-cyan-600',
     categories: ['pharmacy', 'ayurveda', 'health_fitness', 'personal_care'],
@@ -118,7 +114,6 @@ export const HOMEPAGE_CATEGORY_GROUPS = [
   {
     value: 'baby_kids',
     label: 'Baby & Kids',
-    emoji: '🍼',
     description: 'Baby product stores and family-focused essentials.',
     gradient: 'from-amber-300 to-orange-500',
     categories: ['baby_products'],
@@ -126,7 +121,6 @@ export const HOMEPAGE_CATEGORY_GROUPS = [
   {
     value: 'food_drink',
     label: 'Food & Bakery',
-    emoji: '🍽️',
     description: 'Restaurants, dhabas, bakeries, and sweet shops.',
     gradient: 'from-orange-400 to-red-500',
     categories: ['restaurant', 'bakery'],
@@ -134,7 +128,6 @@ export const HOMEPAGE_CATEGORY_GROUPS = [
   {
     value: 'beauty_salon',
     label: 'Beauty & Salon',
-    emoji: '✂️',
     description: 'Salon, grooming, and beauty service providers.',
     gradient: 'from-fuchsia-400 to-pink-600',
     categories: ['salon'],
@@ -142,7 +135,6 @@ export const HOMEPAGE_CATEGORY_GROUPS = [
   {
     value: 'books_stationery',
     label: 'Stationery & Books',
-    emoji: '✏️',
     description: 'Books, stationery, and study supplies.',
     gradient: 'from-violet-400 to-purple-600',
     categories: ['stationery'],
@@ -150,7 +142,6 @@ export const HOMEPAGE_CATEGORY_GROUPS = [
   {
     value: 'home_hardware',
     label: 'Home & Hardware',
-    emoji: '🪑',
     description: 'Furniture, hardware, tools, and home improvement.',
     gradient: 'from-slate-400 to-gray-600',
     categories: ['hardware', 'furniture'],
@@ -158,7 +149,6 @@ export const HOMEPAGE_CATEGORY_GROUPS = [
   {
     value: 'speciality',
     label: 'Speciality Stores',
-    emoji: '🏷️',
     description: 'Niche stores, paan, tobacco, and uncategorised shops.',
     gradient: 'from-lime-400 to-green-600',
     categories: ['paan_tobacco', 'other'],

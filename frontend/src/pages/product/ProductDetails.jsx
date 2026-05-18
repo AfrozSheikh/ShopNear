@@ -425,7 +425,7 @@ const ProductDetails = () => {
                   <div className="flex items-center gap-3 mt-1">
                     {shop.rating > 0 && (
                       <span className="text-xs text-amber-600 font-semibold flex items-center gap-0.5">
-                        ★ {shop.rating.toFixed(1)}
+                        {shop.rating.toFixed(1)}
                       </span>
                     )}
                     {distance && (

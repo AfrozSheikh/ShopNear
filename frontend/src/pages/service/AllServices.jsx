@@ -12,30 +12,31 @@ import {
   WrenchScrewdriverIcon,
 } from '@heroicons/react/24/outline';
 import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
+import { FaScissors, FaWrench, FaShirt, FaBolt, FaDroplet, FaBroom, FaBook, FaHeartPulse, FaDumbbell, FaCamera, FaScrewdriverWrench, FaLayerGroup, FaHouse, FaStore, FaBriefcase } from 'react-icons/fa6';
 import { servicesApi } from '../../api/services';
 import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
 
 const SERVICE_CATEGORIES = [
-  { value: '', label: 'All Services', emoji: '✨' },
-  { value: 'salon', label: 'Salon', emoji: '✂️' },
-  { value: 'repair', label: 'Repair', emoji: '🔧' },
-  { value: 'tailoring', label: 'Tailoring', emoji: '🧵' },
-  { value: 'electrical', label: 'Electrical', emoji: '⚡' },
-  { value: 'plumbing', label: 'Plumbing', emoji: '🔩' },
-  { value: 'cleaning', label: 'Cleaning', emoji: '🧹' },
-  { value: 'tutoring', label: 'Tutoring', emoji: '📚' },
-  { value: 'healthcare', label: 'Healthcare', emoji: '🏥' },
-  { value: 'fitness', label: 'Fitness', emoji: '💪' },
-  { value: 'photography', label: 'Photography', emoji: '📷' },
-  { value: 'other', label: 'Other', emoji: '🛠️' },
+  { value: '', label: 'All Services', Icon: FaLayerGroup },
+  { value: 'salon', label: 'Salon', Icon: FaScissors },
+  { value: 'repair', label: 'Repair', Icon: FaWrench },
+  { value: 'tailoring', label: 'Tailoring', Icon: FaShirt },
+  { value: 'electrical', label: 'Electrical', Icon: FaBolt },
+  { value: 'plumbing', label: 'Plumbing', Icon: FaDroplet },
+  { value: 'cleaning', label: 'Cleaning', Icon: FaBroom },
+  { value: 'tutoring', label: 'Tutoring', Icon: FaBook },
+  { value: 'healthcare', label: 'Healthcare', Icon: FaHeartPulse },
+  { value: 'fitness', label: 'Fitness', Icon: FaDumbbell },
+  { value: 'photography', label: 'Photography', Icon: FaCamera },
+  { value: 'other', label: 'Other', Icon: FaScrewdriverWrench },
 ];
 
 const SERVICE_TYPES = [
   { value: '', label: 'All Types' },
-  { value: 'home_service', label: '🏠 Home Service' },
-  { value: 'visit_shop', label: '🏪 Visit Shop' },
-  { value: 'both', label: '🏠+🏪 Both' },
+  { value: 'home_service', label: 'Home Service' },
+  { value: 'visit_shop', label: 'Visit Shop' },
+  { value: 'both', label: 'Home + Visit' },
 ];
 
 const SORT_OPTIONS = [
@@ -47,9 +48,9 @@ const SORT_OPTIONS = [
 ];
 
 const CATEGORY_ICONS = {
-  salon: '✂️', repair: '🔧', tailoring: '🧵', electrical: '⚡',
-  plumbing: '🔩', cleaning: '🧹', tutoring: '📚', healthcare: '🏥',
-  fitness: '💪', photography: '📷', other: '🛠️',
+  salon: FaScissors, repair: FaWrench, tailoring: FaShirt, electrical: FaBolt,
+  plumbing: FaDroplet, cleaning: FaBroom, tutoring: FaBook, healthcare: FaHeartPulse,
+  fitness: FaDumbbell, photography: FaCamera, other: FaScrewdriverWrench,
 };
 
 const PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(
@@ -65,10 +66,10 @@ const ServiceCard = ({ service }) => {
   const hasDiscount = service.discountPrice && service.discountPrice < service.basePrice;
 
   const typeBadge = {
-    home_service: { label: '🏠 Home', cls: 'bg-orange-100 text-orange-700' },
-    visit_shop: { label: '🏪 Visit', cls: 'bg-blue-100 text-blue-700' },
-    both: { label: '🏠+🏪 Both', cls: 'bg-green-100 text-green-700' },
-  }[service.serviceType] || { label: '🏪 Visit', cls: 'bg-blue-100 text-blue-700' };
+    home_service: { label: 'Home', Icon: FaHouse, cls: 'bg-orange-100 text-orange-700' },
+    visit_shop: { label: 'Visit', Icon: FaStore, cls: 'bg-blue-100 text-blue-700' },
+    both: { label: 'Both', Icon: FaBriefcase, cls: 'bg-green-100 text-green-700' },
+  }[service.serviceType] || { label: 'Visit', Icon: FaStore, cls: 'bg-blue-100 text-blue-700' };
 
   const handleBook = (e) => {
     e.preventDefault();
@@ -95,15 +96,15 @@ const ServiceCard = ({ service }) => {
             onError={(e) => { e.target.style.display = 'none'; }}
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center">
-            <span className="text-7xl opacity-20">{CATEGORY_ICONS[service.category] || '🛠️'}</span>
+          <div className="w-full h-full flex items-center justify-center text-purple-300">
+            {React.createElement(CATEGORY_ICONS[service.category] || FaScrewdriverWrench, { size: 56 })}
           </div>
         )}
 
         {/* Badges */}
         <div className="absolute top-2 left-2 flex flex-col gap-1">
-          <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${typeBadge.cls}`}>
-            {typeBadge.label}
+          <span className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full ${typeBadge.cls}`}>
+            <typeBadge.Icon size={10} />{typeBadge.label}
           </span>
         </div>
         {hasDiscount && (
@@ -117,7 +118,7 @@ const ServiceCard = ({ service }) => {
       <div className="p-4 flex flex-col flex-1">
         {/* Category tag */}
         <div className="flex items-center gap-1.5 mb-2">
-          <span className="text-sm">{CATEGORY_ICONS[service.category] || '🛠️'}</span>
+          {React.createElement(CATEGORY_ICONS[service.category] || FaScrewdriverWrench, { size: 13, className: 'text-purple-500' })}
           <span className="text-xs font-bold text-purple-600 uppercase tracking-wider capitalize">{service.category}</span>
         </div>
 
@@ -262,7 +263,7 @@ const AllServices = () => {
             className="text-center max-w-2xl mx-auto"
           >
             <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm px-4 py-1.5 rounded-full text-sm font-medium mb-4">
-              🧑‍🔧 <span>{total > 0 ? `${total.toLocaleString()} services available` : 'Find local professionals'}</span>
+              <FaScrewdriverWrench size={14} /> <span>{total > 0 ? `${total.toLocaleString()} services available` : 'Find local professionals'}</span>
             </div>
             <h1 className="text-4xl md:text-5xl font-extrabold mb-4 leading-tight">
               Browse All Services

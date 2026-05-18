@@ -16,6 +16,7 @@ import {
   BuildingStorefrontIcon,
 } from '@heroicons/react/24/outline';
 import { StarIcon } from '@heroicons/react/24/solid';
+import { FaClipboardList, FaCircleCheck, FaBoxOpen, FaRocket } from 'react-icons/fa6';
 
 /* ── Scroll-reveal ── */
 const Reveal = ({ children, delay = 0, direction = 'up', className = '' }) => {
@@ -38,10 +39,10 @@ const benefits = [
 ];
 
 const steps = [
-  { emoji: '📝', title: 'Register', desc: 'Sign up and fill in your shop details. Takes 5 minutes.', gradient: 'from-blue-500 to-indigo-600' },
-  { emoji: '✅', title: 'Get Verified', desc: 'We review your documents within 24–48 hours.', gradient: 'from-purple-500 to-pink-600' },
-  { emoji: '📦', title: 'List Products', desc: 'Add your products with prices and photos using our simple dashboard.', gradient: 'from-emerald-500 to-teal-600' },
-  { emoji: '🚀', title: 'Start Selling', desc: 'Go live and start receiving orders from customers nearby.', gradient: 'from-amber-500 to-orange-500' },
+  { Icon: FaClipboardList, title: 'Register', desc: 'Sign up and fill in your shop details. Takes 5 minutes.', gradient: 'from-blue-500 to-indigo-600' },
+  { Icon: FaCircleCheck, title: 'Get Verified', desc: 'We review your documents within 24–48 hours.', gradient: 'from-purple-500 to-pink-600' },
+  { Icon: FaBoxOpen, title: 'List Products', desc: 'Add your products with prices and photos using our simple dashboard.', gradient: 'from-emerald-500 to-teal-600' },
+  { Icon: FaRocket, title: 'Start Selling', desc: 'Go live and start receiving orders from customers nearby.', gradient: 'from-amber-500 to-orange-500' },
 ];
 
 const pricing = [
@@ -191,7 +192,7 @@ const SellOnShopNear = () => {
                   <div className={`absolute -top-4 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-gradient-to-r ${s.gradient} text-white text-xs font-extrabold shadow-lg`}>
                     STEP {i + 1}
                   </div>
-                  <div className="text-4xl mb-4 mt-3">{s.emoji}</div>
+                  <div className="flex items-center justify-center mb-4 mt-3"><s.Icon size={32} className="text-secondary-500" /></div>
                   <h3 className="font-bold text-lg text-secondary-900 mb-2">{s.title}</h3>
                   <p className="text-sm text-secondary-500 leading-relaxed">{s.desc}</p>
                 </motion.div>

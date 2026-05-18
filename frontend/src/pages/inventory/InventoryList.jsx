@@ -32,6 +32,7 @@ const InventoryList = () => {
   const { user } = useAuth();
 
   const [shop, setShop] = useState(null);
+  const [shopLoading, setShopLoading] = useState(true);
   const [inventory, setInventory] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -54,10 +55,13 @@ const InventoryList = () => {
   useEffect(() => {
     const fetchShop = async () => {
       try {
+        setShopLoading(true);
         const response = await shopsApi.getShopById(shopId);
         setShop(response.data.shop);
       } catch (error) {
         toast.error('Failed to load shop details');
+      } finally {
+        setShopLoading(false);
       }
     };
 
@@ -129,7 +133,7 @@ const InventoryList = () => {
     });
   };
 
-  if (loading) {
+  if (loading || shopLoading) {
     return (
       <div className="space-y-6">
         <div className="animate-pulse space-y-6">

@@ -22,11 +22,15 @@ const CategorySelect = ({
     <select
       value={value}
       onChange={(event) => onChange(event.target.value)}
-      disabled={disabled || isLoading}
+      disabled={disabled || isLoading || categories.length === 0}
       className={className}
     >
       <option value="">
-        {isLoading ? 'Loading categories...' : 'Select category'}
+        {isLoading
+          ? 'Loading categories...'
+          : categories.length === 0
+            ? 'No categories — admin must add catalog data'
+            : 'Select category'}
       </option>
       {categories.map((category) => (
         <option key={category._id} value={category._id}>

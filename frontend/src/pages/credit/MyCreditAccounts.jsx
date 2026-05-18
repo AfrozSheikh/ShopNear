@@ -93,7 +93,7 @@ const MyCreditAccounts = () => {
             <p className="mt-2 text-secondary-500">
               Once a shop owner reviews and approves your request, the account will appear here.
             </p>
-            <Link to="/shops" className="mt-6 inline-flex rounded-xl bg-primary-600 px-5 py-3 text-sm font-semibold text-white">
+            <Link to="/search?type=shops" className="mt-6 inline-flex rounded-xl bg-primary-600 px-5 py-3 text-sm font-semibold text-white">
               Explore Shops
             </Link>
           </div>

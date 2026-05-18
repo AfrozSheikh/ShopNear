@@ -14,6 +14,7 @@ import { shopsApi } from '../../api/shops';
 import { appointmentsApi } from '../../api/appointments';
 import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
+import { FaScissors, FaWrench, FaBolt, FaScrewdriverWrench, FaCheck } from 'react-icons/fa6';
 
 const STEPS = ['Select Date', 'Pick Time', 'Confirm'];
 
@@ -181,8 +182,11 @@ const BookingFlow = () => {
           </button>
           <div className="bg-white rounded-2xl p-5 border border-secondary-100 shadow-sm">
             <div className="flex items-start gap-4">
-              <div className="w-14 h-14 bg-primary-100 rounded-2xl flex items-center justify-center text-2xl flex-shrink-0">
-                {service?.category === 'salon' ? '✂️' : service?.category === 'repair' ? '🔧' : service?.category === 'electrical' ? '⚡' : '🛠️'}
+              <div className="w-14 h-14 bg-primary-100 rounded-2xl flex items-center justify-center text-primary-600 flex-shrink-0">
+                {React.createElement(
+                  service?.category === 'salon' ? FaScissors : service?.category === 'repair' ? FaWrench : service?.category === 'electrical' ? FaBolt : FaScrewdriverWrench,
+                  { size: 22 }
+                )}
               </div>
               <div className="flex-1">
                 <h1 className="font-bold text-secondary-900 text-lg">{service?.name}</h1>
@@ -207,7 +211,7 @@ const BookingFlow = () => {
                 <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-all ${
                   i < step ? 'bg-green-500 text-white' : i === step ? 'bg-primary-600 text-white' : 'bg-secondary-200 text-secondary-400'
                 }`}>
-                  {i < step ? '✓' : i + 1}
+                  {i < step ? <FaCheck size={12} /> : i + 1}
                 </div>
                 <span className={`text-xs mt-1 ${i === step ? 'text-primary-600 font-medium' : 'text-secondary-400'}`}>{s}</span>
               </div>

@@ -7,17 +7,17 @@ import { servicesApi } from '../../api/services';
 import toast from 'react-hot-toast';
 
 const SERVICE_CATEGORIES = [
-  { value: 'salon', label: '✂️ Salon / Beauty' },
-  { value: 'repair', label: '🔧 Repair' },
-  { value: 'tailoring', label: '🧵 Tailoring' },
-  { value: 'electrical', label: '⚡ Electrical' },
-  { value: 'plumbing', label: '🔩 Plumbing' },
-  { value: 'cleaning', label: '🧹 Cleaning' },
-  { value: 'tutoring', label: '📚 Tutoring / Education' },
-  { value: 'healthcare', label: '🏥 Healthcare' },
-  { value: 'fitness', label: '💪 Fitness' },
-  { value: 'photography', label: '📷 Photography' },
-  { value: 'other', label: '🛠️ Other' },
+  { value: 'salon', label: 'Salon / Beauty' },
+  { value: 'repair', label: 'Repair' },
+  { value: 'tailoring', label: 'Tailoring' },
+  { value: 'electrical', label: 'Electrical' },
+  { value: 'plumbing', label: 'Plumbing' },
+  { value: 'cleaning', label: 'Cleaning' },
+  { value: 'tutoring', label: 'Tutoring / Education' },
+  { value: 'healthcare', label: 'Healthcare' },
+  { value: 'fitness', label: 'Fitness' },
+  { value: 'photography', label: 'Photography' },
+  { value: 'other', label: 'Other' },
 ];
 
 const EditService = () => {
@@ -148,9 +148,9 @@ const EditService = () => {
           <h2 className="font-semibold text-secondary-800">Service Type</h2>
           <div className="grid grid-cols-3 gap-3">
             {[
-              { value: 'visit_shop', label: '🏪 Visit Shop' },
-              { value: 'home_service', label: '🏠 Home Service' },
-              { value: 'both', label: '🔄 Both' },
+              { value: 'visit_shop', label: 'Visit Shop' },
+              { value: 'home_service', label: 'Home Service' },
+              { value: 'both', label: 'Both' },
             ].map((t) => {
               const selected = watch('serviceType') === t.value;
               return (

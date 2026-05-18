@@ -96,7 +96,7 @@ export const CartProvider = ({ children }) => {
       total,
     });
 
-    toast.success(`📋 List order created with ${items.length} item${items.length > 1 ? 's' : ''}!`);
+    toast.success(`List order created with ${items.length} item${items.length > 1 ? 's' : ''}!`);
     return true;
   };
 

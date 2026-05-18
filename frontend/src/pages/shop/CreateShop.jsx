@@ -18,6 +18,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { shopsApi } from '../../api/shops';
 import { BUSINESS_CATEGORIES } from '../../utils/constants';
+import { FaBagShopping, FaWrench, FaStore } from 'react-icons/fa6';
 import { useLocation } from '../../context/LocationContext';
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
@@ -247,16 +248,16 @@ const CreateShop = () => {
                     </label>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                       {[
-                        { value: 'retail_store', icon: '🛍️', label: 'Retail Outlet', desc: 'Direct product sales' },
-                        { value: 'service_center', icon: '🔧', label: 'Service Center', desc: 'Consulting & repairing' },
-                        { value: 'hybrid', icon: '🏪', label: 'Hybrid Operation', desc: 'Dual product & service' },
+                        { value: 'retail_store', Icon: FaBagShopping, label: 'Retail Outlet', desc: 'Direct product sales' },
+                        { value: 'service_center', Icon: FaWrench, label: 'Service Center', desc: 'Consulting & repairing' },
+                        { value: 'hybrid', Icon: FaStore, label: 'Hybrid Operation', desc: 'Dual product & service' },
                       ].map((type) => {
                         const selected = watch('businessType') === type.value;
                         return (
                           <label key={type.value} className={`cursor-pointer rounded-2xl border-2 p-5 flex flex-col items-center text-center transition-all ${selected ? 'border-primary-500 bg-primary-50 shadow-md ring-2 ring-primary-500 ring-offset-2 relative' : 'border-secondary-200 bg-white hover:border-primary-300 hover:bg-secondary-50'}`}>
                             {selected && <div className="absolute top-2 right-2 w-3 h-3 bg-primary-500 rounded-full" />}
                             <input type="radio" value={type.value} {...register('businessType', { required: 'Please select business format' })} className="sr-only" />
-                            <span className="text-4xl mb-3 drop-shadow-sm">{type.icon}</span>
+                            <span className={`mb-3 ${selected ? 'text-primary-600' : 'text-secondary-400'}`}><type.Icon size={32} /></span>
                             <span className={`font-extrabold text-sm mb-1 ${selected ? 'text-primary-900' : 'text-secondary-900'}`}>{type.label}</span>
                             <span className="text-xs font-medium text-secondary-500">{type.desc}</span>
                           </label>
@@ -353,7 +354,7 @@ const CreateShop = () => {
                    </div>
                    {userLocation && (
                      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mb-6 p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs font-black text-emerald-700 flex items-center uppercase tracking-widest">
-                       ✓ Coordinates Locked: [{userLocation.lat}, {userLocation.lng}]
+                       Coordinates Locked: [{userLocation.lat}, {userLocation.lng}]
                      </motion.div>
                    )}
 
@@ -424,7 +425,7 @@ const CreateShop = () => {
                             <IdentificationIcon className={`h-10 w-10 mb-3 ${governmentIdFile ? 'text-emerald-500 drop-shadow-sm' : 'text-secondary-400'}`} />
                             {governmentIdFile ? (
                               <>
-                                <p className="text-sm font-black text-emerald-700 px-4 py-1.5 bg-emerald-100 border border-emerald-200 rounded-lg shadow-sm">✓ {governmentIdFile.name}</p>
+                                <p className="text-sm font-black text-emerald-700 px-4 py-1.5 bg-emerald-100 border border-emerald-200 rounded-lg shadow-sm">{governmentIdFile.name}</p>
                                 <p className="text-[10px] font-bold text-emerald-600 mt-2 uppercase tracking-widest">Click to overwrite</p>
                               </>
                             ) : (

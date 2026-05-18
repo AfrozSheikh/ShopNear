@@ -12,6 +12,7 @@ import {
   ArrowRightIcon,
   CheckBadgeIcon,
 } from '@heroicons/react/24/outline';
+import { FaBullseye, FaFaceFrown, FaCircleCheck, FaChartBar, FaBagShopping, FaStore } from 'react-icons/fa6';
 
 /* ── Scroll-reveal ── */
 const Reveal = ({ children, delay = 0, direction = 'up', className = '' }) => {
@@ -119,8 +120,8 @@ const About = () => {
       <section className="py-24 bg-white">
         <div className="container-custom">
           <Reveal className="text-center mb-14">
-            <span className="inline-flex items-center px-3 py-1 rounded-full bg-red-50 text-red-600 text-xs font-bold uppercase tracking-wider mb-3">
-              🎯 Why We Exist
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 text-red-600 text-xs font-bold uppercase tracking-wider mb-3">
+              <FaBullseye size={11} /> Why We Exist
             </span>
             <h2 className="text-3xl md:text-4xl font-extrabold text-secondary-900">The Problem We're Solving</h2>
           </Reveal>
@@ -128,7 +129,7 @@ const About = () => {
           <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
             <Reveal delay={0.1}>
               <motion.div whileHover={{ y: -5 }} className="rounded-2xl p-8 bg-gradient-to-br from-red-50 to-orange-50 border border-red-100/80 shadow-sm hover:shadow-xl transition-all duration-300">
-                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-red-500 to-orange-500 flex items-center justify-center text-2xl shadow-lg mb-5">😟</div>
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-red-500 to-orange-500 flex items-center justify-center shadow-lg mb-5"><FaFaceFrown size={24} className="text-white" /></div>
                 <h3 className="text-xl font-bold text-red-700 mb-4">The Old Reality</h3>
                 <ul className="space-y-3 text-secondary-600 text-sm">
                   {[
@@ -138,7 +139,7 @@ const About = () => {
                     'Shop owners lose sales to online-only competitors',
                   ].map((item, i) => (
                     <li key={i} className="flex items-start space-x-3">
-                      <span className="flex-shrink-0 w-5 h-5 mt-0.5 rounded-full bg-red-100 flex items-center justify-center text-red-500 text-xs font-bold">✗</span>
+                      <span className="flex-shrink-0 w-5 h-5 mt-0.5 rounded-full bg-red-100 flex items-center justify-center text-red-500 text-xs font-bold">×</span>
                       <span>{item}</span>
                     </li>
                   ))}
@@ -148,7 +149,7 @@ const About = () => {
 
             <Reveal delay={0.2}>
               <motion.div whileHover={{ y: -5 }} className="rounded-2xl p-8 bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-100/80 shadow-sm hover:shadow-xl transition-all duration-300">
-                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center text-2xl shadow-lg mb-5">✅</div>
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center shadow-lg mb-5"><FaCircleCheck size={24} className="text-white" /></div>
                 <h3 className="text-xl font-bold text-emerald-700 mb-4">The ShopNear Way</h3>
                 <ul className="space-y-3 text-secondary-600 text-sm">
                   {[
@@ -158,7 +159,7 @@ const About = () => {
                     'Shop owners get orders, analytics & tools to grow',
                   ].map((item, i) => (
                     <li key={i} className="flex items-start space-x-3">
-                      <span className="flex-shrink-0 w-5 h-5 mt-0.5 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 text-xs font-bold">✓</span>
+                      <span className="flex-shrink-0 w-5 h-5 mt-0.5 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600"><FaCircleCheck size={12} /></span>
                       <span>{item}</span>
                     </li>
                   ))}
@@ -182,7 +183,7 @@ const About = () => {
         <div className="container-custom relative z-10">
           <Reveal className="text-center mb-12">
             <span className="inline-flex items-center px-3 py-1 rounded-full bg-white/10 text-white/80 text-xs font-bold uppercase tracking-wider mb-3 border border-white/10">
-              📊 Our Impact
+              <FaChartBar size={12} className="mr-1" /> Our Impact
             </span>
             <h2 className="text-3xl md:text-4xl font-extrabold">Numbers that speak for themselves</h2>
           </Reveal>
@@ -324,7 +325,7 @@ const About = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 {/* For Customers */}
                 <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/10">
-                  <span className="text-3xl mb-4 block">🛍️</span>
+                  <div className="mb-4"><FaBagShopping size={36} /></div>
                   <h3 className="text-2xl font-extrabold mb-3">I'm a Customer</h3>
                   <p className="text-white/60 text-sm leading-relaxed mb-6">Discover the best of your neighbourhood. Find products, compare prices, and get everything delivered fast.</p>
                   <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}>
@@ -337,7 +338,7 @@ const About = () => {
 
                 {/* For Shop Owners */}
                 <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/10">
-                  <span className="text-3xl mb-4 block">🏪</span>
+                  <div className="mb-4"><FaStore size={36} /></div>
                   <h3 className="text-2xl font-extrabold mb-3">I'm a Shop Owner</h3>
                   <p className="text-white/60 text-sm leading-relaxed mb-6">Put your shop on the digital map. Reach thousands of nearby customers and grow your business effortlessly.</p>
                   <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}>

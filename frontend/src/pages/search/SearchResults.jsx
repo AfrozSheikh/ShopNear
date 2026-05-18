@@ -14,6 +14,7 @@ import {
   AdjustmentsHorizontalIcon,
   TruckIcon,
 } from '@heroicons/react/24/outline';
+import { FaMagnifyingGlass, FaStore, FaBoxOpen, FaLocationDot } from 'react-icons/fa6';
 import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
 import { searchApi } from '../../api/search';
 import PublicCatalogFilters from '../../components/catalog/PublicCatalogFilters';
@@ -22,6 +23,22 @@ import { useDebounce } from '../../hooks/useDebounce';
 import { BUSINESS_CATEGORIES, HOMEPAGE_CATEGORY_GROUPS, SORT_OPTIONS } from '../../utils/constants';
 import { formatCurrency } from '../../utils/helpers';
 import toast from 'react-hot-toast';
+
+const SHOP_PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" fill="%23e2e8f0"><rect width="800" height="600"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="28" fill="%2394a3b8">No Image</text></svg>'
+);
+const PRODUCT_PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" fill="%23f1f5f9"><rect width="400" height="400"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="20" fill="%2394a3b8">No Image</text></svg>'
+);
+
+const getCategoryLabel = (value) =>
+  BUSINESS_CATEGORIES.find((c) => c.value === value)?.label || value;
+
+const fmtDistance = (d) => {
+  const n = parseFloat(d);
+  if (!n || isNaN(n)) return null;
+  return `${(n / 1000).toFixed(1)} km`;
+};
 
 const SearchResults = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -72,7 +89,7 @@ const SearchResults = () => {
     if (location) {
       performSearch();
     }
-  }, [location, activeTab, filters, searchTerm]);
+  }, [location, activeTab, filters, debouncedSearch]);
 
   const fetchSuggestions = async () => {
     if (!location) return;
@@ -92,21 +109,17 @@ const SearchResults = () => {
     if (!location) return;
     try {
       setLoading(true);
+      const baseParams = {
+        q: debouncedSearch,
+        lat: location.lat,
+        lng: location.lng,
+        ...requestFilters,
+      };
       if (activeTab === 'all') {
-        const response = await searchApi.combinedSearch({
-          q: searchTerm,
-          lat: location.lat,
-          lng: location.lng,
-          ...requestFilters,
-        });
+        const response = await searchApi.combinedSearch(baseParams);
         setResults(response.data);
       } else if (activeTab === 'shops') {
-        const response = await searchApi.searchShops({
-          q: searchTerm,
-          lat: location.lat,
-          lng: location.lng,
-          ...requestFilters,
-        });
+        const response = await searchApi.searchShops(baseParams);
         setResults({
           shops: response.data.shops,
           products: [],
@@ -114,12 +127,7 @@ const SearchResults = () => {
           totalProducts: 0,
         });
       } else if (activeTab === 'products') {
-        const response = await searchApi.searchProducts({
-          q: searchTerm,
-          lat: location.lat,
-          lng: location.lng,
-          ...requestFilters,
-        });
+        const response = await searchApi.searchProducts(baseParams);
         setResults({
           shops: [],
           products: response.data.products,
@@ -157,7 +165,7 @@ const SearchResults = () => {
   const handleSuggestionClick = (suggestion) => {
     setSearchTerm(suggestion.text);
     setShowSuggestions(false);
-    performSearch();
+    // useEffect triggers the search once debouncedSearch updates
   };
 
   const handleFilterChange = (key, value) => {
@@ -221,9 +229,9 @@ const SearchResults = () => {
   );
 
   const tabs = [
-    { id: 'all', label: 'All Results', count: results.totalShops + results.totalProducts, emoji: '🔍' },
-    { id: 'shops', label: 'Shops', count: results.totalShops, emoji: '🏪' },
-    { id: 'products', label: 'Products', count: results.totalProducts, emoji: '📦' },
+    { id: 'all', label: 'All Results', count: results.totalShops + results.totalProducts, Icon: FaMagnifyingGlass },
+    { id: 'shops', label: 'Shops', count: results.totalShops, Icon: FaStore },
+    { id: 'products', label: 'Products', count: results.totalProducts, Icon: FaBoxOpen },
   ];
 
   /* ── Location not set ── */
@@ -243,9 +251,9 @@ const SearchResults = () => {
               onClick={getCurrentLocation}
               whileHover={{ scale: 1.04 }}
               whileTap={{ scale: 0.96 }}
-              className="px-8 py-3.5 bg-gradient-to-r from-primary-600 to-purple-600 text-white rounded-xl font-bold shadow-lg shadow-primary-500/30 hover:shadow-xl transition-all"
+              className="inline-flex items-center gap-2 px-8 py-3.5 bg-gradient-to-r from-primary-600 to-purple-600 text-white rounded-xl font-bold shadow-lg shadow-primary-500/30 hover:shadow-xl transition-all"
             >
-              📍 Set My Location
+              <FaLocationDot size={14} /> Set My Location
             </motion.button>
           </div>
         </div>
@@ -345,7 +353,7 @@ const SearchResults = () => {
                       : 'bg-secondary-100/60 text-secondary-600 hover:bg-secondary-100 hover:text-secondary-800'
                   }`}
                 >
-                  <span>{tab.emoji}</span>
+                  <tab.Icon size={13} />
                   <span>{tab.label}</span>
                   {tab.count > 0 && (
                     <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
@@ -594,41 +602,41 @@ const SearchResults = () => {
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: i * 0.06 }}
-                      whileHover={{ y: -6 }}
-                      className="bg-white rounded-2xl overflow-hidden border border-secondary-100 shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer group"
+                      whileHover={{ y: -4 }}
+                      className="bg-white rounded-2xl overflow-hidden border border-secondary-100 shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer group"
                       onClick={() => navigate(`/shops/${shop._id}`)}
                     >
-                      <div className="relative h-52 overflow-hidden">
+                      <div className="relative h-48 overflow-hidden bg-secondary-100">
                         <img
-                          src={shop.images?.[0]?.url || '/images/shop-placeholder.jpg'}
+                          src={shop.images?.[0]?.url || SHOP_PLACEHOLDER}
                           alt={shop.name}
-                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          onError={(e) => { e.target.onerror = null; e.target.src = SHOP_PLACEHOLDER; }}
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-                        {shop.distance && (
-                          <span className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-full text-xs font-bold text-secondary-700 shadow-sm flex items-center">
-                            <MapPinIcon className="h-3 w-3 mr-1 text-primary-500" /> {shop.distance} km
+                        {fmtDistance(shop.distance) && (
+                          <span className="absolute top-3 right-3 bg-white/95 px-2.5 py-1 rounded-full text-xs font-semibold text-secondary-700 shadow-sm flex items-center gap-1">
+                            <MapPinIcon className="h-3 w-3 text-primary-500" /> {fmtDistance(shop.distance)}
                           </span>
                         )}
                         {shop.isDeliveryAvailable && (
-                          <span className="absolute top-3 left-3 bg-emerald-500 text-white px-3 py-1.5 rounded-full text-xs font-bold shadow-sm flex items-center">
-                            <TruckIcon className="h-3 w-3 mr-1" /> Delivery
+                          <span className="absolute top-3 left-3 bg-emerald-500 text-white px-2.5 py-1 rounded-full text-xs font-semibold flex items-center gap-1">
+                            <TruckIcon className="h-3 w-3" /> Delivery
                           </span>
                         )}
-                        <div className="absolute bottom-0 left-0 right-0 p-4">
-                          <h3 className="font-bold text-lg text-white drop-shadow-lg">{shop.name}</h3>
-                        </div>
                       </div>
-                      <div className="p-5">
-                        <p className="text-secondary-500 text-sm mb-3 flex items-center space-x-1.5">
-                          <MapPinIcon className="h-3.5 w-3.5 text-secondary-400" />
-                          <span>{shop.address?.city}{shop.address?.state ? `, ${shop.address.state}` : ''}</span>
+                      <div className="p-4">
+                        <h3 className="font-bold text-secondary-900 mb-1 group-hover:text-primary-600 transition-colors truncate">{shop.name}</h3>
+                        <p className="text-secondary-400 text-xs mb-3 flex items-center gap-1">
+                          <MapPinIcon className="h-3 w-3 flex-shrink-0" />
+                          <span className="truncate">{shop.address?.city}{shop.address?.state ? `, ${shop.address.state}` : ''}</span>
                         </p>
-                        <div className="flex items-center justify-between">
-                          <span className="px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-bold capitalize">{shop.businessCategory}</span>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="px-2.5 py-1 rounded-full bg-secondary-100 text-secondary-600 text-xs font-medium truncate">
+                            {getCategoryLabel(shop.businessCategory)}
+                          </span>
                           {shop.rating > 0 && (
-                            <div className="flex items-center space-x-1.5 bg-amber-50 px-2.5 py-1 rounded-full">
-                              <RatingStars rating={shop.rating} />
+                            <div className="flex items-center gap-1 bg-amber-50 px-2 py-0.5 rounded-full flex-shrink-0">
+                              <StarIconSolid className="h-3 w-3 text-amber-400" />
                               <span className="text-xs font-bold text-amber-700">{shop.rating.toFixed(1)}</span>
                               {shop.totalRatings > 0 && (
                                 <span className="text-[10px] text-secondary-400">({shop.totalRatings})</span>
@@ -676,14 +684,15 @@ const SearchResults = () => {
                     >
                       <div className="relative h-48 overflow-hidden">
                         <img
-                          src={product.images?.[0]?.url || '/images/product-placeholder.jpg'}
+                          src={product.images?.[0]?.url || PRODUCT_PLACEHOLDER}
                           alt={product.name}
                           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                          onError={(e) => { e.target.onerror = null; e.target.src = PRODUCT_PLACEHOLDER; }}
                         />
                         <span className={`absolute top-3 right-3 px-2.5 py-1 rounded-full text-xs font-bold shadow-sm ${
                           product.isInStock ? 'bg-emerald-500 text-white' : 'bg-red-500 text-white'
                         }`}>
-                          {product.isInStock ? '✓ In Stock' : 'Out of Stock'}
+                          {product.isInStock ? 'In Stock' : 'Out of Stock'}
                         </span>
                         {product.mrp && product.mrp > product.price && (
                           <span className="absolute top-3 left-3 bg-red-500 text-white px-2 py-0.5 rounded-full text-xs font-bold shadow-sm">
@@ -694,7 +703,7 @@ const SearchResults = () => {
                       <div className="p-4">
                         <h3 className="font-bold text-secondary-900 truncate group-hover:text-primary-600 transition-colors">{product.name}</h3>
                         <p className="text-xs text-secondary-400 truncate mt-0.5 flex items-center">
-                          <BuildingStorefrontIcon className="h-3 w-3 mr-1 flex-shrink-0" />{product.shopDetails?.name}
+                          <BuildingStorefrontIcon className="h-3 w-3 mr-1 flex-shrink-0" />{product.shopDetails?.name || product.shop?.name}
                         </p>
                         <div className="flex justify-between items-center mt-3">
                           <div className="flex items-baseline space-x-1.5">
@@ -703,9 +712,9 @@ const SearchResults = () => {
                               <span className="text-xs text-secondary-400 line-through">{formatCurrency(product.mrp)}</span>
                             )}
                           </div>
-                          {product.distance && (
+                          {fmtDistance(product.distance) && (
                             <span className="text-xs text-secondary-400 flex items-center bg-secondary-50 px-2 py-0.5 rounded-full">
-                              <MapPinIcon className="h-3 w-3 mr-0.5" />{product.distance} km
+                              <MapPinIcon className="h-3 w-3 mr-0.5" />{fmtDistance(product.distance)}
                             </span>
                           )}
                         </div>
@@ -728,7 +737,9 @@ const SearchResults = () => {
                 </div>
                 <h3 className="text-xl font-extrabold text-secondary-900 mb-2">No results found</h3>
                 <p className="text-secondary-500 mb-8 max-w-md mx-auto text-sm leading-relaxed">
-                  We couldn't find any matches for "<span className="font-semibold">{searchTerm}</span>". Try adjusting your search or filters.
+                  {searchTerm
+                    ? <>We couldn't find any matches for "<span className="font-semibold">{searchTerm}</span>". Try adjusting your search or filters.</>
+                    : 'No results found for your current filters. Try expanding the radius or clearing filters.'}
                 </p>
                 <div className="flex justify-center gap-3">
                   <motion.button

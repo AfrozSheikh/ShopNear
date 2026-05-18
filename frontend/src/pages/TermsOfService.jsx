@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { motion } from 'framer-motion';
 import { ScaleIcon } from '@heroicons/react/24/outline';
+import { FaHandshake, FaMoneyBill, FaArrowsRotate } from 'react-icons/fa6';
 
 const sections = [
   { id: 'acceptance', title: '1. Acceptance of Terms' },
@@ -16,9 +17,9 @@ const sections = [
 ];
 
 const highlights = [
-  { emoji: '🤝', text: 'Using ShopNear means you agree to these terms. We keep them honest and simple.' },
-  { emoji: '💰', text: 'Shop owners pay 5–10% commission only on successful orders. No monthly fees.' },
-  { emoji: '🔄', text: 'Customers can cancel before shop acceptance. Refunds are processed within 2 business days.' },
+  { Icon: FaHandshake, text: 'Using ShopNear means you agree to these terms. We keep them honest and simple.' },
+  { Icon: FaMoneyBill, text: 'Shop owners pay 5–10% commission only on successful orders. No monthly fees.' },
+  { Icon: FaArrowsRotate, text: 'Customers can cancel before shop acceptance. Refunds are processed within 2 business days.' },
 ];
 
 const TermsOfService = () => {
@@ -59,7 +60,7 @@ const TermsOfService = () => {
           <ul className="space-y-2">
             {highlights.map((h, i) => (
               <li key={i} className="flex items-start space-x-3 text-sm text-amber-800">
-                <span className="text-lg">{h.emoji}</span>
+                <h.Icon size={18} className="shrink-0 mt-0.5" />
                 <span>{h.text}</span>
               </li>
             ))}

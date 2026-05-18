@@ -24,7 +24,7 @@ const getImgUrl = (url) => {
 };
 
 const PLACEHOLDER = `data:image/svg+xml,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" fill="%23e2e8f0"><rect width="100" height="100"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-size="28" fill="%2394a3b8">🛍</text></svg>'
+  '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" fill="%23e2e8f0"><rect width="100" height="100"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-size="12" fill="%2394a3b8">IMG</text></svg>'
 )}`;
 
 /**
@@ -287,7 +287,7 @@ const ListOrderModal = ({ isOpen, onClose, products, shop, onConfirm }) => {
                   <div className="mb-4 bg-secondary-50 rounded-2xl p-4 border border-secondary-100">
                     <div className="flex items-center justify-between mb-3">
                       <span className="text-xs font-bold text-secondary-500 uppercase tracking-wider">
-                        📋 Your List Summary
+                        Your List Summary
                       </span>
                       <button
                         onClick={clearAll}
@@ -337,7 +337,7 @@ const ListOrderModal = ({ isOpen, onClose, products, shop, onConfirm }) => {
               ) : (
                 <div className="text-center py-2">
                   <p className="text-sm text-secondary-400">
-                    ☝️ Select items above to build your list order
+                    Select items above to build your list order
                   </p>
                 </div>
               )}

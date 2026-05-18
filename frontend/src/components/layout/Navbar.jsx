@@ -15,23 +15,14 @@ import {
   ArrowRightOnRectangleIcon,
   ClipboardDocumentListIcon,
   ChevronDownIcon,
-  XCircleIcon,
 } from '@heroicons/react/24/outline';
+import {
+  FaStore, FaBagShopping, FaBriefcase, FaHandshake,
+} from 'react-icons/fa6';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useLocation } from '../../context/LocationContext';
 import ThemeToggleButton from './ThemeToggleButton';
-
-const CATEGORIES = [
-  { label: 'Grocery', value: 'grocery', emoji: '🛒' },
-  { label: 'Electronics', value: 'electronics', emoji: '📱' },
-  { label: 'Fashion', value: 'fashion', emoji: '👗' },
-  { label: 'Pharmacy', value: 'pharmacy', emoji: '💊' },
-  { label: 'Restaurant', value: 'restaurant', emoji: '🍽️' },
-  { label: 'Bakery', value: 'bakery', emoji: '🧁' },
-  { label: 'Hardware', value: 'hardware', emoji: '🔧' },
-  { label: 'Stationery', value: 'stationery', emoji: '✏️' },
-];
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -39,7 +30,6 @@ const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [searchFocused, setSearchFocused] = useState(false);
-  const [announcementVisible, setAnnouncementVisible] = useState(true);
   const { user, isAuthenticated, logout } = useAuth();
   const { getCartCount } = useCart();
   const { location, getCurrentLocation, loading: locationLoading } = useLocation();
@@ -113,32 +103,6 @@ const Navbar = () => {
 
   return (
     <div className="sticky top-0 z-50">
-      {/* ── Announcement Bar ── */}
-      <AnimatePresence>
-        {announcementVisible && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="bg-gradient-to-r from-primary-700 via-primary-600 to-purple-700 text-white overflow-hidden"
-          >
-            <div className="container-custom flex items-center justify-between py-2 text-xs sm:text-sm">
-              <div className="flex-1 text-center font-medium tracking-wide">
-                🎉 ShopNear is live in <span className="font-bold underline underline-offset-2">Bangalore, Mumbai & Pune</span> — More cities coming soon!
-              </div>
-              <button
-                onClick={() => setAnnouncementVisible(false)}
-                className="ml-4 shrink-0 text-white/70 hover:text-white transition-colors"
-                aria-label="Dismiss"
-              >
-                <XCircleIcon className="h-4 w-4" />
-              </button>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       {/* ── Main Navbar ── */}
       <motion.nav
         className={`transition-all duration-500 ${
@@ -225,7 +189,7 @@ const Navbar = () => {
             <div className="hidden md:flex items-center space-x-1">
               {/* Nav links */}
               <Link
-                to="/shops"
+                to="/search?type=shops"
                 className="px-3 py-2 text-sm font-medium text-secondary-600 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-all duration-200"
               >
                 Shops
@@ -386,37 +350,6 @@ const Navbar = () => {
           </div>
         </div>
 
-        {/* ── Category Bar (Desktop) ── */}
-        <div className="hidden md:block border-t border-secondary-100 bg-white">
-          <div className="container-custom">
-            <div className="flex items-center space-x-1 py-1.5 overflow-x-auto scrollbar-hide">
-              {CATEGORIES.map((cat, i) => (
-                <motion.button
-                  key={cat.value}
-                  onClick={() => navigate(`/search?category=${cat.value}`)}
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  initial={{ opacity: 0, y: -8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.04 }}
-                  className="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold text-secondary-600 hover:text-primary-700 hover:bg-primary-50 border border-transparent hover:border-primary-200 transition-all duration-200 shrink-0"
-                >
-                  <span>{cat.emoji}</span>
-                  <span>{cat.label}</span>
-                </motion.button>
-              ))}
-              <div className="shrink-0 ml-auto">
-                <Link
-                  to="/search"
-                  className="flex items-center space-x-1 px-3.5 py-1.5 rounded-full text-xs font-semibold text-primary-600 hover:bg-primary-50 border border-primary-200 transition-all duration-200"
-                >
-                  <span>All Categories →</span>
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-
         {/* ── Mobile Menu ── */}
         <AnimatePresence>
           {isOpen && (
@@ -462,30 +395,14 @@ const Navbar = () => {
                   </motion.button>
                 </div>
 
-                {/* Mobile category pills */}
-                <div className="px-4 mt-4">
-                  <p className="text-xs font-semibold text-secondary-400 uppercase tracking-wider mb-2">Browse Categories</p>
-                  <div className="flex flex-wrap gap-2">
-                    {CATEGORIES.map((cat) => (
-                      <button
-                        key={cat.value}
-                        onClick={() => { navigate(`/search?category=${cat.value}`); setIsOpen(false); }}
-                        className="flex items-center space-x-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-secondary-100 text-secondary-700 hover:bg-primary-50 hover:text-primary-700 border border-secondary-200 hover:border-primary-200 transition-all"
-                      >
-                        <span>{cat.emoji}</span>
-                        <span>{cat.label}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
 
                 {/* Mobile nav items */}
                 <div className="px-4 mt-4 space-y-1">
                   {[
-                    { to: '/shops', label: 'Shops', emoji: '🏪' },
-                    { to: '/products', label: 'All Products', emoji: '🛍️' },
-                    { to: '/services', label: 'All Services', emoji: '🧑‍🔧' },
-                    { to: '/sell', label: 'Sell on ShopNear', emoji: '💼' },
+                    { to: '/search?type=shops', label: 'Shops', Icon: FaStore },
+                    { to: '/products', label: 'All Products', Icon: FaBagShopping },
+                    { to: '/services', label: 'All Services', Icon: FaBriefcase },
+                    { to: '/sell', label: 'Sell on ShopNear', Icon: FaHandshake },
                   ].map((item, i) => (
                     <motion.div key={item.to} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 + i * 0.05 }}>
                       <Link
@@ -493,7 +410,7 @@ const Navbar = () => {
                         onClick={() => setIsOpen(false)}
                         className="flex items-center space-x-3 px-4 py-3 text-secondary-700 hover:bg-secondary-50 rounded-xl text-sm font-medium"
                       >
-                        <span>{item.emoji}</span>
+                        <item.Icon size={16} className="text-secondary-400" />
                         <span>{item.label}</span>
                       </Link>
                     </motion.div>

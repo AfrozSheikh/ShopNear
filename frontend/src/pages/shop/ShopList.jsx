@@ -10,6 +10,7 @@ import {
   ChevronDownIcon,
   TruckIcon,
 } from '@heroicons/react/24/outline';
+import { FaLocationDot, FaLock, FaBolt, FaCircleCheck } from 'react-icons/fa6';
 import { HeartIcon as HeartSolid, StarIcon as StarSolid } from '@heroicons/react/24/solid';
 import { shopsApi } from '../../api/shops';
 import { useLocation } from '../../context/LocationContext';
@@ -30,16 +31,16 @@ const getImgUrl = (url) => {
 };
 
 const CAT_PILLS = [
-  { value: '', label: 'All', emoji: '🏪' },
-  { value: 'grocery', label: 'Grocery', emoji: '🛒' },
-  { value: 'electronics', label: 'Electronics', emoji: '📱' },
-  { value: 'fashion', label: 'Fashion', emoji: '👗' },
-  { value: 'pharmacy', label: 'Pharmacy', emoji: '💊' },
-  { value: 'restaurant', label: 'Food', emoji: '🍽️' },
-  { value: 'bakery', label: 'Bakery', emoji: '🧁' },
-  { value: 'stationery', label: 'Stationery', emoji: '✏️' },
-  { value: 'hardware', label: 'Hardware', emoji: '🔧' },
-  { value: 'other', label: 'Other', emoji: '🏷️' },
+  { value: '', label: 'All' },
+  { value: 'grocery', label: 'Grocery' },
+  { value: 'electronics', label: 'Electronics' },
+  { value: 'fashion', label: 'Fashion' },
+  { value: 'pharmacy', label: 'Pharmacy' },
+  { value: 'restaurant', label: 'Food' },
+  { value: 'bakery', label: 'Bakery' },
+  { value: 'stationery', label: 'Stationery' },
+  { value: 'hardware', label: 'Hardware' },
+  { value: 'other', label: 'Other' },
 ];
 
 const SORT_OPTIONS = [
@@ -203,9 +204,9 @@ const ShopList = () => {
           <div className="container-custom">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-3xl mx-auto">
               {[
-                { icon: '📍', title: 'Location-based Search', desc: 'We use your location to find shops within your radius.' },
-                { icon: '🔒', title: 'Privacy First', desc: 'Your location is used only for search and never stored.' },
-                { icon: '⚡', title: 'Real-time Results', desc: 'Live inventory and shop status updated every hour.' },
+                { Icon: FaLocationDot, color: 'text-primary-500', title: 'Location-based Search', desc: 'We use your location to find shops within your radius.' },
+                { Icon: FaLock, color: 'text-emerald-500', title: 'Privacy First', desc: 'Your location is used only for search and never stored.' },
+                { Icon: FaBolt, color: 'text-amber-500', title: 'Real-time Results', desc: 'Live inventory and shop status updated every hour.' },
               ].map((item, i) => (
                 <motion.div
                   key={i}
@@ -214,7 +215,7 @@ const ShopList = () => {
                   transition={{ delay: i * 0.1 }}
                   className="bg-secondary-50 rounded-2xl p-6 text-center"
                 >
-                  <div className="text-3xl mb-3">{item.icon}</div>
+                  <div className={`flex items-center justify-center mb-3 ${item.color}`}><item.Icon size={28} /></div>
                   <h3 className="font-bold text-secondary-900 mb-1">{item.title}</h3>
                   <p className="text-sm text-secondary-500">{item.desc}</p>
                 </motion.div>
@@ -408,8 +409,8 @@ const ShopList = () => {
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
                     {shop.distance && (
-                      <span className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm px-2.5 py-1 rounded-full text-xs font-bold text-secondary-700 shadow-sm">
-                        📍 {shop.distance} km
+                      <span className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm px-2.5 py-1 rounded-full text-xs font-bold text-secondary-700 shadow-sm flex items-center gap-1">
+                        <FaLocationDot size={10} className="text-primary-500" /> {shop.distance} km
                       </span>
                     )}
                     <button
@@ -433,8 +434,8 @@ const ShopList = () => {
                       </span>
                     )}
                     {shop.status === 'approved' && (
-                      <span className="absolute bottom-3 left-3 bg-emerald-500/90 backdrop-blur-sm text-white px-2.5 py-1 rounded-full text-xs font-semibold">
-                        ✓ Verified
+                      <span className="absolute bottom-3 left-3 bg-emerald-500/90 backdrop-blur-sm text-white px-2.5 py-1 rounded-full text-xs font-semibold flex items-center gap-1">
+                        <FaCircleCheck size={10} /> Verified
                       </span>
                     )}
                   </div>

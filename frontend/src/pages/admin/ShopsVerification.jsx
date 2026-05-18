@@ -550,7 +550,7 @@ const ShopsVerification = () => {
                       <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                         <div className="bg-emerald-50 p-4 rounded-xl border border-emerald-100 text-center">
                           <p className="text-[10px] font-bold text-emerald-600 uppercase tracking-widest mb-1">Status</p>
-                          <p className="text-sm font-extrabold text-emerald-800">✓ Available</p>
+                          <p className="text-sm font-extrabold text-emerald-800">Available</p>
                         </div>
                         <div className="bg-emerald-50 p-4 rounded-xl border border-emerald-100 text-center">
                           <p className="text-[10px] font-bold text-emerald-600 uppercase tracking-widest mb-1">Delivery Radius</p>

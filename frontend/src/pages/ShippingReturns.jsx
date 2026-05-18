@@ -126,7 +126,7 @@ const ShippingReturns = () => {
                     'Digital or downloaded products',
                     'Personalised or custom-made items',
                   ].map((item, i) => (
-                    <li key={i} className="flex items-start space-x-2"><span className="text-red-400 mt-0.5 shrink-0">✗</span><span>{item}</span></li>
+                    <li key={i} className="flex items-start space-x-2"><span className="text-red-400 mt-0.5 shrink-0 font-bold">×</span><span>{item}</span></li>
                   ))}
                 </ul>
               </div>

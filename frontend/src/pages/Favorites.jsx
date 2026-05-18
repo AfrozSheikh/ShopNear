@@ -94,7 +94,7 @@ const Favorites = () => {
               Save shops from their details page or directly from the shop listing to build your shortlist.
             </p>
             <Link
-              to="/shops"
+              to="/search?type=shops"
               className="mt-6 inline-flex items-center justify-center rounded-2xl bg-primary-600 px-6 py-3 font-semibold text-white shadow-lg shadow-primary-500/20 transition-colors hover:bg-primary-700"
             >
               Explore Shops

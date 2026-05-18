@@ -14,6 +14,9 @@ import {
   ShoppingBagIcon,
   CheckCircleIcon,
 } from '@heroicons/react/24/outline';
+import {
+  FaMagnifyingGlass, FaBolt, FaRocket, FaUsers, FaChartLine, FaMoneyBillWave,
+} from 'react-icons/fa6';
 import { useAuth } from '../../context/AuthContext';
 import { USER_ROLES } from '../../utils/constants';
 import toast from 'react-hot-toast';
@@ -109,14 +112,14 @@ const Register = () => {
 
   const benefitsData = role === USER_ROLES.CUSTOMER
     ? [
-        { title: 'Discover Local', desc: 'Find shops and products near you', emoji: '🔍' },
-        { title: 'Real-time Stock', desc: 'Check availability before visiting', emoji: '⚡' },
-        { title: 'Quick Delivery', desc: 'Get items delivered or pick up', emoji: '🚀' },
+        { title: 'Discover Local', desc: 'Find shops and products near you', Icon: FaMagnifyingGlass, color: 'text-primary-600 bg-primary-50' },
+        { title: 'Real-time Stock', desc: 'Check availability before visiting', Icon: FaBolt, color: 'text-amber-600 bg-amber-50' },
+        { title: 'Quick Delivery', desc: 'Get items delivered or pick up', Icon: FaRocket, color: 'text-rose-600 bg-rose-50' },
       ]
     : [
-        { title: 'Reach Customers', desc: 'Connect with local shoppers', emoji: '👥' },
-        { title: 'Grow Business', desc: 'Increase sales and visibility', emoji: '📈' },
-        { title: 'Zero Setup Cost', desc: 'Free to register, pay on sales', emoji: '💰' },
+        { title: 'Reach Customers', desc: 'Connect with local shoppers', Icon: FaUsers, color: 'text-primary-600 bg-primary-50' },
+        { title: 'Grow Business', desc: 'Increase sales and visibility', Icon: FaChartLine, color: 'text-emerald-600 bg-emerald-50' },
+        { title: 'Zero Setup Cost', desc: 'Free to register, pay on sales', Icon: FaMoneyBillWave, color: 'text-amber-600 bg-amber-50' },
       ];
 
   return (
@@ -367,7 +370,9 @@ const Register = () => {
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="mt-8 grid grid-cols-3 gap-4">
           {benefitsData.map((b) => (
             <div key={b.title} className="text-center p-4 rounded-2xl bg-white/60 backdrop-blur-sm border border-secondary-100">
-              <span className="text-2xl mb-2 block">{b.emoji}</span>
+              <div className={`w-9 h-9 rounded-xl ${b.color} flex items-center justify-center mx-auto mb-2`}>
+                <b.Icon size={16} />
+              </div>
               <h4 className="font-bold text-sm text-secondary-900 mb-1">{b.title}</h4>
               <p className="text-xs text-secondary-500">{b.desc}</p>
             </div>

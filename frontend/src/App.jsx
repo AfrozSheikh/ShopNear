@@ -27,7 +27,6 @@ import NotFound from './pages/NotFound';
 import Unauthorized from './pages/Unauthorized';
 
 // Shop Pages
-import ShopList from './pages/shop/ShopList';
 import ShopDetails from './pages/shop/ShopDetails';
 import CreateShop from './pages/shop/CreateShop';
 import EditShop from './pages/shop/EditShop';
@@ -275,7 +274,7 @@ function App() {
           <Route path="/shipping-returns" element={<ShippingReturns />} />
           <Route path="/sell" element={<SellOnShopNear />} />
           <Route path="/search" element={<SearchResults />} />
-          <Route path="/shops" element={<ShopList />} />
+          <Route path="/shops" element={<Navigate to="/search?type=shops" replace />} />
           <Route path="/shops/:id" element={<ShopDetails />} />
           <Route path="/products" element={<AllProducts />} />
           <Route path="/products/:id" element={<ProductDetails />} />

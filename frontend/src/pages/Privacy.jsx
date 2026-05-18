@@ -12,6 +12,7 @@ import {
   GlobeAltIcon,
   ChatBubbleLeftEllipsisIcon,
 } from '@heroicons/react/24/outline';
+import { FaBan, FaLock, FaEye } from 'react-icons/fa6';
 
 /* ── Scroll-reveal ── */
 const Reveal = ({ children, delay = 0, className = '' }) => {
@@ -35,9 +36,9 @@ const sections = [
 ];
 
 const highlights = [
-  { icon: '🚫', text: 'We never sell your personal data to third parties.', gradient: 'from-red-500 to-rose-600' },
-  { icon: '🔒', text: 'Payments are processed by Razorpay — we never store card details.', gradient: 'from-blue-500 to-indigo-600' },
-  { icon: '👁️', text: 'You can request to view, update, or delete your data at any time.', gradient: 'from-emerald-500 to-teal-600' },
+  { Icon: FaBan, text: 'We never sell your personal data to third parties.', gradient: 'from-red-500 to-rose-600' },
+  { Icon: FaLock, text: 'Payments are processed by Razorpay — we never store card details.', gradient: 'from-blue-500 to-indigo-600' },
+  { Icon: FaEye, text: 'You can request to view, update, or delete your data at any time.', gradient: 'from-emerald-500 to-teal-600' },
 ];
 
 const PrivacyPolicy = () => {
@@ -116,8 +117,8 @@ const PrivacyPolicy = () => {
                 <motion.div key={i} whileHover={{ y: -3 }}
                   className="bg-white rounded-xl p-5 border border-secondary-100 shadow-sm hover:shadow-md transition-all duration-300 text-center"
                 >
-                  <div className={`w-12 h-12 mx-auto mb-3 rounded-xl bg-gradient-to-br ${h.gradient} flex items-center justify-center text-xl shadow-md`}>
-                    {h.icon}
+                  <div className={`w-12 h-12 mx-auto mb-3 rounded-xl bg-gradient-to-br ${h.gradient} flex items-center justify-center text-white shadow-md`}>
+                    <h.Icon size={20} />
                   </div>
                   <p className="text-sm text-secondary-700 font-medium leading-relaxed">{h.text}</p>
                 </motion.div>

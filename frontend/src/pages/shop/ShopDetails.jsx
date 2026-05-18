@@ -17,6 +17,7 @@ import {
   ArrowUpOnSquareIcon,
 } from '@heroicons/react/24/outline';
 import { HeartIcon as HeartSolid, StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
+import { FaHouse, FaScissors, FaWrench, FaSocks, FaBolt, FaDroplet, FaBroom, FaBook, FaHeartPulse, FaCamera, FaScrewdriverWrench, FaComments, FaClipboardList } from 'react-icons/fa6';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Navigation, Pagination } from 'swiper/modules';
 import 'swiper/css';
@@ -46,9 +47,9 @@ const getImgUrl = (url) => {
 };
 
 const SERVICE_ICONS = {
-  salon: '✂️', repair: '🔧', tailoring: '🧵', electrical: '⚡',
-  plumbing: '🔩', cleaning: '🧹', tutoring: '📚', healthcare: '🏥',
-  fitness: '💪', photography: '📷', other: '🛠️',
+  salon: FaScissors, repair: FaWrench, tailoring: FaSocks, electrical: FaBolt,
+  plumbing: FaDroplet, cleaning: FaBroom, tutoring: FaBook, healthcare: FaHeartPulse,
+  fitness: FaHeartPulse, photography: FaCamera, other: FaScrewdriverWrench,
 };
 
 const BIZ_TYPE = {
@@ -112,7 +113,7 @@ const ShopDetails = () => {
       }
     } catch {
       toast.error('Failed to load shop details');
-      navigate('/shops');
+      navigate('/');
     } finally {
       setLoading(false);
     }
@@ -321,8 +322,8 @@ const ShopDetails = () => {
                       </span>
                     )}
                     {shop.isHomeServiceAvailable && (
-                      <span className="px-3 py-1 rounded-full text-xs font-semibold bg-orange-100 text-orange-700">
-                        🏠 Home Service
+                      <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-orange-100 text-orange-700">
+                        <FaHouse size={11} /> Home Service
                       </span>
                     )}
                   </div>
@@ -387,7 +388,7 @@ const ShopDetails = () => {
                   onClick={handleWhatsApp}
                   className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#25D366] text-white rounded-xl font-semibold text-sm hover:bg-[#1ebe5d] transition-colors"
                 >
-                  <span>💬</span>
+                  <FaComments size={15} />
                   Chat on WhatsApp
                 </button>
                 {/* Create List Order button — only for shops with products */}
@@ -396,7 +397,7 @@ const ShopDetails = () => {
                     onClick={handleOpenListModal}
                     className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-purple-600 to-primary-600 text-white rounded-xl font-bold text-sm hover:opacity-90 transition-all shadow-md shadow-purple-500/20"
                   >
-                    <span>📋</span>
+                    <FaClipboardList size={14} />
                     Create List Order
                   </button>
                 )}
@@ -522,7 +523,7 @@ const ShopDetails = () => {
                               >
                                 <div className="flex items-start justify-between mb-2">
                                   <div className="flex items-center gap-2">
-                                    <span className="text-2xl">{SERVICE_ICONS[service.category] || '🛠️'}</span>
+                                    {React.createElement(SERVICE_ICONS[service.category] || FaScrewdriverWrench, { size: 20, className: 'text-purple-500' })}
                                     <div>
                                       <h3 className="font-semibold text-secondary-900 leading-tight">{service.name}</h3>
                                       <span className="text-xs text-purple-600 capitalize">{service.category}</span>
@@ -533,8 +534,8 @@ const ShopDetails = () => {
                                     service.serviceType === 'both' ? 'bg-green-100 text-green-700' :
                                     'bg-blue-100 text-blue-700'
                                   }`}>
-                                    {service.serviceType === 'home_service' ? '🏠 Home' :
-                                     service.serviceType === 'both' ? '🏠+🏪' : '🏪 Visit'}
+                                    {service.serviceType === 'home_service' ? 'Home' :
+                                     service.serviceType === 'both' ? 'Home+Visit' : 'Visit'}
                                   </span>
                                 </div>
                                 {service.description && (
