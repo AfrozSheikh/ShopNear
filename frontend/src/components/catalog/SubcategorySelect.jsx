@@ -18,11 +18,13 @@ const SubcategorySelect = ({
 
   const subcategories = data?.data?.subcategories || [];
 
+  const hasNone = !isLoading && categoryId && subcategories.length === 0;
+
   return (
     <select
       value={value}
       onChange={(event) => onChange(event.target.value)}
-      disabled={disabled || !categoryId || isLoading}
+      disabled={disabled || !categoryId || isLoading || hasNone}
       className={className}
     >
       <option value="">
@@ -30,7 +32,9 @@ const SubcategorySelect = ({
           ? 'Select category first'
           : isLoading
             ? 'Loading subcategories...'
-            : 'Select subcategory'}
+            : hasNone
+              ? 'No subcategories in this category'
+              : 'Select subcategory'}
       </option>
       {subcategories.map((subcategory) => (
         <option key={subcategory._id} value={subcategory._id}>

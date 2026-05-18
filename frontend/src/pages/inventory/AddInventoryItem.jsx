@@ -4,8 +4,10 @@ import { motion } from 'framer-motion';
 import {
   CheckCircleIcon,
   CubeTransparentIcon,
+  ExclamationTriangleIcon,
   ShoppingBagIcon,
 } from '@heroicons/react/24/outline';
+import { useQuery } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import CategorySelect from '../../components/catalog/CategorySelect';
 import SubcategorySelect from '../../components/catalog/SubcategorySelect';
@@ -37,6 +39,13 @@ const AddInventoryItem = () => {
   const [shop, setShop] = useState(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+
+  const { data: categoriesData } = useQuery({
+    queryKey: ['catalog-categories', shopId],
+    queryFn: () => shopCatalogApi.getCategories(shopId),
+    enabled: Boolean(shopId),
+  });
+  const catalogEmpty = !!(categoriesData && (categoriesData.data?.categories || []).length === 0);
   const [categoryId, setCategoryId] = useState('');
   const [subcategoryId, setSubcategoryId] = useState('');
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -243,6 +252,22 @@ const AddInventoryItem = () => {
           Back to inventory
         </button>
       </motion.div>
+
+      {catalogEmpty && (
+        <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-800">
+          <ExclamationTriangleIcon className="mt-0.5 h-5 w-5 shrink-0" />
+          <div>
+            <p className="font-semibold">Master catalog is empty</p>
+            <p className="mt-1">
+              No categories or products have been added yet. An admin must first populate the master catalog at{' '}
+              <a href="/admin/catalog" className="font-semibold underline hover:text-amber-900">
+                /admin/catalog
+              </a>{' '}
+              before shop owners can add inventory.
+            </p>
+          </div>
+        </div>
+      )}
 
       <div className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
         <motion.form

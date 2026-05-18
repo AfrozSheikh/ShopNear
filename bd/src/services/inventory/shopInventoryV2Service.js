@@ -692,7 +692,12 @@ class ShopInventoryV2Service {
       throw new AppError('Inventory item not found', 404);
     }
 
-    const masterProduct = await MasterProduct.findById(inventory.masterProductId);
+    const [masterProduct, productVariant] = await Promise.all([
+      MasterProduct.findById(inventory.masterProductId),
+      inventory.productVariantId
+        ? ProductVariant.findById(inventory.productVariantId)
+        : null,
+    ]);
     if (!masterProduct) {
       throw new AppError('Master product not found', 404);
     }
