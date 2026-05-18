@@ -105,64 +105,92 @@ const Reveal = ({ children, delay = 0, direction = 'up', className = '' }) => {
 
 const ShopCard = ({ shop, distance, badge, onClick }) => (
   <motion.div
-    whileHover={{ y: -4 }}
-    className="bg-white rounded-2xl overflow-hidden border border-secondary-100 shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer group"
+    whileHover={{ y: -6 }}
+    transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+    className="bg-white rounded-3xl overflow-hidden border border-secondary-100 shadow-[0_2px_16px_rgba(0,0,0,0.07)] hover:shadow-[0_16px_40px_rgba(0,0,0,0.13)] transition-shadow duration-300 cursor-pointer group"
     onClick={onClick}
   >
-    <div className="relative h-44 overflow-hidden bg-secondary-100">
+    {/* ── Image ── */}
+    <div className="relative h-52 overflow-hidden bg-secondary-100">
       <img
         src={getImgUrl(shop.images?.[0]?.url)}
         alt={shop.name}
-        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+        className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
         onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
       />
-      {/* Dark gradient so overlay text is legible */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
+      {/* layered gradient for depth */}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/5 to-transparent" />
 
-      {/* Top badges */}
-      {badge}
+      {/* top-left: badge slot or delivery pill */}
+      {badge ?? (shop.isDeliveryAvailable && (
+        <span className="absolute top-3 left-3 bg-emerald-500/90 backdrop-blur text-white px-2.5 py-1 rounded-full text-[11px] font-semibold flex items-center gap-1 shadow">
+          <FaTruck size={9} /> Delivery
+        </span>
+      ))}
+
+      {/* top-right: distance */}
       {distance != null && (
-        <span className="absolute top-3 right-3 bg-white/95 backdrop-blur-sm px-2 py-1 rounded-full text-xs font-semibold text-secondary-700 shadow-sm flex items-center gap-1">
+        <span className="absolute top-3 right-3 bg-white/95 backdrop-blur-sm px-2.5 py-1 rounded-full text-[11px] font-bold text-secondary-700 shadow-md flex items-center gap-1">
           <MapPinIcon className="h-3 w-3 text-primary-500" /> {distance} km
         </span>
       )}
-      {shop.isDeliveryAvailable && !badge && (
-        <span className="absolute top-3 left-3 bg-emerald-500 text-white px-2 py-1 rounded-full text-xs font-semibold flex items-center gap-1">
-          <FaTruck size={10} /> Delivery
-        </span>
-      )}
 
-      {/* Bottom: rating + category on image */}
-      <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between">
+      {/* bottom row: rating + category */}
+      <div className="absolute inset-x-0 bottom-0 px-3 pb-3 flex items-center justify-between">
         {shop.rating > 0 ? (
-          <span className="flex items-center gap-1 bg-black/40 backdrop-blur-sm px-2 py-0.5 rounded-full">
-            <StarSolid className="h-3 w-3 text-amber-400" />
+          <span className="flex items-center gap-1.5 bg-black/50 backdrop-blur-sm px-2.5 py-1 rounded-full">
+            <StarSolid className="h-3.5 w-3.5 text-amber-400" />
             <span className="text-xs font-bold text-white">{shop.rating.toFixed(1)}</span>
           </span>
         ) : <span />}
-        <span className="text-[10px] text-white/85 bg-black/35 backdrop-blur-sm px-2 py-0.5 rounded-full font-medium">
+        <span className="text-[10px] text-white/90 bg-black/40 backdrop-blur-sm px-2.5 py-1 rounded-full font-semibold tracking-wide">
           {getCategoryLabel(shop.businessCategory)}
         </span>
       </div>
     </div>
 
+    {/* ── Body ── */}
     <div className="p-4">
-      <h3 className="font-bold text-secondary-900 truncate group-hover:text-primary-600 transition-colors">{shop.name}</h3>
-      <p className="text-secondary-400 text-xs mt-0.5 flex items-center gap-1">
-        <MapPinIcon className="h-3 w-3 flex-shrink-0" />
+      <div className="flex items-start justify-between gap-2 mb-1">
+        <h3 className="font-extrabold text-[15px] text-secondary-900 leading-snug truncate group-hover:text-primary-600 transition-colors duration-200">
+          {shop.name}
+        </h3>
+        {shop.isVerified && (
+          <CheckBadgeIcon className="h-[18px] w-[18px] text-primary-500 flex-shrink-0 mt-px" title="Verified" />
+        )}
+      </div>
+
+      <p className="text-secondary-400 text-xs flex items-center gap-1 mt-0.5">
+        <MapPinIcon className="h-3 w-3 flex-shrink-0 text-secondary-300" />
         <span className="truncate">{shop.address?.city}{shop.address?.state ? `, ${shop.address.state}` : ''}</span>
       </p>
+
+      {/* footer bar */}
+      <div className="mt-3 pt-3 border-t border-secondary-100 flex items-center justify-between gap-2">
+        {shop.isDeliveryAvailable
+          ? <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full"><FaTruck size={9}/> Delivers</span>
+          : <span className="inline-flex items-center gap-1 text-[11px] text-secondary-400 bg-secondary-50 px-2.5 py-1 rounded-full">In-store only</span>
+        }
+        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary-600 group-hover:gap-1.5 transition-all duration-200">
+          View shop <ArrowRightIcon className="h-3 w-3 group-hover:translate-x-0.5 transition-transform duration-200" />
+        </span>
+      </div>
     </div>
   </motion.div>
 );
 
 /* ─── Skeleton card ─────────────────────────────────────────── */
 const SkeletonCard = () => (
-  <div className="rounded-2xl overflow-hidden animate-pulse border border-secondary-100 bg-white">
-    <div className="h-44 bg-secondary-100" />
+  <div className="rounded-3xl overflow-hidden animate-pulse border border-secondary-100 bg-white shadow-[0_2px_16px_rgba(0,0,0,0.07)]">
+    <div className="h-52 bg-secondary-100" />
     <div className="p-4 space-y-2">
       <div className="h-4 bg-secondary-100 rounded-lg w-3/4" />
       <div className="h-3 bg-secondary-100 rounded-lg w-1/2" />
+      <div className="h-px bg-secondary-100 mt-3" />
+      <div className="flex justify-between pt-1">
+        <div className="h-5 bg-secondary-100 rounded-full w-20" />
+        <div className="h-5 bg-secondary-100 rounded-full w-16" />
+      </div>
     </div>
   </div>
 );
