@@ -104,8 +104,8 @@ function App() {
   return (
     <>
       <Helmet>
-        <title>ShopNear - Local Commerce Discovery Platform</title>
-        <meta name="description" content="Discover local shops near you, check real-time inventory, and shop with confidence." />
+        <title>ShopNear — Discover Local Shops & Products Near You</title>
+        <meta name="description" content="ShopNear connects you with local shops, real-time stock, and same-day delivery from stores around you. Find nearby groceries, electronics, fashion, services & more." />
       </Helmet>
 
       <ScrollToTop />
