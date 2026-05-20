@@ -80,7 +80,7 @@ const EditService = () => {
       newImages.forEach((img) => formData.append('images', img));
       await servicesApi.updateService(serviceId, formData);
       toast.success('Service updated!');
-      navigate(`/dashboard/shop/${shopId}/services`);
+      navigate(shopId ? `/dashboard/shop/${shopId}/services` : '/dashboard/my-services');
     } catch (error) {
       toast.error(error.response?.data?.message || 'Failed to update service');
     } finally {

@@ -29,17 +29,16 @@ const ShopLayout = () => {
     navigate('/login');
   };
 
-  // Extract shop ID from URL if inside a shop route
   const shopMatch = location.pathname.match(/\/dashboard\/shop\/([^/]+)/);
   const shopId = shopMatch ? shopMatch[1] : null;
+
   const { summary } = useShopPendingSummary(shopId);
 
+  // Per-shop nav: always retail (inventory, orders, credit)
   const shopNavItems = shopId ? [
     { href: `/dashboard/shop/${shopId}/inventory`, icon: ClipboardDocumentListIcon, label: 'Inventory', color: 'from-amber-500 to-orange-500' },
     { href: `/dashboard/shop/${shopId}/orders`, icon: ShoppingBagIcon, label: 'Orders', color: 'from-emerald-500 to-teal-500', badgeCount: summary.orders },
     { href: `/dashboard/shop/${shopId}/credit-accounts`, icon: CreditCardIcon, label: 'Customer Credit', color: 'from-sky-500 to-blue-600', badgeCount: summary.customerCredit },
-    { href: `/dashboard/shop/${shopId}/services`, icon: WrenchScrewdriverIcon, label: 'Services', color: 'from-purple-500 to-pink-500', badgeCount: summary.services },
-    { href: `/dashboard/shop/${shopId}/appointments`, icon: CalendarDaysIcon, label: 'Appointments', color: 'from-rose-500 to-red-500', badgeCount: summary.appointments },
   ] : [];
 
   const NavLink = ({ href, icon: Icon, label, color, badgeCount, onClick }) => {
@@ -130,13 +129,31 @@ const ShopLayout = () => {
               color="from-primary-500 to-purple-500"
               onClick={() => setSidebarOpen(false)}
             />
+            <NavLink
+              href="/dashboard/my-services"
+              icon={WrenchScrewdriverIcon}
+              label="My Services"
+              color="from-purple-500 to-pink-500"
+              badgeCount={summary.services}
+              onClick={() => setSidebarOpen(false)}
+            />
+            <NavLink
+              href="/dashboard/my-appointments"
+              icon={CalendarDaysIcon}
+              label="Appointments"
+              color="from-rose-500 to-red-500"
+              badgeCount={summary.appointments}
+              onClick={() => setSidebarOpen(false)}
+            />
           </div>
         </div>
 
         {/* Shop-specific navigation */}
         {shopNavItems.length > 0 && (
           <div>
-            <h3 className="px-4 text-[10px] font-bold text-secondary-500 uppercase tracking-widest mb-2">This Shop</h3>
+            <h3 className="px-4 text-[10px] font-bold text-secondary-500 uppercase tracking-widest mb-2">
+              Retail Management
+            </h3>
             <div className="space-y-1">
               {shopNavItems.map((item) => (
                 <NavLink
@@ -221,7 +238,9 @@ const ShopLayout = () => {
             </button>
             <div>
               <h1 className="text-lg font-bold text-secondary-900">Shop Owner Portal</h1>
-              <p className="text-xs text-secondary-400 -mt-0.5 hidden sm:block">Manage your shops and inventory</p>
+              <p className="text-xs text-secondary-400 -mt-0.5 hidden sm:block">
+                Manage your shops, services and appointments
+              </p>
             </div>
           </div>
 

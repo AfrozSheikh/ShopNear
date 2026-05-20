@@ -9,10 +9,16 @@ const serviceSchema = new mongoose.Schema(
       unique: true,
       default: () => `SVC-${nanoid(8).toUpperCase()}`,
     },
+    owner: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+      index: true,
+    },
     shop: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Shop',
-      required: true,
+      default: null,
       index: true,
     },
     name: {

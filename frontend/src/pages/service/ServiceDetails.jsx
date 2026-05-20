@@ -10,31 +10,37 @@ import {
   PhoneIcon,
   ClockIcon,
   CalendarDaysIcon,
+  UserCircleIcon,
+  CheckBadgeIcon,
 } from '@heroicons/react/24/outline';
 import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
 import { servicesApi } from '../../api/services';
-import { shopsApi } from '../../api/shops';
 import { useAuth } from '../../context/AuthContext';
 import { useLocation } from '../../context/LocationContext';
 import { calculateDistance } from '../../utils/helpers';
 import toast from 'react-hot-toast';
-import { FaScissors, FaWrench, FaShirt, FaBolt, FaDroplet, FaBroom, FaBook, FaHeartPulse, FaDumbbell, FaCamera, FaScrewdriverWrench, FaWhatsapp } from 'react-icons/fa6';
+import {
+  FaScissors, FaWrench, FaShirt, FaBolt, FaDroplet, FaBroom,
+  FaBook, FaHeartPulse, FaDumbbell, FaCamera, FaScrewdriverWrench, FaWhatsapp,
+} from 'react-icons/fa6';
 
-const PLACEHOLDER_IMAGE = 'data:image/svg+xml,' + encodeURIComponent(
+const PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" fill="%23f3e8ff"><rect width="800" height="600"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="32" fill="%239333ea">No Image</text></svg>'
 );
 
-const getImageUrl = (url) => {
-  if (!url) return PLACEHOLDER_IMAGE;
-  if (url.startsWith('data:') || url.startsWith('http')) return url;
-  return url;
-};
-
-const SERVICE_CATEGORY_ICONS = {
+const CATEGORY_ICONS = {
   salon: FaScissors, repair: FaWrench, tailoring: FaShirt, electrical: FaBolt,
   plumbing: FaDroplet, cleaning: FaBroom, tutoring: FaBook, healthcare: FaHeartPulse,
   fitness: FaDumbbell, photography: FaCamera, other: FaScrewdriverWrench,
 };
+
+const SERVICE_TYPE_BADGE = {
+  home_service: { label: 'Home Service', cls: 'bg-orange-100 text-orange-700' },
+  visit_shop:   { label: 'Visit Shop',   cls: 'bg-blue-100 text-blue-700' },
+  both:         { label: 'Visit or Home', cls: 'bg-green-100 text-green-700' },
+};
+
+const img = (url) => (url && (url.startsWith('data:') || url.startsWith('http')) ? url : url ? url : PLACEHOLDER);
 
 const ServiceDetails = () => {
   const { id } = useParams();
@@ -43,51 +49,43 @@ const ServiceDetails = () => {
   const { location: userLocation } = useLocation();
 
   const [service, setService] = useState(null);
-  const [shop, setShop] = useState(null);
   const [relatedServices, setRelatedServices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedImage, setSelectedImage] = useState(0);
   const [distance, setDistance] = useState(null);
 
-  useEffect(() => {
-    fetchServiceDetails();
-  }, [id]);
+  useEffect(() => { fetchService(); }, [id]);
 
   useEffect(() => {
-    if (shop && userLocation) {
-      const dist = calculateDistance(
-        userLocation.lat,
-        userLocation.lng,
-        shop.location.coordinates[1],
-        shop.location.coordinates[0]
-      );
-      setDistance(dist);
+    if (service?.shop?.location && userLocation) {
+      setDistance(calculateDistance(
+        userLocation.lat, userLocation.lng,
+        service.shop.location.coordinates[1],
+        service.shop.location.coordinates[0]
+      ));
     }
-  }, [shop, userLocation]);
+  }, [service, userLocation]);
 
-  const fetchServiceDetails = async () => {
+  const fetchService = async () => {
     try {
       setLoading(true);
-      const svcRes = await servicesApi.getService(id);
-      const serviceData = svcRes.data.service;
-      setService(serviceData);
+      const res = await servicesApi.getService(id);
+      const svc = res.data.service;
+      setService(svc);
 
-      // Shop is populated in the response
-      const shopData = serviceData.shop;
-      setShop(shopData);
-
-      // Fetch related services from same shop
-      if (shopData?._id) {
-        try {
-          const relatedRes = await servicesApi.getShopServices(shopData._id, { limit: 6 });
-          setRelatedServices((relatedRes.data?.services || []).filter((s) => s._id !== id));
-        } catch {
-          // ignore
+      // Related services — from same shop or same category
+      try {
+        if (svc.shop?._id) {
+          const rel = await servicesApi.getShopServices(svc.shop._id, { limit: 6 });
+          setRelatedServices((rel.data?.services || []).filter(s => s._id !== id));
+        } else {
+          const rel = await servicesApi.getAllServices({ category: svc.category, limit: 6 });
+          setRelatedServices((rel.data?.services || []).filter(s => s._id !== id).slice(0, 4));
         }
-      }
-    } catch (error) {
+      } catch { /* non-critical */ }
+    } catch {
       toast.error('Failed to load service details');
-      navigate('/shops');
+      navigate('/services');
     } finally {
       setLoading(false);
     }
@@ -95,48 +93,45 @@ const ServiceDetails = () => {
 
   const handleShare = async () => {
     try {
-      await navigator.share({
-        title: service.name,
-        text: `Book "${service.name}" on ShopNear`,
-        url: window.location.href,
-      });
+      await navigator.share({ title: service.name, text: `Book "${service.name}" on ShopNear`, url: window.location.href });
     } catch {
       navigator.clipboard.writeText(window.location.href);
-      toast.success('Link copied to clipboard');
+      toast.success('Link copied');
     }
   };
 
-  const handleWhatsApp = () => {
-    if (!shop?.contactNumber) return;
-    const phone = shop.contactNumber.replace(/\D/g, '');
-    const msg = encodeURIComponent(
-      `Hi! I'm interested in your service "${service.name}" listed on ShopNear. Could you share more details?`
-    );
+  const handleWhatsApp = (contactNumber) => {
+    const phone = contactNumber?.replace(/\D/g, '');
+    if (!phone) return;
+    const msg = encodeURIComponent(`Hi! I'm interested in your service "${service.name}" listed on ShopNear.`);
     window.open(`https://wa.me/${phone}?text=${msg}`, '_blank');
   };
 
-  const handleBookNow = () => {
+  const handleBook = () => {
     if (!isAuthenticated) {
-      toast.error('Please login to book an appointment');
+      toast.error('Please login to book');
       navigate('/login', { state: { from: `/services/${id}` } });
       return;
     }
-    navigate(`/book/${shop._id}/${service._id}`);
+    if (service.shop?._id) {
+      navigate(`/book/${service.shop._id}/${service._id}`);
+    } else {
+      toast('Contact the provider directly to book this service.');
+    }
   };
 
+  // ── Loading ──────────────────────────────────────────────────────────────────
   if (loading) {
     return (
       <div className="min-h-screen bg-secondary-50 py-12">
-        <div className="container-custom">
-          <div className="animate-pulse">
-            <div className="grid md:grid-cols-2 gap-8">
-              <div className="h-96 bg-secondary-200 rounded-2xl"></div>
-              <div className="space-y-4">
-                <div className="h-8 bg-secondary-200 rounded w-3/4"></div>
-                <div className="h-4 bg-secondary-200 rounded w-1/2"></div>
-                <div className="h-4 bg-secondary-200 rounded w-2/3"></div>
-                <div className="h-12 bg-secondary-200 rounded w-1/3"></div>
-              </div>
+        <div className="container-custom animate-pulse">
+          <div className="grid md:grid-cols-2 gap-8">
+            <div className="h-96 bg-secondary-200 rounded-2xl" />
+            <div className="space-y-4">
+              <div className="h-8 bg-secondary-200 rounded w-3/4" />
+              <div className="h-4 bg-secondary-200 rounded w-1/2" />
+              <div className="h-4 bg-secondary-200 rounded w-2/3" />
+              <div className="h-12 bg-secondary-200 rounded w-1/3" />
             </div>
           </div>
         </div>
@@ -144,36 +139,37 @@ const ServiceDetails = () => {
     );
   }
 
-  if (!service || !shop) return null;
+  if (!service) return null;
 
-  const images = service.images?.length > 0 ? service.images : [{ url: null }];
-  const effectivePrice =
-    service.discountPrice && service.discountPrice < service.basePrice
-      ? service.discountPrice
-      : service.basePrice;
+  const shop    = service.shop   || null;   // may be null for standalone services
+  const owner   = service.owner  || null;
+  const images  = service.images?.length > 0 ? service.images : [{ url: null }];
+  const effectivePrice = service.discountPrice && service.discountPrice < service.basePrice
+    ? service.discountPrice : service.basePrice;
   const hasDiscount = service.discountPrice && service.discountPrice < service.basePrice;
+  const typeBadge = SERVICE_TYPE_BADGE[service.serviceType] || SERVICE_TYPE_BADGE.visit_shop;
+  const CatIcon = CATEGORY_ICONS[service.category] || FaScrewdriverWrench;
 
-  const serviceTypeBadge = {
-    home_service: { label: 'Home Service', cls: 'bg-orange-100 text-orange-700' },
-    visit_shop: { label: 'Visit Shop', cls: 'bg-blue-100 text-blue-700' },
-    both: { label: 'Both', cls: 'bg-green-100 text-green-700' },
-  };
-  const typeBadge = serviceTypeBadge[service.serviceType] || serviceTypeBadge.visit_shop;
+  // Contact info — prefer shop, fall back to owner
+  const contactNumber = shop?.contactNumber || owner?.contactNumber || null;
+  const contactName   = shop?.name || owner?.fullName || 'Provider';
 
   return (
     <div className="min-h-screen bg-secondary-50 py-8">
       <div className="container-custom">
-        {/* Back Button */}
+
+        {/* Back */}
         <button
           onClick={() => navigate(-1)}
-          className="flex items-center text-secondary-600 hover:text-primary-600 mb-6 transition-colors"
+          className="flex items-center text-secondary-600 hover:text-primary-600 mb-6 transition-colors font-medium"
         >
           <ChevronLeftIcon className="h-5 w-5 mr-1" />
           Back
         </button>
 
         <div className="grid lg:grid-cols-2 gap-10">
-          {/* Image Gallery */}
+
+          {/* ── Left: Image gallery ───────────────────────────────────────────── */}
           <div>
             <motion.div
               initial={{ opacity: 0, x: -20 }}
@@ -181,67 +177,63 @@ const ServiceDetails = () => {
               className="rounded-2xl overflow-hidden mb-4 shadow-lg bg-purple-50 aspect-[4/3] relative"
             >
               <img
-                src={getImageUrl(images[selectedImage]?.url)}
+                src={img(images[selectedImage]?.url)}
                 alt={service.name}
                 className="w-full h-full object-cover"
-                onError={(e) => { e.target.src = PLACEHOLDER_IMAGE; }}
+                onError={e => { e.target.src = PLACEHOLDER; }}
               />
-              {/* Category icon overlay */}
               {!images[selectedImage]?.url && (
-                <div className="absolute inset-0 flex items-center justify-center text-purple-300 opacity-30">
-                  {React.createElement(SERVICE_CATEGORY_ICONS[service.category] || FaScrewdriverWrench, { size: 80 })}
+                <div className="absolute inset-0 flex items-center justify-center text-purple-200">
+                  <CatIcon size={80} />
                 </div>
               )}
             </motion.div>
 
             {images.length > 1 && (
               <div className="grid grid-cols-4 gap-3">
-                {images.map((image, index) => (
+                {images.map((image, i) => (
                   <button
-                    key={index}
-                    onClick={() => setSelectedImage(index)}
-                    className={`border-2 rounded-xl overflow-hidden transition-all ${
-                      selectedImage === index ? 'border-primary-600 shadow-md' : 'border-transparent'
-                    }`}
+                    key={i}
+                    onClick={() => setSelectedImage(i)}
+                    className={`border-2 rounded-xl overflow-hidden transition-all ${selectedImage === i ? 'border-primary-600 shadow-md' : 'border-transparent'}`}
                   >
-                    <img
-                      src={getImageUrl(image.url)}
-                      alt={`${service.name} ${index + 1}`}
-                      className="w-full h-20 object-cover"
-                      onError={(e) => { e.target.src = PLACEHOLDER_IMAGE; }}
-                    />
+                    <img src={img(image.url)} alt="" className="w-full h-20 object-cover" onError={e => { e.target.src = PLACEHOLDER; }} />
                   </button>
                 ))}
               </div>
             )}
+
+            {/* Provider info card (desktop) */}
+            <div className="hidden lg:block mt-6">
+              <ProviderCard shop={shop} owner={owner} distance={distance} contactNumber={contactNumber} onWhatsApp={handleWhatsApp} />
+            </div>
           </div>
 
-          {/* Service Info */}
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="space-y-6"
-          >
+          {/* ── Right: Service info ───────────────────────────────────────────── */}
+          <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="space-y-6">
+
             {/* Header */}
             <div>
               <div className="flex justify-between items-start mb-3">
                 <div className="flex-1 pr-4">
                   <div className="flex items-center gap-2 mb-2">
-                    <span className="text-purple-600">{React.createElement(SERVICE_CATEGORY_ICONS[service.category] || FaScrewdriverWrench, { size: 20 })}</span>
-                    <span className="text-xs font-semibold text-purple-600 uppercase tracking-wider capitalize bg-purple-50 px-2 py-0.5 rounded-full">
+                    <span className="text-purple-600"><CatIcon size={18} /></span>
+                    <span className="text-xs font-semibold text-purple-600 uppercase tracking-wider bg-purple-50 px-2 py-0.5 rounded-full capitalize">
                       {service.category}
                     </span>
+                    {!shop && (
+                      <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                        Independent Provider
+                      </span>
+                    )}
                   </div>
                   <h1 className="text-3xl font-bold text-secondary-900">{service.name}</h1>
                 </div>
                 <div className="flex space-x-2 shrink-0">
-                  <button
-                    onClick={handleShare}
-                    className="p-2 text-secondary-600 hover:text-primary-600 hover:bg-primary-50 rounded-xl transition-colors"
-                  >
+                  <button onClick={handleShare} className="p-2 text-secondary-500 hover:text-primary-600 hover:bg-primary-50 rounded-xl transition-colors">
                     <ShareIcon className="h-5 w-5" />
                   </button>
-                  <button className="p-2 text-secondary-600 hover:text-red-600 hover:bg-red-50 rounded-xl transition-colors">
+                  <button className="p-2 text-secondary-500 hover:text-red-600 hover:bg-red-50 rounded-xl transition-colors">
                     <HeartIcon className="h-5 w-5" />
                   </button>
                 </div>
@@ -251,13 +243,10 @@ const ServiceDetails = () => {
               {service.rating > 0 && (
                 <div className="flex items-center gap-2 mb-3">
                   <div className="flex">
-                    {[1, 2, 3, 4, 5].map((star) => (
-                      <span key={star}>
-                        {star <= Math.round(service.rating) ? (
-                          <StarIconSolid className="h-4 w-4 text-yellow-400" />
-                        ) : (
-                          <StarIcon className="h-4 w-4 text-yellow-300" />
-                        )}
+                    {[1,2,3,4,5].map(s => (
+                      <span key={s}>{s <= Math.round(service.rating)
+                        ? <StarIconSolid className="h-4 w-4 text-yellow-400" />
+                        : <StarIcon className="h-4 w-4 text-yellow-300" />}
                       </span>
                     ))}
                   </div>
@@ -272,13 +261,9 @@ const ServiceDetails = () => {
 
               {/* Badges */}
               <div className="flex flex-wrap gap-2">
-                <span className={`text-xs font-semibold px-3 py-1 rounded-full ${typeBadge.cls}`}>
-                  {typeBadge.label}
-                </span>
-                {service.tags?.map((tag) => (
-                  <span key={tag} className="text-xs px-3 py-1 rounded-full bg-secondary-100 text-secondary-600">
-                    {tag}
-                  </span>
+                <span className={`text-xs font-semibold px-3 py-1 rounded-full ${typeBadge.cls}`}>{typeBadge.label}</span>
+                {service.tags?.map(tag => (
+                  <span key={tag} className="text-xs px-3 py-1 rounded-full bg-secondary-100 text-secondary-600">{tag}</span>
                 ))}
               </div>
             </div>
@@ -286,25 +271,19 @@ const ServiceDetails = () => {
             {/* Price & Duration */}
             <div className="border-y border-secondary-100 py-5">
               <div className="flex items-end gap-3 mb-2">
-                <span className="text-4xl font-extrabold text-primary-600">
-                  ₹{effectivePrice.toLocaleString('en-IN')}
-                </span>
+                <span className="text-4xl font-extrabold text-primary-600">₹{effectivePrice.toLocaleString('en-IN')}</span>
                 {hasDiscount && (
                   <>
-                    <span className="text-lg text-secondary-400 line-through mb-1">
-                      ₹{service.basePrice.toLocaleString('en-IN')}
-                    </span>
+                    <span className="text-lg text-secondary-400 line-through mb-1">₹{service.basePrice.toLocaleString('en-IN')}</span>
                     <span className="mb-1 text-sm font-bold text-green-600 bg-green-50 px-2 py-0.5 rounded-full">
                       {Math.round(((service.basePrice - service.discountPrice) / service.basePrice) * 100)}% OFF
                     </span>
                   </>
                 )}
               </div>
-              <div className="flex items-center gap-4 text-sm text-secondary-500">
-                <div className="flex items-center gap-1">
-                  <ClockIcon className="h-4 w-4" />
-                  <span>{service.durationMinutes} min duration</span>
-                </div>
+              <div className="flex items-center gap-1 text-sm text-secondary-500">
+                <ClockIcon className="h-4 w-4" />
+                <span>{service.durationMinutes} min duration</span>
               </div>
             </div>
 
@@ -316,114 +295,85 @@ const ServiceDetails = () => {
               </div>
             )}
 
-            {/* Book Now Button */}
-            <button
-              onClick={handleBookNow}
-              className="w-full flex items-center justify-center gap-2 py-4 bg-primary-600 text-white font-bold text-lg rounded-xl hover:bg-primary-700 transition-colors shadow-lg shadow-primary-600/20"
-            >
-              <CalendarDaysIcon className="h-6 w-6" />
-              Book Appointment
-            </button>
-
-            {/* WhatsApp */}
-            <button
-              onClick={handleWhatsApp}
-              className="w-full flex items-center justify-center gap-2 py-3 bg-green-500 text-white font-semibold rounded-xl hover:bg-green-600 transition-colors"
-            >
-              <FaWhatsapp size={20} />
-              Talk on WhatsApp
-            </button>
-
-            {/* Shop Info Card */}
-            <Link
-              to={`/shops/${shop._id}`}
-              className="block bg-white rounded-2xl p-5 border border-secondary-100 hover:shadow-md transition-shadow"
-            >
-              <div className="flex items-center gap-4">
-                <img
-                  src={getImageUrl(shop.images?.[0]?.url)}
-                  alt={shop.name}
-                  className="w-16 h-16 object-cover rounded-xl border border-secondary-100"
-                  onError={(e) => { e.target.src = PLACEHOLDER_IMAGE; }}
-                />
-                <div className="flex-1">
-                  <h3 className="font-bold text-secondary-900 hover:text-primary-600 transition-colors">
-                    {shop.name}
-                  </h3>
-                  {shop.address && (
-                    <div className="flex items-center text-sm text-secondary-500 mt-1 gap-1">
-                      <MapPinIcon className="h-4 w-4 shrink-0" />
-                      <span>{shop.address.city}, {shop.address.state}</span>
-                    </div>
-                  )}
-                  {distance && (
-                    <p className="text-sm text-primary-600 font-medium mt-1">{distance} km away</p>
-                  )}
+            {/* What's included / highlights */}
+            <div className="bg-purple-50 rounded-2xl p-5 space-y-2">
+              {[
+                { icon: CheckBadgeIcon, text: `${service.durationMinutes}-minute session` },
+                { icon: CheckBadgeIcon, text: typeBadge.label },
+                service.totalBookings > 0 && { icon: CheckBadgeIcon, text: `${service.totalBookings} happy customers` },
+              ].filter(Boolean).map((item, i) => (
+                <div key={i} className="flex items-center gap-2 text-sm text-purple-800">
+                  <item.icon className="h-4 w-4 text-purple-500 shrink-0" />
+                  {item.text}
                 </div>
-                <div className="text-right shrink-0">
-                  {shop.rating > 0 && (
-                    <div className="flex items-center gap-1">
-                      <StarIconSolid className="h-4 w-4 text-yellow-400" />
-                      <span className="text-sm font-bold">{shop.rating.toFixed(1)}</span>
-                    </div>
-                  )}
-                  <a
-                    href={`tel:${shop.contactNumber}`}
-                    onClick={(e) => e.stopPropagation()}
-                    className="flex items-center gap-1 text-primary-600 text-sm font-medium mt-1 hover:underline"
-                  >
-                    <PhoneIcon className="h-4 w-4" />
-                    Call
-                  </a>
-                </div>
+              ))}
+            </div>
+
+            {/* CTA buttons */}
+            {shop ? (
+              <button
+                onClick={handleBook}
+                className="w-full flex items-center justify-center gap-2 py-4 bg-primary-600 text-white font-bold text-lg rounded-xl hover:bg-primary-700 transition-colors shadow-lg shadow-primary-600/20"
+              >
+                <CalendarDaysIcon className="h-6 w-6" />
+                Book Appointment
+              </button>
+            ) : (
+              <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800 font-medium">
+                Contact the provider directly to book this service.
               </div>
-            </Link>
+            )}
+
+            {contactNumber && (
+              <div className="grid grid-cols-2 gap-3">
+                <a
+                  href={`tel:${contactNumber}`}
+                  className="flex items-center justify-center gap-2 py-3 border-2 border-secondary-200 text-secondary-700 font-semibold rounded-xl hover:border-primary-400 hover:text-primary-600 transition-colors"
+                >
+                  <PhoneIcon className="h-5 w-5" />
+                  Call
+                </a>
+                <button
+                  onClick={() => handleWhatsApp(contactNumber)}
+                  className="flex items-center justify-center gap-2 py-3 bg-green-500 text-white font-semibold rounded-xl hover:bg-green-600 transition-colors"
+                >
+                  <FaWhatsapp size={18} />
+                  WhatsApp
+                </button>
+              </div>
+            )}
+
+            {/* Provider card (mobile) */}
+            <div className="lg:hidden">
+              <ProviderCard shop={shop} owner={owner} distance={distance} contactNumber={contactNumber} onWhatsApp={handleWhatsApp} />
+            </div>
           </motion.div>
         </div>
 
-        {/* Related Services */}
+        {/* Related services */}
         {relatedServices.length > 0 && (
           <div className="mt-16">
-            <h2 className="text-2xl font-bold text-secondary-900 mb-6">More services from this shop</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {relatedServices.map((s) => {
-                const ep =
-                  s.discountPrice && s.discountPrice < s.basePrice
-                    ? s.discountPrice
-                    : s.basePrice;
+            <h2 className="text-2xl font-bold text-secondary-900 mb-6">
+              {shop ? 'More from this shop' : 'Similar services'}
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {relatedServices.map(s => {
+                const ep = s.discountPrice && s.discountPrice < s.basePrice ? s.discountPrice : s.basePrice;
+                const SIcon = CATEGORY_ICONS[s.category] || FaScrewdriverWrench;
                 return (
-                  <motion.div
-                    key={s._id}
-                    whileHover={{ y: -3 }}
-                    className="bg-white rounded-2xl border border-secondary-100 shadow-sm overflow-hidden hover:shadow-lg transition-all"
-                  >
-                    <div className="h-36 bg-purple-50 relative overflow-hidden">
-                      {s.images?.[0]?.url ? (
-                        <img
-                          src={getImageUrl(s.images[0].url)}
-                          alt={s.name}
-                          className="w-full h-full object-cover"
-                          onError={(e) => { e.target.src = PLACEHOLDER_IMAGE; }}
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-purple-300 opacity-30">
-                          {React.createElement(SERVICE_CATEGORY_ICONS[s.category] || FaScrewdriverWrench, { size: 48 })}
-                        </div>
-                      )}
+                  <motion.div key={s._id} whileHover={{ y: -3 }} className="bg-white rounded-2xl border border-secondary-100 shadow-sm overflow-hidden hover:shadow-lg transition-all">
+                    <div className="h-32 bg-purple-50 relative overflow-hidden flex items-center justify-center">
+                      {s.images?.[0]?.url
+                        ? <img src={img(s.images[0].url)} alt={s.name} className="w-full h-full object-cover" onError={e => { e.target.src = PLACEHOLDER; }} />
+                        : <SIcon size={40} className="text-purple-200" />
+                      }
                     </div>
                     <div className="p-4">
                       <h3 className="font-bold text-secondary-900 truncate">{s.name}</h3>
-                      <p className="text-xs text-secondary-400 mt-1 capitalize">{s.category} · {s.durationMinutes} min</p>
+                      <p className="text-xs text-secondary-400 mt-0.5 capitalize">{s.category} · {s.durationMinutes} min</p>
                       <div className="flex items-center justify-between mt-3">
-                        <span className="text-primary-600 font-extrabold text-lg">
-                          ₹{ep.toLocaleString('en-IN')}
-                        </span>
-                        <Link
-                          to={`/services/${s._id}`}
-                          className="text-sm font-semibold text-primary-600 hover:underline"
-                        >
-                          View →
-                        </Link>
+                        <span className="text-primary-600 font-extrabold">₹{ep.toLocaleString('en-IN')}</span>
+                        <Link to={`/services/${s._id}`} className="text-sm font-semibold text-primary-600 hover:underline">View →</Link>
                       </div>
                     </div>
                   </motion.div>
@@ -433,6 +383,56 @@ const ServiceDetails = () => {
           </div>
         )}
       </div>
+    </div>
+  );
+};
+
+// ── Provider card — shows shop OR standalone provider info ────────────────────
+const ProviderCard = ({ shop, owner, distance, contactNumber, onWhatsApp }) => {
+  if (!shop && !owner) return null;
+
+  return (
+    <div className="bg-white rounded-2xl border border-secondary-100 p-5 shadow-sm">
+      <h3 className="text-xs font-bold text-secondary-400 uppercase tracking-widest mb-4">
+        {shop ? 'Shop' : 'Provider'}
+      </h3>
+
+      {shop ? (
+        <Link to={`/shops/${shop._id}`} className="flex items-center gap-4 hover:opacity-80 transition-opacity">
+          <img
+            src={shop.images?.[0]?.url ? img(shop.images[0].url) : 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="%23e0e7ff"><rect width="64" height="64" rx="12"/><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" font-size="24">🏪</text></svg>')}
+            alt={shop.name}
+            className="w-14 h-14 rounded-xl object-cover border border-secondary-100 shrink-0"
+            onError={e => { e.target.src = ''; }}
+          />
+          <div className="flex-1 min-w-0">
+            <p className="font-bold text-secondary-900 truncate">{shop.name}</p>
+            {shop.address && (
+              <div className="flex items-center gap-1 text-sm text-secondary-500 mt-0.5">
+                <MapPinIcon className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{shop.address.city}, {shop.address.state}</span>
+              </div>
+            )}
+            {distance && <p className="text-sm text-primary-600 font-medium mt-0.5">{distance} km away</p>}
+          </div>
+          {shop.rating > 0 && (
+            <div className="flex items-center gap-1 shrink-0">
+              <StarIconSolid className="h-4 w-4 text-yellow-400" />
+              <span className="text-sm font-bold">{shop.rating.toFixed(1)}</span>
+            </div>
+          )}
+        </Link>
+      ) : (
+        <div className="flex items-center gap-4">
+          <div className="w-14 h-14 rounded-xl bg-purple-100 flex items-center justify-center shrink-0">
+            <UserCircleIcon className="h-8 w-8 text-purple-400" />
+          </div>
+          <div>
+            <p className="font-bold text-secondary-900">{owner?.fullName || 'Independent Provider'}</p>
+            <p className="text-sm text-secondary-500 mt-0.5">Independent service provider</p>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

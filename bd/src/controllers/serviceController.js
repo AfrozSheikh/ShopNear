@@ -6,7 +6,19 @@ import { sanitizeObject } from '../utils/validators.js';
 import Service from '../models/Service.js';
 import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from '../config/constants.js';
 
-export const getAllServices = catchAsync(async (req, res, next) => {
+async function processUploadedImages(files) {
+  const processedImages = [];
+  for (const file of files) {
+    const processed = await processImage(file, { width: 800, height: 600, format: 'jpeg', quality: 80 });
+    processedImages.push(processed);
+  }
+  return processedImages.map((img) => ({
+    url: imageToBase64(img.buffer, img.mimetype),
+    contentType: img.mimetype,
+  }));
+}
+
+export const getAllServices = catchAsync(async (req, res) => {
   const {
     page = 1,
     limit = DEFAULT_PAGE_SIZE,
@@ -36,6 +48,7 @@ export const getAllServices = catchAsync(async (req, res, next) => {
   const [services, total] = await Promise.all([
     Service.find(filter)
       .populate('shop', 'name address contactNumber images rating businessType isActive status')
+      .populate('owner', 'fullName')
       .sort(sort)
       .skip(skip)
       .limit(Math.min(parseInt(limit), MAX_PAGE_SIZE))
@@ -43,9 +56,9 @@ export const getAllServices = catchAsync(async (req, res, next) => {
     Service.countDocuments(filter),
   ]);
 
-  // Only services from active, approved shops
+  // For shop-linked services: only show if shop is active and approved
   const filtered = services.filter(
-    (s) => s.shop && s.shop.isActive && s.shop.status === 'approved'
+    (s) => !s.shop || (s.shop.isActive && s.shop.status === 'approved')
   );
 
   res.status(200).json({
@@ -62,23 +75,19 @@ export const getAllServices = catchAsync(async (req, res, next) => {
   });
 });
 
-export const createService = catchAsync(async (req, res, next) => {
+// GET /services/owner/me — all services for the logged-in owner
+export const getMyServices = catchAsync(async (req, res) => {
+  const result = await ServiceService.getServicesByOwner(req.user.id, req.query);
+  res.status(200).json({ status: 'success', data: result });
+});
+
+// POST /services — standalone service (no shop required)
+export const createStandaloneService = catchAsync(async (req, res) => {
   const serviceData = sanitizeObject(req.body);
-
-  if (req.files && req.files.length > 0) {
-    const processedImages = [];
-    for (const file of req.files) {
-      const processed = await processImage(file, { width: 800, height: 600, format: 'jpeg', quality: 80 });
-      processedImages.push(processed);
-    }
-    serviceData.images = processedImages.map((img) => ({
-      url: imageToBase64(img.buffer, img.mimetype),
-      contentType: img.mimetype,
-    }));
+  if (req.files?.length > 0) {
+    serviceData.images = await processUploadedImages(req.files);
   }
-
-  const service = await ServiceService.createService(req.params.shopId, req.user.id, serviceData);
-
+  const service = await ServiceService.createService(req.user.id, serviceData, null);
   res.status(201).json({
     status: 'success',
     message: 'Service created successfully',
@@ -86,41 +95,36 @@ export const createService = catchAsync(async (req, res, next) => {
   });
 });
 
-export const getShopServices = catchAsync(async (req, res, next) => {
-  const result = await ServiceService.getServicesByShop(req.params.shopId, req.query);
-
-  res.status(200).json({
+// POST /services/shop/:shopId — service linked to a specific shop (legacy, kept for compat)
+export const createService = catchAsync(async (req, res) => {
+  const serviceData = sanitizeObject(req.body);
+  if (req.files?.length > 0) {
+    serviceData.images = await processUploadedImages(req.files);
+  }
+  const service = await ServiceService.createService(req.user.id, serviceData, req.params.shopId);
+  res.status(201).json({
     status: 'success',
-    data: result,
-  });
-});
-
-export const getService = catchAsync(async (req, res, next) => {
-  const service = await ServiceService.getServiceById(req.params.id);
-
-  res.status(200).json({
-    status: 'success',
+    message: 'Service created successfully',
     data: { service },
   });
 });
 
-export const updateService = catchAsync(async (req, res, next) => {
+export const getShopServices = catchAsync(async (req, res) => {
+  const result = await ServiceService.getServicesByShop(req.params.shopId, req.query);
+  res.status(200).json({ status: 'success', data: result });
+});
+
+export const getService = catchAsync(async (req, res) => {
+  const service = await ServiceService.getServiceById(req.params.id);
+  res.status(200).json({ status: 'success', data: { service } });
+});
+
+export const updateService = catchAsync(async (req, res) => {
   const updateData = sanitizeObject(req.body);
-
-  if (req.files && req.files.length > 0) {
-    const processedImages = [];
-    for (const file of req.files) {
-      const processed = await processImage(file, { width: 800, height: 600, format: 'jpeg', quality: 80 });
-      processedImages.push(processed);
-    }
-    updateData.images = processedImages.map((img) => ({
-      url: imageToBase64(img.buffer, img.mimetype),
-      contentType: img.mimetype,
-    }));
+  if (req.files?.length > 0) {
+    updateData.images = await processUploadedImages(req.files);
   }
-
   const service = await ServiceService.updateService(req.params.id, req.user.id, updateData);
-
   res.status(200).json({
     status: 'success',
     message: 'Service updated successfully',
@@ -128,27 +132,18 @@ export const updateService = catchAsync(async (req, res, next) => {
   });
 });
 
-export const deleteService = catchAsync(async (req, res, next) => {
+export const deleteService = catchAsync(async (req, res) => {
   await ServiceService.deleteService(req.params.id, req.user.id);
-
-  res.status(200).json({
-    status: 'success',
-    message: 'Service deleted successfully',
-  });
+  res.status(200).json({ status: 'success', message: 'Service deleted successfully' });
 });
 
 export const getAvailableSlots = catchAsync(async (req, res, next) => {
   const { date } = req.query;
   if (!date) return next(new AppError('Please provide a date', 400));
-
   const result = await ServiceService.getAvailableSlots(
-    req.params.shopId,
+    req.params.shopId || null,
     req.params.serviceId,
     date
   );
-
-  res.status(200).json({
-    status: 'success',
-    data: result,
-  });
+  res.status(200).json({ status: 'success', data: result });
 });

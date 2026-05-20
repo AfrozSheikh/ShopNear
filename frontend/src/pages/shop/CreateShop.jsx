@@ -19,7 +19,7 @@ import {
 import { shopsApi } from '../../api/shops';
 import { BUSINESS_CATEGORIES } from '../../utils/constants';
 
-import { FaBagShopping, FaWrench, FaStore } from 'react-icons/fa6';
+import { FaBagShopping } from 'react-icons/fa6';
 import { useLocation } from '../../context/LocationContext';
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
@@ -60,7 +60,7 @@ const CreateShop = () => {
     setValue,
     watch,
     formState: { errors },
-  } = useForm();
+  } = useForm({ defaultValues: { businessType: 'retail_store' } });
 
   /* Min: 600×400. Max: 5 MB. Recommended: 1280×720 (16:9) or 1200×900 (4:3). */
   const MIN_W = 600;
@@ -326,47 +326,8 @@ const CreateShop = () => {
                     </div>
                   </div>
 
-                  <div>
-                    <label className="block text-xs font-extrabold text-secondary-500 uppercase tracking-widest mb-4">
-                      Operating Format <span className="text-red-500">*</span>
-                    </label>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                      {[
-                        { value: 'retail_store', Icon: FaBagShopping, label: 'Retail Outlet', desc: 'Direct product sales' },
-                        { value: 'service_center', Icon: FaWrench, label: 'Service Center', desc: 'Consulting & repairing' },
-                        { value: 'hybrid', Icon: FaStore, label: 'Hybrid Operation', desc: 'Dual product & service' },
-                      ].map((type) => {
-                        const selected = watch('businessType') === type.value;
-                        return (
-                          <label key={type.value} className={`cursor-pointer rounded-2xl border-2 p-5 flex flex-col items-center text-center transition-all ${selected ? 'border-primary-500 bg-primary-50 shadow-md ring-2 ring-primary-500 ring-offset-2 relative' : 'border-secondary-200 bg-white hover:border-primary-300 hover:bg-secondary-50'}`}>
-                            {selected && <div className="absolute top-2 right-2 w-3 h-3 bg-primary-500 rounded-full" />}
-                            <input type="radio" value={type.value} {...register('businessType', { required: 'Please select business format' })} className="sr-only" />
-                            <span className={`mb-3 ${selected ? 'text-primary-600' : 'text-secondary-400'}`}><type.Icon size={32} /></span>
-                            <span className={`font-extrabold text-sm mb-1 ${selected ? 'text-primary-900' : 'text-secondary-900'}`}>{type.label}</span>
-                            <span className="text-xs font-medium text-secondary-500">{type.desc}</span>
-                          </label>
-                        );
-                      })}
-                    </div>
-                    {errors.businessType && <p className="mt-2 text-xs font-bold text-red-600">{errors.businessType.message}</p>}
-                  </div>
-
-                  {/* Home Service Toggle */}
-                  {(watch('businessType') === 'service_center' || watch('businessType') === 'hybrid') && (
-                    <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="flex items-center justify-between bg-gradient-to-r from-blue-50 to-indigo-50 border border-indigo-100 rounded-2xl px-6 py-4 shadow-inner">
-                      <div>
-                        <p className="font-extrabold text-indigo-900 text-sm flex items-center">
-                          <MapPinIcon className="h-5 w-5 mr-2 text-indigo-500" />
-                          Field / Home Service Capabilities
-                        </p>
-                        <p className="text-xs font-medium text-indigo-600/80 mt-1">Can technicians dispatch to the buyer's localized coordinates?</p>
-                      </div>
-                      <label className="relative inline-flex items-center cursor-pointer ml-4">
-                        <input type="checkbox" {...register('isHomeServiceAvailable')} className="sr-only peer" />
-                        <div className="w-14 h-7 bg-indigo-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:bg-indigo-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-6 after:w-6 after:transition-all shadow-inner border border-indigo-300 peer-checked:border-indigo-700"></div>
-                      </label>
-                    </motion.div>
-                  )}
+                  {/* businessType is always retail_store — submitted as hidden value */}
+                  <input type="hidden" {...register('businessType')} value="retail_store" />
                 </div>
               </div>
 

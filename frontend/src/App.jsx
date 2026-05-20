@@ -69,6 +69,7 @@ import ChangePassword from './pages/profile/ChangePassword';
 import Favorites from './pages/Favorites';
 
 // Service Pages (Shop Owner)
+import MyServices from './pages/service/MyServices';
 import ServiceList from './pages/service/ServiceList';
 import CreateService from './pages/service/CreateService';
 import EditService from './pages/service/EditService';
@@ -117,6 +118,27 @@ function App() {
           <Route path="my-shops" element={
             <ProtectedRoute requiredRole="shop_owner">
               <MyShops />
+            </ProtectedRoute>
+          } />
+          {/* Top-level service management — no shop needed */}
+          <Route path="my-services" element={
+            <ProtectedRoute requiredRole="shop_owner">
+              <MyServices />
+            </ProtectedRoute>
+          } />
+          <Route path="create-service" element={
+            <ProtectedRoute requiredRole="shop_owner">
+              <CreateService />
+            </ProtectedRoute>
+          } />
+          <Route path="edit-service/:serviceId" element={
+            <ProtectedRoute requiredRole="shop_owner">
+              <EditService />
+            </ProtectedRoute>
+          } />
+          <Route path="my-appointments" element={
+            <ProtectedRoute requiredRole="shop_owner">
+              <ShopAppointments />
             </ProtectedRoute>
           } />
           <Route path="create-shop" element={

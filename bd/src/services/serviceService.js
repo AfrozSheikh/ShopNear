@@ -4,23 +4,72 @@ import AppError from '../utils/AppError.js';
 import { DEFAULT_PAGE_SIZE } from '../config/constants.js';
 
 class ServiceService {
-  async createService(shopId, ownerId, serviceData) {
-    const shop = await Shop.findById(shopId);
-    if (!shop) throw new AppError('Shop not found', 404);
-    if (shop.owner.toString() !== ownerId.toString()) {
-      throw new AppError('Not authorized to add services to this shop', 403);
-    }
-    if (shop.businessType === 'retail_store') {
-      throw new AppError('Retail stores cannot add services. Change business type first.', 400);
+  // Create a service. shopId is optional — null means standalone (no shop).
+  async createService(ownerId, serviceData, shopId = null) {
+    if (shopId) {
+      const shop = await Shop.findById(shopId);
+      if (!shop) throw new AppError('Shop not found', 404);
+      if (shop.owner.toString() !== ownerId.toString()) {
+        throw new AppError('Not authorized to add services to this shop', 403);
+      }
     }
 
-    const service = await Service.create({ ...serviceData, shop: shopId });
+    // FormData sends empty strings for optional number fields — strip them so
+    // Mongoose doesn't try to cast "" to Number and throw a CastError.
+    const cleaned = { ...serviceData };
+    ['discountPrice', 'basePrice', 'durationMinutes'].forEach((field) => {
+      if (cleaned[field] === '' || cleaned[field] === null || cleaned[field] === undefined) {
+        delete cleaned[field];
+      } else {
+        const n = Number(cleaned[field]);
+        if (!isNaN(n)) cleaned[field] = n;
+      }
+    });
+    if (cleaned.isActive === 'true') cleaned.isActive = true;
+    if (cleaned.isActive === 'false') cleaned.isActive = false;
+
+    const service = await Service.create({
+      ...cleaned,
+      owner: ownerId,
+      shop: shopId || null,
+    });
     return service;
+  }
+
+  // Get all services belonging to an owner (across all shops + standalone)
+  async getServicesByOwner(ownerId, query = {}) {
+    const { page = 1, limit = DEFAULT_PAGE_SIZE, category, serviceType, isActive } = query;
+    const skip = (parseInt(page) - 1) * parseInt(limit);
+
+    const filter = { owner: ownerId };
+    if (category) filter.category = category;
+    if (serviceType) filter.serviceType = serviceType;
+    if (isActive !== undefined) filter.isActive = isActive === 'true';
+
+    const [services, total] = await Promise.all([
+      Service.find(filter)
+        .populate('shop', 'name')
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(parseInt(limit))
+        .lean(),
+      Service.countDocuments(filter),
+    ]);
+
+    return {
+      services,
+      pagination: {
+        page: parseInt(page),
+        limit: parseInt(limit),
+        total,
+        pages: Math.ceil(total / parseInt(limit)),
+      },
+    };
   }
 
   async getServicesByShop(shopId, query = {}) {
     const { page = 1, limit = DEFAULT_PAGE_SIZE, category, serviceType, isActive } = query;
-    const skip = (page - 1) * limit;
+    const skip = (parseInt(page) - 1) * parseInt(limit);
 
     const filter = { shop: shopId };
     if (category) filter.category = category;
@@ -39,13 +88,15 @@ class ServiceService {
         page: parseInt(page),
         limit: parseInt(limit),
         total,
-        pages: Math.ceil(total / limit),
+        pages: Math.ceil(total / parseInt(limit)),
       },
     };
   }
 
   async getServiceById(serviceId) {
-    const service = await Service.findById(serviceId).populate('shop', 'name contactNumber businessHours businessType isActive status');
+    const service = await Service.findById(serviceId)
+      .populate('shop', 'name contactNumber businessHours businessType isActive status')
+      .populate('owner', 'fullName email contactNumber');
     if (!service) throw new AppError('Service not found', 404);
     return service;
   }
@@ -53,12 +104,14 @@ class ServiceService {
   async updateService(serviceId, ownerId, updateData) {
     const service = await Service.findById(serviceId).populate('shop', 'owner');
     if (!service) throw new AppError('Service not found', 404);
-    if (service.shop.owner.toString() !== ownerId.toString()) {
+
+    const serviceOwner = service.owner?.toString() || service.shop?.owner?.toString();
+    if (serviceOwner !== ownerId.toString()) {
       throw new AppError('Not authorized to update this service', 403);
     }
 
-    // Prevent updating shop field
     delete updateData.shop;
+    delete updateData.owner;
 
     Object.assign(service, updateData);
     await service.save();
@@ -68,28 +121,43 @@ class ServiceService {
   async deleteService(serviceId, ownerId) {
     const service = await Service.findById(serviceId).populate('shop', 'owner');
     if (!service) throw new AppError('Service not found', 404);
-    if (service.shop.owner.toString() !== ownerId.toString()) {
+
+    const serviceOwner = service.owner?.toString() || service.shop?.owner?.toString();
+    if (serviceOwner !== ownerId.toString()) {
       throw new AppError('Not authorized to delete this service', 403);
     }
+
     await service.deleteOne();
   }
 
   async getAvailableSlots(shopId, serviceId, date) {
     const [shop, service] = await Promise.all([
-      Shop.findById(shopId),
+      shopId ? Shop.findById(shopId) : null,
       Service.findById(serviceId),
     ]);
-    if (!shop) throw new AppError('Shop not found', 404);
     if (!service) throw new AppError('Service not found', 404);
 
     const dayName = new Date(date).toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase();
-    const dayHours = shop.businessHours[dayName];
 
-    if (!dayHours || dayHours.closed) {
-      return { slots: [], message: 'Shop is closed on this day' };
+    // Use shop hours if linked, otherwise fall back to standard 9am-6pm hours
+    let dayHours;
+    let bookingSettings = {};
+    if (shop) {
+      if (!shop) throw new AppError('Shop not found', 404);
+      dayHours = shop.businessHours?.[dayName];
+      bookingSettings = shop.bookingSettings || {};
+    } else {
+      // Standalone service: Mon-Sat 9am-6pm, closed Sunday
+      dayHours = dayName === 'sunday'
+        ? { closed: true }
+        : { open: '09:00', close: '18:00', closed: false };
     }
 
-    const { slotDurationMinutes = 30, breakTime } = shop.bookingSettings || {};
+    if (!dayHours || dayHours.closed) {
+      return { slots: [], message: 'Not available on this day' };
+    }
+
+    const { slotDurationMinutes = 30, breakTime } = bookingSettings;
     const duration = service.durationMinutes;
 
     const slots = generateTimeSlots(
@@ -100,13 +168,11 @@ class ServiceService {
       breakTime
     );
 
-    // Filter out already-booked slots
     const Appointment = (await import('../models/Appointment.js')).default;
-    const booked = await Appointment.find({
-      shop: shopId,
-      scheduledDate: date,
-      status: { $in: ['pending', 'confirmed'] },
-    }).select('scheduledTime endTime');
+    const bookedFilter = { service: serviceId, scheduledDate: date, status: { $in: ['pending', 'confirmed'] } };
+    if (shopId) bookedFilter.shop = shopId;
+
+    const booked = await Appointment.find(bookedFilter).select('scheduledTime endTime');
 
     const available = slots.filter((slot) => {
       return !booked.some((b) => overlaps(slot.start, slot.end, b.scheduledTime, b.endTime));
@@ -144,7 +210,6 @@ function generateTimeSlots(open, close, durationMinutes, slotInterval, breakTime
 
   while (current + durationMinutes <= end) {
     const slotEnd = current + durationMinutes;
-    // Skip slots that overlap with break time
     if (breakStart && breakEnd && current < breakEnd && slotEnd > breakStart) {
       current = breakEnd;
       continue;

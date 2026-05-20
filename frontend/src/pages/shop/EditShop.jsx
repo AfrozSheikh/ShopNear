@@ -297,12 +297,19 @@ const EditShop = () => {
               </p>
               
               {/* Status Badge */}
-              <div className="flex justify-center flex-col items-center">
+              <div className="flex justify-center flex-col items-center gap-3">
                 {getStatusBadge(shop.status)}
                 {shop.statusReason && (
-                  <p className="mt-3 text-sm font-medium text-red-600 bg-red-50 px-3 py-1.5 rounded-lg border border-red-100 inline-block">
+                  <p className="text-sm font-medium text-red-600 bg-red-50 px-3 py-1.5 rounded-lg border border-red-100 inline-block">
                     <span className="font-bold mr-1">Reason:</span> {shop.statusReason}
                   </p>
+                )}
+                {shop.businessType && (
+                  <div className="flex items-center gap-2 px-4 py-2 rounded-xl border text-xs font-bold uppercase tracking-widest
+                    bg-secondary-50 border-secondary-200 text-secondary-600">
+                    {shop.businessType === 'retail_store' ? '🛍 Retail Store' : shop.businessType === 'service_center' ? '🔧 Service Center' : '🏪 Hybrid'}
+                    <span className="font-normal normal-case tracking-normal text-secondary-400 ml-1">— cannot be changed</span>
+                  </div>
                 )}
               </div>
             </div>
@@ -584,8 +591,8 @@ const EditShop = () => {
                 </div>
               </div>
 
-              {/* Delivery Configuration */}
-              <div className="bg-secondary-50/50 p-6 sm:p-8 rounded-2xl border border-secondary-100">
+              {/* Delivery Configuration — retail stores only */}
+              {shop.businessType !== 'service_center' && <div className="bg-secondary-50/50 p-6 sm:p-8 rounded-2xl border border-secondary-100">
                 <h2 className="text-xl font-bold text-secondary-900 mb-6 flex items-center">
                   <div className="bg-emerald-100 p-2 rounded-xl mr-3">
                     <TruckIcon className="h-5 w-5 text-emerald-700" />
@@ -657,7 +664,7 @@ const EditShop = () => {
                     </div>
                   </div>
                 )}
-              </div>
+              </div>}
 
               {/* Operating Routine */}
               <div className="bg-secondary-50/50 p-6 sm:p-8 rounded-2xl border border-secondary-100">

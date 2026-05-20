@@ -18,7 +18,7 @@ const appointmentSchema = new mongoose.Schema(
     shop: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Shop',
-      required: true,
+      default: null,
       index: true,
     },
     service: {

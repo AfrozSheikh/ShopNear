@@ -1,6 +1,20 @@
 import axios from './axios';
 
 export const servicesApi = {
+  // Get all services for the logged-in owner (standalone + shop-linked)
+  getMyServices: async (params = {}) => {
+    const response = await axios.get('/services/owner/me', { params });
+    return response.data;
+  },
+
+  // Create a standalone service (no shop required)
+  createStandaloneService: async (formData) => {
+    const response = await axios.post('/services', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return response.data;
+  },
+
   // Get services for a shop (public)
   getShopServices: async (shopId, params = {}) => {
     const response = await axios.get(`/services/shop/${shopId}`, { params });
@@ -13,15 +27,16 @@ export const servicesApi = {
     return response.data;
   },
 
-  // Get available time slots for a service on a date (public)
+  // Get available time slots for a service on a date
   getAvailableSlots: async (shopId, serviceId, date) => {
-    const response = await axios.get(`/services/shop/${shopId}/available-slots/${serviceId}`, {
-      params: { date },
-    });
+    const url = shopId
+      ? `/services/shop/${shopId}/available-slots/${serviceId}`
+      : `/services/available-slots/${serviceId}`;
+    const response = await axios.get(url, { params: { date } });
     return response.data;
   },
 
-  // Create a service (shop owner)
+  // Create a service linked to a shop (legacy — kept for backward compat)
   createService: async (shopId, formData) => {
     const response = await axios.post(`/services/shop/${shopId}`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
@@ -29,7 +44,7 @@ export const servicesApi = {
     return response.data;
   },
 
-  // Update a service (shop owner)
+  // Update a service
   updateService: async (id, formData) => {
     const response = await axios.patch(`/services/${id}`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
@@ -37,13 +52,13 @@ export const servicesApi = {
     return response.data;
   },
 
-  // Delete a service (shop owner)
+  // Delete a service
   deleteService: async (id) => {
     const response = await axios.delete(`/services/${id}`);
     return response.data;
   },
 
-  // Browse all services (no location required)
+  // Browse all services (public)
   getAllServices: async (params = {}) => {
     const response = await axios.get('/services', { params });
     return response.data;
