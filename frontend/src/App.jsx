@@ -77,6 +77,7 @@ import EditService from './pages/service/EditService';
 // Service Public Pages
 import ServiceDetails from './pages/service/ServiceDetails';
 import AllServices from './pages/service/AllServices';
+import AllShops from './pages/shop/AllShops';
 
 // Product Public Pages
 import AllProducts from './pages/product/AllProducts';
@@ -296,7 +297,7 @@ function App() {
           <Route path="/shipping-returns" element={<ShippingReturns />} />
           <Route path="/sell" element={<SellOnShopNear />} />
           <Route path="/search" element={<SearchResults />} />
-          <Route path="/shops" element={<Navigate to="/search?type=shops" replace />} />
+          <Route path="/shops" element={<AllShops />} />
           <Route path="/shops/:id" element={<ShopDetails />} />
           <Route path="/products" element={<AllProducts />} />
           <Route path="/products/:id" element={<ProductDetails />} />

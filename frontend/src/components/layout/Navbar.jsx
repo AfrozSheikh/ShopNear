@@ -185,8 +185,17 @@ const Navbar = () => {
             <div className="hidden md:flex items-center space-x-1">
               {isAuthenticated ? (
                 <>
-                  {/* Cart (Hidden for Admin & Shop Owner) */}
+                  {/* Favorites + Cart (Hidden for Admin & Shop Owner) */}
                   {(!user || user.role === 'customer') && (
+                  <>
+                  <motion.div whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.95 }}>
+                    <Link
+                      to="/favorites"
+                      className="relative flex items-center justify-center p-2 rounded-xl text-secondary-500 hover:text-rose-500 hover:bg-rose-50 transition-all duration-200"
+                    >
+                      <HeartIcon className="h-6 w-6" />
+                    </Link>
+                  </motion.div>
                   <motion.div whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.95 }}>
                     <Link
                       to="/cart"
@@ -207,6 +216,7 @@ const Navbar = () => {
                       </AnimatePresence>
                     </Link>
                   </motion.div>
+                  </>
                   )}
 
                   {/* Profile Dropdown */}
