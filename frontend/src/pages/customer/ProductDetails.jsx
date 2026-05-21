@@ -19,6 +19,7 @@ import {
   TagIcon,
   CheckCircleIcon,
   XCircleIcon,
+  BoltIcon,
 } from '@heroicons/react/24/outline';
 import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
 
@@ -54,6 +55,24 @@ function ProductDetails() {
     }
     addToCart(product, product.shop, shop?.name, quantity);
     toast.success(`${product.name} added to cart`);
+  };
+
+  const handleBuyNow = () => {
+    if (!user) {
+      toast.error('Please login to buy');
+      navigate('/login');
+      return;
+    }
+    if (user.role !== 'customer') {
+      toast.error('Only customers can purchase products');
+      return;
+    }
+    if (!product?.isInStock) {
+      toast.error('This product is out of stock');
+      return;
+    }
+    addToCart(product, product.shop, shop?.name, quantity);
+    navigate('/cart');
   };
 
   if (isLoading) {
@@ -247,40 +266,53 @@ function ProductDetails() {
                 )}
               </div>
 
-              {/* Quantity + Add to Cart */}
+              {/* Quantity + Add to Cart + Buy Now */}
               {product.isInStock && (
-                <div className="flex items-center gap-4 mb-6">
-                  <div className="flex items-center border border-secondary-200 rounded-xl overflow-hidden">
-                    <button
-                      onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                      className="px-3 py-2.5 hover:bg-secondary-50 transition-colors"
-                    >
-                      <MinusIcon className="h-4 w-4 text-secondary-600" />
-                    </button>
-                    <span className="px-4 py-2.5 text-sm font-bold text-secondary-900 min-w-[3rem] text-center border-x border-secondary-200">
-                      {quantity}
-                    </span>
-                    <button
-                      onClick={() =>
-                        setQuantity((q) =>
-                          Math.min(product.availableQuantity || 99, q + 1)
-                        )
-                      }
-                      className="px-3 py-2.5 hover:bg-secondary-50 transition-colors"
-                    >
-                      <PlusIcon className="h-4 w-4 text-secondary-600" />
-                    </button>
+                <div className="space-y-3 mb-6">
+                  <div className="flex items-center gap-3">
+                    <div className="flex items-center border border-secondary-200 rounded-xl overflow-hidden">
+                      <button
+                        onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                        className="px-3 py-2.5 hover:bg-secondary-50 transition-colors"
+                      >
+                        <MinusIcon className="h-4 w-4 text-secondary-600" />
+                      </button>
+                      <span className="px-4 py-2.5 text-sm font-bold text-secondary-900 min-w-[3rem] text-center border-x border-secondary-200">
+                        {quantity}
+                      </span>
+                      <button
+                        onClick={() =>
+                          setQuantity((q) =>
+                            Math.min(product.availableQuantity || 99, q + 1)
+                          )
+                        }
+                        className="px-3 py-2.5 hover:bg-secondary-50 transition-colors"
+                      >
+                        <PlusIcon className="h-4 w-4 text-secondary-600" />
+                      </button>
+                    </div>
+                    <span className="text-sm text-secondary-400">Qty</span>
                   </div>
-
-                  <motion.button
-                    onClick={handleAddToCart}
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-primary-600 to-purple-600 text-white rounded-xl font-bold shadow-md shadow-primary-500/20 hover:shadow-lg transition-all"
-                  >
-                    <ShoppingBagIcon className="h-5 w-5" />
-                    Add to Cart
-                  </motion.button>
+                  <div className="flex gap-3">
+                    <motion.button
+                      onClick={handleAddToCart}
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                      className="flex-1 flex items-center justify-center gap-2 px-5 py-3 border-2 border-primary-600 text-primary-600 rounded-xl font-bold hover:bg-primary-50 transition-all"
+                    >
+                      <ShoppingBagIcon className="h-5 w-5" />
+                      Add to Cart
+                    </motion.button>
+                    <motion.button
+                      onClick={handleBuyNow}
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                      className="flex-1 flex items-center justify-center gap-2 px-5 py-3 bg-gradient-to-r from-primary-600 to-purple-600 text-white rounded-xl font-bold shadow-md shadow-primary-500/20 hover:shadow-lg transition-all"
+                    >
+                      <BoltIcon className="h-5 w-5" />
+                      Buy Now
+                    </motion.button>
+                  </div>
                 </div>
               )}
 

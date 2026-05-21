@@ -12,8 +12,9 @@ import {
   CalendarDaysIcon,
   UserCircleIcon,
   CheckBadgeIcon,
+  ArrowUpOnSquareIcon,
 } from '@heroicons/react/24/outline';
-import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
+import { StarIcon as StarIconSolid, HeartIcon as HeartSolid } from '@heroicons/react/24/solid';
 import { servicesApi } from '../../api/services';
 import { useAuth } from '../../context/AuthContext';
 import { useLocation } from '../../context/LocationContext';
@@ -53,6 +54,7 @@ const ServiceDetails = () => {
   const [loading, setLoading] = useState(true);
   const [selectedImage, setSelectedImage] = useState(0);
   const [distance, setDistance] = useState(null);
+  const [isSaved, setIsSaved] = useState(false);
 
   useEffect(() => { fetchService(); }, [id]);
 
@@ -116,7 +118,7 @@ const ServiceDetails = () => {
     if (service.shop?._id) {
       navigate(`/book/${service.shop._id}/${service._id}`);
     } else {
-      toast('Contact the provider directly to book this service.');
+      navigate(`/book/service/${service._id}`);
     }
   };
 
@@ -150,9 +152,20 @@ const ServiceDetails = () => {
   const typeBadge = SERVICE_TYPE_BADGE[service.serviceType] || SERVICE_TYPE_BADGE.visit_shop;
   const CatIcon = CATEGORY_ICONS[service.category] || FaScrewdriverWrench;
 
-  // Contact info — prefer shop, fall back to owner
-  const contactNumber = shop?.contactNumber || owner?.contactNumber || null;
+  // Contact — service's own fields take priority, then shop, then owner
+  const contactNumber = service.contactNumber || shop?.contactNumber || owner?.contactNumber || owner?.phone || null;
+  const contactEmail  = service.email || shop?.email || owner?.email || null;
   const contactName   = shop?.name || owner?.fullName || 'Provider';
+
+  // Location — service's own location takes priority over shop's
+  const geoLocation = service.location?.coordinates?.length === 2
+    ? service.location.coordinates
+    : shop?.location?.coordinates?.length === 2
+      ? shop.location.coordinates
+      : null;
+
+  // Address — service's own address takes priority
+  const displayAddress = service.address || shop?.address || null;
 
   return (
     <div className="min-h-screen bg-secondary-50 py-8">
@@ -205,7 +218,7 @@ const ServiceDetails = () => {
 
             {/* Provider info card (desktop) */}
             <div className="hidden lg:block mt-6">
-              <ProviderCard shop={shop} owner={owner} distance={distance} contactNumber={contactNumber} onWhatsApp={handleWhatsApp} />
+              <ProviderCard shop={shop} owner={owner} distance={distance} contactNumber={contactNumber} contactEmail={contactEmail} displayAddress={displayAddress} geoLocation={geoLocation} onWhatsApp={handleWhatsApp} />
             </div>
           </div>
 
@@ -214,29 +227,19 @@ const ServiceDetails = () => {
 
             {/* Header */}
             <div>
-              <div className="flex justify-between items-start mb-3">
-                <div className="flex-1 pr-4">
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="text-purple-600"><CatIcon size={18} /></span>
-                    <span className="text-xs font-semibold text-purple-600 uppercase tracking-wider bg-purple-50 px-2 py-0.5 rounded-full capitalize">
-                      {service.category}
+              <div className="mb-3">
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="text-purple-600"><CatIcon size={18} /></span>
+                  <span className="text-xs font-semibold text-purple-600 uppercase tracking-wider bg-purple-50 px-2 py-0.5 rounded-full capitalize">
+                    {service.category}
+                  </span>
+                  {!shop && (
+                    <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                      Independent Provider
                     </span>
-                    {!shop && (
-                      <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
-                        Independent Provider
-                      </span>
-                    )}
-                  </div>
-                  <h1 className="text-3xl font-bold text-secondary-900">{service.name}</h1>
+                  )}
                 </div>
-                <div className="flex space-x-2 shrink-0">
-                  <button onClick={handleShare} className="p-2 text-secondary-500 hover:text-primary-600 hover:bg-primary-50 rounded-xl transition-colors">
-                    <ShareIcon className="h-5 w-5" />
-                  </button>
-                  <button className="p-2 text-secondary-500 hover:text-red-600 hover:bg-red-50 rounded-xl transition-colors">
-                    <HeartIcon className="h-5 w-5" />
-                  </button>
-                </div>
+                <h1 className="text-3xl font-bold text-secondary-900">{service.name}</h1>
               </div>
 
               {/* Rating */}
@@ -310,42 +313,64 @@ const ServiceDetails = () => {
             </div>
 
             {/* CTA buttons */}
-            {shop ? (
-              <button
-                onClick={handleBook}
-                className="w-full flex items-center justify-center gap-2 py-4 bg-primary-600 text-white font-bold text-lg rounded-xl hover:bg-primary-700 transition-colors shadow-lg shadow-primary-600/20"
-              >
-                <CalendarDaysIcon className="h-6 w-6" />
-                Book Appointment
-              </button>
-            ) : (
-              <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800 font-medium">
-                Contact the provider directly to book this service.
-              </div>
-            )}
+            <button
+              onClick={handleBook}
+              className="w-full flex items-center justify-center gap-2 py-4 bg-primary-600 text-white font-bold text-lg rounded-xl hover:bg-primary-700 transition-colors shadow-lg shadow-primary-600/20"
+            >
+              <CalendarDaysIcon className="h-6 w-6" />
+              Book Appointment
+            </button>
 
-            {contactNumber && (
-              <div className="grid grid-cols-2 gap-3">
+            {/* Action buttons — Call, Directions, WhatsApp, Save, Share */}
+            <div className="flex flex-wrap gap-2">
+              {contactNumber && (
                 <a
                   href={`tel:${contactNumber}`}
-                  className="flex items-center justify-center gap-2 py-3 border-2 border-secondary-200 text-secondary-700 font-semibold rounded-xl hover:border-primary-400 hover:text-primary-600 transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary-600 text-white rounded-xl font-semibold text-sm hover:bg-primary-700 transition-colors shadow-md shadow-primary-500/20"
                 >
-                  <PhoneIcon className="h-5 w-5" />
-                  Call
+                  <PhoneIcon className="h-4 w-4" /> Call
                 </a>
+              )}
+              {geoLocation && (
+                <a
+                  href={`https://maps.google.com/?q=${geoLocation[1]},${geoLocation[0]}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 border-2 border-secondary-200 text-secondary-700 rounded-xl font-semibold text-sm hover:border-primary-300 hover:text-primary-600 hover:bg-primary-50 transition-all"
+                >
+                  <MapPinIcon className="h-4 w-4" /> Directions
+                </a>
+              )}
+              {contactNumber && (
                 <button
                   onClick={() => handleWhatsApp(contactNumber)}
-                  className="flex items-center justify-center gap-2 py-3 bg-green-500 text-white font-semibold rounded-xl hover:bg-green-600 transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#25D366] text-white rounded-xl font-semibold text-sm hover:bg-[#1ebe5d] transition-colors"
                 >
-                  <FaWhatsapp size={18} />
-                  WhatsApp
+                  <FaWhatsapp size={14} /> WhatsApp
                 </button>
-              </div>
-            )}
+              )}
+              <button
+                onClick={() => setIsSaved(v => !v)}
+                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm transition-colors ${
+                  isSaved
+                    ? 'bg-rose-50 text-rose-600 border border-rose-200'
+                    : 'border-2 border-secondary-200 text-secondary-700 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600'
+                }`}
+              >
+                {isSaved ? <HeartSolid className="h-4 w-4" /> : <HeartIcon className="h-4 w-4" />}
+                {isSaved ? 'Saved' : 'Save'}
+              </button>
+              <button
+                onClick={handleShare}
+                className="inline-flex items-center gap-2 px-4 py-2.5 border-2 border-secondary-200 text-secondary-700 rounded-xl font-semibold text-sm hover:border-primary-300 hover:text-primary-600 hover:bg-primary-50 transition-all"
+              >
+                <ArrowUpOnSquareIcon className="h-4 w-4" /> Share
+              </button>
+            </div>
 
             {/* Provider card (mobile) */}
             <div className="lg:hidden">
-              <ProviderCard shop={shop} owner={owner} distance={distance} contactNumber={contactNumber} onWhatsApp={handleWhatsApp} />
+              <ProviderCard shop={shop} owner={owner} distance={distance} contactNumber={contactNumber} contactEmail={contactEmail} displayAddress={displayAddress} geoLocation={geoLocation} onWhatsApp={handleWhatsApp} />
             </div>
           </motion.div>
         </div>
@@ -371,10 +396,17 @@ const ServiceDetails = () => {
                     <div className="p-4">
                       <h3 className="font-bold text-secondary-900 truncate">{s.name}</h3>
                       <p className="text-xs text-secondary-400 mt-0.5 capitalize">{s.category} · {s.durationMinutes} min</p>
-                      <div className="flex items-center justify-between mt-3">
+                      <div className="flex items-center justify-between mt-3 mb-3">
                         <span className="text-primary-600 font-extrabold">₹{ep.toLocaleString('en-IN')}</span>
-                        <Link to={`/services/${s._id}`} className="text-sm font-semibold text-primary-600 hover:underline">View →</Link>
+                        <Link to={`/services/${s._id}`} className="text-xs font-semibold text-secondary-500 hover:text-primary-600 transition-colors">Details →</Link>
                       </div>
+                      <Link
+                        to={s.shop?._id ? `/book/${s.shop._id}/${s._id}` : `/book/service/${s._id}`}
+                        className="w-full flex items-center justify-center gap-1.5 py-2 bg-primary-600 text-white text-xs font-semibold rounded-lg hover:bg-primary-700 transition-colors"
+                      >
+                        <CalendarDaysIcon className="h-3.5 w-3.5" />
+                        Book Now
+                      </Link>
                     </div>
                   </motion.div>
                 );
@@ -388,12 +420,12 @@ const ServiceDetails = () => {
 };
 
 // ── Provider card — shows shop OR standalone provider info ────────────────────
-const ProviderCard = ({ shop, owner, distance, contactNumber, onWhatsApp }) => {
+const ProviderCard = ({ shop, owner, distance, contactNumber, contactEmail, displayAddress, geoLocation, onWhatsApp }) => {
   if (!shop && !owner) return null;
 
   return (
-    <div className="bg-white rounded-2xl border border-secondary-100 p-5 shadow-sm">
-      <h3 className="text-xs font-bold text-secondary-400 uppercase tracking-widest mb-4">
+    <div className="bg-white rounded-2xl border border-secondary-100 p-5 shadow-sm space-y-4">
+      <h3 className="text-xs font-bold text-secondary-400 uppercase tracking-widest">
         {shop ? 'Shop' : 'Provider'}
       </h3>
 
@@ -407,10 +439,12 @@ const ProviderCard = ({ shop, owner, distance, contactNumber, onWhatsApp }) => {
           />
           <div className="flex-1 min-w-0">
             <p className="font-bold text-secondary-900 truncate">{shop.name}</p>
-            {shop.address && (
+            {(displayAddress || shop.address) && (
               <div className="flex items-center gap-1 text-sm text-secondary-500 mt-0.5">
                 <MapPinIcon className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">{shop.address.city}, {shop.address.state}</span>
+                <span className="truncate">
+                  {(displayAddress || shop.address)?.city}, {(displayAddress || shop.address)?.state}
+                </span>
               </div>
             )}
             {distance && <p className="text-sm text-primary-600 font-medium mt-0.5">{distance} km away</p>}
@@ -427,12 +461,46 @@ const ProviderCard = ({ shop, owner, distance, contactNumber, onWhatsApp }) => {
           <div className="w-14 h-14 rounded-xl bg-purple-100 flex items-center justify-center shrink-0">
             <UserCircleIcon className="h-8 w-8 text-purple-400" />
           </div>
-          <div>
+          <div className="flex-1 min-w-0">
             <p className="font-bold text-secondary-900">{owner?.fullName || 'Independent Provider'}</p>
-            <p className="text-sm text-secondary-500 mt-0.5">Independent service provider</p>
+            <p className="text-xs text-emerald-600 font-semibold mt-0.5">Independent service provider</p>
           </div>
         </div>
       )}
+
+      {/* Contact & address details */}
+      <div className="pt-1 border-t border-secondary-100 space-y-2">
+        {contactNumber && (
+          <a href={`tel:${contactNumber}`} className="flex items-center gap-2 text-sm text-secondary-600 hover:text-primary-600 transition-colors">
+            <PhoneIcon className="h-4 w-4 shrink-0 text-secondary-400" />
+            <span>{contactNumber}</span>
+          </a>
+        )}
+        {contactEmail && (
+          <a href={`mailto:${contactEmail}`} className="flex items-center gap-2 text-sm text-secondary-600 hover:text-primary-600 transition-colors truncate">
+            <span className="h-4 w-4 shrink-0 text-secondary-400 text-xs">@</span>
+            <span className="truncate">{contactEmail}</span>
+          </a>
+        )}
+        {displayAddress && (
+          <div className="flex items-start gap-2 text-sm text-secondary-600">
+            <MapPinIcon className="h-4 w-4 shrink-0 text-secondary-400 mt-0.5" />
+            <span>
+              {[displayAddress.street, displayAddress.city, displayAddress.state, displayAddress.pincode].filter(Boolean).join(', ')}
+            </span>
+          </div>
+        )}
+        {geoLocation && !shop && (
+          <a
+            href={`https://maps.google.com/?q=${geoLocation[1]},${geoLocation[0]}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-600 hover:underline mt-1"
+          >
+            <MapPinIcon className="h-3.5 w-3.5" /> Open in Maps
+          </a>
+        )}
+      </div>
     </div>
   );
 };

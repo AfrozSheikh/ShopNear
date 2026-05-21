@@ -13,6 +13,12 @@ export const appointmentsApi = {
     return response.data;
   },
 
+  // Get all appointments across all owned shops (shop owner, no specific shopId needed)
+  getOwnerAppointments: async (params = {}) => {
+    const response = await axios.get('/appointments/owner-appointments', { params });
+    return response.data;
+  },
+
   // Get shop appointments (shop owner)
   getShopAppointments: async (shopId, params = {}) => {
     const response = await axios.get(`/appointments/shop/${shopId}`, { params });

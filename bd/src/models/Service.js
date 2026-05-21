@@ -88,6 +88,35 @@ const serviceSchema = new mongoose.Schema(
       index: true,
     },
     tags: [String],
+
+    // Standalone-service contact & location (optional for shop-linked services)
+    contactNumber: {
+      type: String,
+      match: [/^\+?[0-9]{10,15}$/, 'Please provide a valid phone number'],
+    },
+    email: {
+      type: String,
+      lowercase: true,
+    },
+    address: {
+      street: String,
+      city: String,
+      state: String,
+      pincode: String,
+    },
+    location: {
+      type: { type: String, enum: ['Point'] },
+      coordinates: [Number], // [longitude, latitude]
+    },
+    availabilityHours: {
+      monday:    { open: String, close: String, closed: Boolean },
+      tuesday:   { open: String, close: String, closed: Boolean },
+      wednesday: { open: String, close: String, closed: Boolean },
+      thursday:  { open: String, close: String, closed: Boolean },
+      friday:    { open: String, close: String, closed: Boolean },
+      saturday:  { open: String, close: String, closed: Boolean },
+      sunday:    { open: String, close: String, closed: Boolean },
+    },
   },
   {
     timestamps: true,

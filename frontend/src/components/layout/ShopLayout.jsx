@@ -140,7 +140,7 @@ const ShopLayout = () => {
             <NavLink
               href="/dashboard/my-appointments"
               icon={CalendarDaysIcon}
-              label="Appointments"
+              label="Bookings"
               color="from-rose-500 to-red-500"
               badgeCount={summary.appointments}
               onClick={() => setSidebarOpen(false)}
@@ -239,7 +239,7 @@ const ShopLayout = () => {
             <div>
               <h1 className="text-lg font-bold text-secondary-900">Shop Owner Portal</h1>
               <p className="text-xs text-secondary-400 -mt-0.5 hidden sm:block">
-                Manage your shops, services and appointments
+                Manage your shops, services and bookings
               </p>
             </div>
           </div>

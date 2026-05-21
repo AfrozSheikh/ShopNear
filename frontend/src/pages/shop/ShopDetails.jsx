@@ -147,6 +147,16 @@ const ShopDetails = () => {
     toast.success('Added to cart!');
   };
 
+  const handleBuyNow = (product) => {
+    if (!isAuthenticated) {
+      toast.error('Please login to buy');
+      navigate('/login', { state: { from: `/shops/${id}` } });
+      return;
+    }
+    addToCart(product, id, shop?.name);
+    navigate('/cart');
+  };
+
   const handleOpenListModal = () => {
     if (!isAuthenticated) {
       toast.error('Please login to create a list order');
@@ -464,6 +474,7 @@ const ShopDetails = () => {
                 { to: `/dashboard/shop/${shop._id}/inventory`, label: 'Manage Inventory' },
                 { to: `/dashboard/shop/${shop._id}/orders`, label: 'View Orders' },
                 { to: `/dashboard/shop/${shop._id}/services`, label: 'Manage Services' },
+                { to: `/dashboard/shop/${shop._id}/appointments`, label: 'View Appointments' },
               ].map((item) => (
                 <Link
                   key={item.to}
@@ -561,19 +572,20 @@ const ShopDetails = () => {
                                 <span className="text-xs text-secondary-400 line-through">{formatCurrency(product.mrp)}</span>
                               )}
                             </div>
-                            <div className="flex gap-2">
-                              <Link
-                                to={`/products/${product._id}`}
-                                className="flex-1 py-1.5 border border-primary-200 text-primary-600 text-xs rounded-lg text-center hover:bg-primary-50 font-medium transition-colors"
-                              >
-                                Details
-                              </Link>
+                            <div className="flex gap-1.5">
                               <button
                                 onClick={() => handleAddToCart(product)}
                                 disabled={!product.isInStock}
-                                className="flex-1 py-1.5 bg-primary-600 text-white text-xs rounded-lg hover:bg-primary-700 font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                                className="flex-1 py-1.5 border border-primary-200 text-primary-600 text-xs rounded-lg hover:bg-primary-50 font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                               >
                                 Add to Cart
+                              </button>
+                              <button
+                                onClick={() => handleBuyNow(product)}
+                                disabled={!product.isInStock}
+                                className="flex-1 py-1.5 bg-primary-600 text-white text-xs rounded-lg hover:bg-primary-700 font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                              >
+                                Buy Now
                               </button>
                             </div>
                           </div>
@@ -602,13 +614,13 @@ const ShopDetails = () => {
                           <motion.div
                             key={service._id}
                             whileHover={{ y: -2 }}
-                            className="p-4 rounded-xl border border-purple-100 bg-gradient-to-br from-white to-purple-50 hover:shadow-md transition-all duration-200"
+                            className="flex flex-col p-4 rounded-xl border border-purple-100 bg-gradient-to-br from-white to-purple-50 hover:shadow-md transition-all duration-200"
                           >
                             <div className="flex items-start justify-between mb-2">
-                              <div className="flex items-center gap-2">
+                              <div className="flex items-center gap-2 flex-1 min-w-0 pr-2">
                                 {React.createElement(SERVICE_ICONS[service.category] || FaScrewdriverWrench, { size: 18, className: 'text-purple-500 flex-shrink-0' })}
-                                <div>
-                                  <h3 className="font-semibold text-secondary-900 leading-tight text-sm">{service.name}</h3>
+                                <div className="min-w-0">
+                                  <h3 className="font-semibold text-secondary-900 leading-tight text-sm truncate">{service.name}</h3>
                                   <span className="text-xs text-purple-600 capitalize">{service.category}</span>
                                 </div>
                               </div>
@@ -621,10 +633,12 @@ const ShopDetails = () => {
                                  service.serviceType === 'both' ? 'Home+Visit' : 'Visit'}
                               </span>
                             </div>
+
                             {service.description && (
-                              <p className="text-xs text-secondary-500 mb-3 line-clamp-2">{service.description}</p>
+                              <p className="text-xs text-secondary-500 mb-2 line-clamp-2 flex-1">{service.description}</p>
                             )}
-                            <div className="flex items-center justify-between mt-3">
+
+                            <div className="flex items-center gap-3 mb-3 mt-auto">
                               <div>
                                 <div className="flex items-center gap-1.5">
                                   <span className="text-primary-600 font-bold">₹{effectivePrice.toLocaleString('en-IN')}</span>
@@ -636,20 +650,21 @@ const ShopDetails = () => {
                                   <ClockIcon className="h-3 w-3" /> {service.durationMinutes} min
                                 </p>
                               </div>
-                              <div className="flex flex-col gap-1.5 items-end">
-                                <Link
-                                  to={`/services/${service._id}`}
-                                  className="px-3 py-1.5 border border-primary-200 text-primary-600 text-xs rounded-lg hover:bg-primary-50 font-medium"
-                                >
-                                  Details
-                                </Link>
-                                <Link
-                                  to={`/book/${shop._id}/${service._id}`}
-                                  className="px-3 py-1.5 bg-primary-600 text-white text-xs rounded-lg hover:bg-primary-700 font-medium"
-                                >
-                                  Book Now
-                                </Link>
-                              </div>
+                            </div>
+
+                            <div className="flex gap-1.5">
+                              <Link
+                                to={`/services/${service._id}`}
+                                className="flex-1 py-1.5 border border-primary-200 text-primary-600 text-xs rounded-lg text-center hover:bg-primary-50 font-medium transition-colors"
+                              >
+                                Details
+                              </Link>
+                              <Link
+                                to={`/book/${shop._id}/${service._id}`}
+                                className="flex-1 py-1.5 bg-primary-600 text-white text-xs rounded-lg text-center hover:bg-primary-700 font-medium transition-colors"
+                              >
+                                Book Now
+                              </Link>
                             </div>
                           </motion.div>
                         );

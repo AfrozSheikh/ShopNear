@@ -8,6 +8,7 @@ import {
   ClockIcon,
   PhoneIcon,
   UserIcon,
+  BuildingStorefrontIcon,
 } from '@heroicons/react/24/outline';
 import { appointmentsApi } from '../../api/appointments';
 import toast from 'react-hot-toast';
@@ -38,7 +39,9 @@ const ShopAppointments = () => {
       const params = {};
       if (filter !== 'all') params.status = filter;
       if (dateFilter) params.date = dateFilter;
-      const res = await appointmentsApi.getShopAppointments(shopId, params);
+      const res = shopId
+        ? await appointmentsApi.getShopAppointments(shopId, params)
+        : await appointmentsApi.getOwnerAppointments(params);
       setAppointments(res.data.appointments || []);
     } catch {
       toast.error('Failed to load appointments');
@@ -51,7 +54,7 @@ const ShopAppointments = () => {
     try {
       setProcessingId(id);
       await appointmentsApi.confirmAppointment(id);
-      toast.success('Appointment confirmed');
+      toast.success('Booking confirmed');
       fetchAppointments();
     } catch (e) {
       toast.error(e.response?.data?.message || 'Failed to confirm');
@@ -79,7 +82,7 @@ const ShopAppointments = () => {
     try {
       setProcessingId(id);
       await appointmentsApi.cancelAppointment(id, reason);
-      toast.success('Appointment cancelled');
+      toast.success('Booking cancelled');
       fetchAppointments();
     } catch (e) {
       toast.error(e.response?.data?.message || 'Failed to cancel');
@@ -103,8 +106,10 @@ const ShopAppointments = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>
-          <h1 className="text-2xl font-bold text-secondary-900">Appointments</h1>
-          <p className="text-secondary-500 text-sm mt-1">{appointments.length} appointment{appointments.length !== 1 ? 's' : ''}</p>
+          <h1 className="text-2xl font-bold text-secondary-900">
+            {shopId ? 'Shop Bookings' : 'All Bookings'}
+          </h1>
+          <p className="text-secondary-500 text-sm mt-1">{appointments.length} booking{appointments.length !== 1 ? 's' : ''}</p>
         </div>
         <div className="flex items-center gap-2">
           <CalendarDaysIcon className="h-5 w-5 text-secondary-400" />
@@ -149,9 +154,9 @@ const ShopAppointments = () => {
       ) : appointments.length === 0 ? (
         <div className="text-center py-20 bg-white rounded-2xl border border-secondary-100">
           <CalendarDaysIcon className="h-16 w-16 text-secondary-300 mx-auto mb-4" />
-          <h3 className="text-lg font-semibold text-secondary-600 mb-2">No appointments found</h3>
+          <h3 className="text-lg font-semibold text-secondary-600 mb-2">No bookings found</h3>
           <p className="text-secondary-400 text-sm">
-            {dateFilter ? `No appointments on ${dateFilter}` : 'No appointments match the selected filter'}
+            {dateFilter ? `No bookings on ${dateFilter}` : 'No bookings match the selected filter'}
           </p>
         </div>
       ) : (
@@ -182,6 +187,13 @@ const ShopAppointments = () => {
                       <h3 className="font-semibold text-secondary-900 mb-1">
                         {apt.serviceSnapshot?.name || apt.service?.name}
                       </h3>
+
+                      {!shopId && apt.shop?.name && (
+                        <div className="flex items-center gap-1 text-xs text-secondary-500 mb-1">
+                          <BuildingStorefrontIcon className="h-3.5 w-3.5" />
+                          {apt.shop.name}
+                        </div>
+                      )}
 
                       <div className="flex flex-wrap gap-3 text-sm text-secondary-600">
                         <span className="flex items-center gap-1">

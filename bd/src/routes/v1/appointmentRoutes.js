@@ -2,6 +2,7 @@ import express from 'express';
 import {
   createAppointment,
   getMyAppointments,
+  getOwnerAppointments,
   getShopAppointments,
   getAppointment,
   confirmAppointment,
@@ -25,6 +26,7 @@ router.post('/:id/cancel', cancelAppointment);
 router.post('/:id/rate', restrictTo(USER_ROLES.CUSTOMER), rateAppointment);
 
 // Shop owner routes
+router.get('/owner-appointments', restrictTo(USER_ROLES.SHOP_OWNER), getOwnerAppointments);
 router.get('/shop/:shopId', restrictTo(USER_ROLES.SHOP_OWNER), getShopAppointments);
 router.patch('/:id/confirm', restrictTo(USER_ROLES.SHOP_OWNER), confirmAppointment);
 router.patch('/:id/complete', restrictTo(USER_ROLES.SHOP_OWNER), completeAppointment);

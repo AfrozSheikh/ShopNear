@@ -87,6 +87,7 @@ import ShopAppointments from './pages/appointment/ShopAppointments';
 
 // Booking Pages (Customer)
 import BookingFlow from './pages/booking/BookingFlow';
+import StandaloneBookingFlow from './pages/booking/StandaloneBookingFlow';
 import MyBookings from './pages/booking/MyBookings';
 
 // Admin Pages
@@ -365,6 +366,11 @@ function App() {
           <Route path="/book/:shopId/:serviceId" element={
             <ProtectedRoute requiredRole="customer">
               <BookingFlow />
+            </ProtectedRoute>
+          } />
+          <Route path="/book/service/:serviceId" element={
+            <ProtectedRoute requiredRole="customer">
+              <StandaloneBookingFlow />
             </ProtectedRoute>
           } />
           <Route path="/my-bookings" element={

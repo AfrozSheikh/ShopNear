@@ -28,6 +28,30 @@ class ServiceService {
     if (cleaned.isActive === 'true') cleaned.isActive = true;
     if (cleaned.isActive === 'false') cleaned.isActive = false;
 
+    // Convert location[lat]/location[lng] → GeoJSON Point
+    if (cleaned.location?.lat && cleaned.location?.lng) {
+      cleaned.location = {
+        type: 'Point',
+        coordinates: [parseFloat(cleaned.location.lng), parseFloat(cleaned.location.lat)],
+      };
+    } else {
+      delete cleaned.location;
+    }
+
+    // Convert availabilityHours closed string → boolean
+    if (cleaned.availabilityHours) {
+      Object.keys(cleaned.availabilityHours).forEach((day) => {
+        const h = cleaned.availabilityHours[day];
+        if (h.closed === 'true') h.closed = true;
+        else if (h.closed === 'false') h.closed = false;
+      });
+    }
+
+    // Strip empty optional string fields
+    ['contactNumber', 'email'].forEach((f) => {
+      if (cleaned[f] === '' || cleaned[f] === null) delete cleaned[f];
+    });
+
     const service = await Service.create({
       ...cleaned,
       owner: ownerId,
@@ -95,8 +119,8 @@ class ServiceService {
 
   async getServiceById(serviceId) {
     const service = await Service.findById(serviceId)
-      .populate('shop', 'name contactNumber businessHours businessType isActive status')
-      .populate('owner', 'fullName email contactNumber');
+      .populate('shop', 'name contactNumber businessHours businessType isActive status location address rating')
+      .populate('owner', 'fullName email contactNumber phone');
     if (!service) throw new AppError('Service not found', 404);
     return service;
   }
@@ -112,6 +136,25 @@ class ServiceService {
 
     delete updateData.shop;
     delete updateData.owner;
+
+    // Handle location update
+    if (updateData.location?.lat && updateData.location?.lng) {
+      updateData.location = {
+        type: 'Point',
+        coordinates: [parseFloat(updateData.location.lng), parseFloat(updateData.location.lat)],
+      };
+    } else if (updateData.location && !updateData.location.coordinates?.length) {
+      delete updateData.location;
+    }
+
+    // Handle availabilityHours boolean conversion
+    if (updateData.availabilityHours) {
+      Object.keys(updateData.availabilityHours).forEach((day) => {
+        const h = updateData.availabilityHours[day];
+        if (h.closed === 'true') h.closed = true;
+        else if (h.closed === 'false') h.closed = false;
+      });
+    }
 
     Object.assign(service, updateData);
     await service.save();
@@ -147,10 +190,15 @@ class ServiceService {
       dayHours = shop.businessHours?.[dayName];
       bookingSettings = shop.bookingSettings || {};
     } else {
-      // Standalone service: Mon-Sat 9am-6pm, closed Sunday
-      dayHours = dayName === 'sunday'
-        ? { closed: true }
-        : { open: '09:00', close: '18:00', closed: false };
+      // Standalone service: use custom availability hours if set, else Mon-Sat 9am-6pm
+      const custom = service.availabilityHours?.[dayName];
+      if (custom?.open && custom?.close) {
+        dayHours = custom;
+      } else {
+        dayHours = dayName === 'sunday'
+          ? { closed: true }
+          : { open: '09:00', close: '18:00', closed: false };
+      }
     }
 
     if (!dayHours || dayHours.closed) {

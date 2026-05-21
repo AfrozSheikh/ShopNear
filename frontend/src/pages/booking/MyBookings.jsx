@@ -57,7 +57,7 @@ const MyBookings = () => {
     try {
       setCancellingId(id);
       await appointmentsApi.cancelAppointment(id, reason);
-      toast.success('Appointment cancelled');
+      toast.success('Booking cancelled');
       fetchAppointments();
     } catch (e) {
       toast.error(e.response?.data?.message || 'Failed to cancel');
@@ -94,7 +94,7 @@ const MyBookings = () => {
       <div className="max-w-2xl mx-auto">
         <div className="mb-8">
           <h1 className="text-2xl font-bold text-secondary-900">My Bookings</h1>
-          <p className="text-secondary-500 text-sm mt-1">Track and manage your service appointments</p>
+          <p className="text-secondary-500 text-sm mt-1">Track and manage your service bookings</p>
         </div>
 
         {/* Filter Tabs */}

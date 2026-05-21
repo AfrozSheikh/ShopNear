@@ -15,6 +15,7 @@ import {
   ArrowRightOnRectangleIcon,
   ClipboardDocumentListIcon,
   ChevronDownIcon,
+  CalendarDaysIcon,
 } from '@heroicons/react/24/outline';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
@@ -74,6 +75,7 @@ const Navbar = () => {
     ];
     if (!user || user.role === 'customer') {
       items.push({ label: 'My Orders', to: '/orders', icon: ClipboardDocumentListIcon, color: 'text-emerald-500' });
+      items.push({ label: 'My Bookings', to: '/my-bookings', icon: CalendarDaysIcon, color: 'text-purple-500' });
       items.push({ label: 'Favorites', to: '/favorites', icon: HeartIcon, color: 'text-rose-500' });
       items.push({ label: 'My Credit', to: '/credit-accounts', icon: BuildingStorefrontIcon, color: 'text-sky-500' });
     }
@@ -389,6 +391,7 @@ const Navbar = () => {
                         ...(!user || user.role === 'customer' ? [{ to: '/cart', label: 'Cart', icon: ShoppingCartIcon, badge: getCartCount() }] : []),
                         { to: '/profile', label: 'Profile', icon: UserIcon },
                         ...(!user || user.role === 'customer' ? [{ to: '/orders', label: 'My Orders', icon: ClipboardDocumentListIcon }] : []),
+                        ...(!user || user.role === 'customer' ? [{ to: '/my-bookings', label: 'My Bookings', icon: CalendarDaysIcon }] : []),
                         ...(!user || user.role === 'customer' ? [{ to: '/favorites', label: 'Favorites', icon: HeartIcon }] : []),
                         ...(!user || user.role === 'customer' ? [{ to: '/credit-accounts', label: 'My Credit', icon: BuildingStorefrontIcon }] : []),
                         ...(user?.role === 'shop_owner' ? [{ to: '/dashboard/my-shops', label: 'My Shops', icon: BuildingStorefrontIcon }] : []),

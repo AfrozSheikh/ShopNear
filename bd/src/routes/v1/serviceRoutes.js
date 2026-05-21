@@ -21,6 +21,7 @@ const router = express.Router();
 router.get('/', getAllServices);
 router.get('/shop/:shopId', getShopServices);
 router.get('/shop/:shopId/available-slots/:serviceId', getAvailableSlots);
+router.get('/available-slots/:serviceId', getAvailableSlots); // standalone (no shop)
 
 // /owner/me must be registered BEFORE /:id so Express doesn't treat "me" as an id.
 // It carries its own auth middleware so it doesn't need router.use(protect).

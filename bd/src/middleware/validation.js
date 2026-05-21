@@ -172,6 +172,22 @@ export const createServiceValidation = [
     .isLength({ max: 500 })
     .withMessage('Description cannot exceed 500 characters')
     .trim(),
+  body('contactNumber')
+    .optional({ checkFalsy: true })
+    .matches(/^\+?[0-9]{10,15}$/)
+    .withMessage('Please provide a valid phone number'),
+  body('email')
+    .optional({ checkFalsy: true })
+    .isEmail()
+    .withMessage('Please provide a valid email'),
+  body('location.lat')
+    .optional({ checkFalsy: true })
+    .isFloat({ min: -90, max: 90 })
+    .withMessage('Invalid latitude'),
+  body('location.lng')
+    .optional({ checkFalsy: true })
+    .isFloat({ min: -180, max: 180 })
+    .withMessage('Invalid longitude'),
 ];
 
 // Product validations

@@ -21,6 +21,11 @@ export const getMyAppointments = catchAsync(async (req, res, next) => {
   });
 });
 
+export const getOwnerAppointments = catchAsync(async (req, res, next) => {
+  const result = await AppointmentService.getOwnerAppointments(req.user.id, req.query);
+  res.status(200).json({ status: 'success', data: result });
+});
+
 export const getShopAppointments = catchAsync(async (req, res, next) => {
   const result = await AppointmentService.getShopAppointments(
     req.params.shopId,
