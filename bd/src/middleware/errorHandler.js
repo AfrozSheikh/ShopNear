@@ -7,8 +7,15 @@ const handleCastErrorDB = (err) => {
 };
 
 const handleDuplicateFieldsDB = (err) => {
-  const value = err.errmsg.match(/(["'])(\\?.)*?\1/)[0];
-  const message = `Duplicate field value: ${value}. Please use another value!`;
+  let message = 'A record with this value already exists. Please use a different value.';
+  if (err.keyValue && Object.keys(err.keyValue).length > 0) {
+    const [[field, val]] = Object.entries(err.keyValue);
+    const label = field.replace(/([A-Z])/g, ' $1').toLowerCase();
+    message = `The ${label} "${val}" is already in use. Please use a different value.`;
+  } else if (err.errmsg) {
+    const match = err.errmsg.match(/(["'])(\\?.)*?\1/);
+    if (match) message = `Duplicate value: ${match[0]}. Please use a different value.`;
+  }
   return new AppError(message, 400);
 };
 
@@ -57,23 +64,34 @@ const sendErrorProd = (err, req, res) => {
   }
 };
 
+const handleMulterError = (err) => {
+  const messages = {
+    LIMIT_FILE_SIZE: 'File is too large. Maximum allowed size is 5 MB.',
+    LIMIT_FILE_COUNT: 'Too many files uploaded at once.',
+    LIMIT_UNEXPECTED_FILE: 'Unexpected file field. Please use the correct upload field.',
+  };
+  const message = messages[err.code] || `File upload error: ${err.message}`;
+  return new AppError(message, 400);
+};
+
 export default (err, req, res, next) => {
   err.statusCode = err.statusCode || 500;
   err.status = err.status || 'error';
 
+  // Convert known DB/JWT/Multer error types to clean AppErrors in all environments
+  let error = Object.create(err);
+  error.message = err.message;
+
+  if (error.name === 'MulterError') error = handleMulterError(error);
+  if (error.name === 'CastError') error = handleCastErrorDB(error);
+  if (error.code === 11000) error = handleDuplicateFieldsDB(error);
+  if (error.name === 'ValidationError') error = handleValidationErrorDB(error);
+  if (error.name === 'JsonWebTokenError') error = handleJWTError();
+  if (error.name === 'TokenExpiredError') error = handleJWTExpiredError();
+
   if (process.env.NODE_ENV === 'development') {
-    sendErrorDev(err, req, res);
+    sendErrorDev(error, req, res);
   } else {
-    let error = { ...err };
-    error.message = err.message;
-
-    if (error.name === 'CastError') error = handleCastErrorDB(error);
-    if (error.code === 11000) error = handleDuplicateFieldsDB(error);
-    if (error.name === 'ValidationError')
-      error = handleValidationErrorDB(error);
-    if (error.name === 'JsonWebTokenError') error = handleJWTError();
-    if (error.name === 'TokenExpiredError') error = handleJWTExpiredError();
-
     sendErrorProd(error, req, res);
   }
 };

@@ -144,6 +144,36 @@ export const createShopValidation = [
     .withMessage('Invalid longitude'),
 ];
 
+// Service validations
+export const createServiceValidation = [
+  body('name')
+    .isLength({ min: 3, max: 100 })
+    .withMessage('Service name must be between 3 and 100 characters')
+    .trim(),
+  body('category')
+    .isIn(['salon', 'repair', 'tailoring', 'electrical', 'plumbing', 'cleaning', 'tutoring', 'healthcare', 'fitness', 'photography', 'other'])
+    .withMessage('Please select a valid service category'),
+  body('serviceType')
+    .optional({ checkFalsy: true })
+    .isIn(['visit_shop', 'home_service', 'both'])
+    .withMessage('Service type must be visit_shop, home_service, or both'),
+  body('durationMinutes')
+    .isFloat({ min: 5, max: 480 })
+    .withMessage('Duration must be between 5 and 480 minutes'),
+  body('basePrice')
+    .isFloat({ min: 0 })
+    .withMessage('Base price must be a non-negative number'),
+  body('discountPrice')
+    .optional({ checkFalsy: true })
+    .isFloat({ min: 0 })
+    .withMessage('Discount price must be a non-negative number'),
+  body('description')
+    .optional({ checkFalsy: true })
+    .isLength({ max: 500 })
+    .withMessage('Description cannot exceed 500 characters')
+    .trim(),
+];
+
 // Product validations
 export const createProductValidation = [
   body('name')

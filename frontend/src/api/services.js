@@ -9,9 +9,7 @@ export const servicesApi = {
 
   // Create a standalone service (no shop required)
   createStandaloneService: async (formData) => {
-    const response = await axios.post('/services', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
+    const response = await axios.post('/services', formData);
     return response.data;
   },
 
@@ -38,17 +36,13 @@ export const servicesApi = {
 
   // Create a service linked to a shop (legacy — kept for backward compat)
   createService: async (shopId, formData) => {
-    const response = await axios.post(`/services/shop/${shopId}`, formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
+    const response = await axios.post(`/services/shop/${shopId}`, formData);
     return response.data;
   },
 
   // Update a service
   updateService: async (id, formData) => {
-    const response = await axios.patch(`/services/${id}`, formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
+    const response = await axios.patch(`/services/${id}`, formData);
     return response.data;
   },
 

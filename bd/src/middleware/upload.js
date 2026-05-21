@@ -81,8 +81,8 @@ export const processImage = async (file, options = {}) => {
       height: metadata.height,
     };
   } catch (error) {
-    console.error('Image processing error:', error);
-    throw new AppError(`Failed to process image: ${error.message}`, 500);
+    if (error instanceof AppError) throw error;
+    throw new AppError(`Invalid image: ${error.message}`, 400);
   }
 };
 

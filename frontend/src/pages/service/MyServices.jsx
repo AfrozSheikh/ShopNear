@@ -112,11 +112,23 @@ const MyServices = () => {
               <motion.div
                 key={service._id}
                 whileHover={{ y: -2 }}
-                className="bg-white border border-secondary-100 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all"
+                className="bg-white border border-secondary-100 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all"
               >
+                {/* Image banner */}
+                {service.images?.[0]?.url && (
+                  <div className="w-full h-36 bg-secondary-100 overflow-hidden">
+                    <img
+                      src={service.images[0].url}
+                      alt={service.name}
+                      className="w-full h-full object-cover"
+                      onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                    />
+                  </div>
+                )}
+                <div className="p-5">
                 <div className="flex justify-between items-start mb-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center text-purple-500">
+                    <div className="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center text-purple-500 shrink-0">
                       <Icon size={18} />
                     </div>
                     <div>
@@ -175,6 +187,7 @@ const MyServices = () => {
                       <TrashIcon className="h-4 w-4" />
                     </button>
                   </div>
+                </div>
                 </div>
               </motion.div>
             );

@@ -394,7 +394,7 @@ class ShopService {
         $expr: { $lte: ['$quantity', '$lowStockThreshold'] },
       }).countDocuments(),
       Order.aggregate([
-        { $match: { shop: mongoose.Types.ObjectId(shopId), status: 'completed' } },
+        { $match: { shop: new mongoose.Types.ObjectId(shopId), status: 'completed' } },
         { $group: { _id: null, total: { $sum: '$totalAmount' } } },
       ]),
     ]);

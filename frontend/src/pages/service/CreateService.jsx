@@ -58,8 +58,8 @@ const CreateService = () => {
       await servicesApi.createStandaloneService(formData);
       toast.success('Service created successfully!');
       navigate('/dashboard/my-services');
-    } catch (error) {
-      toast.error(error.response?.data?.message || 'Failed to create service');
+    } catch {
+      // error toast is already shown by the axios response interceptor
     } finally {
       setLoading(false);
     }

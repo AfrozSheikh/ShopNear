@@ -3,9 +3,7 @@ import axios from './axios';
 export const shopsApi = {
   // Create shop
   createShop: async (formData) => {
-    const response = await axios.post('/shops', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
+    const response = await axios.post('/shops', formData);
     return response.data;
   },
 
@@ -23,9 +21,7 @@ export const shopsApi = {
 
   // Update shop
   updateShop: async (id, formData) => {
-    const response = await axios.patch(`/shops/${id}`, formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
+    const response = await axios.patch(`/shops/${id}`, formData);
     return response.data;
   },
 
