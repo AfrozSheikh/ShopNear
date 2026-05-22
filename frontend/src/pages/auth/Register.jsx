@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams, Navigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { motion } from 'framer-motion';
 import PhoneInput from 'react-phone-input-2';
@@ -33,8 +33,14 @@ const Register = () => {
   const [loading, setLoading] = useState(false);
   const [passwordStrength, setPasswordStrength] = useState(0);
   
-  const { register: registerUser } = useAuth();
+  const { register: registerUser, isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
+
+  if (isAuthenticated) {
+    if (user?.role === 'admin') return <Navigate to="/admin/dashboard" replace />;
+    if (user?.role === 'shop_owner') return <Navigate to="/dashboard/my-shops" replace />;
+    return <Navigate to="/" replace />;
+  }
   
   const {
     register,

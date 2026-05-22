@@ -15,6 +15,7 @@ import {
   FaCamera, FaScrewdriverWrench,
 } from 'react-icons/fa6';
 import { useLocation } from '../context/LocationContext';
+import { useAuth } from '../context/AuthContext';
 import { shopsApi } from '../api/shops';
 import { servicesApi } from '../api/services';
 import { BUSINESS_CATEGORIES, HOMEPAGE_CATEGORY_GROUPS } from '../utils/constants';
@@ -465,6 +466,7 @@ const SvcCard = ({ service, navigate }) => {
    ════════════════════════════════════════════════════════════════ */
 export default function Home() {
   const { location, getCurrentLocation } = useLocation();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [shops, setShops]         = useState([]);
   const [services, setServices]   = useState([]);
@@ -755,9 +757,10 @@ export default function Home() {
                 <p className="text-white/65 text-sm leading-relaxed mb-5 flex-1">
                   Put your shop on the map — reach customers around the corner with real-time inventory and delivery.
                 </p>
-                <Link to="/register?role=shop_owner"
+                <Link
+                  to={user?.role === 'shop_owner' ? '/dashboard/my-shops' : '/register?role=shop_owner'}
                   className="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-blue-700 rounded-xl font-bold text-sm hover:bg-blue-50 transition-colors w-fit">
-                  Register Your Shop <ArrowRightIcon className="h-4 w-4" />
+                  {user?.role === 'shop_owner' ? 'Go to My Shops' : 'Register Your Shop'} <ArrowRightIcon className="h-4 w-4" />
                 </Link>
               </div>
             </Reveal>
@@ -773,9 +776,10 @@ export default function Home() {
                 <p className="text-white/65 text-sm leading-relaxed mb-5 flex-1">
                   List your skills — haircuts, repairs, tutoring and more — and get bookings from people near you.
                 </p>
-                <Link to="/register?role=shop_owner"
+                <Link
+                  to={user?.role === 'shop_owner' ? '/dashboard/create-service' : '/register?role=shop_owner'}
                   className="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-violet-700 rounded-xl font-bold text-sm hover:bg-violet-50 transition-colors w-fit">
-                  Start Offering <ArrowRightIcon className="h-4 w-4" />
+                  {user?.role === 'shop_owner' ? 'Create a Service' : 'Start Offering'} <ArrowRightIcon className="h-4 w-4" />
                 </Link>
               </div>
             </Reveal>

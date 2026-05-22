@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation, Navigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { motion } from 'framer-motion';
 import { EnvelopeIcon, LockClosedIcon, EyeIcon, EyeSlashIcon, ShoppingBagIcon } from '@heroicons/react/24/outline';
@@ -10,12 +10,18 @@ import { parseError, parseFieldErrors } from '../../utils/helpers';
 const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const { login } = useAuth();
+  const { login, isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const { register, handleSubmit, setError, formState: { errors } } = useForm();
 
   const from = location.state?.from?.pathname || '/';
+
+  if (isAuthenticated) {
+    if (user?.role === 'admin') return <Navigate to="/admin/dashboard" replace />;
+    if (user?.role === 'shop_owner') return <Navigate to="/dashboard/my-shops" replace />;
+    return <Navigate to="/" replace />;
+  }
 
   const onSubmit = async (data) => {
     try {
@@ -101,16 +107,16 @@ const Login = () => {
               <span className="text-3xl font-extrabold text-white tracking-tight">ShopNear</span>
             </div>
             <h1 className="text-4xl xl:text-5xl font-bold text-white mb-6 leading-tight">
-              Welcome back to <br />your local<br />marketplace
+              Welcome back to <br />your nearby<br />marketplace
             </h1>
             <p className="text-lg text-white/70 max-w-md leading-relaxed">
-              Sign in to discover local shops, check real-time stock, and support businesses in your neighbourhood.
+              Sign in to discover nearby shops, check real-time stock, and support businesses in your neighbourhood.
             </p>
 
             {/* Stats */}
             <div className="flex space-x-8 mt-12">
               {[
-                { value: '500+', label: 'Local Shops' },
+                { value: '500+', label: 'Nearby Shops' },
                 { value: '10K+', label: 'Products' },
                 { value: '3', label: 'Cities' },
               ].map((stat) => (
@@ -285,7 +291,7 @@ const Login = () => {
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="font-bold text-primary-900 text-sm">Own a shop?</h3>
-                <p className="text-xs text-primary-600/70 mt-0.5">Join thousands of local businesses</p>
+                <p className="text-xs text-primary-600/70 mt-0.5">Join thousands of nearby businesses</p>
               </div>
               <Link
                 to="/register?role=shop_owner"
