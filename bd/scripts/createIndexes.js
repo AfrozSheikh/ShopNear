@@ -26,7 +26,7 @@ async function createIndexes() {
     console.log('✓ User indexes created');
 
     // Shop indexes
-    // await Shop.collection.createIndex({ location: '2dsphere' }); // Handled by model
+    await Shop.collection.createIndex({ location: '2dsphere' });
     await Shop.collection.createIndex({ name: 'text', description: 'text' });
     await Shop.collection.createIndex({ status: 1, isActive: 1 });
     await Shop.collection.createIndex({ owner: 1 });

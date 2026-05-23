@@ -20,6 +20,7 @@ import { useAuth } from '../../context/AuthContext';
 import { shopsApi } from '../../api/shops';
 import { BUSINESS_CATEGORIES, HOMEPAGE_CATEGORY_GROUPS } from '../../utils/constants';
 import RadiusSelector from '../../components/RadiusSelector';
+import toast from 'react-hot-toast';
 
 /* ─── Constants ─────────────────────────────────────────────── */
 const CATEGORY_ICONS = {
@@ -409,6 +410,7 @@ const AllShops = () => {
 
   const [allShops, setAllShops]         = useState([]);
   const [loading, setLoading]           = useState(false);
+  const [fetchError, setFetchError]     = useState(false);
   const [searchRadius, setSearchRadius] = useState(10);
 
   useEffect(() => {
@@ -418,6 +420,7 @@ const AllShops = () => {
   const fetchShops = async () => {
     try {
       setLoading(true);
+      setFetchError(false);
       const res = await shopsApi.searchNearbyShops({
         lat: location.lat,
         lng: location.lng,
@@ -426,7 +429,8 @@ const AllShops = () => {
       });
       setAllShops(res.data.shops || []);
     } catch {
-      /* silent */
+      setFetchError(true);
+      toast.error('Failed to load shops. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -545,6 +549,31 @@ const AllShops = () => {
                 </div>
               </Reveal>
             ) : null}
+          </div>
+        </section>
+      )}
+
+      {/* ══ EMPTY / ERROR STATES ══ */}
+      {location && !loading && (fetchError || (!fetchError && allShops.length === 0)) && (
+        <section className="py-16 container-custom">
+          <div className="max-w-sm mx-auto text-center">
+            <div className="w-16 h-16 rounded-2xl bg-secondary-50 border border-secondary-100 flex items-center justify-center mx-auto mb-5">
+              <BuildingStorefrontIcon className="h-8 w-8 text-secondary-300" />
+            </div>
+            <h2 className="text-xl font-extrabold text-secondary-900 mb-2">
+              {fetchError ? 'Could not load shops' : 'No shops found nearby'}
+            </h2>
+            <p className="text-secondary-500 text-sm mb-6">
+              {fetchError
+                ? 'There was a problem reaching the server. Check your connection and try again.'
+                : `No approved shops found within ${searchRadius} km of your location. Try expanding the search radius.`}
+            </p>
+            <button
+              onClick={fetchShops}
+              className="inline-flex items-center gap-2 px-6 py-2.5 bg-primary-600 text-white rounded-xl font-semibold text-sm hover:bg-primary-700 transition-colors"
+            >
+              Try Again
+            </button>
           </div>
         </section>
       )}

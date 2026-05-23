@@ -98,6 +98,11 @@ async function seedDatabase() {
         contactNumber: `98765432${i}${i}`,
         gstNumber: `27AAPFU${String(i + 1).padStart(4, '0')}F1ZV`,
         businessCategory: categories[i % categories.length],
+        governmentId: {
+          url: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MDAiIGhlaWdodD0iMjUwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjI1MCIgZmlsbD0iI2YwZjBmMCIvPjx0ZXh0IHg9IjIwMCIgeT0iMTI1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjI0IiBmaWxsPSIjOTk5Ij5TZWVkIEdvdiBJRDwvdGV4dD48L3N2Zz4=',
+          contentType: 'image/svg+xml',
+          fileName: 'seed-gov-id.svg',
+        },
         status: i % 2 === 0 ? SHOP_STATUS.APPROVED : SHOP_STATUS.PENDING,
         isDeliveryAvailable: i % 2 === 0,
         deliveryRadius: 5,
