@@ -16,6 +16,7 @@ import {
   FaHouse,
 } from 'react-icons/fa6';
 import { servicesApi } from '../../api/services';
+import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
 
 /* ─── Category metadata ──────────────────────────────────────── */
@@ -412,6 +413,7 @@ const ServiceCategorySection = ({ catValue, services, navigate }) => {
    ════════════════════════════════════════════════════════════════ */
 const AllServices = () => {
   const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
 
   const [allServices, setAllServices] = useState([]);
   const [loading, setLoading]         = useState(true);
@@ -539,45 +541,47 @@ const AllServices = () => {
         </div>
       )}
 
-      {/* ══ CTA ══ */}
-      <section className="py-12 bg-secondary-50 border-t border-secondary-100">
-        <div className="container-custom">
-          <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-5">
-            <Reveal>
-              <div className="relative overflow-hidden bg-gradient-to-br from-violet-600 to-purple-700 rounded-3xl p-8 text-white h-full flex flex-col">
-                <div className="pointer-events-none absolute -top-8 -right-8 w-36 h-36 bg-white/10 rounded-full" />
-                <div className="mb-5 w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center">
-                  <CalendarDaysIcon className="h-6 w-6" />
+      {/* ══ CTA — only for unauthenticated visitors ══ */}
+      {!isAuthenticated && (
+        <section className="py-12 bg-secondary-50 border-t border-secondary-100">
+          <div className="container-custom">
+            <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-5">
+              <Reveal>
+                <div className="relative overflow-hidden bg-gradient-to-br from-violet-600 to-purple-700 rounded-3xl p-8 text-white h-full flex flex-col">
+                  <div className="pointer-events-none absolute -top-8 -right-8 w-36 h-36 bg-white/10 rounded-full" />
+                  <div className="mb-5 w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center">
+                    <CalendarDaysIcon className="h-6 w-6" />
+                  </div>
+                  <h3 className="text-xl font-extrabold mb-2">Book a Service</h3>
+                  <p className="text-purple-100 text-sm leading-relaxed mb-5 flex-1">
+                    Find trusted professionals nearby and book an appointment in seconds — at home or at their shop.
+                  </p>
+                  <Link to="/register" className="inline-flex items-center gap-2 px-6 py-2.5 bg-white text-purple-700 rounded-xl font-bold text-sm hover:bg-purple-50 transition-colors w-fit">
+                    Start Booking <ArrowRightIcon className="h-4 w-4" />
+                  </Link>
                 </div>
-                <h3 className="text-xl font-extrabold mb-2">Book a Service</h3>
-                <p className="text-purple-100 text-sm leading-relaxed mb-5 flex-1">
-                  Find trusted professionals nearby and book an appointment in seconds — at home or at their shop.
-                </p>
-                <Link to="/register" className="inline-flex items-center gap-2 px-6 py-2.5 bg-white text-purple-700 rounded-xl font-bold text-sm hover:bg-purple-50 transition-colors w-fit">
-                  Start Booking <ArrowRightIcon className="h-4 w-4" />
-                </Link>
-              </div>
-            </Reveal>
-            <Reveal delay={0.06}>
-              <div className="bg-secondary-900 rounded-3xl p-8 text-white h-full flex flex-col">
-                <div className="mb-5 w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center">
-                  <FaScrewdriverWrench size={22} />
+              </Reveal>
+              <Reveal delay={0.06}>
+                <div className="bg-secondary-900 rounded-3xl p-8 text-white h-full flex flex-col">
+                  <div className="mb-5 w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center">
+                    <FaScrewdriverWrench size={22} />
+                  </div>
+                  <h3 className="text-xl font-extrabold mb-2">Offer Your Services</h3>
+                  <p className="text-secondary-300 text-sm leading-relaxed mb-5 flex-1">
+                    List your professional services on ShopNear and reach customers in your area — no shop required.
+                  </p>
+                  <Link
+                    to="/register?role=shop_owner"
+                    className="inline-flex items-center gap-2 px-6 py-2.5 bg-white text-secondary-900 rounded-xl font-bold text-sm hover:bg-secondary-100 transition-colors w-fit"
+                  >
+                    Register as Provider <ArrowRightIcon className="h-4 w-4" />
+                  </Link>
                 </div>
-                <h3 className="text-xl font-extrabold mb-2">Offer Your Services</h3>
-                <p className="text-secondary-300 text-sm leading-relaxed mb-5 flex-1">
-                  List your professional services on ShopNear and reach customers in your area — no shop required.
-                </p>
-                <Link
-                  to="/register?role=shop_owner"
-                  className="inline-flex items-center gap-2 px-6 py-2.5 bg-white text-secondary-900 rounded-xl font-bold text-sm hover:bg-secondary-100 transition-colors w-fit"
-                >
-                  Register as Provider <ArrowRightIcon className="h-4 w-4" />
-                </Link>
-              </div>
-            </Reveal>
+              </Reveal>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
     </div>
   );

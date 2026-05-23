@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import {
   MapPinIcon,
   CubeIcon,
@@ -59,6 +60,7 @@ const testimonials = [
 ];
 
 const SellOnShopNear = () => {
+  const { user } = useAuth();
   return (
     <div className="min-h-screen overflow-hidden">
 
@@ -104,10 +106,10 @@ const SellOnShopNear = () => {
           >
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.96 }}>
               <Link
-                to="/register?role=shop_owner"
+                to={user?.role === 'shop_owner' ? '/dashboard/my-shops' : '/register?role=shop_owner'}
                 className="inline-flex items-center space-x-2 bg-white text-primary-700 px-8 py-4 rounded-xl font-bold text-lg shadow-2xl shadow-black/20 hover:shadow-white/20 transition-all duration-300"
               >
-                <span>Register for Free</span>
+                <span>{user?.role === 'shop_owner' ? 'Go to My Shops' : 'Register for Free'}</span>
                 <ArrowRightIcon className="h-5 w-5" />
               </Link>
             </motion.div>
@@ -312,8 +314,11 @@ const SellOnShopNear = () => {
             </ul>
 
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.96 }}>
-              <Link to="/register?role=shop_owner" className="inline-flex items-center space-x-2 bg-white text-primary-700 px-10 py-4 rounded-xl font-bold text-lg shadow-2xl shadow-black/20 hover:shadow-white/20 transition-all duration-300">
-                <span>Register Your Shop — Free</span>
+              <Link
+                to={user?.role === 'shop_owner' ? '/dashboard/my-shops' : '/register?role=shop_owner'}
+                className="inline-flex items-center space-x-2 bg-white text-primary-700 px-10 py-4 rounded-xl font-bold text-lg shadow-2xl shadow-black/20 hover:shadow-white/20 transition-all duration-300"
+              >
+                <span>{user?.role === 'shop_owner' ? 'Go to My Shops' : 'Register Your Shop — Free'}</span>
                 <ArrowRightIcon className="h-5 w-5" />
               </Link>
             </motion.div>

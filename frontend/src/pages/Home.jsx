@@ -736,9 +736,9 @@ export default function Home() {
       </section>
 
       {/* ═══════════════════════════════════════════════════════════
-          PROVIDER CTA
+          PROVIDER CTA — hidden from logged-in customers
           ═══════════════════════════════════════════════════════════ */}
-      <section className="py-14" style={{ background: 'linear-gradient(135deg, #0c1445 0%, #12002e 100%)' }}>
+      {user?.role !== 'customer' && <section className="py-14" style={{ background: 'linear-gradient(135deg, #0c1445 0%, #12002e 100%)' }}>
         <div className="container-custom max-w-4xl">
           <Reveal className="text-center mb-8">
             <h2 className="text-2xl md:text-3xl font-extrabold text-white mb-2">Are You a Local Business?</h2>
@@ -785,7 +785,7 @@ export default function Home() {
             </Reveal>
           </div>
         </div>
-      </section>
+      </section>}
 
     </div>
   );

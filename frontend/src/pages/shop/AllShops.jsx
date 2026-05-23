@@ -16,6 +16,7 @@ import {
   FaTruck, FaBagShopping, FaLocationDot,
 } from 'react-icons/fa6';
 import { useLocation } from '../../context/LocationContext';
+import { useAuth } from '../../context/AuthContext';
 import { shopsApi } from '../../api/shops';
 import { BUSINESS_CATEGORIES, HOMEPAGE_CATEGORY_GROUPS } from '../../utils/constants';
 import RadiusSelector from '../../components/RadiusSelector';
@@ -403,6 +404,7 @@ const CategorySection = ({ group, shops, navigate }) => {
    ════════════════════════════════════════════════════════════════ */
 const AllShops = () => {
   const { location, getCurrentLocation } = useLocation();
+  const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
 
   const [allShops, setAllShops]         = useState([]);
@@ -552,42 +554,44 @@ const AllShops = () => {
         <CategorySection key={group.value} group={group} shops={group.shops} navigate={navigate} />
       ))}
 
-      {/* ══ CTA ══ */}
-      <section className="py-12 bg-secondary-50 border-t border-secondary-100">
-        <div className="container-custom">
-          <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-5">
-            <Reveal>
-              <div className="relative overflow-hidden bg-gradient-to-br from-primary-600 to-primary-700 rounded-3xl p-8 text-white h-full flex flex-col">
-                <div className="pointer-events-none absolute -top-8 -right-8 w-36 h-36 bg-white/10 rounded-full" />
-                <div className="mb-5 w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center">
-                  <FaBagShopping size={22} />
+      {/* ══ CTA — only shown to visitors who are not logged in ══ */}
+      {!isAuthenticated && (
+        <section className="py-12 bg-secondary-50 border-t border-secondary-100">
+          <div className="container-custom">
+            <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-5">
+              <Reveal>
+                <div className="relative overflow-hidden bg-gradient-to-br from-primary-600 to-primary-700 rounded-3xl p-8 text-white h-full flex flex-col">
+                  <div className="pointer-events-none absolute -top-8 -right-8 w-36 h-36 bg-white/10 rounded-full" />
+                  <div className="mb-5 w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center">
+                    <FaBagShopping size={22} />
+                  </div>
+                  <h3 className="text-xl font-extrabold mb-2">For Customers</h3>
+                  <p className="text-primary-100 text-sm leading-relaxed mb-5 flex-1">
+                    Discover local shops, check real-time stock, and get same-day delivery from your neighbourhood.
+                  </p>
+                  <Link to="/register" className="inline-flex items-center gap-2 px-6 py-2.5 bg-white text-primary-700 rounded-xl font-bold text-sm hover:bg-primary-50 transition-colors w-fit">
+                    Start Shopping <ArrowRightIcon className="h-4 w-4" />
+                  </Link>
                 </div>
-                <h3 className="text-xl font-extrabold mb-2">For Customers</h3>
-                <p className="text-primary-100 text-sm leading-relaxed mb-5 flex-1">
-                  Discover local shops, check real-time stock, and get same-day delivery from your neighbourhood.
-                </p>
-                <Link to="/register" className="inline-flex items-center gap-2 px-6 py-2.5 bg-white text-primary-700 rounded-xl font-bold text-sm hover:bg-primary-50 transition-colors w-fit">
-                  Start Shopping <ArrowRightIcon className="h-4 w-4" />
-                </Link>
-              </div>
-            </Reveal>
-            <Reveal delay={0.06}>
-              <div className="bg-secondary-900 rounded-3xl p-8 text-white h-full flex flex-col">
-                <div className="mb-5 w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center">
-                  <FaStore size={22} />
+              </Reveal>
+              <Reveal delay={0.06}>
+                <div className="bg-secondary-900 rounded-3xl p-8 text-white h-full flex flex-col">
+                  <div className="mb-5 w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center">
+                    <FaStore size={22} />
+                  </div>
+                  <h3 className="text-xl font-extrabold mb-2">For Shop Owners</h3>
+                  <p className="text-secondary-300 text-sm leading-relaxed mb-5 flex-1">
+                    Put your shop on the digital map and reach customers around the corner — no tech skills needed.
+                  </p>
+                  <Link to="/register?role=shop_owner" className="inline-flex items-center gap-2 px-6 py-2.5 bg-white text-secondary-900 rounded-xl font-bold text-sm hover:bg-secondary-100 transition-colors w-fit">
+                    Register Your Shop <ArrowRightIcon className="h-4 w-4" />
+                  </Link>
                 </div>
-                <h3 className="text-xl font-extrabold mb-2">For Shop Owners</h3>
-                <p className="text-secondary-300 text-sm leading-relaxed mb-5 flex-1">
-                  Put your shop on the digital map and reach customers around the corner — no tech skills needed.
-                </p>
-                <Link to="/register?role=shop_owner" className="inline-flex items-center gap-2 px-6 py-2.5 bg-white text-secondary-900 rounded-xl font-bold text-sm hover:bg-secondary-100 transition-colors w-fit">
-                  Register Your Shop <ArrowRightIcon className="h-4 w-4" />
-                </Link>
-              </div>
-            </Reveal>
+              </Reveal>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
     </div>
   );

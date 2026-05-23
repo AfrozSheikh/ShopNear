@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import {
   CubeIcon,
   MapPinIcon,
@@ -56,6 +57,7 @@ const teamGradients = [
 ];
 
 const About = () => {
+  const { isAuthenticated } = useAuth();
   return (
     <div className="min-h-screen overflow-hidden">
 
@@ -311,9 +313,9 @@ const About = () => {
       </section>
 
       {/* ═══════════════════════════════════════════════════════════
-           CTA
+           CTA — only for unauthenticated visitors
          ═══════════════════════════════════════════════════════════ */}
-      <section className="py-24 bg-gradient-to-br from-primary-600 via-primary-700 to-purple-800 text-white relative overflow-hidden">
+      {!isAuthenticated && <section className="py-24 bg-gradient-to-br from-primary-600 via-primary-700 to-purple-800 text-white relative overflow-hidden">
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
           <div className="absolute -top-20 -left-20 w-72 h-72 bg-white/5 rounded-full blur-3xl animate-float" />
           <div className="absolute -bottom-20 -right-20 w-96 h-96 bg-white/5 rounded-full blur-3xl animate-float-slow" />
@@ -352,7 +354,7 @@ const About = () => {
             </div>
           </Reveal>
         </div>
-      </section>
+      </section>}
     </div>
   );
 };
