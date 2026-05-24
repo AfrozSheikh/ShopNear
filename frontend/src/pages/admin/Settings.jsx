@@ -49,7 +49,7 @@ function AdminSettings() {
   if (isLoading) {
     return (
       <div className="flex justify-center items-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
       </div>
     );
   }
@@ -170,7 +170,7 @@ function AdminSettings() {
                 onClick={() => setActiveTab(tab.id)}
                 className={`mr-8 py-4 px-1 border-b-2 font-medium text-sm flex items-center whitespace-nowrap ${
                   activeTab === tab.id
-                    ? 'border-blue-500 text-blue-600'
+                    ? 'border-primary-500 text-primary-600'
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                 }`}
               >
@@ -194,7 +194,7 @@ function AdminSettings() {
                   type="text"
                   name="platformName"
                   defaultValue={settings?.platformName}
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
                 />
               </div>
 
@@ -207,7 +207,7 @@ function AdminSettings() {
                     type="email"
                     name="supportEmail"
                     defaultValue={settings?.supportEmail}
-                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
                   />
                 </div>
 
@@ -219,7 +219,7 @@ function AdminSettings() {
                     type="tel"
                     name="supportPhone"
                     defaultValue={settings?.supportPhone}
-                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
                   />
                 </div>
               </div>
@@ -232,7 +232,7 @@ function AdminSettings() {
                   name="address"
                   rows="3"
                   defaultValue={settings?.address}
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
                 />
               </div>
 
@@ -244,7 +244,7 @@ function AdminSettings() {
                   <select
                     name="timezone"
                     defaultValue={settings?.timezone}
-                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
                   >
                     <option value="UTC">UTC</option>
                     <option value="Asia/Kolkata">Asia/Kolkata (IST)</option>
@@ -260,7 +260,7 @@ function AdminSettings() {
                   <select
                     name="currency"
                     defaultValue={settings?.currency}
-                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
                   >
                     <option value="INR">INR (₹)</option>
                     <option value="USD">USD ($)</option>
@@ -274,7 +274,7 @@ function AdminSettings() {
                 <button
                   type="submit"
                   disabled={updateSettingsMutation.isPending}
-                  className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
+                  className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50"
                 >
                   {updateSettingsMutation.isPending ? 'Saving...' : 'Save Changes'}
                 </button>
@@ -295,7 +295,7 @@ function AdminSettings() {
                   min="0"
                   step="0.01"
                   defaultValue={settings?.fees?.platformFee}
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
                 />
                 <p className="mt-1 text-xs text-gray-500">Fixed fee charged per order</p>
               </div>
@@ -311,7 +311,7 @@ function AdminSettings() {
                   max="100"
                   step="0.1"
                   defaultValue={settings?.fees?.commissionRate}
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
                 />
                 <p className="mt-1 text-xs text-gray-500">Percentage commission on order value</p>
               </div>
@@ -327,7 +327,7 @@ function AdminSettings() {
                     min="0"
                     step="0.01"
                     defaultValue={settings?.fees?.minCommission}
-                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
                   />
                 </div>
 
@@ -341,7 +341,7 @@ function AdminSettings() {
                     min="0"
                     step="0.01"
                     defaultValue={settings?.fees?.maxCommission}
-                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
                   />
                 </div>
               </div>
@@ -357,7 +357,7 @@ function AdminSettings() {
                   max="100"
                   step="0.1"
                   defaultValue={settings?.fees?.gstRate}
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
                 />
               </div>
 
@@ -365,7 +365,7 @@ function AdminSettings() {
                 <button
                   type="submit"
                   disabled={updateSettingsMutation.isPending}
-                  className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
+                  className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50"
                 >
                   {updateSettingsMutation.isPending ? 'Saving...' : 'Update Fees'}
                 </button>
@@ -384,7 +384,7 @@ function AdminSettings() {
                       type="checkbox"
                       name="emailNotifications"
                       defaultChecked={settings?.notifications?.emailNotifications}
-                      className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                      className="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded"
                     />
                     <span className="ml-2 text-sm text-gray-700">Email Notifications</span>
                   </label>
@@ -393,7 +393,7 @@ function AdminSettings() {
                       type="checkbox"
                       name="smsNotifications"
                       defaultChecked={settings?.notifications?.smsNotifications}
-                      className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                      className="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded"
                     />
                     <span className="ml-2 text-sm text-gray-700">SMS Notifications</span>
                   </label>
@@ -402,7 +402,7 @@ function AdminSettings() {
                       type="checkbox"
                       name="pushNotifications"
                       defaultChecked={settings?.notifications?.pushNotifications}
-                      className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                      className="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded"
                     />
                     <span className="ml-2 text-sm text-gray-700">Push Notifications</span>
                   </label>
@@ -417,7 +417,7 @@ function AdminSettings() {
                       type="checkbox"
                       name="orderAlerts"
                       defaultChecked={settings?.notifications?.orderAlerts}
-                      className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                      className="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded"
                     />
                     <span className="ml-2 text-sm text-gray-700">Order Alerts</span>
                   </label>
@@ -426,7 +426,7 @@ function AdminSettings() {
                       type="checkbox"
                       name="paymentAlerts"
                       defaultChecked={settings?.notifications?.paymentAlerts}
-                      className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                      className="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded"
                     />
                     <span className="ml-2 text-sm text-gray-700">Payment Alerts</span>
                   </label>
@@ -435,7 +435,7 @@ function AdminSettings() {
                       type="checkbox"
                       name="userRegistrationAlerts"
                       defaultChecked={settings?.notifications?.userRegistrationAlerts}
-                      className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                      className="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded"
                     />
                     <span className="ml-2 text-sm text-gray-700">User Registration</span>
                   </label>
@@ -444,7 +444,7 @@ function AdminSettings() {
                       type="checkbox"
                       name="shopVerificationAlerts"
                       defaultChecked={settings?.notifications?.shopVerificationAlerts}
-                      className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                      className="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded"
                     />
                     <span className="ml-2 text-sm text-gray-700">Shop Verification</span>
                   </label>
@@ -455,7 +455,7 @@ function AdminSettings() {
                 <button
                   type="submit"
                   disabled={updateSettingsMutation.isPending}
-                  className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
+                  className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50"
                 >
                   {updateSettingsMutation.isPending ? 'Saving...' : 'Update Settings'}
                 </button>
@@ -473,7 +473,7 @@ function AdminSettings() {
                       type="checkbox"
                       name="twoFactorAuth"
                       defaultChecked={settings?.security?.twoFactorAuth}
-                      className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                      className="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded"
                     />
                     <span className="ml-2 text-sm text-gray-700">Enable Two-Factor Authentication</span>
                   </label>
@@ -489,7 +489,7 @@ function AdminSettings() {
                     min="1"
                     max="10"
                     defaultValue={settings?.security?.maxLoginAttempts}
-                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
                   />
                 </div>
 
@@ -503,7 +503,7 @@ function AdminSettings() {
                     min="5"
                     max="1440"
                     defaultValue={settings?.security?.sessionTimeout}
-                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
                   />
                 </div>
 
@@ -519,7 +519,7 @@ function AdminSettings() {
                       min="6"
                       max="20"
                       defaultValue={settings?.security?.passwordPolicy?.minLength}
-                      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
                     />
                   </div>
                   <div className="space-y-2">
@@ -528,7 +528,7 @@ function AdminSettings() {
                         type="checkbox"
                         name="requireNumbers"
                         defaultChecked={settings?.security?.passwordPolicy?.requireNumbers}
-                        className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                        className="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded"
                       />
                       <span className="ml-2 text-sm text-gray-700">Require Numbers</span>
                     </label>
@@ -537,7 +537,7 @@ function AdminSettings() {
                         type="checkbox"
                         name="requireSpecialChars"
                         defaultChecked={settings?.security?.passwordPolicy?.requireSpecialChars}
-                        className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                        className="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded"
                       />
                       <span className="ml-2 text-sm text-gray-700">Require Special Characters</span>
                     </label>
@@ -546,7 +546,7 @@ function AdminSettings() {
                         type="checkbox"
                         name="requireUppercase"
                         defaultChecked={settings?.security?.passwordPolicy?.requireUppercase}
-                        className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                        className="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded"
                       />
                       <span className="ml-2 text-sm text-gray-700">Require Uppercase Letters</span>
                     </label>
@@ -558,7 +558,7 @@ function AdminSettings() {
                 <button
                   type="submit"
                   disabled={updateSettingsMutation.isPending}
-                  className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
+                  className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50"
                 >
                   {updateSettingsMutation.isPending ? 'Saving...' : 'Update Security'}
                 </button>
@@ -577,7 +577,7 @@ function AdminSettings() {
                   name="welcomeEmail"
                   rows="4"
                   defaultValue={settings?.emailTemplates?.welcomeEmail}
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm font-mono"
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm font-mono"
                 />
               </div>
 
@@ -589,7 +589,7 @@ function AdminSettings() {
                   name="orderConfirmation"
                   rows="4"
                   defaultValue={settings?.emailTemplates?.orderConfirmation}
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm font-mono"
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm font-mono"
                 />
               </div>
 
@@ -601,7 +601,7 @@ function AdminSettings() {
                   name="orderDelivered"
                   rows="4"
                   defaultValue={settings?.emailTemplates?.orderDelivered}
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm font-mono"
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm font-mono"
                 />
               </div>
 
@@ -613,7 +613,7 @@ function AdminSettings() {
                   name="passwordReset"
                   rows="4"
                   defaultValue={settings?.emailTemplates?.passwordReset}
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm font-mono"
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm font-mono"
                 />
               </div>
 
@@ -625,7 +625,7 @@ function AdminSettings() {
                   name="shopVerification"
                   rows="4"
                   defaultValue={settings?.emailTemplates?.shopVerification}
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm font-mono"
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm font-mono"
                 />
               </div>
 
@@ -633,7 +633,7 @@ function AdminSettings() {
                 <button
                   type="submit"
                   disabled={updateSettingsMutation.isPending}
-                  className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
+                  className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50"
                 >
                   {updateSettingsMutation.isPending ? 'Saving...' : 'Update Templates'}
                 </button>
@@ -652,7 +652,7 @@ function AdminSettings() {
                   type="text"
                   name="metaTitle"
                   defaultValue={settings?.seo?.metaTitle}
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
                 />
               </div>
 
@@ -664,7 +664,7 @@ function AdminSettings() {
                   name="metaDescription"
                   rows="3"
                   defaultValue={settings?.seo?.metaDescription}
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
                 />
               </div>
 
@@ -677,7 +677,7 @@ function AdminSettings() {
                   name="metaKeywords"
                   defaultValue={settings?.seo?.metaKeywords}
                   placeholder="keyword1, keyword2, keyword3"
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
                 />
               </div>
 
@@ -690,7 +690,7 @@ function AdminSettings() {
                   name="googleAnalyticsId"
                   defaultValue={settings?.seo?.googleAnalyticsId}
                   placeholder="UA-XXXXX-Y"
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
                 />
               </div>
 
@@ -702,7 +702,7 @@ function AdminSettings() {
                   type="text"
                   name="facebookPixelId"
                   defaultValue={settings?.seo?.facebookPixelId}
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
                 />
               </div>
 
@@ -714,7 +714,7 @@ function AdminSettings() {
                   name="robotsTxt"
                   rows="4"
                   defaultValue={settings?.seo?.robotsTxt}
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm font-mono"
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm font-mono"
                 />
               </div>
 
@@ -722,7 +722,7 @@ function AdminSettings() {
                 <button
                   type="submit"
                   disabled={updateSettingsMutation.isPending}
-                  className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
+                  className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50"
                 >
                   {updateSettingsMutation.isPending ? 'Saving...' : 'Update SEO'}
                 </button>

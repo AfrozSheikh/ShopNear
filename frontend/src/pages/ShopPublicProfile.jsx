@@ -88,7 +88,7 @@ function ShopPublicProfile() {
             onClick={() => navigate('/')}
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
-            className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-primary-600 to-purple-600 text-white text-sm font-bold rounded-xl shadow-lg shadow-primary-500/25"
+            className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-primary-600 to-primary-600 text-white text-sm font-bold rounded-xl shadow-lg shadow-primary-500/25"
           >
             Go Home
           </motion.button>
@@ -109,7 +109,7 @@ function ShopPublicProfile() {
       <div className="hero-gradient relative overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute top-10 left-[10%] w-60 h-60 bg-primary-500/15 rounded-full blur-3xl animate-float" />
-          <div className="absolute bottom-5 right-[12%] w-80 h-80 bg-purple-500/12 rounded-full blur-3xl animate-float-slow" />
+          <div className="absolute bottom-5 right-[12%] w-80 h-80 bg-primary-500/12 rounded-full blur-3xl animate-float-slow" />
           <div className="absolute top-1/3 right-[8%] w-48 h-48 bg-pink-500/10 rounded-full blur-2xl animate-float-delay" />
           <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '32px 32px' }} />
         </div>
@@ -136,7 +136,7 @@ function ShopPublicProfile() {
           <div className="p-6 md:p-8">
             <div className="flex flex-col sm:flex-row sm:items-center gap-5">
               {/* Avatar */}
-              <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary-500 to-purple-600 flex items-center justify-center text-white text-3xl font-extrabold shadow-xl ring-4 ring-white flex-shrink-0">
+              <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center text-white text-3xl font-extrabold shadow-xl ring-4 ring-white flex-shrink-0">
                 {shop.name[0]}
               </div>
 
@@ -158,8 +158,8 @@ function ShopPublicProfile() {
                 {/* Contact row */}
                 <div className="flex flex-wrap gap-4 mt-4">
                   <div className="flex items-center text-sm text-secondary-500 group">
-                    <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center mr-2 group-hover:bg-blue-100 transition-colors">
-                      <MapPinIcon className="h-4 w-4 text-blue-500" />
+                    <div className="w-8 h-8 rounded-lg bg-primary-50 flex items-center justify-center mr-2 group-hover:bg-primary-100 transition-colors">
+                      <MapPinIcon className="h-4 w-4 text-primary-500" />
                     </div>
                     <span className="truncate max-w-[200px]">{shop.address.street}, {shop.address.city}</span>
                   </div>
@@ -171,8 +171,8 @@ function ShopPublicProfile() {
                   </a>
                   {shop.contact.email && (
                     <a href={`mailto:${shop.contact.email}`} className="flex items-center text-sm text-secondary-500 hover:text-primary-600 group transition-colors">
-                      <div className="w-8 h-8 rounded-lg bg-purple-50 flex items-center justify-center mr-2 group-hover:bg-purple-100 transition-colors">
-                        <EnvelopeIcon className="h-4 w-4 text-purple-500" />
+                      <div className="w-8 h-8 rounded-lg bg-primary-50 flex items-center justify-center mr-2 group-hover:bg-primary-100 transition-colors">
+                        <EnvelopeIcon className="h-4 w-4 text-primary-500" />
                       </div>
                       {shop.contact.email}
                     </a>
@@ -219,7 +219,7 @@ function ShopPublicProfile() {
               className="bg-white rounded-2xl border border-secondary-100 shadow-sm p-6"
             >
               <div className="flex items-center space-x-2 mb-5">
-                <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-md">
+                <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-md">
                   <ClockIcon className="h-4 w-4 text-white" />
                 </div>
                 <h2 className="font-bold text-secondary-900 text-sm">Business Hours</h2>
@@ -276,7 +276,7 @@ function ShopPublicProfile() {
               className="bg-white rounded-2xl border border-secondary-100 shadow-sm p-6"
             >
               <div className="flex items-center space-x-2 mb-5">
-                <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center shadow-md">
+                <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-primary-500 to-pink-600 flex items-center justify-center shadow-md">
                   <BuildingStorefrontIcon className="h-4 w-4 text-white" />
                 </div>
                 <h2 className="font-bold text-secondary-900 text-sm">Business Details</h2>
@@ -336,7 +336,7 @@ function ShopPublicProfile() {
                       onClick={() => navigate(`/search?shop=${shopId}&category=${category}`)}
                       className="p-5 border border-secondary-200 rounded-xl hover:border-primary-300 hover:shadow-md transition-all duration-300 text-left group flex items-center space-x-4"
                     >
-                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-50 to-purple-50 border border-secondary-100 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-50 to-primary-50 border border-secondary-100 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
                         <ShoppingBagIcon className="h-5 w-5 text-primary-400" />
                       </div>
                       <div className="flex-1 min-w-0">
@@ -378,7 +378,7 @@ function ShopPublicProfile() {
                       >
                         <div className="flex items-center justify-between mb-2">
                           <div className="flex items-center space-x-3">
-                            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-primary-400 to-purple-500 flex items-center justify-center text-white text-xs font-bold shadow-sm">
+                            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-primary-400 to-primary-500 flex items-center justify-center text-white text-xs font-bold shadow-sm">
                               {review.userName?.[0]?.toUpperCase() || '?'}
                             </div>
                             <div>

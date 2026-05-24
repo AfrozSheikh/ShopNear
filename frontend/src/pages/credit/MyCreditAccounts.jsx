@@ -80,9 +80,9 @@ const MyCreditAccounts = () => {
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-700">Outstanding</p>
             <p className="mt-3 text-2xl font-black text-amber-700">{formatCurrency(summary.totalOutstanding || 0)}</p>
           </div>
-          <div className="rounded-2xl border border-blue-100 bg-blue-50 p-5 shadow-sm">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-700">Available Limit</p>
-            <p className="mt-3 text-2xl font-black text-blue-700">{formatCurrency(summary.totalAvailableCredit || 0)}</p>
+          <div className="rounded-2xl border border-primary-100 bg-primary-50 p-5 shadow-sm">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary-700">Available Limit</p>
+            <p className="mt-3 text-2xl font-black text-primary-700">{formatCurrency(summary.totalAvailableCredit || 0)}</p>
           </div>
         </div>
 
@@ -142,9 +142,9 @@ const MyCreditAccounts = () => {
                       <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-700">Outstanding</p>
                       <p className="mt-2 text-lg font-black text-amber-700">{formatCurrency(account.outstandingAmount || 0)}</p>
                     </div>
-                    <div className="rounded-2xl bg-blue-50 px-4 py-3">
-                      <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-700">Total Bought</p>
-                      <p className="mt-2 text-lg font-black text-blue-700">{formatCurrency(account.totalBilled || 0)}</p>
+                    <div className="rounded-2xl bg-primary-50 px-4 py-3">
+                      <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary-700">Total Bought</p>
+                      <p className="mt-2 text-lg font-black text-primary-700">{formatCurrency(account.totalBilled || 0)}</p>
                     </div>
                   </div>
                 </div>
@@ -177,7 +177,7 @@ const MyCreditAccounts = () => {
                       )}
                       {account.lastOrderAt && (
                         <div className="flex items-center gap-2">
-                          <BanknotesIcon className="h-4 w-4 text-blue-500" />
+                          <BanknotesIcon className="h-4 w-4 text-primary-500" />
                           Last credit order on {formatDate(account.lastOrderAt, 'dd MMM yyyy')}
                         </div>
                       )}

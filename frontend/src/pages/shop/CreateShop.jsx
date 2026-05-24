@@ -227,7 +227,7 @@ const CreateShop = () => {
     <div className="min-h-screen hero-gradient relative py-12 lg:py-20 overflow-hidden">
       {/* Background Decor */}
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-purple-500/30 rounded-full blur-[100px] animate-float" />
+        <div className="absolute top-0 right-0 w-96 h-96 bg-primary-500/30 rounded-full blur-[100px] animate-float" />
         <div className="absolute bottom-0 left-0 w-80 h-80 bg-emerald-500/30 rounded-full blur-[100px] animate-float-slow" />
         <div className="absolute inset-0 opacity-[0.05]" style={{ backgroundImage: 'radial-gradient(circle, white 1.5px, transparent 1.5px)', backgroundSize: '32px 32px' }} />
       </div>
@@ -259,7 +259,7 @@ const CreateShop = () => {
               
               {/* 1. Basic Information */}
               <div className="relative pl-6">
-                <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-primary-400 to-indigo-500 rounded-full"></div>
+                <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-primary-400 to-primary-500 rounded-full"></div>
                 <h2 className="text-2xl font-extrabold text-secondary-900 mb-6 flex items-center">
                   <div className="bg-primary-100 p-2.5 rounded-xl mr-4 shadow-inner">
                     <InformationCircleIcon className="h-6 w-6 text-primary-600" />
@@ -434,27 +434,27 @@ const CreateShop = () => {
 
               {/* 4. Bureaucratic/Legal Identity */}
               <div className="relative pl-6">
-                 <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-purple-500 to-fuchsia-600 rounded-full"></div>
+                 <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-primary-500 to-fuchsia-600 rounded-full"></div>
                  <h2 className="text-2xl font-extrabold text-secondary-900 mb-6 flex items-center">
-                   <div className="bg-purple-100 p-2.5 rounded-xl mr-4 shadow-inner">
-                     <ShieldCheckIcon className="h-6 w-6 text-purple-600" />
+                   <div className="bg-primary-100 p-2.5 rounded-xl mr-4 shadow-inner">
+                     <ShieldCheckIcon className="h-6 w-6 text-primary-600" />
                    </div>
                    Bureaucratic Identity
                  </h2>
                  <div className="space-y-6 pt-2 pl-1 lg:pl-4">
                     
-                    <div className="bg-purple-50/50 p-6 rounded-2xl border border-purple-100">
-                      <label className="block text-xs font-extrabold text-purple-900 uppercase tracking-widest mb-2">
+                    <div className="bg-primary-50/50 p-6 rounded-2xl border border-primary-100">
+                      <label className="block text-xs font-extrabold text-primary-900 uppercase tracking-widest mb-2">
                         Federal GST Identifier <span className="text-secondary-400 font-normal">(optional)</span>
                       </label>
                       <div className="relative">
-                        <DocumentTextIcon className="absolute left-4 top-3.5 h-5 w-5 text-purple-400" />
+                        <DocumentTextIcon className="absolute left-4 top-3.5 h-5 w-5 text-primary-400" />
                         <input
                           type="text"
                           {...register('gstNumber', {
                             pattern: { value: /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/, message: 'Requires standard 15-char alphanumeric format' }
                           })}
-                          className={`input-field bg-white border-purple-200 focus:border-purple-500 font-mono font-extrabold text-purple-900 pl-12 uppercase ${errors.gstNumber ? 'border-red-500 ring-1 ring-red-500' : ''}`}
+                          className={`input-field bg-white border-primary-200 focus:border-primary-500 font-mono font-extrabold text-primary-900 pl-12 uppercase ${errors.gstNumber ? 'border-red-500 ring-1 ring-red-500' : ''}`}
                           placeholder="27AAPFU1234F1ZV"
                         />
                       </div>
@@ -657,7 +657,7 @@ const CreateShop = () => {
                      <div className="flex flex-wrap gap-2 mb-5">
                        {[
                          { label: 'Best', value: '1280 × 720 (16:9)', color: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-                         { label: 'Also good', value: '1200 × 900 (4:3)', color: 'bg-blue-50 text-blue-700 border-blue-200' },
+                         { label: 'Also good', value: '1200 × 900 (4:3)', color: 'bg-primary-50 text-primary-700 border-primary-200' },
                          { label: 'Minimum', value: '600 × 400 px', color: 'bg-amber-50 text-amber-700 border-amber-200' },
                          { label: 'Max size', value: '5 MB / image', color: 'bg-secondary-50 text-secondary-600 border-secondary-200' },
                          { label: 'Ratio', value: 'Landscape only (no portrait)', color: 'bg-rose-50 text-rose-700 border-rose-200' },
@@ -736,7 +736,7 @@ const CreateShop = () => {
                 <button type="button" onClick={() => navigate(-1)} className="w-full sm:w-auto px-8 py-4 bg-white border-2 border-secondary-200 text-secondary-600 font-extrabold rounded-2xl hover:bg-secondary-50 transition-colors shadow-sm text-sm">
                   Abandon Registry
                 </button>
-                <button type="submit" disabled={loading || !userLocation} className="w-full sm:w-auto px-10 py-4 bg-gradient-to-r from-primary-600 to-indigo-600 text-white font-extrabold rounded-2xl hover:shadow-xl hover:shadow-primary-500/30 hover:-translate-y-0.5 transition-all text-sm disabled:opacity-50 disabled:cursor-not-allowed border border-primary-500">
+                <button type="submit" disabled={loading || !userLocation} className="w-full sm:w-auto px-10 py-4 bg-gradient-to-r from-primary-600 to-primary-600 text-white font-extrabold rounded-2xl hover:shadow-xl hover:shadow-primary-500/30 hover:-translate-y-0.5 transition-all text-sm disabled:opacity-50 disabled:cursor-not-allowed border border-primary-500">
                   {loading ? (
                     <div className="flex items-center justify-center">
                       <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-3"></div>

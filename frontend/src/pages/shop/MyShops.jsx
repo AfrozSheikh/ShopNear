@@ -140,7 +140,7 @@ const MyShops = () => {
       <div className="hero-gradient relative border-b border-white/10 pb-32 pt-10">
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-10 right-[10%] w-64 h-64 bg-primary-500/20 rounded-full blur-3xl animate-float" />
-          <div className="absolute bottom-[-10%] left-[15%] w-72 h-72 bg-purple-500/20 rounded-full blur-3xl animate-float-slow" />
+          <div className="absolute bottom-[-10%] left-[15%] w-72 h-72 bg-primary-500/20 rounded-full blur-3xl animate-float-slow" />
           <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '32px 32px' }} />
         </div>
         
@@ -186,12 +186,12 @@ const MyShops = () => {
         >
           {/* Total Shops */}
           <div className="bg-white p-6 rounded-2xl border border-secondary-100 shadow-sm flex items-start justify-between relative overflow-hidden group">
-            <div className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-primary-400 to-indigo-500 scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300"></div>
+            <div className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-primary-400 to-primary-500 scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300"></div>
             <div>
               <p className="text-[10px] font-bold text-secondary-400 uppercase tracking-widest mb-1.5">Total Shops</p>
               <p className="text-4xl font-extrabold text-primary-700">{stats.total}</p>
             </div>
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-primary-50 to-indigo-50 flex items-center justify-center border border-primary-100 shadow-inner group-hover:scale-110 transition-transform">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-primary-50 to-primary-50 flex items-center justify-center border border-primary-100 shadow-inner group-hover:scale-110 transition-transform">
                <BuildingStorefrontIcon className="h-6 w-6 text-primary-600" />
             </div>
           </div>
@@ -243,14 +243,14 @@ const MyShops = () => {
             className="bg-white px-8 py-20 rounded-3xl border border-secondary-200 shadow-sm text-center flex flex-col items-center justify-center mt-8 relative overflow-hidden"
           >
             <div className="absolute inset-0 bg-gradient-to-b from-primary-50/50 to-transparent pointer-events-none"></div>
-            <div className="relative z-10 w-24 h-24 bg-gradient-to-br from-primary-100 to-purple-100 rounded-full border-4 border-white shadow-xl flex items-center justify-center mb-6">
+            <div className="relative z-10 w-24 h-24 bg-gradient-to-br from-primary-100 to-primary-100 rounded-full border-4 border-white shadow-xl flex items-center justify-center mb-6">
                <BuildingStorefrontIcon className="h-10 w-10 text-primary-600 shadow-inner" />
             </div>
             <h3 className="text-3xl font-extrabold text-secondary-900 mb-3 tracking-tight">Your Digital Storefront Awaits</h3>
             <p className="text-secondary-500 font-medium max-w-md mb-8 text-lg">
               Begin your selling journey by setting up your first shop on our network. It only takes a few minutes.
             </p>
-            <Link to="/dashboard/create-shop" className="relative group inline-flex items-center justify-center px-8 py-4 bg-gradient-to-r from-primary-600 to-purple-600 text-white font-extrabold rounded-2xl hover:shadow-xl hover:shadow-primary-500/30 hover:-translate-y-1 transition-all overflow-hidden text-lg">
+            <Link to="/dashboard/create-shop" className="relative group inline-flex items-center justify-center px-8 py-4 bg-gradient-to-r from-primary-600 to-primary-600 text-white font-extrabold rounded-2xl hover:shadow-xl hover:shadow-primary-500/30 hover:-translate-y-1 transition-all overflow-hidden text-lg">
               <span className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></span>
               <PlusIcon className="relative z-10 h-6 w-6 mr-2" />
               <span className="relative z-10">Add Your First Shop</span>
@@ -322,7 +322,7 @@ const MyShops = () => {
                         <div className="grid grid-cols-2 gap-3 w-full mb-2">
                           <Link
                             to={`/dashboard/shop/${shop._id}/create-product`}
-                            className="flex flex-col items-center justify-center p-3 bg-gradient-to-b from-blue-50 to-indigo-50 hover:from-blue-100 hover:to-indigo-100 text-indigo-700 rounded-xl transition-all border border-indigo-100 hover:shadow-sm"
+                            className="flex flex-col items-center justify-center p-3 bg-gradient-to-b from-primary-50 to-primary-50 hover:from-primary-100 hover:to-primary-100 text-primary-700 rounded-xl transition-all border border-primary-100 hover:shadow-sm"
                           >
                             <CubeTransparentIcon className="h-6 w-6 mb-1" />
                             <span className="text-xs font-extrabold uppercase tracking-wider">Add Inventory</span>
@@ -330,7 +330,7 @@ const MyShops = () => {
 
                           <Link
                             to={`/dashboard/shop/${shop._id}/inventory`}
-                            className="flex flex-col items-center justify-center p-3 bg-gradient-to-b from-purple-50 to-fuchsia-50 hover:from-purple-100 hover:to-fuchsia-100 text-purple-700 rounded-xl transition-all border border-purple-100 hover:shadow-sm"
+                            className="flex flex-col items-center justify-center p-3 bg-gradient-to-b from-primary-50 to-fuchsia-50 hover:from-primary-100 hover:to-fuchsia-100 text-primary-700 rounded-xl transition-all border border-primary-100 hover:shadow-sm"
                           >
                             <ClipboardDocumentListIcon className="h-6 w-6 mb-1" />
                             <span className="text-xs font-extrabold uppercase tracking-wider">Inventory</span>
@@ -428,7 +428,7 @@ const MyShops = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.5 }}
-          className="bg-gradient-to-r from-primary-900 to-indigo-900 rounded-3xl overflow-hidden relative shadow-2xl mt-12"
+          className="bg-gradient-to-r from-primary-900 to-primary-900 rounded-3xl overflow-hidden relative shadow-2xl mt-12"
         >
           {/* Decorative background */}
           <div className="absolute top-0 right-0 w-64 h-64 bg-white opacity-5 rounded-full blur-3xl translate-x-1/2 -translate-y-1/2 pointer-events-none"></div>
@@ -454,7 +454,7 @@ const MyShops = () => {
               </div>
               
               <div className="flex flex-col bg-white/10 backdrop-blur-md p-6 rounded-2xl border border-white/20 hover:bg-white/15 transition-colors">
-                <div className="bg-indigo-500/30 p-3 rounded-xl w-12 h-12 flex items-center justify-center mb-4">
+                <div className="bg-primary-500/30 p-3 rounded-xl w-12 h-12 flex items-center justify-center mb-4">
                   <ClockIcon className="h-6 w-6 text-white" />
                 </div>
                 <p className="font-extrabold text-lg text-white mb-2">Speed is Capital</p>

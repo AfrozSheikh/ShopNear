@@ -48,11 +48,11 @@ const values = [
 ];
 
 const teamGradients = [
-  'from-blue-400 to-indigo-600',
-  'from-purple-400 to-pink-600',
+  'from-primary-400 to-primary-600',
+  'from-primary-400 to-pink-600',
   'from-emerald-400 to-teal-600',
   'from-amber-400 to-orange-500',
-  'from-cyan-400 to-blue-500',
+  'from-cyan-400 to-primary-500',
   'from-rose-400 to-red-500',
 ];
 
@@ -68,7 +68,7 @@ const About = () => {
         {/* Ambient shapes */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-20 left-[8%] w-80 h-80 bg-primary-500/15 rounded-full blur-3xl animate-float" />
-          <div className="absolute bottom-24 right-[12%] w-[28rem] h-[28rem] bg-purple-500/12 rounded-full blur-3xl animate-float-slow" />
+          <div className="absolute bottom-24 right-[12%] w-[28rem] h-[28rem] bg-primary-500/12 rounded-full blur-3xl animate-float-slow" />
           <div className="absolute top-1/3 right-[8%] w-56 h-56 bg-pink-500/10 rounded-full blur-2xl animate-float-delay" />
           <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '32px 32px' }} />
         </div>
@@ -102,7 +102,7 @@ const About = () => {
           >
             {[
               { icon: CheckBadgeIcon, color: 'text-emerald-400', text: '1,200+ Verified Shops' },
-              { icon: CubeIcon, color: 'text-blue-400', text: '25,000+ Products' },
+              { icon: CubeIcon, color: 'text-primary-400', text: '25,000+ Products' },
               { icon: MapPinIcon, color: 'text-amber-400', text: '12+ Cities' },
             ].map((stat, i) => (
               <span key={i} className="flex items-center space-x-2 text-white/50 text-sm">
@@ -179,7 +179,7 @@ const About = () => {
       <section className="py-20 hero-gradient text-white relative overflow-hidden">
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-10 left-[20%] w-72 h-72 bg-primary-400/10 rounded-full blur-3xl animate-float" />
-          <div className="absolute bottom-10 right-[20%] w-96 h-96 bg-purple-400/10 rounded-full blur-3xl animate-float-slow" />
+          <div className="absolute bottom-10 right-[20%] w-96 h-96 bg-primary-400/10 rounded-full blur-3xl animate-float-slow" />
           <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '28px 28px' }} />
         </div>
         <div className="container-custom relative z-10">
@@ -216,7 +216,7 @@ const About = () => {
       <section className="py-24 bg-white relative">
         <div className="container-custom">
           <Reveal className="text-center mb-16">
-            <span className="inline-flex items-center px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold uppercase tracking-wider mb-3">
+            <span className="inline-flex items-center px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-bold uppercase tracking-wider mb-3">
               <RocketLaunchIcon className="h-3.5 w-3.5 mr-1" /> Our Journey
             </span>
             <h2 className="text-3xl md:text-4xl font-extrabold text-secondary-900">From idea to impact</h2>
@@ -225,7 +225,7 @@ const About = () => {
 
           <div className="max-w-4xl mx-auto relative">
             {/* Timeline connector */}
-            <div className="hidden md:block absolute top-0 bottom-0 left-1/2 w-0.5 bg-gradient-to-b from-amber-200 via-blue-200 via-emerald-200 to-purple-200 -translate-x-1/2" />
+            <div className="hidden md:block absolute top-0 bottom-0 left-1/2 w-0.5 bg-gradient-to-b from-amber-200 via-blue-200 via-emerald-200 to-primary-200 -translate-x-1/2" />
 
             <div className="space-y-12">
               {milestones.map((m, i) => (
@@ -254,11 +254,11 @@ const About = () => {
       {/* ═══════════════════════════════════════════════════════════
            VALUES
          ═══════════════════════════════════════════════════════════ */}
-      <section className="py-24 bg-gradient-to-br from-secondary-50 via-primary-50/30 to-purple-50/30 relative overflow-hidden">
+      <section className="py-24 bg-gradient-to-br from-secondary-50 via-primary-50/30 to-primary-50/30 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-96 h-96 bg-primary-500/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
         <div className="container-custom relative z-10">
           <Reveal className="text-center mb-14">
-            <span className="inline-flex items-center px-3 py-1 rounded-full bg-purple-100 text-purple-700 text-xs font-bold uppercase tracking-wider mb-3">
+            <span className="inline-flex items-center px-3 py-1 rounded-full bg-primary-100 text-primary-700 text-xs font-bold uppercase tracking-wider mb-3">
               <BoltIcon className="h-3.5 w-3.5 mr-1" /> What Drives Us
             </span>
             <h2 className="text-3xl md:text-4xl font-extrabold text-secondary-900">Our Core Values</h2>
@@ -315,7 +315,7 @@ const About = () => {
       {/* ═══════════════════════════════════════════════════════════
            CTA — only for unauthenticated visitors
          ═══════════════════════════════════════════════════════════ */}
-      {!isAuthenticated && <section className="py-24 bg-gradient-to-br from-primary-600 via-primary-700 to-purple-800 text-white relative overflow-hidden">
+      {!isAuthenticated && <section className="py-24 bg-gradient-to-br from-primary-600 via-primary-700 to-primary-800 text-white relative overflow-hidden">
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
           <div className="absolute -top-20 -left-20 w-72 h-72 bg-white/5 rounded-full blur-3xl animate-float" />
           <div className="absolute -bottom-20 -right-20 w-96 h-96 bg-white/5 rounded-full blur-3xl animate-float-slow" />

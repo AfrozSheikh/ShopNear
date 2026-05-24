@@ -108,9 +108,9 @@ const Dashboard = () => {
        value: stats.totalUsers,
        subtitle: '+12% from last month',
        icon: UsersIcon,
-       gradient: 'from-blue-500 to-indigo-600',
-       bgHover: 'group-hover:bg-blue-50',
-       textColor: 'text-blue-600',
+       gradient: 'from-primary-500 to-primary-600',
+       bgHover: 'group-hover:bg-primary-50',
+       textColor: 'text-primary-600',
        subtitleIcon: ArrowTrendingUpIcon,
     },
     {
@@ -128,9 +128,9 @@ const Dashboard = () => {
        value: stats.totalOrders,
        subtitle: '+8% from last month',
        icon: ShoppingBagIcon,
-       gradient: 'from-purple-500 to-pink-600',
-       bgHover: 'group-hover:bg-purple-50',
-       textColor: 'text-purple-600',
+       gradient: 'from-primary-500 to-pink-600',
+       bgHover: 'group-hover:bg-primary-50',
+       textColor: 'text-primary-600',
        subtitleIcon: ArrowTrendingUpIcon,
     },
     {
@@ -154,7 +154,7 @@ const Dashboard = () => {
       <div className="hero-gradient relative border-b border-white/10 pb-20 pt-10">
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-0 left-[10%] w-64 h-64 bg-primary-500/20 rounded-full blur-3xl animate-float" />
-          <div className="absolute bottom-[-10%] right-[20%] w-80 h-80 bg-purple-500/20 rounded-full blur-3xl animate-float-slow" />
+          <div className="absolute bottom-[-10%] right-[20%] w-80 h-80 bg-primary-500/20 rounded-full blur-3xl animate-float-slow" />
           <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '32px 32px' }} />
         </div>
         
@@ -314,7 +314,7 @@ const Dashboard = () => {
         >
           <div className="px-6 py-5 border-b border-secondary-100 flex items-center justify-between">
             <div className="flex items-center">
-               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-50 to-purple-50 border border-secondary-100 flex items-center justify-center mr-4">
+               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-50 to-primary-50 border border-secondary-100 flex items-center justify-center mr-4">
                   <ClipboardDocumentListIcon className="h-5 w-5 text-primary-600" />
                </div>
                <div>
@@ -383,7 +383,7 @@ const Dashboard = () => {
            ═══════════════════════════════════════════════════════════ */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
            <Link to="/admin/users" className="group flex items-center p-6 bg-white rounded-2xl border border-secondary-100 hover:border-primary-300 hover:shadow-lg transition-all duration-300">
-              <div className="w-14 h-14 bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center rounded-xl shadow-md group-hover:scale-110 transition-transform">
+              <div className="w-14 h-14 bg-gradient-to-br from-primary-500 to-primary-600 text-white flex items-center justify-center rounded-xl shadow-md group-hover:scale-110 transition-transform">
                  <UsersIcon className="h-7 w-7" />
               </div>
               <div className="ml-5">
@@ -408,12 +408,12 @@ const Dashboard = () => {
               </div>
            </Link>
 
-           <Link to="/admin/audit-logs" className="group flex items-center p-6 bg-white rounded-2xl border border-secondary-100 hover:border-purple-300 hover:shadow-lg transition-all duration-300">
-              <div className="w-14 h-14 bg-gradient-to-br from-purple-500 to-pink-600 text-white flex items-center justify-center rounded-xl shadow-md group-hover:scale-110 transition-transform">
+           <Link to="/admin/audit-logs" className="group flex items-center p-6 bg-white rounded-2xl border border-secondary-100 hover:border-primary-300 hover:shadow-lg transition-all duration-300">
+              <div className="w-14 h-14 bg-gradient-to-br from-primary-500 to-pink-600 text-white flex items-center justify-center rounded-xl shadow-md group-hover:scale-110 transition-transform">
                  <ClipboardDocumentListIcon className="h-7 w-7" />
               </div>
               <div className="ml-5">
-                 <h3 className="font-extrabold text-secondary-900 group-hover:text-purple-600 transition-colors text-lg">Audit Logs</h3>
+                 <h3 className="font-extrabold text-secondary-900 group-hover:text-primary-600 transition-colors text-lg">Audit Logs</h3>
                  <p className="text-xs text-secondary-400 font-medium mt-0.5">Track system activity</p>
               </div>
            </Link>

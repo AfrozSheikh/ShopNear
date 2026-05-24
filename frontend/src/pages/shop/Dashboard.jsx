@@ -63,9 +63,9 @@ function ShopDashboard() {
       icon: ShoppingBagIcon,
       change: '+12%',
       changeType: 'positive',
-      hoverBg: 'from-blue-500 to-indigo-600',
-      iconBg: 'bg-gradient-to-br from-blue-100 to-indigo-100 text-indigo-700',
-      textColor: 'text-indigo-700',
+      hoverBg: 'from-primary-500 to-primary-600',
+      iconBg: 'bg-gradient-to-br from-primary-100 to-primary-100 text-primary-700',
+      textColor: 'text-primary-700',
     },
     {
       name: 'Gross Revenue',
@@ -83,9 +83,9 @@ function ShopDashboard() {
       icon: CubeIcon,
       change: '+3%',
       changeType: 'positive',
-      hoverBg: 'from-purple-500 to-pink-500',
-      iconBg: 'bg-gradient-to-br from-purple-100 to-pink-100 text-purple-700',
-      textColor: 'text-purple-700',
+      hoverBg: 'from-primary-500 to-pink-500',
+      iconBg: 'bg-gradient-to-br from-primary-100 to-pink-100 text-primary-700',
+      textColor: 'text-primary-700',
     },
     {
       name: 'Pending Delivery',
@@ -178,13 +178,13 @@ function ShopDashboard() {
             transition={{ delay: 0.3 }}
             className="lg:col-span-2 bg-white p-6 sm:p-8 rounded-3xl border border-secondary-200 shadow-sm relative overflow-hidden"
           >
-            <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-50 rounded-full blur-3xl opacity-50 pointer-events-none -mr-20 -mt-20" />
+            <div className="absolute top-0 right-0 w-64 h-64 bg-primary-50 rounded-full blur-3xl opacity-50 pointer-events-none -mr-20 -mt-20" />
             
             <div className="flex flex-col sm:flex-row items-center justify-between mb-8 relative z-10">
               <div>
                 <h2 className="text-xl font-extrabold text-secondary-900 flex items-center">
-                  <span className="bg-indigo-100 p-2 rounded-xl mr-3 shadow-inner">
-                     <ChartBarIcon className="h-5 w-5 text-indigo-600" />
+                  <span className="bg-primary-100 p-2 rounded-xl mr-3 shadow-inner">
+                     <ChartBarIcon className="h-5 w-5 text-primary-600" />
                   </span>
                   Revenue Trajectory
                 </h2>
@@ -308,8 +308,8 @@ function ShopDashboard() {
           <div className="px-8 py-6 border-b border-secondary-100 flex flex-col sm:flex-row sm:items-center justify-between bg-gradient-to-r from-secondary-50 to-white">
             <div className="mb-4 sm:mb-0">
                <h2 className="text-xl font-extrabold text-secondary-900 flex items-center">
-                 <span className="bg-purple-100 p-2 rounded-xl mr-3 shadow-inner">
-                    <CubeIcon className="h-5 w-5 text-purple-600" />
+                 <span className="bg-primary-100 p-2 rounded-xl mr-3 shadow-inner">
+                    <CubeIcon className="h-5 w-5 text-primary-600" />
                  </span>
                  Hot Inventory
                </h2>

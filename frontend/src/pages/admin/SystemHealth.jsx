@@ -242,7 +242,7 @@ const SystemHealth = () => {
                 <span className="text-2xl font-bold">{metrics.totalUsers?.toLocaleString() ?? '—'}</span>
               </div>
               <p className="text-sm text-secondary-600">Active Users</p>
-              <p className="text-xs text-blue-600 mt-2">
+              <p className="text-xs text-primary-600 mt-2">
                 {metrics.activeShops?.toLocaleString() ?? '—'} approved shops
               </p>
             </motion.div>

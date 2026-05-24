@@ -60,9 +60,9 @@ function AdminUsers() {
   const getRoleIcon = (role) => {
     switch (role) {
       case 'admin':
-        return <ShieldCheckIcon className="h-5 w-5 text-purple-500" />;
+        return <ShieldCheckIcon className="h-5 w-5 text-primary-500" />;
       case 'shop':
-        return <BuildingStorefrontIcon className="h-5 w-5 text-blue-500" />;
+        return <BuildingStorefrontIcon className="h-5 w-5 text-primary-500" />;
       default:
         return <UserCircleIcon className="h-5 w-5 text-secondary-500" />;
     }
@@ -332,9 +332,9 @@ function UserManagementModal({ user, onClose, onAction }) {
 
           {/* Statistics */}
           <div className="grid grid-cols-3 gap-4 mb-6">
-            <div className="bg-blue-50/50 rounded-xl p-4 text-center border border-blue-100">
-              <p className="text-xs font-semibold text-blue-600 mb-1">Total Orders</p>
-              <p className="text-2xl font-bold text-blue-700">{user.stats?.totalOrders || 0}</p>
+            <div className="bg-primary-50/50 rounded-xl p-4 text-center border border-primary-100">
+              <p className="text-xs font-semibold text-primary-600 mb-1">Total Orders</p>
+              <p className="text-2xl font-bold text-primary-700">{user.stats?.totalOrders || 0}</p>
             </div>
             <div className="bg-emerald-50/50 rounded-xl p-4 text-center border border-emerald-100">
               <p className="text-xs font-semibold text-emerald-600 mb-1">Total Spent</p>
@@ -342,9 +342,9 @@ function UserManagementModal({ user, onClose, onAction }) {
                 ₹{(user.stats?.totalSpent || 0).toLocaleString()}
               </p>
             </div>
-            <div className="bg-purple-50/50 rounded-xl p-4 text-center border border-purple-100">
-              <p className="text-xs font-semibold text-purple-600 mb-1">Reviews Given</p>
-              <p className="text-2xl font-bold text-purple-700">{user.stats?.totalReviews || 0}</p>
+            <div className="bg-primary-50/50 rounded-xl p-4 text-center border border-primary-100">
+              <p className="text-xs font-semibold text-primary-600 mb-1">Reviews Given</p>
+              <p className="text-2xl font-bold text-primary-700">{user.stats?.totalReviews || 0}</p>
             </div>
           </div>
 

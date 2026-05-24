@@ -60,7 +60,7 @@ const Cart = () => {
           <motion.div
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="w-28 h-28 mx-auto mb-6 rounded-full bg-gradient-to-br from-primary-100 to-purple-100 flex items-center justify-center"
+            className="w-28 h-28 mx-auto mb-6 rounded-full bg-gradient-to-br from-primary-100 to-primary-100 flex items-center justify-center"
           >
             <ShoppingCartIcon className="h-14 w-14 text-primary-400" />
           </motion.div>
@@ -88,7 +88,7 @@ const Cart = () => {
           >
             <Link
               to="/products"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-primary-600 to-purple-600 text-white rounded-2xl font-bold hover:shadow-lg hover:shadow-primary-500/30 transition-all"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-primary-600 to-primary-600 text-white rounded-2xl font-bold hover:shadow-lg hover:shadow-primary-500/30 transition-all"
             >
               <ShoppingBagIcon className="h-5 w-5" />
               Browse Products
@@ -135,11 +135,11 @@ const Cart = () => {
           <div className="lg:col-span-2">
             {/* List Order Banner */}
             {isListOrder && (
-              <div className="mb-4 flex items-start gap-3 p-4 bg-gradient-to-r from-purple-50 to-primary-50 border-2 border-purple-200 rounded-2xl">
-                <span className="flex-shrink-0 w-8 h-8 rounded-xl bg-purple-100 flex items-center justify-center"><svg className="h-5 w-5 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg></span>
+              <div className="mb-4 flex items-start gap-3 p-4 bg-gradient-to-r from-primary-50 to-primary-50 border-2 border-primary-200 rounded-2xl">
+                <span className="flex-shrink-0 w-8 h-8 rounded-xl bg-primary-100 flex items-center justify-center"><svg className="h-5 w-5 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg></span>
                 <div className="flex-1">
-                  <p className="font-bold text-purple-800 text-sm">List Order</p>
-                  <p className="text-xs text-purple-600 mt-0.5">
+                  <p className="font-bold text-primary-800 text-sm">List Order</p>
+                  <p className="text-xs text-primary-600 mt-0.5">
                     All {cart.items.length} item{cart.items.length > 1 ? 's' : ''} below are part of a single grouped order from{' '}
                     <span className="font-semibold">{cart.shopName || 'this shop'}</span>.
                     Payment is made once for the entire list.
@@ -285,7 +285,7 @@ const Cart = () => {
                 onClick={handleCheckout}
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
-                className="w-full py-4 rounded-2xl font-bold text-white text-lg bg-gradient-to-r from-primary-600 to-purple-600 shadow-lg shadow-primary-500/30 hover:shadow-xl hover:shadow-primary-500/40 transition-all duration-300 flex items-center justify-center gap-2"
+                className="w-full py-4 rounded-2xl font-bold text-white text-lg bg-gradient-to-r from-primary-600 to-primary-600 shadow-lg shadow-primary-500/30 hover:shadow-xl hover:shadow-primary-500/40 transition-all duration-300 flex items-center justify-center gap-2"
               >
                 Proceed to Checkout
                 <ArrowRightIcon className="h-5 w-5" />
@@ -303,7 +303,7 @@ const Cart = () => {
                       {method}
                     </span>
                   ))}
-                  <span className="px-2.5 py-1 rounded-lg bg-secondary-50 border border-secondary-200 text-xs font-bold text-blue-500">
+                  <span className="px-2.5 py-1 rounded-lg bg-secondary-50 border border-secondary-200 text-xs font-bold text-primary-500">
                     Razorpay
                   </span>
                 </div>

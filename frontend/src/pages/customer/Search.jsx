@@ -80,7 +80,7 @@ function Search() {
               placeholder="Search for products…"
               value={filters.q}
               onChange={(e) => handleFilterChange({ ...filters, q: e.target.value })}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
             />
           </div>
 
@@ -94,7 +94,7 @@ function Search() {
             </div>
           ) : isLoading ? (
             <div className="flex justify-center py-12">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
             </div>
           ) : error ? (
             <div className="text-center py-12">
@@ -143,7 +143,7 @@ function Search() {
                         onClick={() => handleFilterChange({ ...filters, page: i + 1 })}
                         className={`relative inline-flex items-center px-4 py-2 border text-sm font-medium ${
                           data.pagination.page === i + 1
-                            ? 'z-10 bg-blue-50 border-blue-500 text-blue-600'
+                            ? 'z-10 bg-primary-50 border-primary-500 text-primary-600'
                             : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50'
                         }`}
                       >

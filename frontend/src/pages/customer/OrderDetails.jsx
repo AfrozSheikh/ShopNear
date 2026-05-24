@@ -74,9 +74,9 @@ function OrderDetails() {
         return <ClockIcon className="h-5 w-5 text-yellow-500" />;
       case 'confirmed':
       case 'processing':
-        return <ShoppingBagIcon className="h-5 w-5 text-blue-500" />;
+        return <ShoppingBagIcon className="h-5 w-5 text-primary-500" />;
       case 'out_for_delivery':
-        return <TruckIcon className="h-5 w-5 text-purple-500" />;
+        return <TruckIcon className="h-5 w-5 text-primary-500" />;
       case 'delivered':
       case 'completed':
         return <CheckCircleIcon className="h-5 w-5 text-green-500" />;
@@ -94,9 +94,9 @@ function OrderDetails() {
         return 'bg-yellow-100 text-yellow-800';
       case 'confirmed':
       case 'processing':
-        return 'bg-blue-100 text-blue-800';
+        return 'bg-primary-100 text-primary-800';
       case 'out_for_delivery':
-        return 'bg-purple-100 text-purple-800';
+        return 'bg-primary-100 text-primary-800';
       case 'delivered':
       case 'completed':
         return 'bg-green-100 text-green-800';
@@ -111,7 +111,7 @@ function OrderDetails() {
   if (isLoading) {
     return (
       <div className="flex justify-center items-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
       </div>
     );
   }
@@ -122,7 +122,7 @@ function OrderDetails() {
         <p className="text-gray-500">Order not found</p>
         <button
           onClick={() => navigate('/orders')}
-          className="mt-4 inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700"
+          className="mt-4 inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700"
         >
           Back to Orders
         </button>
@@ -163,7 +163,7 @@ function OrderDetails() {
             <button
               onClick={() => reorderMutation.mutate()}
               disabled={reorderMutation.isPending}
-              className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
+              className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50"
             >
               <ArrowPathIcon className="h-4 w-4 mr-2" />
               {reorderMutation.isPending ? 'Processing...' : 'Reorder'}
@@ -207,16 +207,16 @@ function OrderDetails() {
                 className={`shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center ${
                   order.status === 'cancelled' || order.status === 'rejected'
                     ? 'bg-red-600'
-                    : 'bg-blue-600'
+                    : 'bg-primary-600'
                 }`}
               ></div>
             </div>
             <div className="flex justify-between text-xs text-gray-500">
-              <span className={order.status !== 'cancelled' ? 'text-blue-600 font-medium' : ''}>Pending</span>
-              <span className={['confirmed', 'processing', 'out_for_delivery', 'delivered', 'completed'].includes(order.status) ? 'text-blue-600 font-medium' : ''}>Confirmed</span>
-              <span className={['processing', 'out_for_delivery', 'delivered', 'completed'].includes(order.status) ? 'text-blue-600 font-medium' : ''}>Processing</span>
-              <span className={['out_for_delivery', 'delivered', 'completed'].includes(order.status) ? 'text-blue-600 font-medium' : ''}>Out for Delivery</span>
-              <span className={['delivered', 'completed'].includes(order.status) ? 'text-blue-600 font-medium' : ''}>Delivered</span>
+              <span className={order.status !== 'cancelled' ? 'text-primary-600 font-medium' : ''}>Pending</span>
+              <span className={['confirmed', 'processing', 'out_for_delivery', 'delivered', 'completed'].includes(order.status) ? 'text-primary-600 font-medium' : ''}>Confirmed</span>
+              <span className={['processing', 'out_for_delivery', 'delivered', 'completed'].includes(order.status) ? 'text-primary-600 font-medium' : ''}>Processing</span>
+              <span className={['out_for_delivery', 'delivered', 'completed'].includes(order.status) ? 'text-primary-600 font-medium' : ''}>Out for Delivery</span>
+              <span className={['delivered', 'completed'].includes(order.status) ? 'text-primary-600 font-medium' : ''}>Delivered</span>
             </div>
           </div>
         </div>
@@ -242,7 +242,7 @@ function OrderDetails() {
                             ? 'bg-green-500'
                             : event.status === 'cancelled' || event.status === 'rejected'
                             ? 'bg-red-500'
-                            : 'bg-blue-500'
+                            : 'bg-primary-500'
                         }`}>
                           {event.status === 'delivered' || event.status === 'completed' ? (
                             <CheckCircleIcon className="h-5 w-5 text-white" />
@@ -283,7 +283,7 @@ function OrderDetails() {
           <h2 className="text-lg font-medium text-gray-900 mb-4">Shop Details</h2>
           <div className="flex items-center">
             <div className="flex-shrink-0">
-              <div className="h-12 w-12 rounded-full bg-blue-600 flex items-center justify-center text-white text-lg font-bold">
+              <div className="h-12 w-12 rounded-full bg-primary-600 flex items-center justify-center text-white text-lg font-bold">
                 {order.shop.name[0]}
               </div>
             </div>
@@ -292,7 +292,7 @@ function OrderDetails() {
               <p className="text-sm text-gray-500">{order.shop.contact}</p>
               <button
                 onClick={() => navigate(`/shop/${order.shop.id}`)}
-                className="mt-1 text-xs text-blue-600 hover:text-blue-800"
+                className="mt-1 text-xs text-primary-600 hover:text-primary-800"
               >
                 View Shop Profile →
               </button>
@@ -425,7 +425,7 @@ function OrderDetails() {
               </div>
               <button
                 onClick={() => {/* Open rating modal */}}
-                className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700"
+                className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700"
               >
                 <StarIcon className="h-4 w-4 mr-2" />
                 Write a Review
@@ -438,7 +438,7 @@ function OrderDetails() {
         <div className="px-6 py-4 bg-gray-50 border-t border-gray-200 flex justify-between">
           <button
             onClick={() => navigate('/orders')}
-            className="text-sm text-blue-600 hover:text-blue-800"
+            className="text-sm text-primary-600 hover:text-primary-800"
           >
             ← Back to Orders
           </button>

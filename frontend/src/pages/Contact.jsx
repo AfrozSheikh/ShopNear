@@ -109,7 +109,7 @@ const Contact = () => {
       <section className="relative min-h-[50vh] flex items-center hero-gradient overflow-hidden">
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-20 left-[10%] w-80 h-80 bg-primary-500/15 rounded-full blur-3xl animate-float" />
-          <div className="absolute bottom-10 right-[12%] w-[24rem] h-[24rem] bg-purple-500/12 rounded-full blur-3xl animate-float-slow" />
+          <div className="absolute bottom-10 right-[12%] w-[24rem] h-[24rem] bg-primary-500/12 rounded-full blur-3xl animate-float-slow" />
           <div className="absolute top-1/4 right-[15%] w-48 h-48 bg-pink-500/10 rounded-full blur-2xl animate-float-delay" />
           <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '32px 32px' }} />
         </div>
@@ -164,8 +164,8 @@ const Contact = () => {
                 desc: 'support@shopnear.com',
                 action: 'mailto:support@shopnear.com',
                 actionLabel: 'Send an Email',
-                gradient: 'from-blue-400 to-indigo-500',
-                hoverBorder: 'hover:border-blue-200',
+                gradient: 'from-primary-400 to-primary-500',
+                hoverBorder: 'hover:border-primary-200',
                 hoverShadow: 'hover:shadow-blue-100',
               },
               {
@@ -174,8 +174,8 @@ const Contact = () => {
                 desc: '+91 98765 43210\nMon–Sat, 9am–6pm',
                 action: 'tel:+919876543210',
                 actionLabel: 'Call Now',
-                gradient: 'from-purple-400 to-pink-500',
-                hoverBorder: 'hover:border-purple-200',
+                gradient: 'from-primary-400 to-pink-500',
+                hoverBorder: 'hover:border-primary-200',
                 hoverShadow: 'hover:shadow-purple-100',
               },
             ].map((card, i) => (
@@ -206,7 +206,7 @@ const Contact = () => {
       {/* ═══════════════════════════════════════════════════════════
            TABBED FAQ + CONTACT FORM
          ═══════════════════════════════════════════════════════════ */}
-      <section className="py-20 bg-gradient-to-br from-secondary-50 via-primary-50/30 to-purple-50/30 relative overflow-hidden">
+      <section className="py-20 bg-gradient-to-br from-secondary-50 via-primary-50/30 to-primary-50/30 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-96 h-96 bg-primary-500/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
         <div className="container-custom relative z-10">
           <div className="grid lg:grid-cols-2 gap-12 max-w-6xl mx-auto">
@@ -228,7 +228,7 @@ const Contact = () => {
                       onClick={() => setActiveTab(tab.id)}
                       className={`flex items-center space-x-1.5 px-5 py-2.5 rounded-full text-sm font-semibold transition-all duration-300 ${
                         activeTab === tab.id
-                          ? 'bg-gradient-to-r from-primary-600 to-purple-600 text-white shadow-lg shadow-primary-500/30'
+                          ? 'bg-gradient-to-r from-primary-600 to-primary-600 text-white shadow-lg shadow-primary-500/30'
                           : 'bg-white text-secondary-600 border border-secondary-200 hover:border-primary-300 hover:text-primary-600 shadow-sm'
                       }`}
                     >
@@ -265,7 +265,7 @@ const Contact = () => {
             {/* Contact Form */}
             <Reveal delay={0.15}>
               <motion.div className="bg-white rounded-2xl p-8 border border-secondary-100 shadow-sm hover:shadow-lg transition-shadow duration-300">
-                <span className="inline-flex items-center px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold uppercase tracking-wider mb-3">
+                <span className="inline-flex items-center px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-bold uppercase tracking-wider mb-3">
                   <EnvelopeIcon className="h-3.5 w-3.5 mr-1" /> Get in Touch
                 </span>
                 <h2 className="text-2xl font-extrabold text-secondary-900 mb-1">Send us a message</h2>
@@ -328,7 +328,7 @@ const Contact = () => {
                     disabled={submitting}
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
-                    className="w-full py-3.5 px-6 bg-gradient-to-r from-primary-600 to-purple-600 text-white rounded-xl font-bold text-sm shadow-lg shadow-primary-500/25 hover:shadow-xl hover:shadow-primary-500/30 transition-all duration-300 flex items-center justify-center space-x-2 disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="w-full py-3.5 px-6 bg-gradient-to-r from-primary-600 to-primary-600 text-white rounded-xl font-bold text-sm shadow-lg shadow-primary-500/25 hover:shadow-xl hover:shadow-primary-500/30 transition-all duration-300 flex items-center justify-center space-x-2 disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     {submitting ? (
                       <span className="flex items-center space-x-2">
@@ -355,8 +355,8 @@ const Contact = () => {
       <section className="py-16 bg-white">
         <div className="container-custom">
           <Reveal>
-            <div className="max-w-3xl mx-auto bg-gradient-to-br from-primary-50 to-purple-50 rounded-2xl p-8 border border-primary-100 text-center">
-              <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg text-white">
+            <div className="max-w-3xl mx-auto bg-gradient-to-br from-primary-50 to-primary-50 rounded-2xl p-8 border border-primary-100 text-center">
+              <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-lg text-white">
                 <FaGlobe size={28} />
               </div>
               <h3 className="text-xl font-extrabold text-secondary-900 mb-2">We're a remote-first team</h3>

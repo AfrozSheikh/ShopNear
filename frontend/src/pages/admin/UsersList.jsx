@@ -96,9 +96,9 @@ const UsersList = () => {
   const getRoleIcon = (role) => {
     switch (role) {
       case USER_ROLES.ADMIN:
-        return <ShieldCheckIcon className="h-5 w-5 text-purple-600" />;
+        return <ShieldCheckIcon className="h-5 w-5 text-primary-600" />;
       case USER_ROLES.SHOP_OWNER:
-        return <BuildingStorefrontIcon className="h-5 w-5 text-blue-600" />;
+        return <BuildingStorefrontIcon className="h-5 w-5 text-primary-600" />;
       default:
         return <UserCircleIcon className="h-5 w-5 text-secondary-500" />;
     }
@@ -130,7 +130,7 @@ const UsersList = () => {
       <div className="hero-gradient relative border-b border-white/10 pb-20 pt-10">
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-10 left-[5%] w-60 h-60 bg-primary-500/20 rounded-full blur-3xl animate-float" />
-          <div className="absolute bottom-[-10%] right-[15%] w-80 h-80 bg-purple-500/20 rounded-full blur-3xl animate-float-slow" />
+          <div className="absolute bottom-[-10%] right-[15%] w-80 h-80 bg-primary-500/20 rounded-full blur-3xl animate-float-slow" />
           <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '32px 32px' }} />
         </div>
         
@@ -162,8 +162,8 @@ const UsersList = () => {
           {[
             { label: 'Total Users', value: stats.total, color: 'text-secondary-900', bg: 'bg-white', border: 'border-secondary-100 hover:border-secondary-300' },
             { label: 'Customers', value: stats.customers, color: 'text-primary-700', bg: 'bg-primary-50', border: 'border-primary-100 hover:border-primary-300' },
-            { label: 'Shop Owners', value: stats.shopOwners, color: 'text-blue-700', bg: 'bg-blue-50', border: 'border-blue-100 hover:border-blue-300' },
-            { label: 'Admins', value: stats.admins, color: 'text-purple-700', bg: 'bg-purple-50', border: 'border-purple-100 hover:border-purple-300' },
+            { label: 'Shop Owners', value: stats.shopOwners, color: 'text-primary-700', bg: 'bg-primary-50', border: 'border-primary-100 hover:border-primary-300' },
+            { label: 'Admins', value: stats.admins, color: 'text-primary-700', bg: 'bg-primary-50', border: 'border-primary-100 hover:border-primary-300' },
             { label: 'Active', value: stats.active, color: 'text-emerald-700', bg: 'bg-emerald-50', border: 'border-emerald-100 hover:border-emerald-300' },
             { label: 'Inactive', value: stats.inactive, color: 'text-red-700', bg: 'bg-red-50', border: 'border-red-100 hover:border-red-300' },
           ].map((stat, i) => (
@@ -195,7 +195,7 @@ const UsersList = () => {
                 onClick={() => setFilters({ ...filters, role: f.id })}
                 className={`px-4 py-2 text-sm font-bold rounded-xl transition-all ${
                   filters.role === f.id
-                    ? 'bg-gradient-to-r from-primary-600 to-purple-600 text-white shadow-md shadow-primary-500/20'
+                    ? 'bg-gradient-to-r from-primary-600 to-primary-600 text-white shadow-md shadow-primary-500/20'
                     : 'bg-secondary-50 text-secondary-600 hover:bg-secondary-100 hover:text-secondary-900'
                 }`}
               >
@@ -254,7 +254,7 @@ const UsersList = () => {
                   <tr key={user._id} className="hover:bg-primary-50/30 transition-colors group">
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center space-x-4">
-                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-400 to-purple-500 p-0.5 shadow-sm">
+                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-400 to-primary-500 p-0.5 shadow-sm">
                           {user.profile?.avatar ? (
                             <img
                               className="w-full h-full rounded-full object-cover border-2 border-white"
@@ -292,8 +292,8 @@ const UsersList = () => {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className={`inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold capitalize
-                         ${user.role === USER_ROLES.ADMIN ? 'bg-purple-50 text-purple-700 border border-purple-100' : 
-                           user.role === USER_ROLES.SHOP_OWNER ? 'bg-blue-50 text-blue-700 border border-blue-100' : 
+                         ${user.role === USER_ROLES.ADMIN ? 'bg-primary-50 text-primary-700 border border-primary-100' : 
+                           user.role === USER_ROLES.SHOP_OWNER ? 'bg-primary-50 text-primary-700 border border-primary-100' : 
                            'bg-secondary-50 text-secondary-700 border border-secondary-100'}`
                       }>
                         <span className="mr-1.5">{getRoleIcon(user.role)}</span>
@@ -385,7 +385,7 @@ function UserManagementModal({ user, onClose, onAction }) {
       >
         <div className="px-8 py-6 border-b border-secondary-100 flex justify-between items-center bg-gradient-to-r from-secondary-50 to-white">
           <div className="flex items-center space-x-4">
-             <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary-500 to-purple-600 flex items-center justify-center text-white shadow-md">
+             <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center text-white shadow-md">
                 <UserCircleIcon className="h-7 w-7" />
              </div>
              <div>
@@ -419,8 +419,8 @@ function UserManagementModal({ user, onClose, onAction }) {
                 </p>
               </div>
               <div>
-                <p className="text-[10px] font-bold text-secondary-400 uppercase tracking-widest mb-1.5 flex items-center"><ShieldCheckIcon className="h-3.5 w-3.5 mr-1 text-purple-500"/>System Role</p>
-                <p className="text-xs font-bold text-purple-700 capitalize bg-purple-50 px-2.5 py-1 rounded inline-block">{user.role.replace('_', ' ')}</p>
+                <p className="text-[10px] font-bold text-secondary-400 uppercase tracking-widest mb-1.5 flex items-center"><ShieldCheckIcon className="h-3.5 w-3.5 mr-1 text-primary-500"/>System Role</p>
+                <p className="text-xs font-bold text-primary-700 capitalize bg-primary-50 px-2.5 py-1 rounded inline-block">{user.role.replace('_', ' ')}</p>
               </div>
               <div>
                 <p className="text-[10px] font-bold text-secondary-400 uppercase tracking-widest mb-1.5">Current Status</p>
@@ -439,7 +439,7 @@ function UserManagementModal({ user, onClose, onAction }) {
           {user.role === 'shop_owner' && (
             <div className="mb-8">
               <h4 className="text-sm font-extrabold text-secondary-900 mb-4 flex items-center uppercase tracking-wider">
-                <BuildingStorefrontIcon className="h-5 w-5 mr-1.5 text-blue-500" />
+                <BuildingStorefrontIcon className="h-5 w-5 mr-1.5 text-primary-500" />
                 Owned Shops
               </h4>
               {loadingShops ? (
@@ -449,7 +449,7 @@ function UserManagementModal({ user, onClose, onAction }) {
               ) : (
                 <div className="space-y-3 max-h-48 overflow-y-auto pr-2 custom-scrollbar">
                   {userShops.map((shop) => (
-                    <div key={shop._id} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 bg-white border border-secondary-200 rounded-xl shadow-sm hover:border-blue-300 hover:shadow-md transition-all">
+                    <div key={shop._id} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 bg-white border border-secondary-200 rounded-xl shadow-sm hover:border-primary-300 hover:shadow-md transition-all">
                       <div className="mb-2 sm:mb-0">
                         <p className="font-extrabold text-secondary-900 text-sm">{shop.name}</p>
                         <p className="text-xs font-semibold text-secondary-400 flex items-center mt-1">

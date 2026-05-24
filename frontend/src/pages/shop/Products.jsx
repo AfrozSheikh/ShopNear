@@ -104,15 +104,15 @@ function ShopProducts() {
          ═══════════════════════════════════════════════════════════ */}
       <div className="hero-gradient relative border-b border-white/10 pb-28 pt-10">
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-0 left-[20%] w-72 h-72 bg-blue-500/20 rounded-full blur-3xl animate-float" />
-          <div className="absolute bottom-[-10%] right-[10%] w-64 h-64 bg-indigo-500/20 rounded-full blur-3xl animate-float-slow" />
+          <div className="absolute top-0 left-[20%] w-72 h-72 bg-primary-500/20 rounded-full blur-3xl animate-float" />
+          <div className="absolute bottom-[-10%] right-[10%] w-64 h-64 bg-primary-500/20 rounded-full blur-3xl animate-float-slow" />
           <div className="absolute inset-0 opacity-[0.05]" style={{ backgroundImage: 'radial-gradient(circle, white 1.5px, transparent 1.5px)', backgroundSize: '24px 24px' }} />
         </div>
         
         <div className="relative z-10 px-4 sm:px-6 lg:px-8">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
             <div className="inline-flex items-center space-x-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white/95 text-xs font-bold uppercase tracking-wider mb-4 shadow-sm">
-              <CubeTransparentIcon className="h-4 w-4 text-blue-300" />
+              <CubeTransparentIcon className="h-4 w-4 text-primary-300" />
               <span>Catalog Management</span>
             </div>
             <h1 className="text-3xl md:text-5xl font-extrabold text-white tracking-tight mb-2">Product Inventory</h1>
@@ -143,7 +143,7 @@ function ShopProducts() {
            </div>
            <button
              onClick={() => setIsModalOpen(true)}
-             className="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 border border-transparent text-sm font-extrabold rounded-xl text-white bg-gradient-to-r from-primary-600 to-indigo-600 hover:from-primary-500 hover:to-indigo-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all"
+             className="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 border border-transparent text-sm font-extrabold rounded-xl text-white bg-gradient-to-r from-primary-600 to-primary-600 hover:from-primary-500 hover:to-primary-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all"
            >
              <PlusIcon className="-ml-1 mr-2 h-5 w-5" />
              Register New Item
@@ -401,7 +401,7 @@ function AddEditProductModal({ isOpen, onClose, shopId, product }) {
                {/* Column 2: Media & Extra */}
                <div className="space-y-6">
                  <div className="bg-white p-6 rounded-2xl border border-secondary-200 shadow-sm relative overflow-hidden h-[280px] flex flex-col">
-                    <div className="absolute top-0 left-0 w-1.5 h-full bg-purple-500 rounded-full"></div>
+                    <div className="absolute top-0 left-0 w-1.5 h-full bg-primary-500 rounded-full"></div>
                     <label className="block text-xs font-extrabold text-secondary-500 uppercase tracking-widest mb-4 flex items-center flex-shrink-0">
                        <PhotoIcon className="h-4 w-4 mr-2" /> Visual Assets
                     </label>
@@ -417,8 +417,8 @@ function AddEditProductModal({ isOpen, onClose, shopId, product }) {
                            </div>
                          ))}
                          {imagePreviews.length < 5 && (
-                           <label className="aspect-square border-2 border-dashed border-purple-200 bg-purple-50 rounded-xl flex items-center justify-center cursor-pointer hover:bg-purple-100 hover:border-purple-300 transition-colors">
-                             <PhotoIcon className="h-6 w-6 text-purple-400" />
+                           <label className="aspect-square border-2 border-dashed border-primary-200 bg-primary-50 rounded-xl flex items-center justify-center cursor-pointer hover:bg-primary-100 hover:border-primary-300 transition-colors">
+                             <PhotoIcon className="h-6 w-6 text-primary-400" />
                              <input type="file" multiple accept="image/*" className="hidden" onChange={handleImageChange} />
                            </label>
                          )}
@@ -453,7 +453,7 @@ function AddEditProductModal({ isOpen, onClose, shopId, product }) {
           <button type="button" onClick={onClose} className="mr-4 px-6 py-2.5 text-sm font-bold text-secondary-600 hover:bg-secondary-50 rounded-xl transition-colors">
             Discard Entry
           </button>
-          <button type="submit" form="product-form" disabled={saveMutation.isLoading || (!product && imagePreviews.length === 0)} className="px-8 py-2.5 bg-gradient-to-r from-primary-600 to-indigo-600 text-white text-sm font-extrabold rounded-xl shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all disabled:opacity-50 border border-primary-500">
+          <button type="submit" form="product-form" disabled={saveMutation.isLoading || (!product && imagePreviews.length === 0)} className="px-8 py-2.5 bg-gradient-to-r from-primary-600 to-primary-600 text-white text-sm font-extrabold rounded-xl shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all disabled:opacity-50 border border-primary-500">
             {saveMutation.isLoading ? 'Processing...' : 'Write to Database'}
           </button>
         </div>

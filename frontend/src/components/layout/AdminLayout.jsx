@@ -10,7 +10,6 @@ import {
   ArrowRightOnRectangleIcon,
   Bars3Icon,
   XMarkIcon,
-  ShoppingBagIcon,
   GlobeAltIcon,
   Squares2X2Icon,
 } from '@heroicons/react/24/outline';
@@ -24,10 +23,10 @@ const AdminLayout = () => {
   const navigate = useNavigate();
 
   const navigation = [
-    { name: 'Dashboard', href: '/admin/dashboard', icon: HomeIcon, color: 'from-blue-500 to-cyan-500', matchPaths: ['/admin/dashboard'] },
-    { name: 'Catalog', href: '/admin/catalog', icon: Squares2X2Icon, color: 'from-primary-500 to-indigo-600', matchPaths: ['/admin/catalog'] },
-    { name: 'Analytics', href: '/admin/analytics', icon: ChartBarIcon, color: 'from-indigo-500 to-blue-500', matchPaths: ['/admin/analytics'] },
-    { name: 'Users', href: '/admin/users', icon: UsersIcon, color: 'from-purple-500 to-pink-500', matchPaths: ['/admin/users'] },
+    { name: 'Dashboard', href: '/admin/dashboard', icon: HomeIcon, color: 'from-primary-500 to-primary-700', matchPaths: ['/admin/dashboard'] },
+    { name: 'Catalog', href: '/admin/catalog', icon: Squares2X2Icon, color: 'from-primary-400 to-primary-600', matchPaths: ['/admin/catalog'] },
+    { name: 'Analytics', href: '/admin/analytics', icon: ChartBarIcon, color: 'from-primary-600 to-primary-800', matchPaths: ['/admin/analytics'] },
+    { name: 'Users', href: '/admin/users', icon: UsersIcon, color: 'from-primary-300 to-primary-500', matchPaths: ['/admin/users'] },
     { name: 'Shop Verification', href: '/admin/shops-verification', icon: BuildingStorefrontIcon, color: 'from-emerald-500 to-teal-500', matchPaths: ['/admin/shops-verification'] },
     { name: 'Audit Logs', href: '/admin/audit-logs', icon: ClipboardDocumentListIcon, color: 'from-amber-500 to-orange-500', matchPaths: ['/admin/audit-logs'] },
     { name: 'System Health', href: '/admin/system-health', icon: ChartBarIcon, color: 'from-rose-500 to-red-500', matchPaths: ['/admin/system-health'] },
@@ -47,13 +46,10 @@ const AdminLayout = () => {
     <>
       {/* Logo */}
       <div className="h-16 flex items-center justify-between px-5 shrink-0">
-        <Link to="/" className="flex items-center space-x-2.5 group">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary-400 to-purple-500 flex items-center justify-center shadow-lg shadow-primary-500/30">
-            <ShoppingBagIcon className="h-5 w-5 text-white" />
+        <Link to="/" className="flex items-center">
+          <div className="rounded-2xl overflow-hidden shadow-lg">
+            <img src="/shopnear-logo.png" alt="ShopNear" className="h-10 w-10 object-cover" />
           </div>
-          <span className="text-xl font-extrabold tracking-tight text-white">
-            Shop<span className="text-primary-300">Near</span>
-          </span>
         </Link>
         <button onClick={() => setSidebarOpen(false)} className="lg:hidden text-secondary-400 hover:text-white transition-colors">
           <XMarkIcon className="h-6 w-6" />

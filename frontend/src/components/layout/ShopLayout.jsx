@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate, Outlet } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   BuildingStorefrontIcon,
-  ShoppingBagIcon,
   ClipboardDocumentListIcon,
   CreditCardIcon,
   ArrowRightOnRectangleIcon,
@@ -38,7 +37,7 @@ const ShopLayout = () => {
   const shopNavItems = shopId ? [
     { href: `/dashboard/shop/${shopId}/inventory`, icon: ClipboardDocumentListIcon, label: 'Inventory', color: 'from-amber-500 to-orange-500' },
     { href: `/dashboard/shop/${shopId}/orders`, icon: ShoppingBagIcon, label: 'Orders', color: 'from-emerald-500 to-teal-500', badgeCount: summary.orders },
-    { href: `/dashboard/shop/${shopId}/credit-accounts`, icon: CreditCardIcon, label: 'Customer Credit', color: 'from-sky-500 to-blue-600', badgeCount: summary.customerCredit },
+    { href: `/dashboard/shop/${shopId}/credit-accounts`, icon: CreditCardIcon, label: 'Customer Credit', color: 'from-primary-500 to-primary-700', badgeCount: summary.customerCredit },
   ] : [];
 
   const NavLink = ({ href, icon: Icon, label, color, badgeCount, onClick }) => {
@@ -93,13 +92,10 @@ const ShopLayout = () => {
     <>
       {/* Logo */}
       <div className="h-16 flex items-center justify-between px-5 shrink-0">
-        <Link to="/" className="flex items-center space-x-2.5">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary-400 to-purple-500 flex items-center justify-center shadow-lg shadow-primary-500/30">
-            <ShoppingBagIcon className="h-5 w-5 text-white" />
+        <Link to="/" className="flex items-center">
+          <div className="rounded-2xl overflow-hidden shadow-lg">
+            <img src="/shopnear-logo.png" alt="ShopNear" className="h-10 w-10 object-cover" />
           </div>
-          <span className="text-xl font-extrabold tracking-tight text-white">
-            Shop<span className="text-primary-300">Near</span>
-          </span>
         </Link>
         <button onClick={() => setSidebarOpen(false)} className="lg:hidden text-secondary-400 hover:text-white transition-colors">
           <XMarkIcon className="h-6 w-6" />
@@ -108,10 +104,10 @@ const ShopLayout = () => {
 
       {/* Seller badge */}
       <div className="px-5 mb-4">
-        <div className="px-3 py-2 rounded-xl bg-purple-500/10 border border-purple-500/20">
+        <div className="px-3 py-2 rounded-xl bg-primary-500/10 border border-primary-500/20">
           <div className="flex items-center space-x-2">
-            <div className="w-2 h-2 rounded-full bg-purple-400 animate-pulse" />
-            <span className="text-xs font-bold text-purple-400 uppercase tracking-widest">Seller Portal</span>
+            <div className="w-2 h-2 rounded-full bg-primary-400 animate-pulse" />
+            <span className="text-xs font-bold text-primary-400 uppercase tracking-widest">Seller Portal</span>
           </div>
         </div>
       </div>
@@ -126,14 +122,14 @@ const ShopLayout = () => {
               href="/dashboard/my-shops"
               icon={BuildingStorefrontIcon}
               label="My Shops"
-              color="from-primary-500 to-purple-500"
+              color="from-primary-500 to-primary-700"
               onClick={() => setSidebarOpen(false)}
             />
             <NavLink
               href="/dashboard/my-services"
               icon={WrenchScrewdriverIcon}
               label="My Services"
-              color="from-purple-500 to-pink-500"
+              color="from-primary-400 to-primary-600"
               badgeCount={summary.services}
               onClick={() => setSidebarOpen(false)}
             />
@@ -173,7 +169,7 @@ const ShopLayout = () => {
           <ThemeToggleButton variant="sidebar" />
         </div>
         <div className="flex items-center space-x-3 px-2 mb-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-400 to-pink-500 flex items-center justify-center text-white font-bold text-sm shadow-lg shadow-purple-500/30">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-400 to-primary-700 flex items-center justify-center text-white font-bold text-sm shadow-lg shadow-primary-500/30">
             {user?.fullName?.charAt(0)?.toUpperCase() || 'S'}
           </div>
           <div className="flex-1 min-w-0">
@@ -247,7 +243,7 @@ const ShopLayout = () => {
           <div className="flex items-center space-x-3">
             <Link
               to="/dashboard/create-shop"
-              className="inline-flex items-center space-x-2 px-5 py-2.5 bg-gradient-to-r from-primary-500 to-purple-600 rounded-xl text-white text-sm font-semibold shadow-lg shadow-primary-500/25 hover:shadow-primary-500/40 transition-all duration-300"
+              className="inline-flex items-center space-x-2 px-5 py-2.5 bg-gradient-to-r from-primary-500 to-primary-700 rounded-xl text-white text-sm font-semibold shadow-lg shadow-primary-500/25 hover:shadow-primary-500/40 transition-all duration-300"
             >
               <PlusCircleIcon className="h-4.5 w-4.5" style={{ width: '18px', height: '18px' }} />
               <span className="hidden sm:inline">Add New Shop</span>

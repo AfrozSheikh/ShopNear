@@ -32,7 +32,7 @@ const TermsOfService = () => {
   return (
     <div className="min-h-screen bg-secondary-50">
       {/* Hero */}
-      <section className="bg-gradient-to-br from-secondary-900 via-primary-900 to-purple-900 text-white py-16">
+      <section className="bg-gradient-to-br from-secondary-900 via-primary-900 to-primary-900 text-white py-16">
         <div className="container-custom text-center">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
             <div className="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-white/10 border border-white/10 text-sm text-white/70 mb-4">

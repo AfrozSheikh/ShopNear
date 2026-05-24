@@ -51,7 +51,7 @@ function Notifications() {
       case 'order_placed':
       case 'order_confirmed':
       case 'order_delivered':
-        return <ShoppingBagIcon className="h-5 w-5 text-blue-500" />;
+        return <ShoppingBagIcon className="h-5 w-5 text-primary-500" />;
       case 'payment_success':
         return <CurrencyRupeeIcon className="h-5 w-5 text-green-500" />;
       case 'payment_failed':
@@ -63,7 +63,7 @@ function Notifications() {
       case 'order_cancelled':
         return <XCircleIcon className="h-5 w-5 text-red-500" />;
       case 'order_out_for_delivery':
-        return <TruckIcon className="h-5 w-5 text-purple-500" />;
+        return <TruckIcon className="h-5 w-5 text-primary-500" />;
       default:
         return <BellIcon className="h-5 w-5 text-gray-500" />;
     }
@@ -82,7 +82,7 @@ function Notifications() {
       case 'order_cancelled':
         return 'bg-red-50 border-red-200';
       case 'order_out_for_delivery':
-        return 'bg-purple-50 border-purple-200';
+        return 'bg-primary-50 border-primary-200';
       default:
         return 'bg-gray-50 border-gray-200';
     }
@@ -91,7 +91,7 @@ function Notifications() {
   if (isLoading) {
     return (
       <div className="flex justify-center items-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
       </div>
     );
   }
@@ -108,7 +108,7 @@ function Notifications() {
               <BellIcon className="h-6 w-6 text-gray-400 mr-2" />
               <h1 className="text-2xl font-semibold text-gray-900">Notifications</h1>
               {unreadCount > 0 && (
-                <span className="ml-3 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                <span className="ml-3 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-100 text-primary-800">
                   {unreadCount} unread
                 </span>
               )}
@@ -116,7 +116,7 @@ function Notifications() {
             {unreadCount > 0 && (
               <button
                 onClick={() => markAllAsReadMutation.mutate()}
-                className="text-sm text-blue-600 hover:text-blue-800"
+                className="text-sm text-primary-600 hover:text-primary-800"
               >
                 Mark all as read
               </button>
@@ -129,7 +129,7 @@ function Notifications() {
               onClick={() => setFilter('all')}
               className={`px-3 py-1 text-sm font-medium rounded-md ${
                 filter === 'all'
-                  ? 'bg-blue-100 text-blue-800'
+                  ? 'bg-primary-100 text-primary-800'
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
               }`}
             >
@@ -139,7 +139,7 @@ function Notifications() {
               onClick={() => setFilter('order')}
               className={`px-3 py-1 text-sm font-medium rounded-md ${
                 filter === 'order'
-                  ? 'bg-blue-100 text-blue-800'
+                  ? 'bg-primary-100 text-primary-800'
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
               }`}
             >
@@ -149,7 +149,7 @@ function Notifications() {
               onClick={() => setFilter('payment')}
               className={`px-3 py-1 text-sm font-medium rounded-md ${
                 filter === 'payment'
-                  ? 'bg-blue-100 text-blue-800'
+                  ? 'bg-primary-100 text-primary-800'
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
               }`}
             >
@@ -159,7 +159,7 @@ function Notifications() {
               onClick={() => setFilter('shop')}
               className={`px-3 py-1 text-sm font-medium rounded-md ${
                 filter === 'shop'
-                  ? 'bg-blue-100 text-blue-800'
+                  ? 'bg-primary-100 text-primary-800'
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
               }`}
             >
@@ -182,7 +182,7 @@ function Notifications() {
             data?.notifications?.map((notification) => (
               <div
                 key={notification._id}
-                className={`px-6 py-4 ${!notification.read ? 'bg-blue-50' : ''} hover:bg-gray-50 transition-colors duration-150`}
+                className={`px-6 py-4 ${!notification.read ? 'bg-primary-50' : ''} hover:bg-gray-50 transition-colors duration-150`}
                 onClick={() => !notification.read && markAsReadMutation.mutate(notification._id)}
               >
                 <div className="flex items-start space-x-3">
@@ -214,7 +214,7 @@ function Notifications() {
                   </div>
                   {!notification.read && (
                     <div className="flex-shrink-0">
-                      <span className="inline-block h-2 w-2 rounded-full bg-blue-600"></span>
+                      <span className="inline-block h-2 w-2 rounded-full bg-primary-600"></span>
                     </div>
                   )}
                 </div>

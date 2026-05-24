@@ -274,7 +274,7 @@ const ProductDetails = () => {
             )}
 
             {/* Price card */}
-            <div className="bg-gradient-to-br from-primary-50 to-purple-50 rounded-2xl p-5 border border-primary-100">
+            <div className="bg-gradient-to-br from-primary-50 to-primary-50 rounded-2xl p-5 border border-primary-100">
               <div className="flex items-baseline gap-3 mb-1">
                 <span className="text-3xl font-extrabold text-primary-600">{formatCurrency(product.price)}</span>
                 {product.mrp > product.price && (
@@ -388,7 +388,7 @@ const ProductDetails = () => {
               whileHover={product.isInStock ? { scale: 1.02 } : {}}
               whileTap={product.isInStock ? { scale: 0.98 } : {}}
               className="w-full py-4 rounded-2xl font-bold text-lg flex items-center justify-center gap-3 transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-60
-                bg-gradient-to-r from-primary-600 to-purple-600 text-white shadow-lg shadow-primary-500/30 hover:shadow-xl hover:shadow-primary-500/40"
+                bg-gradient-to-r from-primary-600 to-primary-600 text-white shadow-lg shadow-primary-500/30 hover:shadow-xl hover:shadow-primary-500/40"
             >
               <ShoppingCartIcon className="h-6 w-6" />
               {product.isInStock ? `Add ${quantity > 1 ? `${quantity} Items` : 'to Cart'}` : 'Out of Stock'}

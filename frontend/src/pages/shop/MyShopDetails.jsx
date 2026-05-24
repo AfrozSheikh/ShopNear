@@ -248,10 +248,10 @@ const MyShopDetails = () => {
   const images = shop.images?.length > 0 ? shop.images : [];
 
   const quickActions = [
-    { to: `/dashboard/shop/${shopId}/create-product`, label: 'Add Inventory', icon: CubeTransparentIcon, from: 'from-blue-50', to_c: 'to-indigo-50', text: 'text-indigo-700', border: 'border-indigo-100', hover: 'hover:from-blue-100 hover:to-indigo-100' },
-    { to: `/dashboard/shop/${shopId}/inventory`, label: 'Inventory', count: products.length, icon: ClipboardDocumentListIcon, from: 'from-purple-50', to_c: 'to-fuchsia-50', text: 'text-purple-700', border: 'border-purple-100', hover: 'hover:from-purple-100 hover:to-fuchsia-100' },
+    { to: `/dashboard/shop/${shopId}/create-product`, label: 'Add Inventory', icon: CubeTransparentIcon, from: 'from-primary-50', to_c: 'to-primary-50', text: 'text-primary-700', border: 'border-primary-100', hover: 'hover:from-primary-100 hover:to-primary-100' },
+    { to: `/dashboard/shop/${shopId}/inventory`, label: 'Inventory', count: products.length, icon: ClipboardDocumentListIcon, from: 'from-primary-50', to_c: 'to-fuchsia-50', text: 'text-primary-700', border: 'border-primary-100', hover: 'hover:from-primary-100 hover:to-fuchsia-100' },
     { to: `/dashboard/shop/${shopId}/orders`, label: 'Orders', icon: ChartBarIcon, badgeCount: pendingSummary.orders, from: 'from-emerald-50', to_c: 'to-teal-50', text: 'text-emerald-700', border: 'border-emerald-100', hover: 'hover:from-emerald-100 hover:to-teal-100' },
-    { to: `/dashboard/shop/${shopId}/credit-accounts`, label: 'Customer Credit', icon: CreditCardIcon, badgeCount: pendingSummary.customerCredit, from: 'from-sky-50', to_c: 'to-blue-50', text: 'text-sky-700', border: 'border-sky-100', hover: 'hover:from-sky-100 hover:to-blue-100' },
+    { to: `/dashboard/shop/${shopId}/credit-accounts`, label: 'Customer Credit', icon: CreditCardIcon, badgeCount: pendingSummary.customerCredit, from: 'from-sky-50', to_c: 'to-primary-50', text: 'text-sky-700', border: 'border-sky-100', hover: 'hover:from-sky-100 hover:to-primary-100' },
     { to: `/dashboard/shop/${shopId}/services`, label: 'Services', icon: WrenchScrewdriverIcon, badgeCount: pendingSummary.services, from: 'from-orange-50', to_c: 'to-amber-50', text: 'text-orange-700', border: 'border-orange-100', hover: 'hover:from-orange-100 hover:to-amber-100' },
     { to: `/dashboard/shop/${shopId}/appointments`, label: 'Appointments', icon: CalendarDaysIcon, badgeCount: pendingSummary.appointments, from: 'from-pink-50', to_c: 'to-rose-50', text: 'text-pink-700', border: 'border-pink-100', hover: 'hover:from-pink-100 hover:to-rose-100' },
   ];
@@ -265,7 +265,7 @@ const MyShopDetails = () => {
       <div className="hero-gradient relative border-b border-white/10 pb-32 pt-8">
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-10 right-[10%] w-64 h-64 bg-primary-500/20 rounded-full blur-3xl animate-float" />
-          <div className="absolute bottom-[-10%] left-[15%] w-72 h-72 bg-purple-500/20 rounded-full blur-3xl animate-float-slow" />
+          <div className="absolute bottom-[-10%] left-[15%] w-72 h-72 bg-primary-500/20 rounded-full blur-3xl animate-float-slow" />
           <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '32px 32px' }} />
         </div>
 
@@ -327,7 +327,7 @@ const MyShopDetails = () => {
           </Link>
           <button
             onClick={() => setShowQrModal(true)}
-            className="inline-flex items-center px-5 py-2.5 bg-white text-violet-600 font-bold text-sm rounded-xl border border-violet-200 hover:bg-violet-50 hover:border-violet-300 transition-all shadow-sm"
+            className="inline-flex items-center px-5 py-2.5 bg-white text-primary-600 font-bold text-sm rounded-xl border border-violet-200 hover:bg-primary-50 hover:border-violet-300 transition-all shadow-sm"
           >
             <QrCodeIcon className="h-4 w-4 mr-2" /> Print QR Code
           </button>
@@ -471,7 +471,7 @@ const MyShopDetails = () => {
               className="bg-white rounded-2xl border border-secondary-100 shadow-sm p-6"
             >
               <div className="flex items-center space-x-2 mb-4">
-                <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-md">
+                <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-md">
                   <ClockIcon className="h-4 w-4 text-white" />
                 </div>
                 <h2 className="font-bold text-secondary-900 text-sm">Business Hours</h2>
@@ -579,8 +579,8 @@ const MyShopDetails = () => {
 
                 {shop.email && (
                   <div className="flex items-start gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-purple-50 flex items-center justify-center flex-shrink-0">
-                      <EnvelopeIcon className="h-5 w-5 text-purple-600" />
+                    <div className="w-9 h-9 rounded-xl bg-primary-50 flex items-center justify-center flex-shrink-0">
+                      <EnvelopeIcon className="h-5 w-5 text-primary-600" />
                     </div>
                     <div>
                       <p className="text-xs font-semibold text-secondary-500 uppercase tracking-wider">Email</p>
@@ -643,7 +643,7 @@ const MyShopDetails = () => {
                 <h3 className="font-bold text-secondary-900 mb-4 text-sm uppercase tracking-wider">Performance</h3>
                 <div className="space-y-3">
                   {[
-                    { label: 'Total Products', value: shop.statistics.totalProducts || 0, color: 'text-indigo-600', bg: 'bg-indigo-50' },
+                    { label: 'Total Products', value: shop.statistics.totalProducts || 0, color: 'text-primary-600', bg: 'bg-primary-50' },
                     { label: 'Orders Today', value: shop.statistics.todayOrders || 0, color: 'text-emerald-600', bg: 'bg-emerald-50' },
                     { label: 'Pending Orders', value: shop.statistics.pendingOrders || 0, color: 'text-amber-600', bg: 'bg-amber-50' },
                     { label: 'Low Stock Items', value: shop.statistics.lowStockItems || 0, color: 'text-red-600', bg: 'bg-red-50' },
@@ -711,8 +711,8 @@ const MyShopDetails = () => {
               onClick={(e) => e.stopPropagation()}
             >
               {/* decorative blobs */}
-              <div className="absolute -top-16 -right-16 w-48 h-48 bg-violet-100 rounded-full blur-3xl opacity-60 pointer-events-none" />
-              <div className="absolute -bottom-12 -left-12 w-40 h-40 bg-indigo-100 rounded-full blur-3xl opacity-50 pointer-events-none" />
+              <div className="absolute -top-16 -right-16 w-48 h-48 bg-primary-100 rounded-full blur-3xl opacity-60 pointer-events-none" />
+              <div className="absolute -bottom-12 -left-12 w-40 h-40 bg-primary-100 rounded-full blur-3xl opacity-50 pointer-events-none" />
 
               {/* close btn */}
               <button
@@ -724,7 +724,7 @@ const MyShopDetails = () => {
 
               {/* header */}
               <div className="relative z-10 text-center mb-6">
-                <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-500 to-indigo-600 shadow-lg shadow-violet-200 mb-3">
+                <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-primary-500 to-primary-600 shadow-lg shadow-violet-200 mb-3">
                   <QrCodeIcon className="h-6 w-6 text-white" />
                 </div>
                 <h3 className="text-xl font-extrabold text-secondary-900">Shop QR Code</h3>
@@ -734,7 +734,7 @@ const MyShopDetails = () => {
               {/* QR Code */}
               <div
                 ref={qrRef}
-                className="relative z-10 flex flex-col items-center bg-gradient-to-b from-violet-50 to-indigo-50 rounded-2xl p-6 border border-violet-100 mb-6"
+                className="relative z-10 flex flex-col items-center bg-gradient-to-b from-primary-50 to-primary-50 rounded-2xl p-6 border border-violet-100 mb-6"
               >
                 <QRCodeSVG
                   value={shopPublicUrl}
@@ -765,7 +765,7 @@ const MyShopDetails = () => {
                 </button>
                 <button
                   onClick={handlePrintQr}
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-bold text-sm rounded-xl hover:from-violet-700 hover:to-indigo-700 transition-all shadow-md shadow-violet-200"
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-primary-600 to-primary-600 text-white font-bold text-sm rounded-xl hover:from-primary-700 hover:to-primary-700 transition-all shadow-md shadow-violet-200"
                 >
                   <PrinterIcon className="h-4 w-4" /> Print
                 </button>

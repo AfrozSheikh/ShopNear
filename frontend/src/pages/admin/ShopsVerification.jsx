@@ -270,7 +270,7 @@ const ShopsVerification = () => {
                           setSelectedShop(shop);
                           setShowDetailsModal(true);
                         }}
-                        className="w-full lg:w-auto px-6 py-3 bg-gradient-to-r from-primary-50 to-purple-50 hover:from-primary-600 hover:to-purple-600 text-primary-700 hover:text-white font-extrabold rounded-xl transition-all flex items-center justify-center shadow-sm"
+                        className="w-full lg:w-auto px-6 py-3 bg-gradient-to-r from-primary-50 to-primary-50 hover:from-primary-600 hover:to-primary-600 text-primary-700 hover:text-white font-extrabold rounded-xl transition-all flex items-center justify-center shadow-sm"
                       >
                         <EyeIcon className="h-5 w-5 mr-2" />
                         Explore Application
@@ -384,9 +384,9 @@ const ShopsVerification = () => {
                        
                        {/* Basic Information */}
                        <div className="bg-white p-6 rounded-2xl border border-secondary-200 shadow-sm relative overflow-hidden">
-                         <div className="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-blue-500 to-indigo-600"></div>
+                         <div className="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-primary-500 to-primary-600"></div>
                          <h3 className="text-xs font-extrabold text-secondary-900 uppercase tracking-widest mb-5 flex items-center border-b border-secondary-100 pb-3">
-                           <BuildingStorefrontIcon className="h-5 w-5 mr-2 text-blue-500" />
+                           <BuildingStorefrontIcon className="h-5 w-5 mr-2 text-primary-500" />
                            Business Enterprise Details
                          </h3>
                          <div className="space-y-5">
@@ -453,16 +453,16 @@ const ShopsVerification = () => {
                        
                        {/* Owner Information */}
                        <div className="bg-white p-6 rounded-2xl border border-secondary-200 shadow-sm relative overflow-hidden">
-                         <div className="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-purple-500 to-pink-600"></div>
+                         <div className="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-primary-500 to-pink-600"></div>
                          <h3 className="text-xs font-extrabold text-secondary-900 uppercase tracking-widest mb-5 flex items-center border-b border-secondary-100 pb-3">
-                           <UserCircleIcon className="h-5 w-5 mr-2 text-purple-500" />
+                           <UserCircleIcon className="h-5 w-5 mr-2 text-primary-500" />
                            Proprietor Credentials
                          </h3>
                          <div className="space-y-5">
                            <div>
                              <p className="text-[10px] font-bold text-secondary-400 uppercase tracking-widest mb-1.5">Authorized Signatory</p>
                              <div className="flex items-center space-x-3 bg-secondary-50 p-3 rounded-xl border border-secondary-100">
-                                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-400 to-pink-500 flex items-center justify-center text-white font-extrabold shadow-inner">
+                                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-400 to-pink-500 flex items-center justify-center text-white font-extrabold shadow-inner">
                                    {selectedShop.owner?.fullName?.charAt(0) || '?'}
                                 </div>
                                 <p className="text-base font-extrabold text-secondary-900">{selectedShop.owner?.fullName}</p>
@@ -596,13 +596,13 @@ const ShopsVerification = () => {
 
                   {/* Home Service */}
                   {selectedShop.isHomeServiceAvailable && (
-                    <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-4 rounded-2xl border border-indigo-100 flex items-center space-x-3">
-                      <div className="w-10 h-10 rounded-xl bg-indigo-100 flex items-center justify-center flex-shrink-0">
-                        <WrenchScrewdriverIcon className="h-5 w-5 text-indigo-600" />
+                    <div className="bg-gradient-to-r from-primary-50 to-primary-50 p-4 rounded-2xl border border-primary-100 flex items-center space-x-3">
+                      <div className="w-10 h-10 rounded-xl bg-primary-100 flex items-center justify-center flex-shrink-0">
+                        <WrenchScrewdriverIcon className="h-5 w-5 text-primary-600" />
                       </div>
                       <div>
-                        <p className="font-extrabold text-indigo-900 text-sm">Home / Field Service Capability</p>
-                        <p className="text-xs font-medium text-indigo-600/80">This shop offers on-site service at customer locations</p>
+                        <p className="font-extrabold text-primary-900 text-sm">Home / Field Service Capability</p>
+                        <p className="text-xs font-medium text-primary-600/80">This shop offers on-site service at customer locations</p>
                       </div>
                     </div>
                   )}

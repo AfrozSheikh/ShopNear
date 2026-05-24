@@ -72,7 +72,7 @@ const MyServices = () => {
         </div>
         <Link
           to="/dashboard/create-service"
-          className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl hover:opacity-90 font-semibold shadow-sm shadow-purple-500/20 transition-all"
+          className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-primary-600 to-pink-600 text-white rounded-xl hover:opacity-90 font-semibold shadow-sm shadow-primary-500/20 transition-all"
         >
           <PlusIcon className="h-5 w-5" />
           <span className="hidden sm:inline">Add Service</span>
@@ -95,7 +95,7 @@ const MyServices = () => {
           </p>
           <Link
             to="/dashboard/create-service"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl hover:opacity-90 font-semibold"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-primary-600 to-pink-600 text-white rounded-xl hover:opacity-90 font-semibold"
           >
             <PlusIcon className="h-5 w-5" />
             Add Your First Service
@@ -128,7 +128,7 @@ const MyServices = () => {
                 <div className="p-5">
                 <div className="flex justify-between items-start mb-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center text-purple-500 shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-primary-50 flex items-center justify-center text-primary-500 shrink-0">
                       <Icon size={18} />
                     </div>
                     <div>
@@ -150,11 +150,11 @@ const MyServices = () => {
                 {/* Shop tag or Standalone badge */}
                 <div className="mb-3">
                   {service.shop ? (
-                    <span className="inline-flex items-center gap-1 text-xs bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full font-medium">
+                    <span className="inline-flex items-center gap-1 text-xs bg-primary-50 text-primary-600 px-2 py-0.5 rounded-full font-medium">
                       🏪 {service.shop.name}
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 text-xs bg-purple-50 text-purple-600 px-2 py-0.5 rounded-full font-medium">
+                    <span className="inline-flex items-center gap-1 text-xs bg-primary-50 text-primary-600 px-2 py-0.5 rounded-full font-medium">
                       ✦ Standalone
                     </span>
                   )}

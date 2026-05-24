@@ -182,7 +182,7 @@ const StandaloneBookingFlow = () => {
           </button>
           <div className="bg-white rounded-2xl p-5 border border-secondary-100 shadow-sm">
             <div className="flex items-start gap-4">
-              <div className="w-14 h-14 bg-purple-100 rounded-2xl flex items-center justify-center text-purple-600 flex-shrink-0">
+              <div className="w-14 h-14 bg-primary-100 rounded-2xl flex items-center justify-center text-primary-600 flex-shrink-0">
                 <CatIcon size={22} />
               </div>
               <div className="flex-1">

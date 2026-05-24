@@ -23,11 +23,11 @@ import toast from 'react-hot-toast';
 const SERVICE_CATEGORIES = [
   { value: 'salon',       label: 'Salon & Beauty', Icon: FaScissors,          color: 'bg-fuchsia-50 text-fuchsia-600 border-fuchsia-100' },
   { value: 'repair',      label: 'Repair',          Icon: FaWrench,            color: 'bg-amber-50 text-amber-600 border-amber-100' },
-  { value: 'tailoring',   label: 'Tailoring',       Icon: FaShirt,             color: 'bg-purple-50 text-purple-600 border-purple-100' },
+  { value: 'tailoring',   label: 'Tailoring',       Icon: FaShirt,             color: 'bg-primary-50 text-primary-600 border-primary-100' },
   { value: 'electrical',  label: 'Electrical',      Icon: FaBolt,              color: 'bg-yellow-50 text-yellow-600 border-yellow-100' },
-  { value: 'plumbing',    label: 'Plumbing',        Icon: FaDroplet,           color: 'bg-blue-50 text-blue-600 border-blue-100' },
+  { value: 'plumbing',    label: 'Plumbing',        Icon: FaDroplet,           color: 'bg-primary-50 text-primary-600 border-primary-100' },
   { value: 'cleaning',    label: 'Cleaning',        Icon: FaBroom,             color: 'bg-teal-50 text-teal-600 border-teal-100' },
-  { value: 'tutoring',    label: 'Tutoring',        Icon: FaBook,              color: 'bg-indigo-50 text-indigo-600 border-indigo-100' },
+  { value: 'tutoring',    label: 'Tutoring',        Icon: FaBook,              color: 'bg-primary-50 text-primary-600 border-primary-100' },
   { value: 'healthcare',  label: 'Healthcare',      Icon: FaHeartPulse,        color: 'bg-rose-50 text-rose-600 border-rose-100' },
   { value: 'fitness',     label: 'Fitness',         Icon: FaDumbbell,          color: 'bg-orange-50 text-orange-600 border-orange-100' },
   { value: 'photography', label: 'Photography',     Icon: FaCamera,            color: 'bg-emerald-50 text-emerald-600 border-emerald-100' },
@@ -177,7 +177,7 @@ const ServiceBannerSlider = ({ services, navigate }) => {
                     onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
                   />
                 ) : (
-                  <div className="w-full h-full bg-gradient-to-br from-violet-700 to-purple-900 flex items-center justify-center">
+                  <div className="w-full h-full bg-gradient-to-br from-primary-700 to-primary-900 flex items-center justify-center">
                     {catInfo?.Icon && React.createElement(catInfo.Icon, { size: 72, className: 'text-white/20' })}
                   </div>
                 )}
@@ -215,7 +215,7 @@ const ServiceBannerSlider = ({ services, navigate }) => {
                             <span className="text-white font-bold text-sm">{service.rating.toFixed(1)}</span>
                           </div>
                         )}
-                        <div className="bg-violet-600/90 backdrop-blur-md px-3 py-1.5 rounded-full shadow">
+                        <div className="bg-primary-600/90 backdrop-blur-md px-3 py-1.5 rounded-full shadow">
                           <span className="text-white font-bold text-sm">₹{ep?.toLocaleString('en-IN')}</span>
                         </div>
                       </div>
@@ -268,7 +268,7 @@ const CompactServiceCard = ({ service, onClick }) => {
       onClick={onClick}
       style={{ width: 200 }}
     >
-      <div className="relative h-36 overflow-hidden bg-gradient-to-br from-violet-50 to-purple-100">
+      <div className="relative h-36 overflow-hidden bg-gradient-to-br from-primary-50 to-primary-100">
         {service.images?.[0]?.url ? (
           <img
             src={service.images[0].url}
@@ -277,7 +277,7 @@ const CompactServiceCard = ({ service, onClick }) => {
             onError={(e) => { e.target.onerror = null; }}
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-purple-200">
+          <div className="w-full h-full flex items-center justify-center text-primary-200">
             {catInfo.Icon && React.createElement(catInfo.Icon, { size: 40 })}
           </div>
         )}
@@ -307,7 +307,7 @@ const CompactServiceCard = ({ service, onClick }) => {
           <ClockIcon className="h-3 w-3 flex-shrink-0" />
           <span>{service.durationMinutes} min</span>
         </div>
-        <p className="text-violet-600 font-extrabold text-[13px] mt-1">₹{ep?.toLocaleString('en-IN')}</p>
+        <p className="text-primary-600 font-extrabold text-[13px] mt-1">₹{ep?.toLocaleString('en-IN')}</p>
       </div>
     </motion.div>
   );
@@ -316,7 +316,7 @@ const CompactServiceCard = ({ service, onClick }) => {
 /* ─── Skeleton ───────────────────────────────────────────────── */
 const SkeletonCompact = () => (
   <div className="rounded-2xl overflow-hidden border border-secondary-100 animate-pulse bg-white flex-shrink-0" style={{ width: 200 }}>
-    <div className="h-36 bg-violet-50" />
+    <div className="h-36 bg-primary-50" />
     <div className="p-2.5 space-y-1.5">
       <div className="h-3 bg-secondary-100 rounded-lg w-4/5" />
       <div className="h-2.5 bg-secondary-100 rounded-lg w-3/5" />
@@ -482,7 +482,7 @@ const AllServices = () => {
         <div className="container-custom">
           <Reveal>
             <div className="mb-5">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-50 text-violet-700 text-xs font-semibold uppercase tracking-wider mb-1.5">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-semibold uppercase tracking-wider mb-1.5">
                 <WrenchScrewdriverIcon className="h-3.5 w-3.5" /> Services
               </span>
               <h2 className="text-2xl font-extrabold text-secondary-900">Browse by Category</h2>
@@ -494,7 +494,7 @@ const AllServices = () => {
             <Reveal delay={0.05}>
               <div className="flex gap-2 overflow-x-hidden pb-1">
                 {[1, 2, 3, 4, 5].map((i) => (
-                  <div key={i} className="flex-shrink-0 h-9 w-28 rounded-full bg-violet-50 animate-pulse" />
+                  <div key={i} className="flex-shrink-0 h-9 w-28 rounded-full bg-primary-50 animate-pulse" />
                 ))}
               </div>
             </Reveal>
@@ -533,8 +533,8 @@ const AllServices = () => {
       {/* Empty state */}
       {!loading && allServices.length === 0 && (
         <div className="container-custom py-24 text-center">
-          <div className="inline-flex items-center justify-center w-24 h-24 bg-violet-50 rounded-full mb-6">
-            <WrenchScrewdriverIcon className="h-12 w-12 text-violet-300" />
+          <div className="inline-flex items-center justify-center w-24 h-24 bg-primary-50 rounded-full mb-6">
+            <WrenchScrewdriverIcon className="h-12 w-12 text-primary-300" />
           </div>
           <h3 className="text-xl font-bold text-secondary-700 mb-2">No services yet</h3>
           <p className="text-secondary-400">Be the first to offer a service on ShopNear!</p>
@@ -547,16 +547,16 @@ const AllServices = () => {
           <div className="container-custom">
             <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-5">
               <Reveal>
-                <div className="relative overflow-hidden bg-gradient-to-br from-violet-600 to-purple-700 rounded-3xl p-8 text-white h-full flex flex-col">
+                <div className="relative overflow-hidden bg-gradient-to-br from-primary-600 to-primary-700 rounded-3xl p-8 text-white h-full flex flex-col">
                   <div className="pointer-events-none absolute -top-8 -right-8 w-36 h-36 bg-white/10 rounded-full" />
                   <div className="mb-5 w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center">
                     <CalendarDaysIcon className="h-6 w-6" />
                   </div>
                   <h3 className="text-xl font-extrabold mb-2">Book a Service</h3>
-                  <p className="text-purple-100 text-sm leading-relaxed mb-5 flex-1">
+                  <p className="text-primary-100 text-sm leading-relaxed mb-5 flex-1">
                     Find trusted professionals nearby and book an appointment in seconds — at home or at their shop.
                   </p>
-                  <Link to="/register" className="inline-flex items-center gap-2 px-6 py-2.5 bg-white text-purple-700 rounded-xl font-bold text-sm hover:bg-purple-50 transition-colors w-fit">
+                  <Link to="/register" className="inline-flex items-center gap-2 px-6 py-2.5 bg-white text-primary-700 rounded-xl font-bold text-sm hover:bg-primary-50 transition-colors w-fit">
                     Start Booking <ArrowRightIcon className="h-4 w-4" />
                   </Link>
                 </div>

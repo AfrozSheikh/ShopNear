@@ -267,9 +267,9 @@ const ShopOrders = () => {
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-700">Billed</p>
           <p className="mt-3 text-2xl font-black text-emerald-700">{formatCurrency(summary.totalAmount)}</p>
         </div>
-        <div className="rounded-2xl border border-blue-100 bg-blue-50 p-5 shadow-sm">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">Collected</p>
-          <p className="mt-3 text-2xl font-black text-blue-700">{formatCurrency(summary.totalPaid)}</p>
+        <div className="rounded-2xl border border-primary-100 bg-primary-50 p-5 shadow-sm">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary-700">Collected</p>
+          <p className="mt-3 text-2xl font-black text-primary-700">{formatCurrency(summary.totalPaid)}</p>
         </div>
         <div className="rounded-2xl border border-amber-100 bg-amber-50 p-5 shadow-sm">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-amber-700">Outstanding</p>
@@ -356,9 +356,9 @@ const ShopOrders = () => {
                         <p className="text-xs font-bold uppercase tracking-[0.18em] text-secondary-500">Order Total</p>
                         <p className="mt-2 text-lg font-black text-secondary-900">{formatCurrency(order.totalAmount)}</p>
                       </div>
-                      <div className="rounded-2xl bg-blue-50 px-4 py-3">
-                        <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-700">Collected</p>
-                        <p className="mt-2 text-lg font-black text-blue-700">{formatCurrency(order.amountPaid || 0)}</p>
+                      <div className="rounded-2xl bg-primary-50 px-4 py-3">
+                        <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary-700">Collected</p>
+                        <p className="mt-2 text-lg font-black text-primary-700">{formatCurrency(order.amountPaid || 0)}</p>
                       </div>
                       <div className="rounded-2xl bg-amber-50 px-4 py-3">
                         <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-700">Pending</p>
@@ -444,7 +444,7 @@ const ShopOrders = () => {
                           setOpenPaymentOrderId(isPaymentPanelOpen ? null : order._id);
                           updateDraft(order._id, { amount: order.amountDue });
                         }}
-                        className="rounded-xl border border-blue-200 px-4 py-2 text-sm font-semibold text-blue-700"
+                        className="rounded-xl border border-primary-200 px-4 py-2 text-sm font-semibold text-primary-700"
                       >
                         Record Payment
                       </button>
@@ -472,15 +472,15 @@ const ShopOrders = () => {
                   </div>
 
                   {isPaymentPanelOpen && (
-                    <div className="rounded-2xl border border-blue-100 bg-blue-50 px-4 py-4">
-                      <h3 className="text-sm font-bold text-blue-900">Record collected payment</h3>
-                      <p className="mt-1 text-sm text-blue-700">
+                    <div className="rounded-2xl border border-primary-100 bg-primary-50 px-4 py-4">
+                      <h3 className="text-sm font-bold text-primary-900">Record collected payment</h3>
+                      <p className="mt-1 text-sm text-primary-700">
                         Pending amount: {formatCurrency(order.amountDue || 0)}
                       </p>
 
                       <div className="mt-4 grid gap-3 md:grid-cols-2">
                         <div>
-                          <label className="mb-1 block text-xs font-bold uppercase tracking-[0.16em] text-blue-800">
+                          <label className="mb-1 block text-xs font-bold uppercase tracking-[0.16em] text-primary-800">
                             Amount
                           </label>
                           <input
@@ -490,17 +490,17 @@ const ShopOrders = () => {
                             step="0.01"
                             value={paymentDraft.amount}
                             onChange={(event) => updateDraft(order._id, { amount: event.target.value })}
-                            className="w-full rounded-xl border border-blue-200 bg-white px-3 py-2 text-sm focus:border-primary-500 focus:outline-none"
+                            className="w-full rounded-xl border border-primary-200 bg-white px-3 py-2 text-sm focus:border-primary-500 focus:outline-none"
                           />
                         </div>
                         <div>
-                          <label className="mb-1 block text-xs font-bold uppercase tracking-[0.16em] text-blue-800">
+                          <label className="mb-1 block text-xs font-bold uppercase tracking-[0.16em] text-primary-800">
                             Method
                           </label>
                           <select
                             value={paymentDraft.method}
                             onChange={(event) => updateDraft(order._id, { method: event.target.value })}
-                            className="w-full rounded-xl border border-blue-200 bg-white px-3 py-2 text-sm focus:border-primary-500 focus:outline-none"
+                            className="w-full rounded-xl border border-primary-200 bg-white px-3 py-2 text-sm focus:border-primary-500 focus:outline-none"
                           >
                             {PAYMENT_OPTIONS.map((option) => (
                               <option key={option.value} value={option.value}>
@@ -510,7 +510,7 @@ const ShopOrders = () => {
                           </select>
                         </div>
                         <div>
-                          <label className="mb-1 block text-xs font-bold uppercase tracking-[0.16em] text-blue-800">
+                          <label className="mb-1 block text-xs font-bold uppercase tracking-[0.16em] text-primary-800">
                             Reference
                           </label>
                           <input
@@ -518,11 +518,11 @@ const ShopOrders = () => {
                             value={paymentDraft.referenceNumber}
                             onChange={(event) => updateDraft(order._id, { referenceNumber: event.target.value })}
                             placeholder="Txn / receipt number"
-                            className="w-full rounded-xl border border-blue-200 bg-white px-3 py-2 text-sm focus:border-primary-500 focus:outline-none"
+                            className="w-full rounded-xl border border-primary-200 bg-white px-3 py-2 text-sm focus:border-primary-500 focus:outline-none"
                           />
                         </div>
                         <div>
-                          <label className="mb-1 block text-xs font-bold uppercase tracking-[0.16em] text-blue-800">
+                          <label className="mb-1 block text-xs font-bold uppercase tracking-[0.16em] text-primary-800">
                             Notes
                           </label>
                           <input
@@ -530,7 +530,7 @@ const ShopOrders = () => {
                             value={paymentDraft.notes}
                             onChange={(event) => updateDraft(order._id, { notes: event.target.value })}
                             placeholder="Optional note"
-                            className="w-full rounded-xl border border-blue-200 bg-white px-3 py-2 text-sm focus:border-primary-500 focus:outline-none"
+                            className="w-full rounded-xl border border-primary-200 bg-white px-3 py-2 text-sm focus:border-primary-500 focus:outline-none"
                           />
                         </div>
                       </div>
@@ -540,14 +540,14 @@ const ShopOrders = () => {
                           type="button"
                           onClick={() => handleRecordPayment(order)}
                           disabled={processingId === order._id}
-                          className="rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                          className="rounded-xl bg-primary-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
                         >
                           Save Payment
                         </button>
                         <button
                           type="button"
                           onClick={() => setOpenPaymentOrderId(null)}
-                          className="rounded-xl border border-blue-200 px-4 py-2 text-sm font-semibold text-blue-700"
+                          className="rounded-xl border border-primary-200 px-4 py-2 text-sm font-semibold text-primary-700"
                         >
                           Close
                         </button>

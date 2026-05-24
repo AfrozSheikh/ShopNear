@@ -216,11 +216,11 @@ const InventoryList = () => {
             {stats.totalItems}
           </p>
         </div>
-        <div className="rounded-2xl border border-indigo-100 bg-indigo-50 p-5 shadow-sm">
-          <p className="text-xs font-bold uppercase tracking-wider text-indigo-600">
+        <div className="rounded-2xl border border-primary-100 bg-primary-50 p-5 shadow-sm">
+          <p className="text-xs font-bold uppercase tracking-wider text-primary-600">
             Total Units
           </p>
-          <p className="mt-3 text-3xl font-extrabold text-indigo-800">
+          <p className="mt-3 text-3xl font-extrabold text-primary-800">
             {stats.totalUnits}
           </p>
         </div>

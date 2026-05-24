@@ -156,7 +156,7 @@ const ShopList = () => {
         <section className="relative hero-gradient py-24 overflow-hidden">
           <div className="absolute inset-0 overflow-hidden pointer-events-none">
             <div className="absolute top-20 left-[10%] w-72 h-72 bg-primary-500/10 rounded-full blur-3xl animate-float" />
-            <div className="absolute bottom-10 right-[15%] w-80 h-80 bg-purple-500/10 rounded-full blur-3xl animate-float-slow" />
+            <div className="absolute bottom-10 right-[15%] w-80 h-80 bg-primary-500/10 rounded-full blur-3xl animate-float-slow" />
           </div>
           <div className="container-custom relative z-10 text-center">
             <motion.div
@@ -173,7 +173,7 @@ const ShopList = () => {
               transition={{ delay: 0.1 }}
               className="text-4xl md:text-6xl font-extrabold text-white mb-4"
             >
-              Find Shops <span className="bg-gradient-to-r from-primary-300 to-purple-300 bg-clip-text text-transparent">Near You</span>
+              Find Shops <span className="bg-gradient-to-r from-primary-300 to-primary-300 bg-clip-text text-transparent">Near You</span>
             </motion.h1>
             <motion.p
               initial={{ opacity: 0, y: 20 }}
@@ -255,7 +255,7 @@ const ShopList = () => {
             <MagnifyingGlassIcon className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-white/40" />
             <button
               type="submit"
-              className="absolute right-2 top-1/2 -translate-y-1/2 px-5 py-2 bg-gradient-to-r from-primary-500 to-purple-600 text-white rounded-xl font-semibold text-sm hover:shadow-lg transition-all"
+              className="absolute right-2 top-1/2 -translate-y-1/2 px-5 py-2 bg-gradient-to-r from-primary-500 to-primary-600 text-white rounded-xl font-semibold text-sm hover:shadow-lg transition-all"
             >
               Search
             </button>

@@ -38,13 +38,13 @@ const CATEGORY_ICONS = {
 
 const CATEGORY_COLORS = {
   essentials:         'bg-emerald-50 text-emerald-600 border-emerald-100',
-  electronics_mobile: 'bg-blue-50 text-blue-600 border-blue-100',
-  fashion_lifestyle:  'bg-purple-50 text-purple-600 border-purple-100',
+  electronics_mobile: 'bg-primary-50 text-primary-600 border-primary-100',
+  fashion_lifestyle:  'bg-primary-50 text-primary-600 border-primary-100',
   health_wellness:    'bg-rose-50 text-rose-600 border-rose-100',
   baby_kids:          'bg-pink-50 text-pink-600 border-pink-100',
   food_drink:         'bg-orange-50 text-orange-600 border-orange-100',
   beauty_salon:       'bg-fuchsia-50 text-fuchsia-600 border-fuchsia-100',
-  books_stationery:   'bg-indigo-50 text-indigo-600 border-indigo-100',
+  books_stationery:   'bg-primary-50 text-primary-600 border-primary-100',
   home_hardware:      'bg-amber-50 text-amber-600 border-amber-100',
   speciality:         'bg-teal-50 text-teal-600 border-teal-100',
 };
@@ -459,7 +459,7 @@ const AllShops = () => {
             <Link to="/" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 transition-all">
               ← Home
             </Link>
-            <Link to="/services" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-violet-50 hover:text-violet-600 transition-all">
+            <Link to="/services" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-primary-50 hover:text-primary-600 transition-all">
               Services →
             </Link>
           </div>

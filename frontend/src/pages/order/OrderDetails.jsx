@@ -205,9 +205,9 @@ const OrderDetails = () => {
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-700">Remaining</p>
               <p className="mt-2 text-2xl font-black text-amber-700">{formatCurrency(order.amountDue || 0)}</p>
             </div>
-            <div className="rounded-2xl bg-blue-50 px-4 py-4">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-700">Transactions</p>
-              <p className="mt-2 text-2xl font-black text-blue-700">{order.paymentSummary?.totalTransactions || 0}</p>
+            <div className="rounded-2xl bg-primary-50 px-4 py-4">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary-700">Transactions</p>
+              <p className="mt-2 text-2xl font-black text-primary-700">{order.paymentSummary?.totalTransactions || 0}</p>
             </div>
           </div>
 
@@ -394,9 +394,9 @@ const OrderDetails = () => {
                   <p className="text-xs font-bold uppercase tracking-[0.16em] text-amber-700">Outstanding</p>
                   <p className="mt-2 text-xl font-black text-amber-700">{formatCurrency(order.customerShopSummary?.totalDue || 0)}</p>
                 </div>
-                <div className="rounded-2xl bg-blue-50 px-4 py-4">
-                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-blue-700">Orders With This Shop</p>
-                  <p className="mt-2 text-xl font-black text-blue-700">{order.customerShopSummary?.totalOrders || 0}</p>
+                <div className="rounded-2xl bg-primary-50 px-4 py-4">
+                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary-700">Orders With This Shop</p>
+                  <p className="mt-2 text-xl font-black text-primary-700">{order.customerShopSummary?.totalOrders || 0}</p>
                 </div>
               </div>
             </motion.div>
@@ -417,7 +417,7 @@ const OrderDetails = () => {
               </h2>
 
               {isPickup ? (
-                <div className="mt-5 rounded-2xl bg-purple-50 px-4 py-4 text-sm text-purple-800">
+                <div className="mt-5 rounded-2xl bg-primary-50 px-4 py-4 text-sm text-primary-800">
                   <p className="font-semibold">Pickup from the shop</p>
                   <p className="mt-2">{order.shop.address?.fullAddress}</p>
                 </div>

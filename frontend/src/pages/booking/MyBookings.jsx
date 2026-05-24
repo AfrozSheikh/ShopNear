@@ -15,7 +15,7 @@ import toast from 'react-hot-toast';
 
 const STATUS_STYLES = {
   pending:   { badge: 'bg-yellow-100 text-yellow-700', label: 'Pending Confirmation' },
-  confirmed: { badge: 'bg-blue-100 text-blue-700',   label: 'Confirmed' },
+  confirmed: { badge: 'bg-primary-100 text-primary-700',   label: 'Confirmed' },
   completed: { badge: 'bg-green-100 text-green-700', label: 'Completed' },
   cancelled: { badge: 'bg-red-100 text-red-600',     label: 'Cancelled' },
   no_show:   { badge: 'bg-gray-100 text-gray-600',   label: 'No Show' },

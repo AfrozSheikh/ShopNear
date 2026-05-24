@@ -137,7 +137,7 @@ const Register = () => {
           animate={{ opacity: 1, y: 0 }}
           className="flex items-center justify-center space-x-2 mb-8"
         >
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-purple-600 flex items-center justify-center shadow-lg shadow-primary-500/30">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-lg shadow-primary-500/30">
             <ShoppingBagIcon className="h-6 w-6 text-white" />
           </div>
           <span className="text-2xl font-extrabold tracking-tight">
@@ -179,7 +179,7 @@ const Register = () => {
               >
                 <div className={`w-12 h-12 rounded-xl mx-auto mb-3 flex items-center justify-center ${
                   role === USER_ROLES.CUSTOMER
-                    ? 'bg-gradient-to-br from-primary-500 to-purple-500 shadow-lg'
+                    ? 'bg-gradient-to-br from-primary-500 to-primary-500 shadow-lg'
                     : 'bg-secondary-100'
                 }`}>
                   <UserIcon className={`h-6 w-6 ${role === USER_ROLES.CUSTOMER ? 'text-white' : 'text-secondary-400'}`} />
@@ -206,7 +206,7 @@ const Register = () => {
               >
                 <div className={`w-12 h-12 rounded-xl mx-auto mb-3 flex items-center justify-center ${
                   role === USER_ROLES.SHOP_OWNER
-                    ? 'bg-gradient-to-br from-primary-500 to-purple-500 shadow-lg'
+                    ? 'bg-gradient-to-br from-primary-500 to-primary-500 shadow-lg'
                     : 'bg-secondary-100'
                 }`}>
                   <BuildingStorefrontIcon className={`h-6 w-6 ${role === USER_ROLES.SHOP_OWNER ? 'text-white' : 'text-secondary-400'}`} />
@@ -352,7 +352,7 @@ const Register = () => {
               disabled={loading || !phone}
               whileHover={{ scale: loading ? 1 : 1.01 }}
               whileTap={{ scale: loading ? 1 : 0.98 }}
-              className="w-full py-3.5 bg-gradient-to-r from-primary-600 to-purple-600 text-white rounded-xl font-semibold shadow-lg shadow-primary-500/30 hover:shadow-primary-500/50 disabled:opacity-60 disabled:cursor-not-allowed transition-all duration-300"
+              className="w-full py-3.5 bg-gradient-to-r from-primary-600 to-primary-600 text-white rounded-xl font-semibold shadow-lg shadow-primary-500/30 hover:shadow-primary-500/50 disabled:opacity-60 disabled:cursor-not-allowed transition-all duration-300"
             >
               {loading ? (
                 <div className="flex items-center justify-center space-x-2">

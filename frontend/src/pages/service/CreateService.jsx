@@ -140,7 +140,7 @@ const CreateService = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-violet-800 to-indigo-900 relative py-12 lg:py-20 overflow-hidden">
+    <div className="min-h-screen bg-gradient-to-br from-primary-900 via-violet-800 to-primary-900 relative py-12 lg:py-20 overflow-hidden">
       {/* Background */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-0 right-0 w-96 h-96 bg-pink-500/20 rounded-full blur-[100px] animate-float" />
@@ -177,7 +177,7 @@ const CreateService = () => {
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-12">
 
               {/* 1 — Service Details */}
-              <Section color="from-purple-400 to-violet-500" icon={<InformationCircleIcon className="h-6 w-6 text-purple-600" />} iconBg="bg-purple-100" title="Service Details">
+              <Section color="from-primary-400 to-primary-500" icon={<InformationCircleIcon className="h-6 w-6 text-primary-600" />} iconBg="bg-primary-100" title="Service Details">
                 <div>
                   <Label>Service Name <Req /></Label>
                   <input
@@ -234,9 +234,9 @@ const CreateService = () => {
                     ].map(t => {
                       const sel = watch('serviceType') === t.value;
                       return (
-                        <label key={t.value} className={`cursor-pointer rounded-xl border-2 p-3 text-center transition-all ${sel ? 'border-purple-500 bg-purple-50' : 'border-secondary-200 hover:border-purple-300'}`}>
+                        <label key={t.value} className={`cursor-pointer rounded-xl border-2 p-3 text-center transition-all ${sel ? 'border-primary-500 bg-primary-50' : 'border-secondary-200 hover:border-primary-300'}`}>
                           <input type="radio" value={t.value} {...register('serviceType')} className="sr-only" />
-                          <div className={`text-sm font-semibold mb-0.5 ${sel ? 'text-purple-800' : 'text-secondary-800'}`}>{t.label}</div>
+                          <div className={`text-sm font-semibold mb-0.5 ${sel ? 'text-primary-800' : 'text-secondary-800'}`}>{t.label}</div>
                           <div className="text-xs text-secondary-400">{t.desc}</div>
                         </label>
                       );
@@ -271,7 +271,7 @@ const CreateService = () => {
               </Section>
 
               {/* 3 — Contact Info */}
-              <Section color="from-blue-400 to-indigo-500" icon={<PhoneIcon className="h-6 w-6 text-blue-600" />} iconBg="bg-blue-100" title="Contact Information" subtitle="Customers will use these details to reach you">
+              <Section color="from-primary-400 to-primary-500" icon={<PhoneIcon className="h-6 w-6 text-primary-600" />} iconBg="bg-primary-100" title="Contact Information" subtitle="Customers will use these details to reach you">
                 <div className="grid md:grid-cols-2 gap-6">
                   <div>
                     <Label>Contact Number <span className="text-secondary-400 font-normal normal-case">optional</span></Label>
@@ -280,7 +280,7 @@ const CreateService = () => {
                       value={phone}
                       onChange={(val) => { setPhone(val); setPhoneTouched(true); }}
                       containerClass="w-full"
-                      inputClass="!w-full !h-12 !pl-12 !bg-secondary-50 !border-secondary-200 !rounded-xl !font-bold !text-secondary-900 focus:!bg-white focus:!border-blue-500"
+                      inputClass="!w-full !h-12 !pl-12 !bg-secondary-50 !border-secondary-200 !rounded-xl !font-bold !text-secondary-900 focus:!bg-white focus:!border-primary-500"
                       buttonClass="!border-secondary-200 !rounded-l-xl !bg-secondary-50"
                     />
                   </div>
@@ -419,7 +419,7 @@ const CreateService = () => {
                             className="relative group aspect-square rounded-xl overflow-hidden border border-secondary-200"
                           >
                             <img src={src} alt="" className="w-full h-full object-cover" />
-                            {i === 0 && <span className="absolute top-1 left-1 bg-purple-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">Cover</span>}
+                            {i === 0 && <span className="absolute top-1 left-1 bg-primary-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">Cover</span>}
                             <button
                               type="button"
                               onClick={() => removeImage(i)}
@@ -443,7 +443,7 @@ const CreateService = () => {
                 </div>
                 <label className="relative inline-flex items-center cursor-pointer">
                   <input type="checkbox" {...register('isActive')} defaultChecked className="sr-only peer" />
-                  <div className="w-12 h-6 bg-secondary-200 rounded-full peer peer-checked:bg-purple-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-6" />
+                  <div className="w-12 h-6 bg-secondary-200 rounded-full peer peer-checked:bg-primary-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-6" />
                 </label>
               </div>
 
@@ -459,7 +459,7 @@ const CreateService = () => {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full sm:w-auto px-10 py-4 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-extrabold rounded-2xl hover:shadow-xl hover:shadow-purple-500/30 hover:-translate-y-0.5 transition-all text-sm disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="w-full sm:w-auto px-10 py-4 bg-gradient-to-r from-primary-600 to-primary-600 text-white font-extrabold rounded-2xl hover:shadow-xl hover:shadow-primary-500/30 hover:-translate-y-0.5 transition-all text-sm disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {loading ? (
                     <span className="flex items-center justify-center gap-2">

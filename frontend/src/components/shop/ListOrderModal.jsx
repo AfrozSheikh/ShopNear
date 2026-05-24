@@ -127,7 +127,7 @@ const ListOrderModal = ({ isOpen, onClose, products, shop, onConfirm }) => {
               <div className="flex items-start justify-between mb-3">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="p-2 bg-gradient-to-br from-primary-500 to-purple-600 rounded-xl text-white">
+                    <span className="p-2 bg-gradient-to-br from-primary-500 to-primary-600 rounded-xl text-white">
                       <ClipboardDocumentListIcon className="h-5 w-5" />
                     </span>
                     <h2 className="text-xl font-extrabold text-secondary-900">Create List Order</h2>
@@ -327,7 +327,7 @@ const ListOrderModal = ({ isOpen, onClose, products, shop, onConfirm }) => {
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                     onClick={handleConfirm}
-                    className="w-full py-3.5 rounded-2xl font-bold text-white bg-gradient-to-r from-primary-600 to-purple-600 shadow-lg shadow-primary-500/30 flex items-center justify-center gap-2 text-base"
+                    className="w-full py-3.5 rounded-2xl font-bold text-white bg-gradient-to-r from-primary-600 to-primary-600 shadow-lg shadow-primary-500/30 flex items-center justify-center gap-2 text-base"
                   >
                     <CheckCircleIcon className="h-5 w-5" />
                     Add List to Cart

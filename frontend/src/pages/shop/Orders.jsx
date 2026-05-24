@@ -50,9 +50,9 @@ function ShopOrders() {
   const getStatusBadge = (status) => {
     const styles = {
       pending: 'bg-amber-100/50 text-amber-800 border-amber-200',
-      confirmed: 'bg-blue-100/50 text-blue-800 border-blue-200',
-      processing: 'bg-purple-100/50 text-purple-800 border-purple-200',
-      out_for_delivery: 'bg-indigo-100/50 text-indigo-800 border-indigo-200',
+      confirmed: 'bg-primary-100/50 text-primary-800 border-primary-200',
+      processing: 'bg-primary-100/50 text-primary-800 border-primary-200',
+      out_for_delivery: 'bg-primary-100/50 text-primary-800 border-primary-200',
       delivered: 'bg-emerald-100/50 text-emerald-800 border-emerald-200',
       completed: 'bg-emerald-100/50 text-emerald-800 border-emerald-200',
       cancelled: 'bg-red-100/50 text-red-800 border-red-200',
@@ -251,9 +251,9 @@ function ShopOrders() {
 function OrderDetailsModal({ order, onClose, onUpdateStatus }) {
   const getNextStatuses = () => {
     switch (order.status) {
-      case 'confirmed': return [{ status: 'processing', label: 'Commence Fulfillment', color: 'bg-gradient-to-r from-blue-500 to-indigo-600 border-indigo-500' }, { status: 'cancelled', label: 'Halt & Void', color: 'bg-white border-2 border-red-200 text-red-600 hover:bg-red-50', isOutline: true }];
+      case 'confirmed': return [{ status: 'processing', label: 'Commence Fulfillment', color: 'bg-gradient-to-r from-primary-500 to-primary-600 border-primary-500' }, { status: 'cancelled', label: 'Halt & Void', color: 'bg-white border-2 border-red-200 text-red-600 hover:bg-red-50', isOutline: true }];
       case 'processing': return [{ status: 'ready', label: 'Mark Ready to Dispatch', color: 'bg-gradient-to-r from-emerald-500 to-teal-600 border-teal-500' }, { status: 'cancelled', label: 'Halt & Void', color: 'bg-white border-2 border-red-200 text-red-600 hover:bg-red-50', isOutline: true }];
-      case 'ready': return [{ status: 'out_for_delivery', label: 'Out for Local Delivery', color: 'bg-gradient-to-r from-indigo-500 to-purple-600 border-purple-500' }];
+      case 'ready': return [{ status: 'out_for_delivery', label: 'Out for Local Delivery', color: 'bg-gradient-to-r from-primary-500 to-primary-600 border-primary-500' }];
       case 'out_for_delivery': return [{ status: 'delivered', label: 'Confirm Final Delivery', color: 'bg-gradient-to-r from-emerald-500 to-teal-600 border-teal-500' }];
       case 'delivered': return [{ status: 'completed', label: 'Formalize Completion', color: 'bg-gradient-to-r from-emerald-500 to-teal-600 border-teal-500' }];
       default: return [];
@@ -287,7 +287,7 @@ function OrderDetailsModal({ order, onClose, onUpdateStatus }) {
             <div className="space-y-4">
               {order.statusHistory.map((event, idx) => (
                 <div key={idx} className="flex items-start space-x-4">
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-400 to-indigo-500 flex items-center justify-center flex-shrink-0 shadow-inner">
+                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-400 to-primary-500 flex items-center justify-center flex-shrink-0 shadow-inner">
                     <CheckCircleIcon className="h-5 w-5 text-white" />
                   </div>
                   <div className="flex-1 flex flex-col border border-secondary-100 rounded-xl bg-secondary-50/50 p-3 shadow-sm">
@@ -306,9 +306,9 @@ function OrderDetailsModal({ order, onClose, onUpdateStatus }) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
              {/* Customer Protocol */}
              <div className="bg-white rounded-2xl p-6 border border-secondary-200 shadow-sm relative overflow-hidden">
-                <div className="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-blue-500 to-indigo-600"></div>
+                <div className="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-primary-500 to-primary-600"></div>
                 <h4 className="text-xs font-extrabold text-secondary-400 uppercase tracking-widest mb-4 flex items-center border-b border-secondary-100 pb-2">
-                   <UserCircleIcon className="h-5 w-5 mr-2 text-blue-500" /> Buyer Demographics
+                   <UserCircleIcon className="h-5 w-5 mr-2 text-primary-500" /> Buyer Demographics
                 </h4>
                 <div className="space-y-4 pt-2">
                    <div className="bg-secondary-50 p-4 rounded-xl border border-secondary-100">
@@ -382,7 +382,7 @@ function OrderDetailsModal({ order, onClose, onUpdateStatus }) {
                  <tr><td colSpan="3" className="px-6 py-3 text-xs font-bold text-secondary-500 text-right uppercase tracking-wider">Subtotal Extracted</td><td className="px-6 py-3 text-sm font-black text-secondary-900 text-right border-l border-secondary-200/50">₹{order.subtotal.toLocaleString()}</td></tr>
                  <tr><td colSpan="3" className="px-6 py-3 text-xs font-bold text-secondary-500 text-right uppercase tracking-wider">State Tariff (Tax)</td><td className="px-6 py-3 text-sm font-black text-secondary-900 text-right border-l border-secondary-200/50">₹{order.tax.toLocaleString()}</td></tr>
                  {order.deliveryFee > 0 && <tr><td colSpan="3" className="px-6 py-3 text-xs font-bold text-secondary-500 text-right uppercase tracking-wider">Logistics Assessment (Delivery)</td><td className="px-6 py-3 text-sm font-black text-secondary-900 text-right border-l border-secondary-200/50">₹{order.deliveryFee.toLocaleString()}</td></tr>}
-                 <tr className="border-t-2 border-secondary-200 bg-gradient-to-r from-primary-900 to-indigo-900"><td colSpan="3" className="px-6 py-5 text-sm font-black text-white text-right uppercase tracking-widest">Aggregate Total Settlement</td><td className="px-6 py-5 text-2xl font-black text-white text-right shadow-inner">₹{order.totalAmount.toLocaleString()}</td></tr>
+                 <tr className="border-t-2 border-secondary-200 bg-gradient-to-r from-primary-900 to-primary-900"><td colSpan="3" className="px-6 py-5 text-sm font-black text-white text-right uppercase tracking-widest">Aggregate Total Settlement</td><td className="px-6 py-5 text-2xl font-black text-white text-right shadow-inner">₹{order.totalAmount.toLocaleString()}</td></tr>
                </tfoot>
              </table>
           </div>

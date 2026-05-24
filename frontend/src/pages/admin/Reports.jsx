@@ -59,7 +59,7 @@ const Reports = () => {
       label: 'Completed Orders',
       value: analytics.summary.completedOrders || 0,
       icon: ShoppingBagIcon,
-      accent: 'from-blue-500 to-cyan-500',
+      accent: 'from-primary-500 to-cyan-500',
     },
     {
       label: 'Revenue',
@@ -71,7 +71,7 @@ const Reports = () => {
       label: 'Repeat Customers',
       value: analytics.summary.repeatCustomers || 0,
       icon: UserGroupIcon,
-      accent: 'from-violet-500 to-purple-500',
+      accent: 'from-primary-500 to-primary-500',
     },
     {
       label: 'Saved Favorites',
@@ -213,7 +213,7 @@ const Reports = () => {
       <section className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
         <div className="rounded-3xl border border-secondary-100 bg-white p-6 shadow-sm">
           <div className="mb-6 flex items-center gap-3">
-            <div className="rounded-2xl bg-violet-50 p-3 text-violet-600">
+            <div className="rounded-2xl bg-primary-50 p-3 text-primary-600">
               <ShoppingBagIcon className="h-6 w-6" />
             </div>
             <div>

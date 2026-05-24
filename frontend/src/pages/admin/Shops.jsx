@@ -340,7 +340,7 @@ function ShopDetailsModal({ shop, onClose, onVerify }) {
 
                <div>
                  <h4 className="text-xs font-bold text-secondary-400 uppercase tracking-wider mb-2 border-b border-secondary-100 pb-1">Owner Profile</h4>
-                 <div className="bg-blue-50/50 rounded-xl p-5 border border-blue-100/50">
+                 <div className="bg-primary-50/50 rounded-xl p-5 border border-primary-100/50">
                     <p className="text-base font-bold text-secondary-900 mb-3">
                        {shop.ownerId?.profile?.firstName} {shop.ownerId?.profile?.lastName}
                     </p>
@@ -353,7 +353,7 @@ function ShopDetailsModal({ shop, onClose, onVerify }) {
                           <PhoneIcon className="h-4 w-4 mr-2 text-primary-500" />
                           {shop.ownerId?.profile?.phone || 'Not Provided'}
                        </p>
-                       <p className="text-xs text-secondary-500 mt-2 block pt-2 border-t border-blue-100">
+                       <p className="text-xs text-secondary-500 mt-2 block pt-2 border-t border-primary-100">
                           Joined on {format(new Date(shop.ownerId?.createdAt || Date.now()), 'MMM dd, yyyy')}
                        </p>
                     </div>

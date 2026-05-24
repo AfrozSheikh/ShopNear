@@ -68,7 +68,7 @@ function ShopInventory() {
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
       </div>
     );
   }
@@ -84,7 +84,7 @@ function ShopInventory() {
         </div>
         <button
           onClick={() => setBulkEdit(!bulkEdit)}
-          className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+          className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
         >
           {bulkEdit ? 'Cancel Bulk Edit' : 'Bulk Edit'}
         </button>
@@ -223,7 +223,7 @@ function ShopInventory() {
                 <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                   <button
                     onClick={() => setEditingProduct(item._id)}
-                    className="text-blue-600 hover:text-blue-900"
+                    className="text-primary-600 hover:text-primary-900"
                   >
                     <PencilIcon className="h-5 w-5" />
                   </button>

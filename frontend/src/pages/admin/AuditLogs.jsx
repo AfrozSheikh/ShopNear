@@ -78,11 +78,11 @@ const AuditLogs = () => {
   const getEntityIcon = (entityType) => {
     switch (entityType) {
       case 'User':
-        return <UserCircleIcon className="h-5 w-5 text-blue-500" />;
+        return <UserCircleIcon className="h-5 w-5 text-primary-500" />;
       case 'Shop':
         return <BuildingStorefrontIcon className="h-5 w-5 text-green-500" />;
       case 'Product':
-        return <ShoppingBagIcon className="h-5 w-5 text-purple-500" />;
+        return <ShoppingBagIcon className="h-5 w-5 text-primary-500" />;
       case 'Order':
         return <DocumentTextIcon className="h-5 w-5 text-yellow-500" />;
       case 'Payment':
@@ -97,7 +97,7 @@ const AuditLogs = () => {
       case 'create':
         return 'text-green-600 bg-green-100';
       case 'update':
-        return 'text-blue-600 bg-blue-100';
+        return 'text-primary-600 bg-primary-100';
       case 'delete':
         return 'text-red-600 bg-red-100';
       case 'approve':

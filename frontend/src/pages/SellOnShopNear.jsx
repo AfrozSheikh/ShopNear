@@ -33,15 +33,15 @@ const Reveal = ({ children, delay = 0, direction = 'up', className = '' }) => {
 };
 
 const benefits = [
-  { icon: MapPinIcon, title: 'Get Discovered Nearby', desc: 'Appear in local search results when customers nearby look for what you sell.', gradient: 'from-blue-500 to-indigo-600' },
+  { icon: MapPinIcon, title: 'Get Discovered Nearby', desc: 'Appear in local search results when customers nearby look for what you sell.', gradient: 'from-primary-500 to-primary-600' },
   { icon: CubeIcon, title: 'Manage Inventory Online', desc: 'List products, update stock in real-time, and never lose a sale to "out of stock" surprises.', gradient: 'from-emerald-500 to-teal-600' },
-  { icon: ChartBarIcon, title: 'Accept Online Orders', desc: 'Receive orders through the app. No website, no tech skills needed.', gradient: 'from-purple-500 to-pink-600' },
+  { icon: ChartBarIcon, title: 'Accept Online Orders', desc: 'Receive orders through the app. No website, no tech skills needed.', gradient: 'from-primary-500 to-pink-600' },
   { icon: ShieldCheckIcon, title: 'Verified Badge', desc: 'Get a "Verified Shop" badge that builds instant trust with new customers.', gradient: 'from-amber-500 to-orange-500' },
 ];
 
 const steps = [
-  { Icon: FaClipboardList, title: 'Register', desc: 'Sign up and fill in your shop details. Takes 5 minutes.', gradient: 'from-blue-500 to-indigo-600' },
-  { Icon: FaCircleCheck, title: 'Get Verified', desc: 'We review your documents within 24–48 hours.', gradient: 'from-purple-500 to-pink-600' },
+  { Icon: FaClipboardList, title: 'Register', desc: 'Sign up and fill in your shop details. Takes 5 minutes.', gradient: 'from-primary-500 to-primary-600' },
+  { Icon: FaCircleCheck, title: 'Get Verified', desc: 'We review your documents within 24–48 hours.', gradient: 'from-primary-500 to-pink-600' },
   { Icon: FaBoxOpen, title: 'List Products', desc: 'Add your products with prices and photos using our simple dashboard.', gradient: 'from-emerald-500 to-teal-600' },
   { Icon: FaRocket, title: 'Start Selling', desc: 'Go live and start receiving orders from customers nearby.', gradient: 'from-amber-500 to-orange-500' },
 ];
@@ -56,7 +56,7 @@ const pricing = [
 const testimonials = [
   { name: 'Ramesh Yadav', shop: 'Yadav Electronics · Bangalore', quote: 'Since listing on ShopNear, I get 15–20 new online orders a week — mostly from customers who never walked into my shop before. My monthly revenue has grown by 40%.', avatar: 'from-emerald-400 to-teal-600' },
   { name: 'Sunita Devi', shop: 'Sunita Fashion Store · Mumbai', quote: 'The inventory management is a game-changer. I update stock from my phone and customers can see what\'s available instantly. No more phone calls!', avatar: 'from-pink-400 to-rose-600' },
-  { name: 'Mohan Lal', shop: 'Fresh Corner Grocery · Pune', quote: 'I was skeptical at first, but ShopNear brought me 30% more revenue in 2 months. The onboarding was so easy my son helped me set it up in one evening.', avatar: 'from-blue-400 to-indigo-600' },
+  { name: 'Mohan Lal', shop: 'Fresh Corner Grocery · Pune', quote: 'I was skeptical at first, but ShopNear brought me 30% more revenue in 2 months. The onboarding was so easy my son helped me set it up in one evening.', avatar: 'from-primary-400 to-primary-600' },
 ];
 
 const SellOnShopNear = () => {
@@ -70,7 +70,7 @@ const SellOnShopNear = () => {
       <section className="relative min-h-[75vh] flex items-center hero-gradient overflow-hidden">
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-20 left-[8%] w-80 h-80 bg-primary-500/15 rounded-full blur-3xl animate-float" />
-          <div className="absolute bottom-24 right-[12%] w-[28rem] h-[28rem] bg-purple-500/12 rounded-full blur-3xl animate-float-slow" />
+          <div className="absolute bottom-24 right-[12%] w-[28rem] h-[28rem] bg-primary-500/12 rounded-full blur-3xl animate-float-slow" />
           <div className="absolute top-1/3 right-[8%] w-56 h-56 bg-pink-500/10 rounded-full blur-2xl animate-float-delay" />
           <div className="absolute bottom-1/3 left-[25%] w-36 h-36 bg-amber-400/8 rounded-full blur-2xl animate-float" />
           <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '32px 32px' }} />
@@ -173,11 +173,11 @@ const SellOnShopNear = () => {
       {/* ═══════════════════════════════════════════════════════════
            HOW IT WORKS — STEP FLOW
          ═══════════════════════════════════════════════════════════ */}
-      <section className="py-24 bg-gradient-to-br from-secondary-50 via-primary-50/30 to-purple-50/30 relative overflow-hidden">
+      <section className="py-24 bg-gradient-to-br from-secondary-50 via-primary-50/30 to-primary-50/30 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-96 h-96 bg-primary-500/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
         <div className="container-custom relative z-10">
           <Reveal className="text-center mb-16">
-            <span className="inline-flex items-center px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold uppercase tracking-wider mb-3">
+            <span className="inline-flex items-center px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-bold uppercase tracking-wider mb-3">
               <RocketLaunchIcon className="h-3.5 w-3.5 mr-1" /> Quick Start
             </span>
             <h2 className="text-3xl md:text-4xl font-extrabold text-secondary-900">Up and running in 48 hours</h2>
@@ -186,7 +186,7 @@ const SellOnShopNear = () => {
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 max-w-5xl mx-auto relative">
             {/* Connector line (desktop) */}
-            <div className="hidden lg:block absolute top-20 left-[15%] right-[15%] h-0.5 bg-gradient-to-r from-blue-200 via-purple-200 via-emerald-200 to-amber-200" />
+            <div className="hidden lg:block absolute top-20 left-[15%] right-[15%] h-0.5 bg-gradient-to-r from-primary-200 via-purple-200 via-emerald-200 to-amber-200" />
 
             {steps.map((s, i) => (
               <Reveal key={i} delay={i * 0.12}>
@@ -219,7 +219,7 @@ const SellOnShopNear = () => {
 
           <Reveal delay={0.1}>
             <div className="rounded-2xl border border-secondary-200 overflow-hidden shadow-sm hover:shadow-lg transition-shadow duration-300">
-              <div className="bg-gradient-to-r from-primary-600 to-purple-600 px-6 py-4">
+              <div className="bg-gradient-to-r from-primary-600 to-primary-600 px-6 py-4">
                 <div className="grid grid-cols-3 text-xs font-bold text-white/80 uppercase tracking-wider">
                   <span>Category</span>
                   <span className="text-center">Commission</span>
@@ -250,8 +250,8 @@ const SellOnShopNear = () => {
       {/* ═══════════════════════════════════════════════════════════
            TESTIMONIALS
          ═══════════════════════════════════════════════════════════ */}
-      <section className="py-24 bg-gradient-to-br from-secondary-50 via-primary-50/30 to-purple-50/30 relative overflow-hidden">
-        <div className="absolute bottom-0 left-0 w-80 h-80 bg-purple-500/5 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2" />
+      <section className="py-24 bg-gradient-to-br from-secondary-50 via-primary-50/30 to-primary-50/30 relative overflow-hidden">
+        <div className="absolute bottom-0 left-0 w-80 h-80 bg-primary-500/5 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2" />
         <div className="container-custom relative z-10">
           <Reveal className="text-center mb-14">
             <span className="inline-flex items-center px-3 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-bold uppercase tracking-wider mb-3">
@@ -290,7 +290,7 @@ const SellOnShopNear = () => {
       {/* ═══════════════════════════════════════════════════════════
            FINAL CTA
          ═══════════════════════════════════════════════════════════ */}
-      <section className="py-24 bg-gradient-to-br from-primary-600 via-primary-700 to-purple-800 text-white relative overflow-hidden">
+      <section className="py-24 bg-gradient-to-br from-primary-600 via-primary-700 to-primary-800 text-white relative overflow-hidden">
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
           <div className="absolute -top-20 -left-20 w-72 h-72 bg-white/5 rounded-full blur-3xl animate-float" />
           <div className="absolute -bottom-20 -right-20 w-96 h-96 bg-white/5 rounded-full blur-3xl animate-float-slow" />

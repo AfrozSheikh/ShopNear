@@ -37,7 +37,7 @@ const CATEGORY_ICONS = {
 
 const SERVICE_TYPE_BADGE = {
   home_service: { label: 'Home Service', cls: 'bg-orange-100 text-orange-700' },
-  visit_shop:   { label: 'Visit Shop',   cls: 'bg-blue-100 text-blue-700' },
+  visit_shop:   { label: 'Visit Shop',   cls: 'bg-primary-100 text-primary-700' },
   both:         { label: 'Visit or Home', cls: 'bg-green-100 text-green-700' },
 };
 
@@ -187,7 +187,7 @@ const ServiceDetails = () => {
             <motion.div
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
-              className="rounded-2xl overflow-hidden mb-4 shadow-lg bg-purple-50 aspect-[4/3] relative"
+              className="rounded-2xl overflow-hidden mb-4 shadow-lg bg-primary-50 aspect-[4/3] relative"
             >
               <img
                 src={img(images[selectedImage]?.url)}
@@ -196,7 +196,7 @@ const ServiceDetails = () => {
                 onError={e => { e.target.src = PLACEHOLDER; }}
               />
               {!images[selectedImage]?.url && (
-                <div className="absolute inset-0 flex items-center justify-center text-purple-200">
+                <div className="absolute inset-0 flex items-center justify-center text-primary-200">
                   <CatIcon size={80} />
                 </div>
               )}
@@ -229,8 +229,8 @@ const ServiceDetails = () => {
             <div>
               <div className="mb-3">
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="text-purple-600"><CatIcon size={18} /></span>
-                  <span className="text-xs font-semibold text-purple-600 uppercase tracking-wider bg-purple-50 px-2 py-0.5 rounded-full capitalize">
+                  <span className="text-primary-600"><CatIcon size={18} /></span>
+                  <span className="text-xs font-semibold text-primary-600 uppercase tracking-wider bg-primary-50 px-2 py-0.5 rounded-full capitalize">
                     {service.category}
                   </span>
                   {!shop && (
@@ -299,14 +299,14 @@ const ServiceDetails = () => {
             )}
 
             {/* What's included / highlights */}
-            <div className="bg-purple-50 rounded-2xl p-5 space-y-2">
+            <div className="bg-primary-50 rounded-2xl p-5 space-y-2">
               {[
                 { icon: CheckBadgeIcon, text: `${service.durationMinutes}-minute session` },
                 { icon: CheckBadgeIcon, text: typeBadge.label },
                 service.totalBookings > 0 && { icon: CheckBadgeIcon, text: `${service.totalBookings} happy customers` },
               ].filter(Boolean).map((item, i) => (
-                <div key={i} className="flex items-center gap-2 text-sm text-purple-800">
-                  <item.icon className="h-4 w-4 text-purple-500 shrink-0" />
+                <div key={i} className="flex items-center gap-2 text-sm text-primary-800">
+                  <item.icon className="h-4 w-4 text-primary-500 shrink-0" />
                   {item.text}
                 </div>
               ))}
@@ -387,10 +387,10 @@ const ServiceDetails = () => {
                 const SIcon = CATEGORY_ICONS[s.category] || FaScrewdriverWrench;
                 return (
                   <motion.div key={s._id} whileHover={{ y: -3 }} className="bg-white rounded-2xl border border-secondary-100 shadow-sm overflow-hidden hover:shadow-lg transition-all">
-                    <div className="h-32 bg-purple-50 relative overflow-hidden flex items-center justify-center">
+                    <div className="h-32 bg-primary-50 relative overflow-hidden flex items-center justify-center">
                       {s.images?.[0]?.url
                         ? <img src={img(s.images[0].url)} alt={s.name} className="w-full h-full object-cover" onError={e => { e.target.src = PLACEHOLDER; }} />
-                        : <SIcon size={40} className="text-purple-200" />
+                        : <SIcon size={40} className="text-primary-200" />
                       }
                     </div>
                     <div className="p-4">
@@ -458,8 +458,8 @@ const ProviderCard = ({ shop, owner, distance, contactNumber, contactEmail, disp
         </Link>
       ) : (
         <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-xl bg-purple-100 flex items-center justify-center shrink-0">
-            <UserCircleIcon className="h-8 w-8 text-purple-400" />
+          <div className="w-14 h-14 rounded-xl bg-primary-100 flex items-center justify-center shrink-0">
+            <UserCircleIcon className="h-8 w-8 text-primary-400" />
           </div>
           <div className="flex-1 min-w-0">
             <p className="font-bold text-secondary-900">{owner?.fullName || 'Independent Provider'}</p>

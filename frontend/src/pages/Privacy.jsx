@@ -37,7 +37,7 @@ const sections = [
 
 const highlights = [
   { Icon: FaBan, text: 'We never sell your personal data to third parties.', gradient: 'from-red-500 to-rose-600' },
-  { Icon: FaLock, text: 'Payments are processed by Razorpay — we never store card details.', gradient: 'from-blue-500 to-indigo-600' },
+  { Icon: FaLock, text: 'Payments are processed by Razorpay — we never store card details.', gradient: 'from-primary-500 to-primary-600' },
   { Icon: FaEye, text: 'You can request to view, update, or delete your data at any time.', gradient: 'from-emerald-500 to-teal-600' },
 ];
 
@@ -76,7 +76,7 @@ const PrivacyPolicy = () => {
       <section className="relative hero-gradient overflow-hidden py-20">
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-10 left-[10%] w-72 h-72 bg-primary-500/15 rounded-full blur-3xl animate-float" />
-          <div className="absolute bottom-10 right-[15%] w-80 h-80 bg-purple-500/12 rounded-full blur-3xl animate-float-slow" />
+          <div className="absolute bottom-10 right-[15%] w-80 h-80 bg-primary-500/12 rounded-full blur-3xl animate-float-slow" />
           <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '32px 32px' }} />
         </div>
 
@@ -105,9 +105,9 @@ const PrivacyPolicy = () => {
       <div className="container-custom py-12">
         {/* ── Key Highlights ── */}
         <Reveal>
-          <div className="bg-gradient-to-r from-primary-50 to-purple-50 border border-primary-200/50 rounded-2xl p-8 mb-12 max-w-4xl mx-auto">
+          <div className="bg-gradient-to-r from-primary-50 to-primary-50 border border-primary-200/50 rounded-2xl p-8 mb-12 max-w-4xl mx-auto">
             <div className="flex items-center space-x-2 mb-6">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-purple-600 flex items-center justify-center shadow-lg">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-lg">
                 <ShieldCheckIcon className="h-5 w-5 text-white" />
               </div>
               <h2 className="text-lg font-extrabold text-secondary-900">Key Points at a Glance</h2>
@@ -239,7 +239,7 @@ const PrivacyPolicy = () => {
                   Questions about this policy? Contact us at:
                 </p>
                 <a href="mailto:privacy@shopnear.com"
-                  className="inline-flex items-center space-x-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-50 to-purple-50 border border-primary-100 text-primary-700 font-semibold text-sm hover:shadow-md transition-all duration-300"
+                  className="inline-flex items-center space-x-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-50 to-primary-50 border border-primary-100 text-primary-700 font-semibold text-sm hover:shadow-md transition-all duration-300"
                 >
                   <EnvelopeIcon className="h-4 w-4" />
                   <span>privacy@shopnear.com</span>
@@ -251,7 +251,7 @@ const PrivacyPolicy = () => {
 
         {/* ── Trust CTA ── */}
         <Reveal>
-          <div className="max-w-4xl mx-auto mt-12 bg-gradient-to-r from-primary-600 to-purple-600 rounded-2xl p-8 text-center text-white relative overflow-hidden">
+          <div className="max-w-4xl mx-auto mt-12 bg-gradient-to-r from-primary-600 to-primary-600 rounded-2xl p-8 text-center text-white relative overflow-hidden">
             <div className="absolute inset-0 pointer-events-none">
               <div className="absolute -top-10 -left-10 w-40 h-40 bg-white/5 rounded-full blur-2xl" />
               <div className="absolute -bottom-10 -right-10 w-52 h-52 bg-white/5 rounded-full blur-2xl" />

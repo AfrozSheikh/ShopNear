@@ -15,7 +15,7 @@ import toast from 'react-hot-toast';
 
 const STATUS_STYLES = {
   pending:   { bg: 'bg-yellow-50', border: 'border-yellow-200', badge: 'bg-yellow-100 text-yellow-700', dot: 'bg-yellow-400' },
-  confirmed: { bg: 'bg-blue-50',   border: 'border-blue-200',   badge: 'bg-blue-100 text-blue-700',   dot: 'bg-blue-500' },
+  confirmed: { bg: 'bg-primary-50',   border: 'border-primary-200',   badge: 'bg-primary-100 text-primary-700',   dot: 'bg-primary-500' },
   completed: { bg: 'bg-green-50',  border: 'border-green-200',  badge: 'bg-green-100 text-green-700', dot: 'bg-green-500' },
   cancelled: { bg: 'bg-red-50',    border: 'border-red-200',    badge: 'bg-red-100 text-red-600',     dot: 'bg-red-400' },
   no_show:   { bg: 'bg-gray-50',   border: 'border-gray-200',   badge: 'bg-gray-100 text-gray-600',   dot: 'bg-gray-400' },
@@ -236,7 +236,7 @@ const ShopAppointments = () => {
                           <button
                             onClick={() => handleConfirm(apt._id)}
                             disabled={isProcessing}
-                            className="flex items-center gap-1.5 px-3 py-2 bg-blue-600 text-white text-xs rounded-xl hover:bg-blue-700 disabled:opacity-60 font-medium"
+                            className="flex items-center gap-1.5 px-3 py-2 bg-primary-600 text-white text-xs rounded-xl hover:bg-primary-700 disabled:opacity-60 font-medium"
                           >
                             <CheckCircleIcon className="h-4 w-4" />
                             Confirm

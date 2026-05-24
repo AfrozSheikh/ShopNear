@@ -395,11 +395,11 @@ const Checkout = () => {
 
               {/* List Order notice */}
               {cart.orderType === ORDER_TYPE.LIST && (
-                <div className="flex items-start gap-3 p-4 bg-gradient-to-r from-purple-50 to-primary-50 border-2 border-purple-200 rounded-2xl">
-                  <ClipboardDocumentListIcon className="h-6 w-6 text-purple-600 flex-shrink-0 mt-0.5" />
+                <div className="flex items-start gap-3 p-4 bg-gradient-to-r from-primary-50 to-primary-50 border-2 border-primary-200 rounded-2xl">
+                  <ClipboardDocumentListIcon className="h-6 w-6 text-primary-600 flex-shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-bold text-purple-800">List Order Checkout</p>
-                    <p className="text-sm text-purple-600 mt-0.5">
+                    <p className="font-bold text-primary-800">List Order Checkout</p>
+                    <p className="text-sm text-primary-600 mt-0.5">
                       You are checking out a grouped list of {cart.items.length} item{cart.items.length > 1 ? 's' : ''} from {cart.shopName || 'this shop'}.
                       A single payment will be made for the entire list.
                     </p>

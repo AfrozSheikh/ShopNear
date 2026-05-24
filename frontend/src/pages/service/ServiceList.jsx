@@ -111,7 +111,7 @@ const ServiceList = () => {
             >
               <div className="flex justify-between items-start mb-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center text-purple-500">{React.createElement(SERVICE_CATEGORY_ICONS[service.category] || FaScrewdriverWrench, { size: 18 })}</div>
+                  <div className="w-10 h-10 rounded-xl bg-primary-50 flex items-center justify-center text-primary-500">{React.createElement(SERVICE_CATEGORY_ICONS[service.category] || FaScrewdriverWrench, { size: 18 })}</div>
                   <div>
                     <h3 className="font-semibold text-secondary-900">{service.name}</h3>
                     <span className="text-xs text-secondary-500 capitalize">{service.category} • {service.durationMinutes} min</span>

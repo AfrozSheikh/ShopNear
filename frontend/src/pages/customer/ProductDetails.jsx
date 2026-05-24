@@ -307,7 +307,7 @@ function ProductDetails() {
                       onClick={handleBuyNow}
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
-                      className="flex-1 flex items-center justify-center gap-2 px-5 py-3 bg-gradient-to-r from-primary-600 to-purple-600 text-white rounded-xl font-bold shadow-md shadow-primary-500/20 hover:shadow-lg transition-all"
+                      className="flex-1 flex items-center justify-center gap-2 px-5 py-3 bg-gradient-to-r from-primary-600 to-primary-600 text-white rounded-xl font-bold shadow-md shadow-primary-500/20 hover:shadow-lg transition-all"
                     >
                       <BoltIcon className="h-5 w-5" />
                       Buy Now

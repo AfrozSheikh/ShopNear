@@ -136,7 +136,7 @@ function Profile() {
       <div className="hero-gradient relative overflow-hidden">
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-10 left-[10%] w-60 h-60 bg-primary-500/15 rounded-full blur-3xl animate-float" />
-          <div className="absolute bottom-5 right-[15%] w-80 h-80 bg-purple-500/12 rounded-full blur-3xl animate-float-slow" />
+          <div className="absolute bottom-5 right-[15%] w-80 h-80 bg-primary-500/12 rounded-full blur-3xl animate-float-slow" />
           <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '32px 32px' }} />
         </div>
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-24 relative z-10">
@@ -164,7 +164,7 @@ function Profile() {
         >
           <div className="px-8 py-7">
             <div className="flex items-center space-x-5 mb-8">
-              <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary-500 to-purple-600 flex items-center justify-center text-white text-3xl font-extrabold shadow-xl shadow-primary-500/30 flex-shrink-0 ring-4 ring-white">
+              <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center text-white text-3xl font-extrabold shadow-xl shadow-primary-500/30 flex-shrink-0 ring-4 ring-white">
                 {user?.fullName?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase()}
               </div>
               <div>
@@ -196,7 +196,7 @@ function Profile() {
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="flex items-center space-x-3 p-4 rounded-xl bg-secondary-50/70 border border-secondary-100 group hover:border-primary-200 hover:bg-primary-50/30 transition-all duration-200">
-                    <div className="p-2.5 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 shadow-md group-hover:scale-110 transition-transform">
+                    <div className="p-2.5 rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 shadow-md group-hover:scale-110 transition-transform">
                       <EnvelopeIcon className="h-5 w-5 text-white" />
                     </div>
                     <div>
@@ -232,7 +232,7 @@ function Profile() {
                 <div className="flex justify-end space-x-3 pt-4 border-t border-secondary-100">
                   <button type="button" onClick={() => setIsEditing(false)} className="px-5 py-2.5 border-2 border-secondary-200 rounded-xl text-sm font-semibold text-secondary-700 hover:bg-secondary-50 transition-colors">Cancel</button>
                   <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} type="submit" disabled={isLoading}
-                    className="px-5 py-2.5 bg-gradient-to-r from-primary-600 to-purple-600 text-white rounded-xl text-sm font-semibold shadow-lg shadow-primary-500/30 disabled:opacity-60 transition-all">
+                    className="px-5 py-2.5 bg-gradient-to-r from-primary-600 to-primary-600 text-white rounded-xl text-sm font-semibold shadow-lg shadow-primary-500/30 disabled:opacity-60 transition-all">
                     {isLoading ? 'Saving...' : 'Save Changes'}
                   </motion.button>
                 </div>
@@ -248,7 +248,7 @@ function Profile() {
           className="grid grid-cols-2 gap-4"
         >
           {[
-            { icon: CubeIcon, title: 'My Orders', desc: 'Track your orders', href: '/orders', gradient: 'from-blue-500 to-indigo-600' },
+            { icon: CubeIcon, title: 'My Orders', desc: 'Track your orders', href: '/orders', gradient: 'from-primary-500 to-primary-600' },
             { icon: BuildingStorefrontIcon, title: 'Explore Shops', desc: 'Discover nearby stores', href: '/search?type=shops', gradient: 'from-emerald-500 to-teal-600' },
           ].map((link, i) => (
             <motion.a key={i} href={link.href} whileHover={{ y: -4 }}
@@ -283,7 +283,7 @@ function Profile() {
             {addresses.length < 5 && (
               <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
                 onClick={() => openAddressModal()}
-                className="inline-flex items-center px-4 py-2.5 bg-gradient-to-r from-primary-600 to-purple-600 text-white text-sm font-semibold rounded-xl shadow-lg shadow-primary-500/30 transition-all">
+                className="inline-flex items-center px-4 py-2.5 bg-gradient-to-r from-primary-600 to-primary-600 text-white text-sm font-semibold rounded-xl shadow-lg shadow-primary-500/30 transition-all">
                 <PlusIcon className="h-4 w-4 mr-1.5" /> Add Address
               </motion.button>
             )}
@@ -305,7 +305,7 @@ function Profile() {
                 <p className="text-xs text-secondary-400 mb-5">Add an address for faster checkout</p>
                 <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
                   onClick={() => openAddressModal()}
-                  className="inline-flex items-center px-5 py-2.5 bg-gradient-to-r from-primary-600 to-purple-600 text-white text-sm font-semibold rounded-xl shadow-lg shadow-primary-500/30 transition-all">
+                  className="inline-flex items-center px-5 py-2.5 bg-gradient-to-r from-primary-600 to-primary-600 text-white text-sm font-semibold rounded-xl shadow-lg shadow-primary-500/30 transition-all">
                   <PlusIcon className="h-4 w-4 mr-1.5" /> Add Your First Address
                 </motion.button>
               </div>
@@ -324,7 +324,7 @@ function Profile() {
                   >
                     <div className="flex items-start justify-between">
                       <div className="flex items-start space-x-4">
-                        <div className={`p-2.5 rounded-xl ${address.isDefault ? 'bg-gradient-to-br from-primary-500 to-purple-600 text-white shadow-md' : 'bg-secondary-100 text-secondary-500'}`}>
+                        <div className={`p-2.5 rounded-xl ${address.isDefault ? 'bg-gradient-to-br from-primary-500 to-primary-600 text-white shadow-md' : 'bg-secondary-100 text-secondary-500'}`}>
                           {getLabelIcon(address.label)}
                         </div>
                         <div>
@@ -385,7 +385,7 @@ function Profile() {
                     {['Home', 'Work', 'Other'].map((label) => (
                       <button key={label} type="button" onClick={() => setAddressForm({ ...addressForm, label })}
                         className={`px-4 py-2.5 rounded-xl text-sm font-semibold border-2 transition-all ${
-                          addressForm.label === label ? 'bg-gradient-to-r from-primary-600 to-purple-600 text-white border-transparent shadow-lg shadow-primary-500/30' : 'bg-white text-secondary-600 border-secondary-200 hover:border-secondary-300'
+                          addressForm.label === label ? 'bg-gradient-to-r from-primary-600 to-primary-600 text-white border-transparent shadow-lg shadow-primary-500/30' : 'bg-white text-secondary-600 border-secondary-200 hover:border-secondary-300'
                         }`}
                       >
                         {label}
@@ -423,7 +423,7 @@ function Profile() {
                 <div className="flex justify-end space-x-3 pt-4 border-t border-secondary-100">
                   <button type="button" onClick={() => setShowAddressModal(false)} className="px-5 py-2.5 border-2 border-secondary-200 rounded-xl text-sm font-semibold text-secondary-700 hover:bg-secondary-50 transition-colors">Cancel</button>
                   <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} type="submit" disabled={isLoading}
-                    className="px-5 py-2.5 bg-gradient-to-r from-primary-600 to-purple-600 text-white rounded-xl text-sm font-semibold shadow-lg shadow-primary-500/30 disabled:opacity-60 transition-all">
+                    className="px-5 py-2.5 bg-gradient-to-r from-primary-600 to-primary-600 text-white rounded-xl text-sm font-semibold shadow-lg shadow-primary-500/30 disabled:opacity-60 transition-all">
                     {isLoading ? 'Saving...' : editingAddress ? 'Update Address' : 'Add Address'}
                   </motion.button>
                 </div>

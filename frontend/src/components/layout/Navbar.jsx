@@ -8,7 +8,6 @@ import {
   XMarkIcon,
   MapPinIcon,
   UserIcon,
-  ShoppingBagIcon,
   BuildingStorefrontIcon,
   HeartIcon,
   Cog6ToothIcon,
@@ -71,16 +70,16 @@ const Navbar = () => {
 
   const getMenuItems = () => {
     const items = [
-      { label: 'Profile', to: '/profile', icon: UserIcon, color: 'text-blue-500' },
+      { label: 'Profile', to: '/profile', icon: UserIcon, color: 'text-primary-500' },
     ];
     if (!user || user.role === 'customer') {
       items.push({ label: 'My Orders', to: '/orders', icon: ClipboardDocumentListIcon, color: 'text-emerald-500' });
-      items.push({ label: 'My Bookings', to: '/my-bookings', icon: CalendarDaysIcon, color: 'text-purple-500' });
+      items.push({ label: 'My Bookings', to: '/my-bookings', icon: CalendarDaysIcon, color: 'text-primary-500' });
       items.push({ label: 'Favorites', to: '/favorites', icon: HeartIcon, color: 'text-rose-500' });
       items.push({ label: 'My Credit', to: '/credit-accounts', icon: BuildingStorefrontIcon, color: 'text-sky-500' });
     }
     if (user?.role === 'shop_owner') {
-      items.push({ label: 'My Shops', to: '/dashboard/my-shops', icon: BuildingStorefrontIcon, color: 'text-purple-500' });
+      items.push({ label: 'My Shops', to: '/dashboard/my-shops', icon: BuildingStorefrontIcon, color: 'text-primary-500' });
     }
     if (user?.role === 'admin') {
       items.push({ label: 'Admin Dashboard', to: '/admin/dashboard', icon: Cog6ToothIcon, color: 'text-amber-500' });
@@ -113,15 +112,10 @@ const Navbar = () => {
         <div className="container-custom">
           <div className="flex justify-between items-center h-16">
             {/* Logo */}
-            <Link to="/" className="flex items-center space-x-2 group shrink-0">
-              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.97 }} className="flex items-center space-x-2">
-                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary-500 to-purple-600 flex items-center justify-center shadow-lg shadow-primary-500/30">
-                  <ShoppingBagIcon className="h-5 w-5 text-white" />
-                </div>
-                <span className="text-xl font-extrabold tracking-tight">
-                  <span className="gradient-text">Shop</span>
-                  <span className="text-secondary-800">Near</span>
-                </span>
+            <Link to="/" className="flex items-center shrink-0">
+              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.97 }}
+                className="rounded-2xl overflow-hidden shadow-md">
+                <img src="/shopnear-logo.png" alt="ShopNear" className="h-11 w-11 object-cover" />
               </motion.div>
             </Link>
 
@@ -210,7 +204,7 @@ const Navbar = () => {
                             initial={{ scale: 0 }}
                             animate={{ scale: 1 }}
                             exit={{ scale: 0 }}
-                            className="absolute top-0 right-0 translate-x-1/4 -translate-y-1/4 bg-gradient-to-r from-primary-500 to-purple-600 text-white text-[10px] font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-sm"
+                            className="absolute top-0 right-0 translate-x-1/4 -translate-y-1/4 bg-gradient-to-r from-primary-500 to-primary-700 text-white text-[10px] font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-sm"
                           >
                             {getCartCount()}
                           </motion.span>
@@ -231,7 +225,7 @@ const Navbar = () => {
                       whileHover={{ scale: 1.03 }}
                       whileTap={{ scale: 0.97 }}
                     >
-                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary-400 to-purple-500 flex items-center justify-center text-white text-xs font-bold shadow-md shadow-primary-500/30">
+                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary-400 to-primary-700 flex items-center justify-center text-white text-xs font-bold shadow-md shadow-primary-500/30">
                         {user?.fullName?.charAt(0)?.toUpperCase() || 'U'}
                       </div>
                       <span className="text-sm font-semibold hidden lg:block">{user?.fullName?.split(' ')[0]}</span>
@@ -298,7 +292,7 @@ const Navbar = () => {
                   <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}>
                     <Link
                       to="/register"
-                      className="px-5 py-2 text-sm font-semibold text-white bg-gradient-to-r from-primary-500 to-purple-600 rounded-xl shadow-lg shadow-primary-500/30 hover:shadow-primary-500/50 transition-all duration-300"
+                      className="px-5 py-2 text-sm font-semibold text-white bg-gradient-to-r from-primary-500 to-primary-700 rounded-xl shadow-lg shadow-primary-500/30 hover:shadow-primary-500/50 transition-all duration-300"
                     >
                       Get Started
                     </Link>
@@ -378,7 +372,7 @@ const Navbar = () => {
                     <>
                       {/* User info */}
                       <div className="px-4 py-3 flex items-center space-x-3 bg-secondary-50 rounded-xl mb-2">
-                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-400 to-purple-500 flex items-center justify-center text-white font-bold shadow-md">
+                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-400 to-primary-700 flex items-center justify-center text-white font-bold shadow-md">
                           {user?.fullName?.charAt(0)?.toUpperCase() || 'U'}
                         </div>
                         <div>
@@ -438,7 +432,7 @@ const Navbar = () => {
                       </Link>
                       <Link
                         to="/register"
-                        className="block w-full px-4 py-3 text-center text-white bg-gradient-to-r from-primary-500 to-purple-600 rounded-xl text-sm font-semibold shadow-lg"
+                        className="block w-full px-4 py-3 text-center text-white bg-gradient-to-r from-primary-500 to-primary-700 rounded-xl text-sm font-semibold shadow-lg"
                         onClick={() => setIsOpen(false)}
                       >
                         Get Started

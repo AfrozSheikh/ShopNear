@@ -20,7 +20,7 @@ const summaryCards = [
   { key: 'totalAmount', label: 'Total Purchased', tone: 'text-secondary-900 bg-white' },
   { key: 'totalPaid', label: 'Paid Till Now', tone: 'text-emerald-700 bg-emerald-50' },
   { key: 'totalDue', label: 'Remaining Due', tone: 'text-amber-700 bg-amber-50' },
-  { key: 'openOrdersCount', label: 'Open Dues', tone: 'text-blue-700 bg-blue-50', count: true },
+  { key: 'openOrdersCount', label: 'Open Dues', tone: 'text-primary-700 bg-primary-50', count: true },
 ];
 
 const MyOrders = () => {

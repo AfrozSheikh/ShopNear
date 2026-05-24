@@ -26,7 +26,7 @@ function Orders() {
         return <ClockIcon className="h-5 w-5 text-yellow-500" />;
       case 'confirmed':
       case 'processing':
-        return <ShoppingBagIcon className="h-5 w-5 text-blue-500" />;
+        return <ShoppingBagIcon className="h-5 w-5 text-primary-500" />;
       case 'out_for_delivery':
       case 'delivered':
         return <TruckIcon className="h-5 w-5 text-green-500" />;
@@ -46,7 +46,7 @@ function Orders() {
         return 'bg-yellow-100 text-yellow-800';
       case 'confirmed':
       case 'processing':
-        return 'bg-blue-100 text-blue-800';
+        return 'bg-primary-100 text-primary-800';
       case 'out_for_delivery':
       case 'delivered':
         return 'bg-green-100 text-green-800';
@@ -63,7 +63,7 @@ function Orders() {
   if (isLoading) {
     return (
       <div className="flex justify-center items-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
       </div>
     );
   }
@@ -80,7 +80,7 @@ function Orders() {
           <div className="mt-6">
             <Link
               to="/search"
-              className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700"
+              className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700"
             >
               Start Shopping
             </Link>
@@ -121,7 +121,7 @@ function Orders() {
                   <div className="flex items-center justify-between text-sm">
                     <div className="flex items-center space-x-4">
                       <div className="flex-shrink-0">
-                        <div className="h-10 w-10 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold">
+                        <div className="h-10 w-10 rounded-full bg-primary-600 flex items-center justify-center text-white font-bold">
                           {order.shop.name[0]}
                         </div>
                       </div>
@@ -156,7 +156,7 @@ function Orders() {
                               : 0
                           }%`,
                         }}
-                        className="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-blue-600"
+                        className="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-primary-600"
                       ></div>
                     </div>
                     <div className="flex justify-between text-xs text-gray-500 mt-1">
@@ -181,7 +181,7 @@ function Orders() {
                     key={i}
                     className={`relative inline-flex items-center px-4 py-2 border text-sm font-medium ${
                       data.pagination.page === i + 1
-                        ? 'z-10 bg-blue-50 border-blue-500 text-blue-600'
+                        ? 'z-10 bg-primary-50 border-primary-500 text-primary-600'
                         : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50'
                     }`}
                   >

@@ -140,7 +140,7 @@ const Login = () => {
         >
           {/* Mobile logo */}
           <div className="lg:hidden flex items-center justify-center space-x-2 mb-8">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-purple-600 flex items-center justify-center shadow-lg shadow-primary-500/30">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-lg shadow-primary-500/30">
               <ShoppingBagIcon className="h-6 w-6 text-white" />
             </div>
             <span className="text-2xl font-extrabold tracking-tight">
@@ -247,7 +247,7 @@ const Login = () => {
               disabled={loading}
               whileHover={{ scale: loading ? 1 : 1.01 }}
               whileTap={{ scale: loading ? 1 : 0.98 }}
-              className="w-full py-3.5 bg-gradient-to-r from-primary-600 to-purple-600 text-white rounded-xl font-semibold shadow-lg shadow-primary-500/30 hover:shadow-primary-500/50 disabled:opacity-60 disabled:cursor-not-allowed transition-all duration-300"
+              className="w-full py-3.5 bg-gradient-to-r from-primary-600 to-primary-600 text-white rounded-xl font-semibold shadow-lg shadow-primary-500/30 hover:shadow-primary-500/50 disabled:opacity-60 disabled:cursor-not-allowed transition-all duration-300"
             >
               {loading ? (
                 <div className="flex items-center justify-center space-x-2">
@@ -286,7 +286,7 @@ const Login = () => {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
-            className="mt-6 p-5 rounded-2xl bg-gradient-to-r from-primary-50 to-purple-50 border border-primary-100"
+            className="mt-6 p-5 rounded-2xl bg-gradient-to-r from-primary-50 to-primary-50 border border-primary-100"
           >
             <div className="flex items-center justify-between">
               <div>
@@ -295,7 +295,7 @@ const Login = () => {
               </div>
               <Link
                 to="/register?role=shop_owner"
-                className="px-5 py-2 text-xs font-bold text-white bg-gradient-to-r from-primary-500 to-purple-500 rounded-xl shadow-md shadow-primary-500/20 hover:shadow-primary-500/40 transition-all duration-300"
+                className="px-5 py-2 text-xs font-bold text-white bg-gradient-to-r from-primary-500 to-primary-500 rounded-xl shadow-md shadow-primary-500/20 hover:shadow-primary-500/40 transition-all duration-300"
               >
                 Register Shop
               </Link>

@@ -26,7 +26,7 @@ const ShippingReturns = () => {
   return (
     <div className="min-h-screen">
       {/* Hero */}
-      <section className="bg-gradient-to-br from-secondary-900 via-primary-900 to-purple-900 text-white py-20">
+      <section className="bg-gradient-to-br from-secondary-900 via-primary-900 to-primary-900 text-white py-20">
         <div className="container-custom text-center">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
             <span className="inline-block text-xs font-bold tracking-widest uppercase text-primary-400 mb-4">Delivery & Returns</span>
@@ -49,9 +49,9 @@ const ShippingReturns = () => {
 
           <div className="grid md:grid-cols-3 gap-6 mb-12">
             {[
-              { icon: ClockIcon, title: '30–60 Minutes', desc: 'Most local shops deliver within 30–60 minutes for in-radius orders.', gradient: 'from-blue-500 to-indigo-600' },
+              { icon: ClockIcon, title: '30–60 Minutes', desc: 'Most local shops deliver within 30–60 minutes for in-radius orders.', gradient: 'from-primary-500 to-primary-600' },
               { icon: TruckIcon, title: 'Shop Manages Delivery', desc: 'Each shop sets their own delivery radius and fee. You\'ll see it clearly at checkout.', gradient: 'from-emerald-500 to-teal-600' },
-              { icon: ShoppingBagIcon, title: 'Or Pick Up In-Store', desc: 'Many shops offer free in-store pickup. Choose it at checkout and collect when ready.', gradient: 'from-purple-500 to-pink-600' },
+              { icon: ShoppingBagIcon, title: 'Or Pick Up In-Store', desc: 'Many shops offer free in-store pickup. Choose it at checkout and collect when ready.', gradient: 'from-primary-500 to-pink-600' },
             ].map((item, i) => (
               <Reveal key={i} delay={i * 0.1}>
                 <motion.div whileHover={{ y: -4 }} className="rounded-2xl p-6 border border-secondary-100 shadow-sm hover:shadow-lg transition-all text-center">
@@ -67,18 +67,18 @@ const ShippingReturns = () => {
 
           {/* Additional delivery notes */}
           <Reveal>
-            <div className="bg-blue-50 border border-blue-100 rounded-2xl p-6">
-              <h3 className="font-bold text-blue-800 mb-3 flex items-center space-x-2">
+            <div className="bg-primary-50 border border-primary-100 rounded-2xl p-6">
+              <h3 className="font-bold text-primary-800 mb-3 flex items-center space-x-2">
                 <ClockIcon className="h-5 w-5" /><span>Delivery Timelines</span>
               </h3>
-              <ul className="space-y-2 text-sm text-blue-700">
+              <ul className="space-y-2 text-sm text-primary-700">
                 {[
                   'Grocery & Pharmacy: 20–45 minutes (within 3–5 km)',
                   'Electronics & Fashion: 1–3 hours or next-day delivery',
                   'Restaurant & Bakery: 20–40 minutes',
                   'Furniture & Hardware: Scheduled delivery (shop confirms date)',
                 ].map((item, i) => (
-                  <li key={i} className="flex items-start space-x-2"><CheckCircleIcon className="h-4 w-4 mt-0.5 shrink-0 text-blue-500" /><span>{item}</span></li>
+                  <li key={i} className="flex items-start space-x-2"><CheckCircleIcon className="h-4 w-4 mt-0.5 shrink-0 text-primary-500" /><span>{item}</span></li>
                 ))}
               </ul>
             </div>

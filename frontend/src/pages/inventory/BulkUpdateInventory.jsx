@@ -396,11 +396,11 @@ const BulkUpdateInventory = () => {
                   Updated
                 </p>
               </div>
-              <div className="rounded-2xl bg-blue-50 p-5">
-                <p className="text-3xl font-extrabold text-blue-700">
+              <div className="rounded-2xl bg-primary-50 p-5">
+                <p className="text-3xl font-extrabold text-primary-700">
                   {results.created.length}
                 </p>
-                <p className="mt-1 text-sm font-semibold text-blue-800">
+                <p className="mt-1 text-sm font-semibold text-primary-800">
                   Created
                 </p>
               </div>

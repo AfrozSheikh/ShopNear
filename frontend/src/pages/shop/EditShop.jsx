@@ -281,7 +281,7 @@ const EditShop = () => {
           >
             {/* Decorative Background Blob */}
             <div className="absolute top-0 right-0 -mr-20 -mt-20 w-64 h-64 bg-primary-100/50 rounded-full blur-3xl -z-10"></div>
-            <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 bg-blue-100/50 rounded-full blur-3xl -z-10"></div>
+            <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 bg-primary-100/50 rounded-full blur-3xl -z-10"></div>
 
             {/* Header */}
             <div className="text-center mb-10">
@@ -563,8 +563,8 @@ const EditShop = () => {
               {/* GST Information */}
               <div className="bg-secondary-50/50 p-6 sm:p-8 rounded-2xl border border-secondary-100">
                 <h2 className="text-xl font-bold text-secondary-900 mb-6 flex items-center">
-                  <div className="bg-indigo-100 p-2 rounded-xl mr-3">
-                    <ShieldCheckIcon className="h-5 w-5 text-indigo-700" />
+                  <div className="bg-primary-100 p-2 rounded-xl mr-3">
+                    <ShieldCheckIcon className="h-5 w-5 text-primary-700" />
                   </div>
                   GST Information
                 </h2>

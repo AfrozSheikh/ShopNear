@@ -21,12 +21,12 @@ const NotFound = () => {
           <motion.div
             animate={{ y: [-8, 8, -8], rotate: [0, 10, 0] }}
             transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-            className="absolute top-8 -left-4 w-16 h-16 rounded-2xl bg-gradient-to-br from-primary-200 to-purple-200 opacity-60 blur-sm"
+            className="absolute top-8 -left-4 w-16 h-16 rounded-2xl bg-gradient-to-br from-primary-200 to-primary-200 opacity-60 blur-sm"
           />
           <motion.div
             animate={{ y: [6, -6, 6], rotate: [0, -8, 0] }}
             transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 0.5 }}
-            className="absolute bottom-16 -right-4 w-12 h-12 rounded-full bg-gradient-to-br from-pink-200 to-purple-200 opacity-60 blur-sm"
+            className="absolute bottom-16 -right-4 w-12 h-12 rounded-full bg-gradient-to-br from-pink-200 to-primary-200 opacity-60 blur-sm"
           />
           <motion.div
             animate={{ y: [-5, 5, -5] }}
@@ -58,7 +58,7 @@ const NotFound = () => {
         >
           <Link
             to="/"
-            className="flex items-center space-x-2 px-8 py-3.5 bg-gradient-to-r from-primary-600 to-purple-600 text-white rounded-xl font-semibold shadow-lg shadow-primary-500/30 hover:shadow-primary-500/50 hover:scale-[1.03] transition-all duration-300"
+            className="flex items-center space-x-2 px-8 py-3.5 bg-gradient-to-r from-primary-600 to-primary-600 text-white rounded-xl font-semibold shadow-lg shadow-primary-500/30 hover:shadow-primary-500/50 hover:scale-[1.03] transition-all duration-300"
           >
             <HomeIcon className="h-5 w-5" />
             <span>Go Home</span>

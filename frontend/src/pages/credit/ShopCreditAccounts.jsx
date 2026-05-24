@@ -208,9 +208,9 @@ const ShopCreditAccounts = () => {
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-700">Outstanding</p>
           <p className="mt-3 text-2xl font-black text-amber-700">{formatCurrency(summary.totalOutstanding || 0)}</p>
         </div>
-        <div className="rounded-2xl border border-blue-100 bg-blue-50 p-5 shadow-sm">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-700">Credit Capacity</p>
-          <p className="mt-3 text-2xl font-black text-blue-700">{formatCurrency(summary.totalCreditLimit || 0)}</p>
+        <div className="rounded-2xl border border-primary-100 bg-primary-50 p-5 shadow-sm">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary-700">Credit Capacity</p>
+          <p className="mt-3 text-2xl font-black text-primary-700">{formatCurrency(summary.totalCreditLimit || 0)}</p>
         </div>
       </div>
 
@@ -267,9 +267,9 @@ const ShopCreditAccounts = () => {
                       <p className="text-xs font-bold uppercase tracking-[0.18em] text-secondary-500">Limit</p>
                       <p className="mt-2 text-lg font-black text-secondary-900">{formatCurrency(account.creditLimit || 0)}</p>
                     </div>
-                    <div className="rounded-2xl bg-blue-50 px-4 py-3">
-                      <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-700">Available</p>
-                      <p className="mt-2 text-lg font-black text-blue-700">{formatCurrency(account.availableCredit || 0)}</p>
+                    <div className="rounded-2xl bg-primary-50 px-4 py-3">
+                      <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary-700">Available</p>
+                      <p className="mt-2 text-lg font-black text-primary-700">{formatCurrency(account.availableCredit || 0)}</p>
                     </div>
                     <div className="rounded-2xl bg-amber-50 px-4 py-3">
                       <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-700">Outstanding</p>

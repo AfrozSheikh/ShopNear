@@ -1,6 +1,5 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ShoppingBagIcon } from '@heroicons/react/24/outline';
 import { FaHeart } from 'react-icons/fa6';
 
 const Footer = () => {
@@ -98,14 +97,10 @@ const Footer = () => {
           {/* Brand column */}
           <div className="lg:col-span-1">
             {/* Logo */}
-            <Link to="/" className="inline-flex items-center space-x-2 mb-4">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary-500 to-purple-600 flex items-center justify-center shadow-lg">
-                <ShoppingBagIcon className="h-5 w-5 text-white" />
+            <Link to="/" className="inline-flex items-center mb-4">
+              <div className="rounded-2xl overflow-hidden">
+                <img src="/shopnear-logo.png" alt="ShopNear" className="h-11 w-11 object-cover" />
               </div>
-              <span className="text-xl font-extrabold tracking-tight">
-                <span className="text-primary-400">Shop</span>
-                <span className="text-white">Near</span>
-              </span>
             </Link>
 
             <p className="text-secondary-400 text-sm leading-relaxed mb-5">
@@ -166,7 +161,7 @@ const Footer = () => {
             </div>
             {/* Razorpay */}
             <div className="px-2.5 py-1 rounded bg-secondary-800 border border-secondary-700">
-              <span className="text-xs font-bold text-blue-400">Razorpay</span>
+              <span className="text-xs font-bold text-primary-400">Razorpay</span>
             </div>
             {/* Cards */}
             <div className="px-2.5 py-1 rounded bg-secondary-800 border border-secondary-700">

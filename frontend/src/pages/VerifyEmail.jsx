@@ -33,7 +33,7 @@ function VerifyEmail() {
       <div className="max-w-md w-full">
         {status === 'verifying' && (
           <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto"></div>
             <h2 className="mt-4 text-xl font-medium text-gray-900">Verifying your email...</h2>
             <p className="mt-2 text-sm text-gray-500">Please wait while we verify your email address.</p>
           </div>

@@ -444,9 +444,9 @@ const ProductImportManager = () => {
               <p className="text-xs font-bold uppercase tracking-widest text-emerald-700">Created</p>
               <p className="mt-2 text-2xl font-black text-emerald-800">{result.summary?.createdCount || 0}</p>
             </div>
-            <div className="rounded-2xl bg-blue-50 p-4">
-              <p className="text-xs font-bold uppercase tracking-widest text-blue-700">Updated</p>
-              <p className="mt-2 text-2xl font-black text-blue-800">{result.summary?.updatedCount || 0}</p>
+            <div className="rounded-2xl bg-primary-50 p-4">
+              <p className="text-xs font-bold uppercase tracking-widest text-primary-700">Updated</p>
+              <p className="mt-2 text-2xl font-black text-primary-800">{result.summary?.updatedCount || 0}</p>
             </div>
             <div className="rounded-2xl bg-red-50 p-4">
               <p className="text-xs font-bold uppercase tracking-widest text-red-700">Failed</p>

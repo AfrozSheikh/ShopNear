@@ -52,8 +52,8 @@ const SERVICE_ICONS = {
 };
 
 const BIZ_TYPE = {
-  retail_store: { label: 'Retail Store', cls: 'bg-blue-100 text-blue-700' },
-  service_center: { label: 'Service Center', cls: 'bg-purple-100 text-purple-700' },
+  retail_store: { label: 'Retail Store', cls: 'bg-primary-100 text-primary-700' },
+  service_center: { label: 'Service Center', cls: 'bg-primary-100 text-primary-700' },
   hybrid: { label: 'Shop + Services', cls: 'bg-emerald-100 text-emerald-700' },
 };
 
@@ -449,7 +449,7 @@ const ShopDetails = () => {
                 {shop.businessType !== 'service_center' && products.length > 0 && (
                   <button
                     onClick={handleOpenListModal}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-purple-600 to-primary-600 text-white rounded-xl font-bold text-sm hover:opacity-90 transition-all shadow-md shadow-purple-500/20"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-primary-600 to-primary-600 text-white rounded-xl font-bold text-sm hover:opacity-90 transition-all shadow-md shadow-primary-500/20"
                   >
                     <FaClipboardList size={13} /> List Order
                   </button>
@@ -614,20 +614,20 @@ const ShopDetails = () => {
                           <motion.div
                             key={service._id}
                             whileHover={{ y: -2 }}
-                            className="flex flex-col p-4 rounded-xl border border-purple-100 bg-gradient-to-br from-white to-purple-50 hover:shadow-md transition-all duration-200"
+                            className="flex flex-col p-4 rounded-xl border border-primary-100 bg-gradient-to-br from-white to-primary-50 hover:shadow-md transition-all duration-200"
                           >
                             <div className="flex items-start justify-between mb-2">
                               <div className="flex items-center gap-2 flex-1 min-w-0 pr-2">
-                                {React.createElement(SERVICE_ICONS[service.category] || FaScrewdriverWrench, { size: 18, className: 'text-purple-500 flex-shrink-0' })}
+                                {React.createElement(SERVICE_ICONS[service.category] || FaScrewdriverWrench, { size: 18, className: 'text-primary-500 flex-shrink-0' })}
                                 <div className="min-w-0">
                                   <h3 className="font-semibold text-secondary-900 leading-tight text-sm truncate">{service.name}</h3>
-                                  <span className="text-xs text-purple-600 capitalize">{service.category}</span>
+                                  <span className="text-xs text-primary-600 capitalize">{service.category}</span>
                                 </div>
                               </div>
                               <span className={`text-xs px-2 py-0.5 rounded-full font-medium flex-shrink-0 ${
                                 service.serviceType === 'home_service' ? 'bg-orange-100 text-orange-700' :
                                 service.serviceType === 'both' ? 'bg-green-100 text-green-700' :
-                                'bg-blue-100 text-blue-700'
+                                'bg-primary-100 text-primary-700'
                               }`}>
                                 {service.serviceType === 'home_service' ? 'Home' :
                                  service.serviceType === 'both' ? 'Home+Visit' : 'Visit'}

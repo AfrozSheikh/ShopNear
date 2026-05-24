@@ -21,9 +21,9 @@ import {
 /* ── Status helpers ── */
 const statusConfig = {
   pending:          { icon: ClockIcon,        bg: 'bg-amber-100',   text: 'text-amber-700',   gradient: 'from-amber-400 to-orange-500',  ring: 'ring-amber-200' },
-  confirmed:        { icon: CheckCircleIcon,  bg: 'bg-blue-100',    text: 'text-blue-700',    gradient: 'from-blue-400 to-indigo-500',   ring: 'ring-blue-200' },
-  processing:       { icon: ShoppingBagIcon,  bg: 'bg-blue-100',    text: 'text-blue-700',    gradient: 'from-blue-400 to-indigo-500',   ring: 'ring-blue-200' },
-  out_for_delivery: { icon: TruckIcon,        bg: 'bg-purple-100',  text: 'text-purple-700',  gradient: 'from-purple-400 to-pink-500',   ring: 'ring-purple-200' },
+  confirmed:        { icon: CheckCircleIcon,  bg: 'bg-primary-100',    text: 'text-primary-700',    gradient: 'from-primary-400 to-primary-500',   ring: 'ring-primary-200' },
+  processing:       { icon: ShoppingBagIcon,  bg: 'bg-primary-100',    text: 'text-primary-700',    gradient: 'from-primary-400 to-primary-500',   ring: 'ring-primary-200' },
+  out_for_delivery: { icon: TruckIcon,        bg: 'bg-primary-100',  text: 'text-primary-700',  gradient: 'from-primary-400 to-pink-500',   ring: 'ring-primary-200' },
   delivered:        { icon: CheckCircleIcon,  bg: 'bg-emerald-100', text: 'text-emerald-700', gradient: 'from-emerald-400 to-teal-500',  ring: 'ring-emerald-200' },
   completed:        { icon: CheckCircleIcon,  bg: 'bg-emerald-100', text: 'text-emerald-700', gradient: 'from-emerald-400 to-teal-500',  ring: 'ring-emerald-200' },
   cancelled:        { icon: XCircleIcon,      bg: 'bg-red-100',     text: 'text-red-700',     gradient: 'from-red-400 to-rose-500',      ring: 'ring-red-200' },
@@ -57,7 +57,7 @@ function OrderDetails() {
     return (
       <div className="min-h-screen bg-secondary-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-primary-100 to-purple-100 flex items-center justify-center animate-pulse">
+          <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-primary-100 to-primary-100 flex items-center justify-center animate-pulse">
             <ShoppingBagIcon className="h-8 w-8 text-primary-400" />
           </div>
           <p className="text-secondary-500 text-sm font-medium">Loading order details...</p>
@@ -80,7 +80,7 @@ function OrderDetails() {
             onClick={() => navigate('/orders')}
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
-            className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-primary-600 to-purple-600 text-white text-sm font-bold rounded-xl shadow-lg shadow-primary-500/25"
+            className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-primary-600 to-primary-600 text-white text-sm font-bold rounded-xl shadow-lg shadow-primary-500/25"
           >
             <ArrowLeftIcon className="h-4 w-4 mr-2" /> Back to Orders
           </motion.button>
@@ -103,7 +103,7 @@ function OrderDetails() {
       <div className="hero-gradient relative overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute top-10 left-[10%] w-60 h-60 bg-primary-500/15 rounded-full blur-3xl animate-float" />
-          <div className="absolute bottom-5 right-[15%] w-72 h-72 bg-purple-500/12 rounded-full blur-3xl animate-float-slow" />
+          <div className="absolute bottom-5 right-[15%] w-72 h-72 bg-primary-500/12 rounded-full blur-3xl animate-float-slow" />
           <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '32px 32px' }} />
         </div>
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-20 relative z-10">
@@ -151,7 +151,7 @@ function OrderDetails() {
               {/* Progress bar */}
               <div className="absolute top-5 left-0 right-0 h-1 bg-secondary-100 rounded-full mx-8">
                 <motion.div
-                  className="h-full bg-gradient-to-r from-primary-500 to-purple-500 rounded-full"
+                  className="h-full bg-gradient-to-r from-primary-500 to-primary-500 rounded-full"
                   initial={{ width: 0 }}
                   animate={{ width: `${(currentStepIdx / (progressSteps.length - 1)) * 100}%` }}
                   transition={{ duration: 1, ease: 'easeOut', delay: 0.3 }}
@@ -230,7 +230,7 @@ function OrderDetails() {
                     className="px-6 py-4 flex items-center justify-between hover:bg-secondary-50/50 transition-colors"
                   >
                     <div className="flex items-center space-x-4">
-                      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary-50 to-purple-50 border border-secondary-100 flex items-center justify-center flex-shrink-0">
+                      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary-50 to-primary-50 border border-secondary-100 flex items-center justify-center flex-shrink-0">
                         <ShoppingBagIcon className="h-5 w-5 text-primary-400" />
                       </div>
                       <div>
@@ -276,7 +276,7 @@ function OrderDetails() {
                 className="bg-white rounded-2xl border border-secondary-100 shadow-sm p-6"
               >
                 <div className="flex items-center space-x-2 mb-5">
-                  <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center shadow-md">
+                  <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-primary-500 to-pink-600 flex items-center justify-center shadow-md">
                     <TruckIcon className="h-4 w-4 text-white" />
                   </div>
                   <h2 className="font-bold text-secondary-900 text-sm">Delivery</h2>
@@ -309,9 +309,9 @@ function OrderDetails() {
                     )}
                   </div>
                 ) : (
-                  <div className="flex items-center space-x-3 p-3 bg-blue-50 rounded-xl border border-blue-100">
-                    <BuildingStorefrontIcon className="h-4 w-4 text-blue-500" />
-                    <p className="text-sm text-blue-700 font-medium">Pickup from store</p>
+                  <div className="flex items-center space-x-3 p-3 bg-primary-50 rounded-xl border border-primary-100">
+                    <BuildingStorefrontIcon className="h-4 w-4 text-primary-500" />
+                    <p className="text-sm text-primary-700 font-medium">Pickup from store</p>
                   </div>
                 )}
               </motion.div>

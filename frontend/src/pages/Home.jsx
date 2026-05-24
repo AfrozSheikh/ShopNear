@@ -44,13 +44,13 @@ const HERO_SLIDES = [
     cta: 'Explore All Shops',
     link: '/shops',
     stats: ['500+ Shops', '10 Categories', 'Same-day Delivery'],
-    bg1: '#080e2b',
-    bg2: '#0a2240',
-    glow1: '#22d3ee',
-    glow2: '#3b82f6',
-    accent: '#22d3ee',
-    btnFrom: '#0ea5e9',
-    btnTo: '#2563eb',
+    bg1: '#1e1e1e',
+    bg2: '#2e2e2e',
+    glow1: '#f97316',
+    glow2: '#ea580c',
+    accent: '#f97316',
+    btnFrom: '#f97316',
+    btnTo: '#c2410c',
     icons: [
       { Icon: FaCartShopping, color: '#34d399', label: 'Essentials' },
       { Icon: FaMicrochip,    color: '#60a5fa', label: 'Electronics' },
@@ -72,13 +72,13 @@ const HERO_SLIDES = [
     cta: 'Explore All Services',
     link: '/services',
     stats: ['50+ Service Types', '100+ Providers', 'Instant Booking'],
-    bg1: '#12002e',
-    bg2: '#1e0050',
-    glow1: '#a78bfa',
-    glow2: '#ec4899',
-    accent: '#a78bfa',
-    btnFrom: '#7c3aed',
-    btnTo: '#be185d',
+    bg1: '#1a1a1a',
+    bg2: '#252525',
+    glow1: '#fb923c',
+    glow2: '#f97316',
+    accent: '#fb923c',
+    btnFrom: '#f97316',
+    btnTo: '#c2410c',
     icons: [
       { Icon: FaScissors,         color: '#e879f9', label: 'Salon' },
       { Icon: FaWrench,           color: '#fbbf24', label: 'Repair' },
@@ -119,9 +119,9 @@ const SVC_META = {
   repair:      { Icon: FaWrench,           bg: '#fffbeb', text: '#b45309', label: 'Repair' },
   tailoring:   { Icon: FaShirt,            bg: '#faf5ff', text: '#7e22ce', label: 'Tailoring' },
   electrical:  { Icon: FaBolt,             bg: '#fefce8', text: '#854d0e', label: 'Electrical' },
-  plumbing:    { Icon: FaDroplet,          bg: '#eff6ff', text: '#1d4ed8', label: 'Plumbing' },
+  plumbing:    { Icon: FaDroplet,          bg: '#fff7ed', text: '#ea580c', label: 'Plumbing' },
   cleaning:    { Icon: FaBroom,            bg: '#f0fdfa', text: '#0f766e', label: 'Cleaning' },
-  tutoring:    { Icon: FaBook,             bg: '#eef2ff', text: '#4338ca', label: 'Tutoring' },
+  tutoring:    { Icon: FaBook,             bg: '#fff7ed', text: '#c2410c', label: 'Tutoring' },
   healthcare:  { Icon: FaHeartPulse,       bg: '#fff1f2', text: '#be123c', label: 'Healthcare' },
   fitness:     { Icon: FaDumbbell,         bg: '#fff7ed', text: '#c2410c', label: 'Fitness' },
   photography: { Icon: FaCamera,           bg: '#ecfdf5', text: '#047857', label: 'Photography' },
@@ -449,12 +449,12 @@ const SvcCard = ({ service, navigate }) => {
         )}
       </div>
       <div className="p-2.5">
-        <h3 className="font-bold text-[13px] text-secondary-900 truncate group-hover:text-violet-600 transition-colors">{service.name}</h3>
+        <h3 className="font-bold text-[13px] text-secondary-900 truncate group-hover:text-primary-600 transition-colors">{service.name}</h3>
         <div className="flex items-center justify-between mt-0.5">
           <span className="text-secondary-400 text-[11px] flex items-center gap-0.5">
             <ClockIcon className="h-3 w-3" />{service.durationMinutes}m
           </span>
-          <span className="text-violet-600 font-extrabold text-[12px]">₹{ep?.toLocaleString('en-IN')}</span>
+          <span className="text-primary-600 font-extrabold text-[12px]">₹{ep?.toLocaleString('en-IN')}</span>
         </div>
       </div>
     </motion.div>
@@ -504,10 +504,10 @@ export default function Home() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-5 max-w-6xl mx-auto">
         {/* Shops */}
         <Link to="/shops" className="group relative overflow-hidden flex flex-col justify-between p-8 md:p-10 rounded-3xl min-h-[220px] md:min-h-[260px] shadow-xl shadow-black/20 hover:shadow-2xl hover:shadow-black/30 hover:-translate-y-1 transition-all duration-300"
-          style={{ background: 'linear-gradient(150deg, #080e2b 0%, #0a2240 100%)' }}>
+          style={{ background: 'linear-gradient(150deg, #1e1e1e 0%, #2e2e2e 100%)' }}>
           {/* Glow */}
-          <div className="pointer-events-none absolute -top-20 -right-20 w-64 h-64 rounded-full opacity-20"
-            style={{ background: 'radial-gradient(circle, #22d3ee 0%, transparent 70%)' }} />
+          <div className="pointer-events-none absolute -top-20 -right-20 w-64 h-64 rounded-full opacity-30"
+            style={{ background: 'radial-gradient(circle, #f97316 0%, transparent 70%)' }} />
           {/* Floating icons */}
           <div className="pointer-events-none absolute inset-0 overflow-hidden">
             {[
@@ -524,8 +524,8 @@ export default function Home() {
 
           <div className="relative z-10">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest mb-4"
-              style={{ backgroundColor: '#22d3ee18', border: '1px solid #22d3ee35', color: '#22d3ee' }}>
-              <span className="w-1.5 h-1.5 rounded-full bg-[#22d3ee] animate-pulse" />
+              style={{ backgroundColor: '#f9731625', border: '1px solid #f9731650', color: '#f97316' }}>
+              <span className="w-1.5 h-1.5 rounded-full bg-[#f97316] animate-pulse" />
               Local Shops
             </span>
             <h2 className="text-2xl md:text-3xl font-extrabold text-white leading-tight mb-2">
@@ -544,7 +544,7 @@ export default function Home() {
                 </div>
               ))}
             </div>
-            <span className="inline-flex items-center gap-1.5 text-[#22d3ee] font-bold text-sm group-hover:gap-2.5 transition-all duration-200">
+            <span className="inline-flex items-center gap-1.5 text-[#f97316] font-bold text-sm group-hover:gap-2.5 transition-all duration-200">
               Explore <ArrowRightIcon className="h-4 w-4" />
             </span>
           </div>
@@ -552,10 +552,10 @@ export default function Home() {
 
         {/* Services */}
         <Link to="/services" className="group relative overflow-hidden flex flex-col justify-between p-8 md:p-10 rounded-3xl min-h-[220px] md:min-h-[260px] shadow-xl shadow-black/20 hover:shadow-2xl hover:shadow-black/30 hover:-translate-y-1 transition-all duration-300"
-          style={{ background: 'linear-gradient(150deg, #12002e 0%, #1e0050 100%)' }}>
+          style={{ background: 'linear-gradient(150deg, #1a1a1a 0%, #2a2a2a 100%)' }}>
           {/* Glow */}
-          <div className="pointer-events-none absolute -top-20 -right-20 w-64 h-64 rounded-full opacity-20"
-            style={{ background: 'radial-gradient(circle, #a78bfa 0%, transparent 70%)' }} />
+          <div className="pointer-events-none absolute -top-20 -right-20 w-64 h-64 rounded-full opacity-30"
+            style={{ background: 'radial-gradient(circle, #fb923c 0%, transparent 70%)' }} />
           {/* Floating icons */}
           <div className="pointer-events-none absolute inset-0 overflow-hidden">
             {[
@@ -572,8 +572,8 @@ export default function Home() {
 
           <div className="relative z-10">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest mb-4"
-              style={{ backgroundColor: '#a78bfa18', border: '1px solid #a78bfa35', color: '#a78bfa' }}>
-              <span className="w-1.5 h-1.5 rounded-full bg-[#a78bfa] animate-pulse" />
+              style={{ backgroundColor: '#fb923c25', border: '1px solid #fb923c50', color: '#fb923c' }}>
+              <span className="w-1.5 h-1.5 rounded-full bg-[#fb923c] animate-pulse" />
               Professional Services
             </span>
             <h2 className="text-2xl md:text-3xl font-extrabold text-white leading-tight mb-2">
@@ -592,7 +592,7 @@ export default function Home() {
                 </div>
               ))}
             </div>
-            <span className="inline-flex items-center gap-1.5 text-[#a78bfa] font-bold text-sm group-hover:gap-2.5 transition-all duration-200">
+            <span className="inline-flex items-center gap-1.5 text-[#fb923c] font-bold text-sm group-hover:gap-2.5 transition-all duration-200">
               Explore <ArrowRightIcon className="h-4 w-4" />
             </span>
           </div>
@@ -648,16 +648,16 @@ export default function Home() {
       {/* ═══════════════════════════════════════════════════════════
           SERVICES ROW
           ═══════════════════════════════════════════════════════════ */}
-      <section className="py-10 border-b border-secondary-100" style={{ background: 'linear-gradient(160deg,#faf5ff 0%,#fff 45%,#f5f3ff 100%)' }}>
+      <section className="py-10 border-b border-secondary-100" style={{ background: 'linear-gradient(160deg,#fff7ed 0%,#fff 45%,#fff7ed 100%)' }}>
         <div className="container-custom">
           <Reveal className="flex items-center justify-between mb-4">
             <div>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-50 text-violet-700 text-xs font-semibold uppercase tracking-wider mb-1.5">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-semibold uppercase tracking-wider mb-1.5">
                 <WrenchScrewdriverIcon className="h-3.5 w-3.5" /> Services
               </span>
               <h2 className="text-xl font-extrabold text-secondary-900">Book a Service</h2>
             </div>
-            <Link to="/services" className="inline-flex items-center gap-1 text-sm text-violet-600 font-semibold hover:text-violet-700 group/l">
+            <Link to="/services" className="inline-flex items-center gap-1 text-sm text-primary-600 font-semibold hover:text-primary-700 group/l">
               See all <ArrowRightIcon className="h-3.5 w-3.5 group-hover/l:translate-x-0.5 transition-transform" />
             </Link>
           </Reveal>
@@ -693,8 +693,8 @@ export default function Home() {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 max-w-3xl mx-auto">
             {[
-              { n: '01', bg: '#eff6ff', ic: '#2563eb', Icon: MapPinIcon,           title: 'Share Location',     desc: 'Allow access or enter your address to see shops and services nearby.' },
-              { n: '02', bg: '#f5f3ff', ic: '#7c3aed', Icon: MagnifyingGlassIcon,  title: 'Browse & Discover',  desc: 'Explore categories, check live stock, and find trusted professionals.' },
+              { n: '01', bg: '#fff7ed', ic: '#ea580c', Icon: MapPinIcon,           title: 'Share Location',     desc: 'Allow access or enter your address to see shops and services nearby.' },
+              { n: '02', bg: '#fff7ed', ic: '#f97316', Icon: MagnifyingGlassIcon,  title: 'Browse & Discover',  desc: 'Explore categories, check live stock, and find trusted professionals.' },
               { n: '03', bg: '#ecfdf5', ic: '#059669', Icon: CheckBadgeIcon,        title: 'Order or Book',      desc: 'Place an order for delivery/pick-up, or book a service in seconds.' },
             ].map(({ n, bg, ic, Icon, title, desc }, i) => (
               <Reveal key={n} delay={i * 0.1}>
@@ -738,7 +738,7 @@ export default function Home() {
       {/* ═══════════════════════════════════════════════════════════
           PROVIDER CTA — hidden from logged-in customers
           ═══════════════════════════════════════════════════════════ */}
-      {user?.role !== 'customer' && <section className="py-14" style={{ background: 'linear-gradient(135deg, #0c1445 0%, #12002e 100%)' }}>
+      {user?.role !== 'customer' && <section className="py-14" style={{ background: 'linear-gradient(135deg, #1e1e1e 0%, #2e2e2e 100%)' }}>
         <div className="container-custom max-w-4xl">
           <Reveal className="text-center mb-8">
             <h2 className="text-2xl md:text-3xl font-extrabold text-white mb-2">Are You a Local Business?</h2>
@@ -748,7 +748,7 @@ export default function Home() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Reveal delay={0.06}>
               <div className="relative overflow-hidden rounded-2xl p-7 text-white h-full flex flex-col"
-                style={{ background: 'linear-gradient(135deg, #0ea5e9, #2563eb)', boxShadow: '0 20px 60px rgba(14,165,233,0.25)' }}>
+                style={{ background: 'linear-gradient(135deg, #f97316, #ea580c)', boxShadow: '0 20px 60px rgba(249,115,22,0.25)' }}>
                 <div className="pointer-events-none absolute -top-8 -right-8 w-36 h-36 rounded-full" style={{ background: 'rgba(255,255,255,0.08)' }} />
                 <div className="mb-4 w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center">
                   <BuildingStorefrontIcon className="h-5 w-5" />
@@ -759,7 +759,7 @@ export default function Home() {
                 </p>
                 <Link
                   to={user?.role === 'shop_owner' ? '/dashboard/my-shops' : '/register?role=shop_owner'}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-blue-700 rounded-xl font-bold text-sm hover:bg-blue-50 transition-colors w-fit">
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-primary-700 rounded-xl font-bold text-sm hover:bg-primary-50 transition-colors w-fit">
                   {user?.role === 'shop_owner' ? 'Go to My Shops' : 'Register Your Shop'} <ArrowRightIcon className="h-4 w-4" />
                 </Link>
               </div>
@@ -767,7 +767,7 @@ export default function Home() {
 
             <Reveal delay={0.12}>
               <div className="relative overflow-hidden rounded-2xl p-7 text-white h-full flex flex-col"
-                style={{ background: 'linear-gradient(135deg, #7c3aed, #be185d)', boxShadow: '0 20px 60px rgba(124,58,237,0.25)' }}>
+                style={{ background: 'linear-gradient(135deg, #ea580c, #c2410c)', boxShadow: '0 20px 60px rgba(234,88,12,0.25)' }}>
                 <div className="pointer-events-none absolute -top-8 -right-8 w-36 h-36 rounded-full" style={{ background: 'rgba(255,255,255,0.08)' }} />
                 <div className="mb-4 w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center">
                   <WrenchScrewdriverIcon className="h-5 w-5" />
@@ -778,7 +778,7 @@ export default function Home() {
                 </p>
                 <Link
                   to={user?.role === 'shop_owner' ? '/dashboard/create-service' : '/register?role=shop_owner'}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-violet-700 rounded-xl font-bold text-sm hover:bg-violet-50 transition-colors w-fit">
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-primary-700 rounded-xl font-bold text-sm hover:bg-primary-50 transition-colors w-fit">
                   {user?.role === 'shop_owner' ? 'Create a Service' : 'Start Offering'} <ArrowRightIcon className="h-4 w-4" />
                 </Link>
               </div>

@@ -98,7 +98,7 @@ const FAQ = () => {
   return (
     <div className="min-h-screen">
       {/* Hero */}
-      <section className="bg-gradient-to-br from-secondary-900 via-primary-900 to-purple-900 text-white py-20">
+      <section className="bg-gradient-to-br from-secondary-900 via-primary-900 to-primary-900 text-white py-20">
         <div className="container-custom text-center">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
             <span className="inline-block text-xs font-bold tracking-widest uppercase text-primary-400 mb-4">Help Centre</span>
@@ -182,7 +182,7 @@ const FAQ = () => {
 
           {/* CTA */}
           <div className="max-w-3xl mx-auto mt-10">
-            <div className="bg-gradient-to-r from-primary-50 to-purple-50 border border-primary-100 rounded-2xl p-8 text-center">
+            <div className="bg-gradient-to-r from-primary-50 to-primary-50 border border-primary-100 rounded-2xl p-8 text-center">
               <div className="flex justify-center mb-3 text-secondary-400"><FaCircleQuestion size={36} /></div>
               <h3 className="text-xl font-bold text-secondary-900 mb-2">Still have questions?</h3>
               <p className="text-secondary-500 text-sm mb-5">Our team is reachable via WhatsApp, email, or the contact form.</p>

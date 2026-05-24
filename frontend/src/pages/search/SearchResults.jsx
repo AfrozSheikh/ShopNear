@@ -237,10 +237,10 @@ const SearchResults = () => {
   /* ── Location not set ── */
   if (!location) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-secondary-50 via-primary-50/30 to-purple-50/30 flex items-center justify-center py-12">
+      <div className="min-h-screen bg-gradient-to-br from-secondary-50 via-primary-50/30 to-primary-50/30 flex items-center justify-center py-12">
         <div className="container-custom">
           <div className="max-w-md mx-auto text-center">
-            <div className="w-20 h-20 mx-auto mb-6 rounded-2xl bg-gradient-to-br from-primary-500 to-purple-600 flex items-center justify-center shadow-lg">
+            <div className="w-20 h-20 mx-auto mb-6 rounded-2xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-lg">
               <MapPinIcon className="h-10 w-10 text-white" />
             </div>
             <h1 className="text-3xl font-extrabold text-secondary-900 mb-3">Enable Location</h1>
@@ -251,7 +251,7 @@ const SearchResults = () => {
               onClick={getCurrentLocation}
               whileHover={{ scale: 1.04 }}
               whileTap={{ scale: 0.96 }}
-              className="inline-flex items-center gap-2 px-8 py-3.5 bg-gradient-to-r from-primary-600 to-purple-600 text-white rounded-xl font-bold shadow-lg shadow-primary-500/30 hover:shadow-xl transition-all"
+              className="inline-flex items-center gap-2 px-8 py-3.5 bg-gradient-to-r from-primary-600 to-primary-600 text-white rounded-xl font-bold shadow-lg shadow-primary-500/30 hover:shadow-xl transition-all"
             >
               <FaLocationDot size={14} /> Set My Location
             </motion.button>
@@ -292,7 +292,7 @@ const SearchResults = () => {
                 type="submit"
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
-                className="px-7 py-3.5 bg-gradient-to-r from-primary-600 to-purple-600 text-white rounded-xl font-bold text-sm shadow-md shadow-primary-500/20 hover:shadow-lg hover:shadow-primary-500/30 transition-all"
+                className="px-7 py-3.5 bg-gradient-to-r from-primary-600 to-primary-600 text-white rounded-xl font-bold text-sm shadow-md shadow-primary-500/20 hover:shadow-lg hover:shadow-primary-500/30 transition-all"
               >
                 Search
               </motion.button>
@@ -313,9 +313,9 @@ const SearchResults = () => {
                       onClick={() => handleSuggestionClick(suggestion)}
                       className="w-full px-5 py-3.5 text-left hover:bg-primary-50 flex items-center space-x-3 transition-colors duration-150"
                     >
-                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${suggestion.type === 'shop' ? 'bg-blue-50' : 'bg-amber-50'}`}>
+                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${suggestion.type === 'shop' ? 'bg-primary-50' : 'bg-amber-50'}`}>
                         {suggestion.type === 'shop' ? (
-                          <BuildingStorefrontIcon className="h-4 w-4 text-blue-500" />
+                          <BuildingStorefrontIcon className="h-4 w-4 text-primary-500" />
                         ) : (
                           <ShoppingBagIcon className="h-4 w-4 text-amber-500" />
                         )}
@@ -349,7 +349,7 @@ const SearchResults = () => {
                   onClick={() => setActiveTab(tab.id)}
                   className={`flex items-center space-x-1.5 px-5 py-2.5 rounded-full text-sm font-semibold transition-all duration-300 ${
                     activeTab === tab.id
-                      ? 'bg-gradient-to-r from-primary-600 to-purple-600 text-white shadow-md shadow-primary-500/25'
+                      ? 'bg-gradient-to-r from-primary-600 to-primary-600 text-white shadow-md shadow-primary-500/25'
                       : 'bg-secondary-100/60 text-secondary-600 hover:bg-secondary-100 hover:text-secondary-800'
                   }`}
                 >
@@ -509,7 +509,7 @@ const SearchResults = () => {
                       onClick={applyFilters}
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
-                      className="px-6 py-2.5 bg-gradient-to-r from-primary-600 to-purple-600 text-white rounded-xl text-sm font-bold shadow-md shadow-primary-500/20 hover:shadow-lg transition-all"
+                      className="px-6 py-2.5 bg-gradient-to-r from-primary-600 to-primary-600 text-white rounded-xl text-sm font-bold shadow-md shadow-primary-500/20 hover:shadow-lg transition-all"
                     >
                       Apply Filters
                     </motion.button>
@@ -581,7 +581,7 @@ const SearchResults = () => {
                 {activeTab === 'all' && (
                   <div className="flex justify-between items-center mb-5">
                     <div className="flex items-center space-x-2">
-                      <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold uppercase tracking-wider">
+                      <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-bold uppercase tracking-wider">
                         <BuildingStorefrontIcon className="h-3 w-3 mr-1" /> Shops
                       </span>
                       <span className="text-xs text-secondary-400 font-medium">{results.totalShops} found</span>
@@ -746,7 +746,7 @@ const SearchResults = () => {
                     onClick={clearFilters}
                     whileHover={{ scale: 1.03 }}
                     whileTap={{ scale: 0.97 }}
-                    className="px-6 py-3 bg-gradient-to-r from-primary-600 to-purple-600 text-white rounded-xl font-bold text-sm shadow-lg shadow-primary-500/25"
+                    className="px-6 py-3 bg-gradient-to-r from-primary-600 to-primary-600 text-white rounded-xl font-bold text-sm shadow-lg shadow-primary-500/25"
                   >
                     Clear Filters
                   </motion.button>

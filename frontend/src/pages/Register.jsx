@@ -51,7 +51,7 @@ function Register() {
           </h2>
           <p className="mt-2 text-center text-sm text-gray-600">
             Or{' '}
-            <Link to="/login" className="font-medium text-blue-600 hover:text-blue-500">
+            <Link to="/login" className="font-medium text-primary-600 hover:text-primary-500">
               sign in to existing account
             </Link>
           </p>
@@ -70,7 +70,7 @@ function Register() {
                     value="customer"
                     className="sr-only"
                   />
-                  <span className={`text-sm ${watch('role') === 'customer' ? 'text-blue-600 font-medium' : 'text-gray-700'}`}>
+                  <span className={`text-sm ${watch('role') === 'customer' ? 'text-primary-600 font-medium' : 'text-gray-700'}`}>
                     Shop as Customer
                   </span>
                 </label>
@@ -81,7 +81,7 @@ function Register() {
                     value="shop"
                     className="sr-only"
                   />
-                  <span className={`text-sm ${watch('role') === 'shop' ? 'text-blue-600 font-medium' : 'text-gray-700'}`}>
+                  <span className={`text-sm ${watch('role') === 'shop' ? 'text-primary-600 font-medium' : 'text-gray-700'}`}>
                     Register as Shop
                   </span>
                 </label>
@@ -97,7 +97,7 @@ function Register() {
                 <input
                   {...register('firstName', { required: 'First name is required' })}
                   type="text"
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
                 />
                 {errors.firstName && (
                   <p className="mt-1 text-xs text-red-600">{errors.firstName.message}</p>
@@ -111,7 +111,7 @@ function Register() {
                 <input
                   {...register('lastName')}
                   type="text"
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
                 />
               </div>
             </div>
@@ -130,7 +130,7 @@ function Register() {
                   },
                 })}
                 type="email"
-                className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
               />
               {errors.email && (
                 <p className="mt-1 text-xs text-red-600">{errors.email.message}</p>
@@ -151,7 +151,7 @@ function Register() {
                   },
                 })}
                 type="tel"
-                className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
                 placeholder="9876543210"
               />
               {errors.phone && (
@@ -177,7 +177,7 @@ function Register() {
                   },
                 })}
                 type={showPassword ? 'text' : 'password'}
-                className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
               />
               <button
                 type="button"
@@ -202,7 +202,7 @@ function Register() {
                   validate: value => value === password || 'Passwords do not match',
                 })}
                 type={showConfirmPassword ? 'text' : 'password'}
-                className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
               />
               <button
                 type="button"
@@ -222,15 +222,15 @@ function Register() {
             <input
               {...register('terms', { required: 'You must accept the terms and conditions' })}
               type="checkbox"
-              className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+              className="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded"
             />
             <label htmlFor="terms" className="ml-2 block text-sm text-gray-900">
               I agree to the{' '}
-              <Link to="/terms" className="font-medium text-blue-600 hover:text-blue-500">
+              <Link to="/terms" className="font-medium text-primary-600 hover:text-primary-500">
                 Terms and Conditions
               </Link>{' '}
               and{' '}
-              <Link to="/privacy" className="font-medium text-blue-600 hover:text-blue-500">
+              <Link to="/privacy" className="font-medium text-primary-600 hover:text-primary-500">
                 Privacy Policy
               </Link>
             </label>
@@ -243,7 +243,7 @@ function Register() {
             <button
               type="submit"
               disabled={isLoading}
-              className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isLoading ? 'Creating account...' : 'Create account'}
             </button>
