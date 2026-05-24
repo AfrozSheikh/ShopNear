@@ -31,10 +31,12 @@ class ShopService {
         throw new AppError('Only shop owners can create shops', 403);
       }
 
-      // Check GST uniqueness
-      const existingShop = await Shop.findOne({ gstNumber: shopData.gstNumber });
-      if (existingShop) {
-        throw new AppError('Shop with this GST number already exists', 400);
+      // Check GST uniqueness only when provided
+      if (shopData.gstNumber) {
+        const existingShop = await Shop.findOne({ gstNumber: shopData.gstNumber });
+        if (existingShop) {
+          throw new AppError('Shop with this GST number already exists', 400);
+        }
       }
 
       // Get coordinates if not provided

@@ -123,6 +123,7 @@ export const createShopValidation = [
     .withMessage('Please provide a valid email')
     .normalizeEmail(),
   body('gstNumber')
+    .optional({ checkFalsy: true })
     .matches(/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/)
     .withMessage('Please provide a valid GST number'),
   body('businessCategory')

@@ -445,14 +445,13 @@ const CreateShop = () => {
                     
                     <div className="bg-purple-50/50 p-6 rounded-2xl border border-purple-100">
                       <label className="block text-xs font-extrabold text-purple-900 uppercase tracking-widest mb-2">
-                        Federal GST Identifier <span className="text-red-500">*</span>
+                        Federal GST Identifier <span className="text-secondary-400 font-normal">(optional)</span>
                       </label>
                       <div className="relative">
                         <DocumentTextIcon className="absolute left-4 top-3.5 h-5 w-5 text-purple-400" />
                         <input
                           type="text"
                           {...register('gstNumber', {
-                            required: 'GST number is required',
                             pattern: { value: /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/, message: 'Requires standard 15-char alphanumeric format' }
                           })}
                           className={`input-field bg-white border-purple-200 focus:border-purple-500 font-mono font-extrabold text-purple-900 pl-12 uppercase ${errors.gstNumber ? 'border-red-500 ring-1 ring-red-500' : ''}`}
