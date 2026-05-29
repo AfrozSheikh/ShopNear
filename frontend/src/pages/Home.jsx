@@ -5,6 +5,7 @@ import {
   MapPinIcon, ArrowRightIcon, BuildingStorefrontIcon,
   MagnifyingGlassIcon, WrenchScrewdriverIcon, ClockIcon,
   ChevronLeftIcon, ChevronRightIcon, CheckBadgeIcon,
+  ShoppingCartIcon, CubeTransparentIcon,
 } from '@heroicons/react/24/outline';
 import { StarIcon as StarSolid } from '@heroicons/react/24/solid';
 import {
@@ -18,7 +19,11 @@ import { useLocation } from '../context/LocationContext';
 import { useAuth } from '../context/AuthContext';
 import { shopsApi } from '../api/shops';
 import { servicesApi } from '../api/services';
+import { productsApi } from '../api/products';
+import { useCart } from '../context/CartContext';
+import toast from 'react-hot-toast';
 import { BUSINESS_CATEGORIES, HOMEPAGE_CATEGORY_GROUPS } from '../utils/constants';
+import { publicCatalogApi } from '../api/publicCatalog';
 
 /* ─── Helpers ───────────────────────────────────────────────────── */
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
@@ -37,8 +42,8 @@ const getCategoryLabel = (cat) =>
 const HERO_SLIDES = [
   {
     id: 'shops',
-    badge: 'Local Shops',
-    titleLine1: 'Everything Local,',
+    badge: 'Partner Shops',
+    titleLine1: 'Everything You Need,',
     titleLine2: 'Near You',
     subtitle: 'Groceries, electronics, fashion and more — from shops right around the corner.',
     cta: 'Explore All Shops',
@@ -126,6 +131,116 @@ const SVC_META = {
   fitness:     { Icon: FaDumbbell,         bg: '#fff7ed', text: '#c2410c', label: 'Fitness' },
   photography: { Icon: FaCamera,           bg: '#ecfdf5', text: '#047857', label: 'Photography' },
   other:       { Icon: FaScrewdriverWrench, bg: '#f8fafc', text: '#475569', label: 'Other' },
+};
+
+/* ─── Product Category List ─────────────────────────────────────── */
+const PRODUCT_CAT_LIST = [
+  { value: 'grocery', label: 'Grocery', Icon: FaCartShopping, color: 'text-emerald-500 bg-emerald-50 border-emerald-100 hover:bg-emerald-100' },
+  { value: 'electronics', label: 'Electronics', Icon: FaMicrochip, color: 'text-blue-500 bg-blue-50 border-blue-100 hover:bg-blue-100' },
+  { value: 'fashion', label: 'Fashion', Icon: FaShirt, color: 'text-purple-500 bg-purple-50 border-purple-100 hover:bg-purple-100' },
+  { value: 'pharmacy', label: 'Pharmacy', Icon: FaHeartPulse, color: 'text-rose-500 bg-rose-50 border-rose-100 hover:bg-rose-100' },
+  { value: 'restaurant', label: 'Food', Icon: FaUtensils, color: 'text-orange-500 bg-orange-50 border-orange-100 hover:bg-orange-100' },
+  { value: 'bakery', label: 'Bakery', Icon: FaBaby, color: 'text-pink-500 bg-pink-50 border-pink-100 hover:bg-pink-100' },
+  { value: 'hardware', label: 'Hardware', Icon: FaHammer, color: 'text-slate-500 bg-slate-50 border-slate-100 hover:bg-slate-100' },
+  { value: 'stationery', label: 'Stationery', Icon: FaBookOpen, color: 'text-indigo-500 bg-indigo-50 border-indigo-100 hover:bg-indigo-100' },
+];
+
+const getCategoryStyles = (name = '') => {
+  const lowerName = name.toLowerCase();
+  
+  if (lowerName.includes('groc') || lowerName.includes('kirana') || lowerName.includes('food') || lowerName.includes('dairy') || lowerName.includes('vegetable') || lowerName.includes('fruit') || lowerName.includes('meat') || lowerName.includes('seafood')) {
+    return {
+      Icon: FaCartShopping,
+      color: 'text-emerald-500 bg-emerald-50 border-emerald-100 hover:bg-emerald-100'
+    };
+  }
+  if (lowerName.includes('elect') || lowerName.includes('mobile') || lowerName.includes('access') || lowerName.includes('phone') || lowerName.includes('computer')) {
+    return {
+      Icon: FaMicrochip,
+      color: 'text-blue-500 bg-blue-50 border-blue-100 hover:bg-blue-100'
+    };
+  }
+  if (lowerName.includes('fashion') || lowerName.includes('cloth') || lowerName.includes('wear') || lowerName.includes('textile') || lowerName.includes('shoe') || lowerName.includes('footwear') || lowerName.includes('jewel')) {
+    return {
+      Icon: FaShirt,
+      color: 'text-purple-500 bg-purple-50 border-purple-100 hover:bg-purple-100'
+    };
+  }
+  if (lowerName.includes('pharm') || lowerName.includes('med') || lowerName.includes('health') || lowerName.includes('wellness') || lowerName.includes('ayur')) {
+    return {
+      Icon: FaHeartPulse,
+      color: 'text-rose-500 bg-rose-50 border-rose-100 hover:bg-rose-100'
+    };
+  }
+  if (lowerName.includes('rest') || lowerName.includes('bakery') || lowerName.includes('sweet') || lowerName.includes('dhaba') || lowerName.includes('cafe')) {
+    return {
+      Icon: FaUtensils,
+      color: 'text-orange-500 bg-orange-50 border-orange-100 hover:bg-orange-100'
+    };
+  }
+  if (lowerName.includes('station') || lowerName.includes('book') || lowerName.includes('study') || lowerName.includes('paper')) {
+    return {
+      Icon: FaBookOpen,
+      color: 'text-indigo-500 bg-indigo-50 border-indigo-100 hover:bg-indigo-100'
+    };
+  }
+  if (lowerName.includes('hard') || lowerName.includes('tool') || lowerName.includes('furn') || lowerName.includes('home') || lowerName.includes('build')) {
+    return {
+      Icon: FaHammer,
+      color: 'text-slate-500 bg-slate-50 border-slate-100 hover:bg-slate-100'
+    };
+  }
+  if (lowerName.includes('baby') || lowerName.includes('kid') || lowerName.includes('toy')) {
+    return {
+      Icon: FaBaby,
+      color: 'text-pink-500 bg-pink-50 border-pink-100 hover:bg-pink-100'
+    };
+  }
+  if (lowerName.includes('salon') || lowerName.includes('beauty') || lowerName.includes('groom')) {
+    return {
+      Icon: FaScissors,
+      color: 'text-fuchsia-500 bg-fuchsia-50 border-fuchsia-100 hover:bg-fuchsia-100'
+    };
+  }
+  return {
+    Icon: FaBagShopping,
+    color: 'text-secondary-500 bg-secondary-50 border-secondary-100 hover:bg-secondary-100'
+  };
+};
+
+const CountdownTimer = () => {
+  const [timeLeft, setTimeLeft] = useState({ hours: 0, minutes: 0, seconds: 0 });
+
+  useEffect(() => {
+    const calculateTimeLeft = () => {
+      const now = new Date();
+      const midnight = new Date();
+      midnight.setHours(24, 0, 0, 0);
+      const diff = midnight - now;
+
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diff / 1000 / 60) % 60);
+      const seconds = Math.floor((diff / 1000) % 60);
+
+      setTimeLeft({ hours, minutes, seconds });
+    };
+
+    calculateTimeLeft();
+    const interval = setInterval(calculateTimeLeft, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const format = (num) => String(num).padStart(2, '0');
+
+  return (
+    <div className="flex items-center gap-1.5 font-mono text-sm font-bold">
+      <span className="bg-rose-500 text-white px-2.5 py-1 rounded-lg shadow-sm">{format(timeLeft.hours)}</span>
+      <span className="text-rose-500 font-extrabold">:</span>
+      <span className="bg-rose-500 text-white px-2.5 py-1 rounded-lg shadow-sm">{format(timeLeft.minutes)}</span>
+      <span className="text-rose-500 font-extrabold">:</span>
+      <span className="bg-rose-500 text-white px-2.5 py-1 rounded-lg shadow-sm">{format(timeLeft.seconds)}</span>
+    </div>
+  );
 };
 
 /* ─── Reveal ────────────────────────────────────────────────────── */
@@ -466,12 +581,94 @@ const SvcCard = ({ service, navigate }) => {
    ════════════════════════════════════════════════════════════════ */
 export default function Home() {
   const { location, getCurrentLocation } = useLocation();
-  const { user } = useAuth();
+  const { user, isAuthenticated } = useAuth();
+  const { addToCart } = useCart();
   const navigate = useNavigate();
   const [shops, setShops]         = useState([]);
   const [services, setServices]   = useState([]);
   const [shopsL, setShopsL]       = useState(false);
   const [svcsL, setSvcsL]         = useState(true);
+  const [featuredProducts, setFeaturedProducts] = useState([]);
+  const [productsLoading, setProductsLoading] = useState(false);
+  const [categories, setCategories] = useState([]);
+  const [categoriesLoading, setCategoriesLoading] = useState(true);
+  const [dealProducts, setDealProducts] = useState([]);
+
+  useEffect(() => {
+    setCategoriesLoading(true);
+    Promise.all([
+      publicCatalogApi.getCategories({ isActive: true }).catch(() => ({ data: { categories: [] } })),
+      productsApi.getAllProducts({ limit: 250 }).catch(() => ({ data: { products: [] } }))
+    ]).then(([catRes, prodRes]) => {
+      const allCats = catRes.data?.categories || [];
+      const products = prodRes.data?.products || [];
+      
+      const activeIdsOrNames = new Set();
+      products.forEach(p => {
+        if (p.meta?.catalogCategoryId) {
+          const catId = typeof p.meta.catalogCategoryId === 'object'
+            ? p.meta.catalogCategoryId._id
+            : p.meta.catalogCategoryId;
+          if (catId) activeIdsOrNames.add(String(catId));
+        }
+        if (p.category) {
+          activeIdsOrNames.add(p.category.toLowerCase());
+        }
+      });
+      
+      const filtered = allCats.filter(cat => {
+        const matchesId = activeIdsOrNames.has(String(cat._id));
+        const matchesName = activeIdsOrNames.has(cat.name.toLowerCase()) || 
+                            activeIdsOrNames.has(cat.slug?.toLowerCase());
+        return matchesId || matchesName;
+      });
+      
+      const mapped = filtered.map(cat => {
+        const styles = getCategoryStyles(cat.name);
+        return {
+          id: cat._id,
+          value: cat._id,
+          label: cat.name,
+          Icon: styles.Icon,
+          color: styles.color
+        };
+      });
+      
+      if (mapped.length === 0) {
+        const staticMapped = PRODUCT_CAT_LIST.filter(staticCat => {
+          return activeIdsOrNames.has(staticCat.value.toLowerCase());
+        });
+        setCategories(staticMapped.length > 0 ? staticMapped : PRODUCT_CAT_LIST);
+      } else {
+        setCategories(mapped);
+      }
+    }).catch(err => {
+      console.error("Failed to load dynamic categories", err);
+      setCategories(PRODUCT_CAT_LIST);
+    }).finally(() => {
+      setCategoriesLoading(false);
+    });
+  }, []);
+
+  useEffect(() => {
+    const discounted = featuredProducts.filter(p => p.mrp > p.price);
+    if (discounted.length === 0) {
+      setDealProducts(featuredProducts.slice(0, 4));
+    } else {
+      setDealProducts(discounted.slice(0, 5));
+    }
+  }, [featuredProducts]);
+
+  const handleAddToCart = (e, product) => {
+    e.stopPropagation();
+    if (!isAuthenticated) {
+      toast.error('Please login to add items to your cart');
+      navigate('/login');
+      return;
+    }
+    addToCart(product, product.shop?._id || product.shop);
+    toast.success(`${product.name} added to cart!`);
+  };
 
   useEffect(() => {
     if (!location) return;
@@ -489,7 +686,24 @@ export default function Home() {
       .finally(() => setSvcsL(false));
   }, []);
 
-  return (
+  useEffect(() => {
+    setProductsLoading(true);
+    const apiCall = location ? productsApi.searchProducts : productsApi.getAllProducts;
+    const params = location
+      ? { lat: location.lat, lng: location.lng, radius: 10, limit: 10 }
+      : { limit: 10 };
+
+    apiCall(params)
+      .then((res) => {
+        setFeaturedProducts(res.data?.products || []);
+      })
+      .catch((err) => {
+        console.error('Failed to fetch featured products', err);
+      })
+      .finally(() => {
+        setProductsLoading(false);
+      });
+  }, [location]);  return (
     <div className="min-h-screen bg-white">
 
       {/* ═══════════════════════════════════════════════════════════
@@ -498,9 +712,171 @@ export default function Home() {
       <HeroSlider navigate={navigate} location={location} getCurrentLocation={getCurrentLocation} />
 
       {/* ═══════════════════════════════════════════════════════════
+          SHOPPING TRUST BADGES
+          ═══════════════════════════════════════════════════════════ */}
+      <section className="py-5 bg-secondary-50 border-b border-secondary-100">
+        <div className="container-custom">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {[
+              { Icon: FaTruck, title: 'Express Delivery', desc: 'Arrives within 4 hours', color: 'text-emerald-500 bg-emerald-50' },
+              { Icon: FaBagShopping, title: 'Free Shipping', desc: 'On orders above ₹499', color: 'text-blue-500 bg-blue-50' },
+              { Icon: FaCartShopping, title: 'Secure Payment', desc: '100% safe SSL checkout', color: 'text-purple-500 bg-purple-50' },
+              { Icon: BuildingStorefrontIcon, title: 'Verified Shops', desc: 'Neighbourhood partner stores', color: 'text-amber-500 bg-amber-50' },
+            ].map(({ Icon, title, desc, color }, i) => (
+              <Reveal key={title} delay={i * 0.05} className="flex items-center gap-3 p-3.5 bg-white rounded-2xl border border-secondary-100 shadow-sm hover:shadow-md transition-all duration-300">
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${color}`}>
+                  <Icon className="h-5 w-5" />
+                </div>
+                <div>
+                  <h4 className="font-extrabold text-secondary-900 text-xs sm:text-sm">{title}</h4>
+                  <p className="text-secondary-400 text-[10px] sm:text-xs mt-0.5">{desc}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════
+          SHOP BY CATEGORY
+          ═══════════════════════════════════════════════════════════ */}
+      <section className="py-8 bg-white border-b border-secondary-100">
+        <div className="container-custom">
+          <Reveal className="mb-6">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-semibold uppercase tracking-wider mb-1.5">
+              <FaBagShopping size={11} /> Departments
+            </span>
+            <h2 className="text-2xl font-extrabold text-secondary-900 tracking-tight">Shop by Category</h2>
+          </Reveal>
+          
+          {categoriesLoading ? (
+            <div className="grid grid-cols-4 sm:grid-cols-8 gap-4">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <div key={i} className="flex flex-col items-center gap-2 animate-pulse">
+                  <div className="w-14 h-14 rounded-full bg-secondary-100" />
+                  <div className="h-3 bg-secondary-100 rounded w-16" />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <Reveal delay={0.05} className="grid grid-cols-4 sm:grid-cols-8 gap-4">
+              {categories.map((cat) => {
+                const isObjId = /^[0-9a-fA-F]{24}$/.test(cat.value);
+                const searchParam = isObjId ? `categoryId=${cat.value}` : `q=${cat.label}`;
+                return (
+                  <Link
+                    key={cat.value}
+                    to={`/products?${searchParam}`}
+                    className="flex flex-col items-center group cursor-pointer"
+                  >
+                    <div className={`w-14 h-14 rounded-full flex items-center justify-center border transition-all duration-300 shadow-sm group-hover:scale-110 group-hover:shadow-md ${cat.color}`}>
+                      <cat.Icon size={20} />
+                    </div>
+                    <span className="mt-2 text-xs font-bold text-secondary-700 group-hover:text-primary-600 transition-colors text-center truncate w-full">
+                      {cat.label}
+                    </span>
+                  </Link>
+                );
+              })}
+            </Reveal>
+          )}
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════
+          DEALS OF THE DAY / FLASH SALE
+          ═══════════════════════════════════════════════════════════ */}
+      {dealProducts.length > 0 && (
+        <section className="py-10 bg-secondary-50 border-b border-secondary-100">
+          <div className="container-custom">
+            <Reveal className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+              <div>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-semibold uppercase tracking-wider mb-1.5">
+                  <FaBolt size={10} className="animate-bounce" /> Hot Offer
+                </span>
+                <h2 className="text-2xl font-extrabold text-secondary-900 tracking-tight">Deals of the Day</h2>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="text-xs font-bold text-secondary-500 uppercase tracking-wider">Ends In:</span>
+                <CountdownTimer />
+              </div>
+            </Reveal>
+
+            <Reveal delay={0.05} className="grid grid-cols-2 sm:grid-cols-4 gap-5">
+              {dealProducts.map((product) => {
+                const discount = product.mrp > product.price 
+                  ? Math.round(((product.mrp - product.price) / product.mrp) * 100) 
+                  : 15;
+                const mrp = product.mrp > product.price ? product.mrp : product.price * 1.15;
+                const stockLeft = product.availableQuantity || Math.floor(Math.random() * 8) + 2;
+                const stockPercentage = Math.max(15, Math.min(85, (stockLeft / 12) * 100));
+
+                return (
+                  <motion.div
+                    key={product._id}
+                    whileHover={{ y: -5 }}
+                    className="bg-white rounded-2xl border border-secondary-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col group cursor-pointer"
+                    onClick={() => navigate(`/products/${product._id}`)}
+                  >
+                    <div className="relative h-40 bg-secondary-50 overflow-hidden">
+                      <img src={product.images?.[0]?.url || PLACEHOLDER} alt={product.name}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        onError={(e) => { e.target.src = PLACEHOLDER; }} />
+                      <span className="absolute top-2.5 left-2.5 bg-gradient-to-r from-rose-500 to-orange-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full shadow-md">
+                        {discount}% OFF
+                      </span>
+                    </div>
+
+                    <div className="p-3.5 flex flex-col flex-1">
+                      {product.shop?.name && (
+                        <span className="text-[10px] text-primary-600 font-semibold mb-1 truncate block hover:underline" onClick={(e) => { e.stopPropagation(); navigate(`/shops/${product.shop._id}`); }}>
+                          {product.shop.name}
+                        </span>
+                      )}
+                      <h3 className="font-extrabold text-secondary-900 text-xs sm:text-sm leading-snug mb-2 line-clamp-2 flex-1 group-hover:text-primary-600 transition-colors">
+                        {product.name}
+                      </h3>
+
+                      <div className="flex items-baseline gap-2 mb-2">
+                        <span className="text-rose-600 font-black text-base">₹{product.price.toLocaleString('en-IN')}</span>
+                        <span className="text-secondary-400 text-xs line-through">₹{Math.round(mrp).toLocaleString('en-IN')}</span>
+                      </div>
+
+                      <div className="space-y-1 mb-3.5">
+                        <div className="flex justify-between text-[10px] font-bold text-secondary-500">
+                          <span>Only {stockLeft} left</span>
+                          <span className="text-rose-500">Almost Sold Out</span>
+                        </div>
+                        <div className="w-full h-1.5 bg-secondary-100 rounded-full overflow-hidden">
+                          <div className="h-full bg-gradient-to-r from-rose-500 to-orange-500 rounded-full" style={{ width: `${stockPercentage}%` }} />
+                        </div>
+                      </div>
+
+                      <button
+                        onClick={(e) => handleAddToCart(e, product)}
+                        disabled={!product.isInStock}
+                        className={`w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold transition-all ${
+                          product.isInStock
+                            ? 'bg-rose-500 hover:bg-rose-600 text-white shadow-md hover:shadow-lg'
+                            : 'bg-secondary-100 text-secondary-400 cursor-not-allowed'
+                        }`}
+                      >
+                        <ShoppingCartIcon className="h-4 w-4" />
+                        {product.isInStock ? 'Claim Deal' : 'Out of Stock'}
+                      </button>
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </Reveal>
+          </div>
+        </section>
+      )}
+
+      {/* ═══════════════════════════════════════════════════════════
           GATEWAY — two premium destination cards
           ═══════════════════════════════════════════════════════════ */}
-      <div className="bg-secondary-50 px-4 sm:px-6 md:px-10 py-6 md:py-8">
+      <div className="bg-secondary-50 px-4 sm:px-6 md:px-10 py-6 md:py-8 border-b border-secondary-100">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-5 max-w-6xl mx-auto">
         {/* Shops */}
         <Link to="/shops" className="group relative overflow-hidden flex flex-col justify-between p-8 md:p-10 rounded-3xl min-h-[220px] md:min-h-[260px] shadow-xl shadow-black/20 hover:shadow-2xl hover:shadow-black/30 hover:-translate-y-1 transition-all duration-300"
@@ -526,7 +902,7 @@ export default function Home() {
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest mb-4"
               style={{ backgroundColor: '#f9731625', border: '1px solid #f9731650', color: '#f97316' }}>
               <span className="w-1.5 h-1.5 rounded-full bg-[#f97316] animate-pulse" />
-              Local Shops
+              Partner Shops
             </span>
             <h2 className="text-2xl md:text-3xl font-extrabold text-white leading-tight mb-2">
               Browse All Shops
@@ -611,7 +987,7 @@ export default function Home() {
                 <MapPinIcon className="h-3.5 w-3.5" /> Shops
               </span>
               <h2 className="text-xl font-extrabold text-secondary-900">
-                {location ? 'Shops Near You' : 'Explore Local Shops'}
+                {location ? 'Shops Near You' : 'Explore Partner Shops'}
               </h2>
             </div>
             <Link to="/shops" className="inline-flex items-center gap-1 text-sm text-primary-600 font-semibold hover:text-primary-700 group/l">
@@ -641,6 +1017,107 @@ export default function Home() {
                 {shops.map((s) => <ShopCard key={s._id} shop={s} navigate={navigate} />)}
               </HScroll>
             </Reveal>
+          )}
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════
+          FEATURED PRODUCTS SHOWCASE
+          ═══════════════════════════════════════════════════════════ */}
+      <section className="py-12 bg-secondary-50 border-b border-secondary-100">
+        <div className="container-custom">
+          <Reveal className="flex items-center justify-between mb-6">
+            <div>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold uppercase tracking-wider mb-1.5">
+                <FaBagShopping size={11} /> Trending
+              </span>
+              <h2 className="text-2xl font-extrabold text-secondary-900">Featured Products</h2>
+              <p className="text-secondary-400 text-sm mt-0.5">Top picks and trending items available for same-day delivery</p>
+            </div>
+            <Link to="/products" className="inline-flex items-center gap-1 text-sm text-primary-600 font-semibold hover:text-primary-700 group/l">
+              See all products <ArrowRightIcon className="h-3.5 w-3.5 group-hover/l:translate-x-0.5 transition-transform" />
+            </Link>
+          </Reveal>
+
+          {productsLoading ? (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <div key={i} className="animate-pulse bg-white rounded-2xl overflow-hidden border border-secondary-100 p-3 space-y-3">
+                  <div className="h-36 bg-secondary-200 rounded-xl" />
+                  <div className="h-4 bg-secondary-200 rounded w-3/4" />
+                  <div className="h-3 bg-secondary-200 rounded w-1/2" />
+                  <div className="h-8 bg-secondary-200 rounded-xl w-full" />
+                </div>
+              ))}
+            </div>
+          ) : featuredProducts.length === 0 ? (
+            <div className="py-12 text-center rounded-2xl bg-white border border-secondary-100">
+              <CubeTransparentIcon className="h-10 w-10 text-secondary-300 mx-auto mb-2" />
+              <p className="text-secondary-500 text-sm font-medium">No products found nearby</p>
+              <Link to="/products" className="mt-3 inline-flex text-primary-600 font-bold hover:underline">Browse All Products</Link>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5">
+              {featuredProducts.map((product) => (
+                <motion.div
+                  key={product._id}
+                  whileHover={{ y: -5 }}
+                  className="bg-white rounded-2xl border border-secondary-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col group cursor-pointer"
+                  onClick={() => navigate(`/products/${product._id}`)}
+                >
+                  {/* Image */}
+                  <div className="relative h-36 overflow-hidden bg-secondary-50">
+                    <img
+                      src={product.images?.[0]?.url || PLACEHOLDER}
+                      alt={product.name}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      onError={(e) => { e.target.src = PLACEHOLDER; }}
+                    />
+                    {product.mrp > product.price && (
+                      <span className="absolute top-2 left-2 bg-green-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                        {Math.round(((product.mrp - product.price) / product.mrp) * 100)}% OFF
+                      </span>
+                    )}
+                    {!product.isInStock && (
+                      <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+                        <span className="bg-white text-secondary-700 text-[10px] font-bold px-2.5 py-0.5 rounded-full">Out of Stock</span>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Body */}
+                  <div className="p-3.5 flex flex-col flex-1">
+                    {product.shop?.name && (
+                      <span className="text-[10px] text-primary-600 font-semibold mb-1 truncate block hover:underline" onClick={(e) => { e.stopPropagation(); navigate(`/shops/${product.shop._id}`); }}>
+                        {product.shop.name}
+                      </span>
+                    )}
+                    <h3 className="font-bold text-secondary-900 text-xs leading-snug mb-2 line-clamp-2 flex-1 group-hover:text-primary-600 transition-colors">
+                      {product.name}
+                    </h3>
+                    <div className="flex items-baseline gap-1.5 mb-3">
+                      <span className="text-secondary-900 font-extrabold text-sm">₹{product.price.toLocaleString('en-IN')}</span>
+                      {product.mrp > product.price && (
+                        <span className="text-secondary-400 text-[10px] line-through">₹{product.mrp.toLocaleString('en-IN')}</span>
+                      )}
+                    </div>
+
+                    <button
+                      onClick={(e) => handleAddToCart(e, product)}
+                      disabled={!product.isInStock}
+                      className={`w-full flex items-center justify-center gap-1 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                        product.isInStock
+                          ? 'bg-primary-600 text-white hover:bg-primary-700 shadow-sm hover:shadow-md'
+                          : 'bg-secondary-100 text-secondary-400 cursor-not-allowed'
+                      }`}
+                    >
+                      <ShoppingCartIcon className="h-3.5 w-3.5" />
+                      {product.isInStock ? 'Add to Cart' : 'Out of Stock'}
+                    </button>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
           )}
         </div>
       </section>
@@ -720,7 +1197,7 @@ export default function Home() {
         <div className="container-custom">
           <div className="grid grid-cols-2 md:grid-cols-4 divide-x divide-secondary-200">
             {[
-              { value: '500+',  label: 'Local Shops',         Icon: BuildingStorefrontIcon },
+              { value: '500+',  label: 'Partner Shops',         Icon: BuildingStorefrontIcon },
               { value: '50+',   label: 'Service Types',       Icon: WrenchScrewdriverIcon },
               { value: '10+',   label: 'Cities Covered',      Icon: MapPinIcon },
               { value: '100%',  label: 'Verified Businesses', Icon: CheckBadgeIcon },
@@ -741,7 +1218,7 @@ export default function Home() {
       {user?.role !== 'customer' && <section className="py-14" style={{ background: 'linear-gradient(135deg, #1e1e1e 0%, #2e2e2e 100%)' }}>
         <div className="container-custom max-w-4xl">
           <Reveal className="text-center mb-8">
-            <h2 className="text-2xl md:text-3xl font-extrabold text-white mb-2">Are You a Local Business?</h2>
+            <h2 className="text-2xl md:text-3xl font-extrabold text-white mb-2">Are You a Business Owner?</h2>
             <p className="text-white/40 text-base">Join shops and service providers already growing with ShopNear</p>
           </Reveal>
 

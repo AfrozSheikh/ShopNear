@@ -42,7 +42,7 @@ const team = [
 ];
 
 const values = [
-  { icon: HeartIcon, title: 'Local First', desc: 'Every feature we build puts local shops and communities first.', gradient: 'from-pink-500 to-rose-600', bg: 'bg-pink-50' },
+  { icon: HeartIcon, title: 'Community First', desc: 'Every feature we build puts shops and communities first.', gradient: 'from-pink-500 to-rose-600', bg: 'bg-pink-50' },
   { icon: ShieldCheckIcon, title: 'Trust & Transparency', desc: 'Verified shops, honest pricing, no hidden fees.', gradient: 'from-emerald-500 to-teal-600', bg: 'bg-emerald-50' },
   { icon: BoltIcon, title: 'Move Fast', desc: 'We are a startup. We ship, learn, and improve every week.', gradient: 'from-amber-500 to-orange-500', bg: 'bg-amber-50' },
 ];
@@ -94,7 +94,7 @@ const About = () => {
           <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}
             className="text-lg md:text-xl text-white/55 max-w-3xl mx-auto leading-relaxed"
           >
-            ShopNear bridges the gap between offline local shops and online customers — so your kirana store, pharmacy, or fashion boutique is visible, discoverable, and open 24/7.
+            ShopNear bridges the gap between offline shops and online customers — so your kirana store, pharmacy, or fashion boutique is visible, discoverable, and open 24/7.
           </motion.p>
 
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }}
@@ -135,7 +135,7 @@ const About = () => {
                 <h3 className="text-xl font-bold text-red-700 mb-4">The Old Reality</h3>
                 <ul className="space-y-3 text-secondary-600 text-sm">
                   {[
-                    'Local shops are invisible online — no website, no listings',
+                    'Traditional shops are invisible online — no website, no listings',
                     'Customers don\'t know what\'s in stock without calling or visiting',
                     'Big e-commerce platforms ship from warehouses far away',
                     'Shop owners lose sales to online-only competitors',
@@ -155,9 +155,9 @@ const About = () => {
                 <h3 className="text-xl font-bold text-emerald-700 mb-4">The ShopNear Way</h3>
                 <ul className="space-y-3 text-secondary-600 text-sm">
                   {[
-                    'Every local shop gets an online storefront in minutes',
+                    'Every shop gets an online storefront in minutes',
                     'Real-time inventory so customers know before they go',
-                    'Hyperlocal delivery in 30–60 mins from nearby shops',
+                    'Fast delivery in 30–60 mins from nearby shops',
                     'Shop owners get orders, analytics & tools to grow',
                   ].map((item, i) => (
                     <li key={i} className="flex items-start space-x-3">
@@ -220,7 +220,7 @@ const About = () => {
               <RocketLaunchIcon className="h-3.5 w-3.5 mr-1" /> Our Journey
             </span>
             <h2 className="text-3xl md:text-4xl font-extrabold text-secondary-900">From idea to impact</h2>
-            <p className="text-secondary-500 mt-2 max-w-lg mx-auto">Key milestones in our mission to digitise local commerce.</p>
+            <p className="text-secondary-500 mt-2 max-w-lg mx-auto">Key milestones in our mission to digitise retail commerce.</p>
           </Reveal>
 
           <div className="max-w-4xl mx-auto relative">
@@ -292,7 +292,7 @@ const About = () => {
               <UserGroupIcon className="h-3.5 w-3.5 mr-1" /> The Team
             </span>
             <h2 className="text-3xl md:text-4xl font-extrabold text-secondary-900">Built by people who care</h2>
-            <p className="text-secondary-500 mt-2 max-w-xl mx-auto">A small, passionate team working to revolutionise how India shops locally.</p>
+            <p className="text-secondary-500 mt-2 max-w-xl mx-auto">A small, passionate team working to revolutionise how India shops from nearby stores.</p>
           </Reveal>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">

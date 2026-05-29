@@ -60,7 +60,7 @@ const Favorites = () => {
         <div className="container-custom py-12">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-4 py-2 text-sm text-white/80 backdrop-blur-md">
             <HeartSolid className="h-4 w-4 text-rose-300" />
-            <span>Your saved local shops</span>
+            <span>Your saved shops</span>
           </div>
           <h1 className="mt-5 text-3xl font-extrabold text-white md:text-4xl">Favorite Shops</h1>
           <p className="mt-2 max-w-2xl text-sm text-white/65 md:text-base">

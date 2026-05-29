@@ -36,7 +36,7 @@ const TABS = [
 
 const tabFAQs = {
   general: [
-    { q: 'What is ShopNear?', a: 'ShopNear connects customers with local offline shops. You can discover nearby stores, check real-time stock, and order online or visit in person.' },
+    { q: 'What is ShopNear?', a: 'ShopNear connects customers with offline shops. You can discover nearby stores, check real-time stock, and order online or visit in person.' },
     { q: 'Which cities is ShopNear available in?', a: 'Currently live in Bangalore, Mumbai, and Pune. More cities are actively being onboarded — check back soon!' },
     { q: 'Is ShopNear free for customers?', a: 'Yes, completely free. No platform fees for customers at all.' },
   ],

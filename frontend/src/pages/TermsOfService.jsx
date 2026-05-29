@@ -96,7 +96,7 @@ const TermsOfService = () => {
 
             <section ref={(el) => (sectionRefs.current['service'] = el)} id="service">
               <h2 className="text-xl font-bold text-secondary-900 mb-3">2. Description of Service</h2>
-              <p className="text-secondary-600 text-sm leading-relaxed">ShopNear is a hyperlocal commerce platform that connects customers with local offline shops. We enable product discovery, real-time inventory checking, and order placement. ShopNear is a marketplace — we are not a seller or manufacturer of products.</p>
+              <p className="text-secondary-600 text-sm leading-relaxed">ShopNear is a commerce platform that connects customers with offline shops. We enable product discovery, real-time inventory checking, and order placement. ShopNear is a marketplace — we are not a seller or manufacturer of products.</p>
             </section>
 
             <section ref={(el) => (sectionRefs.current['accounts'] = el)} id="accounts">

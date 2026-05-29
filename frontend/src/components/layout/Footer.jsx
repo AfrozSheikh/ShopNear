@@ -104,7 +104,7 @@ const Footer = () => {
             </Link>
 
             <p className="text-secondary-400 text-sm leading-relaxed mb-5">
-              Your neighbourhood, online. Discover local shops, check real-time stock, and order from the stores around you.
+              Your neighbourhood, online. Discover nearby shops, check real-time stock, and order from the stores around you.
             </p>
 
             {/* Social icons */}
@@ -149,7 +149,7 @@ const Footer = () => {
       <div className="border-t border-secondary-800">
         <div className="container-custom py-5 flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-secondary-500 text-sm flex items-center gap-1.5 flex-wrap">
-            © {currentYear} ShopNear. All rights reserved. &nbsp;·&nbsp; Made with <FaHeart size={12} className="text-rose-400" /> for local businesses
+            © {currentYear} ShopNear. All rights reserved. &nbsp;·&nbsp; Made with <FaHeart size={12} className="text-rose-400" /> for partner businesses
           </p>
 
           {/* Payment badges */}

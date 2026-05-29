@@ -15,7 +15,7 @@ const CATEGORIES = [
 
 const ALL_FAQS = {
   general: [
-    { q: 'What is ShopNear?', a: 'ShopNear connects customers with local offline shops — so you can discover nearby stores, check real-time stock, and order online or visit in person.' },
+    { q: 'What is ShopNear?', a: 'ShopNear connects customers with offline shops — so you can discover nearby stores, check real-time stock, and order online or visit in person.' },
     { q: 'Is ShopNear free for customers?', a: 'Completely free. No platform fees or subscriptions for customers.' },
     { q: 'Which cities is ShopNear live in?', a: 'Currently live in Bangalore, Mumbai, and Pune. More cities coming soon.' },
     { q: 'How are shops verified?', a: 'We verify each shop\'s GST number, business type, and physical location before approval — usually within 24–48 hours.' },
@@ -39,7 +39,7 @@ const ALL_FAQS = {
     { q: 'How do refunds work?', a: 'Automatic for shop-rejected orders. For other cases, our support resolves it within 2 business days.' },
   ],
   delivery: [
-    { q: 'How does delivery work?', a: 'Delivery is managed by each shop within their radius. Most local shops deliver in 30–60 minutes.' },
+    { q: 'How does delivery work?', a: 'Delivery is managed by each shop within their radius. Most partner shops deliver in 30–60 minutes.' },
     { q: 'Can I pick up my order?', a: 'Yes! Many shops offer in-store pickup. Choose it at checkout.' },
     { q: 'What if my order is delayed?', a: 'Check order status in My Orders. For delays, contact the shop via the details in your order.' },
   ],
