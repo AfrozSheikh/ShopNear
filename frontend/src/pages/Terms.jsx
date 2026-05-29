@@ -19,7 +19,7 @@ function Terms() {
         <section className="mb-8">
           <h2 className="text-xl font-semibold text-gray-900 mb-4">2. Description of Service</h2>
           <p className="text-gray-700">
-            ShopNear provides a platform that connects local shop owners with customers, enabling 
+            ShopNear provides a platform that connects shop owners with customers, enabling 
             product discovery, inventory viewing, and order placement. ShopNear acts as an intermediary 
             and is not responsible for the actual sale, delivery, or quality of products.
           </p>

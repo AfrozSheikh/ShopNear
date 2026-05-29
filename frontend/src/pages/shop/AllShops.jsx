@@ -596,7 +596,7 @@ const AllShops = () => {
                   </div>
                   <h3 className="text-xl font-extrabold mb-2">For Customers</h3>
                   <p className="text-primary-100 text-sm leading-relaxed mb-5 flex-1">
-                    Discover local shops, check real-time stock, and get same-day delivery from your neighbourhood.
+                    Discover nearby shops, check real-time stock, and get same-day delivery from your neighbourhood.
                   </p>
                   <Link to="/register" className="inline-flex items-center gap-2 px-6 py-2.5 bg-white text-primary-700 rounded-xl font-bold text-sm hover:bg-primary-50 transition-colors w-fit">
                     Start Shopping <ArrowRightIcon className="h-4 w-4" />

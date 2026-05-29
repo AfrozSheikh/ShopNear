@@ -32,7 +32,7 @@ const ShippingReturns = () => {
             <span className="inline-block text-xs font-bold tracking-widest uppercase text-primary-400 mb-4">Delivery & Returns</span>
             <h1 className="text-4xl md:text-5xl font-extrabold mb-4">Shipping & Returns</h1>
             <p className="text-white/60 max-w-xl mx-auto">
-              How local delivery works on ShopNear, and what to do if something isn't right.
+              How store delivery works on ShopNear, and what to do if something isn't right.
             </p>
           </motion.div>
         </div>
@@ -43,13 +43,13 @@ const ShippingReturns = () => {
         <div className="container-custom max-w-4xl">
           <Reveal className="text-center mb-14">
             <span className="text-xs font-bold tracking-widest uppercase text-primary-600">How It Works</span>
-            <h2 className="text-3xl md:text-4xl font-extrabold mt-2 text-secondary-900">Local Delivery</h2>
+            <h2 className="text-3xl md:text-4xl font-extrabold mt-2 text-secondary-900">Store Delivery</h2>
             <p className="text-secondary-500 mt-3">Delivery on ShopNear is managed by each shop — not a central warehouse. Here's what that means for you.</p>
           </Reveal>
 
           <div className="grid md:grid-cols-3 gap-6 mb-12">
             {[
-              { icon: ClockIcon, title: '30–60 Minutes', desc: 'Most local shops deliver within 30–60 minutes for in-radius orders.', gradient: 'from-primary-500 to-primary-600' },
+              { icon: ClockIcon, title: '30–60 Minutes', desc: 'Most shops deliver within 30–60 minutes for in-radius orders.', gradient: 'from-primary-500 to-primary-600' },
               { icon: TruckIcon, title: 'Shop Manages Delivery', desc: 'Each shop sets their own delivery radius and fee. You\'ll see it clearly at checkout.', gradient: 'from-emerald-500 to-teal-600' },
               { icon: ShoppingBagIcon, title: 'Or Pick Up In-Store', desc: 'Many shops offer free in-store pickup. Choose it at checkout and collect when ready.', gradient: 'from-primary-500 to-pink-600' },
             ].map((item, i) => (

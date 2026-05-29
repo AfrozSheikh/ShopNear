@@ -699,7 +699,7 @@ Additional rules:
 - unit type must be from controlled enum
 - unit value must be positive
 - default price must be non-negative
-- `duplicateKey` must be unique
+- `duplicateKey` must be unique                     
 - barcode unique if present
 - SKU unique if present
 

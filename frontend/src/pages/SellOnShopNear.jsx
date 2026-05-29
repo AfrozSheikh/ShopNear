@@ -33,7 +33,7 @@ const Reveal = ({ children, delay = 0, direction = 'up', className = '' }) => {
 };
 
 const benefits = [
-  { icon: MapPinIcon, title: 'Get Discovered Nearby', desc: 'Appear in local search results when customers nearby look for what you sell.', gradient: 'from-primary-500 to-primary-600' },
+  { icon: MapPinIcon, title: 'Get Discovered Nearby', desc: 'Appear in search results when customers nearby look for what you sell.', gradient: 'from-primary-500 to-primary-600' },
   { icon: CubeIcon, title: 'Manage Inventory Online', desc: 'List products, update stock in real-time, and never lose a sale to "out of stock" surprises.', gradient: 'from-emerald-500 to-teal-600' },
   { icon: ChartBarIcon, title: 'Accept Online Orders', desc: 'Receive orders through the app. No website, no tech skills needed.', gradient: 'from-primary-500 to-pink-600' },
   { icon: ShieldCheckIcon, title: 'Verified Badge', desc: 'Get a "Verified Shop" badge that builds instant trust with new customers.', gradient: 'from-amber-500 to-orange-500' },
@@ -81,7 +81,7 @@ const SellOnShopNear = () => {
             className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-white/90 text-sm font-medium mb-8"
           >
             <BuildingStorefrontIcon className="h-4 w-4 text-amber-400" />
-            <span>For Local Businesses</span>
+            <span>For Partner Businesses</span>
             <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
           </motion.div>
 
@@ -98,7 +98,7 @@ const SellOnShopNear = () => {
           <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}
             className="text-lg md:text-xl text-white/55 max-w-2xl mx-auto mb-10 leading-relaxed"
           >
-            Join 1,200+ local shops already on ShopNear. Get discovered online, manage your inventory, and accept orders — all in one place.
+            Join 1,200+ partner shops already on ShopNear. Get discovered online, manage your inventory, and accept orders — all in one place.
           </motion.p>
 
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }}

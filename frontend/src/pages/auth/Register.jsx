@@ -118,12 +118,12 @@ const Register = () => {
 
   const benefitsData = role === USER_ROLES.CUSTOMER
     ? [
-        { title: 'Discover Local', desc: 'Find shops and products near you', Icon: FaMagnifyingGlass, color: 'text-primary-600 bg-primary-50' },
+        { title: 'Discover Shops', desc: 'Find shops and products near you', Icon: FaMagnifyingGlass, color: 'text-primary-600 bg-primary-50' },
         { title: 'Real-time Stock', desc: 'Check availability before visiting', Icon: FaBolt, color: 'text-amber-600 bg-amber-50' },
         { title: 'Quick Delivery', desc: 'Get items delivered or pick up', Icon: FaRocket, color: 'text-rose-600 bg-rose-50' },
       ]
     : [
-        { title: 'Reach Customers', desc: 'Connect with local shoppers', Icon: FaUsers, color: 'text-primary-600 bg-primary-50' },
+        { title: 'Reach Customers', desc: 'Connect with nearby shoppers', Icon: FaUsers, color: 'text-primary-600 bg-primary-50' },
         { title: 'Grow Business', desc: 'Increase sales and visibility', Icon: FaChartLine, color: 'text-emerald-600 bg-emerald-50' },
         { title: 'Zero Setup Cost', desc: 'Free to register, pay on sales', Icon: FaMoneyBillWave, color: 'text-amber-600 bg-amber-50' },
       ];
@@ -156,7 +156,7 @@ const Register = () => {
           <div className="text-center mb-8">
             <h1 className="text-3xl font-bold text-secondary-900 mb-2">Create an Account</h1>
             <p className="text-secondary-500">
-              Join ShopNear and start exploring local shops
+              Join ShopNear and start exploring shops
             </p>
           </div>
 
@@ -187,7 +187,7 @@ const Register = () => {
                 <span className={`font-bold text-sm ${
                   role === USER_ROLES.CUSTOMER ? 'text-primary-700' : 'text-secondary-600'
                 }`}>Customer</span>
-                <p className="text-xs text-secondary-500 mt-1">Shop from local stores</p>
+                <p className="text-xs text-secondary-500 mt-1">Shop from stores near you</p>
                 {role === USER_ROLES.CUSTOMER && (
                   <CheckCircleIcon className="h-5 w-5 text-primary-600 mx-auto mt-2" />
                 )}

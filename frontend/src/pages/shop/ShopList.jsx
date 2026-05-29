@@ -165,7 +165,7 @@ const ShopList = () => {
               className="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/10 text-white/80 text-sm mb-6"
             >
               <BuildingStorefrontIcon className="h-4 w-4 text-amber-400" />
-              <span>Discover local shops around you</span>
+              <span>Discover shops around you</span>
             </motion.div>
             <motion.h1
               initial={{ opacity: 0, y: 20 }}
@@ -181,7 +181,7 @@ const ShopList = () => {
               transition={{ delay: 0.2 }}
               className="text-white/60 text-lg mb-10 max-w-lg mx-auto"
             >
-              Share your location to discover verified local shops, check real-time inventory, and order online.
+              Share your location to discover verified shops, check real-time inventory, and order online.
             </motion.p>
             <motion.button
               onClick={getCurrentLocation}
