@@ -1,4 +1,6 @@
 import axios from 'axios';
+import AppError from './AppError.js';
+import logger from './logger.js';
 
 export const getCoordinatesFromAddress = async (address) => {
   try {
@@ -21,11 +23,12 @@ export const getCoordinatesFromAddress = async (address) => {
         coordinates: [parseFloat(lon), parseFloat(lat)],
       };
     }
-    
-    throw new Error('Location not found');
+
+    throw new AppError('Location not found for the given address. Please verify the address details.', 400);
   } catch (error) {
-    console.error('Geocoding error:', error);
-    throw new Error('Failed to get coordinates from address');
+    if (error instanceof AppError) throw error;
+    logger.error('Geocoding error:', error);
+    throw new AppError(`Failed to get coordinates from address: ${error.message}`, 502);
   }
 };
 

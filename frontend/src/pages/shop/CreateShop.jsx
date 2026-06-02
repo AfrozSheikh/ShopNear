@@ -218,8 +218,11 @@ const CreateShop = () => {
       
       toast.success('Shop created successfully! Pending admin approval.');
       navigate(`/dashboard/my-shops`);
-    } catch {
-      // error toast is already shown by the axios response interceptor
+    } catch (error) {
+      if (!error.response) {
+        toast.error(error.message || 'Network error — check your connection and try again');
+      }
+      // response errors (4xx/5xx) are already shown by the axios interceptor
     } finally {
       setLoading(false);
     }
