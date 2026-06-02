@@ -173,6 +173,8 @@ const CreateShop = () => {
             ? `Business type: ${customCategory.trim()}. ${baseDesc}`
             : `Business type: ${customCategory.trim()}.`;
           formData.append(key, fullDesc);
+        } else if (key === 'gstNumber' && !data[key]) {
+          // skip — optional field, don't send empty string
         } else {
           formData.append(key, data[key]);
         }

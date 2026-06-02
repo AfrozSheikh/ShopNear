@@ -201,6 +201,8 @@ const EditShop = () => {
           Object.keys(data.address).forEach(addressKey => {
             formData.append(`address[${addressKey}]`, data.address[addressKey]);
           });
+        } else if (key === 'gstNumber' && !data[key]) {
+          // skip — optional field, don't send empty string
         } else {
           formData.append(key, data[key]);
         }

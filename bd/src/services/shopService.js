@@ -31,6 +31,9 @@ class ShopService {
         throw new AppError('Only shop owners can create shops', 403);
       }
 
+      // Normalize empty string to undefined so sparse unique index is not violated
+      if (!shopData.gstNumber) delete shopData.gstNumber;
+
       // Check GST uniqueness only when provided
       if (shopData.gstNumber) {
         const existingShop = await Shop.findOne({ gstNumber: shopData.gstNumber });
@@ -157,6 +160,12 @@ class ShopService {
           // No valid location data — remove so existing location is preserved
           delete updateData.location;
         }
+      }
+
+      // Normalize empty GST string — sparse unique index only skips null/undefined, not ""
+      if ('gstNumber' in updateData && !updateData.gstNumber) {
+        shop.gstNumber = undefined;
+        delete updateData.gstNumber;
       }
 
       // Update shop
