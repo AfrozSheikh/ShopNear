@@ -618,10 +618,10 @@ const ShopDetails = () => {
                           >
                             <div className="flex items-start justify-between mb-2">
                               <div className="flex items-center gap-2 flex-1 min-w-0 pr-2">
-                                {React.createElement(SERVICE_ICONS[service.category] || FaScrewdriverWrench, { size: 18, className: 'text-primary-500 flex-shrink-0' })}
+                                {React.createElement(SERVICE_ICONS[service.categoryDetails?.icon || service.category] || FaScrewdriverWrench, { size: 18, className: 'text-primary-500 flex-shrink-0' })}
                                 <div className="min-w-0">
                                   <h3 className="font-semibold text-secondary-900 leading-tight text-sm truncate">{service.name}</h3>
-                                  <span className="text-xs text-primary-600 capitalize">{service.category}</span>
+                                  <span className="text-xs text-primary-600">{service.categoryDetails?.name || service.category}</span>
                                 </div>
                               </div>
                               <span className={`text-xs px-2 py-0.5 rounded-full font-medium flex-shrink-0 ${

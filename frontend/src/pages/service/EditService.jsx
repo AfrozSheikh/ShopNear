@@ -6,55 +6,49 @@ import { PhotoIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { servicesApi } from '../../api/services';
 import toast from 'react-hot-toast';
 
-const SERVICE_CATEGORIES = [
-  { value: 'salon', label: 'Salon / Beauty' },
-  { value: 'repair', label: 'Repair' },
-  { value: 'tailoring', label: 'Tailoring' },
-  { value: 'electrical', label: 'Electrical' },
-  { value: 'plumbing', label: 'Plumbing' },
-  { value: 'cleaning', label: 'Cleaning' },
-  { value: 'tutoring', label: 'Tutoring / Education' },
-  { value: 'healthcare', label: 'Healthcare' },
-  { value: 'fitness', label: 'Fitness' },
-  { value: 'photography', label: 'Photography' },
-  { value: 'other', label: 'Other' },
-];
+
 
 const EditService = () => {
   const { shopId, serviceId } = useParams();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [fetchLoading, setFetchLoading] = useState(true);
+  const [categories, setCategories] = useState([]);
   const [newImages, setNewImages] = useState([]);
   const [newPreviews, setNewPreviews] = useState([]);
 
   const { register, handleSubmit, watch, reset, formState: { errors } } = useForm();
 
   useEffect(() => {
-    fetchService();
+    const initData = async () => {
+      try {
+        setFetchLoading(true);
+        const [catRes, svcRes] = await Promise.all([
+          servicesApi.getCategories(),
+          servicesApi.getService(serviceId)
+        ]);
+        setCategories(catRes.data.categories || []);
+        
+        const s = svcRes.data.service;
+        reset({
+          name: s.name,
+          description: s.description || '',
+          category: s.category,
+          durationMinutes: s.durationMinutes,
+          basePrice: s.basePrice,
+          discountPrice: s.discountPrice || '',
+          serviceType: s.serviceType,
+          isActive: s.isActive,
+        });
+      } catch {
+        toast.error('Failed to load service details');
+        navigate(-1);
+      } finally {
+        setFetchLoading(false);
+      }
+    };
+    initData();
   }, [serviceId]);
-
-  const fetchService = async () => {
-    try {
-      const res = await servicesApi.getService(serviceId);
-      const s = res.data.service;
-      reset({
-        name: s.name,
-        description: s.description || '',
-        category: s.category,
-        durationMinutes: s.durationMinutes,
-        basePrice: s.basePrice,
-        discountPrice: s.discountPrice || '',
-        serviceType: s.serviceType,
-        isActive: s.isActive,
-      });
-    } catch {
-      toast.error('Failed to load service');
-      navigate(-1);
-    } finally {
-      setFetchLoading(false);
-    }
-  };
 
   const handleImageChange = (e) => {
     const files = Array.from(e.target.files);
@@ -120,7 +114,7 @@ const EditService = () => {
             <div>
               <label className="block text-sm font-medium text-secondary-700 mb-1.5">Category *</label>
               <select {...register('category', { required: 'Required' })} className="input-field">
-                {SERVICE_CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+                {categories.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
               </select>
             </div>
             <div>

@@ -104,7 +104,7 @@ const MyServices = () => {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
           {services.map((service) => {
-            const Icon = CATEGORY_ICONS[service.category] || FaScrewdriverWrench;
+            const Icon = CATEGORY_ICONS[service.categoryDetails?.icon || service.category] || FaScrewdriverWrench;
             const price = service.discountPrice && service.discountPrice < service.basePrice
               ? service.discountPrice
               : service.basePrice;
@@ -133,8 +133,8 @@ const MyServices = () => {
                     </div>
                     <div>
                       <h3 className="font-semibold text-secondary-900">{service.name}</h3>
-                      <span className="text-xs text-secondary-500 capitalize">
-                        {service.category} • {service.durationMinutes} min
+                      <span className="text-xs text-secondary-500">
+                        {service.categoryDetails?.name || service.category} • {service.durationMinutes} min
                       </span>
                     </div>
                   </div>

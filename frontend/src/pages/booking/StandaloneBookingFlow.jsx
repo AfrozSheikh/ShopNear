@@ -111,7 +111,7 @@ const StandaloneBookingFlow = () => {
     ? (service.discountPrice && service.discountPrice < service.basePrice ? service.discountPrice : service.basePrice)
     : 0;
 
-  const CatIcon = service ? (CATEGORY_ICONS[service.category] || FaScrewdriverWrench) : FaScrewdriverWrench;
+  const CatIcon = service ? (CATEGORY_ICONS[service.categoryDetails?.icon || service.category] || FaScrewdriverWrench) : FaScrewdriverWrench;
 
   if (loading) {
     return (

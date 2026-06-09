@@ -152,8 +152,9 @@ export const createServiceValidation = [
     .withMessage('Service name must be between 3 and 100 characters')
     .trim(),
   body('category')
-    .isIn(['salon', 'repair', 'tailoring', 'electrical', 'plumbing', 'cleaning', 'tutoring', 'healthcare', 'fitness', 'photography', 'other'])
-    .withMessage('Please select a valid service category'),
+    .notEmpty()
+    .withMessage('Service category is required')
+    .trim(),
   body('serviceType')
     .optional({ checkFalsy: true })
     .isIn(['visit_shop', 'home_service', 'both'])

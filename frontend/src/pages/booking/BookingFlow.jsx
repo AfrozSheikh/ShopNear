@@ -184,7 +184,10 @@ const BookingFlow = () => {
             <div className="flex items-start gap-4">
               <div className="w-14 h-14 bg-primary-100 rounded-2xl flex items-center justify-center text-primary-600 flex-shrink-0">
                 {React.createElement(
-                  service?.category === 'salon' ? FaScissors : service?.category === 'repair' ? FaWrench : service?.category === 'electrical' ? FaBolt : FaScrewdriverWrench,
+                  (service?.categoryDetails?.icon === 'salon' || service?.category === 'salon') ? FaScissors :
+                  (service?.categoryDetails?.icon === 'repair' || service?.category === 'repair') ? FaWrench :
+                  (service?.categoryDetails?.icon === 'electrical' || service?.category === 'electrical') ? FaBolt :
+                  FaScrewdriverWrench,
                   { size: 22 }
                 )}
               </div>

@@ -150,7 +150,8 @@ const ServiceDetails = () => {
     ? service.discountPrice : service.basePrice;
   const hasDiscount = service.discountPrice && service.discountPrice < service.basePrice;
   const typeBadge = SERVICE_TYPE_BADGE[service.serviceType] || SERVICE_TYPE_BADGE.visit_shop;
-  const CatIcon = CATEGORY_ICONS[service.category] || FaScrewdriverWrench;
+  const categoryIconKey = service.categoryDetails?.icon || service.category;
+  const CatIcon = CATEGORY_ICONS[categoryIconKey] || FaScrewdriverWrench;
 
   // Contact — service's own fields take priority, then shop, then owner
   const contactNumber = service.contactNumber || shop?.contactNumber || owner?.contactNumber || owner?.phone || null;
@@ -230,8 +231,8 @@ const ServiceDetails = () => {
               <div className="mb-3">
                 <div className="flex items-center gap-2 mb-2">
                   <span className="text-primary-600"><CatIcon size={18} /></span>
-                  <span className="text-xs font-semibold text-primary-600 uppercase tracking-wider bg-primary-50 px-2 py-0.5 rounded-full capitalize">
-                    {service.category}
+                  <span className="text-xs font-semibold text-primary-600 uppercase tracking-wider bg-primary-50 px-2 py-0.5 rounded-full">
+                    {service.categoryDetails?.name || service.category}
                   </span>
                   {!shop && (
                     <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
@@ -384,7 +385,8 @@ const ServiceDetails = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
               {relatedServices.map(s => {
                 const ep = s.discountPrice && s.discountPrice < s.basePrice ? s.discountPrice : s.basePrice;
-                const SIcon = CATEGORY_ICONS[s.category] || FaScrewdriverWrench;
+                const sIconKey = s.categoryDetails?.icon || s.category;
+                const SIcon = CATEGORY_ICONS[sIconKey] || FaScrewdriverWrench;
                 return (
                   <motion.div key={s._id} whileHover={{ y: -3 }} className="bg-white rounded-2xl border border-secondary-100 shadow-sm overflow-hidden hover:shadow-lg transition-all">
                     <div className="h-32 bg-primary-50 relative overflow-hidden flex items-center justify-center">
@@ -395,7 +397,7 @@ const ServiceDetails = () => {
                     </div>
                     <div className="p-4">
                       <h3 className="font-bold text-secondary-900 truncate">{s.name}</h3>
-                      <p className="text-xs text-secondary-400 mt-0.5 capitalize">{s.category} · {s.durationMinutes} min</p>
+                      <p className="text-xs text-secondary-400 mt-0.5">{s.categoryDetails?.name || s.category} · {s.durationMinutes} min</p>
                       <div className="flex items-center justify-between mt-3 mb-3">
                         <span className="text-primary-600 font-extrabold">₹{ep.toLocaleString('en-IN')}</span>
                         <Link to={`/services/${s._id}`} className="text-xs font-semibold text-secondary-500 hover:text-primary-600 transition-colors">Details →</Link>

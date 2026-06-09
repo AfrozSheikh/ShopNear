@@ -531,9 +531,8 @@ const ShopCard = ({ shop, navigate }) => (
   </motion.div>
 );
 
-/* ─── Service card ──────────────────────────────────────────────── */
 const SvcCard = ({ service, navigate }) => {
-  const meta = SVC_META[service.category] || SVC_META.other;
+  const meta = SVC_META[service.categoryDetails?.icon || service.category] || SVC_META.other;
   const ep = service.discountPrice && service.discountPrice < service.basePrice
     ? service.discountPrice : service.basePrice;
   return (
@@ -586,6 +585,7 @@ export default function Home() {
   const navigate = useNavigate();
   const [shops, setShops]         = useState([]);
   const [services, setServices]   = useState([]);
+  const [serviceCategories, setServiceCategories] = useState([]);
   const [shopsL, setShopsL]       = useState(false);
   const [svcsL, setSvcsL]         = useState(true);
   const [featuredProducts, setFeaturedProducts] = useState([]);
@@ -680,8 +680,14 @@ export default function Home() {
   }, [location]);
 
   useEffect(() => {
-    servicesApi.getAllServices({ limit: 12, isActive: true })
-      .then((r) => setServices(r.data?.services || []))
+    Promise.all([
+      servicesApi.getAllServices({ limit: 12, isActive: true }).catch(() => ({ data: { services: [] } })),
+      servicesApi.getCategories().catch(() => ({ data: { categories: [] } }))
+    ])
+      .then(([svcRes, catRes]) => {
+        setServices(svcRes.data?.services || []);
+        setServiceCategories(catRes.data?.categories || []);
+      })
       .catch(() => {})
       .finally(() => setSvcsL(false));
   }, []);
@@ -1141,13 +1147,16 @@ export default function Home() {
 
           {/* Service category quick-pills */}
           <Reveal delay={0.04} className="flex flex-wrap gap-2 mb-5">
-            {Object.entries(SVC_META).slice(0, 9).map(([key, { Icon, bg, text, label }]) => (
-              <Link key={key} to={`/services#cat-${key}`}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all hover:shadow-sm hover:scale-105"
-                style={{ backgroundColor: bg, color: text }}>
-                <Icon size={11} />{label}
-              </Link>
-            ))}
+            {serviceCategories.slice(0, 9).map((cat) => {
+              const meta = SVC_META[cat.icon] || SVC_META.other;
+              return (
+                <Link key={cat.slug} to={`/services#cat-${cat.slug}`}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all hover:shadow-sm hover:scale-105"
+                  style={{ backgroundColor: meta.bg, color: meta.text }}>
+                  {meta.Icon && <meta.Icon size={11} />}{cat.name}
+                </Link>
+              );
+            })}
           </Reveal>
 
           <Reveal delay={0.08}>

@@ -20,21 +20,33 @@ import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
 
 /* ─── Category metadata ──────────────────────────────────────── */
-const SERVICE_CATEGORIES = [
-  { value: 'salon',       label: 'Salon & Beauty', Icon: FaScissors,          color: 'bg-fuchsia-50 text-fuchsia-600 border-fuchsia-100' },
-  { value: 'repair',      label: 'Repair',          Icon: FaWrench,            color: 'bg-amber-50 text-amber-600 border-amber-100' },
-  { value: 'tailoring',   label: 'Tailoring',       Icon: FaShirt,             color: 'bg-primary-50 text-primary-600 border-primary-100' },
-  { value: 'electrical',  label: 'Electrical',      Icon: FaBolt,              color: 'bg-yellow-50 text-yellow-600 border-yellow-100' },
-  { value: 'plumbing',    label: 'Plumbing',        Icon: FaDroplet,           color: 'bg-primary-50 text-primary-600 border-primary-100' },
-  { value: 'cleaning',    label: 'Cleaning',        Icon: FaBroom,             color: 'bg-teal-50 text-teal-600 border-teal-100' },
-  { value: 'tutoring',    label: 'Tutoring',        Icon: FaBook,              color: 'bg-primary-50 text-primary-600 border-primary-100' },
-  { value: 'healthcare',  label: 'Healthcare',      Icon: FaHeartPulse,        color: 'bg-rose-50 text-rose-600 border-rose-100' },
-  { value: 'fitness',     label: 'Fitness',         Icon: FaDumbbell,          color: 'bg-orange-50 text-orange-600 border-orange-100' },
-  { value: 'photography', label: 'Photography',     Icon: FaCamera,            color: 'bg-emerald-50 text-emerald-600 border-emerald-100' },
-  { value: 'other',       label: 'Other',           Icon: FaScrewdriverWrench, color: 'bg-secondary-50 text-secondary-600 border-secondary-100' },
-];
+const CATEGORY_STYLING = {
+  salon:       { Icon: FaScissors,          color: 'bg-fuchsia-50 text-fuchsia-600 border-fuchsia-100' },
+  repair:      { Icon: FaWrench,            color: 'bg-amber-50 text-amber-600 border-amber-100' },
+  tailoring:   { Icon: FaShirt,             color: 'bg-primary-50 text-primary-600 border-primary-100' },
+  electrical:  { Icon: FaBolt,              color: 'bg-yellow-50 text-yellow-600 border-yellow-100' },
+  plumbing:    { Icon: FaDroplet,           color: 'bg-primary-50 text-primary-600 border-primary-100' },
+  cleaning:    { Icon: FaBroom,             color: 'bg-teal-50 text-teal-600 border-teal-100' },
+  tutoring:    { Icon: FaBook,              color: 'bg-primary-50 text-primary-600 border-primary-100' },
+  healthcare:  { Icon: FaHeartPulse,        color: 'bg-rose-50 text-rose-600 border-rose-100' },
+  fitness:     { Icon: FaDumbbell,          color: 'bg-orange-50 text-orange-600 border-orange-100' },
+  photography: { Icon: FaCamera,            color: 'bg-emerald-50 text-emerald-600 border-emerald-100' },
+  other:       { Icon: FaScrewdriverWrench, color: 'bg-secondary-50 text-secondary-600 border-secondary-100' },
+};
 
-const CATEGORY_MAP = Object.fromEntries(SERVICE_CATEGORIES.map((c) => [c.value, c]));
+const CATEGORY_MAP = {
+  salon:       { value: 'salon',       label: 'Salon & Beauty', Icon: FaScissors,          color: 'bg-fuchsia-50 text-fuchsia-600 border-fuchsia-100' },
+  repair:      { value: 'repair',      label: 'Repair',          Icon: FaWrench,            color: 'bg-amber-50 text-amber-600 border-amber-100' },
+  tailoring:   { value: 'tailoring',   label: 'Tailoring',       Icon: FaShirt,             color: 'bg-primary-50 text-primary-600 border-primary-100' },
+  electrical:  { value: 'electrical',  label: 'Electrical',      Icon: FaBolt,              color: 'bg-yellow-50 text-yellow-600 border-yellow-100' },
+  plumbing:    { value: 'plumbing',    label: 'Plumbing',        Icon: FaDroplet,           color: 'bg-primary-50 text-primary-600 border-primary-100' },
+  cleaning:    { value: 'cleaning',    label: 'Cleaning',        Icon: FaBroom,             color: 'bg-teal-50 text-teal-600 border-teal-100' },
+  tutoring:    { value: 'tutoring',    label: 'Tutoring',        Icon: FaBook,              color: 'bg-primary-50 text-primary-600 border-primary-100' },
+  healthcare:  { value: 'healthcare',  label: 'Healthcare',      Icon: FaHeartPulse,        color: 'bg-rose-50 text-rose-600 border-rose-100' },
+  fitness:     { value: 'fitness',     label: 'Fitness',         Icon: FaDumbbell,          color: 'bg-orange-50 text-orange-600 border-orange-100' },
+  photography: { value: 'photography', label: 'Photography',     Icon: FaCamera,            color: 'bg-emerald-50 text-emerald-600 border-emerald-100' },
+  other:       { value: 'other',       label: 'Other',           Icon: FaScrewdriverWrench, color: 'bg-secondary-50 text-secondary-600 border-secondary-100' },
+};
 
 const PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" fill="%23e2e8f0"><rect width="800" height="600"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="28" fill="%2394a3b8">No Image</text></svg>'
@@ -416,14 +428,32 @@ const AllServices = () => {
   const { isAuthenticated } = useAuth();
 
   const [allServices, setAllServices] = useState([]);
+  const [categories, setCategories]   = useState([]);
   const [loading, setLoading]         = useState(true);
 
   useEffect(() => {
     const fetchAll = async () => {
       try {
         setLoading(true);
-        const res = await servicesApi.getAllServices({ limit: 100, isActive: true });
-        setAllServices(res.data.services || []);
+        const [svcRes, catRes] = await Promise.all([
+          servicesApi.getAllServices({ limit: 100, isActive: true }),
+          servicesApi.getCategories()
+        ]);
+        const cats = catRes.data.categories || [];
+        setCategories(cats);
+
+        // Update global CATEGORY_MAP dynamically
+        cats.forEach(c => {
+          const style = CATEGORY_STYLING[c.icon] || CATEGORY_STYLING.other;
+          CATEGORY_MAP[c.slug] = {
+            value: c.slug,
+            label: c.name,
+            Icon: style.Icon,
+            color: style.color
+          };
+        });
+
+        setAllServices(svcRes.data.services || []);
       } catch {
         toast.error('Failed to load services');
       } finally {
@@ -439,10 +469,19 @@ const AllServices = () => {
   );
 
   const categoryGroups = useMemo(
-    () => SERVICE_CATEGORIES
-      .map((cat) => ({ ...cat, services: allServices.filter((s) => s.category === cat.value).slice(0, 14) }))
+    () => categories
+      .map((cat) => {
+        const style = CATEGORY_STYLING[cat.icon] || CATEGORY_STYLING.other;
+        return {
+          value: cat.slug,
+          label: cat.name,
+          Icon: style.Icon,
+          color: style.color,
+          services: allServices.filter((s) => s.category === cat.slug).slice(0, 14)
+        };
+      })
       .filter((cat) => cat.services.length >= 1),
-    [allServices]
+    [categories, allServices]
   );
 
   return (

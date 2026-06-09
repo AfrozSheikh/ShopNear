@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -20,20 +20,6 @@ import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import toast from 'react-hot-toast';
 
-const SERVICE_CATEGORIES = [
-  { value: 'salon', label: 'Salon / Beauty' },
-  { value: 'repair', label: 'Repair' },
-  { value: 'tailoring', label: 'Tailoring' },
-  { value: 'electrical', label: 'Electrical' },
-  { value: 'plumbing', label: 'Plumbing' },
-  { value: 'cleaning', label: 'Cleaning' },
-  { value: 'tutoring', label: 'Tutoring / Education' },
-  { value: 'healthcare', label: 'Healthcare' },
-  { value: 'fitness', label: 'Fitness' },
-  { value: 'photography', label: 'Photography' },
-  { value: 'other', label: 'Other' },
-];
-
 const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 
 const CreateService = () => {
@@ -42,6 +28,7 @@ const CreateService = () => {
   const { location: userLocation, getCurrentLocation } = useLocation();
 
   const [loading, setLoading] = useState(false);
+  const [categories, setCategories] = useState([]);
   const [images, setImages] = useState([]);
   const [imagePreviews, setImagePreviews] = useState([]);
   const [phone, setPhone] = useState('');
@@ -55,6 +42,18 @@ const CreateService = () => {
     saturday:  { open: '09:00', close: '18:00', closed: false },
     sunday:    { open: '09:00', close: '18:00', closed: true },
   });
+
+  useEffect(() => {
+    const loadCategories = async () => {
+      try {
+        const res = await servicesApi.getCategories();
+        setCategories(res.data.categories || []);
+      } catch (error) {
+        toast.error('Failed to load service categories');
+      }
+    };
+    loadCategories();
+  }, []);
 
   const { register, handleSubmit, watch, formState: { errors } } = useForm({
     defaultValues: { serviceType: 'visit_shop', isActive: true },
@@ -206,7 +205,7 @@ const CreateService = () => {
                       className={`input-field bg-secondary-50 border-secondary-200 focus:bg-white font-bold ${errors.category ? 'border-red-500' : ''}`}
                     >
                       <option value="">Select category</option>
-                      {SERVICE_CATEGORIES.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
+                      {categories.map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}
                     </select>
                     {errors.category && <Err>{errors.category.message}</Err>}
                   </div>

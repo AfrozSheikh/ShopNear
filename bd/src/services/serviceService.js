@@ -4,6 +4,7 @@ import AppError from '../utils/AppError.js';
 import { DEFAULT_PAGE_SIZE, SERVICE_STATUS } from '../config/constants.js';
 import AuditLog from '../models/AuditLog.js';
 import mongoose from 'mongoose';
+import ServiceCategory from '../models/ServiceCategory.js';
 
 class ServiceService {
   // Create a service. shopId is optional — null means standalone (no shop).
@@ -76,6 +77,7 @@ class ServiceService {
     const [services, total] = await Promise.all([
       Service.find(filter)
         .populate('shop', 'name')
+        .populate('categoryDetails')
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(parseInt(limit))
@@ -124,7 +126,12 @@ class ServiceService {
     }
 
     const [services, total] = await Promise.all([
-      Service.find(filter).sort({ createdAt: -1 }).skip(skip).limit(parseInt(limit)).lean(),
+      Service.find(filter)
+        .populate('categoryDetails')
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(parseInt(limit))
+        .lean(),
       Service.countDocuments(filter),
     ]);
 
@@ -142,7 +149,8 @@ class ServiceService {
   async getServiceById(serviceId) {
     const service = await Service.findById(serviceId)
       .populate('shop', 'owner name contactNumber businessHours businessType isActive status location address rating')
-      .populate('owner', 'fullName email contactNumber phone');
+      .populate('owner', 'fullName email contactNumber phone')
+      .populate('categoryDetails');
     if (!service) throw new AppError('Service not found', 404);
     return service;
   }
@@ -295,6 +303,59 @@ class ServiceService {
     });
 
     return { slots: available };
+  }
+
+  // Category management
+  async getCategories() {
+    return await ServiceCategory.find({ isActive: true }).sort({ name: 1 }).lean();
+  }
+
+  async getAdminCategories() {
+    return await ServiceCategory.find({}).sort({ name: 1 }).lean();
+  }
+
+  async createCategory(categoryData) {
+    const { name, icon, description, isActive } = categoryData;
+    
+    const existing = await ServiceCategory.findOne({ name: { $regex: new RegExp(`^${name}$`, 'i') } });
+    if (existing) {
+      throw new AppError('Category with this name already exists', 400);
+    }
+
+    return await ServiceCategory.create({ name, icon, description, isActive });
+  }
+
+  async updateCategory(categoryId, updateData) {
+    const category = await ServiceCategory.findById(categoryId);
+    if (!category) {
+      throw new AppError('Category not found', 404);
+    }
+
+    if (updateData.name && updateData.name.toLowerCase() !== category.name.toLowerCase()) {
+      const existing = await ServiceCategory.findOne({ name: { $regex: new RegExp(`^${updateData.name}$`, 'i') } });
+      if (existing) {
+        throw new AppError('Category with this name already exists', 400);
+      }
+      category.slug = updateData.name
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)+/g, '');
+    }
+
+    Object.assign(category, updateData);
+    await category.save();
+    return category;
+  }
+
+  async deleteCategory(categoryId) {
+    const category = await ServiceCategory.findById(categoryId);
+    if (!category) {
+      throw new AppError('Category not found', 404);
+    }
+
+    category.isActive = false;
+    await category.save();
+    return category;
   }
 }
 

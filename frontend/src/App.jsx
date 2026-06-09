@@ -99,6 +99,7 @@ import AuditLogs from './pages/admin/AuditLogs';
 import SystemHealth from './pages/admin/SystemHealth';
 import AdminReports from './pages/admin/Reports';
 import CatalogControlCenter from './pages/admin/catalog/CatalogControlCenter';
+import CategoriesManagement from './pages/admin/CategoriesManagement';
 
 // Protected Route Component
 import ProtectedRoute from './components/layout/ProtectedRoute';
@@ -273,6 +274,11 @@ function App() {
           <Route path="services-verification" element={
             <ProtectedRoute requiredRole="admin">
               <ServicesVerification />
+            </ProtectedRoute>
+          } />
+          <Route path="categories" element={
+            <ProtectedRoute requiredRole="admin">
+              <CategoriesManagement />
             </ProtectedRoute>
           } />
           <Route path="audit-logs" element={

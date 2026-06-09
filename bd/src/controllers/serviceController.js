@@ -49,6 +49,7 @@ export const getAllServices = catchAsync(async (req, res) => {
     Service.find(filter)
       .populate('shop', 'name address contactNumber images rating businessType isActive status')
       .populate('owner', 'fullName')
+      .populate('categoryDetails')
       .sort(sort)
       .skip(skip)
       .limit(Math.min(parseInt(limit), MAX_PAGE_SIZE))
@@ -179,4 +180,40 @@ export const getAvailableSlots = catchAsync(async (req, res, next) => {
     date
   );
   res.status(200).json({ status: 'success', data: result });
+});
+
+export const getCategories = catchAsync(async (req, res) => {
+  const categories = await ServiceService.getCategories();
+  res.status(200).json({ status: 'success', data: { categories } });
+});
+
+export const getAdminCategories = catchAsync(async (req, res) => {
+  const categories = await ServiceService.getAdminCategories();
+  res.status(200).json({ status: 'success', data: { categories } });
+});
+
+export const createCategory = catchAsync(async (req, res) => {
+  const category = await ServiceService.createCategory(req.body);
+  res.status(201).json({
+    status: 'success',
+    message: 'Category created successfully',
+    data: { category },
+  });
+});
+
+export const updateCategory = catchAsync(async (req, res) => {
+  const category = await ServiceService.updateCategory(req.params.id, req.body);
+  res.status(200).json({
+    status: 'success',
+    message: 'Category updated successfully',
+    data: { category },
+  });
+});
+
+export const deleteCategory = catchAsync(async (req, res) => {
+  await ServiceService.deleteCategory(req.params.id);
+  res.status(200).json({
+    status: 'success',
+    message: 'Category deleted successfully',
+  });
 });

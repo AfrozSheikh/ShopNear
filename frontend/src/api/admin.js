@@ -59,4 +59,25 @@ export const adminApi = {
     const response = await axios.get('/admin/services', { params });
     return response.data;
   },
+
+  // Service categories CRUD for admin
+  getServiceCategories: async () => {
+    const response = await axios.get('/services/categories/admin');
+    return response.data;
+  },
+
+  createServiceCategory: async (data) => {
+    const response = await axios.post('/services/categories', data);
+    return response.data;
+  },
+
+  updateServiceCategory: async (id, data) => {
+    const response = await axios.patch(`/services/categories/${id}`, data);
+    return response.data;
+  },
+
+  deleteServiceCategory: async (id) => {
+    const response = await axios.delete(`/services/categories/${id}`);
+    return response.data;
+  },
 };

@@ -63,4 +63,10 @@ export const servicesApi = {
     const response = await axios.patch(`/services/${id}/verify`, data);
     return response.data;
   },
+
+  // Get active service categories (public)
+  getCategories: async () => {
+    const response = await axios.get('/services/categories');
+    return response.data;
+  },
 };

@@ -250,9 +250,9 @@ const ServicesVerification = () => {
                            {service.status === 'rejected' && <span className="px-2.5 py-1 text-[9px] font-bold rounded-md bg-red-100 text-red-800 uppercase tracking-wider">Rejected</span>}
                         </div>
                         <div className="flex flex-wrap items-center gap-3">
-                          <p className="text-sm font-bold text-secondary-600 flex items-center bg-secondary-50 px-2.5 py-1 rounded-lg border border-secondary-200 capitalize">
+                          <p className="text-sm font-bold text-secondary-600 flex items-center bg-secondary-50 px-2.5 py-1 rounded-lg border border-secondary-200">
                             <BriefcaseIcon className="h-4 w-4 mr-1.5 text-secondary-400" />
-                            {service.category}
+                            {service.categoryDetails?.name || service.category}
                           </p>
                           <p className="text-sm font-bold text-secondary-600 flex items-center bg-secondary-50 px-2.5 py-1 rounded-lg border border-secondary-200">
                             <UserCircleIcon className="h-4 w-4 mr-1.5 text-secondary-400" />
@@ -403,7 +403,7 @@ const ServicesVerification = () => {
                            <div className="grid grid-cols-2 gap-4">
                               <div className="bg-secondary-50 p-3 rounded-xl border border-secondary-100">
                                 <p className="text-[10px] font-bold text-secondary-400 uppercase tracking-widest mb-1">Category</p>
-                                <p className="text-sm font-extrabold text-secondary-900 capitalize">{selectedService.category}</p>
+                                <p className="text-sm font-extrabold text-secondary-900">{selectedService.categoryDetails?.name || selectedService.category}</p>
                               </div>
                               <div className="bg-secondary-50 p-3 rounded-xl border border-secondary-100">
                                 <p className="text-[10px] font-bold text-secondary-400 uppercase tracking-widest mb-1">Service Format</p>

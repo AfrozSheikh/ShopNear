@@ -60,6 +60,7 @@ import ServicesVerification from './pages/admin/ServicesVerification';
 import AuditLogs from './pages/admin/AuditLogs';
 import SystemHealth from './pages/admin/SystemHealth';
 import CatalogControlCenter from './pages/admin/catalog/CatalogControlCenter';
+import CategoriesManagement from './pages/admin/CategoriesManagement';
 
 // Route categories for organization
 export const publicRoutes = [
@@ -122,6 +123,7 @@ export const adminRoutes = [
   { path: '/admin/users', component: UsersList, name: 'User Management' },
   { path: '/admin/shops-verification', component: ShopsVerification, name: 'Shop Verification' },
   { path: '/admin/services-verification', component: ServicesVerification, name: 'Service Verification' },
+  { path: '/admin/categories', component: CategoriesManagement, name: 'Service Categories' },
   { path: '/admin/audit-logs', component: AuditLogs, name: 'Audit Logs' },
   { path: '/admin/system-health', component: SystemHealth, name: 'System Health' },
 ];
