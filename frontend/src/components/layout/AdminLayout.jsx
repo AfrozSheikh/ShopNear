@@ -12,6 +12,7 @@ import {
   XMarkIcon,
   GlobeAltIcon,
   Squares2X2Icon,
+  WrenchScrewdriverIcon,
 } from '@heroicons/react/24/outline';
 import { useAuth } from '../../context/AuthContext';
 import ThemeToggleButton from './ThemeToggleButton';
@@ -28,6 +29,7 @@ const AdminLayout = () => {
     { name: 'Analytics', href: '/admin/analytics', icon: ChartBarIcon, color: 'from-primary-600 to-primary-800', matchPaths: ['/admin/analytics'] },
     { name: 'Users', href: '/admin/users', icon: UsersIcon, color: 'from-primary-300 to-primary-500', matchPaths: ['/admin/users'] },
     { name: 'Shop Verification', href: '/admin/shops-verification', icon: BuildingStorefrontIcon, color: 'from-emerald-500 to-teal-500', matchPaths: ['/admin/shops-verification'] },
+    { name: 'Service Verification', href: '/admin/services-verification', icon: WrenchScrewdriverIcon, color: 'from-blue-500 to-indigo-500', matchPaths: ['/admin/services-verification'] },
     { name: 'Audit Logs', href: '/admin/audit-logs', icon: ClipboardDocumentListIcon, color: 'from-amber-500 to-orange-500', matchPaths: ['/admin/audit-logs'] },
     { name: 'System Health', href: '/admin/system-health', icon: ChartBarIcon, color: 'from-rose-500 to-red-500', matchPaths: ['/admin/system-health'] },
   ];

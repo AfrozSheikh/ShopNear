@@ -39,6 +39,13 @@ export const APPOINTMENT_STATUS = {
   NO_SHOW: 'no_show',
 };
 
+export const SERVICE_STATUS = {
+  UNVERIFIED: 'unverified',
+  APPROVED: 'approved',
+  REJECTED: 'rejected',
+  SUSPENDED: 'suspended',
+};
+
 export const SHOP_STATUS = {
   PENDING: 'pending',
   APPROVED: 'approved',

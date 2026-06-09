@@ -2,7 +2,7 @@ import Appointment from '../models/Appointment.js';
 import Service from '../models/Service.js';
 import Shop from '../models/Shop.js';
 import AppError from '../utils/AppError.js';
-import { APPOINTMENT_STATUS, DEFAULT_PAGE_SIZE } from '../config/constants.js';
+import { APPOINTMENT_STATUS, DEFAULT_PAGE_SIZE, SERVICE_STATUS } from '../config/constants.js';
 
 class AppointmentService {
   async createAppointment(customerId, data) {
@@ -10,7 +10,7 @@ class AppointmentService {
 
     const service = await Service.findById(serviceId);
     if (!service) throw new AppError('Service not found', 404);
-    if (!service.isActive) throw new AppError('Service is not currently available', 400);
+    if (!service.isActive || service.status !== SERVICE_STATUS.APPROVED) throw new AppError('Service is not currently available or approved', 400);
 
     let shop = null;
     if (shopId) {

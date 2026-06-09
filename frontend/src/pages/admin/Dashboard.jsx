@@ -13,6 +13,7 @@ import {
   ArrowTrendingUpIcon,
   ClipboardDocumentListIcon,
   SparklesIcon,
+  WrenchScrewdriverIcon,
 } from '@heroicons/react/24/outline';
 import { adminApi } from '../../api/admin';
 import { formatCurrency } from '../../utils/helpers';
@@ -38,6 +39,7 @@ const Dashboard = () => {
     totalOrders: 0,
     totalRevenue: 0,
     pendingShops: 0,
+    pendingServices: 0,
     recentOrders: [],
   });
 
@@ -381,7 +383,7 @@ const Dashboard = () => {
         {/* ═══════════════════════════════════════════════════════════
              QUICK ACTIONS
            ═══════════════════════════════════════════════════════════ */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 pt-2">
            <Link to="/admin/users" className="group flex items-center p-6 bg-white rounded-2xl border border-secondary-100 hover:border-primary-300 hover:shadow-lg transition-all duration-300">
               <div className="w-14 h-14 bg-gradient-to-br from-primary-500 to-primary-600 text-white flex items-center justify-center rounded-xl shadow-md group-hover:scale-110 transition-transform">
                  <UsersIcon className="h-7 w-7" />
@@ -405,6 +407,22 @@ const Dashboard = () => {
               <div className="ml-5">
                  <h3 className="font-extrabold text-secondary-900 group-hover:text-amber-600 transition-colors text-lg">Verify Shops</h3>
                  <p className="text-xs text-secondary-400 font-medium mt-0.5">{stats.pendingShops} applications pending</p>
+              </div>
+           </Link>
+
+           <Link to="/admin/services-verification" className="group flex items-center p-6 bg-white rounded-2xl border border-secondary-100 hover:border-indigo-300 hover:shadow-lg transition-all duration-300">
+              <div className="w-14 h-14 bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center rounded-xl shadow-md group-hover:scale-110 transition-transform relative">
+                 <WrenchScrewdriverIcon className="h-7 w-7" />
+                 {stats.pendingServices > 0 && (
+                    <span className="absolute -top-1.5 -right-1.5 flex h-4 w-4">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-4 w-4 bg-red-500 border-2 border-white"></span>
+                    </span>
+                 )}
+              </div>
+              <div className="ml-5">
+                 <h3 className="font-extrabold text-secondary-900 group-hover:text-indigo-600 transition-colors text-lg">Verify Services</h3>
+                 <p className="text-xs text-secondary-400 font-medium mt-0.5">{stats.pendingServices || 0} applications pending</p>
               </div>
            </Link>
 

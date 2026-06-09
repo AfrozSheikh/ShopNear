@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { SERVICE_TYPE, SERVICE_CATEGORY } from '../config/constants.js';
+import { SERVICE_TYPE, SERVICE_CATEGORY, SERVICE_STATUS } from '../config/constants.js';
 import { nanoid } from 'nanoid';
 
 const serviceSchema = new mongoose.Schema(
@@ -87,6 +87,18 @@ const serviceSchema = new mongoose.Schema(
       default: true,
       index: true,
     },
+    status: {
+      type: String,
+      enum: Object.values(SERVICE_STATUS),
+      default: SERVICE_STATUS.UNVERIFIED,
+      index: true,
+    },
+    statusReason: String,
+    verifiedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+    },
+    verifiedAt: Date,
     tags: [String],
 
     // Standalone-service contact & location (optional for shop-linked services)
@@ -109,13 +121,13 @@ const serviceSchema = new mongoose.Schema(
       coordinates: [Number], // [longitude, latitude]
     },
     availabilityHours: {
-      monday:    { open: String, close: String, closed: Boolean },
-      tuesday:   { open: String, close: String, closed: Boolean },
+      monday: { open: String, close: String, closed: Boolean },
+      tuesday: { open: String, close: String, closed: Boolean },
       wednesday: { open: String, close: String, closed: Boolean },
-      thursday:  { open: String, close: String, closed: Boolean },
-      friday:    { open: String, close: String, closed: Boolean },
-      saturday:  { open: String, close: String, closed: Boolean },
-      sunday:    { open: String, close: String, closed: Boolean },
+      thursday: { open: String, close: String, closed: Boolean },
+      friday: { open: String, close: String, closed: Boolean },
+      saturday: { open: String, close: String, closed: Boolean },
+      sunday: { open: String, close: String, closed: Boolean },
     },
   },
   {

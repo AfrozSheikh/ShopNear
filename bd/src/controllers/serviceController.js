@@ -4,7 +4,7 @@ import ServiceService from '../services/serviceService.js';
 import { processImage, imageToBase64 } from '../middleware/upload.js';
 import { sanitizeObject } from '../utils/validators.js';
 import Service from '../models/Service.js';
-import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from '../config/constants.js';
+import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, SERVICE_STATUS } from '../config/constants.js';
 
 async function processUploadedImages(files) {
   const processedImages = [];
@@ -32,7 +32,7 @@ export const getAllServices = catchAsync(async (req, res) => {
   } = req.query;
 
   const skip = (parseInt(page) - 1) * Math.min(parseInt(limit), MAX_PAGE_SIZE);
-  const filter = { isActive: true };
+  const filter = { isActive: true, status: SERVICE_STATUS.APPROVED };
 
   if (category) filter.category = category;
   if (serviceType) filter.serviceType = serviceType;
@@ -110,12 +110,29 @@ export const createService = catchAsync(async (req, res) => {
 });
 
 export const getShopServices = catchAsync(async (req, res) => {
-  const result = await ServiceService.getServicesByShop(req.params.shopId, req.query);
+  const result = await ServiceService.getServicesByShop(
+    req.params.shopId,
+    req.query,
+    req.user?.id,
+    req.user?.role === 'admin'
+  );
   res.status(200).json({ status: 'success', data: result });
 });
 
-export const getService = catchAsync(async (req, res) => {
+export const getService = catchAsync(async (req, res, next) => {
   const service = await ServiceService.getServiceById(req.params.id);
+  
+  if (service.status !== SERVICE_STATUS.APPROVED) {
+    const isOwner = req.user && (
+      (service.owner && (service.owner._id || service.owner).toString() === req.user.id) ||
+      (service.shop && (service.shop.owner?._id || service.shop.owner)?.toString() === req.user.id)
+    );
+    const isAdmin = req.user?.role === 'admin';
+    if (!isOwner && !isAdmin) {
+      return next(new AppError('Service not found or not approved', 404));
+    }
+  }
+
   res.status(200).json({ status: 'success', data: { service } });
 });
 
@@ -135,6 +152,22 @@ export const updateService = catchAsync(async (req, res) => {
 export const deleteService = catchAsync(async (req, res) => {
   await ServiceService.deleteService(req.params.id, req.user.id);
   res.status(200).json({ status: 'success', message: 'Service deleted successfully' });
+});
+
+export const verifyService = catchAsync(async (req, res, next) => {
+  const { status, reason } = req.body;
+
+  if (!status || ![SERVICE_STATUS.APPROVED, SERVICE_STATUS.REJECTED].includes(status)) {
+    return next(new AppError('Please provide valid status (approved/rejected)', 400));
+  }
+
+  const service = await ServiceService.verifyService(req.params.id, req.user.id, status, reason);
+
+  res.status(200).json({
+    status: 'success',
+    message: `Service ${status} successfully`,
+    data: { service },
+  });
 });
 
 export const getAvailableSlots = catchAsync(async (req, res, next) => {

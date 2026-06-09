@@ -57,4 +57,10 @@ export const servicesApi = {
     const response = await axios.get('/services', { params });
     return response.data;
   },
+
+  // Verify service (admin)
+  verifyService: async (id, data) => {
+    const response = await axios.patch(`/services/${id}/verify`, data);
+    return response.data;
+  },
 };

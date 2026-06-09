@@ -138,13 +138,37 @@ const MyServices = () => {
                       </span>
                     </div>
                   </div>
-                  <span className={`text-xs px-2 py-1 rounded-full font-medium ${service.isActive ? 'bg-green-100 text-green-700' : 'bg-secondary-100 text-secondary-500'}`}>
-                    {service.isActive ? 'Active' : 'Inactive'}
-                  </span>
+                  <div className="flex flex-col items-end gap-1 shrink-0">
+                    <span className={`text-xs px-2 py-1 rounded-full font-medium ${service.isActive ? 'bg-green-100 text-green-700' : 'bg-secondary-100 text-secondary-500'}`}>
+                      {service.isActive ? 'Active' : 'Inactive'}
+                    </span>
+                    {service.status === 'unverified' && (
+                      <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold bg-amber-100 text-amber-700 whitespace-nowrap">
+                        Pending Review
+                      </span>
+                    )}
+                    {service.status === 'rejected' && (
+                      <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold bg-red-100 text-red-700 whitespace-nowrap">
+                        Rejected
+                      </span>
+                    )}
+                    {service.status === 'suspended' && (
+                      <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold bg-red-100 text-red-700 whitespace-nowrap">
+                        Suspended
+                      </span>
+                    )}
+                  </div>
                 </div>
 
                 {service.description && (
                   <p className="text-sm text-secondary-500 mb-3 line-clamp-2">{service.description}</p>
+                )}
+
+                {service.status === 'rejected' && service.statusReason && (
+                  <div className="bg-red-50 p-2.5 rounded-xl border border-red-100 mb-3">
+                    <span className="text-[9px] font-extrabold text-red-500 uppercase tracking-widest block mb-0.5">Rejection Reason</span>
+                    <p className="text-xs font-semibold text-red-800 leading-tight">{service.statusReason}</p>
+                  </div>
                 )}
 
                 {/* Shop tag or Standalone badge */}

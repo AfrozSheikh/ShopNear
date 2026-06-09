@@ -94,6 +94,7 @@ import MyBookings from './pages/booking/MyBookings';
 import AdminDashboard from './pages/admin/Dashboard';
 import UsersList from './pages/admin/UsersList';
 import ShopsVerification from './pages/admin/ShopsVerification';
+import ServicesVerification from './pages/admin/ServicesVerification';
 import AuditLogs from './pages/admin/AuditLogs';
 import SystemHealth from './pages/admin/SystemHealth';
 import AdminReports from './pages/admin/Reports';
@@ -267,6 +268,11 @@ function App() {
           <Route path="shops-verification" element={
             <ProtectedRoute requiredRole="admin">
               <ShopsVerification />
+            </ProtectedRoute>
+          } />
+          <Route path="services-verification" element={
+            <ProtectedRoute requiredRole="admin">
+              <ServicesVerification />
             </ProtectedRoute>
           } />
           <Route path="audit-logs" element={

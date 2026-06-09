@@ -3,9 +3,10 @@ import mongoose from 'mongoose';
 import User from '../models/User.js';
 import Shop from '../models/Shop.js';
 import Order from '../models/Order.js';
+import Service from '../models/Service.js';
 import AuditService from '../services/auditService.js';
 import AppError from '../utils/AppError.js';
-import { ORDER_STATUS, SHOP_STATUS } from '../config/constants.js';
+import { ORDER_STATUS, SHOP_STATUS, SERVICE_STATUS } from '../config/constants.js';
 
 export const getDashboardStats = catchAsync(async (req, res, next) => {
   // Last 6 months range
@@ -22,6 +23,7 @@ export const getDashboardStats = catchAsync(async (req, res, next) => {
     monthlyOrders,
     orderStatusCounts,
     totalFavorites,
+    pendingServices,
   ] = await Promise.all([
     User.countDocuments({ isActive: true }),
     Shop.countDocuments({ isActive: true }),
@@ -57,6 +59,7 @@ export const getDashboardStats = catchAsync(async (req, res, next) => {
       { $unwind: { path: '$favoriteShops', preserveNullAndEmptyArrays: false } },
       { $count: 'total' },
     ]),
+    Service.countDocuments({ status: SERVICE_STATUS.UNVERIFIED }),
   ]);
 
   const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -79,6 +82,7 @@ export const getDashboardStats = catchAsync(async (req, res, next) => {
         totalShops,
         totalOrders,
         pendingShops,
+        pendingServices,
         totalRevenue: totalRevenue[0]?.total || 0,
         totalFavorites: totalFavorites[0]?.total || 0,
         recentOrders,
@@ -540,6 +544,52 @@ export const getAllShops = catchAsync(async (req, res, next) => {
     status: 'success',
     data: {
       shops,
+      pagination: {
+        page: parseInt(page),
+        limit: parseInt(limit),
+        total,
+        pages: Math.ceil(total / limit),
+      },
+    },
+  });
+});
+
+export const getAllServices = catchAsync(async (req, res, next) => {
+  const { page = 1, limit = 20, status, search, owner } = req.query;
+  const skip = (page - 1) * limit;
+
+  const filter = {};
+  
+  if (status && status !== 'all') {
+    filter.status = status;
+  }
+
+  if (owner) {
+    filter.owner = owner;
+  }
+
+  if (search) {
+    filter.$or = [
+      { name: { $regex: search, $options: 'i' } },
+      { description: { $regex: search, $options: 'i' } },
+    ];
+  }
+
+  const [services, total] = await Promise.all([
+    Service.find(filter)
+      .populate('owner', 'fullName email phone')
+      .populate('shop', 'name address contactNumber images rating businessType isActive status')
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(parseInt(limit))
+      .lean(),
+    Service.countDocuments(filter),
+  ]);
+
+  res.status(200).json({
+    status: 'success',
+    data: {
+      services,
       pagination: {
         page: parseInt(page),
         limit: parseInt(limit),

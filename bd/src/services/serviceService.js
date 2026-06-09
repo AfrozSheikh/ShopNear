@@ -1,7 +1,9 @@
 import Service from '../models/Service.js';
 import Shop from '../models/Shop.js';
 import AppError from '../utils/AppError.js';
-import { DEFAULT_PAGE_SIZE } from '../config/constants.js';
+import { DEFAULT_PAGE_SIZE, SERVICE_STATUS } from '../config/constants.js';
+import AuditLog from '../models/AuditLog.js';
+import mongoose from 'mongoose';
 
 class ServiceService {
   // Create a service. shopId is optional — null means standalone (no shop).
@@ -56,6 +58,7 @@ class ServiceService {
       ...cleaned,
       owner: ownerId,
       shop: shopId || null,
+      status: SERVICE_STATUS.UNVERIFIED,
     });
     return service;
   }
@@ -91,15 +94,34 @@ class ServiceService {
     };
   }
 
-  async getServicesByShop(shopId, query = {}) {
+  async getServicesByShop(shopId, query = {}, requestingUserId = null, isAdmin = false) {
     const { page = 1, limit = DEFAULT_PAGE_SIZE, category, serviceType, isActive } = query;
     const skip = (parseInt(page) - 1) * parseInt(limit);
 
     const filter = { shop: shopId };
     if (category) filter.category = category;
     if (serviceType) filter.serviceType = serviceType;
-    if (isActive !== undefined) filter.isActive = isActive === 'true';
-    else filter.isActive = true;
+    
+    // Check if requester is shop owner or admin
+    let canSeeAll = isAdmin;
+    if (!canSeeAll && requestingUserId) {
+      const shop = await Shop.findById(shopId);
+      if (shop && shop.owner.toString() === requestingUserId.toString()) {
+        canSeeAll = true;
+      }
+    }
+
+    if (isActive === 'all' && canSeeAll) {
+      // Owner requesting all services (active + inactive + pending + approved)
+    } else if (isActive !== undefined) {
+      filter.isActive = isActive === 'true';
+      if (isActive === 'true') {
+        filter.status = SERVICE_STATUS.APPROVED;
+      }
+    } else {
+      filter.isActive = true;
+      filter.status = SERVICE_STATUS.APPROVED;
+    }
 
     const [services, total] = await Promise.all([
       Service.find(filter).sort({ createdAt: -1 }).skip(skip).limit(parseInt(limit)).lean(),
@@ -119,7 +141,7 @@ class ServiceService {
 
   async getServiceById(serviceId) {
     const service = await Service.findById(serviceId)
-      .populate('shop', 'name contactNumber businessHours businessType isActive status location address rating')
+      .populate('shop', 'owner name contactNumber businessHours businessType isActive status location address rating')
       .populate('owner', 'fullName email contactNumber phone');
     if (!service) throw new AppError('Service not found', 404);
     return service;
@@ -173,12 +195,58 @@ class ServiceService {
     await service.deleteOne();
   }
 
+  async verifyService(serviceId, adminId, status, reason = '') {
+    const useTransaction = process.env.ENABLE_TRANSACTIONS === 'true';
+    const session = useTransaction ? await mongoose.startSession() : null;
+    if (session) session.startTransaction();
+
+    try {
+      const service = await Service.findById(serviceId).session(session);
+      if (!service) {
+        throw new AppError('Service not found', 404);
+      }
+
+      const before = service.toObject();
+
+      service.status = status;
+      service.verifiedBy = adminId;
+      service.verifiedAt = new Date();
+      if (reason) {
+        service.statusReason = reason;
+      }
+
+      await service.save({ session });
+
+      // Audit log
+      await AuditLog.log({
+        user: { _id: adminId },
+        action: status === SERVICE_STATUS.APPROVED ? 'approve' : 'reject',
+        entityType: 'Service',
+        entityId: service._id,
+        changes: { before, after: service.toObject() },
+        metadata: { method: 'verifyService', reason },
+        shop: service.shop || undefined,
+      }, session);
+
+      if (session) await session.commitTransaction();
+      return service;
+    } catch (error) {
+      if (session) await session.abortTransaction();
+      throw error;
+    } finally {
+      if (session) session.endSession();
+    }
+  }
+
   async getAvailableSlots(shopId, serviceId, date) {
     const [shop, service] = await Promise.all([
       shopId ? Shop.findById(shopId) : null,
       Service.findById(serviceId),
     ]);
     if (!service) throw new AppError('Service not found', 404);
+    if (!service.isActive || service.status !== SERVICE_STATUS.APPROVED) {
+      throw new AppError('Service is not currently available or approved', 400);
+    }
 
     const dayName = new Date(date).toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase();
 

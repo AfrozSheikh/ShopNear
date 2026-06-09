@@ -53,4 +53,10 @@ export const adminApi = {
     const response = await axios.get('/admin/shops', { params });
     return response.data;
   },
+
+  // Get all services (admin view)
+  getAllServices: async (params = {}) => {
+    const response = await axios.get('/admin/services', { params });
+    return response.data;
+  },
 };

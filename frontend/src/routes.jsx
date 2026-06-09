@@ -56,6 +56,7 @@ import AdminDashboard from './pages/admin/Dashboard';
 import Reports from './pages/admin/Reports';
 import UsersList from './pages/admin/UsersList';
 import ShopsVerification from './pages/admin/ShopsVerification';
+import ServicesVerification from './pages/admin/ServicesVerification';
 import AuditLogs from './pages/admin/AuditLogs';
 import SystemHealth from './pages/admin/SystemHealth';
 import CatalogControlCenter from './pages/admin/catalog/CatalogControlCenter';
@@ -120,6 +121,7 @@ export const adminRoutes = [
   { path: '/admin/analytics', component: Reports, name: 'Analytics' },
   { path: '/admin/users', component: UsersList, name: 'User Management' },
   { path: '/admin/shops-verification', component: ShopsVerification, name: 'Shop Verification' },
+  { path: '/admin/services-verification', component: ServicesVerification, name: 'Service Verification' },
   { path: '/admin/audit-logs', component: AuditLogs, name: 'Audit Logs' },
   { path: '/admin/system-health', component: SystemHealth, name: 'System Health' },
 ];
