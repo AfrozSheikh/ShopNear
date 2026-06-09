@@ -4,7 +4,13 @@ import User from '../models/User.js';
 import Shop from '../models/Shop.js';
 import Order from '../models/Order.js';
 import Service from '../models/Service.js';
+import Appointment from '../models/Appointment.js';
+import CreditAccount from '../models/CreditAccount.js';
+import Payment from '../models/Payment.js';
+import AuditLog from '../models/AuditLog.js';
 import AuditService from '../services/auditService.js';
+import shopService from '../services/shopService.js';
+import serviceService from '../services/serviceService.js';
 import AppError from '../utils/AppError.js';
 import { ORDER_STATUS, SHOP_STATUS, SERVICE_STATUS } from '../config/constants.js';
 
@@ -599,3 +605,124 @@ export const getAllServices = catchAsync(async (req, res, next) => {
     },
   });
 });
+
+export const deleteUser = catchAsync(async (req, res, next) => {
+  const { userId } = req.params;
+
+  const user = await User.findById(userId);
+  if (!user) {
+    return next(new AppError('User not found', 404));
+  }
+
+  // Prevent admin from deleting themselves
+  if (user._id.toString() === req.user._id.toString()) {
+    return next(new AppError('You cannot delete your own admin account', 400));
+  }
+
+  const useTransaction = process.env.ENABLE_TRANSACTIONS === 'true';
+  const session = useTransaction ? await mongoose.startSession() : null;
+  if (session) session.startTransaction();
+
+  try {
+    // 1. Find all shops owned by this user
+    const shops = await Shop.find({ owner: userId }).session(session);
+    const shopIds = shops.map(shop => shop._id);
+
+    // 2. Delete each shop using shopService to trigger cascading deletes
+    for (const shop of shops) {
+      await shopService.deleteShop(shop._id, req.user._id, true);
+    }
+
+    // 3. Find all standalone and shop services owned by this user
+    const services = await Service.find({ owner: userId }).session(session);
+    const serviceIds = services.map(s => s._id);
+
+    // 4. Delete all appointments for these services
+    if (serviceIds.length > 0) {
+      await Appointment.deleteMany({ service: { $in: serviceIds } }).session(session);
+    }
+
+    // 5. Delete all services owned by the user
+    await Service.deleteMany({ owner: userId }).session(session);
+
+    // 6. Delete all appointments where this user is the customer
+    await Appointment.deleteMany({ customer: userId }).session(session);
+
+    // 7. Delete all credit accounts where this user is the customer
+    await CreditAccount.deleteMany({ customer: userId }).session(session);
+
+    // 8. Delete all orders where this user is the customer
+    await Order.deleteMany({ customer: userId }).session(session);
+
+    // 9. Delete all payments made by this user
+    await Payment.deleteMany({ user: userId }).session(session);
+
+    // 10. Pull deleted shops from other users' favoriteShops list
+    if (shopIds.length > 0) {
+      await User.updateMany(
+        {},
+        { $pull: { favoriteShops: { shop: { $in: shopIds } } } }
+      ).session(session);
+    }
+
+    // 11. Delete the user
+    await User.findByIdAndDelete(userId).session(session);
+
+    // Audit log
+    await AuditLog.log({
+      user: { _id: req.user._id, email: req.user.email, role: req.user.role },
+      action: 'delete',
+      entityType: 'User',
+      entityId: user._id,
+      changes: { before: user.toObject(), after: null },
+      metadata: { method: 'deleteUser', deletedShops: shopIds },
+    }, session);
+
+    if (session) await session.commitTransaction();
+
+    res.status(200).json({
+      status: 'success',
+      message: 'User and all associated data deleted successfully',
+    });
+  } catch (error) {
+    if (session) await session.abortTransaction();
+    throw error;
+  } finally {
+    if (session) session.endSession();
+  }
+});
+
+export const deleteShop = catchAsync(async (req, res, next) => {
+  const { shopId } = req.params;
+
+  const shop = await Shop.findById(shopId);
+  if (!shop) {
+    return next(new AppError('Shop not found', 404));
+  }
+
+  // Delete the shop using shopService to handle cascading
+  await shopService.deleteShop(shopId, req.user._id, true);
+
+  res.status(200).json({
+    status: 'success',
+    message: 'Shop and all associated data deleted successfully',
+  });
+});
+
+export const deleteService = catchAsync(async (req, res, next) => {
+  const { serviceId } = req.params;
+
+  const service = await Service.findById(serviceId);
+  if (!service) {
+    return next(new AppError('Service not found', 404));
+  }
+
+  // Delete the service using serviceService
+  await serviceService.deleteService(serviceId, req.user._id, true);
+
+  res.status(200).json({
+    status: 'success',
+    message: 'Service and all associated data deleted successfully',
+  });
+});
+

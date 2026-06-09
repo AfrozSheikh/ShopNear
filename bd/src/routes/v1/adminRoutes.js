@@ -10,6 +10,9 @@ import {
   cleanupOldLogs,
   getAllShops,
   getAllServices,
+  deleteUser,
+  deleteShop,
+  deleteService,
 } from '../../controllers/adminController.js';
 import { protect, restrictTo } from '../../middleware/auth.js';
 import { USER_ROLES } from '../../config/constants.js';
@@ -35,12 +38,15 @@ router.get('/system/health', getSystemHealth);
 // User management
 router.get('/users', getUsers);
 router.patch('/users/:userId/status', validate(userIdValidation), updateUserStatus);
+router.delete('/users/:userId', validate(userIdValidation), deleteUser);
 
 // Shop management
 router.get('/shops', getAllShops);
+router.delete('/shops/:shopId', deleteShop);
 
 // Service management
 router.get('/services', getAllServices);
+router.delete('/services/:serviceId', deleteService);
 
 // Audit logs
 router.get('/audit/logs', getAuditLogs);

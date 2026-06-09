@@ -60,6 +60,24 @@ export const adminApi = {
     return response.data;
   },
 
+  // Delete user
+  deleteUser: async (userId) => {
+    const response = await axios.delete(`/admin/users/${userId}`);
+    return response.data;
+  },
+
+  // Delete shop
+  deleteShop: async (shopId) => {
+    const response = await axios.delete(`/admin/shops/${shopId}`);
+    return response.data;
+  },
+
+  // Delete service
+  deleteService: async (serviceId) => {
+    const response = await axios.delete(`/admin/services/${serviceId}`);
+    return response.data;
+  },
+
   // Service categories CRUD for admin
   getServiceCategories: async () => {
     const response = await axios.get('/services/categories/admin');

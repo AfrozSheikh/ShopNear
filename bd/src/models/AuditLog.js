@@ -32,6 +32,8 @@ const auditLogSchema = new mongoose.Schema(
         'Brand',
         'MasterProduct',
         'ShopInventory',
+        'Service',
+        'Appointment',
       ],
       required: true,
       index: true,

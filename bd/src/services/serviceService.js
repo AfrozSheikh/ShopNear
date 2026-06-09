@@ -191,16 +191,46 @@ class ServiceService {
     return service;
   }
 
-  async deleteService(serviceId, ownerId) {
-    const service = await Service.findById(serviceId).populate('shop', 'owner');
-    if (!service) throw new AppError('Service not found', 404);
+  async deleteService(serviceId, ownerId, isAdmin = false) {
+    const useTransaction = process.env.ENABLE_TRANSACTIONS === 'true';
+    const session = useTransaction ? await mongoose.startSession() : null;
+    if (session) session.startTransaction();
 
-    const serviceOwner = service.owner?.toString() || service.shop?.owner?.toString();
-    if (serviceOwner !== ownerId.toString()) {
-      throw new AppError('Not authorized to delete this service', 403);
+    try {
+      const service = await Service.findById(serviceId).session(session).populate('shop', 'owner');
+      if (!service) throw new AppError('Service not found', 404);
+
+      const serviceOwner = service.owner?.toString() || service.shop?.owner?.toString();
+      if (!isAdmin && serviceOwner !== ownerId.toString()) {
+        throw new AppError('Not authorized to delete this service', 403);
+      }
+
+      const Appointment = (await import('../models/Appointment.js')).default;
+
+      // Delete associated appointments
+      await Appointment.deleteMany({ service: serviceId }).session(session);
+
+      await Service.findByIdAndDelete(serviceId).session(session);
+
+      // Audit log
+      await AuditLog.log({
+        user: { _id: ownerId },
+        action: 'delete',
+        entityType: 'Service',
+        entityId: service._id,
+        changes: { before: service.toObject(), after: null },
+        metadata: { method: 'deleteService', cascade: ['Appointments'] },
+        shop: service.shop?._id || undefined,
+      }, session);
+
+      if (session) await session.commitTransaction();
+      return true;
+    } catch (error) {
+      if (session) await session.abortTransaction();
+      throw error;
+    } finally {
+      if (session) session.endSession();
     }
-
-    await service.deleteOne();
   }
 
   async verifyService(serviceId, adminId, status, reason = '') {

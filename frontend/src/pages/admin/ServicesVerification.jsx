@@ -16,6 +16,7 @@ import {
   BuildingStorefrontIcon,
   BriefcaseIcon,
   CalendarDaysIcon,
+  TrashIcon,
 } from '@heroicons/react/24/outline';
 import { adminApi } from '../../api/admin';
 import { servicesApi } from '../../api/services';
@@ -76,6 +77,19 @@ const ServicesVerification = () => {
       setRejectReason('');
     } catch (error) {
       toast.error('Failed to reject service');
+    }
+  };
+
+  const handleDeleteService = async (serviceId) => {
+    if (window.confirm("WARNING: Deleting this service will permanently remove the service and ALL associated bookings/appointments. This action CANNOT be undone. Are you sure you want to proceed?")) {
+      try {
+        await adminApi.deleteService(serviceId);
+        toast.success('Service deleted successfully');
+        fetchServices();
+        setShowDetailsModal(false);
+      } catch (error) {
+        toast.error(error.response?.data?.error || 'Failed to delete service');
+      }
     }
   };
 
@@ -586,37 +600,57 @@ const ServicesVerification = () => {
 
                 {/* Action Buttons - Sticky Footer */}
                 {selectedService.status === 'unverified' ? (
-                  <div className="sticky bottom-0 bg-white/90 backdrop-blur-xl border-t border-secondary-200 p-6 flex items-center justify-end space-x-4 z-20 shadow-[0_-10px_15px_-3px_rgba(0,0,0,0.05)]">
+                  <div className="sticky bottom-0 bg-white/90 backdrop-blur-xl border-t border-secondary-200 p-6 flex items-center justify-between z-20 shadow-[0_-10px_15px_-3px_rgba(0,0,0,0.05)]">
                     <button
-                      onClick={() => {
-                        setShowDetailsModal(false);
-                        setShowRejectModal(true);
-                      }}
-                      className="px-8 py-3 bg-white border-2 border-red-200 text-red-600 font-extrabold rounded-xl hover:bg-red-50 hover:border-red-300 transition-all flex items-center shadow-sm"
+                      onClick={() => handleDeleteService(selectedService._id)}
+                      className="px-6 py-3 bg-red-600 hover:bg-red-700 text-white font-extrabold rounded-xl transition-all flex items-center shadow-sm"
                     >
-                      <XCircleIcon className="h-5 w-5 mr-2" />
-                      Decline Application
+                      <TrashIcon className="h-5 w-5 mr-2" />
+                      Delete Service
                     </button>
-                    <button
-                      onClick={() => handleApprove(selectedService._id)}
-                      className="px-10 py-3 bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-extrabold rounded-xl hover:shadow-lg hover:shadow-emerald-500/30 transition-all flex items-center"
-                    >
-                      <CheckCircleIcon className="h-5 w-5 mr-2" />
-                      Approve & Publish Service
-                    </button>
+                    <div className="flex items-center space-x-4">
+                      <button
+                        onClick={() => {
+                          setShowDetailsModal(false);
+                          setShowRejectModal(true);
+                        }}
+                        className="px-8 py-3 bg-white border-2 border-red-200 text-red-600 font-extrabold rounded-xl hover:bg-red-50 hover:border-red-300 transition-all flex items-center shadow-sm"
+                      >
+                        <XCircleIcon className="h-5 w-5 mr-2" />
+                        Decline Application
+                      </button>
+                      <button
+                        onClick={() => handleApprove(selectedService._id)}
+                        className="px-10 py-3 bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-extrabold rounded-xl hover:shadow-lg hover:shadow-emerald-500/30 transition-all flex items-center"
+                      >
+                        <CheckCircleIcon className="h-5 w-5 mr-2" />
+                        Approve & Publish Service
+                      </button>
+                    </div>
                   </div>
                 ) : (
-                  <div className="sticky bottom-0 bg-secondary-50/90 backdrop-blur-xl border-t border-secondary-200 p-6 flex flex-col md:flex-row items-center justify-between z-20">
-                    <div className="text-secondary-500 text-sm font-extrabold mb-4 md:mb-0">
-                      <ShieldCheckIcon className="h-5 w-5 inline mr-1 text-secondary-400" />
-                      Verification status finalized on platform. No actions pending.
-                    </div>
-                    {selectedService.status === 'rejected' && selectedService.statusReason && (
-                      <div className="text-sm font-bold bg-red-50 p-3 rounded-xl border border-red-200 text-red-800 shadow-inner max-w-lg">
-                        <span className="text-[10px] uppercase tracking-widest text-red-500 block mb-1">Rejection Deficiency Reason</span>
-                        {selectedService.statusReason}
+                  <div className="sticky bottom-0 bg-secondary-50/90 backdrop-blur-xl border-t border-secondary-200 p-6 flex items-center justify-between z-20">
+                    <div className="flex items-center justify-between w-full">
+                      <div className="text-secondary-500 text-sm font-extrabold mb-4 md:mb-0 flex items-center">
+                        <ShieldCheckIcon className="h-5 w-5 inline mr-1 text-secondary-400" />
+                        Verification status finalized on platform.
                       </div>
-                    )}
+                      <div className="flex items-center space-x-4">
+                        {selectedService.status === 'rejected' && selectedService.statusReason && (
+                          <div className="text-sm font-bold bg-red-50 p-3 rounded-xl border border-red-200 text-red-800 shadow-inner max-w-lg">
+                            <span className="text-[10px] uppercase tracking-widest text-red-500 block mb-1">Rejection Deficiency Reason</span>
+                            {selectedService.statusReason}
+                          </div>
+                        )}
+                        <button
+                          onClick={() => handleDeleteService(selectedService._id)}
+                          className="px-6 py-3 bg-red-600 hover:bg-red-700 text-white font-extrabold rounded-xl transition-all flex items-center shadow-sm"
+                        >
+                          <TrashIcon className="h-5 w-5 mr-2" />
+                          Delete Service
+                        </button>
+                      </div>
+                    </div>
                   </div>
                 )}
               </motion.div>

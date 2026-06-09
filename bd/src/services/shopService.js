@@ -214,6 +214,11 @@ class ShopService {
       const Product = (await import('../models/Product.js')).default;
       const Inventory = (await import('../models/Inventory.js')).default;
       const Order = (await import('../models/Order.js')).default;
+      const Appointment = (await import('../models/Appointment.js')).default;
+      const CreditAccount = (await import('../models/CreditAccount.js')).default;
+      const Service = (await import('../models/Service.js')).default;
+      const Payment = (await import('../models/Payment.js')).default;
+      const ProductTrendScore = (await import('../models/ProductTrendScore.js')).default;
 
       // Delete all products
       await Product.deleteMany({ shop: shopId }).session(session);
@@ -223,6 +228,21 @@ class ShopService {
 
       // Delete all orders
       await Order.deleteMany({ shop: shopId }).session(session);
+
+      // Delete all appointments
+      await Appointment.deleteMany({ shop: shopId }).session(session);
+
+      // Delete all credit accounts
+      await CreditAccount.deleteMany({ shop: shopId }).session(session);
+
+      // Delete all services
+      await Service.deleteMany({ shop: shopId }).session(session);
+
+      // Delete all payments
+      await Payment.deleteMany({ shop: shopId }).session(session);
+
+      // Delete all trending scores
+      await ProductTrendScore.deleteMany({ shop: shopId }).session(session);
 
       // Delete the shop itself
       await Shop.findByIdAndDelete(shopId).session(session);
@@ -234,7 +254,7 @@ class ShopService {
         entityType: 'Shop',
         entityId: shop._id,
         changes: { before: shop.toObject(), after: null },
-        metadata: { method: 'deleteShop', cascade: ['Products', 'Inventory', 'Orders'] },
+        metadata: { method: 'deleteShop', cascade: ['Products', 'Inventory', 'Orders', 'Appointments', 'CreditAccounts', 'Services', 'Payments', 'ProductTrendScores'] },
         shop: shop._id,
       }, session);
 

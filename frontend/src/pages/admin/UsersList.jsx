@@ -18,6 +18,7 @@ import {
   ChartBarIcon,
   BuildingStorefrontIcon,
   SparklesIcon,
+  TrashIcon,
 } from '@heroicons/react/24/outline';
 
 const UsersList = () => {
@@ -75,14 +76,20 @@ const UsersList = () => {
     }
   };
 
-  const handleStatusChange = async (userId, targetStatus) => {
+  const handleUserAction = async (userId, actionPayload) => {
     try {
-      await adminApi.updateUserStatus(userId, targetStatus);
-      toast.success(`User ${targetStatus ? 'activated' : 'deactivated'} successfully`);
+      if (actionPayload.actionType === 'delete') {
+        await adminApi.deleteUser(userId);
+        toast.success('User and all associated data deleted successfully');
+      } else {
+        const { isActive } = actionPayload;
+        await adminApi.updateUserStatus(userId, isActive);
+        toast.success(`User ${isActive ? 'activated' : 'deactivated'} successfully`);
+      }
       fetchUsers();
       setSelectedUser(null);
     } catch (error) {
-      toast.error(error.response?.data?.error || 'Failed to update user status');
+      toast.error(error.response?.data?.error || 'Failed to execute action');
     }
   };
 
@@ -327,7 +334,7 @@ const UsersList = () => {
             <UserManagementModal
               user={selectedUser}
               onClose={() => setSelectedUser(null)}
-              onAction={(actionPayload) => handleStatusChange(selectedUser._id, actionPayload.isActive)}
+              onAction={(actionPayload) => handleUserAction(selectedUser._id, actionPayload)}
             />
           )}
         </AnimatePresence>
@@ -362,9 +369,13 @@ function UserManagementModal({ user, onClose, onAction }) {
 
   const handleConfirm = () => {
     if (selectedAction === 'activate') {
-       onAction({ isActive: true });
+       onAction({ actionType: 'status', isActive: true });
     } else if (selectedAction === 'deactivate') {
-       onAction({ isActive: false });
+       onAction({ actionType: 'status', isActive: false });
+    } else if (selectedAction === 'delete') {
+       if (window.confirm("WARNING: Deleting this user will permanently remove their account and ALL associated shops, products, services, bookings, and credit accounts. This action CANNOT be undone. Are you sure you want to proceed?")) {
+         onAction({ actionType: 'delete' });
+       }
     }
   };
 
@@ -479,35 +490,67 @@ function UserManagementModal({ user, onClose, onAction }) {
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 {!user.isActive ? (
-                  <button
-                    onClick={() => setSelectedAction('activate')}
-                    className={`flex flex-col items-center justify-center p-6 border-2 rounded-2xl transition-all ${
-                      selectedAction === 'activate'
-                        ? 'border-emerald-500 bg-emerald-50/50 shadow-md'
-                        : 'border-secondary-200 hover:border-emerald-300 bg-white hover:bg-emerald-50/20'
-                    }`}
-                  >
-                    <div className={`w-14 h-14 rounded-full flex items-center justify-center mb-3 transition-colors ${selectedAction === 'activate' ? 'bg-emerald-100 text-emerald-600' : 'bg-secondary-50 text-secondary-400'}`}>
-                       <CheckCircleIcon className="h-8 w-8" />
-                    </div>
-                    <span className={`text-base font-extrabold ${selectedAction === 'activate' ? 'text-emerald-700' : 'text-secondary-600'}`}>Activate Account</span>
-                    <p className="text-[11px] font-semibold text-secondary-500 mt-1.5 text-center px-4">Restore complete system access</p>
-                  </button>
+                  <>
+                    <button
+                      onClick={() => setSelectedAction('activate')}
+                      className={`flex flex-col items-center justify-center p-6 border-2 rounded-2xl transition-all ${
+                        selectedAction === 'activate'
+                          ? 'border-emerald-500 bg-emerald-50/50 shadow-md'
+                          : 'border-secondary-200 hover:border-emerald-300 bg-white hover:bg-emerald-50/20'
+                      }`}
+                    >
+                      <div className={`w-14 h-14 rounded-full flex items-center justify-center mb-3 transition-colors ${selectedAction === 'activate' ? 'bg-emerald-100 text-emerald-600' : 'bg-secondary-50 text-secondary-400'}`}>
+                         <CheckCircleIcon className="h-8 w-8" />
+                      </div>
+                      <span className={`text-base font-extrabold ${selectedAction === 'activate' ? 'text-emerald-700' : 'text-secondary-600'}`}>Activate Account</span>
+                      <p className="text-[11px] font-semibold text-secondary-500 mt-1.5 text-center px-4">Restore complete system access</p>
+                    </button>
+                    <button
+                      onClick={() => setSelectedAction('delete')}
+                      className={`flex flex-col items-center justify-center p-6 border-2 rounded-2xl transition-all ${
+                        selectedAction === 'delete'
+                          ? 'border-red-500 bg-red-50/50 shadow-md'
+                          : 'border-secondary-200 hover:border-red-300 bg-white hover:bg-red-50/20'
+                      }`}
+                    >
+                      <div className={`w-14 h-14 rounded-full flex items-center justify-center mb-3 transition-colors ${selectedAction === 'delete' ? 'bg-red-100 text-red-600' : 'bg-secondary-50 text-secondary-400'}`}>
+                         <TrashIcon className="h-8 w-8" />
+                      </div>
+                      <span className={`text-base font-extrabold ${selectedAction === 'delete' ? 'text-red-700' : 'text-secondary-600'}`}>Delete Account</span>
+                      <p className="text-[11px] font-semibold text-secondary-500 mt-1.5 text-center px-4">Permanently delete user and all associated data</p>
+                    </button>
+                  </>
                 ) : (
-                  <button
-                    onClick={() => setSelectedAction('deactivate')}
-                    className={`flex flex-col items-center justify-center p-6 border-2 rounded-2xl transition-all ${
-                      selectedAction === 'deactivate'
-                        ? 'border-red-500 bg-red-50/50 shadow-md'
-                        : 'border-secondary-200 hover:border-red-300 bg-white hover:bg-red-50/20'
-                    }`}
-                  >
-                    <div className={`w-14 h-14 rounded-full flex items-center justify-center mb-3 transition-colors ${selectedAction === 'deactivate' ? 'bg-red-100 text-red-600' : 'bg-secondary-50 text-secondary-400'}`}>
-                       <NoSymbolIcon className="h-8 w-8" />
-                    </div>
-                    <span className={`text-base font-extrabold ${selectedAction === 'deactivate' ? 'text-red-700' : 'text-secondary-600'}`}>Suspend Account</span>
-                    <p className="text-[11px] font-semibold text-secondary-500 mt-1.5 text-center px-4">Revoke all platform permissions instantly</p>
-                  </button>
+                  <>
+                    <button
+                      onClick={() => setSelectedAction('deactivate')}
+                      className={`flex flex-col items-center justify-center p-6 border-2 rounded-2xl transition-all ${
+                        selectedAction === 'deactivate'
+                          ? 'border-red-500 bg-red-50/50 shadow-md'
+                          : 'border-secondary-200 hover:border-red-300 bg-white hover:bg-red-50/20'
+                      }`}
+                    >
+                      <div className={`w-14 h-14 rounded-full flex items-center justify-center mb-3 transition-colors ${selectedAction === 'deactivate' ? 'bg-red-100 text-red-600' : 'bg-secondary-50 text-secondary-400'}`}>
+                         <NoSymbolIcon className="h-8 w-8" />
+                      </div>
+                      <span className={`text-base font-extrabold ${selectedAction === 'deactivate' ? 'text-red-700' : 'text-secondary-600'}`}>Suspend Account</span>
+                      <p className="text-[11px] font-semibold text-secondary-500 mt-1.5 text-center px-4">Revoke all platform permissions instantly</p>
+                    </button>
+                    <button
+                      onClick={() => setSelectedAction('delete')}
+                      className={`flex flex-col items-center justify-center p-6 border-2 rounded-2xl transition-all ${
+                        selectedAction === 'delete'
+                          ? 'border-red-500 bg-red-50/50 shadow-md'
+                          : 'border-secondary-200 hover:border-red-300 bg-white hover:bg-red-50/20'
+                      }`}
+                    >
+                      <div className={`w-14 h-14 rounded-full flex items-center justify-center mb-3 transition-colors ${selectedAction === 'delete' ? 'bg-red-100 text-red-600' : 'bg-secondary-50 text-secondary-400'}`}>
+                         <TrashIcon className="h-8 w-8" />
+                      </div>
+                      <span className={`text-base font-extrabold ${selectedAction === 'delete' ? 'text-red-700' : 'text-secondary-600'}`}>Delete Account</span>
+                      <p className="text-[11px] font-semibold text-secondary-500 mt-1.5 text-center px-4">Permanently delete user and all associated data</p>
+                    </button>
+                  </>
                 )}
               </div>
             </div>
@@ -526,7 +569,7 @@ function UserManagementModal({ user, onClose, onAction }) {
                 className={`px-8 py-3 rounded-xl flex items-center justify-center text-sm font-extrabold text-white transition-all ${
                   selectedAction === 'activate'
                     ? 'bg-gradient-to-r from-emerald-500 to-teal-600 hover:shadow-lg hover:shadow-emerald-500/30'
-                    : selectedAction === 'deactivate'
+                    : selectedAction === 'deactivate' || selectedAction === 'delete'
                     ? 'bg-gradient-to-r from-red-500 to-rose-600 hover:shadow-lg hover:shadow-red-500/30'
                     : 'bg-secondary-200 cursor-not-allowed text-secondary-400 shadow-none'
                 }`}
