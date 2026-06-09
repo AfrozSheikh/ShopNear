@@ -90,7 +90,22 @@ const MyBookings = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-secondary-50 py-8 px-4">
+    <div className="min-h-screen bg-secondary-50">
+      {/* ══ NAV BACK ══ */}
+      <div className="bg-white border-b border-secondary-100 mb-8">
+        <div className="container-custom">
+          <div className="flex items-center gap-3 py-3">
+            <Link to="/" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 transition-all">
+              ← Home
+            </Link>
+            <Link to="/services" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 hover:text-primary-600 transition-all">
+              Services →
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      <div className="py-8 px-4">
       <div className="max-w-2xl mx-auto">
         <div className="mb-8">
           <h1 className="text-2xl font-bold text-secondary-900">My Bookings</h1>
@@ -267,6 +282,7 @@ const MyBookings = () => {
           </motion.div>
         )}
       </AnimatePresence>
+      </div>
     </div>
   );
 };

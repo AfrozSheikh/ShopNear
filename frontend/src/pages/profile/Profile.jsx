@@ -51,8 +51,22 @@ const Profile = () => {
 
 
   return (
-    <div className="min-h-screen bg-secondary-50 py-12">
-      <div className="container-custom">
+    <div className="min-h-screen bg-secondary-50">
+      {/* ══ NAV BACK ══ */}
+      <div className="bg-white border-b border-secondary-100">
+        <div className="container-custom">
+          <div className="flex items-center gap-3 py-3">
+            <Link to="/" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 transition-all">
+              ← Home
+            </Link>
+            <Link to="/shops" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 hover:text-primary-600 transition-all">
+              Shops →
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      <div className="container-custom py-12">
         <div className="max-w-4xl mx-auto">
           {/* Header */}
           <motion.div

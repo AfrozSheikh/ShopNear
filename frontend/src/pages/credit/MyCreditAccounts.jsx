@@ -44,8 +44,22 @@ const MyCreditAccounts = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-secondary-50 py-12">
-        <div className="container-custom max-w-5xl space-y-6">
+      <div className="min-h-screen bg-secondary-50">
+        {/* ══ NAV BACK ══ */}
+        <div className="bg-white border-b border-secondary-100">
+          <div className="container-custom">
+            <div className="flex items-center gap-3 py-3">
+              <Link to="/" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 transition-all">
+                ← Home
+              </Link>
+              <Link to="/orders" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 hover:text-primary-600 transition-all">
+                Orders →
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        <div className="container-custom py-12 max-w-5xl space-y-6">
           <div className="h-8 w-56 animate-pulse rounded bg-secondary-200" />
           <div className="grid gap-4 md:grid-cols-4">
             {[1, 2, 3, 4].map((card) => (
@@ -58,8 +72,22 @@ const MyCreditAccounts = () => {
   }
 
   return (
-    <div className="min-h-screen bg-secondary-50 py-12">
-      <div className="container-custom max-w-5xl space-y-8">
+    <div className="min-h-screen bg-secondary-50">
+      {/* ══ NAV BACK ══ */}
+      <div className="bg-white border-b border-secondary-100">
+        <div className="container-custom">
+          <div className="flex items-center gap-3 py-3">
+            <Link to="/" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 transition-all">
+              ← Home
+            </Link>
+            <Link to="/orders" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 hover:text-primary-600 transition-all">
+              Orders →
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      <div className="container-custom py-12 max-w-5xl space-y-8">
         <div>
           <h1 className="text-3xl font-bold text-secondary-900">My Pay Later Accounts</h1>
           <p className="mt-2 text-secondary-600">
