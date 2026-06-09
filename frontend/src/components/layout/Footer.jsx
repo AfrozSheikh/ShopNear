@@ -1,9 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { FaHeart } from 'react-icons/fa6';
+import { useAuth } from '../../context/AuthContext';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
+  const { user, isAuthenticated } = useAuth();
 
   const columns = [
     {
@@ -49,6 +51,13 @@ const Footer = () => {
       ],
     },
   ];
+
+  const filteredColumns = columns.filter((col) => {
+    if (isAuthenticated && user?.role === 'customer' && col.title === 'For Shop Owners') {
+      return false;
+    }
+    return true;
+  });
 
   const socials = [
     {
@@ -125,7 +134,7 @@ const Footer = () => {
           </div>
 
           {/* Link columns */}
-          {columns.map((col) => (
+          {filteredColumns.map((col) => (
             <div key={col.title}>
               <h4 className="text-sm font-bold text-white uppercase tracking-widest mb-4">{col.title}</h4>
               <ul className="space-y-2.5">
