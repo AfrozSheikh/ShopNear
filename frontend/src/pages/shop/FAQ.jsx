@@ -97,6 +97,22 @@ const FAQ = () => {
 
   return (
     <div className="min-h-screen">
+      {/* ══ NAV BACK ══ */}
+      <div className="bg-white border-b border-secondary-100">
+        <div className="container-custom">
+          <div className="flex items-center gap-3 py-3">
+            <Link to="/" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 transition-all">
+              ← Home
+            </Link>
+            <Link to="/shops" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 transition-all">
+              Shops
+            </Link>
+            <Link to="/services" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 hover:text-primary-600 transition-all">
+              Services →
+            </Link>
+          </div>
+        </div>
+      </div>
       {/* Hero */}
       <section className="bg-gradient-to-br from-secondary-900 via-primary-900 to-primary-900 text-white py-20">
         <div className="container-custom text-center">

@@ -63,6 +63,19 @@ const SellOnShopNear = () => {
   const { user } = useAuth();
   return (
     <div className="min-h-screen overflow-hidden">
+      {/* ══ NAV BACK ══ */}
+      <div className="bg-white border-b border-secondary-100">
+        <div className="container-custom">
+          <div className="flex items-center gap-3 py-3">
+            <Link to="/" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 transition-all">
+              ← Home
+            </Link>
+            <Link to="/shops" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 hover:text-primary-600 transition-all">
+              Shops →
+            </Link>
+          </div>
+        </div>
+      </div>
 
       {/* ═══════════════════════════════════════════════════════════
            HERO

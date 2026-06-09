@@ -237,8 +237,23 @@ const SearchResults = () => {
   /* ── Location not set ── */
   if (!location) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-secondary-50 via-primary-50/30 to-primary-50/30 flex items-center justify-center py-12">
-        <div className="container-custom">
+      <div className="min-h-screen bg-gradient-to-br from-secondary-50 via-primary-50/30 to-primary-50/30">
+        {/* ══ NAV BACK ══ */}
+        <div className="bg-white border-b border-secondary-100">
+          <div className="container-custom">
+            <div className="flex items-center gap-3 py-3">
+              <Link to="/" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 transition-all">
+                ← Home
+              </Link>
+              <Link to="/shops" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 hover:text-primary-600 transition-all">
+                Shops →
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-center py-12">
+          <div className="container-custom">
           <div className="max-w-md mx-auto text-center">
             <div className="w-20 h-20 mx-auto mb-6 rounded-2xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-lg">
               <MapPinIcon className="h-10 w-10 text-white" />
@@ -258,11 +273,28 @@ const SearchResults = () => {
           </div>
         </div>
       </div>
+    </div>
     );
   }
 
   return (
     <div className="min-h-screen bg-secondary-50">
+      {/* ══ NAV BACK ══ */}
+      <div className="bg-white border-b border-secondary-100">
+        <div className="container-custom">
+          <div className="flex items-center gap-3 py-3">
+            <Link to="/" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 transition-all">
+              ← Home
+            </Link>
+            <Link to="/shops" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 hover:text-primary-600 transition-all">
+              Shops
+            </Link>
+            <Link to="/services" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 hover:text-primary-600 transition-all">
+              Services →
+            </Link>
+          </div>
+        </div>
+      </div>
 
       {/* ═══════════════════════════════════════════════════════════
            PREMIUM SEARCH HEADER
