@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation as useRouterLocation } from 'react-router-dom';
 import {
-  BellIcon,
+  ShoppingCartIcon,
   MagnifyingGlassIcon,
   MapPinIcon,
   ChevronDownIcon,
@@ -9,12 +9,15 @@ import {
 } from '@heroicons/react/24/outline';
 import { useLocation } from '../../context/LocationContext';
 import { useAuth } from '../../context/AuthContext';
+import { useCart } from '../../context/CartContext';
 
 const MobileHeader = () => {
   const navigate = useNavigate();
   const routerLocation = useRouterLocation();
   const { user } = useAuth();
   const { location, getCurrentLocation, loading: locationLoading } = useLocation();
+  const { getCartCount } = useCart();
+  const cartCount = getCartCount();
   const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => { setSearchQuery(''); }, [routerLocation.pathname]);
@@ -47,11 +50,16 @@ const MobileHeader = () => {
 
           <div className="flex items-center gap-2">
             <button
-              onClick={() => navigate(user ? '/orders' : '/login')}
+              onClick={() => navigate(user ? '/cart' : '/login')}
               className="relative p-2 rounded-full text-secondary-700 hover:bg-secondary-50"
-              aria-label="Notifications"
+              aria-label="Cart"
             >
-              <BellIcon className="h-6 w-6" />
+              <ShoppingCartIcon className="h-6 w-6" />
+              {cartCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 bg-primary-500 text-white text-[10px] font-bold rounded-full h-4 min-w-[16px] px-1 flex items-center justify-center">
+                  {cartCount}
+                </span>
+              )}
             </button>
           </div>
         </div>

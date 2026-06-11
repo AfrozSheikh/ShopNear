@@ -193,8 +193,8 @@ const AllProducts = () => {
                   : 'Enable location to see products from nearby shops'}
               </p>
             </div>
-            {/* Search */}
-            <form onSubmit={handleSearch} className="relative w-full sm:max-w-sm">
+            {/* Search — hidden on mobile (global header has search) */}
+            <form onSubmit={handleSearch} className="relative w-full sm:max-w-sm hidden md:block">
               <input
                 type="text"
                 value={searchInput}
