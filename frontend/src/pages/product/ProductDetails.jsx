@@ -153,7 +153,217 @@ const ProductDetails = () => {
   const isLowStock = product.isInStock && product.availableQuantity <= (product.lowStockThreshold || 5);
 
   return (
-    <div className="min-h-screen bg-secondary-50">
+    <>
+    {/* ═══════════════════════════════════════════════════════════
+        MOBILE PRODUCT DETAILS — clean layout
+        ═══════════════════════════════════════════════════════════ */}
+    <div className="md:hidden bg-white min-h-screen pb-24">
+      {/* Top bar */}
+      <div className="sticky top-0 z-30 bg-white border-b border-secondary-100">
+        <div className="flex items-center justify-between px-3 py-3">
+          <button onClick={() => navigate(-1)} className="p-1.5 rounded-full hover:bg-secondary-100">
+            <ChevronLeftIcon className="h-6 w-6 text-secondary-800" />
+          </button>
+          <div className="flex items-center gap-2">
+            <button onClick={handleShare} className="p-2 rounded-full hover:bg-secondary-100">
+              <ShareIcon className="h-5 w-5 text-secondary-700" />
+            </button>
+            <button className="p-2 rounded-full hover:bg-rose-50 group">
+              <HeartIcon className="h-5 w-5 text-secondary-700 group-hover:text-rose-500" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Image carousel */}
+      <div className="relative bg-secondary-50">
+        <div className="relative overflow-hidden">
+          <div
+            className="flex transition-transform duration-300"
+            style={{ transform: `translateX(-${selectedImage * 100}%)` }}
+          >
+            {images.map((image, idx) => (
+              <div key={idx} className="w-full flex-shrink-0 h-80 flex items-center justify-center bg-white">
+                <img
+                  src={getImgUrl(image.url)}
+                  alt={`${product.name} ${idx + 1}`}
+                  className="max-h-full max-w-full object-contain p-4"
+                  onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
+                />
+              </div>
+            ))}
+          </div>
+          {discountPct > 0 && (
+            <div className="absolute top-4 left-4 bg-red-500 text-white text-xs font-bold px-2.5 py-1 rounded-full">
+              {discountPct}% OFF
+            </div>
+          )}
+          {!product.isInStock && (
+            <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+              <span className="bg-white text-red-600 font-bold px-4 py-2 rounded-xl">Out of Stock</span>
+            </div>
+          )}
+        </div>
+        {images.length > 1 && (
+          <div className="flex items-center justify-center gap-1.5 py-3">
+            {images.map((_, idx) => (
+              <button
+                key={idx}
+                onClick={() => setSelectedImage(idx)}
+                className={`h-1.5 rounded-full transition-all ${
+                  selectedImage === idx ? 'bg-primary-500 w-5' : 'bg-secondary-300 w-1.5'
+                }`}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Info block */}
+      <div className="px-4 pt-3">
+        <h1 className="text-lg font-extrabold text-secondary-900 leading-snug">{product.name}</h1>
+        {specificationName && (
+          <p className="text-sm text-secondary-500 mt-0.5">{specificationName}</p>
+        )}
+        <div className="flex items-center gap-2 mt-2">
+          {product.rating > 0 && (
+            <>
+              <span className="flex items-center gap-1 text-xs font-bold text-amber-600">
+                <StarSolid className="h-3.5 w-3.5" />
+                {product.rating.toFixed(1)}
+              </span>
+              <span className="text-xs text-secondary-400">({product.totalRatings || 0} Reviews)</span>
+            </>
+          )}
+          <span className={`ml-auto text-xs font-bold ${product.isInStock ? 'text-emerald-600' : 'text-red-500'}`}>
+            {product.isInStock ? 'In Stock' : 'Out of Stock'}
+          </span>
+        </div>
+      </div>
+
+      {/* Available at nearby */}
+      <div className="px-4 pt-4">
+        <p className="text-xs text-secondary-500">Available nearby</p>
+        <div className="flex items-baseline gap-2 mt-1.5">
+          <p className="text-[11px] text-secondary-500">Lowest Price</p>
+          <div className="ml-auto inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-full">
+            Best Price
+          </div>
+        </div>
+        <div className="flex items-baseline gap-2">
+          <span className="text-2xl font-extrabold text-primary-600">{formatCurrency(product.price)}</span>
+          {product.mrp > product.price && (
+            <span className="text-sm text-secondary-400 line-through">{formatCurrency(product.mrp)}</span>
+          )}
+        </div>
+      </div>
+
+      {/* Sold by */}
+      <Link to={`/shops/${shop._id}`} className="mx-4 mt-4 block bg-white border border-secondary-100 rounded-2xl p-3">
+        <div className="flex items-center gap-3">
+          <img
+            src={getImgUrl(shop.images?.[0]?.url)}
+            alt={shop.name}
+            className="w-12 h-12 rounded-xl object-cover"
+            onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
+          />
+          <div className="flex-1 min-w-0">
+            <p className="text-[10px] uppercase tracking-wider text-secondary-400 font-bold">Sold by</p>
+            <p className="font-extrabold text-secondary-900 truncate">{shop.name}</p>
+          </div>
+          {shop.rating > 0 && (
+            <span className="flex items-center gap-1 text-xs font-bold text-amber-600">
+              {shop.rating.toFixed(1)}
+              <StarSolid className="h-3.5 w-3.5" />
+            </span>
+          )}
+        </div>
+      </Link>
+
+      {/* Feature pills */}
+      <div className="px-4 mt-4 grid grid-cols-3 gap-2">
+        <div className="bg-white border border-secondary-100 rounded-2xl p-3 text-center">
+          <BuildingStorefrontIcon className="h-5 w-5 text-primary-500 mx-auto" />
+          <p className="text-[11px] font-bold text-secondary-900 mt-1.5">Store Pickup</p>
+          <p className="text-[10px] text-secondary-500">Today</p>
+        </div>
+        <div className="bg-white border border-secondary-100 rounded-2xl p-3 text-center">
+          <TruckIcon className="h-5 w-5 text-primary-500 mx-auto" />
+          <p className="text-[11px] font-bold text-secondary-900 mt-1.5">Fast Delivery</p>
+          <p className="text-[10px] text-secondary-500">{shop.deliveryRadius ? `Within ${shop.deliveryRadius} km` : '30-60 mins'}</p>
+        </div>
+        <div className="bg-white border border-secondary-100 rounded-2xl p-3 text-center">
+          <CheckBadgeIcon className="h-5 w-5 text-primary-500 mx-auto" />
+          <p className="text-[11px] font-bold text-secondary-900 mt-1.5">Verified</p>
+          <p className="text-[10px] text-secondary-500">Shop</p>
+        </div>
+      </div>
+
+      {/* Description */}
+      {product.description && (
+        <div className="px-4 mt-5">
+          <h3 className="text-sm font-extrabold text-secondary-900 mb-1.5">About this product</h3>
+          <p className="text-xs text-secondary-600 leading-relaxed">{product.description}</p>
+        </div>
+      )}
+
+      {/* Related */}
+      {relatedProducts.length > 0 && (
+        <div className="mt-6">
+          <div className="flex items-center justify-between px-4 mb-2">
+            <h3 className="text-sm font-extrabold text-secondary-900">You might also like</h3>
+            <Link to="/products" className="text-xs font-bold text-primary-500">See All</Link>
+          </div>
+          <div className="flex gap-3 overflow-x-auto px-4 pb-2 scrollbar-hide">
+            {relatedProducts.map((r) => (
+              <Link key={r._id} to={`/products/${r._id}`} className="w-32 flex-shrink-0">
+                <div className="h-32 w-32 rounded-2xl bg-secondary-50 border border-secondary-100 overflow-hidden">
+                  <img
+                    src={getImgUrl(r.images?.[0]?.url)}
+                    alt={r.name}
+                    className="w-full h-full object-cover"
+                    onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
+                  />
+                </div>
+                <p className="text-xs font-bold text-secondary-900 mt-2 truncate">{r.name}</p>
+                <p className="text-[11px] font-bold text-primary-600">{formatCurrency(r.price)}</p>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Sticky action bar */}
+      <div className="fixed bottom-0 inset-x-0 z-40 md:hidden bg-white border-t border-secondary-100 px-3 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center gap-2 shadow-[0_-4px_20px_-4px_rgba(0,0,0,0.06)]">
+        {shop.phone ? (
+          <a
+            href={`tel:${shop.phone}`}
+            className="flex-1 py-3 rounded-xl border-2 border-secondary-200 text-secondary-900 font-bold text-sm text-center"
+          >
+            Call Store
+          </a>
+        ) : (
+          <button
+            onClick={() => navigate(`/shops/${shop._id}`)}
+            className="flex-1 py-3 rounded-xl border-2 border-secondary-200 text-secondary-900 font-bold text-sm text-center"
+          >
+            View Store
+          </button>
+        )}
+        <button
+          onClick={handleAddToCart}
+          disabled={!product.isInStock}
+          className="flex-1 py-3 rounded-xl bg-primary-500 text-white font-bold text-sm shadow-lg shadow-primary-500/30 disabled:opacity-60 disabled:bg-secondary-400"
+        >
+          {product.isInStock ? 'Buy Now' : 'Unavailable'}
+        </button>
+      </div>
+    </div>
+
+    {/* ═══════════════════════════════════════════════════════════
+        DESKTOP PRODUCT DETAILS
+        ═══════════════════════════════════════════════════════════ */}
+    <div className="hidden md:block min-h-screen bg-secondary-50">
       {/* Sticky back bar */}
       <div className="bg-white border-b sticky top-16 z-30 shadow-sm">
         <div className="container-custom py-3 flex items-center justify-between">
@@ -507,6 +717,7 @@ const ProductDetails = () => {
         )}
       </div>
     </div>
+    </>
   );
 };
 

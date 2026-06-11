@@ -1,8 +1,23 @@
 import React from 'react';
 import Navbar from './Navbar';
 import Footer from './Footer';
+import MobileHeader from './MobileHeader';
+import MobileBottomNav from './MobileBottomNav';
 import { Outlet, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+
+// Routes where the mobile bottom nav and global mobile header should be hidden
+// (auth pages, checkout flow, detail pages with their own headers, etc.)
+const MOBILE_HEADER_HIDDEN_PATHS = [
+  '/login', '/register', '/verify-otp', '/forgot-password', '/reset-password',
+  '/cart', '/checkout', '/order-confirmation', '/orders/', '/products/', '/services/', '/shops/',
+  '/book/', '/payment/callback',
+];
+
+const MOBILE_BOTTOM_NAV_HIDDEN_PATHS = [
+  '/login', '/register', '/verify-otp', '/forgot-password', '/reset-password',
+  '/checkout', '/order-confirmation', '/payment/callback', '/book/',
+];
 
 const Layout = () => {
   const { user, loading } = useAuth();
@@ -21,13 +36,31 @@ const Layout = () => {
     }
   }
 
+  const path = location.pathname;
+  const hideMobileHeader = MOBILE_HEADER_HIDDEN_PATHS.some(p => path.startsWith(p));
+  const hideMobileBottomNav = MOBILE_BOTTOM_NAV_HIDDEN_PATHS.some(p => path.startsWith(p));
+
   return (
-    <div className="min-h-screen flex flex-col">
-      <Navbar />
-      <main className="flex-grow">
+    <div className="min-h-screen flex flex-col bg-white">
+      {/* Desktop nav (hidden on mobile) */}
+      <div className="hidden md:block">
+        <Navbar />
+      </div>
+
+      {/* Mobile-only global header (only on pages without their own header) */}
+      {!hideMobileHeader && <MobileHeader />}
+
+      <main className={`flex-grow ${!hideMobileBottomNav ? 'pb-20 md:pb-0' : ''}`}>
         <Outlet />
       </main>
-      <Footer />
+
+      {/* Desktop footer */}
+      <div className="hidden md:block">
+        <Footer />
+      </div>
+
+      {/* Mobile bottom nav */}
+      {!hideMobileBottomNav && <MobileBottomNav />}
     </div>
   );
 };

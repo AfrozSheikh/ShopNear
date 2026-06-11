@@ -384,9 +384,20 @@ const Checkout = () => {
   }
 
   return (
-    <div className="min-h-screen bg-secondary-50 py-12">
-      <div className="container-custom">
-        <h1 className="text-3xl font-bold mb-8">Checkout</h1>
+    <div className="min-h-screen bg-secondary-50 pt-0 pb-12 md:py-12">
+      {/* Mobile header */}
+      <div className="md:hidden sticky top-0 z-30 bg-white border-b border-secondary-100">
+        <div className="flex items-center px-3 py-3">
+          <button onClick={() => navigate(-1)} className="p-1.5 rounded-full hover:bg-secondary-100">
+            <svg className="h-6 w-6 text-secondary-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <h1 className="flex-1 text-center text-base font-bold text-secondary-900">Checkout</h1>
+          <div className="w-9" />
+        </div>
+      </div>
+
+      <div className="container-custom md:pt-0 pt-4 pb-28 md:pb-0">
+        <h1 className="hidden md:block text-3xl font-bold mb-8">Checkout</h1>
 
         <div className="grid lg:grid-cols-3 gap-8">
           {/* Checkout Form */}
@@ -818,8 +829,8 @@ const Checkout = () => {
 
           {/* Order Summary */}
           <div className="lg:col-span-1">
-            <div className="bg-white rounded-lg shadow-sm p-6 sticky top-24 space-y-6">
-              <h2 className="text-xl font-semibold">Order Summary</h2>
+            <div className="bg-white rounded-2xl md:rounded-lg shadow-sm p-4 md:p-6 lg:sticky lg:top-24 space-y-4 md:space-y-6">
+              <h2 className="text-base md:text-xl font-extrabold md:font-semibold">Order Summary</h2>
 
               {/* Shop Info */}
               {shop && (
@@ -892,11 +903,11 @@ const Checkout = () => {
                 </div>
               </div>
 
-              {/* Place Order Button */}
+              {/* Place Order Button — desktop only */}
               <button
                 onClick={handleSubmit(onSubmit)}
                 disabled={loading || (fulfillmentType === FULFILLMENT_TYPE.DELIVERY && !deliveryAvailable)}
-                className="w-full btn-primary py-3"
+                className="hidden md:block w-full btn-primary py-3"
               >
                 {loading ? (
                   <div className="flex items-center justify-center">
@@ -916,6 +927,24 @@ const Checkout = () => {
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Mobile sticky place-order bar */}
+      <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-secondary-100 shadow-[0_-4px_20px_-4px_rgba(0,0,0,0.06)] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="flex items-end justify-between mb-2.5">
+          <div>
+            <p className="text-xs text-secondary-500">Total Amount</p>
+            <p className="text-lg font-extrabold text-secondary-900">{formatCurrency(payableTotal)}</p>
+          </div>
+          <button type="button" className="text-xs font-bold text-primary-500">View Details</button>
+        </div>
+        <button
+          onClick={handleSubmit(onSubmit)}
+          disabled={loading || (fulfillmentType === FULFILLMENT_TYPE.DELIVERY && !deliveryAvailable)}
+          className="w-full py-3.5 rounded-xl bg-primary-500 text-white font-bold text-sm shadow-lg shadow-primary-500/30 disabled:opacity-60"
+        >
+          {loading ? 'Processing…' : 'Place Order'}
+        </button>
       </div>
     </div>
   );

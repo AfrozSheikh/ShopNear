@@ -278,7 +278,27 @@ const SearchResults = () => {
   }
 
   return (
-    <div className="min-h-screen bg-secondary-50">
+    <>
+    {/* ═══════════════════════════════════════════════════════════
+        MOBILE SEARCH RESULTS — clean layout
+        ═══════════════════════════════════════════════════════════ */}
+    <MobileSearchResults
+      searchTerm={searchTerm}
+      setSearchTerm={setSearchTerm}
+      handleSearch={handleSearch}
+      clearSearch={clearSearch}
+      results={results}
+      loading={loading}
+      filters={filters}
+      setFilters={setFilters}
+      activeTab={activeTab}
+      setActiveTab={setActiveTab}
+      activeFilterCount={activeFilterCount}
+      navigate={navigate}
+      RatingStars={RatingStars}
+    />
+
+    <div className="hidden md:block min-h-screen bg-secondary-50">
       {/* ══ NAV BACK ══ */}
       <div className="bg-white border-b border-secondary-100">
         <div className="container-custom">
@@ -797,7 +817,310 @@ const SearchResults = () => {
         )}
       </div>
     </div>
+    </>
   );
 };
+
+/* ════════════════════════════════════════════════════════════════
+   MOBILE SEARCH RESULTS — clean layout
+   ════════════════════════════════════════════════════════════════ */
+const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
+const getImgUrl = (url) => {
+  if (!url) return SHOP_PLACEHOLDER;
+  if (url.startsWith('data:') || url.startsWith('http')) return url;
+  return `${API_BASE}${url.startsWith('/') ? '' : '/'}${url}`;
+};
+
+const MobileSearchResults = ({
+  searchTerm,
+  setSearchTerm,
+  handleSearch,
+  clearSearch,
+  results,
+  loading,
+  filters,
+  setFilters,
+  activeTab,
+  setActiveTab,
+  activeFilterCount,
+  navigate,
+  RatingStars,
+}) => {
+  const [showFilterSheet, setShowFilterSheet] = React.useState(false);
+
+  const filterChips = [
+    { key: 'all', label: 'All' },
+    { key: 'shops', label: 'Shops' },
+    { key: 'products', label: 'Products' },
+    { key: 'inStock', label: 'In Stock', isToggle: true },
+    { key: 'nearby', label: 'Nearby', isToggle: true },
+  ];
+
+  const handleChip = (chip) => {
+    if (chip.isToggle) {
+      if (chip.key === 'inStock') {
+        setFilters({ ...filters, inStock: filters.inStock ? '' : 'true' });
+      } else if (chip.key === 'nearby') {
+        setFilters({ ...filters, radius: filters.radius === '2' ? '10' : '2' });
+      }
+    } else {
+      setActiveTab(chip.key);
+    }
+  };
+
+  const chipActive = (chip) => {
+    if (chip.isToggle) {
+      if (chip.key === 'inStock') return filters.inStock === 'true';
+      if (chip.key === 'nearby') return filters.radius === '2';
+    }
+    return activeTab === chip.key;
+  };
+
+  const shops = results.shops || [];
+  const products = results.products || [];
+
+  return (
+    <div className="md:hidden min-h-screen bg-secondary-50">
+      {/* Header — back, search input, cart */}
+      <div className="bg-white sticky top-0 z-30 border-b border-secondary-100">
+        <div className="flex items-center gap-2 px-3 py-3">
+          <button
+            onClick={() => navigate(-1)}
+            className="p-1.5 rounded-full hover:bg-secondary-100"
+          >
+            <ChevronDownIcon className="h-6 w-6 -rotate-90 text-secondary-800" />
+          </button>
+          <form onSubmit={handleSearch} className="flex-1 relative">
+            <MagnifyingGlassIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-secondary-400" />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search products near you..."
+              className="w-full bg-secondary-100 rounded-full pl-10 pr-9 py-2.5 text-sm focus:outline-none focus:bg-white focus:ring-2 focus:ring-primary-200"
+            />
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={clearSearch}
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-0.5 rounded-full hover:bg-secondary-200"
+              >
+                <XMarkIcon className="h-4 w-4 text-secondary-500" />
+              </button>
+            )}
+          </form>
+          <button
+            onClick={() => navigate('/cart')}
+            className="relative p-2 rounded-full bg-primary-50"
+          >
+            <ShoppingBagIcon className="h-5 w-5 text-primary-600" />
+          </button>
+        </div>
+
+        {/* Filter chips */}
+        <div className="flex items-center gap-2 px-3 pb-3 overflow-x-auto scrollbar-hide">
+          {filterChips.map((chip) => {
+            const active = chipActive(chip);
+            return (
+              <button
+                key={chip.key}
+                onClick={() => handleChip(chip)}
+                className={`flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold border transition-colors ${
+                  active
+                    ? 'bg-secondary-900 text-white border-secondary-900'
+                    : 'bg-white text-secondary-700 border-secondary-200'
+                }`}
+              >
+                {chip.label}
+              </button>
+            );
+          })}
+          <button
+            onClick={() => setShowFilterSheet(true)}
+            className="flex-shrink-0 ml-1 p-2 rounded-full bg-white border border-secondary-200"
+          >
+            <AdjustmentsHorizontalIcon className="h-4 w-4 text-secondary-700" />
+            {activeFilterCount > 0 && (
+              <span className="absolute -top-1 -right-1 bg-primary-500 text-white text-[10px] rounded-full h-4 w-4 flex items-center justify-center font-bold">
+                {activeFilterCount}
+              </span>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Map placeholder */}
+      <div className="mx-3 mt-3 rounded-2xl overflow-hidden border border-secondary-100 bg-gradient-to-br from-emerald-50 via-secondary-50 to-blue-50 h-44 relative">
+        <div className="absolute inset-0 grid grid-cols-6 grid-rows-4">
+          {Array.from({ length: 24 }).map((_, i) => (
+            <div key={i} className="border-r border-b border-white/60" />
+          ))}
+        </div>
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="w-3 h-3 rounded-full bg-blue-500 ring-4 ring-blue-200" />
+        </div>
+        {shops.slice(0, 5).map((_, i) => (
+          <MapPinIcon
+            key={i}
+            className="absolute h-7 w-7 text-primary-500 drop-shadow"
+            style={{
+              left: `${15 + (i * 18) % 70}%`,
+              top: `${20 + (i * 13) % 50}%`,
+            }}
+          />
+        ))}
+      </div>
+
+      {/* Results count */}
+      <div className="px-4 pt-4 pb-2">
+        <h2 className="text-sm font-extrabold text-secondary-900">
+          {loading
+            ? 'Searching…'
+            : activeTab === 'products'
+              ? `${results.totalProducts} Products Near You`
+              : activeTab === 'shops'
+                ? `${results.totalShops} Stores Near You`
+                : `${(results.totalShops + results.totalProducts) || 0} Results Near You`}
+        </h2>
+      </div>
+
+      {/* Results list */}
+      <div className="px-3 pb-6 space-y-3">
+        {loading ? (
+          Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="bg-white rounded-2xl p-3 flex gap-3 animate-pulse">
+              <div className="w-16 h-16 rounded-xl bg-secondary-100" />
+              <div className="flex-1 space-y-2">
+                <div className="h-3 w-3/4 bg-secondary-100 rounded" />
+                <div className="h-3 w-1/2 bg-secondary-100 rounded" />
+                <div className="h-3 w-1/3 bg-secondary-100 rounded" />
+              </div>
+            </div>
+          ))
+        ) : (
+          <>
+            {(activeTab === 'all' || activeTab === 'shops') && shops.map((shop) => (
+              <Link
+                key={shop._id}
+                to={`/shops/${shop._id}`}
+                className="block bg-white rounded-2xl p-3 shadow-sm border border-secondary-100"
+              >
+                <div className="flex items-center gap-3">
+                  <img
+                    src={getImgUrl(shop.images?.[0]?.url)}
+                    alt={shop.name}
+                    className="w-16 h-16 rounded-xl object-cover bg-secondary-100"
+                    onError={(e) => { e.target.onerror = null; e.target.src = SHOP_PLACEHOLDER; }}
+                  />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-extrabold text-secondary-900 truncate">{shop.name}</p>
+                    <div className="flex items-center gap-1.5 mt-0.5">
+                      {shop.rating > 0 && (
+                        <span className="text-[11px] text-amber-600 font-bold flex items-center gap-0.5">
+                          <StarIconSolid className="h-3 w-3" />
+                          {shop.rating.toFixed(1)}
+                        </span>
+                      )}
+                      {shop.distance && (
+                        <span className="text-[11px] text-secondary-500">• {fmtDistance(shop.distance)}</span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2 mt-1">
+                      <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">
+                        Open
+                      </span>
+                      <span className="text-[11px] text-secondary-500 truncate">
+                        {getCategoryLabel(shop.category)}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex flex-col gap-1.5 flex-shrink-0">
+                    {shop.phone && (
+                      <a
+                        href={`tel:${shop.phone}`}
+                        onClick={(e) => e.stopPropagation()}
+                        className="w-9 h-9 rounded-full bg-primary-500 text-white flex items-center justify-center shadow-md shadow-primary-500/30"
+                      >
+                        <PhoneArrow />
+                      </a>
+                    )}
+                    <button
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        if (shop.location?.coordinates) {
+                          const [lng, lat] = shop.location.coordinates;
+                          window.open(`https://maps.google.com/?q=${lat},${lng}`, '_blank');
+                        }
+                      }}
+                      className="w-9 h-9 rounded-full bg-white border border-primary-200 text-primary-600 flex items-center justify-center"
+                    >
+                      <NavigateArrow />
+                    </button>
+                  </div>
+                </div>
+              </Link>
+            ))}
+
+            {(activeTab === 'all' || activeTab === 'products') && products.map((product) => (
+              <Link
+                key={product._id}
+                to={`/products/${product._id}`}
+                className="block bg-white rounded-2xl p-3 shadow-sm border border-secondary-100"
+              >
+                <div className="flex items-center gap-3">
+                  <img
+                    src={getImgUrl(product.images?.[0]?.url) || PRODUCT_PLACEHOLDER}
+                    alt={product.name}
+                    className="w-16 h-16 rounded-xl object-cover bg-secondary-100"
+                    onError={(e) => { e.target.onerror = null; e.target.src = PRODUCT_PLACEHOLDER; }}
+                  />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-extrabold text-secondary-900 truncate">{product.name}</p>
+                    <p className="text-[11px] text-secondary-500 truncate">{product.shopName || product.shop?.name}</p>
+                    <div className="flex items-baseline gap-2 mt-1">
+                      <span className="text-sm font-extrabold text-primary-600">
+                        {formatCurrency(product.price)}
+                      </span>
+                      {product.mrp > product.price && (
+                        <span className="text-[11px] text-secondary-400 line-through">
+                          {formatCurrency(product.mrp)}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <span className="text-[10px] font-bold text-primary-600 bg-primary-50 px-2 py-1 rounded-full">
+                    View
+                  </span>
+                </div>
+              </Link>
+            ))}
+
+            {!loading && shops.length === 0 && products.length === 0 && (
+              <div className="text-center py-16 px-6">
+                <div className="w-16 h-16 mx-auto rounded-2xl bg-secondary-100 flex items-center justify-center mb-3">
+                  <MagnifyingGlassIcon className="h-8 w-8 text-secondary-400" />
+                </div>
+                <p className="font-bold text-secondary-900">No results found</p>
+                <p className="text-xs text-secondary-500 mt-1">Try different keywords or adjust filters.</p>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+};
+
+const PhoneArrow = () => (
+  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.24.2 2.45.57 3.57a1 1 0 01-.24 1.02l-2.21 2.2z" />
+  </svg>
+);
+const NavigateArrow = () => (
+  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M2 12l20-9-9 20-2-9-9-2z" />
+  </svg>
+);
 
 export default SearchResults;

@@ -110,7 +110,115 @@ const Cart = () => {
   const isListOrder = cart.orderType === ORDER_TYPE.LIST;
 
   return (
-    <div className="min-h-screen bg-secondary-50">
+    <>
+    {/* ═══════════════════════════════════════════════════════════
+        MOBILE CART — clean layout
+        ═══════════════════════════════════════════════════════════ */}
+    <div className="md:hidden bg-secondary-50 min-h-screen pb-32">
+      {/* Header */}
+      <div className="bg-white sticky top-0 z-30 border-b border-secondary-100">
+        <div className="flex items-center justify-between px-3 py-3">
+          <button onClick={() => navigate(-1)} className="p-1.5 rounded-full hover:bg-secondary-100">
+            <svg className="h-6 w-6 text-secondary-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <h1 className="text-base font-extrabold text-secondary-900">
+            {isListOrder ? 'List Order' : 'My Cart'} ({cart.items.length})
+          </h1>
+          <button
+            onClick={clearCart}
+            className="text-xs font-bold text-primary-500"
+          >
+            Edit
+          </button>
+        </div>
+      </div>
+
+      {/* Items */}
+      <div className="px-3 pt-3 space-y-3">
+        {cart.items.map((item) => (
+          <div key={item.productId} className="bg-white rounded-2xl p-3 shadow-sm border border-secondary-100">
+            <div className="flex gap-3">
+              <Link to={`/products/${item.productId}`} className="flex-shrink-0">
+                <img
+                  src={getImgUrl(item.image) || `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" fill="%23f1f5f9"><rect width="100" height="100"/></svg>')}`}
+                  alt={item.name}
+                  className="w-20 h-20 rounded-xl object-cover bg-secondary-50"
+                  onError={(e) => { e.target.style.display = 'none'; }}
+                />
+              </Link>
+              <div className="flex-1 min-w-0 flex flex-col">
+                <Link
+                  to={`/products/${item.productId}`}
+                  className="text-sm font-extrabold text-secondary-900 line-clamp-2"
+                >
+                  {item.name}
+                </Link>
+                {item.unit && (
+                  <p className="text-[11px] text-secondary-500 mt-0.5">{item.unit}</p>
+                )}
+                <p className="text-[11px] text-secondary-500 truncate">{cart.shopName || 'Local shop'}</p>
+                <div className="mt-auto flex items-center justify-between pt-1.5">
+                  <span className="text-sm font-extrabold text-primary-600">
+                    {formatCurrency(item.price * item.quantity)}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => removeFromCart(item.productId)}
+                      className="p-1 text-secondary-400 hover:text-red-500"
+                    >
+                      <TrashIcon className="h-4 w-4" />
+                    </button>
+                    <div className="flex items-center bg-secondary-100 rounded-full">
+                      <button
+                        onClick={() => handleQuantityChange(item.productId, item.quantity - 1)}
+                        className="w-7 h-7 flex items-center justify-center rounded-full text-secondary-700"
+                      >
+                        <MinusIcon className="h-3.5 w-3.5" />
+                      </button>
+                      <span className="px-2 text-xs font-bold text-secondary-900 min-w-[24px] text-center">
+                        {item.quantity}
+                      </span>
+                      <button
+                        onClick={() => handleQuantityChange(item.productId, item.quantity + 1)}
+                        className="w-7 h-7 flex items-center justify-center rounded-full bg-primary-500 text-white"
+                      >
+                        <PlusIcon className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Total card + sticky checkout */}
+      <div className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-secondary-100 shadow-[0_-4px_20px_-4px_rgba(0,0,0,0.06)] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="flex items-end justify-between mb-3">
+          <div>
+            <p className="text-xs text-secondary-500">Total Amount</p>
+            <p className="text-xl font-extrabold text-secondary-900">{formatCurrency(cart.total)}</p>
+          </div>
+          {cart.items.reduce((s, i) => s + (i.mrp ? (i.mrp - i.price) * i.quantity : 0), 0) > 0 && (
+            <p className="text-xs font-bold text-emerald-600">
+              You Save {formatCurrency(cart.items.reduce((s, i) => s + (i.mrp ? (i.mrp - i.price) * i.quantity : 0), 0))}
+            </p>
+          )}
+        </div>
+        <button
+          onClick={handleCheckout}
+          className="w-full py-3.5 rounded-xl bg-primary-500 text-white font-bold text-sm shadow-lg shadow-primary-500/30"
+        >
+          Checkout
+        </button>
+      </div>
+    </div>
+
+    {/* ═══════════════════════════════════════════════════════════
+        DESKTOP CART
+        ═══════════════════════════════════════════════════════════ */}
+    <div className="hidden md:block min-h-screen bg-secondary-50">
       {/* Header */}
       <div className="hero-gradient py-8">
         <div className="container-custom">
@@ -313,6 +421,7 @@ const Cart = () => {
         </div>
       </div>
     </div>
+    </>
   );
 };
 

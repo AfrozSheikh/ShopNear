@@ -8,7 +8,8 @@
       "Bash(git pull *)",
       "Bash(git branch *)",
       "Bash(Get-ChildItem -Path \"i:\\\\Temp\\\\Persnal\\\\ShopNear\" -Force)",
-      "Bash(Select-Object Name, FullName)"
+      "Bash(Select-Object Name, FullName)",
+      "Bash(npx vite *)"
     ]
   }
 }

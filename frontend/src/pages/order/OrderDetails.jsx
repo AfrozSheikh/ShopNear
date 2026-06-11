@@ -152,7 +152,26 @@ const OrderDetails = () => {
   const isPickup = order.fulfillmentType === FULFILLMENT_TYPE.PICKUP;
 
   return (
-    <div className="min-h-screen bg-secondary-50 py-12">
+    <>
+    {/* ═══════════════════════════════════════════════════════════
+        MOBILE ORDER TRACKING — timeline view
+        ═══════════════════════════════════════════════════════════ */}
+    <MobileOrderTracking
+      order={order}
+      navigate={navigate}
+      handleShare={handleShare}
+      handleReorder={handleReorder}
+      handleCancel={handleCancel}
+      handleDownloadInvoice={handleDownloadInvoice}
+      canCancel={canCancel}
+      canDownloadInvoice={canDownloadInvoice}
+      isCustomer={isCustomer}
+      isPickup={isPickup}
+      cancelling={cancelling}
+      downloadingInvoice={downloadingInvoice}
+    />
+
+    <div className="hidden md:block min-h-screen bg-secondary-50 py-12">
       <div className="container-custom max-w-6xl space-y-6">
         <button
           type="button"
@@ -506,6 +525,250 @@ const OrderDetails = () => {
             </motion.div>
           </div>
         </div>
+      </div>
+    </div>
+    </>
+  );
+};
+
+/* ════════════════════════════════════════════════════════════════
+   MOBILE ORDER TRACKING — clean timeline layout
+   ════════════════════════════════════════════════════════════════ */
+const TIMELINE_STEPS = [
+  { key: ORDER_STATUS.ACCEPTED, label: 'Order Confirmed' },
+  { key: ORDER_STATUS.PREPARING, label: 'Preparing' },
+  { key: ORDER_STATUS.OUT_FOR_DELIVERY, label: 'Out for Delivery' },
+  { key: ORDER_STATUS.COMPLETED, label: 'Delivered' },
+];
+
+const STATUS_ORDER = [
+  ORDER_STATUS.REQUESTED,
+  ORDER_STATUS.ACCEPTED,
+  ORDER_STATUS.PREPARING,
+  ORDER_STATUS.READY_FOR_PICKUP,
+  ORDER_STATUS.OUT_FOR_DELIVERY,
+  ORDER_STATUS.COMPLETED,
+];
+
+const MobileOrderTracking = ({
+  order,
+  navigate,
+  handleShare,
+  handleReorder,
+  handleCancel,
+  handleDownloadInvoice,
+  canCancel,
+  canDownloadInvoice,
+  isCustomer,
+  isPickup,
+  cancelling,
+  downloadingInvoice,
+}) => {
+  const currentIdx = STATUS_ORDER.indexOf(order.status);
+
+  const getStepStatus = (stepKey) => {
+    const stepIdx = STATUS_ORDER.indexOf(stepKey);
+    if (order.status === ORDER_STATUS.CANCELLED || order.status === ORDER_STATUS.REJECTED) return 'cancelled';
+    if (stepIdx < currentIdx) return 'done';
+    if (stepIdx === currentIdx) return 'active';
+    return 'pending';
+  };
+
+  const getStepTime = (stepKey) => {
+    const entry = order.statusHistory?.find((s) => s.status === stepKey);
+    return entry ? formatDate(entry.createdAt, 'dd MMM, hh:mm a') : null;
+  };
+
+  const isDelivered = order.status === ORDER_STATUS.COMPLETED;
+
+  return (
+    <div className="md:hidden bg-secondary-50 min-h-screen pb-6">
+      {/* Header */}
+      <div className="bg-white sticky top-0 z-30 border-b border-secondary-100">
+        <div className="flex items-center px-3 py-3">
+          <button onClick={() => navigate(-1)} className="p-1.5 rounded-full hover:bg-secondary-100">
+            <ChevronLeftIcon className="h-6 w-6 text-secondary-800" />
+          </button>
+          <h1 className="flex-1 text-center text-base font-bold text-secondary-900">Order Tracking</h1>
+          <button onClick={handleShare} className="p-2 rounded-full hover:bg-secondary-100">
+            <ShareIcon className="h-5 w-5 text-secondary-700" />
+          </button>
+        </div>
+      </div>
+
+      {/* Order ID card */}
+      <div className="px-4 pt-4">
+        <p className="text-sm font-extrabold text-secondary-900">Order ID: {order.orderNumber}</p>
+        <p className="text-xs text-secondary-500 mt-0.5">
+          Placed on {formatDate(order.createdAt, 'dd MMM yyyy, hh:mm a')}
+        </p>
+      </div>
+
+      {/* Timeline */}
+      <div className="mx-4 mt-4 bg-white rounded-2xl border border-secondary-100 p-4">
+        <div className="space-y-5">
+          {TIMELINE_STEPS.map((step, idx) => {
+            const status = getStepStatus(step.key);
+            const time = getStepTime(step.key);
+            const isLast = idx === TIMELINE_STEPS.length - 1;
+
+            return (
+              <div key={step.key} className="relative flex gap-3">
+                {!isLast && (
+                  <div
+                    className={`absolute left-3 top-7 w-0.5 h-12 ${
+                      status === 'done' ? 'bg-emerald-500' : 'bg-secondary-200'
+                    }`}
+                  />
+                )}
+                <div className="relative z-10 flex-shrink-0">
+                  {status === 'done' && (
+                    <div className="w-6 h-6 rounded-full bg-emerald-500 flex items-center justify-center">
+                      <svg className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                      </svg>
+                    </div>
+                  )}
+                  {status === 'active' && (
+                    <div className="w-6 h-6 rounded-full bg-primary-500 ring-4 ring-primary-100 flex items-center justify-center">
+                      <div className="w-2 h-2 rounded-full bg-white" />
+                    </div>
+                  )}
+                  {status === 'pending' && (
+                    <div className="w-6 h-6 rounded-full border-2 border-secondary-200 bg-white" />
+                  )}
+                  {status === 'cancelled' && (
+                    <div className="w-6 h-6 rounded-full bg-red-500 flex items-center justify-center">
+                      <svg className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </div>
+                  )}
+                </div>
+                <div className="flex-1 -mt-0.5">
+                  <p
+                    className={`text-sm font-bold ${
+                      status === 'pending' ? 'text-secondary-400' : 'text-secondary-900'
+                    }`}
+                  >
+                    {step.label}
+                  </p>
+                  {time ? (
+                    <p className="text-xs text-secondary-500 mt-0.5">{time}</p>
+                  ) : status === 'active' ? (
+                    <p className="text-xs text-primary-500 mt-0.5 font-semibold">In progress</p>
+                  ) : null}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Delivery partner / Shop card */}
+      {!isPickup && order.deliveryPartner ? (
+        <div className="mx-4 mt-4 bg-white rounded-2xl border border-secondary-100 p-3">
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-full bg-primary-100 flex items-center justify-center text-primary-600 font-bold">
+              {order.deliveryPartner.name?.charAt(0)?.toUpperCase() || 'D'}
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-[10px] uppercase tracking-wider text-secondary-400 font-bold">Delivery Partner</p>
+              <p className="text-sm font-extrabold text-secondary-900 truncate">{order.deliveryPartner.name || 'Assigned soon'}</p>
+            </div>
+            {order.deliveryPartner.phone && (
+              <>
+                <a href={`tel:${order.deliveryPartner.phone}`} className="w-9 h-9 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  <PhoneIcon className="h-4 w-4" />
+                </a>
+                <a
+                  href={`https://wa.me/${order.deliveryPartner.phone.replace(/\D/g, '')}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="w-9 h-9 rounded-full bg-emerald-500 text-white flex items-center justify-center"
+                >
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M20.52 3.48A11.93 11.93 0 0012.04 0C5.4 0 .08 5.32.08 11.96c0 2.1.55 4.14 1.6 5.95L0 24l6.27-1.64a11.94 11.94 0 005.77 1.46h.01c6.63 0 11.95-5.32 11.95-11.96 0-3.19-1.25-6.19-3.48-8.38zM12.04 21.8h-.01a9.86 9.86 0 01-5.03-1.38l-.36-.21-3.72.97.99-3.63-.24-.37a9.83 9.83 0 01-1.51-5.22c0-5.43 4.42-9.85 9.86-9.85 2.63 0 5.1 1.03 6.96 2.89a9.78 9.78 0 012.88 6.96c0 5.43-4.42 9.84-9.85 9.84z"/></svg>
+                </a>
+              </>
+            )}
+          </div>
+        </div>
+      ) : order.shop && (
+        <div className="mx-4 mt-4 bg-white rounded-2xl border border-secondary-100 p-3">
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-xl bg-primary-50 flex items-center justify-center">
+              <BuildingStorefrontIcon className="h-5 w-5 text-primary-600" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-[10px] uppercase tracking-wider text-secondary-400 font-bold">{isPickup ? 'Pickup From' : 'Sold By'}</p>
+              <p className="text-sm font-extrabold text-secondary-900 truncate">{order.shop.name}</p>
+            </div>
+            {order.shop.phone && (
+              <a href={`tel:${order.shop.phone}`} className="w-9 h-9 rounded-full bg-primary-500 text-white flex items-center justify-center">
+                <PhoneIcon className="h-4 w-4" />
+              </a>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Summary */}
+      <div className="mx-4 mt-4 bg-white rounded-2xl border border-secondary-100 p-4">
+        <div className="flex justify-between text-xs text-secondary-600">
+          <span>Items ({order.items?.length || 0})</span>
+          <span className="text-secondary-900 font-semibold">{formatCurrency(order.subtotal || order.totalAmount)}</span>
+        </div>
+        {order.deliveryCharge > 0 && (
+          <div className="flex justify-between text-xs text-secondary-600 mt-2">
+            <span>Delivery</span>
+            <span className="text-secondary-900 font-semibold">{formatCurrency(order.deliveryCharge)}</span>
+          </div>
+        )}
+        <div className="border-t border-secondary-100 mt-3 pt-3 flex justify-between">
+          <span className="text-sm font-bold text-secondary-900">Total</span>
+          <span className="text-base font-extrabold text-primary-600">{formatCurrency(order.totalAmount)}</span>
+        </div>
+      </div>
+
+      {/* Actions */}
+      <div className="mx-4 mt-4 space-y-2">
+        <button
+          onClick={() => navigate(`/orders/${order._id}`)}
+          className="hidden"
+        />
+        {isDelivered && isCustomer && (
+          <button
+            onClick={handleReorder}
+            className="w-full py-3.5 rounded-xl bg-primary-500 text-white font-bold text-sm shadow-lg shadow-primary-500/30"
+          >
+            Reorder
+          </button>
+        )}
+        {canCancel && (
+          <button
+            disabled={cancelling}
+            onClick={handleCancel}
+            className="w-full py-3 rounded-xl border-2 border-red-200 text-red-600 font-bold text-sm disabled:opacity-50"
+          >
+            {cancelling ? 'Cancelling…' : 'Cancel Order'}
+          </button>
+        )}
+        {canDownloadInvoice && (
+          <button
+            disabled={downloadingInvoice}
+            onClick={handleDownloadInvoice}
+            className="w-full py-3 rounded-xl border-2 border-secondary-200 text-secondary-800 font-bold text-sm disabled:opacity-50 inline-flex items-center justify-center gap-2"
+          >
+            <ArrowDownTrayIcon className="h-4 w-4" />
+            {downloadingInvoice ? 'Downloading…' : 'Download Invoice'}
+          </button>
+        )}
+        <Link
+          to="/orders"
+          className="block w-full py-3 rounded-xl border-2 border-secondary-200 text-secondary-800 font-bold text-sm text-center"
+        >
+          View Order Details
+        </Link>
       </div>
     </div>
   );
