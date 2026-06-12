@@ -62,33 +62,35 @@ const CreateShop = () => {
     formState: { errors },
   } = useForm({ defaultValues: { businessType: 'retail_store' } });
 
-  /* Min: 600×400. Max: 5 MB. Recommended: 1280×720 (16:9) or 1200×900 (4:3). */
-  const MIN_W = 600;
-  const MIN_H = 400;
+  /* Dimensions are intentionally relaxed — we accept anything reasonable. */
+  const MIN_W = 200;
+  const MIN_H = 200;
   const MAX_BYTES = 5 * 1024 * 1024;
 
   const checkDimensions = (file) =>
-    new Promise((resolve, reject) => {
+    new Promise((resolve) => {
+      // SVG and odd vector/animated formats — skip the raster check entirely.
+      if (!file.type.startsWith('image/') || file.type === 'image/svg+xml') {
+        resolve();
+        return;
+      }
       const url = URL.createObjectURL(file);
       const img = new Image();
       img.onload = () => {
         URL.revokeObjectURL(url);
+        // Only reject obviously tiny images; aspect ratio is no longer enforced.
         if (img.width < MIN_W || img.height < MIN_H) {
-          reject(`Too small (${img.width}×${img.height}px). Minimum ${MIN_W}×${MIN_H}px.`);
-          return;
-        }
-        const ratio = img.width / img.height;
-        if (ratio < 1.2) {
-          reject(`"${file.name}" is portrait/square. Only landscape images (4:3 or 16:9) are allowed for the shop slider.`);
-          return;
-        }
-        if (ratio > 2.4) {
-          reject(`"${file.name}" is too wide. Use 4:3 (1200×900) or 16:9 (1280×720) ratio.`);
-          return;
+          // Soft warning — still accept but tell the user it might look pixelated.
+          console.warn(`"${file.name}" is small (${img.width}×${img.height}px).`);
         }
         resolve();
       };
-      img.onerror = () => reject('Cannot read image.');
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        // Couldn't decode (HEIC, AVIF on older browsers, etc.) — accept anyway,
+        // the backend can still process it via sharp.
+        resolve();
+      };
       img.src = url;
     });
 
@@ -487,7 +489,7 @@ const CreateShop = () => {
                             ) : (
                               <>
                                 <p className="text-sm font-bold text-secondary-700">Select Identity File</p>
-                                <p className="text-[10px] font-bold text-secondary-400 mt-1 uppercase tracking-widest">Image (JPG/PNG) or PDF &lt; 5MB</p>
+                                <p className="text-[10px] font-bold text-secondary-400 mt-1 uppercase tracking-widest">Any image format or PDF · Max 5 MB</p>
                               </>
                             )}
                           </div>
@@ -658,14 +660,12 @@ const CreateShop = () => {
                      </label>
                      <p className="text-xs text-secondary-500 mb-3 font-medium">Clear, bright photos of your exterior and interior boost customer trust significantly.</p>
 
-                     {/* Dimension guidelines */}
+                     {/* Upload guidelines */}
                      <div className="flex flex-wrap gap-2 mb-5">
                        {[
-                         { label: 'Best', value: '1280 × 720 (16:9)', color: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-                         { label: 'Also good', value: '1200 × 900 (4:3)', color: 'bg-primary-50 text-primary-700 border-primary-200' },
-                         { label: 'Minimum', value: '600 × 400 px', color: 'bg-amber-50 text-amber-700 border-amber-200' },
+                         { label: 'Recommended', value: '1280 × 720 or wider', color: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+                         { label: 'Formats', value: 'JPG, JPEG, PNG, WEBP, HEIC, AVIF, GIF, BMP, SVG…', color: 'bg-primary-50 text-primary-700 border-primary-200' },
                          { label: 'Max size', value: '5 MB / image', color: 'bg-secondary-50 text-secondary-600 border-secondary-200' },
-                         { label: 'Ratio', value: 'Landscape only (no portrait)', color: 'bg-rose-50 text-rose-700 border-rose-200' },
                        ].map((spec) => (
                          <span key={spec.label} className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-lg border ${spec.color}`}>
                            <span className="opacity-60">{spec.label}:</span>
@@ -681,9 +681,9 @@ const CreateShop = () => {
                              <PhotoIcon className="h-8 w-8 text-rose-600" />
                            </div>
                            <p className="text-sm font-black text-secondary-800">Add Shop Photos</p>
-                           <p className="text-[10px] font-semibold text-secondary-400 mt-1">Landscape · 1280×720 px recommended · 5 MB max</p>
+                           <p className="text-[10px] font-semibold text-secondary-400 mt-1">Any image format · 5 MB max each</p>
                          </div>
-                         <input type="file" multiple accept="image/*,image/webp" onChange={handleImageChange} className="hidden" />
+                         <input type="file" multiple accept="image/*" onChange={handleImageChange} className="hidden" />
                        </label>
                      </div>
 

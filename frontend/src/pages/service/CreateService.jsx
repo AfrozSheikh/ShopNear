@@ -401,7 +401,7 @@ const CreateService = () => {
                         <PhotoIcon className="h-7 w-7 text-rose-600" />
                       </div>
                       <p className="text-sm font-bold text-secondary-700">Add Service Photos</p>
-                      <p className="text-xs text-secondary-400">JPG / PNG / WEBP · Max 5 MB each</p>
+                      <p className="text-xs text-secondary-400">Any image format · Max 5 MB each</p>
                     </div>
                     <input type="file" accept="image/*" multiple className="hidden" onChange={handleImageChange} />
                   </label>

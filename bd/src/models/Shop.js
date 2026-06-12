@@ -78,8 +78,16 @@ const shopSchema = new mongoose.Schema(
     gstNumber: {
       type: String,
       required: false,
-      unique: true,
-      sparse: true,
+      trim: true,
+      set: (v) => {
+        if (v === null || v === undefined) return undefined;
+        if (typeof v !== 'string') return undefined;
+        const trimmed = v.trim();
+        if (!trimmed) return undefined;
+        const upper = trimmed.toUpperCase();
+        if (upper === 'NULL' || upper === 'UNDEFINED') return undefined;
+        return upper;
+      },
       match: [
         /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/,
         'Please provide a valid GST number',
@@ -234,6 +242,19 @@ shopSchema.index({ status: 1, isActive: 1 });
 shopSchema.index({ 'address.city': 1, 'address.pincode': 1 });
 shopSchema.index({ businessCategory: 1, status: 1 });
 
+// Partial unique index for GST: sparse:true alone still indexes "" (empty string) as a
+// real value, so a second shop saved with gstNumber:"" hit a duplicate-key error.
+// partialFilterExpression excludes null/undefined AND empty strings.
+shopSchema.index(
+  { gstNumber: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      gstNumber: { $type: 'string', $gt: '' },
+    },
+  }
+);
+
 // Virtual for products
 shopSchema.virtual('products', {
   ref: 'Product',
@@ -253,6 +274,23 @@ shopSchema.virtual('services', {
   ref: 'Service',
   localField: '_id',
   foreignField: 'shop',
+});
+
+// Defense in depth: if anything slipped past the setter (legacy data, Object.assign with
+// a raw "" string), unset gstNumber before validate so the regex doesn't fire and the
+// partial unique index doesn't see an empty string.
+shopSchema.pre('validate', function (next) {
+  if (typeof this.gstNumber === 'string') {
+    const trimmed = this.gstNumber.trim().toUpperCase();
+    if (!trimmed || trimmed === 'NULL' || trimmed === 'UNDEFINED') {
+      this.gstNumber = undefined;
+    } else {
+      this.gstNumber = trimmed;
+    }
+  } else if (this.gstNumber === null) {
+    this.gstNumber = undefined;
+  }
+  next();
 });
 
 // Pre-save middleware to generate full address

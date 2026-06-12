@@ -31,6 +31,30 @@ async function createIndexes() {
     await Shop.collection.createIndex({ status: 1, isActive: 1 });
     await Shop.collection.createIndex({ owner: 1 });
     await Shop.collection.createIndex({ businessCategory: 1 });
+
+    // Migrate legacy GST index: old sparse:true index could not skip empty strings,
+    // so a second shop saved with gstNumber:"" hit a duplicate-key error. Replace it
+    // with a partial unique index that only enforces uniqueness on non-empty strings.
+    try {
+      await Shop.collection.dropIndex('gstNumber_1');
+      console.log('  ↳ Dropped legacy gstNumber_1 sparse index');
+    } catch (error) {
+      if (error.codeName !== 'IndexNotFound') throw error;
+    }
+    const gstCleanup = await Shop.collection.updateMany(
+      { gstNumber: { $in: ['', null] } },
+      { $unset: { gstNumber: '' } }
+    );
+    if (gstCleanup.modifiedCount > 0) {
+      console.log(`  ↳ Cleaned empty gstNumber on ${gstCleanup.modifiedCount} legacy shop(s)`);
+    }
+    await Shop.collection.createIndex(
+      { gstNumber: 1 },
+      {
+        unique: true,
+        partialFilterExpression: { gstNumber: { $type: 'string', $gt: '' } },
+      }
+    );
     console.log('✓ Shop indexes created');
 
     // Product indexes

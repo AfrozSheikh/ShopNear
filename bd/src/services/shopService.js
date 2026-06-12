@@ -13,6 +13,14 @@ import AuditLog from '../models/AuditLog.js';
 import mongoose from 'mongoose';
 import productProjectionService from './projections/productProjectionService.js';
 
+const normalizeGstNumber = (value) => {
+  if (value === null || value === undefined) return undefined;
+  if (typeof value !== 'string') return undefined;
+  const upper = value.trim().toUpperCase();
+  if (!upper || upper === 'NULL' || upper === 'UNDEFINED') return undefined;
+  return upper;
+};
+
 class ShopService {
   // Create a new shop
   async createShop(ownerId, shopData) {
@@ -31,15 +39,17 @@ class ShopService {
         throw new AppError('Only shop owners can create shops', 403);
       }
 
-      // Normalize empty string to undefined so sparse unique index is not violated
-      if (!shopData.gstNumber) delete shopData.gstNumber;
-
-      // Check GST uniqueness only when provided
-      if (shopData.gstNumber) {
-        const existingShop = await Shop.findOne({ gstNumber: shopData.gstNumber });
+      // Normalize empty/whitespace/"null"/"undefined" → undefined so the partial unique
+      // index does not see "" as a real value.
+      const normalizedGst = normalizeGstNumber(shopData.gstNumber);
+      if (normalizedGst) {
+        shopData.gstNumber = normalizedGst;
+        const existingShop = await Shop.findOne({ gstNumber: normalizedGst }).lean();
         if (existingShop) {
           throw new AppError('Shop with this GST number already exists', 400);
         }
+      } else {
+        delete shopData.gstNumber;
       }
 
       // Get coordinates if not provided
@@ -162,10 +172,27 @@ class ShopService {
         }
       }
 
-      // Normalize empty GST string — sparse unique index only skips null/undefined, not ""
-      if ('gstNumber' in updateData && !updateData.gstNumber) {
-        shop.gstNumber = undefined;
-        delete updateData.gstNumber;
+      // Normalize gstNumber on update. If client sent an empty/falsy value, unset the
+      // field on the document. If they sent a real GST, verify uniqueness against
+      // OTHER shops before saving (otherwise the partial unique index would throw a
+      // generic dup-key error).
+      if ('gstNumber' in updateData) {
+        const normalizedGst = normalizeGstNumber(updateData.gstNumber);
+        if (normalizedGst) {
+          if (shop.gstNumber !== normalizedGst) {
+            const clash = await Shop.findOne({
+              gstNumber: normalizedGst,
+              _id: { $ne: shop._id },
+            }).lean();
+            if (clash) {
+              throw new AppError('Shop with this GST number already exists', 400);
+            }
+          }
+          updateData.gstNumber = normalizedGst;
+        } else {
+          shop.gstNumber = undefined;
+          delete updateData.gstNumber;
+        }
       }
 
       // Update shop

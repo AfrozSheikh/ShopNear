@@ -774,7 +774,7 @@ const EditShop = () => {
                           Click to upload or drag and drop
                         </p>
                         <p className="text-xs text-secondary-400 mt-1">
-                          PNG, JPG up to 5MB each
+                          Any image format · Up to 5 MB each
                         </p>
                       </div>
                       <input
