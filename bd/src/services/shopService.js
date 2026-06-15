@@ -195,6 +195,22 @@ class ShopService {
         }
       }
 
+      // Merge existing images to keep and new images
+      if ('existingImages' in updateData || 'images' in updateData) {
+        const keepIds = updateData.existingImages || [];
+        const existingToKeep = (shop.images || []).filter(img => keepIds.includes(img._id.toString()));
+        const newImages = updateData.images || [];
+        
+        const combinedImages = [...existingToKeep, ...newImages];
+        // Ensure only the first image is marked as primary
+        combinedImages.forEach((img, idx) => {
+          img.isPrimary = idx === 0;
+        });
+        
+        updateData.images = combinedImages;
+        delete updateData.existingImages;
+      }
+
       // Update shop
       Object.assign(shop, updateData);
       await shop.save({ session });

@@ -12,6 +12,7 @@ import {
   WrenchScrewdriverIcon,
   PlusCircleIcon,
   GlobeAltIcon,
+  ShoppingBagIcon,
 } from '@heroicons/react/24/outline';
 import { useAuth } from '../../context/AuthContext';
 import { useShopPendingSummary } from '../../hooks/useShopPendingSummary';
