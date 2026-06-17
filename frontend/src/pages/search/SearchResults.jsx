@@ -319,7 +319,7 @@ const SearchResults = () => {
       {/* ═══════════════════════════════════════════════════════════
            PREMIUM SEARCH HEADER
          ═══════════════════════════════════════════════════════════ */}
-      <div className="bg-white border-b border-secondary-100 sticky top-16 z-40 shadow-sm">
+      <div className="bg-white/95 backdrop-blur-md border-b border-secondary-100 sticky top-16 z-40 shadow-sm w-full">
         <div className="container-custom py-4">
           <form onSubmit={handleSearch} className="relative group">
             <div className="absolute -inset-1 bg-gradient-to-r from-primary-500/10 via-purple-500/10 to-pink-500/10 rounded-2xl blur-lg opacity-0 group-focus-within:opacity-100 transition-opacity duration-500" />

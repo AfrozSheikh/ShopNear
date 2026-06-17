@@ -6,6 +6,9 @@ import {
   MagnifyingGlassIcon, WrenchScrewdriverIcon, ClockIcon,
   ChevronLeftIcon, ChevronRightIcon, CheckBadgeIcon,
   ShoppingCartIcon, CubeTransparentIcon,
+  HeartIcon, ClipboardDocumentListIcon, Bars3Icon, XMarkIcon,
+  UserIcon, Cog6ToothIcon, ArrowRightOnRectangleIcon, CalendarDaysIcon,
+  ChevronDownIcon,
 } from '@heroicons/react/24/outline';
 import { StarIcon as StarSolid } from '@heroicons/react/24/solid';
 import {
@@ -257,210 +260,102 @@ const Reveal = ({ children, delay = 0, className = '' }) => {
   );
 };
 
-/* ─── Hero slider ───────────────────────────────────────────────── */
-const HeroSlider = ({ navigate, location, getCurrentLocation }) => {
+/* ─── Posters Slider ────────────────────────────────────────────── */
+const PosterSlider = ({ slides, navigate }) => {
   const [active, setActive] = useState(0);
-  const [dir, setDir]       = useState(1);
-  const [paused, setPaused] = useState(false);
-  const autoRef = useRef(null);
-  const dragX   = useRef(null);
-
-  const goTo = useCallback((i, d) => {
-    setDir(d ?? (i > active ? 1 : -1));
-    setActive(i);
-  }, [active]);
-
-  const next = useCallback(() => goTo((active + 1) % HERO_SLIDES.length, 1),  [active, goTo]);
-  const prev = useCallback(() => goTo((active - 1 + HERO_SLIDES.length) % HERO_SLIDES.length, -1), [active, goTo]);
 
   useEffect(() => {
-    clearInterval(autoRef.current);
-    if (!paused) autoRef.current = setInterval(next, 5500);
-    return () => clearInterval(autoRef.current);
-  }, [paused, next]);
+    if (!slides || slides.length === 0) return;
+    setActive((prev) => (prev >= slides.length ? 0 : prev));
 
-  const slide = HERO_SLIDES[active];
+    const timer = setInterval(() => {
+      setActive((prev) => (prev + 1) % slides.length);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [slides]);
+
+  if (!slides || slides.length === 0) {
+    return (
+      <div className="w-full h-48 sm:h-56 md:h-64 rounded-2xl animate-pulse bg-secondary-100 border border-secondary-100 flex items-center justify-center">
+        <span className="text-secondary-400 text-xs font-semibold">Loading featured banners...</span>
+      </div>
+    );
+  }
 
   return (
-    <div
-      className="relative overflow-hidden select-none"
-      style={{ minHeight: 580 }}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onPointerDown={(e) => { dragX.current = e.clientX; }}
-      onPointerUp={(e) => {
-        if (dragX.current === null) return;
-        const diff = dragX.current - e.clientX;
-        if (Math.abs(diff) > 50) diff > 0 ? next() : prev();
-        dragX.current = null;
-      }}
-    >
-      {/* ── Slides ─────────────────────────────────────────────── */}
-      <AnimatePresence initial={false} custom={dir} mode="popLayout">
-        <motion.div
-          key={active}
-          custom={dir}
-          variants={{
-            enter: (d) => ({ x: `${d * 100}%` }),
-            center: { x: 0 },
-            exit: (d) => ({ x: `${-d * 100}%` }),
-          }}
-          initial="enter" animate="center" exit="exit"
-          transition={{ type: 'tween', ease: [0.4, 0, 0.2, 1], duration: 0.52 }}
-          className="absolute inset-0"
-          style={{ background: `linear-gradient(150deg, ${slide.bg1} 0%, ${slide.bg2} 100%)` }}
-        >
-          {/* Ambient glow */}
-          <div className="absolute inset-0 overflow-hidden pointer-events-none">
-            <div className="absolute -top-40 -right-40 w-[700px] h-[700px] rounded-full opacity-20"
-              style={{ background: `radial-gradient(circle, ${slide.glow1} 0%, transparent 65%)` }} />
-            <div className="absolute -bottom-40 -left-20 w-[500px] h-[500px] rounded-full opacity-15"
-              style={{ background: `radial-gradient(circle, ${slide.glow2} 0%, transparent 65%)` }} />
-            {/* Subtle grid pattern */}
-            <div className="absolute inset-0 opacity-[0.04]"
-              style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)', backgroundSize: '60px 60px' }} />
-          </div>
+    <div className="relative w-full rounded-2xl overflow-hidden shadow-lg border border-secondary-100 bg-secondary-900 group">
+      <div className="relative h-64 sm:h-72 md:h-80 w-full overflow-hidden">
+        {slides.map((slide, i) => (
+          <div
+            key={slide.id}
+            className={`absolute inset-0 transition-opacity duration-700 ease-in-out flex flex-col justify-end p-6 md:p-8 ${
+              i === active ? 'opacity-100 z-10' : 'opacity-0 z-0'
+            }`}
+          >
+            {/* Background Image */}
+            <div className="absolute inset-0 bg-cover bg-center transition-transform duration-[4500ms]" style={{ backgroundImage: `url(${getImgUrl(slide.image)})`, transform: i === active ? 'scale(1.05)' : 'scale(1.0)' }}>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/50 to-black/25" />
+            </div>
 
-          {/* ── Main content ──────────────────────────────────── */}
-          <div className="container-custom relative z-10 h-full flex items-center py-14 md:py-0" style={{ minHeight: 580 }}>
-            <div className="flex items-center justify-between w-full gap-8">
-
-              {/* Left: text */}
-              <div className="flex-1 max-w-xl">
-                <motion.div
-                  initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.15, duration: 0.4 }}
-                  className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest mb-5"
-                  style={{ backgroundColor: `${slide.accent}18`, border: `1px solid ${slide.accent}35`, color: slide.accent }}
-                >
-                  <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: slide.accent }} />
-                  {slide.badge}
-                </motion.div>
-
-                <motion.h1
-                  initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.2, duration: 0.45 }}
-                  className="text-4xl sm:text-5xl md:text-6xl font-extrabold leading-[1.1] tracking-tight text-white mb-4"
-                >
-                  {slide.titleLine1}
-                  <br />
-                  <span style={{ color: slide.accent }}>{slide.titleLine2}</span>
-                </motion.h1>
-
-                <motion.p
-                  initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.26, duration: 0.4 }}
-                  className="text-white/60 text-lg leading-relaxed mb-6"
-                >
-                  {slide.subtitle}
-                </motion.p>
-
-                {/* Stat pills */}
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.32, duration: 0.38 }}
-                  className="flex flex-wrap gap-2 mb-8"
-                >
-                  {slide.stats.map((s) => (
-                    <span key={s} className="px-3 py-1 rounded-full text-xs font-semibold text-white/70 bg-white/10 border border-white/15 backdrop-blur-sm">
-                      {s}
-                    </span>
-                  ))}
-                </motion.div>
-
-                {/* CTA */}
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.38, duration: 0.35 }}
-                  className="flex flex-wrap items-center gap-3"
-                >
-                  <button
-                    onClick={() => navigate(slide.link)}
-                    className="group inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl font-bold text-white text-base shadow-xl transition-all duration-200 hover:gap-3 hover:shadow-2xl"
-                    style={{ background: `linear-gradient(135deg, ${slide.btnFrom}, ${slide.btnTo})`, boxShadow: `0 16px 40px ${slide.btnFrom}55` }}
-                  >
-                    {slide.cta}
-                    <ArrowRightIcon className="h-5 w-5 transition-transform group-hover:translate-x-0.5" />
-                  </button>
-
-                  {/* Location shortcut */}
-                  {!location && (
-                    <button
-                      onClick={getCurrentLocation}
-                      className="inline-flex items-center gap-2 px-4 py-3.5 rounded-2xl font-semibold text-sm text-white/70 border border-white/15 bg-white/8 hover:bg-white/15 transition-all"
-                    >
-                      <FaLocationDot size={13} /> Enable Location
-                    </button>
-                  )}
-                  {location && (
-                    <span className="inline-flex items-center gap-1.5 text-sm text-white/50 font-medium">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                      Location active
-                    </span>
-                  )}
-                </motion.div>
-              </div>
-
-              {/* Right: icon mosaic — desktop only */}
-              <div className="hidden lg:grid grid-cols-3 gap-3 flex-shrink-0">
-                {slide.icons.map(({ Icon, color, label }, i) => (
-                  <motion.div
-                    key={`${active}-${i}`}
-                    initial={{ opacity: 0, y: 20, scale: 0.82 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    transition={{ delay: 0.18 + i * 0.055, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                    className="flex flex-col items-center gap-1.5 px-4 py-4 rounded-2xl backdrop-blur-sm cursor-pointer hover:scale-105 transition-transform duration-200"
-                    style={{ backgroundColor: `${color}12`, border: `1px solid ${color}25` }}
-                    onClick={() => navigate(slide.link)}
-                  >
-                    <Icon size={24} style={{ color }} />
-                    <span className="text-[10px] font-semibold text-white/55 whitespace-nowrap">{label}</span>
-                  </motion.div>
-                ))}
-              </div>
-
+            {/* Poster Details */}
+            <div className="relative z-20 max-w-xl text-white">
+              <span
+                className="inline-block px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider mb-2.5 shadow-sm"
+                style={{ backgroundColor: `${slide.color}25`, border: `1px solid ${slide.color}`, color: slide.color }}
+              >
+                {slide.tag}
+              </span>
+              <h3 className="text-xl sm:text-2xl md:text-3xl font-black text-white tracking-tight leading-tight mb-2 truncate">
+                {slide.title}
+              </h3>
+              <p className="text-secondary-200 text-xs sm:text-sm leading-relaxed mb-4 font-medium max-w-lg line-clamp-2">
+                {slide.subtitle}
+              </p>
+              <button
+                onClick={() => navigate(slide.link)}
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-bold text-white shadow-md hover:scale-105 transition-all duration-200"
+                style={{ backgroundColor: slide.color }}
+              >
+                {slide.cta} <ArrowRightIcon className="h-4 w-4" />
+              </button>
             </div>
           </div>
-        </motion.div>
-      </AnimatePresence>
-
-      {/* ── Arrow nav ─────────────────────────────────────────── */}
-      <button onClick={prev} aria-label="Previous"
-        className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 flex items-center justify-center transition-all duration-200 shadow-lg">
-        <ChevronLeftIcon className="h-5 w-5 text-white" />
-      </button>
-      <button onClick={next} aria-label="Next"
-        className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 flex items-center justify-center transition-all duration-200 shadow-lg">
-        <ChevronRightIcon className="h-5 w-5 text-white" />
-      </button>
-
-      {/* ── Slide dots ────────────────────────────────────────── */}
-      <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
-        {HERO_SLIDES.map((s, i) => (
-          <button key={i} onClick={() => goTo(i)}
-            className="rounded-full transition-all duration-350"
-            style={{
-              height: 6,
-              width: i === active ? 28 : 6,
-              backgroundColor: i === active ? HERO_SLIDES[active].accent : 'rgba(255,255,255,0.3)',
-            }}
-          />
         ))}
+
+        {/* Swipe arrow controls */}
+        {slides.length > 1 && (
+          <>
+            <button
+              onClick={() => setActive((prev) => (prev - 1 + slides.length) % slides.length)}
+              className="absolute left-3 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md text-white opacity-0 group-hover:opacity-100 transition-opacity"
+            >
+              <ChevronLeftIcon className="h-5 w-5" />
+            </button>
+            <button
+              onClick={() => setActive((prev) => (prev + 1) % slides.length)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md text-white opacity-0 group-hover:opacity-100 transition-opacity"
+            >
+              <ChevronRightIcon className="h-5 w-5" />
+            </button>
+          </>
+        )}
       </div>
 
-      {/* ── Slide labels (top-right corner) ───────────────────── */}
-      <div className="absolute top-5 right-5 z-20 flex gap-1.5">
-        {HERO_SLIDES.map((s, i) => (
-          <button key={i} onClick={() => goTo(i)}
-            className="px-3 py-1 rounded-full text-[11px] font-bold transition-all duration-200"
-            style={i === active
-              ? { backgroundColor: HERO_SLIDES[active].accent, color: '#000', opacity: 1 }
-              : { backgroundColor: 'rgba(255,255,255,0.12)', color: 'rgba(255,255,255,0.55)', border: '1px solid rgba(255,255,255,0.15)' }
-            }>
-            {s.badge.split(' ')[0]}
-          </button>
-        ))}
-      </div>
+      {/* Slide Indicators: dots below */}
+      {slides.length > 1 && (
+        <div className="flex justify-center items-center gap-2 py-3.5 bg-white border-t border-secondary-50">
+          {slides.map((_, i) => (
+            <button
+              key={i}
+              onClick={() => setActive(i)}
+              className={`h-2.5 rounded-full transition-all duration-300 ${
+                i === active ? 'w-6 bg-primary-500' : 'w-2.5 bg-secondary-200 hover:bg-secondary-300'
+              }`}
+              aria-label={`Go to slide ${i + 1}`}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 };
@@ -580,76 +475,108 @@ const SvcCard = ({ service, navigate }) => {
    HOME PAGE
    ════════════════════════════════════════════════════════════════ */
 export default function Home() {
-  const { location, getCurrentLocation } = useLocation();
+  const { location, getCurrentLocation, loading: locationLoading } = useLocation();
   const { user, isAuthenticated } = useAuth();
   const { addToCart } = useCart();
   const navigate = useNavigate();
-  const [shops, setShops]         = useState([]);
+  const [popularShops, setPopularShops] = useState([]);
+  const [allShops, setAllShops]         = useState([]);
   const [services, setServices]   = useState([]);
   const [serviceCategories, setServiceCategories] = useState([]);
-  const [shopsL, setShopsL]       = useState(false);
+  const [popularShopsL, setPopularShopsL] = useState(false);
+  const [allShopsL, setAllShopsL]       = useState(true);
   const [svcsL, setSvcsL]         = useState(true);
   const [featuredProducts, setFeaturedProducts] = useState([]);
   const [productsLoading, setProductsLoading] = useState(false);
-  const [categories, setCategories] = useState([]);
-  const [categoriesLoading, setCategoriesLoading] = useState(true);
   const [dealProducts, setDealProducts] = useState([]);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const { logout } = useAuth();
+  const { getCartCount } = useCart();
+  const cartCount = getCartCount();
 
-  useEffect(() => {
-    setCategoriesLoading(true);
-    Promise.all([
-      publicCatalogApi.getCategories({ isActive: true }).catch(() => ({ data: { categories: [] } })),
-      productsApi.getAllProducts({ limit: 250 }).catch(() => ({ data: { products: [] } }))
-    ]).then(([catRes, prodRes]) => {
-      const allCats = catRes.data?.categories || [];
-      const products = prodRes.data?.products || [];
-      
-      const activeIdsOrNames = new Set();
-      products.forEach(p => {
-        if (p.meta?.catalogCategoryId) {
-          const catId = typeof p.meta.catalogCategoryId === 'object'
-            ? p.meta.catalogCategoryId._id
-            : p.meta.catalogCategoryId;
-          if (catId) activeIdsOrNames.add(String(catId));
-        }
-        if (p.category) {
-          activeIdsOrNames.add(p.category.toLowerCase());
-        }
+  const handleSearch = (e) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      navigate(`/search?q=${encodeURIComponent(searchQuery)}`);
+    } else {
+      navigate('/search');
+    }
+  };
+
+  const locationLabel = location?.address
+    ? location.address
+    : location ? `${location.lat.toFixed(4)}, ${location.lng.toFixed(4)}`
+    : 'Set your location';
+
+  // Dynamic slides for the posters slider from the database shops and services
+  const sliderSlides = React.useMemo(() => {
+    const slides = [];
+
+    // Add first 3 shops if available
+    allShops.slice(0, 3).forEach((shop) => {
+      const catLabel = getCategoryLabel(shop.businessCategory);
+      slides.push({
+        id: `shop_${shop._id}`,
+        title: shop.name,
+        subtitle: shop.description || `Explore quality products and check live stock nearby.`,
+        tag: catLabel || 'Partner Shop',
+        cta: 'Visit Shop',
+        link: `/shops/${shop._id}`,
+        image: shop.images?.[0]?.url || '',
+        color: '#f97316', // Shop Near branding orange color
       });
-      
-      const filtered = allCats.filter(cat => {
-        const matchesId = activeIdsOrNames.has(String(cat._id));
-        const matchesName = activeIdsOrNames.has(cat.name.toLowerCase()) || 
-                            activeIdsOrNames.has(cat.slug?.toLowerCase());
-        return matchesId || matchesName;
-      });
-      
-      const mapped = filtered.map(cat => {
-        const styles = getCategoryStyles(cat.name);
-        return {
-          id: cat._id,
-          value: cat._id,
-          label: cat.name,
-          Icon: styles.Icon,
-          color: styles.color
-        };
-      });
-      
-      if (mapped.length === 0) {
-        const staticMapped = PRODUCT_CAT_LIST.filter(staticCat => {
-          return activeIdsOrNames.has(staticCat.value.toLowerCase());
-        });
-        setCategories(staticMapped.length > 0 ? staticMapped : PRODUCT_CAT_LIST);
-      } else {
-        setCategories(mapped);
-      }
-    }).catch(err => {
-      console.error("Failed to load dynamic categories", err);
-      setCategories(PRODUCT_CAT_LIST);
-    }).finally(() => {
-      setCategoriesLoading(false);
     });
-  }, []);
+
+    // Add first 3 services if available
+    services.slice(0, 3).forEach((service) => {
+      const meta = SVC_META[service.categoryDetails?.icon || service.category] || SVC_META.other;
+      slides.push({
+        id: `service_${service._id}`,
+        title: service.name,
+        subtitle: service.description || `Book a slot for ${service.name}. Base price at only ₹${service.basePrice}.`,
+        tag: meta.label || 'Professional Service',
+        cta: 'Book Now',
+        link: `/services/${service._id}`,
+        image: service.images?.[0]?.url || '',
+        color: '#3b82f6', // Service blue color
+      });
+    });
+
+    return slides;
+  }, [allShops, services]);
+
+  // Group database shops dynamically into homepage category groups (without hardcoding anything)
+  const categories = React.useMemo(() => {
+    return HOMEPAGE_CATEGORY_GROUPS
+      .map((group) => {
+        // Filter shops belonging to this category group
+        const matchingShops = allShops.filter((s) => group.categories.includes(s.businessCategory));
+        const Icon = CAT_ICONS[group.value] || FaStore;
+        
+        // Define style matching group value
+        let color = 'text-secondary-500 bg-secondary-50 border-secondary-100 hover:bg-secondary-100';
+        if (group.value === 'essentials') color = 'text-emerald-500 bg-emerald-50 border-emerald-100 hover:bg-emerald-100';
+        else if (group.value === 'electronics_mobile') color = 'text-blue-500 bg-blue-50 border-blue-100 hover:bg-blue-100';
+        else if (group.value === 'fashion_lifestyle') color = 'text-purple-500 bg-purple-50 border-purple-100 hover:bg-purple-100';
+        else if (group.value === 'health_wellness') color = 'text-rose-500 bg-rose-50 border-rose-100 hover:bg-rose-100';
+        else if (group.value === 'baby_kids') color = 'text-pink-500 bg-pink-50 border-pink-100 hover:bg-pink-100';
+        else if (group.value === 'food_drink') color = 'text-orange-500 bg-orange-50 border-orange-100 hover:bg-orange-100';
+        else if (group.value === 'beauty_salon') color = 'text-fuchsia-500 bg-fuchsia-50 border-fuchsia-100 hover:bg-fuchsia-100';
+        else if (group.value === 'books_stationery') color = 'text-indigo-500 bg-indigo-50 border-indigo-100 hover:bg-indigo-100';
+        else if (group.value === 'home_hardware') color = 'text-slate-500 bg-slate-50 border-slate-100 hover:bg-slate-100';
+        else if (group.value === 'speciality') color = 'text-lime-500 bg-lime-50 border-lime-100 hover:bg-lime-100';
+
+        return {
+          value: group.value,
+          label: group.label,
+          Icon,
+          color,
+          count: matchingShops.length
+        };
+      })
+      .filter((g) => g.count >= 1);
+  }, [allShops]);
 
   useEffect(() => {
     const discounted = featuredProducts.filter(p => p.mrp > p.price);
@@ -672,12 +599,22 @@ export default function Home() {
   };
 
   useEffect(() => {
-    if (!location) return;
-    setShopsL(true);
-    shopsApi.searchNearbyShops({ lat: location.lat, lng: location.lng, radius: 10, limit: 12 })
-      .then((r) => setShops(r.data?.shops || []))
+    const queryCoords = location || { lat: 28.6139, lng: 77.2090 };
+    const radius = location ? 15 : 10000;
+
+    // Fetch popular shops (closest to location first, which is default for searchNearbyShops when radius is applied)
+    setPopularShopsL(true);
+    shopsApi.searchNearbyShops({ lat: queryCoords.lat, lng: queryCoords.lng, radius, sortBy: 'distance', limit: 12 })
+      .then((r) => setPopularShops(r.data?.shops || []))
       .catch(() => {})
-      .finally(() => setShopsL(false));
+      .finally(() => setPopularShopsL(false));
+
+    // Fetch general shops/partners sorted by rating
+    setAllShopsL(true);
+    shopsApi.searchNearbyShops({ lat: queryCoords.lat, lng: queryCoords.lng, radius, sortBy: 'rating', limit: 12 })
+      .then((r) => setAllShops(r.data?.shops || []))
+      .catch(() => {})
+      .finally(() => setAllShopsL(false));
   }, [location]);
 
   useEffect(() => {
@@ -710,570 +647,588 @@ export default function Home() {
       .finally(() => {
         setProductsLoading(false);
       });
-  }, [location]);  return (
-    <div className="min-h-screen bg-white">
+  }, [location]);
 
-      {/* ═══════════════════════════════════════════════════════════
-          HERO SLIDER
-          ═══════════════════════════════════════════════════════════ */}
-      <HeroSlider navigate={navigate} location={location} getCurrentLocation={getCurrentLocation} />
+  // Cleaned up shoes products effect as the Shoes row section is removed
 
-      {/* ═══════════════════════════════════════════════════════════
-          SHOPPING TRUST BADGES
-          ═══════════════════════════════════════════════════════════ */}
-      <section className="py-5 bg-secondary-50 border-b border-secondary-100">
-        <div className="container-custom">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {[
-              { Icon: FaTruck, title: 'Express Delivery', desc: 'Arrives within 4 hours', color: 'text-emerald-500 bg-emerald-50' },
-              { Icon: FaBagShopping, title: 'Free Shipping', desc: 'On orders above ₹499', color: 'text-blue-500 bg-blue-50' },
-              { Icon: FaCartShopping, title: 'Secure Payment', desc: '100% safe SSL checkout', color: 'text-purple-500 bg-purple-50' },
-              { Icon: BuildingStorefrontIcon, title: 'Verified Shops', desc: 'Neighbourhood partner stores', color: 'text-amber-500 bg-amber-50' },
-            ].map(({ Icon, title, desc, color }, i) => (
-              <Reveal key={title} delay={i * 0.05} className="flex items-center gap-3 p-3.5 bg-white rounded-2xl border border-secondary-100 shadow-sm hover:shadow-md transition-all duration-300">
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${color}`}>
-                  <Icon className="h-5 w-5" />
+  return (
+    <div className="min-h-screen bg-slate-50/50 pb-12">
+      {/* ─── STICKY HEADER MATCHING SKETCH ─────────────────────────── */}
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-secondary-100 shadow-xs transition-all duration-300">
+        <div className="container-custom py-3 flex flex-col gap-3">
+          {/* Row 1: Logo, Name & Location button (Left) + Services Switch (Right) */}
+          <div className="flex justify-between items-center gap-2">
+            <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
+              <Link to="/" className="flex items-center gap-1.5 select-none group shrink-0">
+                <div className="rounded-xl overflow-hidden shadow-xs border border-secondary-150">
+                  <img src="/shopnear-logo.png" alt="ShopNear Logo" className="h-7 w-7 object-cover group-hover:scale-105 transition-transform" />
                 </div>
-                <div>
-                  <h4 className="font-extrabold text-secondary-900 text-xs sm:text-sm">{title}</h4>
-                  <p className="text-secondary-400 text-[10px] sm:text-xs mt-0.5">{desc}</p>
-                </div>
-              </Reveal>
-            ))}
+                <span className="text-base sm:text-lg font-black text-secondary-900 tracking-tight">
+                  Shop<span className="text-primary-500">Near</span>
+                </span>
+              </Link>
+
+              {/* Location button next to the logo & name */}
+              <button
+                onClick={getCurrentLocation}
+                disabled={locationLoading}
+                className="flex items-center gap-1 text-[10px] sm:text-xs text-secondary-600 font-bold select-none bg-secondary-100 hover:bg-secondary-200 border border-secondary-200 px-2.5 py-1 rounded-full transition-all cursor-pointer truncate max-w-[150px] sm:max-w-[300px]"
+              >
+                <MapPinIcon className={`h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0 ${location ? 'text-primary-500' : 'text-secondary-400'}`} />
+                <span className="truncate">
+                  {locationLoading ? 'Detecting…' : locationLabel}
+                </span>
+                <ChevronDownIcon className="h-2.5 w-2.5 text-secondary-500 shrink-0" />
+              </button>
+            </div>
+
+            {/* "Services" pill switch */}
+            <Link
+              to="/services"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider text-primary-700 bg-primary-50 hover:bg-primary-100 border border-primary-200 shadow-xs active:scale-95 transition-all shrink-0"
+            >
+              <WrenchScrewdriverIcon className="h-3 w-3" />
+              Services
+            </Link>
+          </div>
+
+          {/* Row 2: Search Box & 3 Right Icons */}
+          <div className="flex items-center gap-3">
+            {/* Search Input Box */}
+            <form onSubmit={handleSearch} className="flex-1 relative">
+              <input
+                type="text"
+                placeholder="Search products, shops, categories..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full bg-secondary-50 border border-secondary-200 rounded-2xl pl-11 pr-4 py-2.5 text-sm placeholder:text-secondary-400 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:bg-white transition-all shadow-inner"
+              />
+              <MagnifyingGlassIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 h-5 w-5 text-secondary-400" />
+            </form>
+
+            {/* Icons list: Heart, Checklist, Hamburger Menu */}
+            <div className="flex items-center gap-1.5">
+              {/* Favorites (Heart) */}
+              <button
+                onClick={() => navigate(isAuthenticated ? '/favorites' : '/login')}
+                className="p-2 rounded-xl text-secondary-600 hover:text-rose-500 hover:bg-rose-50 transition-colors"
+                aria-label="Favorites"
+              >
+                <HeartIcon className="h-6 w-6" />
+              </button>
+
+              {/* Orders/Checklist */}
+              <button
+                onClick={() => navigate(isAuthenticated ? '/orders' : '/login')}
+                className="p-2 rounded-xl text-secondary-600 hover:text-emerald-600 hover:bg-emerald-50 transition-colors"
+                aria-label="My Orders"
+              >
+                <ClipboardDocumentListIcon className="h-6 w-6" />
+              </button>
+
+              {/* Hamburger Menu (Menu) */}
+              <button
+                onClick={() => setDrawerOpen(true)}
+                className="p-2 rounded-xl text-secondary-600 hover:text-primary-600 hover:bg-primary-50 transition-colors"
+                aria-label="Menu"
+              >
+                <Bars3Icon className="h-6 w-6" />
+              </button>
+            </div>
           </div>
         </div>
-      </section>
+      </header>
 
-      {/* ═══════════════════════════════════════════════════════════
-          SHOP BY CATEGORY
-          ═══════════════════════════════════════════════════════════ */}
-      <section className="py-8 bg-white border-b border-secondary-100">
-        <div className="container-custom">
-          <Reveal className="mb-6">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-semibold uppercase tracking-wider mb-1.5">
-              <FaBagShopping size={11} /> Departments
-            </span>
-            <h2 className="text-2xl font-extrabold text-secondary-900 tracking-tight">Shop by Category</h2>
-          </Reveal>
-          
-          {categoriesLoading ? (
-            <div className="grid grid-cols-4 sm:grid-cols-8 gap-4">
-              {Array.from({ length: 8 }).map((_, i) => (
-                <div key={i} className="flex flex-col items-center gap-2 animate-pulse">
-                  <div className="w-14 h-14 rounded-full bg-secondary-100" />
-                  <div className="h-3 bg-secondary-100 rounded w-16" />
+      {/* ─── NAVIGATION DRAWER ──────────────────────────────────────── */}
+      <AnimatePresence>
+        {drawerOpen && (
+          <div className="fixed inset-0 z-50 overflow-hidden">
+            {/* Backdrop */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setDrawerOpen(false)}
+              className="absolute inset-0 bg-black/50 backdrop-blur-xs transition-opacity"
+            />
+
+            {/* Sliding Panel */}
+            <div className="absolute inset-y-0 right-0 max-w-full flex pl-10">
+              <motion.div
+                initial={{ x: '100%' }}
+                animate={{ x: 0 }}
+                exit={{ x: '100%' }}
+                transition={{ type: 'spring', damping: 25, stiffness: 220 }}
+                className="w-screen max-w-md bg-white shadow-2xl flex flex-col h-full overflow-y-auto"
+              >
+                {/* Drawer Header */}
+                <div className="px-6 py-5 border-b border-secondary-100 flex items-center justify-between bg-secondary-50/50">
+                  <div className="flex items-center gap-2">
+                    <img src="/shopnear-logo.png" alt="ShopNear Logo" className="h-7 w-7 object-cover" />
+                    <span className="text-lg font-black text-secondary-900 tracking-tight">ShopNear Menu</span>
+                  </div>
+                  <button
+                    onClick={() => setDrawerOpen(false)}
+                    className="p-2 rounded-xl text-secondary-500 hover:text-secondary-700 hover:bg-secondary-100 transition-colors"
+                  >
+                    <XMarkIcon className="h-5 w-5" />
+                  </button>
+                </div>
+
+                {/* Drawer Content */}
+                <div className="flex-1 py-6 px-6 space-y-6">
+                  {isAuthenticated ? (
+                    <>
+                      {/* Authenticated User Block */}
+                      <div className="p-4 bg-gradient-to-br from-primary-500/10 to-primary-600/5 border border-primary-100 rounded-2xl flex items-center gap-3">
+                        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white text-base font-black shadow-md">
+                          {user?.fullName?.charAt(0)?.toUpperCase() || 'U'}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-sm font-extrabold text-secondary-900 truncate">{user?.fullName}</p>
+                          <p className="text-xs text-secondary-500 truncate">{user?.email}</p>
+                          <span className="inline-block mt-1 px-2 py-0.5 rounded bg-primary-100 text-primary-800 text-[9px] font-black uppercase tracking-wider">
+                            {user?.role}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* General Menu Items */}
+                      <div className="space-y-1">
+                        <p className="text-[10px] font-bold text-secondary-400 uppercase tracking-wider px-3 mb-2">Account Options</p>
+                        {[
+                          { to: '/profile', label: 'My Profile', icon: UserIcon, color: 'text-primary-500 hover:bg-primary-50/55' },
+                          { to: '/cart', label: `My Cart (${cartCount})`, icon: ShoppingCartIcon, color: 'text-sky-500 hover:bg-sky-50/55' },
+                          { to: '/orders', label: 'Order History', icon: ClipboardDocumentListIcon, color: 'text-emerald-500 hover:bg-emerald-50/55' },
+                          { to: '/my-bookings', label: 'My Bookings', icon: CalendarDaysIcon, color: 'text-purple-500 hover:bg-purple-50/55' },
+                          { to: '/favorites', label: 'Favorite Shops', icon: HeartIcon, color: 'text-rose-500 hover:bg-rose-50/55' },
+                          { to: '/credit-accounts', label: 'My Credit Line', icon: BuildingStorefrontIcon, color: 'text-amber-500 hover:bg-amber-50/55' },
+                        ].map((item) => (
+                          <Link
+                            key={item.to}
+                            to={item.to}
+                            onClick={() => setDrawerOpen(false)}
+                            className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-secondary-700 transition-colors ${item.color}`}
+                          >
+                            <item.icon className="h-5 w-5" />
+                            <span>{item.label}</span>
+                          </Link>
+                        ))}
+                      </div>
+
+                      {/* Business Owner/Admin links */}
+                      {user?.role === 'shop_owner' && (
+                        <div className="pt-4 border-t border-secondary-100">
+                          <p className="text-[10px] font-bold text-secondary-400 uppercase tracking-wider px-3 mb-2">Shop Console</p>
+                          <Link
+                            to="/dashboard/my-shops"
+                            onClick={() => setDrawerOpen(false)}
+                            className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-primary-600 bg-primary-50 hover:bg-primary-100 transition-colors"
+                          >
+                            <BuildingStorefrontIcon className="h-5 w-5" />
+                            <span>Manage My Shops</span>
+                          </Link>
+                        </div>
+                      )}
+
+                      {user?.role === 'admin' && (
+                        <div className="pt-4 border-t border-secondary-100">
+                          <p className="text-[10px] font-bold text-secondary-400 uppercase tracking-wider px-3 mb-2">Admin Console</p>
+                          <Link
+                            to="/admin/dashboard"
+                            onClick={() => setDrawerOpen(false)}
+                            className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-amber-600 bg-amber-50 hover:bg-amber-100 transition-colors"
+                          >
+                            <Cog6ToothIcon className="h-5 w-5" />
+                            <span>Admin Dashboard</span>
+                          </Link>
+                        </div>
+                      )}
+
+                      {/* Logout */}
+                      <div className="pt-6 border-t border-secondary-100">
+                        <button
+                          onClick={() => { logout(); setDrawerOpen(false); }}
+                          className="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-bold text-red-600 hover:bg-red-50 transition-colors"
+                        >
+                          <ArrowRightOnRectangleIcon className="h-5 w-5" />
+                          <span>Logout</span>
+                        </button>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      {/* Guest User Block */}
+                      <div className="p-5 text-center bg-secondary-50 border border-secondary-100 rounded-2xl space-y-3">
+                        <h4 className="text-base font-extrabold text-secondary-900">Welcome to ShopNear</h4>
+                        <p className="text-xs text-secondary-500 leading-relaxed font-medium">Login to track orders, manage bookings, save favorite shops, and get credit access.</p>
+                      </div>
+                      <div className="space-y-3 pt-2">
+                        <Link
+                          to="/login"
+                          onClick={() => setDrawerOpen(false)}
+                          className="block w-full py-3 text-center bg-primary-600 text-white rounded-xl text-sm font-bold hover:bg-primary-700 shadow-md shadow-primary-500/10 active:scale-98 transition-all"
+                        >
+                          Login to Account
+                        </Link>
+                        <Link
+                          to="/register"
+                          onClick={() => setDrawerOpen(false)}
+                          className="block w-full py-3 text-center bg-secondary-100 text-secondary-800 border border-secondary-200 rounded-xl text-sm font-bold hover:bg-secondary-200 active:scale-98 transition-all"
+                        >
+                          Create New Account
+                        </Link>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </motion.div>
+            </div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* ─── HOME PAGE MAIN SECTIONS ───────────────────────────────── */}
+      <main className="container-custom mt-6 space-y-8">
+
+        {/* ─── SECTION 1: CATEGORIES ROW ───────────────────────────── */}
+        <section className="bg-white p-5 rounded-2xl border border-secondary-100 shadow-xs">
+          <div className="flex items-baseline justify-between mb-4">
+            <h2 className="text-[13px] font-black text-secondary-900 tracking-tight uppercase flex items-center gap-1.5">
+              <span className="w-1.5 h-4 bg-primary-500 rounded-full" />
+              Categories
+            </h2>
+          </div>
+
+          {allShopsL ? (
+            <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-hide">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="flex-shrink-0 flex flex-col items-center gap-2 animate-pulse w-16">
+                  <div className="w-14 h-14 rounded-2xl bg-secondary-100" />
+                  <div className="h-3 bg-secondary-100 rounded w-12" />
                 </div>
               ))}
             </div>
           ) : (
-            <Reveal delay={0.05} className="grid grid-cols-4 sm:grid-cols-8 gap-4">
+            <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-hide" style={{ scrollSnapType: 'x mandatory' }}>
               {categories.map((cat) => {
-                const isObjId = /^[0-9a-fA-F]{24}$/.test(cat.value);
-                const searchParam = isObjId ? `categoryId=${cat.value}` : `q=${cat.label}`;
                 return (
                   <Link
                     key={cat.value}
-                    to={`/products?${searchParam}`}
-                    className="flex flex-col items-center group cursor-pointer"
+                    to={`/search?categoryGroup=${cat.value}`}
+                    className="flex flex-col items-center group cursor-pointer flex-shrink-0 w-16 select-none scroll-snap-align-start"
                   >
-                    <div className={`w-14 h-14 rounded-full flex items-center justify-center border transition-all duration-300 shadow-sm group-hover:scale-110 group-hover:shadow-md ${cat.color}`}>
-                      <cat.Icon size={20} />
+                    <div className={`w-14 h-14 rounded-2xl flex items-center justify-center border transition-all duration-300 shadow-xs group-hover:scale-110 group-hover:-translate-y-1 group-hover:shadow-md ${cat.color}`}>
+                      <cat.Icon size={22} />
                     </div>
-                    <span className="mt-2 text-xs font-bold text-secondary-700 group-hover:text-primary-600 transition-colors text-center truncate w-full">
+                    <span className="mt-2 text-[10px] font-black text-secondary-700 group-hover:text-primary-600 transition-colors text-center truncate w-full tracking-tight">
                       {cat.label}
                     </span>
                   </Link>
                 );
               })}
-            </Reveal>
+            </div>
           )}
-        </div>
-      </section>
-
-      {/* ═══════════════════════════════════════════════════════════
-          DEALS OF THE DAY / FLASH SALE
-          ═══════════════════════════════════════════════════════════ */}
-      {dealProducts.length > 0 && (
-        <section className="py-10 bg-secondary-50 border-b border-secondary-100">
-          <div className="container-custom">
-            <Reveal className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-              <div>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-semibold uppercase tracking-wider mb-1.5">
-                  <FaBolt size={10} className="animate-bounce" /> Hot Offer
-                </span>
-                <h2 className="text-2xl font-extrabold text-secondary-900 tracking-tight">Deals of the Day</h2>
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="text-xs font-bold text-secondary-500 uppercase tracking-wider">Ends In:</span>
-                <CountdownTimer />
-              </div>
-            </Reveal>
-
-            <Reveal delay={0.05} className="grid grid-cols-2 sm:grid-cols-4 gap-5">
-              {dealProducts.map((product) => {
-                const discount = product.mrp > product.price 
-                  ? Math.round(((product.mrp - product.price) / product.mrp) * 100) 
-                  : 15;
-                const mrp = product.mrp > product.price ? product.mrp : product.price * 1.15;
-                const stockLeft = product.availableQuantity || Math.floor(Math.random() * 8) + 2;
-                const stockPercentage = Math.max(15, Math.min(85, (stockLeft / 12) * 100));
-
-                return (
-                  <motion.div
-                    key={product._id}
-                    whileHover={{ y: -5 }}
-                    className="bg-white rounded-2xl border border-secondary-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col group cursor-pointer"
-                    onClick={() => navigate(`/products/${product._id}`)}
-                  >
-                    <div className="relative h-40 bg-secondary-50 overflow-hidden">
-                      <img src={product.images?.[0]?.url || PLACEHOLDER} alt={product.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        onError={(e) => { e.target.src = PLACEHOLDER; }} />
-                      <span className="absolute top-2.5 left-2.5 bg-gradient-to-r from-rose-500 to-orange-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full shadow-md">
-                        {discount}% OFF
-                      </span>
-                    </div>
-
-                    <div className="p-3.5 flex flex-col flex-1">
-                      {product.shop?.name && (
-                        <span className="text-[10px] text-primary-600 font-semibold mb-1 truncate block hover:underline" onClick={(e) => { e.stopPropagation(); navigate(`/shops/${product.shop._id}`); }}>
-                          {product.shop.name}
-                        </span>
-                      )}
-                      <h3 className="font-extrabold text-secondary-900 text-xs sm:text-sm leading-snug mb-2 line-clamp-2 flex-1 group-hover:text-primary-600 transition-colors">
-                        {product.name}
-                      </h3>
-
-                      <div className="flex items-baseline gap-2 mb-2">
-                        <span className="text-rose-600 font-black text-base">₹{product.price.toLocaleString('en-IN')}</span>
-                        <span className="text-secondary-400 text-xs line-through">₹{Math.round(mrp).toLocaleString('en-IN')}</span>
-                      </div>
-
-                      <div className="space-y-1 mb-3.5">
-                        <div className="flex justify-between text-[10px] font-bold text-secondary-500">
-                          <span>Only {stockLeft} left</span>
-                          <span className="text-rose-500">Almost Sold Out</span>
-                        </div>
-                        <div className="w-full h-1.5 bg-secondary-100 rounded-full overflow-hidden">
-                          <div className="h-full bg-gradient-to-r from-rose-500 to-orange-500 rounded-full" style={{ width: `${stockPercentage}%` }} />
-                        </div>
-                      </div>
-
-                      <button
-                        onClick={(e) => handleAddToCart(e, product)}
-                        disabled={!product.isInStock}
-                        className={`w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold transition-all ${
-                          product.isInStock
-                            ? 'bg-rose-500 hover:bg-rose-600 text-white shadow-md hover:shadow-lg'
-                            : 'bg-secondary-100 text-secondary-400 cursor-not-allowed'
-                        }`}
-                      >
-                        <ShoppingCartIcon className="h-4 w-4" />
-                        {product.isInStock ? 'Claim Deal' : 'Out of Stock'}
-                      </button>
-                    </div>
-                  </motion.div>
-                );
-              })}
-            </Reveal>
-          </div>
         </section>
-      )}
 
-      {/* ═══════════════════════════════════════════════════════════
-          GATEWAY — two premium destination cards
-          ═══════════════════════════════════════════════════════════ */}
-      <div className="bg-secondary-50 px-4 sm:px-6 md:px-10 py-6 md:py-8 border-b border-secondary-100">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-5 max-w-6xl mx-auto">
-        {/* Shops */}
-        <Link to="/shops" className="group relative overflow-hidden flex flex-col justify-between p-8 md:p-10 rounded-3xl min-h-[220px] md:min-h-[260px] shadow-xl shadow-black/20 hover:shadow-2xl hover:shadow-black/30 hover:-translate-y-1 transition-all duration-300"
-          style={{ background: 'linear-gradient(150deg, #1e1e1e 0%, #2e2e2e 100%)' }}>
-          {/* Glow */}
-          <div className="pointer-events-none absolute -top-20 -right-20 w-64 h-64 rounded-full opacity-30"
-            style={{ background: 'radial-gradient(circle, #f97316 0%, transparent 70%)' }} />
-          {/* Floating icons */}
-          <div className="pointer-events-none absolute inset-0 overflow-hidden">
-            {[
-              { Icon: FaCartShopping, color: '#34d399', top: '12%', left: '62%' },
-              { Icon: FaMicrochip,    color: '#60a5fa', top: '55%', left: '72%' },
-              { Icon: FaShirt,        color: '#c084fc', top: '20%', left: '82%' },
-              { Icon: FaUtensils,     color: '#fb923c', top: '65%', left: '58%' },
-            ].map(({ Icon, color, top, left }, i) => (
-              <div key={i} className="absolute opacity-15" style={{ top, left, color }}>
-                <Icon size={28} />
-              </div>
-            ))}
-          </div>
+        {/* ─── SECTION 2: POSTERS CAROUSEL ─────────────────────────── */}
+        <section>
+          <PosterSlider slides={sliderSlides} navigate={navigate} />
+        </section>
 
-          <div className="relative z-10">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest mb-4"
-              style={{ backgroundColor: '#f9731625', border: '1px solid #f9731650', color: '#f97316' }}>
-              <span className="w-1.5 h-1.5 rounded-full bg-[#f97316] animate-pulse" />
-              Partner Shops
-            </span>
-            <h2 className="text-2xl md:text-3xl font-extrabold text-white leading-tight mb-2">
-              Browse All Shops
-            </h2>
-            <p className="text-white/50 text-sm leading-relaxed">
-              Groceries, electronics, fashion and more — 500+ shops near you.
-            </p>
-          </div>
-
-          <div className="relative z-10 flex items-center justify-between mt-6">
-            <div className="flex gap-2">
-              {[FaCartShopping, FaMicrochip, FaShirt, FaUtensils].map((Icon, i) => (
-                <div key={i} className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center border border-white/10">
-                  <Icon size={13} className="text-white/60" />
-                </div>
-              ))}
-            </div>
-            <span className="inline-flex items-center gap-1.5 text-[#f97316] font-bold text-sm group-hover:gap-2.5 transition-all duration-200">
-              Explore <ArrowRightIcon className="h-4 w-4" />
-            </span>
-          </div>
-        </Link>
-
-        {/* Services */}
-        <Link to="/services" className="group relative overflow-hidden flex flex-col justify-between p-8 md:p-10 rounded-3xl min-h-[220px] md:min-h-[260px] shadow-xl shadow-black/20 hover:shadow-2xl hover:shadow-black/30 hover:-translate-y-1 transition-all duration-300"
-          style={{ background: 'linear-gradient(150deg, #1a1a1a 0%, #2a2a2a 100%)' }}>
-          {/* Glow */}
-          <div className="pointer-events-none absolute -top-20 -right-20 w-64 h-64 rounded-full opacity-30"
-            style={{ background: 'radial-gradient(circle, #fb923c 0%, transparent 70%)' }} />
-          {/* Floating icons */}
-          <div className="pointer-events-none absolute inset-0 overflow-hidden">
-            {[
-              { Icon: FaScissors, color: '#e879f9', top: '12%', left: '62%' },
-              { Icon: FaWrench,   color: '#fbbf24', top: '55%', left: '72%' },
-              { Icon: FaBolt,     color: '#facc15', top: '20%', left: '82%' },
-              { Icon: FaDroplet,  color: '#60a5fa', top: '65%', left: '58%' },
-            ].map(({ Icon, color, top, left }, i) => (
-              <div key={i} className="absolute opacity-15" style={{ top, left, color }}>
-                <Icon size={28} />
-              </div>
-            ))}
-          </div>
-
-          <div className="relative z-10">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest mb-4"
-              style={{ backgroundColor: '#fb923c25', border: '1px solid #fb923c50', color: '#fb923c' }}>
-              <span className="w-1.5 h-1.5 rounded-full bg-[#fb923c] animate-pulse" />
-              Professional Services
-            </span>
-            <h2 className="text-2xl md:text-3xl font-extrabold text-white leading-tight mb-2">
-              Book a Service
-            </h2>
-            <p className="text-white/50 text-sm leading-relaxed">
-              Salon, repairs, plumbing, tutoring and more — book instantly.
-            </p>
-          </div>
-
-          <div className="relative z-10 flex items-center justify-between mt-6">
-            <div className="flex gap-2">
-              {[FaScissors, FaWrench, FaBolt, FaDroplet].map((Icon, i) => (
-                <div key={i} className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center border border-white/10">
-                  <Icon size={13} className="text-white/60" />
-                </div>
-              ))}
-            </div>
-            <span className="inline-flex items-center gap-1.5 text-[#fb923c] font-bold text-sm group-hover:gap-2.5 transition-all duration-200">
-              Explore <ArrowRightIcon className="h-4 w-4" />
-            </span>
-          </div>
-        </Link>
-        </div>
-      </div>
-
-      {/* ═══════════════════════════════════════════════════════════
-          NEARBY SHOPS ROW
-          ═══════════════════════════════════════════════════════════ */}
-      <section className="py-10 bg-white border-b border-secondary-100">
-        <div className="container-custom">
-          <Reveal className="flex items-center justify-between mb-5">
+        {/* ─── SECTION 3: POPULAR (FAMOUS NEARBY) ────────────────────── */}
+        <section className="bg-white p-5 rounded-2xl border border-secondary-100 shadow-xs">
+          <div className="flex items-center justify-between mb-5">
             <div>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-semibold uppercase tracking-wider mb-1.5">
-                <MapPinIcon className="h-3.5 w-3.5" /> Shops
-              </span>
-              <h2 className="text-xl font-extrabold text-secondary-900">
-                {location ? 'Shops Near You' : 'Explore Partner Shops'}
+              <h2 className="text-[13px] font-black text-secondary-900 tracking-tight uppercase flex items-center gap-1.5">
+                <span className="w-1.5 h-4 bg-primary-500 rounded-full" />
+                Popular
               </h2>
+              <p className="text-secondary-400 text-[10px] mt-0.5 font-medium">Top performing shops and partners nearby</p>
             </div>
-            <Link to="/shops" className="inline-flex items-center gap-1 text-sm text-primary-600 font-semibold hover:text-primary-700 group/l">
-              See all <ArrowRightIcon className="h-3.5 w-3.5 group-hover/l:translate-x-0.5 transition-transform" />
+            <Link to="/shops" className="inline-flex items-center gap-0.5 text-xs font-black text-primary-600 hover:text-primary-700 transition-colors uppercase tracking-wider">
+              See All <ChevronRightIcon className="h-3 w-3" />
             </Link>
-          </Reveal>
+          </div>
 
-          {!location ? (
-            <Reveal>
-              <div className="flex flex-col sm:flex-row items-center gap-4 p-5 bg-primary-50 border border-primary-100 rounded-2xl">
-                <div className="w-12 h-12 rounded-2xl bg-primary-100 flex items-center justify-center flex-shrink-0">
-                  <FaLocationDot size={22} className="text-primary-600" />
+          <HScroll loading={popularShopsL} skeletonCount={5} emptyMsg="No shops found nearby.">
+            {popularShops.map((shop) => (
+              <motion.div
+                key={shop._id}
+                whileHover={{ y: -6 }}
+                transition={{ duration: 0.2 }}
+                onClick={() => navigate(`/shops/${shop._id}`)}
+                className="flex-shrink-0 w-44 bg-white rounded-2xl overflow-hidden border border-secondary-150 shadow-xs hover:shadow-lg transition-all duration-300 cursor-pointer group flex flex-col select-none"
+              >
+                {/* Shop Image Banner */}
+                <div className="relative h-28 overflow-hidden bg-secondary-100 flex-shrink-0">
+                  <img
+                    src={getImgUrl(shop.images?.[0]?.url)}
+                    alt={shop.name}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                  
+                  {/* Rating Badge */}
+                  {shop.rating > 0 && (
+                    <span className="absolute bottom-2 left-2.5 bg-black/55 backdrop-blur-xs px-2 py-0.5 rounded-lg flex items-center gap-0.5 border border-white/10 text-white text-[10px] font-black">
+                      <StarSolid className="h-2.5 w-2.5 text-amber-400" />
+                      {shop.rating.toFixed(1)}
+                    </span>
+                  )}
+                  
+                  {/* Distance */}
+                  {location && shop.distance != null && (
+                    <span className="absolute top-2 right-2.5 bg-white/95 text-secondary-800 text-[9px] font-black px-2 py-0.5 rounded-full flex items-center gap-0.5 shadow-sm border border-secondary-100">
+                      <MapPinIcon className="h-2.5 w-2.5 text-primary-500" />{shop.distance} km
+                    </span>
+                  )}
                 </div>
-                <div className="text-center sm:text-left flex-1">
-                  <h3 className="font-bold text-secondary-900 mb-0.5">Enable location to see nearby shops</h3>
-                  <p className="text-secondary-500 text-sm">We'll show real-time shops within your area.</p>
-                </div>
-                <button onClick={getCurrentLocation}
-                  className="flex-shrink-0 px-5 py-2.5 bg-primary-600 text-white rounded-xl font-semibold text-sm hover:bg-primary-700 transition-colors shadow-sm">
-                  Enable Location
-                </button>
-              </div>
-            </Reveal>
-          ) : (
-            <Reveal delay={0.05}>
-              <HScroll loading={shopsL} emptyMsg="No shops found nearby — try a larger radius on the shops page">
-                {shops.map((s) => <ShopCard key={s._id} shop={s} navigate={navigate} />)}
-              </HScroll>
-            </Reveal>
-          )}
-        </div>
-      </section>
 
-      {/* ═══════════════════════════════════════════════════════════
-          FEATURED PRODUCTS SHOWCASE
-          ═══════════════════════════════════════════════════════════ */}
-      <section className="py-12 bg-secondary-50 border-b border-secondary-100">
-        <div className="container-custom">
-          <Reveal className="flex items-center justify-between mb-6">
+                {/* Card Details */}
+                <div className="p-3 flex flex-col flex-1 gap-1">
+                  <span className="text-[9px] font-black text-primary-600 uppercase tracking-wider">
+                    {getCategoryLabel(shop.businessCategory)}
+                  </span>
+                  <h3 className="font-extrabold text-secondary-900 text-xs truncate group-hover:text-primary-600 transition-colors flex items-center gap-1">
+                    {shop.name}
+                    <CheckBadgeIcon className="h-3.5 w-3.5 text-emerald-500 flex-shrink-0" />
+                  </h3>
+                  <div className="flex items-center justify-between pt-1 mt-auto">
+                    <span className="text-[9px] font-bold text-secondary-400">
+                      {shop.isDeliveryAvailable ? 'Delivery' : 'Pickup'}
+                    </span>
+                    <span className="text-[9px] font-black text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-md">
+                      Open
+                    </span>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </HScroll>
+        </section>
+
+        {/* ─── SECTION 4: SHOPS (PARTNERS LIST) ────────────────────── */}
+        <section className="bg-white p-5 rounded-2xl border border-secondary-100 shadow-xs">
+          <div className="flex items-center justify-between mb-5">
             <div>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold uppercase tracking-wider mb-1.5">
-                <FaBagShopping size={11} /> Trending
-              </span>
-              <h2 className="text-2xl font-extrabold text-secondary-900">Featured Products</h2>
-              <p className="text-secondary-400 text-sm mt-0.5">Top picks and trending items available for same-day delivery</p>
+              <h2 className="text-[13px] font-black text-secondary-900 tracking-tight uppercase flex items-center gap-1.5">
+                <span className="w-1.5 h-4 bg-primary-500 rounded-full" />
+                Shops
+              </h2>
+              <p className="text-secondary-400 text-[10px] mt-0.5 font-medium">Explore all top-rated neighborhood stores</p>
             </div>
-            <Link to="/products" className="inline-flex items-center gap-1 text-sm text-primary-600 font-semibold hover:text-primary-700 group/l">
-              See all products <ArrowRightIcon className="h-3.5 w-3.5 group-hover/l:translate-x-0.5 transition-transform" />
+            <Link to="/shops" className="inline-flex items-center gap-0.5 text-xs font-black text-primary-600 hover:text-primary-700 transition-colors uppercase tracking-wider">
+              See All <ChevronRightIcon className="h-3 w-3" />
             </Link>
-          </Reveal>
+          </div>
 
-          {productsLoading ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <div key={i} className="animate-pulse bg-white rounded-2xl overflow-hidden border border-secondary-100 p-3 space-y-3">
-                  <div className="h-36 bg-secondary-200 rounded-xl" />
-                  <div className="h-4 bg-secondary-200 rounded w-3/4" />
-                  <div className="h-3 bg-secondary-200 rounded w-1/2" />
-                  <div className="h-8 bg-secondary-200 rounded-xl w-full" />
+          <HScroll loading={allShopsL} skeletonCount={5} emptyMsg="No partner shops found.">
+            {allShops.map((shop) => (
+              <motion.div
+                key={shop._id}
+                whileHover={{ y: -6 }}
+                transition={{ duration: 0.2 }}
+                onClick={() => navigate(`/shops/${shop._id}`)}
+                className="flex-shrink-0 w-44 bg-white rounded-2xl overflow-hidden border border-secondary-150 shadow-xs hover:shadow-lg transition-all duration-300 cursor-pointer group flex flex-col select-none"
+              >
+                {/* Shop Image Banner */}
+                <div className="relative h-28 overflow-hidden bg-secondary-100 flex-shrink-0">
+                  <img
+                    src={getImgUrl(shop.images?.[0]?.url)}
+                    alt={shop.name}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                  
+                  {/* Rating Badge */}
+                  {shop.rating > 0 && (
+                    <span className="absolute bottom-2 left-2.5 bg-black/55 backdrop-blur-xs px-2 py-0.5 rounded-lg flex items-center gap-0.5 border border-white/10 text-white text-[10px] font-black">
+                      <StarSolid className="h-2.5 w-2.5 text-amber-400" />
+                      {shop.rating.toFixed(1)}
+                    </span>
+                  )}
+                  
+                  {/* Distance */}
+                  {location && shop.distance != null && (
+                    <span className="absolute top-2 right-2.5 bg-white/95 text-secondary-800 text-[9px] font-black px-2 py-0.5 rounded-full flex items-center gap-0.5 shadow-sm border border-secondary-100">
+                      <MapPinIcon className="h-2.5 w-2.5 text-primary-500" />{shop.distance} km
+                    </span>
+                  )}
                 </div>
-              ))}
+
+                {/* Card Details */}
+                <div className="p-3 flex flex-col flex-1 gap-1">
+                  <span className="text-[9px] font-black text-primary-600 uppercase tracking-wider">
+                    {getCategoryLabel(shop.businessCategory)}
+                  </span>
+                  <h3 className="font-extrabold text-secondary-900 text-xs truncate group-hover:text-primary-600 transition-colors flex items-center gap-1">
+                    {shop.name}
+                    <CheckBadgeIcon className="h-3.5 w-3.5 text-emerald-500 flex-shrink-0" />
+                  </h3>
+                  <div className="flex items-center justify-between pt-1 mt-auto">
+                    <span className="text-[9px] font-bold text-secondary-400">
+                      {shop.isDeliveryAvailable ? 'Delivery' : 'Pickup'}
+                    </span>
+                    <span className="text-[9px] font-black text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-md">
+                      Open
+                    </span>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </HScroll>
+        </section>
+
+        {/* ─── SECTION 5: SERVICES ROW ─────────────────────────────── */}
+        <section className="bg-white p-5 rounded-2xl border border-secondary-100 shadow-xs">
+          <div className="flex items-center justify-between mb-5">
+            <div>
+              <h2 className="text-[13px] font-black text-secondary-900 tracking-tight uppercase flex items-center gap-1.5">
+                <span className="w-1.5 h-4 bg-primary-500 rounded-full" />
+                Services
+              </h2>
+              <p className="text-secondary-400 text-[10px] mt-0.5 font-medium">Book salon, repairs, plumbing slots instantly</p>
             </div>
-          ) : featuredProducts.length === 0 ? (
-            <div className="py-12 text-center rounded-2xl bg-white border border-secondary-100">
-              <CubeTransparentIcon className="h-10 w-10 text-secondary-300 mx-auto mb-2" />
-              <p className="text-secondary-500 text-sm font-medium">No products found nearby</p>
-              <Link to="/products" className="mt-3 inline-flex text-primary-600 font-bold hover:underline">Browse All Products</Link>
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5">
-              {featuredProducts.map((product) => (
+            <Link to="/services" className="inline-flex items-center gap-0.5 text-xs font-black text-primary-600 hover:text-primary-700 transition-colors uppercase tracking-wider">
+              See All <ChevronRightIcon className="h-3 w-3" />
+            </Link>
+          </div>
+
+          <HScroll loading={svcsL} skeletonCount={5} emptyMsg="Services list is loading or empty.">
+            {services.map((service) => {
+              const meta = SVC_META[service.categoryDetails?.icon || service.category] || SVC_META.other;
+              return (
                 <motion.div
-                  key={product._id}
-                  whileHover={{ y: -5 }}
-                  className="bg-white rounded-2xl border border-secondary-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col group cursor-pointer"
-                  onClick={() => navigate(`/products/${product._id}`)}
+                  key={service._id}
+                  whileHover={{ y: -6 }}
+                  transition={{ duration: 0.2 }}
+                  className="flex-shrink-0 w-44 bg-white rounded-2xl overflow-hidden border border-secondary-150 shadow-xs hover:shadow-lg transition-all duration-300 cursor-pointer group flex flex-col select-none"
+                  onClick={() => navigate(`/services/${service._id}`)}
                 >
-                  {/* Image */}
-                  <div className="relative h-36 overflow-hidden bg-secondary-50">
-                    <img
-                      src={product.images?.[0]?.url || PLACEHOLDER}
-                      alt={product.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      onError={(e) => { e.target.src = PLACEHOLDER; }}
-                    />
-                    {product.mrp > product.price && (
-                      <span className="absolute top-2 left-2 bg-green-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
-                        {Math.round(((product.mrp - product.price) / product.mrp) * 100)}% OFF
-                      </span>
-                    )}
-                    {!product.isInStock && (
-                      <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                        <span className="bg-white text-secondary-700 text-[10px] font-bold px-2.5 py-0.5 rounded-full">Out of Stock</span>
+                  <div className="relative h-28 overflow-hidden bg-secondary-50 flex-shrink-0" style={{ backgroundColor: meta.bg }}>
+                    {service.images?.[0]?.url ? (
+                      <img
+                        src={getImgUrl(service.images[0].url)}
+                        alt={service.name}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        onError={(e) => { e.target.onerror = null; }}
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center" style={{ color: meta.text, opacity: 0.35 }}>
+                        <meta.Icon size={40} />
                       </div>
+                    )}
+                    
+                    {service.rating > 0 && (
+                      <span className="absolute bottom-2 left-2.5 bg-black/55 backdrop-blur-xs px-2 py-0.5 rounded-lg flex items-center gap-0.5 border border-white/10 text-white text-[10px] font-black">
+                        <StarSolid className="h-2.5 w-2.5 text-amber-400" />
+                        {service.rating.toFixed(1)}
+                      </span>
                     )}
                   </div>
 
-                  {/* Body */}
-                  <div className="p-3.5 flex flex-col flex-1">
-                    {product.shop?.name && (
-                      <span className="text-[10px] text-primary-600 font-semibold mb-1 truncate block hover:underline" onClick={(e) => { e.stopPropagation(); navigate(`/shops/${product.shop._id}`); }}>
-                        {product.shop.name}
-                      </span>
-                    )}
-                    <h3 className="font-bold text-secondary-900 text-xs leading-snug mb-2 line-clamp-2 flex-1 group-hover:text-primary-600 transition-colors">
-                      {product.name}
+                  <div className="p-3 flex flex-col flex-1 gap-1">
+                    <span className="inline-block text-[9px] font-black uppercase tracking-wider" style={{ color: meta.text }}>
+                      {meta.label}
+                    </span>
+                    <h3 className="font-extrabold text-secondary-900 text-xs line-clamp-1 group-hover:text-primary-600 transition-colors">
+                      {service.name}
                     </h3>
-                    <div className="flex items-baseline gap-1.5 mb-3">
-                      <span className="text-secondary-900 font-extrabold text-sm">₹{product.price.toLocaleString('en-IN')}</span>
-                      {product.mrp > product.price && (
-                        <span className="text-secondary-400 text-[10px] line-through">₹{product.mrp.toLocaleString('en-IN')}</span>
-                      )}
+                    
+                    <div className="flex items-center justify-between pt-1 mt-auto">
+                      <span className="text-secondary-400 text-[10px] font-bold flex items-center gap-0.5">
+                        <ClockIcon className="h-3 w-3" />{service.durationMinutes}m
+                      </span>
+                      <span className="text-primary-600 font-extrabold text-xs">₹{service.basePrice?.toLocaleString('en-IN')}</span>
                     </div>
 
                     <button
-                      onClick={(e) => handleAddToCart(e, product)}
-                      disabled={!product.isInStock}
-                      className={`w-full flex items-center justify-center gap-1 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                        product.isInStock
-                          ? 'bg-primary-600 text-white hover:bg-primary-700 shadow-sm hover:shadow-md'
-                          : 'bg-secondary-100 text-secondary-400 cursor-not-allowed'
-                      }`}
+                      onClick={(e) => { e.stopPropagation(); navigate(`/services/${service._id}`); }}
+                      className="w-full mt-2.5 py-1.5 bg-secondary-900 text-white hover:bg-primary-600 rounded-xl text-[10px] font-bold transition-colors text-center shadow-xs"
                     >
-                      <ShoppingCartIcon className="h-3.5 w-3.5" />
-                      {product.isInStock ? 'Add to Cart' : 'Out of Stock'}
+                      Book Now
                     </button>
                   </div>
                 </motion.div>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* ═══════════════════════════════════════════════════════════
-          SERVICES ROW
-          ═══════════════════════════════════════════════════════════ */}
-      <section className="py-10 border-b border-secondary-100" style={{ background: 'linear-gradient(160deg,#fff7ed 0%,#fff 45%,#fff7ed 100%)' }}>
-        <div className="container-custom">
-          <Reveal className="flex items-center justify-between mb-4">
-            <div>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-semibold uppercase tracking-wider mb-1.5">
-                <WrenchScrewdriverIcon className="h-3.5 w-3.5" /> Services
-              </span>
-              <h2 className="text-xl font-extrabold text-secondary-900">Book a Service</h2>
-            </div>
-            <Link to="/services" className="inline-flex items-center gap-1 text-sm text-primary-600 font-semibold hover:text-primary-700 group/l">
-              See all <ArrowRightIcon className="h-3.5 w-3.5 group-hover/l:translate-x-0.5 transition-transform" />
-            </Link>
-          </Reveal>
-
-          {/* Service category quick-pills */}
-          <Reveal delay={0.04} className="flex flex-wrap gap-2 mb-5">
-            {serviceCategories.slice(0, 9).map((cat) => {
-              const meta = SVC_META[cat.icon] || SVC_META.other;
-              return (
-                <Link key={cat.slug} to={`/services#cat-${cat.slug}`}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all hover:shadow-sm hover:scale-105"
-                  style={{ backgroundColor: meta.bg, color: meta.text }}>
-                  {meta.Icon && <meta.Icon size={11} />}{cat.name}
-                </Link>
               );
             })}
-          </Reveal>
+          </HScroll>
+        </section>
 
-          <Reveal delay={0.08}>
-            <HScroll loading={svcsL} emptyMsg="Services coming soon — check back!">
-              {services.map((s) => <SvcCard key={s._id} service={s} navigate={navigate} />)}
-            </HScroll>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ═══════════════════════════════════════════════════════════
-          HOW IT WORKS
-          ═══════════════════════════════════════════════════════════ */}
-      <section className="py-14 bg-white border-b border-secondary-100">
-        <div className="container-custom">
-          <Reveal className="text-center max-w-md mx-auto mb-10">
-            <h2 className="text-2xl font-extrabold text-secondary-900 mb-2">How ShopNear Works</h2>
-            <p className="text-secondary-400 text-sm leading-relaxed">From discovery to your door in three simple steps</p>
-          </Reveal>
+        {/* ─── SECTION 6: HOW IT WORKS ─────────────────────────────── */}
+        <section className="bg-white p-6 rounded-2xl border border-secondary-100 shadow-xs">
+          <div className="text-center max-w-md mx-auto mb-8">
+            <h2 className="text-base font-black text-secondary-900 tracking-tight uppercase">How ShopNear Works</h2>
+            <p className="text-secondary-400 text-[10px] mt-1 font-medium">From neighborhood discovery to your doorstep in three steps</p>
+          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 max-w-3xl mx-auto">
             {[
-              { n: '01', bg: '#fff7ed', ic: '#ea580c', Icon: MapPinIcon,           title: 'Share Location',     desc: 'Allow access or enter your address to see shops and services nearby.' },
-              { n: '02', bg: '#fff7ed', ic: '#f97316', Icon: MagnifyingGlassIcon,  title: 'Browse & Discover',  desc: 'Explore categories, check live stock, and find trusted professionals.' },
-              { n: '03', bg: '#ecfdf5', ic: '#059669', Icon: CheckBadgeIcon,        title: 'Order or Book',      desc: 'Place an order for delivery/pick-up, or book a service in seconds.' },
+              { n: '01', bg: '#fff7ed', ic: '#ea580c', Icon: MapPinIcon, title: 'Share Location', desc: 'Allow access or type your address to view local stores.' },
+              { n: '02', bg: '#fff7ed', ic: '#f97316', Icon: MagnifyingGlassIcon, title: 'Browse Products', desc: 'Browse categories and check live stock in shops.' },
+              { n: '03', bg: '#ecfdf5', ic: '#059669', Icon: CheckBadgeIcon, title: 'Order or Book', desc: 'Securely buy product items or schedule service appointments.' },
             ].map(({ n, bg, ic, Icon, title, desc }, i) => (
-              <Reveal key={n} delay={i * 0.1}>
-                <div className="relative flex flex-col items-center text-center p-6 rounded-2xl border border-secondary-100 bg-white hover:shadow-xl hover:shadow-secondary-50 transition-all duration-300 group">
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-white px-2 text-[11px] font-black text-secondary-300">{n}</span>
-                  <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-105 transition-transform"
-                    style={{ backgroundColor: bg }}>
-                    <Icon className="h-7 w-7" style={{ color: ic }} />
-                  </div>
-                  <h3 className="font-extrabold text-secondary-900 mb-1.5">{title}</h3>
-                  <p className="text-secondary-400 text-sm leading-relaxed">{desc}</p>
+              <div key={n} className="relative flex flex-col items-center text-center p-5 rounded-2xl border border-secondary-100 bg-white hover:shadow-md transition-shadow group">
+                <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-white px-2.5 text-[10px] font-black text-secondary-300">{n}</span>
+                <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-3 group-hover:scale-105 transition-transform" style={{ backgroundColor: bg }}>
+                  <Icon className="h-6 w-6" style={{ color: ic }} />
                 </div>
-              </Reveal>
+                <h3 className="font-extrabold text-secondary-900 text-xs mb-1">{title}</h3>
+                <p className="text-secondary-400 text-[11px] leading-relaxed font-medium">{desc}</p>
+              </div>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ═══════════════════════════════════════════════════════════
-          TRUST NUMBERS
-          ═══════════════════════════════════════════════════════════ */}
-      <section className="py-8 bg-secondary-50 border-b border-secondary-100">
-        <div className="container-custom">
-          <div className="grid grid-cols-2 md:grid-cols-4 divide-x divide-secondary-200">
+        {/* ─── SECTION 7: TRUST NUMBERS ────────────────────────────── */}
+        <section className="bg-white p-5 rounded-2xl border border-secondary-100 shadow-xs">
+          <div className="grid grid-cols-2 md:grid-cols-4 divide-y divide-secondary-100 md:divide-y-0 md:divide-x divide-secondary-100">
             {[
-              { value: '500+',  label: 'Partner Shops',         Icon: BuildingStorefrontIcon },
-              { value: '50+',   label: 'Service Types',       Icon: WrenchScrewdriverIcon },
-              { value: '10+',   label: 'Cities Covered',      Icon: MapPinIcon },
-              { value: '100%',  label: 'Verified Businesses', Icon: CheckBadgeIcon },
+              { value: '500+', label: 'Partner Shops', Icon: BuildingStorefrontIcon },
+              { value: '50+', label: 'Service Categories', Icon: WrenchScrewdriverIcon },
+              { value: '10+', label: 'Cities Covered', Icon: MapPinIcon },
+              { value: '100%', label: 'Verified Partners', Icon: CheckBadgeIcon },
             ].map(({ value, label, Icon }, i) => (
-              <Reveal key={label} delay={i * 0.05} className="flex flex-col items-center gap-1.5 py-4 px-6 text-center">
+              <div key={label} className="flex flex-col items-center gap-1 py-4 px-6 text-center">
                 <Icon className="h-5 w-5 text-primary-500 mb-0.5" />
-                <span className="text-2xl font-extrabold text-secondary-900">{value}</span>
-                <span className="text-secondary-400 text-xs font-medium">{label}</span>
-              </Reveal>
+                <span className="text-xl font-black text-secondary-900">{value}</span>
+                <span className="text-secondary-400 text-[9px] font-black uppercase tracking-wider">{label}</span>
+              </div>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ═══════════════════════════════════════════════════════════
-          PROVIDER CTA — hidden from logged-in customers
-          ═══════════════════════════════════════════════════════════ */}
-      {user?.role !== 'customer' && <section className="py-14" style={{ background: 'linear-gradient(135deg, #1e1e1e 0%, #2e2e2e 100%)' }}>
-        <div className="container-custom max-w-4xl">
-          <Reveal className="text-center mb-8">
-            <h2 className="text-2xl md:text-3xl font-extrabold text-white mb-2">Are You a Business Owner?</h2>
-            <p className="text-white/40 text-base">Join shops and service providers already growing with ShopNear</p>
-          </Reveal>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Reveal delay={0.06}>
-              <div className="relative overflow-hidden rounded-2xl p-7 text-white h-full flex flex-col"
-                style={{ background: 'linear-gradient(135deg, #f97316, #ea580c)', boxShadow: '0 20px 60px rgba(249,115,22,0.25)' }}>
-                <div className="pointer-events-none absolute -top-8 -right-8 w-36 h-36 rounded-full" style={{ background: 'rgba(255,255,255,0.08)' }} />
-                <div className="mb-4 w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center">
-                  <BuildingStorefrontIcon className="h-5 w-5" />
-                </div>
-                <h3 className="text-lg font-extrabold mb-1.5">List Your Shop</h3>
-                <p className="text-white/65 text-sm leading-relaxed mb-5 flex-1">
-                  Put your shop on the map — reach customers around the corner with real-time inventory and delivery.
-                </p>
+        {/* ─── SECTION 8: PROVIDER CTA ─────────────────────────────── */}
+        {user?.role !== 'customer' && (
+          <section className="relative overflow-hidden rounded-3xl p-8 md:p-10 text-white shadow-xl" style={{ background: 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)' }}>
+            <div className="pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full opacity-35" style={{ background: 'radial-gradient(circle, #f97316 0%, transparent 70%)' }} />
+            <div className="relative z-10 max-w-2xl">
+              <h2 className="text-xl md:text-2xl font-black mb-2">Are you a Business Owner?</h2>
+              <p className="text-secondary-300 text-xs leading-relaxed mb-6 font-medium">
+                Put your local shop on the map or start booking client appointments directly through our automated calendar console.
+              </p>
+              <div className="flex flex-wrap gap-3">
                 <Link
                   to={user?.role === 'shop_owner' ? '/dashboard/my-shops' : '/register?role=shop_owner'}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-primary-700 rounded-xl font-bold text-sm hover:bg-primary-50 transition-colors w-fit">
-                  {user?.role === 'shop_owner' ? 'Go to My Shops' : 'Register Your Shop'} <ArrowRightIcon className="h-4 w-4" />
+                  className="px-5 py-2.5 bg-primary-600 hover:bg-primary-700 text-white rounded-xl text-xs font-bold shadow-md shadow-primary-500/10 active:scale-98 transition-all"
+                >
+                  List Your Shop
                 </Link>
-              </div>
-            </Reveal>
-
-            <Reveal delay={0.12}>
-              <div className="relative overflow-hidden rounded-2xl p-7 text-white h-full flex flex-col"
-                style={{ background: 'linear-gradient(135deg, #ea580c, #c2410c)', boxShadow: '0 20px 60px rgba(234,88,12,0.25)' }}>
-                <div className="pointer-events-none absolute -top-8 -right-8 w-36 h-36 rounded-full" style={{ background: 'rgba(255,255,255,0.08)' }} />
-                <div className="mb-4 w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center">
-                  <WrenchScrewdriverIcon className="h-5 w-5" />
-                </div>
-                <h3 className="text-lg font-extrabold mb-1.5">Offer a Service</h3>
-                <p className="text-white/65 text-sm leading-relaxed mb-5 flex-1">
-                  List your skills — haircuts, repairs, tutoring and more — and get bookings from people near you.
-                </p>
                 <Link
-                  to={user?.role === 'shop_owner' ? '/dashboard/create-service' : '/register?role=shop_owner'}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-primary-700 rounded-xl font-bold text-sm hover:bg-primary-50 transition-colors w-fit">
-                  {user?.role === 'shop_owner' ? 'Create a Service' : 'Start Offering'} <ArrowRightIcon className="h-4 w-4" />
+                  to={user?.role === 'shop_owner' ? '/dashboard/my-shops' : '/register?role=shop_owner'}
+                  className="px-5 py-2.5 bg-white/10 hover:bg-white/15 text-white rounded-xl text-xs font-bold border border-white/10 active:scale-98 transition-all"
+                >
+                  Offer a Service
                 </Link>
               </div>
-            </Reveal>
-          </div>
-        </div>
-      </section>}
+            </div>
+          </section>
+        )}
 
+      </main>
     </div>
   );
 }

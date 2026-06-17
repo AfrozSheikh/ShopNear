@@ -264,7 +264,7 @@ const ShopList = () => {
         <div className="h-6 bg-gradient-to-t from-secondary-50 to-transparent" />
       </div>
 
-      <div className="bg-white border-b sticky top-16 z-40 shadow-sm">
+      <div className="bg-white/95 backdrop-blur-md border-b sticky top-16 z-40 shadow-sm w-full">
         <div className="container-custom py-3">
           <div className="flex items-center justify-end gap-2">
             <div className="relative">

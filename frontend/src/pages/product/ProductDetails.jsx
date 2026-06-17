@@ -365,7 +365,7 @@ const ProductDetails = () => {
         ═══════════════════════════════════════════════════════════ */}
     <div className="hidden md:block min-h-screen bg-secondary-50">
       {/* Sticky back bar */}
-      <div className="bg-white border-b sticky top-16 z-30 shadow-sm">
+      <div className="bg-white/95 backdrop-blur-md border-b sticky top-16 z-30 shadow-sm w-full">
         <div className="container-custom py-3 flex items-center justify-between">
           <button
             onClick={() => navigate(-1)}

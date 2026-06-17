@@ -37,15 +37,17 @@ const Layout = () => {
   }
 
   const path = location.pathname;
-  const hideMobileHeader = MOBILE_HEADER_HIDDEN_PATHS.some(p => path.startsWith(p));
+  const hideMobileHeader = path === '/' || MOBILE_HEADER_HIDDEN_PATHS.some(p => path.startsWith(p));
   const hideMobileBottomNav = MOBILE_BOTTOM_NAV_HIDDEN_PATHS.some(p => path.startsWith(p));
 
   return (
     <div className="min-h-screen flex flex-col bg-white">
       {/* Desktop nav (hidden on mobile) */}
-      <div className="hidden md:block">
-        <Navbar />
-      </div>
+      {path !== '/' && (
+        <div className="hidden md:block sticky top-0 z-50">
+          <Navbar />
+        </div>
+      )}
 
       {/* Mobile-only global header (only on pages without their own header) */}
       {!hideMobileHeader && <MobileHeader />}
