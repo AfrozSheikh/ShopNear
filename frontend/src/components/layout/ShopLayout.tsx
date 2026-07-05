@@ -1,0 +1,268 @@
+import React, { useState } from 'react';
+import { Link, useLocation, useNavigate, Outlet } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  BuildingStorefrontIcon,
+  ClipboardDocumentListIcon,
+  CreditCardIcon,
+  ArrowRightOnRectangleIcon,
+  Bars3Icon,
+  XMarkIcon,
+  CalendarDaysIcon,
+  WrenchScrewdriverIcon,
+  PlusCircleIcon,
+  GlobeAltIcon,
+  ShoppingBagIcon,
+} from '@heroicons/react/24/outline';
+import { useAuth } from '../../context/AuthContext';
+import { useShopPendingSummary } from '../../hooks/useShopPendingSummary';
+import ThemeToggleButton from './ThemeToggleButton';
+
+const ShopLayout = () => {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { user, logout } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
+
+  const shopMatch = location.pathname.match(/\/dashboard\/shop\/([^/]+)/);
+  const shopId = shopMatch ? shopMatch[1] : null;
+
+  const { summary } = useShopPendingSummary(shopId);
+
+  // Per-shop nav: always retail (inventory, orders, credit)
+  const shopNavItems = shopId ? [
+    { href: `/dashboard/shop/${shopId}/inventory`, icon: ClipboardDocumentListIcon, label: 'Inventory', color: 'from-amber-500 to-orange-500' },
+    { href: `/dashboard/shop/${shopId}/orders`, icon: ShoppingBagIcon, label: 'Orders', color: 'from-emerald-500 to-teal-500', badgeCount: summary.orders },
+    { href: `/dashboard/shop/${shopId}/credit-accounts`, icon: CreditCardIcon, label: 'Customer Credit', color: 'from-primary-500 to-primary-700', badgeCount: summary.customerCredit },
+  ] : [];
+
+  const NavLink = ({ href, icon: Icon, label, color, badgeCount, onClick }: any) => {
+    const inventorySectionPrefixes = shopId ? [
+      `/dashboard/shop/${shopId}/inventory`,
+      `/dashboard/shop/${shopId}/create-product`,
+      `/dashboard/shop/${shopId}/add-inventory`,
+      `/dashboard/shop/${shopId}/update-inventory`,
+      `/dashboard/shop/${shopId}/low-stock`,
+      `/dashboard/shop/${shopId}/products`,
+      `/dashboard/shop/${shopId}/edit-product`,
+      `/dashboard/shop/${shopId}/bulk-upload`,
+    ] : [];
+    const active = href.includes('/inventory')
+      ? inventorySectionPrefixes.some((prefix) => location.pathname.startsWith(prefix))
+      : location.pathname.startsWith(href);
+    return (
+      <Link
+        to={href}
+        onClick={onClick}
+        className={`flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 group relative ${
+          active
+            ? 'bg-white/10 text-white font-semibold'
+            : 'text-secondary-400 hover:bg-white/5 hover:text-white font-medium'
+        }`}
+      >
+        {active && (
+          <motion.div
+            layoutId="shop-active-indicator"
+            className={`absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 rounded-r-full bg-gradient-to-b ${color}`}
+            transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+          />
+        )}
+        <div className={`p-1.5 rounded-lg transition-all duration-200 ${
+          active
+            ? `bg-gradient-to-br ${color} shadow-lg`
+            : 'bg-white/5 group-hover:bg-white/10'
+        }`}>
+          <Icon className="text-white" style={{ width: '18px', height: '18px' }} />
+        </div>
+        <span className="text-sm flex-1">{label}</span>
+        {badgeCount > 0 && (
+          <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-rose-500 px-1.5 text-[11px] font-bold text-white shadow-sm">
+            {badgeCount > 99 ? '99+' : badgeCount}
+          </span>
+        )}
+      </Link>
+    );
+  };
+
+  const SidebarContent = () => (
+    <>
+      {/* Logo */}
+      <div className="h-16 flex items-center justify-between px-5 shrink-0">
+        <Link to="/" className="flex items-center">
+          <div className="rounded-2xl overflow-hidden shadow-lg">
+            <img src="/shopnear-logo.png" alt="ShopNear" className="h-10 w-10 object-cover" />
+          </div>
+        </Link>
+        <button onClick={() => setSidebarOpen(false)} className="lg:hidden text-secondary-400 hover:text-white transition-colors">
+          <XMarkIcon className="h-6 w-6" />
+        </button>
+      </div>
+
+      {/* Seller badge */}
+      <div className="px-5 mb-4">
+        <div className="px-3 py-2 rounded-xl bg-primary-500/10 border border-primary-500/20">
+          <div className="flex items-center space-x-2">
+            <div className="w-2 h-2 rounded-full bg-primary-400 animate-pulse" />
+            <span className="text-xs font-bold text-primary-400 uppercase tracking-widest">Seller Portal</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Navigation */}
+      <nav className="flex-1 overflow-y-auto px-3 space-y-6">
+        {/* Platform section */}
+        <div>
+          <h3 className="px-4 text-[10px] font-bold text-secondary-500 uppercase tracking-widest mb-2">Platform</h3>
+          <div className="space-y-1">
+            <NavLink
+              href="/dashboard/my-shops"
+              icon={BuildingStorefrontIcon}
+              label="My Shops"
+              color="from-primary-500 to-primary-700"
+              onClick={() => setSidebarOpen(false)}
+            />
+            <NavLink
+              href="/dashboard/my-services"
+              icon={WrenchScrewdriverIcon}
+              label="My Services"
+              color="from-primary-400 to-primary-600"
+              badgeCount={summary.services}
+              onClick={() => setSidebarOpen(false)}
+            />
+            <NavLink
+              href="/dashboard/my-appointments"
+              icon={CalendarDaysIcon}
+              label="Bookings"
+              color="from-rose-500 to-red-500"
+              badgeCount={summary.appointments}
+              onClick={() => setSidebarOpen(false)}
+            />
+          </div>
+        </div>
+
+        {/* Shop-specific navigation */}
+        {shopNavItems.length > 0 && (
+          <div>
+            <h3 className="px-4 text-[10px] font-bold text-secondary-500 uppercase tracking-widest mb-2">
+              Retail Management
+            </h3>
+            <div className="space-y-1">
+              {shopNavItems.map((item) => (
+                <NavLink
+                  key={item.href}
+                  {...item}
+                  onClick={() => setSidebarOpen(false)}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+      </nav>
+
+      {/* User Profile Footer */}
+      <div className="p-4 border-t border-white/10 shrink-0">
+        <div className="mb-3">
+          <ThemeToggleButton variant="sidebar" />
+        </div>
+        <div className="flex items-center space-x-3 px-2 mb-3">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-400 to-primary-700 flex items-center justify-center text-white font-bold text-sm shadow-lg shadow-primary-500/30">
+            {user?.fullName?.charAt(0)?.toUpperCase() || 'S'}
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold text-white truncate">{user?.fullName}</p>
+            <p className="text-xs text-secondary-400 truncate">{user?.email}</p>
+          </div>
+        </div>
+        <div className="flex space-x-2">
+          <Link
+            to="/"
+            className="flex-1 flex items-center justify-center space-x-1.5 px-3 py-2 text-xs font-semibold text-secondary-400 hover:text-white hover:bg-white/5 rounded-lg transition-all"
+          >
+            <GlobeAltIcon className="h-3.5 w-3.5" />
+            <span>Main Site</span>
+          </Link>
+          <button
+            onClick={handleLogout}
+            className="flex-1 flex items-center justify-center space-x-1.5 px-3 py-2 text-xs font-semibold text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-lg transition-all"
+          >
+            <ArrowRightOnRectangleIcon className="h-3.5 w-3.5" />
+            <span>Sign Out</span>
+          </button>
+        </div>
+      </div>
+    </>
+  );
+
+  return (
+    <div className="min-h-screen bg-secondary-50 flex">
+      {/* Mobile sidebar backdrop */}
+      <AnimatePresence>
+        {sidebarOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"
+            onClick={() => setSidebarOpen(false)}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Sidebar */}
+      <div
+        className={`fixed inset-y-0 left-0 z-50 w-72 bg-secondary-900 transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:w-72 flex flex-col ${
+          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        <SidebarContent />
+      </div>
+
+      {/* Main Content */}
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+        {/* Top Header */}
+        <header className="h-16 bg-white border-b border-secondary-200 flex items-center justify-between px-4 sm:px-6 lg:px-8 z-10 shrink-0 shadow-sm">
+          <div className="flex items-center">
+            <button
+              onClick={() => setSidebarOpen(true)}
+              className="lg:hidden p-2 -ml-2 mr-3 text-secondary-500 hover:bg-secondary-100 rounded-xl transition-colors"
+            >
+              <Bars3Icon className="h-6 w-6" />
+            </button>
+            <div>
+              <h1 className="text-lg font-bold text-secondary-900">Shop Owner Portal</h1>
+              <p className="text-xs text-secondary-400 -mt-0.5 hidden sm:block">
+                Manage your shops, services and bookings
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center space-x-3">
+            <Link
+              to="/dashboard/create-shop"
+              className="inline-flex items-center space-x-2 px-5 py-2.5 bg-gradient-to-r from-primary-500 to-primary-700 rounded-xl text-white text-sm font-semibold shadow-lg shadow-primary-500/25 hover:shadow-primary-500/40 transition-all duration-300"
+            >
+              <PlusCircleIcon className="h-4.5 w-4.5" style={{ width: '18px', height: '18px' }} />
+              <span className="hidden sm:inline">Add New Shop</span>
+              <span className="sm:hidden">Add</span>
+            </Link>
+          </div>
+        </header>
+
+        {/* Page Content */}
+        <main className="flex-1 overflow-y-auto">
+          <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+            <Outlet />
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+};
+
+export default ShopLayout;
+

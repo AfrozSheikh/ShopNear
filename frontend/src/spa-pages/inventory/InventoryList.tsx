@@ -1,0 +1,511 @@
+// @ts-nocheck
+import React, { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import {
+  ArchiveBoxArrowDownIcon,
+  ExclamationTriangleIcon,
+  MagnifyingGlassIcon,
+  PencilIcon,
+  PlusIcon,
+} from '@heroicons/react/24/outline';
+import toast from 'react-hot-toast';
+import { shopInventoryV2Api } from '../../api/shopInventoryV2';
+import { shopsApi } from '../../api/shops';
+import CategorySelect from '../../components/catalog/CategorySelect';
+import SubcategorySelect from '../../components/catalog/SubcategorySelect';
+import { useAuth } from '../../context/AuthContext';
+import { useDebounce } from '../../hooks/useDebounce';
+import { formatCurrency } from '../../utils/helpers';
+import {
+  getInventoryBasePrice,
+  getInventoryDisplayPrice,
+  getInventoryStockStatus,
+  formatAttributes,
+  getCatalogItemImage,
+  getCatalogItemName,
+  getCatalogItemUnitLabel,
+} from '../../utils/catalogInventory';
+
+const InventoryList = () => {
+  const { shopId } = useParams();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+
+  const [shop, setShop] = useState(null);
+  const [shopLoading, setShopLoading] = useState(true);
+  const [inventory, setInventory] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filters, setFilters] = useState({
+    categoryId: '',
+    subcategoryId: '',
+    lowStock: false,
+    outOfStock: false,
+  });
+  const [stats, setStats] = useState({
+    totalItems: 0,
+    totalUnits: 0,
+    totalValue: 0,
+    lowStock: 0,
+    outOfStock: 0,
+  });
+
+  const debouncedSearch = useDebounce(searchTerm, 400);
+
+  useEffect(() => {
+    const fetchShop = async () => {
+      try {
+        setShopLoading(true);
+        const response = await shopsApi.getShopById(shopId);
+        setShop(response.data.shop);
+      } catch (error) {
+        toast.error('Failed to load shop details');
+      } finally {
+        setShopLoading(false);
+      }
+    };
+
+    fetchShop();
+  }, [shopId]);
+
+  useEffect(() => {
+    const fetchInventory = async () => {
+      try {
+        setLoading(true);
+        const response = await shopInventoryV2Api.getInventory(shopId, {
+          limit: 100,
+          search: debouncedSearch || undefined,
+          categoryId: filters.categoryId || undefined,
+          subcategoryId: filters.subcategoryId || undefined,
+          lowStock: filters.lowStock || undefined,
+          outOfStock: filters.outOfStock || undefined,
+        });
+
+        const items = response.data.inventory || [];
+        setInventory(items);
+
+        const nextStats = items.reduce(
+          (acc, item) => {
+            const availableQuantity = item.stock?.availableQuantity || 0;
+            const minimumStockAlert = item.stock?.minimumStockAlert ?? 5;
+            const unitPrice = getInventoryDisplayPrice(item);
+
+            acc.totalItems += 1;
+            acc.totalUnits += item.stock?.stockQuantity || 0;
+            acc.totalValue += availableQuantity * unitPrice;
+            if (availableQuantity <= 0) {
+              acc.outOfStock += 1;
+            } else if (availableQuantity <= minimumStockAlert) {
+              acc.lowStock += 1;
+            }
+
+            return acc;
+          },
+          {
+            totalItems: 0,
+            totalUnits: 0,
+            totalValue: 0,
+            lowStock: 0,
+            outOfStock: 0,
+          }
+        );
+
+        setStats(nextStats);
+      } catch (error) {
+        toast.error('Failed to load inventory');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchInventory();
+  }, [debouncedSearch, filters, shopId]);
+
+  const isShopOwner = user && shop && user._id === (shop.owner?._id || shop.owner);
+
+  const resetFilters = () => {
+    setSearchTerm('');
+    setFilters({
+      categoryId: '',
+      subcategoryId: '',
+      lowStock: false,
+      outOfStock: false,
+    });
+  };
+
+  if (loading || shopLoading) {
+    return (
+      <div className="space-y-6">
+        <div className="animate-pulse space-y-6">
+          <div className="h-8 w-72 rounded bg-secondary-200" />
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
+            {[1, 2, 3, 4, 5].map((item) => (
+              <div key={item} className="h-28 rounded-2xl bg-secondary-200" />
+            ))}
+          </div>
+          <div className="h-24 rounded-3xl bg-secondary-200" />
+          <div className="space-y-4">
+            {[1, 2, 3].map((item) => (
+              <div key={item} className="h-44 rounded-3xl bg-secondary-200" />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isShopOwner) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <div className="max-w-md rounded-3xl border border-red-100 bg-white p-10 text-center shadow-sm">
+          <h1 className="text-3xl font-bold text-red-600">Access denied</h1>
+          <p className="mt-3 text-sm text-secondary-600">
+            You do not have permission to manage this shop inventory.
+          </p>
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="mt-6 rounded-xl bg-red-600 px-5 py-3 font-semibold text-white transition-colors hover:bg-red-700"
+          >
+            Go back
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-8 pb-10">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between"
+      >
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-secondary-900">
+            Inventory Management
+          </h1>
+          <p className="mt-2 text-sm text-secondary-500">
+            {shop?.name} now runs on the master catalog flow. Add approved
+            products, then manage stock, pricing, and availability locally.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-3">
+          <Link
+            to={`/dashboard/shop/${shopId}/add-inventory`}
+            className="inline-flex items-center justify-center rounded-xl bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
+          >
+            <PlusIcon className="mr-2 h-5 w-5" />
+            Add from catalog
+          </Link>
+        </div>
+      </motion.div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.05 }}
+        className="grid grid-cols-2 gap-4 md:grid-cols-5"
+      >
+        <div className="rounded-2xl border border-secondary-100 bg-white p-5 shadow-sm">
+          <p className="text-xs font-bold uppercase tracking-wider text-secondary-500">
+            Inventory Items
+          </p>
+          <p className="mt-3 text-3xl font-extrabold text-secondary-900">
+            {stats.totalItems}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-primary-100 bg-primary-50 p-5 shadow-sm">
+          <p className="text-xs font-bold uppercase tracking-wider text-primary-600">
+            Total Units
+          </p>
+          <p className="mt-3 text-3xl font-extrabold text-primary-800">
+            {stats.totalUnits}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-5 shadow-sm">
+          <p className="text-xs font-bold uppercase tracking-wider text-emerald-600">
+            Sellable Value
+          </p>
+          <p className="mt-3 truncate text-2xl font-extrabold text-emerald-800">
+            {formatCurrency(stats.totalValue)}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-amber-100 bg-amber-50 p-5 shadow-sm">
+          <p className="text-xs font-bold uppercase tracking-wider text-amber-600">
+            Low Stock
+          </p>
+          <p className="mt-3 text-3xl font-extrabold text-amber-800">
+            {stats.lowStock}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-red-100 bg-red-50 p-5 shadow-sm">
+          <p className="text-xs font-bold uppercase tracking-wider text-red-600">
+            Out of Stock
+          </p>
+          <p className="mt-3 text-3xl font-extrabold text-red-800">
+            {stats.outOfStock}
+          </p>
+        </div>
+      </motion.div>
+
+      <div className="rounded-3xl border border-secondary-200 bg-white p-5 shadow-sm">
+        <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr_1fr_auto]">
+          <div className="relative">
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(event) => setSearchTerm(event.target.value)}
+              placeholder="Search by product name, SKU, or barcode"
+              className="w-full rounded-xl border border-secondary-200 bg-white px-4 py-3 pl-11 text-sm text-secondary-900 shadow-sm transition-colors focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-100"
+            />
+            <MagnifyingGlassIcon className="pointer-events-none absolute left-4 top-3.5 h-5 w-5 text-secondary-400" />
+          </div>
+
+          <CategorySelect
+            shopId={shopId}
+            value={filters.categoryId}
+            onChange={(value) =>
+              setFilters((prev) => ({
+                ...prev,
+                categoryId: value,
+                subcategoryId: '',
+              }))
+            }
+          />
+
+          <SubcategorySelect
+            shopId={shopId}
+            categoryId={filters.categoryId}
+            value={filters.subcategoryId}
+            onChange={(value) =>
+              setFilters((prev) => ({ ...prev, subcategoryId: value }))
+            }
+          />
+
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="rounded-xl border border-secondary-200 bg-white px-4 py-3 text-sm font-semibold text-secondary-700 transition-colors hover:bg-secondary-50"
+          >
+            Reset
+          </button>
+        </div>
+
+        <div className="mt-4 flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={() =>
+              setFilters((prev) => ({ ...prev, lowStock: !prev.lowStock }))
+            }
+            className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+              filters.lowStock
+                ? 'bg-amber-100 text-amber-800'
+                : 'bg-secondary-100 text-secondary-600 hover:bg-secondary-200'
+            }`}
+          >
+            Low stock only
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              setFilters((prev) => ({ ...prev, outOfStock: !prev.outOfStock }))
+            }
+            className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+              filters.outOfStock
+                ? 'bg-red-100 text-red-800'
+                : 'bg-secondary-100 text-secondary-600 hover:bg-secondary-200'
+            }`}
+          >
+            Out of stock only
+          </button>
+          <Link
+            to={`/dashboard/shop/${shopId}/low-stock`}
+            className="inline-flex items-center rounded-full bg-primary-50 px-4 py-2 text-sm font-semibold text-primary-700 transition-colors hover:bg-primary-100"
+          >
+            <ExclamationTriangleIcon className="mr-2 h-4 w-4" />
+            View low stock alerts
+          </Link>
+        </div>
+      </div>
+
+      {inventory.length === 0 ? (
+        <motion.div
+          initial={{ opacity: 0, scale: 0.98 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="rounded-3xl border border-secondary-200 bg-white p-14 text-center shadow-sm"
+        >
+          <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-primary-50">
+            <ArchiveBoxArrowDownIcon className="h-10 w-10 text-primary-600" />
+          </div>
+          <h3 className="text-2xl font-bold text-secondary-900">
+            No inventory items found
+          </h3>
+          <p className="mx-auto mt-3 max-w-md text-sm text-secondary-500">
+            {searchTerm ||
+            filters.categoryId ||
+            filters.subcategoryId ||
+            filters.lowStock ||
+            filters.outOfStock
+              ? 'No inventory items matched the current filters.'
+              : 'Start by selecting approved products from the master catalog and adding them to this shop.'}
+          </p>
+          {!searchTerm &&
+            !filters.categoryId &&
+            !filters.subcategoryId &&
+            !filters.lowStock &&
+            !filters.outOfStock && (
+              <Link
+                to={`/dashboard/shop/${shopId}/add-inventory`}
+                className="mt-8 inline-flex items-center justify-center rounded-xl bg-primary-600 px-6 py-3 font-semibold text-white transition-colors hover:bg-primary-700"
+              >
+                <PlusIcon className="mr-2 h-5 w-5" />
+                Add your first inventory item
+              </Link>
+            )}
+        </motion.div>
+      ) : (
+        <div className="space-y-4">
+          {inventory.map((item, index) => {
+            const stockStatus = getInventoryStockStatus(item);
+            const displayPrice = getInventoryDisplayPrice(item);
+            const basePrice = getInventoryBasePrice(item);
+
+            return (
+              <motion.div
+                key={item._id}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.04 }}
+                className="rounded-3xl border border-secondary-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md"
+              >
+                <div className="grid gap-5 xl:grid-cols-[1.6fr_0.8fr_0.8fr_0.7fr_auto] xl:items-center">
+                  <div className="flex gap-4">
+                    <img
+                      src={getCatalogItemImage(item.masterProduct, item.productVariant)}
+                      alt={getCatalogItemName(item.masterProduct, item.productVariant)}
+                      className="h-20 w-20 rounded-2xl border border-secondary-100 object-cover"
+                    />
+                    <div className="min-w-0">
+                      <h3 className="text-lg font-bold text-secondary-900">
+                        {getCatalogItemName(item.masterProduct, item.productVariant)}
+                      </h3>
+                      <p className="mt-1 text-sm text-secondary-500">
+                        {[getCatalogItemUnitLabel(item.masterProduct, item.productVariant)]
+                          .filter(Boolean)
+                          .join(' • ')}
+                      </p>
+                      <p className="mt-1 text-sm text-secondary-500">
+                        {[item.category?.name, item.subcategory?.name]
+                          .filter(Boolean)
+                          .join(' / ')}
+                      </p>
+                      {[
+                        formatAttributes(item.masterProduct?.attributes),
+                        formatAttributes(item.productVariant?.attributes),
+                      ].filter(Boolean).length > 0 && (
+                        <p className="mt-1 line-clamp-1 text-xs text-secondary-400">
+                          {[
+                            formatAttributes(item.masterProduct?.attributes),
+                            formatAttributes(item.productVariant?.attributes),
+                          ]
+                            .filter(Boolean)
+                            .join(' / ')}
+                        </p>
+                      )}
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        <span className="rounded-full bg-secondary-100 px-3 py-1 text-xs font-semibold text-secondary-700">
+                          SKU {item.productVariant?.identifiers?.sku || item.masterProduct?.identifiers?.sku || 'Not set'}
+                        </span>
+                        <span
+                          className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                            item.availabilityStatus === 'available'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : item.availabilityStatus === 'unavailable'
+                                ? 'bg-amber-100 text-amber-800'
+                                : 'bg-red-100 text-red-800'
+                          }`}
+                        >
+                          {item.availabilityStatus.replace('_', ' ')}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wider text-secondary-500">
+                      Pricing
+                    </p>
+                    <p className="mt-2 text-xl font-extrabold text-secondary-900">
+                      {formatCurrency(displayPrice)}
+                    </p>
+                    {item.pricing?.discountPrice && item.pricing.discountPrice < basePrice && (
+                      <p className="text-sm text-secondary-400 line-through">
+                        {formatCurrency(basePrice)}
+                      </p>
+                    )}
+                    <p className="mt-2 text-sm font-medium text-secondary-500">
+                      {item.pricing?.useDefaultPrice ? 'Using admin price' : 'Custom shop price'}
+                    </p>
+                  </div>
+
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wider text-secondary-500">
+                      Stock
+                    </p>
+                    <p className="mt-2 text-xl font-extrabold text-secondary-900">
+                      {item.stock?.stockQuantity || 0}
+                    </p>
+                    <p className="text-sm text-secondary-500">
+                      Available {item.stock?.availableQuantity || 0}
+                    </p>
+                    <p className="text-sm text-secondary-500">
+                      Alert at {item.stock?.minimumStockAlert ?? 5}
+                    </p>
+                  </div>
+
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wider text-secondary-500">
+                      Status
+                    </p>
+                    <span
+                      className={`mt-2 inline-flex rounded-full border px-3 py-1 text-sm font-semibold ${stockStatus.bg} ${stockStatus.color} ${stockStatus.border}`}
+                    >
+                      {stockStatus.label}
+                    </span>
+                  </div>
+
+                  <div className="flex justify-start xl:justify-end">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        navigate(`/dashboard/shop/${shopId}/inventory/${item._id}`)
+                      }
+                      className="inline-flex items-center justify-center rounded-xl bg-primary-50 px-4 py-2.5 text-sm font-semibold text-primary-700 transition-colors hover:bg-primary-100"
+                    >
+                      <PencilIcon className="mr-2 h-4 w-4" />
+                      Update
+                    </button>
+                  </div>
+                </div>
+
+                {(item.stock?.availableQuantity || 0) <=
+                  (item.stock?.minimumStockAlert ?? 5) && (
+                  <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800">
+                    Low stock alert. Reorder soon to avoid running out of this
+                    item.
+                  </div>
+                )}
+              </motion.div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default InventoryList;
+

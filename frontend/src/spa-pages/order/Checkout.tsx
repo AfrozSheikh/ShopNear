@@ -1,0 +1,927 @@
+// @ts-nocheck
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useForm } from 'react-hook-form';
+import { motion } from 'framer-motion';
+import {
+  MapPinIcon,
+  PhoneIcon,
+  CreditCardIcon,
+  BuildingStorefrontIcon,
+  TruckIcon,
+  ClockIcon,
+  HomeIcon,
+  BriefcaseIcon,
+  CheckBadgeIcon,
+  PlusIcon,
+  ClipboardDocumentListIcon,
+} from '@heroicons/react/24/outline';
+import { useCart } from '../../context/CartContext';
+import { useAuth } from '../../context/AuthContext';
+import { useLocation } from '../../context/LocationContext';
+import { ordersApi } from '../../api/orders';
+import { shopsApi } from '../../api/shops';
+import { authApi } from '../../api/auth';
+import { paymentsApi } from '../../api/payments';
+import { creditAccountsApi } from '../../api/creditAccounts';
+import { formatCurrency, calculateDistance, parseError } from '../../utils/helpers';
+import {
+  CREDIT_ACCOUNT_STATUS,
+  FULFILLMENT_TYPE,
+  ORDER_TYPE,
+  PAYMENT_METHODS,
+} from '../../utils/constants';
+import PhoneInputPkg from 'react-phone-input-2';
+const PhoneInput = PhoneInputPkg.default || PhoneInputPkg;
+import 'react-phone-input-2/lib/style.css';
+import toast from 'react-hot-toast';
+
+const Checkout = () => {
+  const navigate = useNavigate();
+  const { cart, clearCart } = useCart();
+  const { user } = useAuth();
+  const { location: userLocation } = useLocation();
+
+  const [loading, setLoading] = useState(false);
+  const [shop, setShop] = useState(null);
+  const [creditAccount, setCreditAccount] = useState(null);
+  const [creditLoading, setCreditLoading] = useState(false);
+  const [requestingCredit, setRequestingCredit] = useState(false);
+
+  // Address state
+  const [savedAddresses, setSavedAddresses] = useState([]);
+  const [selectedAddressId, setSelectedAddressId] = useState(null);
+  const [useNewAddress, setUseNewAddress] = useState(false);
+  const [saveNewAddress, setSaveNewAddress] = useState(false);
+  const [deliveryAddress, setDeliveryAddress] = useState({
+    street: '',
+    city: '',
+    state: '',
+    pincode: '',
+  });
+
+  const [contactNumber, setContactNumber] = useState(user?.phone || '');
+  const [paymentMethod, setPaymentMethod] = useState(PAYMENT_METHODS.RAZORPAY);
+  const [fulfillmentType, setFulfillmentType] = useState(FULFILLMENT_TYPE.DELIVERY);
+  const [deliveryCharge, setDeliveryCharge] = useState(0);
+  const [deliveryAvailable, setDeliveryAvailable] = useState(true);
+  const payableTotal = cart.total + (fulfillmentType === FULFILLMENT_TYPE.PICKUP ? 0 : deliveryCharge);
+  const canUsePayLater =
+    creditAccount?.status === CREDIT_ACCOUNT_STATUS.APPROVED &&
+    (creditAccount?.availableCredit || 0) >= payableTotal;
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    setValue,
+  } = useForm();
+
+  useEffect(() => {
+    if (cart.items.length === 0) {
+      navigate('/cart');
+      return;
+    }
+    fetchShopDetails();
+    fetchCreditAccount();
+    fetchSavedAddresses();
+  }, [cart.shopId]);
+
+  useEffect(() => {
+    if (shop && userLocation && fulfillmentType === FULFILLMENT_TYPE.DELIVERY) {
+      checkDeliveryAvailability();
+    }
+    if (fulfillmentType === FULFILLMENT_TYPE.PICKUP) {
+      setDeliveryAvailable(true);
+      setDeliveryCharge(0);
+    }
+  }, [shop, userLocation, deliveryAddress, fulfillmentType]);
+
+  useEffect(() => {
+    if (paymentMethod === PAYMENT_METHODS.PAY_LATER && !canUsePayLater) {
+      setPaymentMethod(PAYMENT_METHODS.RAZORPAY);
+    }
+  }, [canUsePayLater, paymentMethod]);
+
+  const fetchShopDetails = async () => {
+    try {
+      const response = await shopsApi.getShopById(cart.shopId);
+      setShop(response.data.shop);
+    } catch (error) {
+      toast.error('Failed to load shop details');
+    }
+  };
+
+  const fetchCreditAccount = async () => {
+    try {
+      setCreditLoading(true);
+      const response = await creditAccountsApi.getMyShopAccount(cart.shopId);
+      setCreditAccount(response.data.account || null);
+    } catch (error) {
+      setCreditAccount(null);
+    } finally {
+      setCreditLoading(false);
+    }
+  };
+
+  const fetchSavedAddresses = async () => {
+    try {
+      const response = await authApi.getAddresses();
+      const addresses = response.data.addresses || [];
+      setSavedAddresses(addresses);
+
+      // Pre-select the default address
+      const defaultAddr = addresses.find((a) => a.isDefault) || addresses[0];
+      if (defaultAddr) {
+        setSelectedAddressId(defaultAddr._id);
+        setDeliveryAddress({
+          street: defaultAddr.street,
+          city: defaultAddr.city,
+          state: defaultAddr.state,
+          pincode: defaultAddr.pincode,
+        });
+        setUseNewAddress(false);
+      } else {
+        setUseNewAddress(true);
+      }
+    } catch (error) {
+      console.error('Failed to fetch addresses');
+      setUseNewAddress(true);
+    }
+  };
+
+  const handleSelectAddress = (address) => {
+    setSelectedAddressId(address._id);
+    setDeliveryAddress({
+      street: address.street,
+      city: address.city,
+      state: address.state,
+      pincode: address.pincode,
+    });
+    setUseNewAddress(false);
+  };
+
+  const handleUseNewAddress = () => {
+    setSelectedAddressId(null);
+    setUseNewAddress(true);
+    setDeliveryAddress({ street: '', city: '', state: '', pincode: '' });
+  };
+
+  const checkDeliveryAvailability = () => {
+    if (!shop.isDeliveryAvailable) {
+      setDeliveryAvailable(false);
+      return;
+    }
+
+    // Use user's current location vs shop's coordinates to calculate real distance
+    const shopLat = shop.location?.coordinates?.[1];
+    const shopLng = shop.location?.coordinates?.[0];
+
+    if (userLocation?.lat && userLocation?.lng && shopLat && shopLng) {
+      const distance = calculateDistance(userLocation.lat, userLocation.lng, shopLat, shopLng);
+      const withinRadius = distance <= shop.deliveryRadius;
+      setDeliveryAvailable(withinRadius);
+      setDeliveryCharge(withinRadius ? (shop.deliveryCharge || 0) : 0);
+    } else {
+      // Location unavailable — assume delivery available, use shop's charge
+      setDeliveryAvailable(true);
+      setDeliveryCharge(shop.deliveryCharge || 0);
+    }
+  };
+
+  const loadRazorpayScript = () => {
+    return new Promise((resolve) => {
+      const script = document.createElement('script');
+      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      script.onload = () => resolve(true);
+      script.onerror = () => resolve(false);
+      document.body.appendChild(script);
+    });
+  };
+
+  const handleRequestCredit = async () => {
+    const requestedLimitInput = window.prompt('Optional: enter the credit limit you want to request in INR');
+    const requestedLimit = requestedLimitInput ? Number(requestedLimitInput) : undefined;
+
+    if (requestedLimitInput && Number.isNaN(requestedLimit)) {
+      toast.error('Requested limit must be a valid number');
+      return;
+    }
+
+    try {
+      setRequestingCredit(true);
+      await creditAccountsApi.requestCreditAccount({
+        shopId: cart.shopId,
+        requestedLimit,
+      });
+      toast.success('Pay later request sent to the shop owner');
+      fetchCreditAccount();
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Failed to request pay later access');
+    } finally {
+      setRequestingCredit(false);
+    }
+  };
+
+  const closePendingOnlineOrder = async (orderId, reason) => {
+    try {
+      await paymentsApi.abandonPayment({ orderId, reason });
+    } catch (error) {
+      console.error('Failed to close pending online order:', error);
+    }
+  };
+
+  const handleRazorpayPayment = async (orderData) => {
+    const res = await loadRazorpayScript();
+    if (!res) {
+      await closePendingOnlineOrder(
+        orderData.order._id,
+        'Razorpay checkout SDK failed to load before payment confirmation'
+      );
+      toast.error('Razorpay SDK failed to load');
+      return;
+    }
+
+    let checkoutClosed = false;
+    const finalizeFailedCheckout = async (reason, message) => {
+      if (checkoutClosed) {
+        return;
+      }
+
+      checkoutClosed = true;
+      await closePendingOnlineOrder(orderData.order._id, reason);
+      if (message) {
+        toast.error(message);
+      }
+    };
+
+    const options = {
+      key: (process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || process.env.VITE_RAZORPAY_KEY_ID || ""),
+      amount: orderData.payment.amount * 100,
+      currency: 'INR',
+      name: 'ShopNear',
+      description: `Order for ${shop.name}`,
+      order_id: orderData.payment.razorpayOrderId,
+      handler: async (response) => {
+        try {
+          // Verify payment
+          await paymentsApi.verifyPayment({
+            razorpay_order_id: response.razorpay_order_id,
+            razorpay_payment_id: response.razorpay_payment_id,
+            razorpay_signature: response.razorpay_signature,
+          });
+
+          checkoutClosed = true;
+          toast.success('Payment successful!');
+          clearCart();
+          navigate(`/order-confirmation/${orderData.order._id}`);
+        } catch (error) {
+          await finalizeFailedCheckout(
+            'Payment verification failed after checkout completion',
+            'Payment verification failed. Please place the order again.'
+          );
+        }
+      },
+      modal: {
+        ondismiss: async () => {
+          await finalizeFailedCheckout(
+            'Checkout dismissed by customer before payment confirmation',
+            'Payment was not completed. The pending order attempt has been closed.'
+          );
+        },
+      },
+      prefill: {
+        name: user?.fullName,
+        email: user?.email,
+        contact: contactNumber,
+      },
+      theme: {
+        color: '#2563eb',
+      },
+    };
+
+    const razorpay = new window.Razorpay(options);
+    razorpay.on('payment.failed', async (response) => {
+      const gatewayReason = response?.error?.description || 'Payment failed at the gateway';
+      await finalizeFailedCheckout(gatewayReason, gatewayReason);
+    });
+    razorpay.open();
+  };
+
+  const onSubmit = async (data) => {
+    if (!contactNumber) {
+      toast.error('Please provide contact number');
+      return;
+    }
+
+    // Address is only required for delivery orders
+    if (fulfillmentType === FULFILLMENT_TYPE.DELIVERY) {
+      if (!deliveryAddress.street || !deliveryAddress.city || !deliveryAddress.state || !deliveryAddress.pincode) {
+        toast.error('Please provide a complete delivery address');
+        return;
+      }
+    }
+
+    try {
+      setLoading(true);
+
+      // Save new address to profile if user opted in
+      if (useNewAddress && saveNewAddress) {
+        try {
+          await authApi.addAddress({
+            label: 'Home',
+            ...deliveryAddress,
+            isDefault: savedAddresses.length === 0,
+          });
+        } catch (err) {
+          console.error('Failed to save address to profile:', err);
+        }
+      }
+
+      const orderData = {
+        shopId: cart.shopId,
+        items: cart.items.map(item => ({
+          productId: item.productId,
+          quantity: item.quantity,
+        })),
+        paymentMethod,
+        fulfillmentType,
+        orderType: cart.orderType || ORDER_TYPE.SINGLE,
+        deliveryCharge: fulfillmentType === FULFILLMENT_TYPE.PICKUP ? 0 : deliveryCharge,
+        deliveryDetails: fulfillmentType === FULFILLMENT_TYPE.DELIVERY ? {
+          address: deliveryAddress,
+          contactNumber,
+          instructions: data.instructions,
+        } : { contactNumber },
+      };
+
+      const response = await ordersApi.createOrder(orderData);
+
+      if (paymentMethod === PAYMENT_METHODS.RAZORPAY) {
+        await handleRazorpayPayment(response.data);
+      } else {
+        toast.success('Order placed successfully!');
+        clearCart();
+        navigate(`/order-confirmation/${response.data.order._id}`);
+      }
+    } catch (error) {
+      toast.error(parseError(error) || 'Failed to place order');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getLabelIcon = (label) => {
+    switch (label) {
+      case 'Work':
+        return <BriefcaseIcon className="h-4 w-4" />;
+      case 'Home':
+      default:
+        return <HomeIcon className="h-4 w-4" />;
+    }
+  };
+
+  if (cart.items.length === 0) {
+    return null;
+  }
+
+  return (
+    <div className="min-h-screen bg-secondary-50 py-12">
+      <div className="container-custom">
+        <h1 className="text-3xl font-bold mb-8">Checkout</h1>
+
+        <div className="grid lg:grid-cols-3 gap-8">
+          {/* Checkout Form */}
+          <div className="lg:col-span-2">
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+
+              {/* List Order notice */}
+              {cart.orderType === ORDER_TYPE.LIST && (
+                <div className="flex items-start gap-3 p-4 bg-gradient-to-r from-primary-50 to-primary-50 border-2 border-primary-200 rounded-2xl">
+                  <ClipboardDocumentListIcon className="h-6 w-6 text-primary-600 flex-shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-bold text-primary-800">List Order Checkout</p>
+                    <p className="text-sm text-primary-600 mt-0.5">
+                      You are checking out a grouped list of {cart.items.length} item{cart.items.length > 1 ? 's' : ''} from {cart.shopName || 'this shop'}.
+                      A single payment will be made for the entire list.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* Fulfillment Type Selection */}
+              {shop && (
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="bg-white rounded-lg shadow-sm p-6"
+                >
+                  <h2 className="text-xl font-semibold mb-4 flex items-center">
+                    <TruckIcon className="h-5 w-5 mr-2 text-primary-600" />
+                    How would you like to receive your order?
+                  </h2>
+                  <div className="grid grid-cols-2 gap-4">
+                    <label
+                      className={`flex flex-col items-center justify-center p-5 border-2 rounded-xl cursor-pointer transition-all ${
+                        fulfillmentType === FULFILLMENT_TYPE.DELIVERY
+                          ? 'border-primary-500 bg-primary-50 ring-2 ring-primary-200'
+                          : 'border-secondary-200 hover:border-secondary-300'
+                      } ${
+                        !shop.isDeliveryAvailable ? 'opacity-40 cursor-not-allowed' : ''
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="fulfillmentType"
+                        value={FULFILLMENT_TYPE.DELIVERY}
+                        checked={fulfillmentType === FULFILLMENT_TYPE.DELIVERY}
+                        onChange={() => shop.isDeliveryAvailable && setFulfillmentType(FULFILLMENT_TYPE.DELIVERY)}
+                        className="sr-only"
+                        disabled={!shop.isDeliveryAvailable}
+                      />
+                      <TruckIcon className={`h-8 w-8 mb-2 ${fulfillmentType === FULFILLMENT_TYPE.DELIVERY ? 'text-primary-600' : 'text-secondary-400'}`} />
+                      <span className={`font-bold text-sm ${fulfillmentType === FULFILLMENT_TYPE.DELIVERY ? 'text-primary-700' : 'text-secondary-600'}`}>
+                        Home Delivery
+                      </span>
+                      {!shop.isDeliveryAvailable && (
+                        <span className="text-xs text-secondary-400 mt-1">Not available</span>
+                      )}
+                      {shop.isDeliveryAvailable && shop.deliveryCharge > 0 && (
+                        <span className="text-xs text-secondary-500 mt-1">+{formatCurrency(shop.deliveryCharge)}</span>
+                      )}
+                      {shop.isDeliveryAvailable && shop.deliveryCharge === 0 && (
+                        <span className="text-xs text-emerald-600 font-medium mt-1">Free delivery</span>
+                      )}
+                    </label>
+
+                    <label
+                      className={`flex flex-col items-center justify-center p-5 border-2 rounded-xl cursor-pointer transition-all ${
+                        fulfillmentType === FULFILLMENT_TYPE.PICKUP
+                          ? 'border-primary-500 bg-primary-50 ring-2 ring-primary-200'
+                          : 'border-secondary-200 hover:border-secondary-300'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="fulfillmentType"
+                        value={FULFILLMENT_TYPE.PICKUP}
+                        checked={fulfillmentType === FULFILLMENT_TYPE.PICKUP}
+                        onChange={() => setFulfillmentType(FULFILLMENT_TYPE.PICKUP)}
+                        className="sr-only"
+                      />
+                      <BuildingStorefrontIcon className={`h-8 w-8 mb-2 ${fulfillmentType === FULFILLMENT_TYPE.PICKUP ? 'text-primary-600' : 'text-secondary-400'}`} />
+                      <span className={`font-bold text-sm ${fulfillmentType === FULFILLMENT_TYPE.PICKUP ? 'text-primary-700' : 'text-secondary-600'}`}>
+                        Store Pickup
+                      </span>
+                      <span className="text-xs text-emerald-600 font-medium mt-1">Free · No delivery charge</span>
+                    </label>
+                  </div>
+
+                  {fulfillmentType === FULFILLMENT_TYPE.PICKUP && (
+                    <div className="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg flex items-start gap-2">
+                      <BuildingStorefrontIcon className="h-5 w-5 text-amber-500 mt-0.5 flex-shrink-0" />
+                      <div>
+                        <p className="text-sm font-semibold text-amber-800">Store Pickup Selected</p>
+                        <p className="text-xs text-amber-700 mt-0.5">
+                          {shop.address?.street}, {shop.address?.city} — The shop will notify you when your order is ready for collection.
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </motion.div>
+              )}
+              {/* Delivery Address — only shown for delivery orders */}
+              {fulfillmentType === FULFILLMENT_TYPE.DELIVERY && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="bg-white rounded-lg shadow-sm p-6"
+              >
+                <h2 className="text-xl font-semibold mb-4 flex items-center">
+                  <MapPinIcon className="h-5 w-5 mr-2 text-primary-600" />
+                  Delivery Address
+                </h2>
+
+                {/* Saved Addresses */}
+                {savedAddresses.length > 0 && (
+                  <div className="mb-6">
+                    <p className="text-sm font-medium text-secondary-600 mb-3">Select a saved address</p>
+                    <div className="space-y-3">
+                      {savedAddresses.map((addr) => (
+                        <label
+                          key={addr._id}
+                          className={`flex items-start p-4 border rounded-lg cursor-pointer transition-all ${
+                            selectedAddressId === addr._id && !useNewAddress
+                              ? 'border-primary-500 bg-primary-50 ring-1 ring-primary-500'
+                              : 'border-secondary-200 hover:border-secondary-300'
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="savedAddress"
+                            checked={selectedAddressId === addr._id && !useNewAddress}
+                            onChange={() => handleSelectAddress(addr)}
+                            className="mt-1 mr-3 text-primary-600"
+                          />
+                          <div className="flex-1">
+                            <div className="flex items-center space-x-2 mb-1">
+                              <span className="flex items-center text-sm font-semibold text-secondary-800">
+                                {getLabelIcon(addr.label)}
+                                <span className="ml-1">{addr.label}</span>
+                              </span>
+                              {addr.isDefault && (
+                                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-primary-100 text-primary-700">
+                                  Default
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-sm text-secondary-700">{addr.street}</p>
+                            <p className="text-sm text-secondary-500">
+                              {addr.city}, {addr.state} - {addr.pincode}
+                            </p>
+                          </div>
+                        </label>
+                      ))}
+
+                      {/* Use New Address option */}
+                      <label
+                        className={`flex items-center p-4 border rounded-lg cursor-pointer transition-all ${
+                          useNewAddress
+                            ? 'border-primary-500 bg-primary-50 ring-1 ring-primary-500'
+                            : 'border-secondary-200 hover:border-secondary-300'
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="savedAddress"
+                          checked={useNewAddress}
+                          onChange={handleUseNewAddress}
+                          className="mr-3 text-primary-600"
+                        />
+                        <PlusIcon className="h-4 w-4 mr-2 text-secondary-500" />
+                        <span className="text-sm font-medium text-secondary-700">Use a different address</span>
+                      </label>
+                    </div>
+                  </div>
+                )}
+
+                {/* Manual Address Form (shown when no saved addresses or "use new" selected) */}
+                {(useNewAddress || savedAddresses.length === 0) && (
+                  <div className="space-y-4">
+                    {savedAddresses.length > 0 && (
+                      <p className="text-sm font-medium text-secondary-600">Enter new address</p>
+                    )}
+                    <div className="grid md:grid-cols-2 gap-4">
+                      <div className="md:col-span-2">
+                        <label className="block text-sm font-medium text-secondary-700 mb-2">
+                          Street Address *
+                        </label>
+                        <input
+                          type="text"
+                          value={deliveryAddress.street}
+                          onChange={(e) => setDeliveryAddress({ ...deliveryAddress, street: e.target.value })}
+                          className="input-field"
+                          placeholder="House No., Building, Street, Area"
+                          required
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium text-secondary-700 mb-2">
+                          City *
+                        </label>
+                        <input
+                          type="text"
+                          value={deliveryAddress.city}
+                          onChange={(e) => setDeliveryAddress({ ...deliveryAddress, city: e.target.value })}
+                          className="input-field"
+                          placeholder="City"
+                          required
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium text-secondary-700 mb-2">
+                          State *
+                        </label>
+                        <input
+                          type="text"
+                          value={deliveryAddress.state}
+                          onChange={(e) => setDeliveryAddress({ ...deliveryAddress, state: e.target.value })}
+                          className="input-field"
+                          placeholder="State"
+                          required
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium text-secondary-700 mb-2">
+                          Pincode *
+                        </label>
+                        <input
+                          type="text"
+                          value={deliveryAddress.pincode}
+                          onChange={(e) => setDeliveryAddress({ ...deliveryAddress, pincode: e.target.value })}
+                          className="input-field"
+                          placeholder="6-digit pincode"
+                          required
+                          pattern="[0-9]{6}"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Save to profile checkbox */}
+                    <label className="flex items-center space-x-2">
+                      <input
+                        type="checkbox"
+                        checked={saveNewAddress}
+                        onChange={(e) => setSaveNewAddress(e.target.checked)}
+                        className="h-4 w-4 text-primary-600 focus:ring-primary-500 border-secondary-300 rounded"
+                      />
+                      <span className="text-sm text-secondary-700">Save this address to my profile</span>
+                    </label>
+                  </div>
+                )}
+              </motion.div>
+              )}
+
+              {/* Contact Information */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1 }}
+                className="bg-white rounded-lg shadow-sm p-6"
+              >
+                <h2 className="text-xl font-semibold mb-4 flex items-center">
+                  <PhoneIcon className="h-5 w-5 mr-2 text-primary-600" />
+                  Contact Information
+                </h2>
+
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-secondary-700 mb-2">
+                      Contact Number *
+                    </label>
+                    <PhoneInput
+                      country={'in'}
+                      value={contactNumber}
+                      onChange={setContactNumber}
+                      inputProps={{
+                        required: true,
+                      }}
+                      containerClass="w-full"
+                      inputClass="!w-full !h-12 !pl-12 !border-secondary-300 !rounded-lg focus:!border-primary-500 focus:!ring-1 focus:!ring-primary-500"
+                      buttonClass="!border-secondary-300 !rounded-l-lg"
+                      dropdownClass="!rounded-lg"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-secondary-700 mb-2">
+                      Delivery Instructions (Optional)
+                    </label>
+                    <textarea
+                      {...register('instructions')}
+                      rows="3"
+                      className="input-field"
+                      placeholder="e.g., Leave at door, call on arrival, etc."
+                    ></textarea>
+                  </div>
+                </div>
+              </motion.div>
+
+              {/* Payment Method */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2 }}
+                className="bg-white rounded-lg shadow-sm p-6"
+              >
+                <h2 className="text-xl font-semibold mb-4 flex items-center">
+                  <CreditCardIcon className="h-5 w-5 mr-2 text-primary-600" />
+                  Payment Method
+                </h2>
+
+                <div className="space-y-3">
+                  <label className="flex items-center p-4 border rounded-lg cursor-pointer hover:bg-secondary-50">
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      value={PAYMENT_METHODS.RAZORPAY}
+                      checked={paymentMethod === PAYMENT_METHODS.RAZORPAY}
+                      onChange={(e) => setPaymentMethod(e.target.value)}
+                      className="mr-3"
+                    />
+                    <div className="flex-1">
+                      <span className="font-medium">Online Payment</span>
+                      <p className="text-sm text-secondary-500">
+                        Pay via Credit/Debit Card, UPI, Net Banking
+                      </p>
+                    </div>
+                    <div className="flex gap-2">
+                      <span className="px-2 py-1 bg-secondary-100 text-secondary-700 text-[10px] font-bold rounded-md tracking-wide">CARDS</span>
+                      <span className="px-2 py-1 bg-secondary-100 text-secondary-700 text-[10px] font-bold rounded-md tracking-wide">UPI</span>
+                      <span className="px-2 py-1 bg-secondary-100 text-secondary-700 text-[10px] font-bold rounded-md tracking-wide">NETBANKING</span>
+                    </div>
+                  </label>
+
+                  <label className="flex items-center p-4 border rounded-lg cursor-pointer hover:bg-secondary-50">
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      value={PAYMENT_METHODS.CASH}
+                      checked={paymentMethod === PAYMENT_METHODS.CASH}
+                      onChange={(e) => setPaymentMethod(e.target.value)}
+                      className="mr-3"
+                    />
+                    <div className="flex-1">
+                      <span className="font-medium">Cash on Delivery</span>
+                      <p className="text-sm text-secondary-500">
+                        Pay with cash when you receive your order
+                      </p>
+                    </div>
+                  </label>
+
+                  <label
+                    className={`flex items-center p-4 border rounded-lg transition-colors ${
+                      canUsePayLater ? 'cursor-pointer hover:bg-secondary-50' : 'opacity-60'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      value={PAYMENT_METHODS.PAY_LATER}
+                      checked={paymentMethod === PAYMENT_METHODS.PAY_LATER}
+                      onChange={(e) => canUsePayLater && setPaymentMethod(e.target.value)}
+                      className="mr-3"
+                      disabled={!canUsePayLater}
+                    />
+                    <div className="flex-1">
+                      <span className="font-medium">Pay Later</span>
+                      <p className="text-sm text-secondary-500">
+                        Use your approved shop credit and settle the balance later in bulk.
+                      </p>
+                      {creditAccount?.status === CREDIT_ACCOUNT_STATUS.APPROVED && (
+                        <p className="mt-1 text-xs font-semibold text-emerald-700">
+                          Available credit: {formatCurrency(creditAccount.availableCredit || 0)}
+                        </p>
+                      )}
+                    </div>
+                  </label>
+                </div>
+
+                <div className="mt-4 rounded-2xl border border-secondary-200 bg-secondary-50 p-4">
+                  {creditLoading ? (
+                    <p className="text-sm text-secondary-500">Checking pay later eligibility...</p>
+                  ) : creditAccount?.status === CREDIT_ACCOUNT_STATUS.APPROVED ? (
+                    <div className="space-y-1 text-sm">
+                      <p className="font-semibold text-emerald-700">Pay later is active for this shop.</p>
+                      <p className="text-secondary-600">
+                        Credit limit: {formatCurrency(creditAccount.creditLimit || 0)} • Available now: {formatCurrency(creditAccount.availableCredit || 0)}
+                      </p>
+                      {!canUsePayLater && (
+                        <p className="text-amber-700">
+                          This order total is higher than your currently available credit.
+                        </p>
+                      )}
+                    </div>
+                  ) : creditAccount?.status === CREDIT_ACCOUNT_STATUS.REQUESTED ? (
+                    <div className="space-y-1 text-sm">
+                      <p className="font-semibold text-amber-700">Your pay later request is pending approval.</p>
+                      <p className="text-secondary-600">
+                        Use online payment or cash for now. Once approved, you will be able to place future orders on credit.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-3 text-sm">
+                      <div>
+                        <p className="font-semibold text-secondary-900">Need pay later access?</p>
+                        <p className="text-secondary-600">
+                          Ask the shop owner to approve a customer credit account for you.
+                        </p>
+                        {creditAccount?.statusReason && (
+                          <p className="mt-2 text-red-600">Latest shop note: {creditAccount.statusReason}</p>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleRequestCredit}
+                        disabled={requestingCredit}
+                        className="rounded-xl border border-primary-200 px-4 py-2 text-sm font-semibold text-primary-700 disabled:opacity-50"
+                      >
+                        {requestingCredit ? 'Sending Request...' : 'Request Pay Later Access'}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </motion.div>
+            </form>
+          </div>
+
+          {/* Order Summary */}
+          <div className="lg:col-span-1">
+            <div className="bg-white rounded-lg shadow-sm p-6 sticky top-24 space-y-6">
+              <h2 className="text-xl font-semibold">Order Summary</h2>
+
+              {/* Shop Info */}
+              {shop && (
+                <div className="flex items-center space-x-3 pb-4 border-b">
+                  <img
+                    src={shop.images?.[0]?.url || '/images/shop-placeholder.jpg'}
+                    alt={shop.name}
+                    className="w-12 h-12 object-cover rounded-lg"
+                  />
+                  <div>
+                    <p className="font-semibold">{shop.name}</p>
+                    <p className="text-xs text-secondary-500">{shop.address?.city}</p>
+                  </div>
+                </div>
+              )}
+
+              {/* Items */}
+              <div className="space-y-3">
+                {cart.items.map((item) => (
+                  <div key={item.productId} className="flex justify-between text-sm">
+                    <span className="text-secondary-600">
+                      {item.name} x {item.quantity}
+                    </span>
+                    <span className="font-medium">
+                      {formatCurrency(item.price * item.quantity)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              {/* Delivery Info */}
+              {shop && (
+                <div className="pt-4 border-t space-y-2">
+                  <div className="flex items-center text-sm text-secondary-600">
+                    <TruckIcon className="h-4 w-4 mr-2" />
+                    {shop.isDeliveryAvailable ? (
+                      deliveryAvailable ? (
+                        <span className="text-green-600">Delivery available to your location</span>
+                      ) : (
+                        <span className="text-red-600">Delivery not available to your location</span>
+                      )
+                    ) : (
+                      <span>Pickup only</span>
+                    )}
+                  </div>
+                  {shop.isDeliveryAvailable && deliveryAvailable && (
+                    <div className="flex items-center text-sm text-secondary-600">
+                      <ClockIcon className="h-4 w-4 mr-2" />
+                      Estimated delivery: 30-45 minutes
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Price Breakdown */}
+              <div className="pt-4 border-t space-y-2">
+                <div className="flex justify-between">
+                  <span className="text-secondary-600">Subtotal</span>
+                  <span>{formatCurrency(cart.total)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-secondary-600">Delivery Charge</span>
+                  <span>{fulfillmentType === FULFILLMENT_TYPE.PICKUP ? <span className="text-emerald-600 font-medium">Pickup (Free)</span> : deliveryCharge > 0 ? formatCurrency(deliveryCharge) : 'Free'}</span>
+                </div>
+                <div className="flex justify-between font-bold text-lg pt-2">
+                  <span>Total</span>
+                  <span className="text-primary-600">
+                    {formatCurrency(payableTotal)}
+                  </span>
+                </div>
+              </div>
+
+              {/* Place Order Button */}
+              <button
+                onClick={handleSubmit(onSubmit)}
+                disabled={loading || (fulfillmentType === FULFILLMENT_TYPE.DELIVERY && !deliveryAvailable)}
+                className="w-full btn-primary py-3"
+              >
+                {loading ? (
+                  <div className="flex items-center justify-center">
+                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
+                    Processing...
+                  </div>
+                ) : (
+                  `Place Order • ${formatCurrency(payableTotal)}`
+                )}
+              </button>
+
+              {!deliveryAvailable && (
+                <p className="text-xs text-center text-red-600">
+                  Delivery not available to your location. Try pickup or change address.
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Checkout;
+

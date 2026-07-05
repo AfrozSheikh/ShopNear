@@ -1,0 +1,22 @@
+export const CATALOG_UNIT_TYPES = [
+  'piece',
+  'pcs',
+  'kg',
+  'g',
+  'liter',
+  'ltr',
+  'ml',
+  'dozen',
+  'box',
+  'packet',
+  'pack',
+  'bottle',
+  'bundle',
+  'roll',
+  'meter',
+  'yard',
+  'nos',
+  'set',
+  'pair',
+];
+
