@@ -193,7 +193,7 @@ class TrendingService {
             from: 'products', localField: '_id', foreignField: '_id', as: 'product',
           },
         },
-        { $unwind: { path: '$product', preserveNullAndEmpty: false } },
+        { $unwind: { path: '$product', preserveNullAndEmptyArrays: false } },
         { $match: { 'product.isActive': true } },
 
         // ── Stage 5: join Shop ────────────────────────────────────────────────
@@ -202,7 +202,7 @@ class TrendingService {
             from: 'shops', localField: 'shopId', foreignField: '_id', as: 'shop',
           },
         },
-        { $unwind: { path: '$shop', preserveNullAndEmpty: false } },
+        { $unwind: { path: '$shop', preserveNullAndEmptyArrays: false } },
         { $match: { 'shop.status': 'approved', 'shop.isActive': true } },
 
         // ── Stage 6: join Inventory ───────────────────────────────────────────
