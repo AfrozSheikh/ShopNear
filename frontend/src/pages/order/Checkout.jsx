@@ -30,7 +30,8 @@ import {
   ORDER_TYPE,
   PAYMENT_METHODS,
 } from '../../utils/constants';
-import PhoneInput from 'react-phone-input-2';
+import PhoneInputPkg from 'react-phone-input-2';
+const PhoneInput = PhoneInputPkg.default || PhoneInputPkg;
 import 'react-phone-input-2/lib/style.css';
 import toast from 'react-hot-toast';
 

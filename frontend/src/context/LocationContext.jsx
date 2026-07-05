@@ -26,7 +26,7 @@ export const LocationProvider = ({ children }) => {
     }
   }, [location]);
 
-  const getCurrentLocation = () => {
+  const getCurrentLocation = (showToast = true) => {
     setLoading(true);
     setError(null);
 
@@ -46,7 +46,9 @@ export const LocationProvider = ({ children }) => {
         setLocation(newLocation);
         setPermissionDenied(false);
         setLoading(false);
-        toast.success('Location detected successfully');
+        if (showToast) {
+          toast.success('Location detected successfully', { id: 'location-detected' });
+        }
       },
       (error) => {
         setLoading(false);
@@ -72,6 +74,47 @@ export const LocationProvider = ({ children }) => {
       }
     );
   };
+
+  useEffect(() => {
+    const autoDetectLocation = async () => {
+      if (!navigator.geolocation) return;
+
+      try {
+        if (navigator.permissions && navigator.permissions.query) {
+          const result = await navigator.permissions.query({ name: 'geolocation' });
+          
+          if (result.state === 'granted') {
+            // Already granted: detect silently in the background on mount
+            getCurrentLocation(false);
+          } else if (result.state === 'prompt') {
+            // First time visit or permission not yet decided: request permission automatically (shows toast on success)
+            getCurrentLocation(true);
+          }
+          
+          // Listen for permission changes (e.g. if the user grants/revokes permission later)
+          result.onchange = () => {
+            if (result.state === 'granted') {
+              getCurrentLocation(false);
+            }
+          };
+        } else {
+          // Permissions API fallback: if no saved location, request permission
+          const saved = localStorage.getItem('userLocation');
+          if (!saved) {
+            getCurrentLocation(true);
+          }
+        }
+      } catch (err) {
+        console.error('Error querying location permission:', err);
+        const saved = localStorage.getItem('userLocation');
+        if (!saved) {
+          getCurrentLocation(true);
+        }
+      }
+    };
+
+    autoDetectLocation();
+  }, []);
 
   const setManualLocation = (lat, lng, address) => {
     setLocation({

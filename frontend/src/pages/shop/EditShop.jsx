@@ -21,7 +21,8 @@ import { shopsApi } from '../../api/shops';
 import { BUSINESS_CATEGORIES, SHOP_STATUS } from '../../utils/constants';
 import { useLocation } from '../../context/LocationContext';
 import { useAuth } from '../../context/AuthContext';
-import PhoneInput from 'react-phone-input-2';
+import PhoneInputPkg from 'react-phone-input-2';
+const PhoneInput = PhoneInputPkg.default || PhoneInputPkg;
 import 'react-phone-input-2/lib/style.css';
 import toast from 'react-hot-toast';
 

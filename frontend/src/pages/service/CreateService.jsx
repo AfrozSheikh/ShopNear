@@ -16,7 +16,8 @@ import {
 } from '@heroicons/react/24/outline';
 import { servicesApi } from '../../api/services';
 import { useLocation } from '../../context/LocationContext';
-import PhoneInput from 'react-phone-input-2';
+import PhoneInputPkg from 'react-phone-input-2';
+const PhoneInput = PhoneInputPkg.default || PhoneInputPkg;
 import 'react-phone-input-2/lib/style.css';
 import toast from 'react-hot-toast';
 

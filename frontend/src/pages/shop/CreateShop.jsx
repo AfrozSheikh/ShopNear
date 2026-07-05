@@ -21,7 +21,8 @@ import { BUSINESS_CATEGORIES } from '../../utils/constants';
 
 import { FaBagShopping } from 'react-icons/fa6';
 import { useLocation } from '../../context/LocationContext';
-import PhoneInput from 'react-phone-input-2';
+import PhoneInputPkg from 'react-phone-input-2';
+const PhoneInput = PhoneInputPkg.default || PhoneInputPkg;
 import 'react-phone-input-2/lib/style.css';
 import toast from 'react-hot-toast';
 
