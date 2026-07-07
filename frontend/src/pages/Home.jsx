@@ -479,11 +479,11 @@ export default function Home() {
   const { user, isAuthenticated } = useAuth();
   const { addToCart } = useCart();
   const navigate = useNavigate();
-  const [popularShops, setPopularShops] = useState([]);
+  const [popularProducts, setPopularProducts] = useState([]);
   const [allShops, setAllShops]         = useState([]);
   const [services, setServices]   = useState([]);
   const [serviceCategories, setServiceCategories] = useState([]);
-  const [popularShopsL, setPopularShopsL] = useState(false);
+  const [popularProductsL, setPopularProductsL] = useState(false);
   const [allShopsL, setAllShopsL]       = useState(true);
   const [svcsL, setSvcsL]         = useState(true);
   const [featuredProducts, setFeaturedProducts] = useState([]);
@@ -602,12 +602,17 @@ export default function Home() {
     const queryCoords = location || { lat: 28.6139, lng: 77.2090 };
     const radius = location ? 15 : 10000;
 
-    // Fetch popular shops (closest to location first, which is default for searchNearbyShops when radius is applied)
-    setPopularShopsL(true);
-    shopsApi.searchNearbyShops({ lat: queryCoords.lat, lng: queryCoords.lng, radius, sortBy: 'distance', limit: 12 })
-      .then((r) => setPopularShops(r.data?.shops || []))
+    // Fetch popular products
+    setPopularProductsL(true);
+    productsApi.getTrending({ lat: queryCoords.lat, lng: queryCoords.lng, radius, limit: 12 })
+      .then((r) => {
+        const trendingItems = (location && r.data?.area?.length > 0)
+          ? r.data.area
+          : (r.data?.platform || []);
+        setPopularProducts(trendingItems);
+      })
       .catch(() => {})
-      .finally(() => setPopularShopsL(false));
+      .finally(() => setPopularProductsL(false));
 
     // Fetch general shops/partners sorted by rating
     setAllShopsL(true);
@@ -931,6 +936,30 @@ export default function Home() {
           )}
         </section>
 
+        {/* ─── STATIC BANNER: EVERYTHING NEAR YOU ───────────────────── */}
+        <section className="relative overflow-hidden rounded-2xl p-6 text-white shadow-md hover:shadow-lg transition-all duration-300 bg-gradient-to-r from-primary-600 via-orange-500 to-amber-500 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="absolute inset-0 bg-white/5 opacity-10 pointer-events-none bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-white via-transparent to-transparent" />
+          <div className="relative z-10 flex items-center gap-4 text-center sm:text-left flex-col sm:flex-row">
+            <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center shrink-0 shadow-inner">
+              <BuildingStorefrontIcon className="h-6 w-6 text-white" />
+            </div>
+            <div>
+              <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white leading-tight">
+                Everything Near You
+              </h2>
+              <p className="text-white/90 text-xs sm:text-sm font-medium mt-1">
+                Discover shops, check real-time stock, and book professional services in your neighborhood.
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={() => navigate('/search')}
+            className="relative z-10 px-5 py-2.5 bg-white text-primary-600 font-bold rounded-xl text-xs hover:bg-secondary-50 active:scale-95 transition-all shadow-md shrink-0 flex items-center gap-1.5"
+          >
+            Start Exploring <ArrowRightIcon className="h-3.5 w-3.5" />
+          </button>
+        </section>
+
         {/* ─── SECTION 2: POSTERS CAROUSEL ─────────────────────────── */}
         <section>
           <PosterSlider slides={sliderSlides} navigate={navigate} />
@@ -942,70 +971,95 @@ export default function Home() {
             <div>
               <h2 className="text-[13px] font-black text-secondary-900 tracking-tight uppercase flex items-center gap-1.5">
                 <span className="w-1.5 h-4 bg-primary-500 rounded-full" />
-                Popular
+                Popular Products
               </h2>
-              <p className="text-secondary-400 text-[10px] mt-0.5 font-medium">Top performing shops and partners nearby</p>
+              <p className="text-secondary-400 text-[10px] mt-0.5 font-medium">Trending items and top products in your area</p>
             </div>
-            <Link to="/shops" className="inline-flex items-center gap-0.5 text-xs font-black text-primary-600 hover:text-primary-700 transition-colors uppercase tracking-wider">
+            <Link to="/products" className="inline-flex items-center gap-0.5 text-xs font-black text-primary-600 hover:text-primary-700 transition-colors uppercase tracking-wider">
               See All <ChevronRightIcon className="h-3 w-3" />
             </Link>
           </div>
 
-          <HScroll loading={popularShopsL} skeletonCount={5} emptyMsg="No shops found nearby.">
-            {popularShops.map((shop) => (
-              <motion.div
-                key={shop._id}
-                whileHover={{ y: -6 }}
-                transition={{ duration: 0.2 }}
-                onClick={() => navigate(`/shops/${shop._id}`)}
-                className="flex-shrink-0 w-44 bg-white rounded-2xl overflow-hidden border border-secondary-150 shadow-xs hover:shadow-lg transition-all duration-300 cursor-pointer group flex flex-col select-none"
-              >
-                {/* Shop Image Banner */}
-                <div className="relative h-28 overflow-hidden bg-secondary-100 flex-shrink-0">
-                  <img
-                    src={getImgUrl(shop.images?.[0]?.url)}
-                    alt={shop.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                  
-                  {/* Rating Badge */}
-                  {shop.rating > 0 && (
-                    <span className="absolute bottom-2 left-2.5 bg-black/55 backdrop-blur-xs px-2 py-0.5 rounded-lg flex items-center gap-0.5 border border-white/10 text-white text-[10px] font-black">
-                      <StarSolid className="h-2.5 w-2.5 text-amber-400" />
-                      {shop.rating.toFixed(1)}
-                    </span>
-                  )}
-                  
-                  {/* Distance */}
-                  {location && shop.distance != null && (
-                    <span className="absolute top-2 right-2.5 bg-white/95 text-secondary-800 text-[9px] font-black px-2 py-0.5 rounded-full flex items-center gap-0.5 shadow-sm border border-secondary-100">
-                      <MapPinIcon className="h-2.5 w-2.5 text-primary-500" />{shop.distance} km
-                    </span>
-                  )}
-                </div>
+          <HScroll loading={popularProductsL} skeletonCount={5} emptyMsg="No popular products found nearby.">
+            {popularProducts.map((product) => {
+              const discount = product.mrp > product.price 
+                ? Math.round(((product.mrp - product.price) / product.mrp) * 100) 
+                : 0;
+              return (
+                <motion.div
+                  key={product._id}
+                  whileHover={{ y: -6 }}
+                  transition={{ duration: 0.2 }}
+                  className="flex-shrink-0 w-44 bg-white rounded-2xl overflow-hidden border border-secondary-150 shadow-xs hover:shadow-lg transition-all duration-300 cursor-pointer group flex flex-col select-none"
+                  onClick={() => navigate(`/products/${product._id}`)}
+                >
+                  {/* Product Image Banner */}
+                  <div className="relative h-28 overflow-hidden bg-secondary-100 flex-shrink-0">
+                    <img
+                      src={getImgUrl(product.images?.[0]?.url)}
+                      alt={product.name}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                    
+                    {/* Discount Badge */}
+                    {discount > 0 && (
+                      <span className="absolute top-2 left-2 bg-green-500 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full shadow-sm">
+                        {discount}% OFF
+                      </span>
+                    )}
 
-                {/* Card Details */}
-                <div className="p-3 flex flex-col flex-1 gap-1">
-                  <span className="text-[9px] font-black text-primary-600 uppercase tracking-wider">
-                    {getCategoryLabel(shop.businessCategory)}
-                  </span>
-                  <h3 className="font-extrabold text-secondary-900 text-xs truncate group-hover:text-primary-600 transition-colors flex items-center gap-1">
-                    {shop.name}
-                    <CheckBadgeIcon className="h-3.5 w-3.5 text-emerald-500 flex-shrink-0" />
-                  </h3>
-                  <div className="flex items-center justify-between pt-1 mt-auto">
-                    <span className="text-[9px] font-bold text-secondary-400">
-                      {shop.isDeliveryAvailable ? 'Delivery' : 'Pickup'}
-                    </span>
-                    <span className="text-[9px] font-black text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-md">
-                      Open
-                    </span>
+                    {/* Out of Stock overlay */}
+                    {!product.isInStock && (
+                      <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+                        <span className="bg-white text-secondary-700 text-[10px] font-bold px-2 py-0.5 rounded-full">Out of Stock</span>
+                      </div>
+                    )}
+                    
+                    {/* Distance */}
+                    {location && product.distance != null && (
+                      <span className="absolute top-2 right-2 bg-white/95 text-secondary-800 text-[9px] font-black px-2 py-0.5 rounded-full flex items-center gap-0.5 shadow-sm border border-secondary-100">
+                        <MapPinIcon className="h-2.5 w-2.5 text-primary-500" />{product.distance} km
+                      </span>
+                    )}
                   </div>
-                </div>
-              </motion.div>
-            ))}
+
+                  {/* Card Details */}
+                  <div className="p-3 flex flex-col flex-1 gap-1">
+                    {product.shopName && (
+                      <span className="text-[9px] font-black text-primary-600 uppercase tracking-wider truncate">
+                        {product.shopName}
+                      </span>
+                    )}
+                    <h3 className="font-extrabold text-secondary-900 text-xs truncate group-hover:text-primary-600 transition-colors leading-snug">
+                      {product.name}
+                    </h3>
+                    
+                    {/* Price and Add to Cart */}
+                    <div className="flex items-baseline gap-1 mt-0.5">
+                      <span className="text-secondary-950 font-black text-xs">₹{product.price?.toLocaleString('en-IN')}</span>
+                      {discount > 0 && (
+                        <span className="text-secondary-400 text-[10px] line-through">₹{product.mrp?.toLocaleString('en-IN')}</span>
+                      )}
+                    </div>
+                    
+                    <button
+                      onClick={(e) => handleAddToCart(e, product)}
+                      disabled={!product.isInStock}
+                      className={`w-full mt-2.5 py-1.5 flex items-center justify-center gap-1 rounded-xl text-[10px] font-black transition-all ${
+                        product.isInStock
+                          ? 'bg-primary-600 text-white hover:bg-primary-700 shadow-sm shadow-primary-600/20'
+                          : 'bg-secondary-100 text-secondary-400 cursor-not-allowed'
+                      }`}
+                    >
+                      <ShoppingCartIcon className="h-3 w-3" />
+                      {product.isInStock ? 'Add to Cart' : 'Out of Stock'}
+                    </button>
+                  </div>
+                </motion.div>
+              );
+            })}
           </HScroll>
         </section>
 

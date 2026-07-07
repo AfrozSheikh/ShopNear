@@ -98,6 +98,13 @@ const BannerSlider = ({ shops, navigate }) => {
 
   useEffect(() => { kickAuto(); return () => clearInterval(autoRef.current); }, [kickAuto, idx]);
 
+  // Safe idx guard to reset if count changes/shrinks
+  useEffect(() => {
+    if (idx >= count) {
+      setIdx(0);
+    }
+  }, [count, idx]);
+
   const onPointerDown = (e) => setDragX(e.clientX);
   const onPointerUp   = (e) => {
     if (dragX === null) return;
@@ -107,7 +114,8 @@ const BannerSlider = ({ shops, navigate }) => {
   };
 
   const offset = (i) => {
-    let o = i - idx;
+    const currentIdx = idx >= count ? 0 : idx;
+    let o = i - currentIdx;
     while (o >  count / 2) o -= count;
     while (o < -count / 2) o += count;
     return o;
@@ -125,7 +133,8 @@ const BannerSlider = ({ shops, navigate }) => {
   };
 
   if (!count) return null;
-  const activeShop = shops[idx];
+  const safeIdx = idx >= count ? 0 : idx;
+  const activeShop = shops[safeIdx];
 
   return (
     <div
