@@ -503,11 +503,36 @@ class OrderService {
     }
   }
 
+  // Cash-on-delivery orders only reach paymentStatus SUCCESS if the shop owner
+  // separately records the cash collected — otherwise invoice generation (which
+  // gates on paymentStatus === 'success') never fires even though the order is
+  // done. Auto-settle the outstanding balance as cash when a cash order completes.
+  async autoSettleCashOnCompletion(order, userId, session) {
+    if (order.paymentMethod !== PAYMENT_METHODS.CASH || order.paymentStatus === PAYMENT_STATUS.SUCCESS) {
+      return false;
+    }
+
+    const freshOrder = await Order.findById(order._id).session(session);
+    if (!freshOrder || freshOrder.amountDue <= 0) {
+      return false;
+    }
+
+    const result = await PaymentService.recordManualPayment(freshOrder, {
+      amount: freshOrder.amountDue,
+      method: PAYMENT_METHODS.CASH,
+      recordedBy: userId,
+      notes: 'Auto-recorded on order completion (cash on delivery)',
+    }, session);
+
+    return result.order?.paymentStatus === PAYMENT_STATUS.SUCCESS;
+  }
+
   // Complete order
   async completeOrder(orderId, shopId, userId) {
     const useTransaction = process.env.ENABLE_TRANSACTIONS === 'true';
     const session = useTransaction ? await mongoose.startSession() : null;
     if (session) session.startTransaction();
+    let shouldGenerateInvoice = false;
 
     try {
       const order = await Order.findOne({
@@ -521,6 +546,7 @@ class OrderService {
 
       const previousStatus = order.status;
       await order.complete();
+      shouldGenerateInvoice = await this.autoSettleCashOnCompletion(order, userId, session);
 
       await AuditLog.log({
         user: { _id: userId },
@@ -533,6 +559,15 @@ class OrderService {
       }, session);
 
       if (session) await session.commitTransaction();
+
+      if (shouldGenerateInvoice) {
+        setImmediate(() => {
+          InvoiceService.generateAndDeliverInvoice(order._id).catch((error) =>
+            console.error('[OrderService] Completion invoice error:', error)
+          );
+        });
+      }
+
       return order;
     } catch (error) {
       if (session) await session.abortTransaction();
@@ -672,6 +707,7 @@ class OrderService {
     const useTransaction = process.env.ENABLE_TRANSACTIONS === 'true';
     const session = useTransaction ? await mongoose.startSession() : null;
     if (session) session.startTransaction();
+    let shouldGenerateInvoice = false;
 
     try {
       const order = await Order.findOne({
@@ -715,6 +751,7 @@ class OrderService {
           break;
         case ORDER_STATUS.COMPLETED:
           await order.complete();
+          shouldGenerateInvoice = await this.autoSettleCashOnCompletion(order, userId, session);
           break;
         default:
           throw new AppError('Invalid status', 400);
@@ -731,6 +768,15 @@ class OrderService {
       }, session);
 
       if (session) await session.commitTransaction();
+
+      if (shouldGenerateInvoice) {
+        setImmediate(() => {
+          InvoiceService.generateAndDeliverInvoice(order._id).catch((error) =>
+            console.error('[OrderService] Completion invoice error:', error)
+          );
+        });
+      }
+
       return order;
     } catch (error) {
       if (session) await session.abortTransaction();

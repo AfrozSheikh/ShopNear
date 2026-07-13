@@ -83,6 +83,12 @@ const Checkout = () => {
     fetchShopDetails();
     fetchCreditAccount();
     fetchSavedAddresses();
+    // Preload the Razorpay SDK ahead of checkout so the "Place Order" tap can
+    // open the gateway immediately — on Android, awaiting a CDN script load
+    // inside the click handler can push razorpay.open() past the point the
+    // browser still treats it as user-gesture-initiated, causing the gateway
+    // to silently fail to open.
+    loadRazorpayScript();
   }, [cart.shopId]);
 
   useEffect(() => {
@@ -188,8 +194,21 @@ const Checkout = () => {
   };
 
   const loadRazorpayScript = () => {
+    if (window.Razorpay) {
+      return Promise.resolve(true);
+    }
+
+    const existing = document.getElementById('razorpay-checkout-js');
+    if (existing) {
+      return new Promise((resolve) => {
+        existing.addEventListener('load', () => resolve(true), { once: true });
+        existing.addEventListener('error', () => resolve(false), { once: true });
+      });
+    }
+
     return new Promise((resolve) => {
       const script = document.createElement('script');
+      script.id = 'razorpay-checkout-js';
       script.src = 'https://checkout.razorpay.com/v1/checkout.js';
       script.onload = () => resolve(true);
       script.onerror = () => resolve(false);

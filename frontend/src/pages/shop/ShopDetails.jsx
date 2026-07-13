@@ -541,7 +541,7 @@ const ShopDetails = () => {
                           whileHover={{ y: -2 }}
                           className="flex flex-col rounded-xl border border-secondary-100 hover:border-primary-200 hover:shadow-md transition-all duration-200 bg-white overflow-hidden group"
                         >
-                          <div className="relative">
+                          <Link to={`/products/${product._id}`} className="relative block">
                             <img
                               src={getImgUrl(product.images?.[0]?.url)}
                               alt={product.name}
@@ -558,7 +558,7 @@ const ShopDetails = () => {
                                 {Math.round((1 - product.price / product.mrp) * 100)}% off
                               </span>
                             )}
-                          </div>
+                          </Link>
                           <div className="p-3 flex flex-col flex-1">
                             <Link to={`/products/${product._id}`} className="font-semibold text-secondary-900 hover:text-primary-600 transition-colors text-sm leading-snug mb-1 line-clamp-2">
                               {product.name}

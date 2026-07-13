@@ -937,27 +937,35 @@ export default function Home() {
         </section>
 
         {/* ─── STATIC BANNER: EVERYTHING NEAR YOU ───────────────────── */}
-        <section className="relative overflow-hidden rounded-2xl p-6 text-white shadow-md hover:shadow-lg transition-all duration-300 bg-gradient-to-r from-primary-600 via-orange-500 to-amber-500 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="absolute inset-0 bg-white/5 opacity-10 pointer-events-none bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-white via-transparent to-transparent" />
-          <div className="relative z-10 flex items-center gap-4 text-center sm:text-left flex-col sm:flex-row">
-            <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center shrink-0 shadow-inner">
-              <BuildingStorefrontIcon className="h-6 w-6 text-white" />
-            </div>
-            <div>
-              <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white leading-tight">
-                Everything Near You
-              </h2>
-              <p className="text-white/90 text-xs sm:text-sm font-medium mt-1">
-                Discover shops, check real-time stock, and book professional services in your neighborhood.
-              </p>
-            </div>
+        <section className="relative overflow-hidden rounded-2xl p-6 sm:p-7 text-white shadow-md hover:shadow-lg transition-all duration-300 bg-orange-500 flex flex-row items-center justify-between gap-4">
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-white/15 via-transparent to-transparent pointer-events-none" />
+
+          <div className="relative z-10 text-left">
+            <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-white leading-tight">
+              Everything<br />Near You.
+            </h2>
+            <p className="text-white/90 text-sm sm:text-base font-semibold mt-2 tracking-wide">
+              Find. Compare. Buy.
+            </p>
+            <button
+              onClick={() => navigate('/search')}
+              className="mt-4 px-5 py-2.5 bg-white text-orange-600 font-bold rounded-xl text-xs sm:text-sm hover:bg-orange-50 active:scale-95 transition-all shadow-md inline-flex items-center gap-1.5"
+            >
+              Shop Now <ArrowRightIcon className="h-3.5 w-3.5" />
+            </button>
           </div>
-          <button
-            onClick={() => navigate('/search')}
-            className="relative z-10 px-5 py-2.5 bg-white text-primary-600 font-bold rounded-xl text-xs hover:bg-secondary-50 active:scale-95 transition-all shadow-md shrink-0 flex items-center gap-1.5"
-          >
-            Start Exploring <ArrowRightIcon className="h-3.5 w-3.5" />
-          </button>
+
+          {/* Cart + produce illustration */}
+          <div className="relative z-10 w-28 h-28 sm:w-40 sm:h-40 shrink-0 flex items-end justify-center">
+            <FaLocationDot className="absolute -top-1 right-2 sm:right-4 text-rose-600 drop-shadow-md" size={26} />
+            <div className="absolute top-3 sm:top-4 left-1/2 -translate-x-1/2 flex items-end gap-1">
+              <span className="w-5 h-6 sm:w-7 sm:h-8 rounded-full bg-red-500 shadow-inner rotate-[-8deg]" />
+              <span className="w-5 h-7 sm:w-7 sm:h-9 rounded-full bg-yellow-400 shadow-inner -translate-y-1" />
+              <span className="w-5 h-6 sm:w-7 sm:h-8 rounded-full bg-green-500 shadow-inner rotate-[8deg]" />
+              <span className="w-4 h-5 sm:w-6 sm:h-7 rounded-full bg-blue-500 shadow-inner rotate-[4deg]" />
+            </div>
+            <FaCartShopping className="relative text-white drop-shadow-lg" size={72} />
+          </div>
         </section>
 
         {/* ─── SECTION 2: POSTERS CAROUSEL ─────────────────────────── */}
