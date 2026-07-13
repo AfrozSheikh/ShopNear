@@ -21,6 +21,7 @@ import { shopsApi } from '../../api/shops';
 import { BUSINESS_CATEGORIES, HOMEPAGE_CATEGORY_GROUPS } from '../../utils/constants';
 import RadiusSelector from '../../components/RadiusSelector';
 import toast from 'react-hot-toast';
+import { getDummyShopsWithLocation } from '../../utils/dummyData';
 
 /* ─── Constants ─────────────────────────────────────────────── */
 const CATEGORY_ICONS = {
@@ -423,23 +424,27 @@ const AllShops = () => {
   const [searchRadius, setSearchRadius] = useState(10);
 
   useEffect(() => {
-    if (location) fetchShops();
+    fetchShops();
   }, [location, searchRadius]);
 
   const fetchShops = async () => {
+    const dummyShops = getDummyShopsWithLocation(location || { lat: 28.6139, lng: 77.2090 });
     try {
       setLoading(true);
       setFetchError(false);
+      const lat = location?.lat || 28.6139;
+      const lng = location?.lng || 77.2090;
       const res = await shopsApi.searchNearbyShops({
-        lat: location.lat,
-        lng: location.lng,
+        lat,
+        lng,
         radius: searchRadius,
         limit: 80,
       });
-      setAllShops(res.data.shops || []);
+      setAllShops([...(res.data.shops || []), ...dummyShops]);
     } catch {
       setFetchError(true);
       toast.error('Failed to load shops. Please try again.');
+      setAllShops(dummyShops);
     } finally {
       setLoading(false);
     }

@@ -20,6 +20,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useLocation } from '../../context/LocationContext';
 import { calculateDistance } from '../../utils/helpers';
 import toast from 'react-hot-toast';
+import { isDummyId, getDummyService } from '../../utils/dummyData';
 import {
   FaScissors, FaWrench, FaShirt, FaBolt, FaDroplet, FaBroom,
   FaBook, FaHeartPulse, FaDumbbell, FaCamera, FaScrewdriverWrench, FaWhatsapp,
@@ -69,6 +70,14 @@ const ServiceDetails = () => {
   }, [service, userLocation]);
 
   const fetchService = async () => {
+    if (isDummyId(id)) {
+      setLoading(true);
+      const svc = getDummyService(id);
+      setService(svc);
+      setRelatedServices([]);
+      setLoading(false);
+      return;
+    }
     try {
       setLoading(true);
       const res = await servicesApi.getService(id);
@@ -169,8 +178,13 @@ const ServiceDetails = () => {
   const displayAddress = service.address || shop?.address || null;
 
   return (
-    <div className="min-h-screen bg-secondary-50 py-8">
-      <div className="container-custom">
+    <div className="min-h-screen bg-secondary-50">
+      {isDummyId(id) && (
+        <div className="bg-amber-50 border-b border-amber-200 text-amber-800 px-4 py-3 text-center text-sm font-extrabold flex items-center justify-center gap-1.5 animate-pulse sticky top-0 z-50">
+          <span>⚠️ Demo Service (Dummy Data) - This is for testing and demonstration purposes.</span>
+        </div>
+      )}
+      <div className="container-custom py-8">
 
         {/* Back */}
         <button

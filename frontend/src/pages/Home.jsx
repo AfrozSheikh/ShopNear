@@ -27,6 +27,7 @@ import { useCart } from '../context/CartContext';
 import toast from 'react-hot-toast';
 import { BUSINESS_CATEGORIES, HOMEPAGE_CATEGORY_GROUPS } from '../utils/constants';
 import { publicCatalogApi } from '../api/publicCatalog';
+import { getDummyShopsWithLocation, getDummyServicesWithLocation, DUMMY_PRODUCTS } from '../utils/dummyData';
 
 /* ─── Helpers ───────────────────────────────────────────────────── */
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
@@ -609,31 +610,39 @@ export default function Home() {
         const trendingItems = (location && r.data?.area?.length > 0)
           ? r.data.area
           : (r.data?.platform || []);
-        setPopularProducts(trendingItems);
+        setPopularProducts([...trendingItems, ...DUMMY_PRODUCTS]);
       })
-      .catch(() => {})
+      .catch(() => {
+        setPopularProducts(DUMMY_PRODUCTS);
+      })
       .finally(() => setPopularProductsL(false));
 
     // Fetch general shops/partners sorted by rating
     setAllShopsL(true);
+    const dummyShopsList = getDummyShopsWithLocation(location || { lat: 28.6139, lng: 77.2090 });
     shopsApi.searchNearbyShops({ lat: queryCoords.lat, lng: queryCoords.lng, radius, sortBy: 'rating', limit: 12 })
-      .then((r) => setAllShops(r.data?.shops || []))
-      .catch(() => {})
+      .then((r) => setAllShops([...(r.data?.shops || []), ...dummyShopsList]))
+      .catch(() => {
+        setAllShops(dummyShopsList);
+      })
       .finally(() => setAllShopsL(false));
   }, [location]);
 
   useEffect(() => {
+    const dummySvcList = getDummyServicesWithLocation(location || { lat: 28.6139, lng: 77.2090 });
     Promise.all([
       servicesApi.getAllServices({ limit: 12, isActive: true }).catch(() => ({ data: { services: [] } })),
       servicesApi.getCategories().catch(() => ({ data: { categories: [] } }))
     ])
       .then(([svcRes, catRes]) => {
-        setServices(svcRes.data?.services || []);
+        setServices([...(svcRes.data?.services || []), ...dummySvcList]);
         setServiceCategories(catRes.data?.categories || []);
       })
-      .catch(() => {})
+      .catch(() => {
+        setServices(dummySvcList);
+      })
       .finally(() => setSvcsL(false));
-  }, []);
+  }, [location]);
 
   useEffect(() => {
     setProductsLoading(true);
@@ -937,34 +946,36 @@ export default function Home() {
         </section>
 
         {/* ─── STATIC BANNER: EVERYTHING NEAR YOU ───────────────────── */}
-        <section className="relative overflow-hidden rounded-2xl p-6 sm:p-7 text-white shadow-md hover:shadow-lg transition-all duration-300 bg-orange-500 flex flex-row items-center justify-between gap-4">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-white/15 via-transparent to-transparent pointer-events-none" />
+        <section 
+          className="relative overflow-hidden rounded-3xl text-white shadow-lg hover:shadow-xl transition-all duration-300 flex flex-col md:flex-row items-center justify-between" 
+          style={{ backgroundColor: '#ee8026' }}
+        >
+          {/* Subtle light glow effect */}
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-white/10 via-transparent to-transparent pointer-events-none" />
 
-          <div className="relative z-10 text-left">
-            <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-white leading-tight">
+          {/* Left Text Content */}
+          <div className="relative z-10 p-8 sm:p-10 md:p-12 text-left flex-1">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white leading-tight">
               Everything<br />Near You.
             </h2>
-            <p className="text-white/90 text-sm sm:text-base font-semibold mt-2 tracking-wide">
+            <p className="text-white/90 font-semibold mt-3 text-sm sm:text-base md:text-lg tracking-wide">
               Find. Compare. Buy.
             </p>
             <button
               onClick={() => navigate('/search')}
-              className="mt-4 px-5 py-2.5 bg-white text-orange-600 font-bold rounded-xl text-xs sm:text-sm hover:bg-orange-50 active:scale-95 transition-all shadow-md inline-flex items-center gap-1.5"
+              className="mt-6 px-7 py-3 bg-white text-black font-extrabold rounded-xl text-sm sm:text-base hover:bg-neutral-100 active:scale-95 transition-all shadow-md inline-flex items-center"
             >
-              Shop Now <ArrowRightIcon className="h-3.5 w-3.5" />
+              Shop Now
             </button>
           </div>
 
-          {/* Cart + produce illustration */}
-          <div className="relative z-10 w-28 h-28 sm:w-40 sm:h-40 shrink-0 flex items-end justify-center">
-            <FaLocationDot className="absolute -top-1 right-2 sm:right-4 text-rose-600 drop-shadow-md" size={26} />
-            <div className="absolute top-3 sm:top-4 left-1/2 -translate-x-1/2 flex items-end gap-1">
-              <span className="w-5 h-6 sm:w-7 sm:h-8 rounded-full bg-red-500 shadow-inner rotate-[-8deg]" />
-              <span className="w-5 h-7 sm:w-7 sm:h-9 rounded-full bg-yellow-400 shadow-inner -translate-y-1" />
-              <span className="w-5 h-6 sm:w-7 sm:h-8 rounded-full bg-green-500 shadow-inner rotate-[8deg]" />
-              <span className="w-4 h-5 sm:w-6 sm:h-7 rounded-full bg-blue-500 shadow-inner rotate-[4deg]" />
-            </div>
-            <FaCartShopping className="relative text-white drop-shadow-lg" size={72} />
+          {/* Right Image Content */}
+          <div className="relative z-10 w-full md:w-1/2 flex justify-center md:justify-end items-center px-6 md:px-12 pb-8 md:pb-0">
+            <img 
+              src="/everything-near-you.png" 
+              alt="Everything Near You illustration" 
+              className="w-48 h-48 sm:w-64 sm:h-64 md:w-80 md:h-80 object-contain hover:scale-105 transition-transform duration-500"
+            />
           </div>
         </section>
 
@@ -974,16 +985,16 @@ export default function Home() {
         </section>
 
         {/* ─── SECTION 3: POPULAR (FAMOUS NEARBY) ────────────────────── */}
-        <section className="bg-white p-5 rounded-2xl border border-secondary-100 shadow-xs">
-          <div className="flex items-center justify-between mb-5">
+        <section className="bg-white p-6 rounded-3xl border border-secondary-100 shadow-xs">
+          <div className="flex items-center justify-between mb-6">
             <div>
-              <h2 className="text-[13px] font-black text-secondary-900 tracking-tight uppercase flex items-center gap-1.5">
-                <span className="w-1.5 h-4 bg-primary-500 rounded-full" />
+              <h2 className="text-lg sm:text-xl font-extrabold text-secondary-900 tracking-tight flex items-center gap-2">
+                <span className="w-1 h-5 bg-primary-500 rounded-full" />
                 Popular Products
               </h2>
-              <p className="text-secondary-400 text-[10px] mt-0.5 font-medium">Trending items and top products in your area</p>
+              <p className="text-secondary-500 text-xs mt-1 font-medium">Trending items and top products near you</p>
             </div>
-            <Link to="/products" className="inline-flex items-center gap-0.5 text-xs font-black text-primary-600 hover:text-primary-700 transition-colors uppercase tracking-wider">
+            <Link to="/products" className="inline-flex items-center gap-0.5 text-xs font-extrabold text-primary-600 hover:text-primary-700 transition-colors uppercase tracking-wider">
               See All <ChevronRightIcon className="h-3 w-3" />
             </Link>
           </div>
@@ -998,7 +1009,7 @@ export default function Home() {
                   key={product._id}
                   whileHover={{ y: -6 }}
                   transition={{ duration: 0.2 }}
-                  className="flex-shrink-0 w-44 bg-white rounded-2xl overflow-hidden border border-secondary-150 shadow-xs hover:shadow-lg transition-all duration-300 cursor-pointer group flex flex-col select-none"
+                  className="flex-shrink-0 w-44 bg-white rounded-2xl overflow-hidden border border-secondary-150 shadow-sm hover:shadow-[0_12px_32px_rgba(249,115,22,0.08)] hover:border-primary-100 transition-all duration-300 cursor-pointer group flex flex-col select-none"
                   onClick={() => navigate(`/products/${product._id}`)}
                 >
                   {/* Product Image Banner */}
@@ -1072,16 +1083,16 @@ export default function Home() {
         </section>
 
         {/* ─── SECTION 4: SHOPS (PARTNERS LIST) ────────────────────── */}
-        <section className="bg-white p-5 rounded-2xl border border-secondary-100 shadow-xs">
-          <div className="flex items-center justify-between mb-5">
+        <section className="bg-white p-6 rounded-3xl border border-secondary-100 shadow-xs">
+          <div className="flex items-center justify-between mb-6">
             <div>
-              <h2 className="text-[13px] font-black text-secondary-900 tracking-tight uppercase flex items-center gap-1.5">
-                <span className="w-1.5 h-4 bg-primary-500 rounded-full" />
-                Shops
+              <h2 className="text-lg sm:text-xl font-extrabold text-secondary-900 tracking-tight flex items-center gap-2">
+                <span className="w-1 h-5 bg-primary-500 rounded-full" />
+                Partner Shops
               </h2>
-              <p className="text-secondary-400 text-[10px] mt-0.5 font-medium">Explore all top-rated neighborhood stores</p>
+              <p className="text-secondary-500 text-xs mt-1 font-medium">Explore top-rated neighborhood stores</p>
             </div>
-            <Link to="/shops" className="inline-flex items-center gap-0.5 text-xs font-black text-primary-600 hover:text-primary-700 transition-colors uppercase tracking-wider">
+            <Link to="/shops" className="inline-flex items-center gap-0.5 text-xs font-extrabold text-primary-600 hover:text-primary-700 transition-colors uppercase tracking-wider">
               See All <ChevronRightIcon className="h-3 w-3" />
             </Link>
           </div>
@@ -1093,7 +1104,7 @@ export default function Home() {
                 whileHover={{ y: -6 }}
                 transition={{ duration: 0.2 }}
                 onClick={() => navigate(`/shops/${shop._id}`)}
-                className="flex-shrink-0 w-44 bg-white rounded-2xl overflow-hidden border border-secondary-150 shadow-xs hover:shadow-lg transition-all duration-300 cursor-pointer group flex flex-col select-none"
+                className="flex-shrink-0 w-44 bg-white rounded-2xl overflow-hidden border border-secondary-150 shadow-sm hover:shadow-[0_12px_32px_rgba(249,115,22,0.08)] hover:border-primary-100 transition-all duration-300 cursor-pointer group flex flex-col select-none"
               >
                 {/* Shop Image Banner */}
                 <div className="relative h-28 overflow-hidden bg-secondary-100 flex-shrink-0">
@@ -1145,16 +1156,16 @@ export default function Home() {
         </section>
 
         {/* ─── SECTION 5: SERVICES ROW ─────────────────────────────── */}
-        <section className="bg-white p-5 rounded-2xl border border-secondary-100 shadow-xs">
-          <div className="flex items-center justify-between mb-5">
+        <section className="bg-white p-6 rounded-3xl border border-secondary-100 shadow-xs">
+          <div className="flex items-center justify-between mb-6">
             <div>
-              <h2 className="text-[13px] font-black text-secondary-900 tracking-tight uppercase flex items-center gap-1.5">
-                <span className="w-1.5 h-4 bg-primary-500 rounded-full" />
-                Services
+              <h2 className="text-lg sm:text-xl font-extrabold text-secondary-900 tracking-tight flex items-center gap-2">
+                <span className="w-1 h-5 bg-primary-500 rounded-full" />
+                Professional Services
               </h2>
-              <p className="text-secondary-400 text-[10px] mt-0.5 font-medium">Book salon, repairs, plumbing slots instantly</p>
+              <p className="text-secondary-500 text-xs mt-1 font-medium">Book top-rated home and local services instantly</p>
             </div>
-            <Link to="/services" className="inline-flex items-center gap-0.5 text-xs font-black text-primary-600 hover:text-primary-700 transition-colors uppercase tracking-wider">
+            <Link to="/services" className="inline-flex items-center gap-0.5 text-xs font-extrabold text-primary-600 hover:text-primary-700 transition-colors uppercase tracking-wider">
               See All <ChevronRightIcon className="h-3 w-3" />
             </Link>
           </div>
@@ -1167,7 +1178,7 @@ export default function Home() {
                   key={service._id}
                   whileHover={{ y: -6 }}
                   transition={{ duration: 0.2 }}
-                  className="flex-shrink-0 w-44 bg-white rounded-2xl overflow-hidden border border-secondary-150 shadow-xs hover:shadow-lg transition-all duration-300 cursor-pointer group flex flex-col select-none"
+                  className="flex-shrink-0 w-44 bg-white rounded-2xl overflow-hidden border border-secondary-150 shadow-sm hover:shadow-[0_12px_32px_rgba(59,130,246,0.08)] hover:border-blue-100 transition-all duration-300 cursor-pointer group flex flex-col select-none"
                   onClick={() => navigate(`/services/${service._id}`)}
                 >
                   <div className="relative h-28 overflow-hidden bg-secondary-50 flex-shrink-0" style={{ backgroundColor: meta.bg }}>

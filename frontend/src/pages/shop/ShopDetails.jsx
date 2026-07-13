@@ -32,6 +32,7 @@ import { formatCurrency, calculateDistance } from '../../utils/helpers';
 import { BUSINESS_CATEGORIES } from '../../utils/constants';
 import ListOrderModal from '../../components/shop/ListOrderModal';
 import toast from 'react-hot-toast';
+import { isDummyId, getDummyShop, getDummyProductsForShop, getDummyServicesForShop } from '../../utils/dummyData';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
 
@@ -93,6 +94,18 @@ const ShopDetails = () => {
   }, [shop, userLocation]);
 
   const fetchShopDetails = async () => {
+    if (isDummyId(id)) {
+      setLoading(true);
+      const shopData = getDummyShop(id);
+      setShop(shopData);
+      setProducts(getDummyProductsForShop(id));
+      setServices(getDummyServicesForShop(id));
+      if (shopData.businessType === 'service_center') {
+        setActiveTab('services');
+      }
+      setLoading(false);
+      return;
+    }
     try {
       setLoading(true);
       const [shopRes, productsRes] = await Promise.all([
@@ -249,6 +262,11 @@ const ShopDetails = () => {
 
   return (
     <div className="min-h-screen bg-secondary-50">
+      {isDummyId(id) && (
+        <div className="bg-amber-50 border-b border-amber-200 text-amber-800 px-4 py-3 text-center text-sm font-extrabold flex items-center justify-center gap-1.5 animate-pulse sticky top-0 z-50">
+          <span>⚠️ Demo Shop (Dummy Data) - This is for testing and demonstration purposes.</span>
+        </div>
+      )}
 
       {/* ── Sticky Back Bar ── */}
       <div className="bg-white/95 backdrop-blur-md border-b sticky top-16 z-30 shadow-sm w-full">

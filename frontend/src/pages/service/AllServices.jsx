@@ -22,6 +22,7 @@ import { servicesApi } from '../../api/services';
 import { shopsApi } from '../../api/shops';
 import RadiusSelector from '../../components/RadiusSelector';
 import toast from 'react-hot-toast';
+import { getDummyServicesWithLocation } from '../../utils/dummyData';
 
 /* ─── Constants ─────────────────────────────────────────────── */
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
@@ -484,6 +485,7 @@ const AllServices = () => {
   const [searchInput, setSearchInput] = useState('');
 
   const fetchServices = async () => {
+    const dummySvcs = getDummyServicesWithLocation(location || { lat: 28.6139, lng: 77.2090 });
     try {
       setLoading(true);
       setFetchError(false);
@@ -491,10 +493,11 @@ const AllServices = () => {
         limit: 100,
         isActive: true,
       });
-      setAllServices(res.data?.services || []);
+      setAllServices([...(res.data?.services || []), ...dummySvcs]);
     } catch {
       setFetchError(true);
       toast.error('Failed to load services. Please try again.');
+      setAllServices(dummySvcs);
     } finally {
       setLoading(false);
     }
@@ -502,7 +505,7 @@ const AllServices = () => {
 
   useEffect(() => {
     fetchServices();
-  }, []);
+  }, [location]);
 
   // Fetch nearby shops coordinates when user sets location/radius
   useEffect(() => {
@@ -575,11 +578,7 @@ const AllServices = () => {
       if (s.distance != null) {
         return s.distance <= searchRadius;
       }
-      // If shop-linked but its shop coordinates weren't found nearby, filter it out
-      if (s.shop) {
-        return false;
-      }
-      // Standalone services with no coordinates are kept visible as a fallback
+      // Keep visible as a fallback
       return true;
     });
   }, [searchedServices, location, searchRadius]);

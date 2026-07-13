@@ -24,6 +24,7 @@ import { useCart } from '../../context/CartContext';
 import { useLocation } from '../../context/LocationContext';
 import { formatCurrency, calculateDistance } from '../../utils/helpers';
 import toast from 'react-hot-toast';
+import { isDummyId, getDummyProduct, getDummyShop, getDummyProductsForShop } from '../../utils/dummyData';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
 
@@ -65,6 +66,16 @@ const ProductDetails = () => {
   }, [shop, userLocation]);
 
   const fetchProductDetails = async () => {
+    if (isDummyId(id)) {
+      setLoading(true);
+      const productData = getDummyProduct(id);
+      setProduct(productData);
+      const shopData = getDummyShop(productData.shop);
+      setShop(shopData);
+      setRelatedProducts(getDummyProductsForShop(productData.shop).filter(p => p._id !== id).slice(0, 4));
+      setLoading(false);
+      return;
+    }
     try {
       setLoading(true);
       const response = await productsApi.getProductById(id);
@@ -154,6 +165,11 @@ const ProductDetails = () => {
 
   return (
     <>
+      {isDummyId(id) && (
+        <div className="bg-amber-50 border-b border-amber-200 text-amber-800 px-4 py-3 text-center text-sm font-extrabold flex items-center justify-center gap-1.5 animate-pulse sticky top-0 z-50">
+          <span>⚠️ Demo Product (Dummy Data) - This is for testing and demonstration purposes.</span>
+        </div>
+      )}
     {/* ═══════════════════════════════════════════════════════════
         MOBILE PRODUCT DETAILS — clean layout
         ═══════════════════════════════════════════════════════════ */}
