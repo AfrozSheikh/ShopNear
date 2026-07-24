@@ -678,7 +678,7 @@ export default function Home() {
                   <img src="/buyntra-logo.svg" alt="Buyntra Logo" className="h-7 w-7 object-cover group-hover:scale-105 transition-transform" />
                 </div>
                 <span className="text-base sm:text-lg font-black text-secondary-900 tracking-tight">
-                  Shop<span className="text-primary-500">Near</span>
+                  Buy<span className="text-primary-500">ntra</span>
                 </span>
               </Link>
 

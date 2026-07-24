@@ -44,7 +44,7 @@ const MobileHeader = () => {
               <img src="/buyntra-logo.svg" alt="Buyntra" className="h-8 w-8 object-cover" />
             </div>
             <span className="text-lg font-extrabold text-secondary-900 tracking-tight">
-              Shop<span className="text-primary-500">Near</span>
+              Buy<span className="text-primary-500">ntra</span>
             </span>
           </Link>
 
