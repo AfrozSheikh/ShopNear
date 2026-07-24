@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-ShopNear is a local commerce discovery platform — a full-stack marketplace connecting customers with nearby shops, products, and services. It uses geolocation-based discovery with radius search.
+Buyntra (formerly ShopNear) is a local commerce discovery platform — a full-stack marketplace connecting customers with nearby shops, products, and services. It uses geolocation-based discovery with radius search.
 
 ## Monorepo Structure
 

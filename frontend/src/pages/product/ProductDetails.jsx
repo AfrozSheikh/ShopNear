@@ -116,7 +116,7 @@ const ProductDetails = () => {
 
   const handleShare = async () => {
     try {
-      await navigator.share({ title: product.name, text: `Check out ${product.name} on ShopNear`, url: window.location.href });
+      await navigator.share({ title: product.name, text: `Check out ${product.name} on Buyntra`, url: window.location.href });
     } catch {
       navigator.clipboard.writeText(window.location.href);
       toast.success('Link copied!');

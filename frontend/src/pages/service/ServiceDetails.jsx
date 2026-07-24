@@ -104,7 +104,7 @@ const ServiceDetails = () => {
 
   const handleShare = async () => {
     try {
-      await navigator.share({ title: service.name, text: `Book "${service.name}" on ShopNear`, url: window.location.href });
+      await navigator.share({ title: service.name, text: `Book "${service.name}" on Buyntra`, url: window.location.href });
     } catch {
       navigator.clipboard.writeText(window.location.href);
       toast.success('Link copied');
@@ -114,7 +114,7 @@ const ServiceDetails = () => {
   const handleWhatsApp = (contactNumber) => {
     const phone = contactNumber?.replace(/\D/g, '');
     if (!phone) return;
-    const msg = encodeURIComponent(`Hi! I'm interested in your service "${service.name}" listed on ShopNear.`);
+    const msg = encodeURIComponent(`Hi! I'm interested in your service "${service.name}" listed on Buyntra.`);
     window.open(`https://wa.me/${phone}?text=${msg}`, '_blank');
   };
 

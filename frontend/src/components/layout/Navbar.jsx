@@ -115,7 +115,7 @@ const Navbar = () => {
             <Link to="/" className="flex items-center shrink-0">
               <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.97 }}
                 className="rounded-2xl overflow-hidden shadow-md">
-                <img src="/shopnear-logo.png" alt="ShopNear" className="h-11 w-11 object-cover" />
+                <img src="/buyntra-logo.svg" alt="Buyntra" className="h-11 w-11 object-cover" />
               </motion.div>
             </Link>
 

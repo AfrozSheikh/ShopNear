@@ -41,10 +41,10 @@ const MobileHeader = () => {
         <div className="flex items-center justify-between mb-2">
           <Link to="/" className="flex items-center gap-2">
             <div className="rounded-xl overflow-hidden">
-              <img src="/shopnear-logo.png" alt="ShopNear" className="h-8 w-8 object-cover" />
+              <img src="/buyntra-logo.svg" alt="Buyntra" className="h-8 w-8 object-cover" />
             </div>
             <span className="text-lg font-extrabold text-secondary-900 tracking-tight">
-              Shop<span className="text-primary-500">Near</span>
+              Buy<span className="text-primary-500">ntra</span>
             </span>
           </Link>
 
