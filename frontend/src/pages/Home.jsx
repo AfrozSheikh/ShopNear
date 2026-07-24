@@ -675,7 +675,7 @@ export default function Home() {
             <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
               <Link to="/" className="flex items-center gap-1.5 select-none group shrink-0">
                 <div className="rounded-xl overflow-hidden shadow-xs border border-secondary-150">
-                  <img src="/shopnear-logo.png" alt="ShopNear Logo" className="h-7 w-7 object-cover group-hover:scale-105 transition-transform" />
+                  <img src="/buyntra-logo.svg" alt="Buyntra Logo" className="h-7 w-7 object-cover group-hover:scale-105 transition-transform" />
                 </div>
                 <span className="text-base sm:text-lg font-black text-secondary-900 tracking-tight">
                   Shop<span className="text-primary-500">Near</span>
@@ -778,8 +778,8 @@ export default function Home() {
                 {/* Drawer Header */}
                 <div className="px-6 py-5 border-b border-secondary-100 flex items-center justify-between bg-secondary-50/50">
                   <div className="flex items-center gap-2">
-                    <img src="/shopnear-logo.png" alt="ShopNear Logo" className="h-7 w-7 object-cover" />
-                    <span className="text-lg font-black text-secondary-900 tracking-tight">ShopNear Menu</span>
+                    <img src="/buyntra-logo.svg" alt="Buyntra Logo" className="h-7 w-7 object-cover" />
+                    <span className="text-lg font-black text-secondary-900 tracking-tight">Buyntra Menu</span>
                   </div>
                   <button
                     onClick={() => setDrawerOpen(false)}
@@ -874,7 +874,7 @@ export default function Home() {
                     <>
                       {/* Guest User Block */}
                       <div className="p-5 text-center bg-secondary-50 border border-secondary-100 rounded-2xl space-y-3">
-                        <h4 className="text-base font-extrabold text-secondary-900">Welcome to ShopNear</h4>
+                        <h4 className="text-base font-extrabold text-secondary-900">Welcome to Buyntra</h4>
                         <p className="text-xs text-secondary-500 leading-relaxed font-medium">Login to track orders, manage bookings, save favorite shops, and get credit access.</p>
                       </div>
                       <div className="space-y-3 pt-2">
@@ -1234,7 +1234,7 @@ export default function Home() {
         {/* ─── SECTION 6: HOW IT WORKS ─────────────────────────────── */}
         <section className="bg-white p-6 rounded-2xl border border-secondary-100 shadow-xs">
           <div className="text-center max-w-md mx-auto mb-8">
-            <h2 className="text-base font-black text-secondary-900 tracking-tight uppercase">How ShopNear Works</h2>
+            <h2 className="text-base font-black text-secondary-900 tracking-tight uppercase">How Buyntra Works</h2>
             <p className="text-secondary-400 text-[10px] mt-1 font-medium">From neighborhood discovery to your doorstep in three steps</p>
           </div>
 

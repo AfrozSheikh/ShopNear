@@ -109,7 +109,7 @@ const ForgotPassword = () => {
 
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="mt-6 p-5 rounded-2xl bg-white/60 backdrop-blur-sm border border-secondary-100 text-center">
           <p className="text-sm text-secondary-500">
-            Having trouble? Contact <a href="mailto:support@shopnear.com" className="text-primary-600 hover:text-primary-700 font-semibold">support@shopnear.com</a>
+            Having trouble? Contact <a href="mailto:support@buyntra.in" className="text-primary-600 hover:text-primary-700 font-semibold">support@buyntra.in</a>
           </p>
         </motion.div>
       </div>

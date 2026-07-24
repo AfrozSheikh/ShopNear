@@ -250,7 +250,7 @@ const CreateShop = () => {
               </div>
               <h1 className="text-4xl lg:text-5xl font-extrabold text-white tracking-tight mb-4 drop-shadow-lg">Establish Your Brand</h1>
               <p className="text-white/80 text-lg font-medium max-w-2xl mx-auto">
-                Join ShopNear as a registered merchant. Provide your operating credentials to construct your local digital storefront.
+                Join Buyntra as a registered merchant. Provide your operating credentials to construct your local digital storefront.
               </p>
             </motion.div>
           </div>

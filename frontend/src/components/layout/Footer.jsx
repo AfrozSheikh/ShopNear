@@ -33,7 +33,7 @@ const Footer = () => {
     {
       title: 'For Shop Owners',
       links: [
-        { label: 'Sell on ShopNear', to: '/sell' },
+        { label: 'Sell on Buyntra', to: '/sell' },
         { label: 'Register Your Shop', to: '/register?role=shop_owner' },
         { label: 'Owner Login', to: '/login' },
         { label: 'Manage My Shops', to: '/dashboard/my-shops' },
@@ -106,10 +106,11 @@ const Footer = () => {
           {/* Brand column */}
           <div className="lg:col-span-1">
             {/* Logo */}
-            <Link to="/" className="inline-flex items-center mb-4">
-              <div className="rounded-2xl overflow-hidden">
-                <img src="/shopnear-logo.png" alt="ShopNear" className="h-11 w-11 object-cover" />
+            <Link to="/" className="inline-flex items-center gap-2.5 mb-4">
+              <div className="rounded-2xl overflow-hidden shadow-md">
+                <img src="/buyntra-logo.svg" alt="Buyntra" className="h-11 w-11 object-cover" />
               </div>
+              <span className="text-xl font-extrabold text-white tracking-tight">Buyntra</span>
             </Link>
 
             <p className="text-secondary-400 text-sm leading-relaxed mb-5">
@@ -158,7 +159,7 @@ const Footer = () => {
       <div className="border-t border-secondary-800">
         <div className="container-custom py-5 flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-secondary-500 text-sm flex items-center gap-1.5 flex-wrap">
-            © {currentYear} ShopNear. All rights reserved. &nbsp;·&nbsp; Made with <FaHeart size={12} className="text-rose-400" /> for partner businesses
+            © {currentYear} Buyntra. All rights reserved. &nbsp;·&nbsp; Made with <FaHeart size={12} className="text-rose-400" /> for partner businesses
           </p>
 
           {/* Payment badges */}

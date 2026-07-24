@@ -123,8 +123,8 @@ const PaymentCallback = () => {
             >
               <p className="text-sm text-secondary-600">
                 Need help? Contact our support at{' '}
-                <a href="mailto:support@shopnear.com" className="text-primary-600 hover:text-primary-700">
-                  support@shopnear.com
+                <a href="mailto:support@buyntra.in" className="text-primary-600 hover:text-primary-700">
+                  support@buyntra.in
                 </a>
               </p>
             </motion.div>

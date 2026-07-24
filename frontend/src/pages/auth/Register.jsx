@@ -156,7 +156,7 @@ const Register = () => {
           <div className="text-center mb-8">
             <h1 className="text-3xl font-bold text-secondary-900 mb-2">Create an Account</h1>
             <p className="text-secondary-500">
-              Join ShopNear and start exploring shops
+              Join Buyntra and start exploring shops
             </p>
           </div>
 

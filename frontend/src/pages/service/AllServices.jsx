@@ -752,13 +752,11 @@ const AllServices = () => {
       )}
 
       {/* ══ CATEGORY SECTIONS ══ */}
-      {location && (
-        <div className="pb-16">
-          {categoryGroups.map((group) => (
-            <CategorySection key={group.value} group={group} services={group.services} navigate={navigate} />
-          ))}
-        </div>
-      )}
+      <div className="pb-16">
+        {categoryGroups.map((group) => (
+          <CategorySection key={group.value} group={group} services={group.services} navigate={navigate} />
+        ))}
+      </div>
 
       {/* ══ CTA ══ */}
       {!isAuthenticated && (

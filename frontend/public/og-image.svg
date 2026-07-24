@@ -29,7 +29,7 @@
 
   <!-- App name -->
   <text x="600" y="420" font-family="system-ui, -apple-system, sans-serif" font-size="80" font-weight="800" text-anchor="middle" fill="white" letter-spacing="-2">
-    <tspan fill="white">Shop</tspan><tspan fill="#f97316">Near</tspan>
+    <tspan fill="white">Buy</tspan><tspan fill="#f97316">ntra</tspan>
   </text>
 
   <!-- Tagline -->

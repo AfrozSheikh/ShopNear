@@ -276,7 +276,7 @@ const Checkout = () => {
       key: import.meta.env.VITE_RAZORPAY_KEY_ID,
       amount: orderData.payment.amount * 100,
       currency: 'INR',
-      name: 'ShopNear',
+      name: 'Buyntra',
       description: `Order for ${shop.name}`,
       order_id: orderData.payment.razorpayOrderId,
       handler: async (response) => {

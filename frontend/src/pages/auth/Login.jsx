@@ -104,7 +104,7 @@ const Login = () => {
               <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
                 <ShoppingBagIcon className="h-7 w-7 text-white" />
               </div>
-              <span className="text-3xl font-extrabold text-white tracking-tight">ShopNear</span>
+              <span className="text-3xl font-extrabold text-white tracking-tight">Buyntra</span>
             </div>
             <h1 className="text-4xl xl:text-5xl font-bold text-white mb-6 leading-tight">
               Welcome back to <br />your nearby<br />marketplace
