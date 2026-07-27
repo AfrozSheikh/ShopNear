@@ -27,7 +27,7 @@ import {
 } from 'react-icons/fa6';
 
 const PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" fill="%23f3e8ff"><rect width="800" height="600"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="32" fill="%239333ea">No Image</text></svg>'
+  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" fill="#f3e8ff"><rect width="800" height="600"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="32" fill="#9333ea">No Image</text></svg>'
 );
 
 const CATEGORY_ICONS = {
@@ -448,7 +448,7 @@ const ProviderCard = ({ shop, owner, distance, contactNumber, contactEmail, disp
       {shop ? (
         <Link to={`/shops/${shop._id}`} className="flex items-center gap-4 hover:opacity-80 transition-opacity">
           <img
-            src={shop.images?.[0]?.url ? img(shop.images[0].url) : 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="%23e0e7ff"><rect width="64" height="64" rx="12"/><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" font-size="24">🏪</text></svg>')}
+            src={shop.images?.[0]?.url ? img(shop.images[0].url) : 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="#e0e7ff"><rect width="64" height="64" rx="12"/><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" font-size="24">🏪</text></svg>')}
             alt={shop.name}
             className="w-14 h-14 rounded-xl object-cover border border-secondary-100 shrink-0"
             onError={e => { e.target.src = ''; }}

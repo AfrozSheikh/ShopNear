@@ -1,14 +1,11 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion, useInView, AnimatePresence } from 'framer-motion';
+import { motion, useInView } from 'framer-motion';
 import {
   MapPinIcon, ArrowRightIcon, BuildingStorefrontIcon,
   MagnifyingGlassIcon, WrenchScrewdriverIcon, ClockIcon,
   ChevronLeftIcon, ChevronRightIcon, CheckBadgeIcon,
   ShoppingCartIcon, CubeTransparentIcon,
-  HeartIcon, ClipboardDocumentListIcon, Bars3Icon, XMarkIcon,
-  UserIcon, Cog6ToothIcon, ArrowRightOnRectangleIcon, CalendarDaysIcon,
-  ChevronDownIcon,
 } from '@heroicons/react/24/outline';
 import { StarIcon as StarSolid } from '@heroicons/react/24/solid';
 import {
@@ -28,11 +25,13 @@ import toast from 'react-hot-toast';
 import { BUSINESS_CATEGORIES, HOMEPAGE_CATEGORY_GROUPS } from '../utils/constants';
 import { publicCatalogApi } from '../api/publicCatalog';
 import { getDummyShopsWithLocation, getDummyServicesWithLocation, DUMMY_PRODUCTS } from '../utils/dummyData';
+import ProductCard from '../components/product/ProductCard';
+import ServiceCard from '../components/product/ServiceCard';
 
 /* ─── Helpers ───────────────────────────────────────────────────── */
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
 const PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" fill="%23e2e8f0"><rect width="800" height="600"/></svg>'
+  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" fill="#e2e8f0"><rect width="800" height="600"/></svg>'
 );
 const getImgUrl = (url) => {
   if (!url) return PLACEHOLDER;
@@ -264,6 +263,7 @@ const Reveal = ({ children, delay = 0, className = '' }) => {
 /* ─── Posters Slider ────────────────────────────────────────────── */
 const PosterSlider = ({ slides, navigate }) => {
   const [active, setActive] = useState(0);
+  const touchStart = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
     if (!slides || slides.length === 0) return;
@@ -275,6 +275,19 @@ const PosterSlider = ({ slides, navigate }) => {
     return () => clearInterval(timer);
   }, [slides]);
 
+  const handleTouchStart = (e) => {
+    touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  };
+
+  const handleTouchEnd = (e) => {
+    if (!slides || slides.length < 2) return;
+    const dx = e.changedTouches[0].clientX - touchStart.current.x;
+    const dy = e.changedTouches[0].clientY - touchStart.current.y;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+      setActive((prev) => (dx < 0 ? (prev + 1) % slides.length : (prev - 1 + slides.length) % slides.length));
+    }
+  };
+
   if (!slides || slides.length === 0) {
     return (
       <div className="w-full h-48 sm:h-56 md:h-64 rounded-2xl animate-pulse bg-secondary-100 border border-secondary-100 flex items-center justify-center">
@@ -285,7 +298,11 @@ const PosterSlider = ({ slides, navigate }) => {
 
   return (
     <div className="relative w-full rounded-2xl overflow-hidden shadow-lg border border-secondary-100 bg-secondary-900 group">
-      <div className="relative h-64 sm:h-72 md:h-80 w-full overflow-hidden">
+      <div
+        className="relative h-64 sm:h-72 md:h-80 w-full overflow-hidden"
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+      >
         {slides.map((slide, i) => (
           <div
             key={slide.id}
@@ -328,13 +345,13 @@ const PosterSlider = ({ slides, navigate }) => {
           <>
             <button
               onClick={() => setActive((prev) => (prev - 1 + slides.length) % slides.length)}
-              className="absolute left-3 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md text-white opacity-0 group-hover:opacity-100 transition-opacity"
+              className="absolute left-3 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md text-white opacity-70 md:opacity-0 md:group-hover:opacity-100 transition-opacity"
             >
               <ChevronLeftIcon className="h-5 w-5" />
             </button>
             <button
               onClick={() => setActive((prev) => (prev + 1) % slides.length)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md text-white opacity-0 group-hover:opacity-100 transition-opacity"
+              className="absolute right-3 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md text-white opacity-70 md:opacity-0 md:group-hover:opacity-100 transition-opacity"
             >
               <ChevronRightIcon className="h-5 w-5" />
             </button>
@@ -476,7 +493,7 @@ const SvcCard = ({ service, navigate }) => {
    HOME PAGE
    ════════════════════════════════════════════════════════════════ */
 export default function Home() {
-  const { location, getCurrentLocation, loading: locationLoading } = useLocation();
+  const { location } = useLocation();
   const { user, isAuthenticated } = useAuth();
   const { addToCart } = useCart();
   const navigate = useNavigate();
@@ -490,25 +507,6 @@ export default function Home() {
   const [featuredProducts, setFeaturedProducts] = useState([]);
   const [productsLoading, setProductsLoading] = useState(false);
   const [dealProducts, setDealProducts] = useState([]);
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const { logout } = useAuth();
-  const { getCartCount } = useCart();
-  const cartCount = getCartCount();
-
-  const handleSearch = (e) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      navigate(`/search?q=${encodeURIComponent(searchQuery)}`);
-    } else {
-      navigate('/search');
-    }
-  };
-
-  const locationLabel = location?.address
-    ? location.address
-    : location ? `${location.lat.toFixed(4)}, ${location.lng.toFixed(4)}`
-    : 'Set your location';
 
   // Dynamic slides for the posters slider from the database shops and services
   const sliderSlides = React.useMemo(() => {
@@ -588,8 +586,7 @@ export default function Home() {
     }
   }, [featuredProducts]);
 
-  const handleAddToCart = (e, product) => {
-    e.stopPropagation();
+  const handleAddToCart = (product) => {
     if (!isAuthenticated) {
       toast.error('Please login to add items to your cart');
       navigate('/login');
@@ -667,246 +664,11 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-slate-50/50 pb-12">
-      {/* ─── STICKY HEADER MATCHING SKETCH ─────────────────────────── */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-secondary-100 shadow-xs transition-all duration-300">
-        <div className="container-custom py-3 flex flex-col gap-3">
-          {/* Row 1: Logo, Name & Location button (Left) + Services Switch (Right) */}
-          <div className="flex justify-between items-center gap-2">
-            <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
-              <Link to="/" className="flex items-center gap-1.5 select-none group shrink-0">
-                <div className="rounded-xl overflow-hidden shadow-xs border border-secondary-150">
-                  <img src="/buyntra-logo.svg" alt="Buyntra Logo" className="h-7 w-7 object-cover group-hover:scale-105 transition-transform" />
-                </div>
-                <span className="text-base sm:text-lg font-black text-secondary-900 tracking-tight">
-                  Buy<span className="text-primary-500">ntra</span>
-                </span>
-              </Link>
-
-              {/* Location button next to the logo & name */}
-              <button
-                onClick={getCurrentLocation}
-                disabled={locationLoading}
-                className="flex items-center gap-1 text-[10px] sm:text-xs text-secondary-600 font-bold select-none bg-secondary-100 hover:bg-secondary-200 border border-secondary-200 px-2.5 py-1 rounded-full transition-all cursor-pointer truncate max-w-[150px] sm:max-w-[300px]"
-              >
-                <MapPinIcon className={`h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0 ${location ? 'text-primary-500' : 'text-secondary-400'}`} />
-                <span className="truncate">
-                  {locationLoading ? 'Detecting…' : locationLabel}
-                </span>
-                <ChevronDownIcon className="h-2.5 w-2.5 text-secondary-500 shrink-0" />
-              </button>
-            </div>
-
-            {/* "Services" pill switch */}
-            <Link
-              to="/services"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider text-primary-700 bg-primary-50 hover:bg-primary-100 border border-primary-200 shadow-xs active:scale-95 transition-all shrink-0"
-            >
-              <WrenchScrewdriverIcon className="h-3 w-3" />
-              Services
-            </Link>
-          </div>
-
-          {/* Row 2: Search Box & 3 Right Icons */}
-          <div className="flex items-center gap-3">
-            {/* Search Input Box */}
-            <form onSubmit={handleSearch} className="flex-1 relative">
-              <input
-                type="text"
-                placeholder="Search products, shops, categories..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-secondary-50 border border-secondary-200 rounded-2xl pl-11 pr-4 py-2.5 text-sm placeholder:text-secondary-400 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:bg-white transition-all shadow-inner"
-              />
-              <MagnifyingGlassIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 h-5 w-5 text-secondary-400" />
-            </form>
-
-            {/* Icons list: Heart, Checklist, Hamburger Menu */}
-            <div className="flex items-center gap-1.5">
-              {/* Favorites (Heart) */}
-              <button
-                onClick={() => navigate(isAuthenticated ? '/favorites' : '/login')}
-                className="p-2 rounded-xl text-secondary-600 hover:text-rose-500 hover:bg-rose-50 transition-colors"
-                aria-label="Favorites"
-              >
-                <HeartIcon className="h-6 w-6" />
-              </button>
-
-              {/* Orders/Checklist */}
-              <button
-                onClick={() => navigate(isAuthenticated ? '/orders' : '/login')}
-                className="p-2 rounded-xl text-secondary-600 hover:text-emerald-600 hover:bg-emerald-50 transition-colors"
-                aria-label="My Orders"
-              >
-                <ClipboardDocumentListIcon className="h-6 w-6" />
-              </button>
-
-              {/* Hamburger Menu (Menu) */}
-              <button
-                onClick={() => setDrawerOpen(true)}
-                className="p-2 rounded-xl text-secondary-600 hover:text-primary-600 hover:bg-primary-50 transition-colors"
-                aria-label="Menu"
-              >
-                <Bars3Icon className="h-6 w-6" />
-              </button>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      {/* ─── NAVIGATION DRAWER ──────────────────────────────────────── */}
-      <AnimatePresence>
-        {drawerOpen && (
-          <div className="fixed inset-0 z-50 overflow-hidden">
-            {/* Backdrop */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setDrawerOpen(false)}
-              className="absolute inset-0 bg-black/50 backdrop-blur-xs transition-opacity"
-            />
-
-            {/* Sliding Panel */}
-            <div className="absolute inset-y-0 right-0 max-w-full flex pl-10">
-              <motion.div
-                initial={{ x: '100%' }}
-                animate={{ x: 0 }}
-                exit={{ x: '100%' }}
-                transition={{ type: 'spring', damping: 25, stiffness: 220 }}
-                className="w-screen max-w-md bg-white shadow-2xl flex flex-col h-full overflow-y-auto"
-              >
-                {/* Drawer Header */}
-                <div className="px-6 py-5 border-b border-secondary-100 flex items-center justify-between bg-secondary-50/50">
-                  <div className="flex items-center gap-2">
-                    <img src="/buyntra-logo.svg" alt="Buyntra Logo" className="h-7 w-7 object-cover" />
-                    <span className="text-lg font-black text-secondary-900 tracking-tight">Buyntra Menu</span>
-                  </div>
-                  <button
-                    onClick={() => setDrawerOpen(false)}
-                    className="p-2 rounded-xl text-secondary-500 hover:text-secondary-700 hover:bg-secondary-100 transition-colors"
-                  >
-                    <XMarkIcon className="h-5 w-5" />
-                  </button>
-                </div>
-
-                {/* Drawer Content */}
-                <div className="flex-1 py-6 px-6 space-y-6">
-                  {isAuthenticated ? (
-                    <>
-                      {/* Authenticated User Block */}
-                      <div className="p-4 bg-gradient-to-br from-primary-500/10 to-primary-600/5 border border-primary-100 rounded-2xl flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white text-base font-black shadow-md">
-                          {user?.fullName?.charAt(0)?.toUpperCase() || 'U'}
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-sm font-extrabold text-secondary-900 truncate">{user?.fullName}</p>
-                          <p className="text-xs text-secondary-500 truncate">{user?.email}</p>
-                          <span className="inline-block mt-1 px-2 py-0.5 rounded bg-primary-100 text-primary-800 text-[9px] font-black uppercase tracking-wider">
-                            {user?.role}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* General Menu Items */}
-                      <div className="space-y-1">
-                        <p className="text-[10px] font-bold text-secondary-400 uppercase tracking-wider px-3 mb-2">Account Options</p>
-                        {[
-                          { to: '/profile', label: 'My Profile', icon: UserIcon, color: 'text-primary-500 hover:bg-primary-50/55' },
-                          { to: '/cart', label: `My Cart (${cartCount})`, icon: ShoppingCartIcon, color: 'text-sky-500 hover:bg-sky-50/55' },
-                          { to: '/orders', label: 'Order History', icon: ClipboardDocumentListIcon, color: 'text-emerald-500 hover:bg-emerald-50/55' },
-                          { to: '/my-bookings', label: 'My Bookings', icon: CalendarDaysIcon, color: 'text-purple-500 hover:bg-purple-50/55' },
-                          { to: '/favorites', label: 'Favorite Shops', icon: HeartIcon, color: 'text-rose-500 hover:bg-rose-50/55' },
-                          { to: '/credit-accounts', label: 'My Credit Line', icon: BuildingStorefrontIcon, color: 'text-amber-500 hover:bg-amber-50/55' },
-                        ].map((item) => (
-                          <Link
-                            key={item.to}
-                            to={item.to}
-                            onClick={() => setDrawerOpen(false)}
-                            className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-secondary-700 transition-colors ${item.color}`}
-                          >
-                            <item.icon className="h-5 w-5" />
-                            <span>{item.label}</span>
-                          </Link>
-                        ))}
-                      </div>
-
-                      {/* Business Owner/Admin links */}
-                      {user?.role === 'shop_owner' && (
-                        <div className="pt-4 border-t border-secondary-100">
-                          <p className="text-[10px] font-bold text-secondary-400 uppercase tracking-wider px-3 mb-2">Shop Console</p>
-                          <Link
-                            to="/dashboard/my-shops"
-                            onClick={() => setDrawerOpen(false)}
-                            className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-primary-600 bg-primary-50 hover:bg-primary-100 transition-colors"
-                          >
-                            <BuildingStorefrontIcon className="h-5 w-5" />
-                            <span>Manage My Shops</span>
-                          </Link>
-                        </div>
-                      )}
-
-                      {user?.role === 'admin' && (
-                        <div className="pt-4 border-t border-secondary-100">
-                          <p className="text-[10px] font-bold text-secondary-400 uppercase tracking-wider px-3 mb-2">Admin Console</p>
-                          <Link
-                            to="/admin/dashboard"
-                            onClick={() => setDrawerOpen(false)}
-                            className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-amber-600 bg-amber-50 hover:bg-amber-100 transition-colors"
-                          >
-                            <Cog6ToothIcon className="h-5 w-5" />
-                            <span>Admin Dashboard</span>
-                          </Link>
-                        </div>
-                      )}
-
-                      {/* Logout */}
-                      <div className="pt-6 border-t border-secondary-100">
-                        <button
-                          onClick={() => { logout(); setDrawerOpen(false); }}
-                          className="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-bold text-red-600 hover:bg-red-50 transition-colors"
-                        >
-                          <ArrowRightOnRectangleIcon className="h-5 w-5" />
-                          <span>Logout</span>
-                        </button>
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      {/* Guest User Block */}
-                      <div className="p-5 text-center bg-secondary-50 border border-secondary-100 rounded-2xl space-y-3">
-                        <h4 className="text-base font-extrabold text-secondary-900">Welcome to Buyntra</h4>
-                        <p className="text-xs text-secondary-500 leading-relaxed font-medium">Login to track orders, manage bookings, save favorite shops, and get credit access.</p>
-                      </div>
-                      <div className="space-y-3 pt-2">
-                        <Link
-                          to="/login"
-                          onClick={() => setDrawerOpen(false)}
-                          className="block w-full py-3 text-center bg-primary-600 text-white rounded-xl text-sm font-bold hover:bg-primary-700 shadow-md shadow-primary-500/10 active:scale-98 transition-all"
-                        >
-                          Login to Account
-                        </Link>
-                        <Link
-                          to="/register"
-                          onClick={() => setDrawerOpen(false)}
-                          className="block w-full py-3 text-center bg-secondary-100 text-secondary-800 border border-secondary-200 rounded-xl text-sm font-bold hover:bg-secondary-200 active:scale-98 transition-all"
-                        >
-                          Create New Account
-                        </Link>
-                      </div>
-                    </>
-                  )}
-                </div>
-              </motion.div>
-            </div>
-          </div>
-        )}
-      </AnimatePresence>
-
       {/* ─── HOME PAGE MAIN SECTIONS ───────────────────────────────── */}
       <main className="container-custom mt-6 space-y-8">
 
         {/* ─── SECTION 1: CATEGORIES ROW ───────────────────────────── */}
-        <section className="bg-white p-5 rounded-2xl border border-secondary-100 shadow-xs">
+        <section className="bg-white p-3 sm:p-5 rounded-2xl border border-secondary-100 shadow-xs">
           <div className="flex items-baseline justify-between mb-4">
             <h2 className="text-[13px] font-black text-secondary-900 tracking-tight uppercase flex items-center gap-1.5">
               <span className="w-1.5 h-4 bg-primary-500 rounded-full" />
@@ -915,27 +677,29 @@ export default function Home() {
           </div>
 
           {allShopsL ? (
-            <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-hide">
+            <div className="flex gap-3 sm:gap-4 overflow-x-auto pb-2 scrollbar-hide">
               {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="flex-shrink-0 flex flex-col items-center gap-2 animate-pulse w-16">
-                  <div className="w-14 h-14 rounded-2xl bg-secondary-100" />
+                <div key={i} className="flex-shrink-0 flex flex-col items-center gap-2 animate-pulse w-14 sm:w-16">
+                  <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-2xl bg-secondary-100" />
                   <div className="h-3 bg-secondary-100 rounded w-12" />
                 </div>
               ))}
             </div>
           ) : (
-            <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-hide" style={{ scrollSnapType: 'x mandatory' }}>
+            <div className="flex gap-3 sm:gap-4 overflow-x-auto pb-2 scrollbar-hide" style={{ scrollSnapType: 'x mandatory' }}>
               {categories.map((cat) => {
                 return (
                   <Link
                     key={cat.value}
                     to={`/search?categoryGroup=${cat.value}`}
-                    className="flex flex-col items-center group cursor-pointer flex-shrink-0 w-16 select-none scroll-snap-align-start"
+                    className="flex flex-col items-center group cursor-pointer flex-shrink-0 w-14 sm:w-16 select-none scroll-snap-align-start"
                   >
-                    <div className={`w-14 h-14 rounded-2xl flex items-center justify-center border transition-all duration-300 shadow-xs group-hover:scale-110 group-hover:-translate-y-1 group-hover:shadow-md ${cat.color}`}>
-                      <cat.Icon size={22} />
+                    <div className={`w-11 h-11 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center border transition-all duration-300 shadow-xs group-hover:scale-110 group-hover:-translate-y-1 group-hover:shadow-md ${cat.color}`}>
+                      <span className="scale-[0.82] sm:scale-100 flex items-center justify-center">
+                        <cat.Icon size={22} />
+                      </span>
                     </div>
-                    <span className="mt-2 text-[10px] font-black text-secondary-700 group-hover:text-primary-600 transition-colors text-center truncate w-full tracking-tight">
+                    <span className="mt-1.5 sm:mt-2 text-[9px] sm:text-[10px] font-black text-secondary-700 group-hover:text-primary-600 transition-colors text-center truncate w-full tracking-tight">
                       {cat.label}
                     </span>
                   </Link>
@@ -946,15 +710,14 @@ export default function Home() {
         </section>
 
         {/* ─── STATIC BANNER: EVERYTHING NEAR YOU ───────────────────── */}
-        <section 
-          className="relative overflow-hidden rounded-3xl text-white shadow-lg hover:shadow-xl transition-all duration-300 flex flex-col md:flex-row items-center justify-between" 
-          style={{ backgroundColor: '#ee8026' }}
+        <section
+          className="relative overflow-hidden rounded-3xl text-white shadow-lg hover:shadow-xl transition-all duration-300 flex flex-col md:flex-row items-center justify-between min-h-[220px] sm:min-h-[260px] md:min-h-[320px] bg-gradient-to-br from-primary-500 to-primary-700"
         >
           {/* Subtle light glow effect */}
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-white/10 via-transparent to-transparent pointer-events-none" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-white/20 via-transparent to-transparent pointer-events-none" />
 
           {/* Left Text Content */}
-          <div className="relative z-10 p-8 sm:p-10 md:p-12 text-left flex-1">
+          <div className="relative z-10 p-6 sm:p-8 md:p-12 text-left flex-1">
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white leading-tight">
               Everything<br />Near You.
             </h2>
@@ -970,11 +733,11 @@ export default function Home() {
           </div>
 
           {/* Right Image Content */}
-          <div className="relative z-10 w-full md:w-1/2 flex justify-center md:justify-end items-center px-6 md:px-12 pb-8 md:pb-0">
-            <img 
-              src="/everything-near-you.png" 
-              alt="Everything Near You illustration" 
-              className="w-48 h-48 sm:w-64 sm:h-64 md:w-80 md:h-80 object-contain hover:scale-105 transition-transform duration-500"
+          <div className="relative z-10 w-full md:w-1/2 flex justify-center md:justify-end items-center px-6 md:px-12 pb-5 md:pb-0">
+            <img
+              src="/everything-near-you.png"
+              alt="Everything Near You illustration"
+              className="w-36 h-36 sm:w-64 sm:h-64 md:w-80 md:h-80 object-contain hover:scale-105 transition-transform duration-500"
             />
           </div>
         </section>
@@ -1000,85 +763,16 @@ export default function Home() {
           </div>
 
           <HScroll loading={popularProductsL} skeletonCount={5} emptyMsg="No popular products found nearby.">
-            {popularProducts.map((product) => {
-              const discount = product.mrp > product.price 
-                ? Math.round(((product.mrp - product.price) / product.mrp) * 100) 
-                : 0;
-              return (
-                <motion.div
-                  key={product._id}
-                  whileHover={{ y: -6 }}
-                  transition={{ duration: 0.2 }}
-                  className="flex-shrink-0 w-44 bg-white rounded-2xl overflow-hidden border border-secondary-150 shadow-sm hover:shadow-[0_12px_32px_rgba(249,115,22,0.08)] hover:border-primary-100 transition-all duration-300 cursor-pointer group flex flex-col select-none"
-                  onClick={() => navigate(`/products/${product._id}`)}
-                >
-                  {/* Product Image Banner */}
-                  <div className="relative h-28 overflow-hidden bg-secondary-100 flex-shrink-0">
-                    <img
-                      src={getImgUrl(product.images?.[0]?.url)}
-                      alt={product.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                    
-                    {/* Discount Badge */}
-                    {discount > 0 && (
-                      <span className="absolute top-2 left-2 bg-green-500 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full shadow-sm">
-                        {discount}% OFF
-                      </span>
-                    )}
-
-                    {/* Out of Stock overlay */}
-                    {!product.isInStock && (
-                      <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                        <span className="bg-white text-secondary-700 text-[10px] font-bold px-2 py-0.5 rounded-full">Out of Stock</span>
-                      </div>
-                    )}
-                    
-                    {/* Distance */}
-                    {location && product.distance != null && (
-                      <span className="absolute top-2 right-2 bg-white/95 text-secondary-800 text-[9px] font-black px-2 py-0.5 rounded-full flex items-center gap-0.5 shadow-sm border border-secondary-100">
-                        <MapPinIcon className="h-2.5 w-2.5 text-primary-500" />{product.distance} km
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Card Details */}
-                  <div className="p-3 flex flex-col flex-1 gap-1">
-                    {product.shopName && (
-                      <span className="text-[9px] font-black text-primary-600 uppercase tracking-wider truncate">
-                        {product.shopName}
-                      </span>
-                    )}
-                    <h3 className="font-extrabold text-secondary-900 text-xs truncate group-hover:text-primary-600 transition-colors leading-snug">
-                      {product.name}
-                    </h3>
-                    
-                    {/* Price and Add to Cart */}
-                    <div className="flex items-baseline gap-1 mt-0.5">
-                      <span className="text-secondary-950 font-black text-xs">₹{product.price?.toLocaleString('en-IN')}</span>
-                      {discount > 0 && (
-                        <span className="text-secondary-400 text-[10px] line-through">₹{product.mrp?.toLocaleString('en-IN')}</span>
-                      )}
-                    </div>
-                    
-                    <button
-                      onClick={(e) => handleAddToCart(e, product)}
-                      disabled={!product.isInStock}
-                      className={`w-full mt-2.5 py-1.5 flex items-center justify-center gap-1 rounded-xl text-[10px] font-black transition-all ${
-                        product.isInStock
-                          ? 'bg-primary-600 text-white hover:bg-primary-700 shadow-sm shadow-primary-600/20'
-                          : 'bg-secondary-100 text-secondary-400 cursor-not-allowed'
-                      }`}
-                    >
-                      <ShoppingCartIcon className="h-3 w-3" />
-                      {product.isInStock ? 'Add to Cart' : 'Out of Stock'}
-                    </button>
-                  </div>
-                </motion.div>
-              );
-            })}
+            {popularProducts.map((product) => (
+              <motion.div key={product._id} whileHover={{ y: -6 }} transition={{ duration: 0.2 }}>
+                <ProductCard
+                  product={product}
+                  size="compact"
+                  onAddToCart={handleAddToCart}
+                  deliveryText={location && product.distance != null ? `${product.distance} km away` : undefined}
+                />
+              </motion.div>
+            ))}
           </HScroll>
         </section>
 
@@ -1174,57 +868,8 @@ export default function Home() {
             {services.map((service) => {
               const meta = SVC_META[service.categoryDetails?.icon || service.category] || SVC_META.other;
               return (
-                <motion.div
-                  key={service._id}
-                  whileHover={{ y: -6 }}
-                  transition={{ duration: 0.2 }}
-                  className="flex-shrink-0 w-44 bg-white rounded-2xl overflow-hidden border border-secondary-150 shadow-sm hover:shadow-[0_12px_32px_rgba(59,130,246,0.08)] hover:border-blue-100 transition-all duration-300 cursor-pointer group flex flex-col select-none"
-                  onClick={() => navigate(`/services/${service._id}`)}
-                >
-                  <div className="relative h-28 overflow-hidden bg-secondary-50 flex-shrink-0" style={{ backgroundColor: meta.bg }}>
-                    {service.images?.[0]?.url ? (
-                      <img
-                        src={getImgUrl(service.images[0].url)}
-                        alt={service.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        onError={(e) => { e.target.onerror = null; }}
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center" style={{ color: meta.text, opacity: 0.35 }}>
-                        <meta.Icon size={40} />
-                      </div>
-                    )}
-                    
-                    {service.rating > 0 && (
-                      <span className="absolute bottom-2 left-2.5 bg-black/55 backdrop-blur-xs px-2 py-0.5 rounded-lg flex items-center gap-0.5 border border-white/10 text-white text-[10px] font-black">
-                        <StarSolid className="h-2.5 w-2.5 text-amber-400" />
-                        {service.rating.toFixed(1)}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="p-3 flex flex-col flex-1 gap-1">
-                    <span className="inline-block text-[9px] font-black uppercase tracking-wider" style={{ color: meta.text }}>
-                      {meta.label}
-                    </span>
-                    <h3 className="font-extrabold text-secondary-900 text-xs line-clamp-1 group-hover:text-primary-600 transition-colors">
-                      {service.name}
-                    </h3>
-                    
-                    <div className="flex items-center justify-between pt-1 mt-auto">
-                      <span className="text-secondary-400 text-[10px] font-bold flex items-center gap-0.5">
-                        <ClockIcon className="h-3 w-3" />{service.durationMinutes}m
-                      </span>
-                      <span className="text-primary-600 font-extrabold text-xs">₹{service.basePrice?.toLocaleString('en-IN')}</span>
-                    </div>
-
-                    <button
-                      onClick={(e) => { e.stopPropagation(); navigate(`/services/${service._id}`); }}
-                      className="w-full mt-2.5 py-1.5 bg-secondary-900 text-white hover:bg-primary-600 rounded-xl text-[10px] font-bold transition-colors text-center shadow-xs"
-                    >
-                      Book Now
-                    </button>
-                  </div>
+                <motion.div key={service._id} whileHover={{ y: -6 }} transition={{ duration: 0.2 }}>
+                  <ServiceCard service={service} meta={meta} size="compact" />
                 </motion.div>
               );
             })}
