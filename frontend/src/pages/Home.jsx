@@ -668,8 +668,8 @@ export default function Home() {
       <main className="container-custom mt-6 space-y-8">
 
         {/* ─── SECTION 1: CATEGORIES ROW ───────────────────────────── */}
-        <section className="bg-white p-3 sm:p-5 rounded-2xl border border-secondary-100 shadow-xs">
-          <div className="flex items-baseline justify-between mb-4">
+        <section>
+          <div className="flex items-baseline justify-between mb-3">
             <h2 className="text-[13px] font-black text-secondary-900 tracking-tight uppercase flex items-center gap-1.5">
               <span className="w-1.5 h-4 bg-primary-500 rounded-full" />
               Categories
@@ -748,8 +748,8 @@ export default function Home() {
         </section>
 
         {/* ─── SECTION 3: POPULAR (FAMOUS NEARBY) ────────────────────── */}
-        <section className="bg-white p-6 rounded-3xl border border-secondary-100 shadow-xs">
-          <div className="flex items-center justify-between mb-6">
+        <section>
+          <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="text-lg sm:text-xl font-extrabold text-secondary-900 tracking-tight flex items-center gap-2">
                 <span className="w-1 h-5 bg-primary-500 rounded-full" />
@@ -777,8 +777,8 @@ export default function Home() {
         </section>
 
         {/* ─── SECTION 4: SHOPS (PARTNERS LIST) ────────────────────── */}
-        <section className="bg-white p-6 rounded-3xl border border-secondary-100 shadow-xs">
-          <div className="flex items-center justify-between mb-6">
+        <section>
+          <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="text-lg sm:text-xl font-extrabold text-secondary-900 tracking-tight flex items-center gap-2">
                 <span className="w-1 h-5 bg-primary-500 rounded-full" />
@@ -863,8 +863,8 @@ export default function Home() {
         </section>
 
         {/* ─── SECTION 5: SERVICES ROW ─────────────────────────────── */}
-        <section className="bg-white p-6 rounded-3xl border border-secondary-100 shadow-xs">
-          <div className="flex items-center justify-between mb-6">
+        <section>
+          <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="text-lg sm:text-xl font-extrabold text-secondary-900 tracking-tight flex items-center gap-2">
                 <span className="w-1 h-5 bg-primary-500 rounded-full" />
@@ -890,8 +890,8 @@ export default function Home() {
         </section>
 
         {/* ─── SECTION 6: HOW IT WORKS ─────────────────────────────── */}
-        <section className="bg-white p-6 rounded-2xl border border-secondary-100 shadow-xs">
-          <div className="text-center max-w-md mx-auto mb-8">
+        <section>
+          <div className="text-center max-w-md mx-auto mb-6">
             <h2 className="text-base font-black text-secondary-900 tracking-tight uppercase">How Buyntra Works</h2>
             <p className="text-secondary-400 text-[10px] mt-1 font-medium">From neighborhood discovery to your doorstep in three steps</p>
           </div>
