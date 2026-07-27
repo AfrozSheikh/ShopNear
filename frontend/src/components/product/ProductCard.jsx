@@ -52,7 +52,7 @@ const ProductCard = ({ product, badge, deliveryText, onAddToCart, size = 'defaul
         <img
           src={p.image}
           alt={p.name}
-          className="w-full h-full object-contain sm:object-cover p-3 sm:p-0 group-hover:scale-105 transition-transform duration-500"
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
         />
         {p.discount > 0 && (

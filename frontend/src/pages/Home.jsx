@@ -792,60 +792,73 @@ export default function Home() {
           </div>
 
           <HScroll loading={allShopsL} skeletonCount={5} emptyMsg="No partner shops found.">
-            {allShops.map((shop) => (
-              <motion.div
-                key={shop._id}
-                whileHover={{ y: -6 }}
-                transition={{ duration: 0.2 }}
-                onClick={() => navigate(`/shops/${shop._id}`)}
-                className="flex-shrink-0 w-44 bg-white rounded-2xl overflow-hidden border border-secondary-150 shadow-sm hover:shadow-[0_12px_32px_rgba(249,115,22,0.08)] hover:border-primary-100 transition-all duration-300 cursor-pointer group flex flex-col select-none"
-              >
-                {/* Shop Image Banner */}
-                <div className="relative h-28 overflow-hidden bg-secondary-100 flex-shrink-0">
-                  <img
-                    src={getImgUrl(shop.images?.[0]?.url)}
-                    alt={shop.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                  
-                  {/* Rating Badge */}
-                  {shop.rating > 0 && (
-                    <span className="absolute bottom-2 left-2.5 bg-black/55 backdrop-blur-xs px-2 py-0.5 rounded-lg flex items-center gap-0.5 border border-white/10 text-white text-[10px] font-black">
-                      <StarSolid className="h-2.5 w-2.5 text-amber-400" />
-                      {shop.rating.toFixed(1)}
-                    </span>
-                  )}
-                  
-                  {/* Distance */}
-                  {location && shop.distance != null && (
-                    <span className="absolute top-2 right-2.5 bg-white/95 text-secondary-800 text-[9px] font-black px-2 py-0.5 rounded-full flex items-center gap-0.5 shadow-sm border border-secondary-100">
-                      <MapPinIcon className="h-2.5 w-2.5 text-primary-500" />{shop.distance} km
-                    </span>
-                  )}
-                </div>
+            {allShops.map((shop) => {
+              const hasImage = Boolean(shop.images?.[0]?.url);
+              return (
+                <motion.div
+                  key={shop._id}
+                  whileHover={{ y: -6 }}
+                  transition={{ duration: 0.2 }}
+                  onClick={() => navigate(`/shops/${shop._id}`)}
+                  className="flex-shrink-0 w-40 sm:w-48 bg-white rounded-2xl overflow-hidden border border-secondary-150 shadow-sm hover:shadow-[0_12px_32px_rgba(249,115,22,0.08)] hover:border-primary-100 transition-all duration-300 cursor-pointer group flex flex-col select-none"
+                >
+                  {/* Shop Image Banner */}
+                  <div className="relative aspect-square sm:aspect-[4/3] overflow-hidden bg-secondary-50 flex-shrink-0">
+                    {hasImage ? (
+                      <>
+                        <img
+                          src={getImgUrl(shop.images[0].url)}
+                          alt={shop.name}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                      </>
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-secondary-300">
+                        <BuildingStorefrontIcon className="h-10 w-10" />
+                      </div>
+                    )}
 
-                {/* Card Details */}
-                <div className="p-3 flex flex-col flex-1 gap-1">
-                  <span className="text-[9px] font-black text-primary-600 uppercase tracking-wider">
-                    {getCategoryLabel(shop.businessCategory)}
-                  </span>
-                  <h3 className="font-extrabold text-secondary-900 text-xs truncate group-hover:text-primary-600 transition-colors flex items-center gap-1">
-                    {shop.name}
-                    <CheckBadgeIcon className="h-3.5 w-3.5 text-emerald-500 flex-shrink-0" />
-                  </h3>
-                  <div className="flex items-center justify-between pt-1 mt-auto">
-                    <span className="text-[9px] font-bold text-secondary-400">
-                      {shop.isDeliveryAvailable ? 'Delivery' : 'Pickup'}
-                    </span>
-                    <span className="text-[9px] font-black text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-md">
-                      Open
-                    </span>
+                    {/* Rating Badge */}
+                    {shop.rating > 0 && (
+                      <span className={`absolute bottom-2 left-2.5 px-2 py-0.5 rounded-lg flex items-center gap-0.5 border text-[10px] font-black ${
+                        hasImage ? 'bg-black/55 backdrop-blur-xs border-white/10 text-white' : 'bg-white border-secondary-100 text-secondary-700 shadow-sm'
+                      }`}>
+                        <StarSolid className="h-2.5 w-2.5 text-amber-400" />
+                        {shop.rating.toFixed(1)}
+                      </span>
+                    )}
+
+                    {/* Distance */}
+                    {location && shop.distance != null && (
+                      <span className="absolute top-2 right-2.5 bg-white/95 text-secondary-800 text-[9px] font-black px-2 py-0.5 rounded-full flex items-center gap-0.5 shadow-sm border border-secondary-100">
+                        <MapPinIcon className="h-2.5 w-2.5 text-primary-500" />{shop.distance} km
+                      </span>
+                    )}
                   </div>
-                </div>
-              </motion.div>
-            ))}
+
+                  {/* Card Details */}
+                  <div className="p-3 flex flex-col flex-1 gap-1">
+                    <span className="text-[9px] font-black text-primary-600 uppercase tracking-wider truncate">
+                      {getCategoryLabel(shop.businessCategory)}
+                    </span>
+                    <h3 className="font-extrabold text-secondary-900 text-xs truncate group-hover:text-primary-600 transition-colors flex items-center gap-1">
+                      {shop.name}
+                      <CheckBadgeIcon className="h-3.5 w-3.5 text-emerald-500 flex-shrink-0" />
+                    </h3>
+                    <div className="flex items-center justify-between pt-1 mt-auto">
+                      <span className="text-[9px] font-bold text-secondary-400">
+                        {shop.isDeliveryAvailable ? 'Delivery' : 'Pickup'}
+                      </span>
+                      <span className="text-[9px] font-black text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-md">
+                        Open
+                      </span>
+                    </div>
+                  </div>
+                </motion.div>
+              );
+            })}
           </HScroll>
         </section>
 
