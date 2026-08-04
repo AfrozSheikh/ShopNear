@@ -115,9 +115,8 @@ const Navbar = () => {
           {/* ── Row 1: logo · location · services ── */}
           <div className="flex items-center gap-4 h-16">
             <Link to="/" className="flex items-center gap-2.5 shrink-0">
-              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.97 }}
-                className="rounded-2xl overflow-hidden shadow-md">
-                <img src="/buyntra-logo.png" alt="Buyntra" className="h-10 w-10 object-cover" />
+              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.97 }}>
+                <img src="/buyntra-logo.png" alt="Buyntra" className="h-10 w-10 object-contain" />
               </motion.div>
               <span className="text-xl font-extrabold text-secondary-900 tracking-tight whitespace-nowrap">
                 Buy<span className="text-primary-500">ntra</span>
