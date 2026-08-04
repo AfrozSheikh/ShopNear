@@ -75,7 +75,7 @@ const MobileHeader = () => {
         <div className="flex items-center gap-2">
           <Link to="/" className="flex items-center gap-1.5 shrink-0">
             <div className="rounded-lg overflow-hidden">
-              <img src="/buyntra-logo.svg" alt="Buyntra" className="h-7 w-7 sm:h-8 sm:w-8 object-cover" />
+              <img src="/buyntra-logo.png" alt="Buyntra" className="h-7 w-7 sm:h-8 sm:w-8 object-cover" />
             </div>
             <span className="text-base sm:text-lg font-extrabold text-secondary-900 tracking-tight whitespace-nowrap">
               Buy<span className="text-primary-500">ntra</span>

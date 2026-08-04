@@ -742,7 +742,7 @@ const MyShopDetails = () => {
                   level="H"
                   includeMargin={true}
                   imageSettings={{
-                    src: `${FRONTEND_BASE_URL}/buyntra-logo.svg`,
+                    src: `${FRONTEND_BASE_URL}/buyntra-logo.png`,
                     x: undefined,
                     y: undefined,
                     height: 32,

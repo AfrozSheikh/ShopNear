@@ -108,7 +108,7 @@ const Footer = () => {
             {/* Logo */}
             <Link to="/" className="inline-flex items-center gap-2.5 mb-4">
               <div className="rounded-2xl overflow-hidden shadow-md">
-                <img src="/buyntra-logo.svg" alt="Buyntra" className="h-11 w-11 object-cover" />
+                <img src="/buyntra-logo.png" alt="Buyntra" className="h-11 w-11 object-cover" />
               </div>
               <span className="text-xl font-extrabold text-white tracking-tight">Buyntra</span>
             </Link>
