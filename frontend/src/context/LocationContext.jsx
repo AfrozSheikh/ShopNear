@@ -72,6 +72,16 @@ export const LocationProvider = ({ children }) => {
       if (!silent) {
         setError('Geolocation is not supported by your browser');
         setLoading(false);
+        toast.error('Geolocation is not supported by your browser');
+      }
+      return;
+    }
+
+    if (!window.isSecureContext) {
+      if (!silent) {
+        setError('Location requires a secure (HTTPS) connection');
+        setLoading(false);
+        toast.error('Location requires a secure (HTTPS) connection');
       }
       return;
     }
@@ -94,19 +104,22 @@ export const LocationProvider = ({ children }) => {
         if (!silent) {
           setLoading(false);
           setPermissionDenied(true);
+          let message;
           switch (error.code) {
             case error.PERMISSION_DENIED:
-              setError('Please allow location access to find nearby shops');
+              message = 'Location access is blocked — allow it in your browser/site settings and try again';
               break;
             case error.POSITION_UNAVAILABLE:
-              setError('Location information is unavailable');
+              message = 'Location information is unavailable right now';
               break;
             case error.TIMEOUT:
-              setError('Location request timed out');
+              message = 'Location request timed out — try again';
               break;
             default:
-              setError('An unknown error occurred');
+              message = 'Could not detect your location';
           }
+          setError(message);
+          toast.error(message);
         }
       },
       {
