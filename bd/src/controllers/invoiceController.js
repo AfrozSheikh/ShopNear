@@ -33,7 +33,7 @@ export const downloadInvoice = catchAsync(async (req, res, next) => {
   }
 
   const invoiceOrder = await Order.findById(orderId)
-    .select('orderNumber invoice +invoice.file.data');
+    .select('orderNumber invoice.url invoice.number invoice.generatedAt invoice.file.contentType invoice.file.filename invoice.file.size +invoice.file.data');
 
   const invoiceFile = invoiceOrder?.invoice?.file;
   const pdfBuffer = normalizeInvoiceBuffer(invoiceFile?.data);
