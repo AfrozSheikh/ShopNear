@@ -489,7 +489,7 @@ function getInvoiceHTML({
         <!-- Header Banner -->
         <div class="header-banner">
           <div class="brand-section">
-            <h1>ShopNear</h1>
+            <h1>Buyntra</h1>
             <p>Your local commerce partner</p>
           </div>
           <div class="title-section">
@@ -549,7 +549,7 @@ function getInvoiceHTML({
           <div class="info-card">
             <div class="info-card-title">Sold By</div>
             <div class="info-card-content">
-              <h3>${safeText(shop.name, 'ShopNear Partner Shop')}</h3>
+              <h3>${safeText(shop.name, 'Buyntra Partner Shop')}</h3>
               <p style="color: #475569;">
                 ${shop.address?.fullAddress || joinAddress(shop.address)}
               </p>
@@ -603,7 +603,7 @@ function getInvoiceHTML({
 
         <!-- Footer -->
         <div class="footer">
-          <h4>Thank you for shopping with ShopNear.</h4>
+          <h4>Thank you for shopping with Buyntra.</h4>
           <p>This is a computer-generated invoice and does not require a signature.</p>
         </div>
       </div>
