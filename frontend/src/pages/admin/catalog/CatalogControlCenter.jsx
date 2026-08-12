@@ -396,7 +396,7 @@ const CatalogControlCenter = () => {
         subcategoryId: filterValues.subcategoryId || '',
         masterProductId: filterValues.masterProductId || '',
         variantName: '',
-        attributes: '{}',
+        attributes: [{ key: '', value: '' }],
         unitType: '',
         unitValue: '',
         unitLabel: '',
@@ -416,7 +416,13 @@ const CatalogControlCenter = () => {
           subcategoryId: getLookupId(product.subcategoryId),
           masterProductId: getLookupId(product._id || item.masterProductId),
           variantName: item.variantName || '',
-          attributes: JSON.stringify(item.attributes || {}, null, 2),
+          attributes: (() => {
+            const raw = item.attributes;
+            if (!raw || typeof raw !== 'object') return [{ key: '', value: '' }];
+            const entries = raw instanceof Map ? [...raw.entries()] : Object.entries(raw);
+            if (entries.length === 0) return [{ key: '', value: '' }];
+            return entries.map(([k, v]) => ({ key: String(k), value: String(v ?? '') }));
+          })(),
           unitType: item.unit?.type || '',
           unitValue: item.unit?.value === undefined ? '' : String(item.unit.value),
           unitLabel: item.unit?.label || '',
@@ -479,8 +485,8 @@ const CatalogControlCenter = () => {
         },
         {
           name: 'attributes',
-          label: 'Specification JSON',
-          type: 'textarea',
+          label: 'Specifications',
+          type: 'keyvalue',
           fullWidth: true,
           disabled: ({ formValues }) => !formValues.masterProductId,
         },
