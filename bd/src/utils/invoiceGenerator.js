@@ -1,4 +1,34 @@
 import puppeteer from 'puppeteer';
+import { execSync } from 'child_process';
+import { existsSync } from 'fs';
+
+/**
+ * Resolves a usable Chrome/Chromium executable path.
+ * Puppeteer's bundled browser is tried first; falls back to system installs.
+ */
+function resolveChromePath() {
+  const candidates = [
+    '/usr/bin/google-chrome',
+    '/usr/bin/google-chrome-stable',
+    '/usr/bin/chromium-browser',
+    '/usr/bin/chromium',
+    '/snap/bin/chromium',
+  ];
+  for (const p of candidates) {
+    if (existsSync(p)) return p;
+  }
+  try {
+    const found = execSync(
+      'which google-chrome || which chromium-browser || which chromium',
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }
+    ).trim();
+    if (found && existsSync(found)) return found;
+  } catch {
+    // ignore
+  }
+  return null; // let puppeteer use its own bundled binary
+}
+
 
 /**
  * Generates a PDF invoice for a ShopNear order using Puppeteer.
@@ -27,8 +57,10 @@ export async function generateInvoicePDF(order) {
 
   let browser;
   try {
+    const executablePath = resolveChromePath();
     browser = await puppeteer.launch({
       headless: 'new',
+      ...(executablePath ? { executablePath } : {}),
       args: [
         '--no-sandbox',
         '--disable-setuid-sandbox',
@@ -40,7 +72,8 @@ export async function generateInvoicePDF(order) {
     const page = await browser.newPage();
     await page.setContent(htmlContent, { waitUntil: 'networkidle0' });
     
-    const buffer = await page.pdf({
+    // Puppeteer >=21 returns Uint8Array — always normalise to Buffer
+    const pdfRaw = await page.pdf({
       format: 'A4',
       printBackground: true,
       margin: {
@@ -50,6 +83,7 @@ export async function generateInvoicePDF(order) {
         left: '30px',
       },
     });
+    const buffer = Buffer.isBuffer(pdfRaw) ? pdfRaw : Buffer.from(pdfRaw);
 
     return {
       buffer,
