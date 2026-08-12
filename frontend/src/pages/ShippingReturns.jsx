@@ -45,7 +45,7 @@ const ShippingReturns = () => {
             <span className="inline-block text-xs font-bold tracking-widest uppercase text-primary-400 mb-4">Delivery & Returns</span>
             <h1 className="text-4xl md:text-5xl font-extrabold mb-4">Shipping & Returns</h1>
             <p className="text-white/60 max-w-xl mx-auto">
-              How store delivery works on Buyntra, and what to do if something isn't right.
+              How store delivery works on ShopNear, and what to do if something isn't right.
             </p>
           </motion.div>
         </div>
@@ -57,7 +57,7 @@ const ShippingReturns = () => {
           <Reveal className="text-center mb-14">
             <span className="text-xs font-bold tracking-widest uppercase text-primary-600">How It Works</span>
             <h2 className="text-3xl md:text-4xl font-extrabold mt-2 text-secondary-900">Store Delivery</h2>
-            <p className="text-secondary-500 mt-3">Delivery on Buyntra is managed by each shop — not a central warehouse. Here's what that means for you.</p>
+            <p className="text-secondary-500 mt-3">Delivery on ShopNear is managed by each shop — not a central warehouse. Here's what that means for you.</p>
           </Reveal>
 
           <div className="grid md:grid-cols-3 gap-6 mb-12">
@@ -152,7 +152,7 @@ const ShippingReturns = () => {
               <h3 className="font-bold text-secondary-900 mb-4">How to Raise a Return</h3>
               <div className="grid sm:grid-cols-3 gap-4">
                 {[
-                  { step: '1', title: 'Contact Support', desc: 'Email support@buyntra.in or WhatsApp us within 24 hours of receiving your order.' },
+                  { step: '1', title: 'Contact Support', desc: 'Email support@shopnear.com or WhatsApp us within 24 hours of receiving your order.' },
                   { step: '2', title: 'We Investigate', desc: 'Our team contacts the shop and reviews your case. Usually resolved within 24 hours.' },
                   { step: '3', title: 'Refund Processed', desc: 'Refunds are credited to your original payment method within 5–7 business days.' },
                 ].map((s, i) => (
@@ -175,7 +175,7 @@ const ShippingReturns = () => {
           <p className="text-secondary-500 text-sm mb-6">Our support team responds within a few hours on business days.</p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link to="/contact" className="btn-primary">Contact Support</Link>
-            <a href="mailto:support@buyntra.in" className="btn-outline">Email Us</a>
+            <a href="mailto:support@shopnear.com" className="btn-outline">Email Us</a>
           </div>
         </div>
       </section>

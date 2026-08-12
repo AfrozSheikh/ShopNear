@@ -69,7 +69,7 @@ function Checkout() {
           key: key,
           amount: razorpayOrder.amount,
           currency: razorpayOrder.currency,
-          name: 'Buyntra',
+          name: 'ShopNear',
           description: `Order #${order.orderNumber}`,
           order_id: razorpayOrder.id,
           handler: async function (response) {

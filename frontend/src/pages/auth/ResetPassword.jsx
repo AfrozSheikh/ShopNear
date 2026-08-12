@@ -66,7 +66,7 @@ const ResetPassword = () => {
             <ShoppingBagIcon className="h-6 w-6 text-white" />
           </div>
           <span className="text-2xl font-extrabold tracking-tight">
-            <span className="gradient-text">Buy</span><span className="text-secondary-800">ntra</span>
+            <span className="gradient-text">Shop</span><span className="text-secondary-800">Near</span>
           </span>
         </motion.div>
 

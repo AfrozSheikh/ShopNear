@@ -36,9 +36,9 @@ const TABS = [
 
 const tabFAQs = {
   general: [
-    { q: 'What is Buyntra?', a: 'Buyntra connects customers with offline shops. You can discover nearby stores, check real-time stock, and order online or visit in person.' },
-    { q: 'Which cities is Buyntra available in?', a: 'Currently live in Bangalore, Mumbai, and Pune. More cities are actively being onboarded — check back soon!' },
-    { q: 'Is Buyntra free for customers?', a: 'Yes, completely free. No platform fees for customers at all.' },
+    { q: 'What is ShopNear?', a: 'ShopNear connects customers with offline shops. You can discover nearby stores, check real-time stock, and order online or visit in person.' },
+    { q: 'Which cities is ShopNear available in?', a: 'Currently live in Bangalore, Mumbai, and Pune. More cities are actively being onboarded — check back soon!' },
+    { q: 'Is ShopNear free for customers?', a: 'Yes, completely free. No platform fees for customers at all.' },
   ],
   orders: [
     { q: 'How do I track my order?', a: 'Go to My Orders from your profile. Each order shows real-time status updated by the shop.' },
@@ -46,8 +46,8 @@ const tabFAQs = {
     { q: 'How are refunds processed?', a: 'Refunds are triggered automatically if a shop rejects your order post-payment. For other cases, contact our support and we\'ll resolve it within 2 business days.' },
   ],
   owners: [
-    { q: 'How do I register my shop?', a: 'Click "Sell on Buyntra" and fill in your shop details. Verification takes 24–48 hours.' },
-    { q: 'What commission does Buyntra charge?', a: 'A transparent 5–10% commission only on successful orders. No monthly fees, no hidden charges.' },
+    { q: 'How do I register my shop?', a: 'Click "Sell on ShopNear" and fill in your shop details. Verification takes 24–48 hours.' },
+    { q: 'What commission does ShopNear charge?', a: 'A transparent 5–10% commission only on successful orders. No monthly fees, no hidden charges.' },
     { q: 'Can I manage multiple shops?', a: 'Yes, one account can manage multiple shop listings through the Owner Dashboard.' },
   ],
 };
@@ -177,8 +177,8 @@ const Contact = () => {
               {
                 icon: EnvelopeIcon,
                 title: 'Email Support',
-                desc: 'support@buyntra.in',
-                action: 'mailto:support@buyntra.in',
+                desc: 'support@shopnear.com',
+                action: 'mailto:support@shopnear.com',
                 actionLabel: 'Send an Email',
                 gradient: 'from-primary-400 to-primary-500',
                 hoverBorder: 'hover:border-primary-200',

@@ -168,7 +168,7 @@ const Dashboard = () => {
             </div>
             <h1 className="text-3xl md:text-4xl font-extrabold text-white tracking-tight">Platform Overview</h1>
             <p className="text-white/70 text-sm mt-2 max-w-xl">
-              Welcome back! Here's a real-time snapshot of what's happening across Buyntra today.
+              Welcome back! Here's a real-time snapshot of what's happening across ShopNear today.
             </p>
           </motion.div>
         </div>

@@ -11,7 +11,7 @@ function Terms() {
         <section className="mb-8">
           <h2 className="text-xl font-semibold text-gray-900 mb-4">1. Acceptance of Terms</h2>
           <p className="text-gray-700">
-            By accessing or using Buyntra, you agree to be bound by these Terms and Conditions.
+            By accessing or using ShopNear, you agree to be bound by these Terms and Conditions. 
             If you do not agree to all the terms and conditions, you may not access or use our services.
           </p>
         </section>
@@ -19,8 +19,8 @@ function Terms() {
         <section className="mb-8">
           <h2 className="text-xl font-semibold text-gray-900 mb-4">2. Description of Service</h2>
           <p className="text-gray-700">
-            Buyntra provides a platform that connects shop owners with customers, enabling
-            product discovery, inventory viewing, and order placement. Buyntra acts as an intermediary
+            ShopNear provides a platform that connects shop owners with customers, enabling 
+            product discovery, inventory viewing, and order placement. ShopNear acts as an intermediary 
             and is not responsible for the actual sale, delivery, or quality of products.
           </p>
         </section>
@@ -55,7 +55,7 @@ function Terms() {
         <section className="mb-8">
           <h2 className="text-xl font-semibold text-gray-900 mb-4">5. Payments and Fees</h2>
           <p className="text-gray-700">
-            Buyntra may charge fees for certain services. All fees are non-refundable except as
+            ShopNear may charge fees for certain services. All fees are non-refundable except as 
             required by law. Shop owners agree to pay all applicable fees and taxes associated with 
             their use of the platform.
           </p>
@@ -78,7 +78,7 @@ function Terms() {
         <section className="mb-8">
           <h2 className="text-xl font-semibold text-gray-900 mb-4">7. Limitation of Liability</h2>
           <p className="text-gray-700">
-            To the maximum extent permitted by law, Buyntra shall not be liable for any indirect,
+            To the maximum extent permitted by law, ShopNear shall not be liable for any indirect, 
             incidental, special, consequential, or punitive damages, including without limitation, 
             loss of profits, data, use, goodwill, or other intangible losses.
           </p>
@@ -98,7 +98,7 @@ function Terms() {
             If you have any questions about these Terms, please contact us at:
           </p>
           <div className="mt-4 p-4 bg-gray-50 rounded-lg">
-            <p className="text-gray-700">Email: legal@buyntra.in</p>
+            <p className="text-gray-700">Email: legal@shopnear.com</p>
             <p className="text-gray-700">Phone: +91 1234567890</p>
             <p className="text-gray-700">Address: 123 Business Park, Mumbai, India</p>
           </div>

@@ -228,7 +228,7 @@ const PrivacyPolicy = () => {
                   <ShieldCheckIcon className="h-5 w-5 text-primary-500" />
                   <span>5. Your Rights</span>
                 </h2>
-                <p className="text-secondary-600 text-sm leading-relaxed">You have the right to access, update, or request deletion of your personal data. You can update most data from your Profile settings. To request full account deletion, contact us at <a className="text-primary-600 hover:text-primary-700 underline font-medium" href="mailto:privacy@buyntra.in">privacy@buyntra.in</a>.</p>
+                <p className="text-secondary-600 text-sm leading-relaxed">You have the right to access, update, or request deletion of your personal data. You can update most data from your Profile settings. To request full account deletion, contact us at <a className="text-primary-600 hover:text-primary-700 underline font-medium" href="mailto:privacy@shopnear.com">privacy@shopnear.com</a>.</p>
               </section>
             </Reveal>
 
@@ -251,11 +251,11 @@ const PrivacyPolicy = () => {
                 <p className="text-secondary-600 text-sm leading-relaxed mb-4">
                   Questions about this policy? Contact us at:
                 </p>
-                <a href="mailto:privacy@buyntra.in"
+                <a href="mailto:privacy@shopnear.com"
                   className="inline-flex items-center space-x-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-50 to-primary-50 border border-primary-100 text-primary-700 font-semibold text-sm hover:shadow-md transition-all duration-300"
                 >
                   <EnvelopeIcon className="h-4 w-4" />
-                  <span>privacy@buyntra.in</span>
+                  <span>privacy@shopnear.com</span>
                 </a>
               </section>
             </Reveal>

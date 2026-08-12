@@ -54,12 +54,12 @@ const pricing = [
 ];
 
 const testimonials = [
-  { name: 'Ramesh Yadav', shop: 'Yadav Electronics · Bangalore', quote: 'Since listing on Buyntra, I get 15–20 new online orders a week — mostly from customers who never walked into my shop before. My monthly revenue has grown by 40%.', avatar: 'from-emerald-400 to-teal-600' },
+  { name: 'Ramesh Yadav', shop: 'Yadav Electronics · Bangalore', quote: 'Since listing on ShopNear, I get 15–20 new online orders a week — mostly from customers who never walked into my shop before. My monthly revenue has grown by 40%.', avatar: 'from-emerald-400 to-teal-600' },
   { name: 'Sunita Devi', shop: 'Sunita Fashion Store · Mumbai', quote: 'The inventory management is a game-changer. I update stock from my phone and customers can see what\'s available instantly. No more phone calls!', avatar: 'from-pink-400 to-rose-600' },
-  { name: 'Mohan Lal', shop: 'Fresh Corner Grocery · Pune', quote: 'I was skeptical at first, but Buyntra brought me 30% more revenue in 2 months. The onboarding was so easy my son helped me set it up in one evening.', avatar: 'from-primary-400 to-primary-600' },
+  { name: 'Mohan Lal', shop: 'Fresh Corner Grocery · Pune', quote: 'I was skeptical at first, but ShopNear brought me 30% more revenue in 2 months. The onboarding was so easy my son helped me set it up in one evening.', avatar: 'from-primary-400 to-primary-600' },
 ];
 
-const SellOnBuyntra = () => {
+const SellOnShopNear = () => {
   const { user } = useAuth();
   return (
     <div className="min-h-screen overflow-hidden">
@@ -111,7 +111,7 @@ const SellOnBuyntra = () => {
           <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}
             className="text-lg md:text-xl text-white/55 max-w-2xl mx-auto mb-10 leading-relaxed"
           >
-            Join 1,200+ partner shops already on Buyntra. Get discovered online, manage your inventory, and accept orders — all in one place.
+            Join 1,200+ partner shops already on ShopNear. Get discovered online, manage your inventory, and accept orders — all in one place.
           </motion.p>
 
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }}
@@ -159,7 +159,7 @@ const SellOnBuyntra = () => {
         <div className="container-custom">
           <Reveal className="text-center mb-14">
             <span className="inline-flex items-center px-3 py-1 rounded-full bg-primary-50 text-primary-600 text-xs font-bold uppercase tracking-wider mb-3">
-              <SparklesIcon className="h-3.5 w-3.5 mr-1" /> Why Buyntra
+              <SparklesIcon className="h-3.5 w-3.5 mr-1" /> Why ShopNear
             </span>
             <h2 className="text-3xl md:text-4xl font-extrabold text-secondary-900">Everything your shop needs</h2>
             <p className="text-secondary-500 mt-2 max-w-lg mx-auto">All the tools to bring your shop online and grow your customer base.</p>
@@ -271,7 +271,7 @@ const SellOnBuyntra = () => {
               ⭐ Success Stories
             </span>
             <h2 className="text-3xl md:text-4xl font-extrabold text-secondary-900">Loved by shop owners</h2>
-            <p className="text-secondary-500 mt-2">Real stories from real businesses growing with Buyntra.</p>
+            <p className="text-secondary-500 mt-2">Real stories from real businesses growing with ShopNear.</p>
           </Reveal>
 
           <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
@@ -315,7 +315,7 @@ const SellOnBuyntra = () => {
               <RocketLaunchIcon className="h-8 w-8 text-white" />
             </div>
             <h2 className="text-3xl md:text-4xl font-extrabold mb-4">Ready to grow your shop?</h2>
-            <p className="opacity-70 mb-8 text-lg">Join Buyntra for free. Your shop can be live in less than 48 hours.</p>
+            <p className="opacity-70 mb-8 text-lg">Join ShopNear for free. Your shop can be live in less than 48 hours.</p>
 
             <ul className="flex flex-wrap justify-center gap-4 text-sm mb-10 text-white/70">
               {['No setup fees', 'No monthly subscription', '24-48 hr onboarding', 'Dedicated support'].map((item, i) => (
@@ -342,4 +342,4 @@ const SellOnBuyntra = () => {
   );
 };
 
-export default SellOnBuyntra;
+export default SellOnShopNear;

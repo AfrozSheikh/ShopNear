@@ -110,7 +110,7 @@ const About = () => {
           <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}
             className="text-lg md:text-xl text-white/55 max-w-3xl mx-auto leading-relaxed"
           >
-            Buyntra bridges the gap between offline shops and online customers — so your kirana store, pharmacy, or fashion boutique is visible, discoverable, and open 24/7.
+            ShopNear bridges the gap between offline shops and online customers — so your kirana store, pharmacy, or fashion boutique is visible, discoverable, and open 24/7.
           </motion.p>
 
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }}
@@ -168,7 +168,7 @@ const About = () => {
             <Reveal delay={0.2}>
               <motion.div whileHover={{ y: -5 }} className="rounded-2xl p-8 bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-100/80 shadow-sm hover:shadow-xl transition-all duration-300">
                 <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center shadow-lg mb-5"><FaCircleCheck size={24} className="text-white" /></div>
-                <h3 className="text-xl font-bold text-emerald-700 mb-4">The Buyntra Way</h3>
+                <h3 className="text-xl font-bold text-emerald-700 mb-4">The ShopNear Way</h3>
                 <ul className="space-y-3 text-secondary-600 text-sm">
                   {[
                     'Every shop gets an online storefront in minutes',

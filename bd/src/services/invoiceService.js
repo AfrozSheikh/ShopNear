@@ -34,21 +34,19 @@ class InvoiceService {
         url: invoiceUrl,
       };
 
-      const { buffer: rawBuffer, filename } = await generateInvoicePDF(order.toObject ? order.toObject() : order);
+      const { buffer, filename } = await generateInvoicePDF(order.toObject ? order.toObject() : order);
 
-      // Puppeteer >=21 returns Uint8Array instead of Buffer — normalise to Buffer
-      const buffer = Buffer.isBuffer(rawBuffer) ? rawBuffer : Buffer.from(rawBuffer);
-
-      // Use $set with dot-notation to avoid MongoDB path-collision on invoice.file.data
       await Order.findByIdAndUpdate(orderId, {
-        $set: {
-          'invoice.url': invoiceUrl,
-          'invoice.number': invoiceNumber,
-          'invoice.generatedAt': generatedAt,
-          'invoice.file.data': buffer,
-          'invoice.file.contentType': 'application/pdf',
-          'invoice.file.filename': filename,
-          'invoice.file.size': buffer.length,
+        invoice: {
+          url: invoiceUrl,
+          number: invoiceNumber,
+          generatedAt,
+          file: {
+            data: buffer,
+            contentType: 'application/pdf',
+            filename,
+            size: buffer.length,
+          },
         },
       });
 

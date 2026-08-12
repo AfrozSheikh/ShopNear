@@ -37,7 +37,7 @@ import { isDummyId, getDummyShop, getDummyProductsForShop, getDummyServicesForSh
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
 
 const PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" fill="#e2e8f0"><rect width="800" height="600"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="32" fill="#94a3b8">No Image</text></svg>'
+  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" fill="%23e2e8f0"><rect width="800" height="600"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="32" fill="%2394a3b8">No Image</text></svg>'
 );
 
 const getImgUrl = (url) => {
@@ -133,7 +133,7 @@ const ShopDetails = () => {
 
   const handleWhatsApp = () => {
     const phone = shop.contactNumber?.replace(/\D/g, '');
-    const msg = encodeURIComponent('Hi! I found your shop on Buyntra and would like to enquire.');
+    const msg = encodeURIComponent('Hi! I found your shop on ShopNear and would like to enquire.');
     window.open(`https://wa.me/${phone}?text=${msg}`, '_blank');
   };
 
@@ -142,7 +142,7 @@ const ShopDetails = () => {
       BUSINESS_CATEGORIES.find((category) => category.value === shop.businessCategory)?.label || shop.businessCategory;
     const locationLabel = [shop.address?.city, shop.address?.state].filter(Boolean).join(', ');
     const shareText = [
-      `Check out ${shop.name} on Buyntra.`,
+      `Check out ${shop.name} on ShopNear.`,
       categoryLabel ? `Category: ${categoryLabel}` : null,
       locationLabel ? `Location: ${locationLabel}` : null,
       window.location.href,
@@ -193,7 +193,7 @@ const ShopDetails = () => {
 
   const handleShare = async () => {
     try {
-      await navigator.share({ title: shop.name, text: `Check out ${shop.name} on Buyntra`, url: window.location.href });
+      await navigator.share({ title: shop.name, text: `Check out ${shop.name} on ShopNear`, url: window.location.href });
     } catch {
       navigator.clipboard.writeText(window.location.href);
       toast.success('Link copied!');

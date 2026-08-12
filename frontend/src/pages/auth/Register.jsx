@@ -141,8 +141,8 @@ const Register = () => {
             <ShoppingBagIcon className="h-6 w-6 text-white" />
           </div>
           <span className="text-2xl font-extrabold tracking-tight">
-            <span className="gradient-text">Buy</span>
-            <span className="text-secondary-800">ntra</span>
+            <span className="gradient-text">Shop</span>
+            <span className="text-secondary-800">Near</span>
           </span>
         </motion.div>
 
@@ -156,7 +156,7 @@ const Register = () => {
           <div className="text-center mb-8">
             <h1 className="text-3xl font-bold text-secondary-900 mb-2">Create an Account</h1>
             <p className="text-secondary-500">
-              Join Buyntra and start exploring shops
+              Join ShopNear and start exploring shops
             </p>
           </div>
 

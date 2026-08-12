@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1e1e1e"/>
+      <stop offset="100%" stop-color="#2e2e2e"/>
+    </linearGradient>
+    <linearGradient id="badge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#c2410c"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="630" fill="url(#bg)"/>
+
+  <!-- Subtle orange glow top-right -->
+  <circle cx="1050" cy="80" r="280" fill="#f97316" opacity="0.06"/>
+  <!-- Subtle glow bottom-left -->
+  <circle cx="150" cy="580" r="220" fill="#f97316" opacity="0.04"/>
+
+  <!-- Logo badge -->
+  <rect x="500" y="130" width="200" height="200" rx="40" fill="url(#badge)"/>
+  <!-- Location pin shape inside badge -->
+  <path d="M600 165 C581 165 566 180 566 199 C566 225 600 255 600 255 C600 255 634 225 634 199 C634 180 619 165 600 165Z" fill="white" opacity="0.95"/>
+  <!-- Cart inside pin -->
+  <rect x="587" y="191" width="26" height="17" rx="3" fill="url(#badge)"/>
+  <circle cx="592" cy="211" r="3" fill="white"/>
+  <circle cx="608" cy="211" r="3" fill="white"/>
+
+  <!-- App name -->
+  <text x="600" y="420" font-family="system-ui, -apple-system, sans-serif" font-size="80" font-weight="800" text-anchor="middle" fill="white" letter-spacing="-2">
+    <tspan fill="white">Shop</tspan><tspan fill="#f97316">Near</tspan>
+  </text>
+
+  <!-- Tagline -->
+  <text x="600" y="490" font-family="system-ui, -apple-system, sans-serif" font-size="30" font-weight="400" text-anchor="middle" fill="white" opacity="0.6">Your Shopping Engine · Discover local shops near you</text>
+
+  <!-- Bottom accent line -->
+  <rect x="500" y="535" width="200" height="4" rx="2" fill="url(#badge)" opacity="0.9"/>
+</svg>

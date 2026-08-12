@@ -20,7 +20,7 @@ import FAQ from './pages/shop/FAQ';
 import PrivacyPolicy from './pages/Privacy';
 import TermsOfService from './pages/TermsOfService';
 import ShippingReturns from './pages/ShippingReturns';
-import SellOnBuyntra from './pages/SellOnBuyntra';
+import SellOnShopNear from './pages/SellOnShopNear';
 
 // Error Pages
 import NotFound from './pages/NotFound';
@@ -109,8 +109,8 @@ function App() {
   return (
     <>
       <Helmet>
-        <title>Buyntra — Discover Shops & Products Near You</title>
-        <meta name="description" content="Buyntra connects you with shops, real-time stock, and same-day delivery from stores around you. Find nearby groceries, electronics, fashion, services & more." />
+        <title>ShopNear — Discover Shops & Products Near You</title>
+        <meta name="description" content="ShopNear connects you with shops, real-time stock, and same-day delivery from stores around you. Find nearby groceries, electronics, fashion, services & more." />
       </Helmet>
 
       <ScrollToTop />
@@ -308,7 +308,7 @@ function App() {
           <Route path="/privacy" element={<PrivacyPolicy />} />
           <Route path="/terms" element={<TermsOfService />} />
           <Route path="/shipping-returns" element={<ShippingReturns />} />
-          <Route path="/sell" element={<SellOnBuyntra />} />
+          <Route path="/sell" element={<SellOnShopNear />} />
           <Route path="/search" element={<SearchResults />} />
           <Route path="/shops" element={<AllShops />} />
           <Route path="/shops/:id" element={<ShopDetails />} />

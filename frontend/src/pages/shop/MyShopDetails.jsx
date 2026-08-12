@@ -39,12 +39,12 @@ import { mapInventoryItemToSnapshotProduct } from '../../utils/catalogInventory'
 import { useShopPendingSummary } from '../../hooks/useShopPendingSummary';
 import toast from 'react-hot-toast';
 
-const FRONTEND_BASE_URL = window.location.origin;
+const FRONTEND_BASE_URL = 'https://shopnear.kodeneurons.in';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
 
 const PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" fill="#e2e8f0"><rect width="800" height="600"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="32" fill="#94a3b8">No Image</text></svg>'
+  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" fill="%23e2e8f0"><rect width="800" height="600"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="32" fill="%2394a3b8">No Image</text></svg>'
 );
 
 const getImgUrl = (url) => {
@@ -119,7 +119,7 @@ const MyShopDetails = () => {
         </head>
         <body>
           <div class="wrapper">
-            <p class="brand">Buyntra</p>
+            <p class="brand">ShopNear</p>
             ${svgHtml}
             <p class="shop-name">${shop?.name || 'My Shop'}</p>
             <p class="url">${shopPublicUrl}</p>
@@ -161,7 +161,7 @@ const MyShopDetails = () => {
       BUSINESS_CATEGORIES?.find((category) => category.value === shop.businessCategory)?.label || shop.businessCategory;
     const locationLabel = [shop.address?.city, shop.address?.state].filter(Boolean).join(', ');
     const shareText = [
-      `Check out ${shop.name} on Buyntra.`,
+      `Check out ${shop.name} on ShopNear.`,
       categoryLabel ? `Category: ${categoryLabel}` : null,
       locationLabel ? `Location: ${locationLabel}` : null,
       shopPublicUrl,
@@ -728,7 +728,7 @@ const MyShopDetails = () => {
                   <QrCodeIcon className="h-6 w-6 text-white" />
                 </div>
                 <h3 className="text-xl font-extrabold text-secondary-900">Shop QR Code</h3>
-                <p className="text-xs font-medium text-secondary-500 mt-1">Scan to open your shop on Buyntra</p>
+                <p className="text-xs font-medium text-secondary-500 mt-1">Scan to open your shop on ShopNear</p>
               </div>
 
               {/* QR Code */}
@@ -742,7 +742,7 @@ const MyShopDetails = () => {
                   level="H"
                   includeMargin={true}
                   imageSettings={{
-                    src: `${FRONTEND_BASE_URL}/buyntra-logo.png`,
+                    src: 'https://shopnear.kodeneurons.in/favicon.ico',
                     x: undefined,
                     y: undefined,
                     height: 32,

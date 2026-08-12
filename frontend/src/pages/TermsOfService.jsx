@@ -18,7 +18,7 @@ const sections = [
 ];
 
 const highlights = [
-  { Icon: FaHandshake, text: 'Using Buyntra means you agree to these terms. We keep them honest and simple.' },
+  { Icon: FaHandshake, text: 'Using ShopNear means you agree to these terms. We keep them honest and simple.' },
   { Icon: FaMoneyBill, text: 'Shop owners pay 5–10% commission only on successful orders. No monthly fees.' },
   { Icon: FaArrowsRotate, text: 'Customers can cancel before shop acceptance. Refunds are processed within 2 business days.' },
 ];
@@ -54,7 +54,7 @@ const TermsOfService = () => {
               <span>Last updated: March 2025</span>
             </div>
             <h1 className="text-4xl md:text-5xl font-extrabold mb-3">Terms of Service</h1>
-            <p className="text-white/60 max-w-xl mx-auto">Plain language terms for using the Buyntra platform — for customers and shop owners.</p>
+            <p className="text-white/60 max-w-xl mx-auto">Plain language terms for using the ShopNear platform — for customers and shop owners.</p>
           </motion.div>
         </div>
       </section>
@@ -105,12 +105,12 @@ const TermsOfService = () => {
           <div className="flex-1 bg-white rounded-2xl border border-secondary-100 shadow-sm p-8 space-y-10">
             <section ref={(el) => (sectionRefs.current['acceptance'] = el)} id="acceptance">
               <h2 className="text-xl font-bold text-secondary-900 mb-3">1. Acceptance of Terms</h2>
-              <p className="text-secondary-600 text-sm leading-relaxed">By accessing or using Buyntra, you agree to be bound by these Terms of Service. If you do not agree, please do not use our platform. These terms apply to all users — customers, shop owners, and visitors.</p>
+              <p className="text-secondary-600 text-sm leading-relaxed">By accessing or using ShopNear, you agree to be bound by these Terms of Service. If you do not agree, please do not use our platform. These terms apply to all users — customers, shop owners, and visitors.</p>
             </section>
 
             <section ref={(el) => (sectionRefs.current['service'] = el)} id="service">
               <h2 className="text-xl font-bold text-secondary-900 mb-3">2. Description of Service</h2>
-              <p className="text-secondary-600 text-sm leading-relaxed">Buyntra is a commerce platform that connects customers with offline shops. We enable product discovery, real-time inventory checking, and order placement. Buyntra is a marketplace — we are not a seller or manufacturer of products.</p>
+              <p className="text-secondary-600 text-sm leading-relaxed">ShopNear is a commerce platform that connects customers with offline shops. We enable product discovery, real-time inventory checking, and order placement. ShopNear is a marketplace — we are not a seller or manufacturer of products.</p>
             </section>
 
             <section ref={(el) => (sectionRefs.current['accounts'] = el)} id="accounts">
@@ -120,7 +120,7 @@ const TermsOfService = () => {
 
             <section ref={(el) => (sectionRefs.current['owners'] = el)} id="owners">
               <h2 className="text-xl font-bold text-secondary-900 mb-3">4. Shop Owner Terms</h2>
-              <p className="text-secondary-600 text-sm leading-relaxed mb-2">As a shop owner on Buyntra, you agree to:</p>
+              <p className="text-secondary-600 text-sm leading-relaxed mb-2">As a shop owner on ShopNear, you agree to:</p>
               <ul className="list-none space-y-2 text-sm text-secondary-600">
                 {['Provide accurate shop, product, and inventory information', 'Maintain up-to-date stock levels to avoid customer disappointment', 'Fulfil accepted orders within the stated timeframe', 'Pay the applicable commission (5–10%) on successful orders', 'Comply with all applicable Indian laws and regulations'].map((item, i) => (
                   <li key={i} className="flex items-start space-x-2"><span className="text-primary-500 mt-0.5">→</span><span>{item}</span></li>
@@ -144,12 +144,12 @@ const TermsOfService = () => {
 
             <section ref={(el) => (sectionRefs.current['cancellations'] = el)} id="cancellations">
               <h2 className="text-xl font-bold text-secondary-900 mb-3">7. Cancellations & Refunds</h2>
-              <p className="text-secondary-600 text-sm leading-relaxed">Customers can cancel orders before the shop accepts. If a shop rejects an accepted order, refunds are automatically initiated and typically settle within 5–7 business days. For other refund requests, contact our support team at <a className="text-primary-600 underline" href="mailto:support@buyntra.in">support@buyntra.in</a>.</p>
+              <p className="text-secondary-600 text-sm leading-relaxed">Customers can cancel orders before the shop accepts. If a shop rejects an accepted order, refunds are automatically initiated and typically settle within 5–7 business days. For other refund requests, contact our support team at <a className="text-primary-600 underline" href="mailto:support@shopnear.com">support@shopnear.com</a>.</p>
             </section>
 
             <section ref={(el) => (sectionRefs.current['liability'] = el)} id="liability">
               <h2 className="text-xl font-bold text-secondary-900 mb-3">8. Limitation of Liability</h2>
-              <p className="text-secondary-600 text-sm leading-relaxed">Buyntra is not liable for indirect, incidental, or consequential damages. Our total liability is limited to the amount paid for the specific order giving rise to the claim. Quality and fulfilment responsibility rests with the respective shop.</p>
+              <p className="text-secondary-600 text-sm leading-relaxed">ShopNear is not liable for indirect, incidental, or consequential damages. Our total liability is limited to the amount paid for the specific order giving rise to the claim. Quality and fulfilment responsibility rests with the respective shop.</p>
             </section>
 
             <section ref={(el) => (sectionRefs.current['changes'] = el)} id="changes">
@@ -161,7 +161,7 @@ const TermsOfService = () => {
               <h2 className="text-xl font-bold text-secondary-900 mb-3">10. Contact Information</h2>
               <p className="text-secondary-600 text-sm leading-relaxed">
                 For legal or terms-related queries:<br />
-                <a className="text-primary-600 underline" href="mailto:legal@buyntra.in">legal@buyntra.in</a>
+                <a className="text-primary-600 underline" href="mailto:legal@shopnear.com">legal@shopnear.com</a>
               </p>
             </section>
           </div>
