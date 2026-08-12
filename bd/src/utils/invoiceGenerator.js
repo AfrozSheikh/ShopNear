@@ -1,4 +1,39 @@
 import puppeteer from 'puppeteer';
+import { execSync } from 'child_process';
+import { existsSync } from 'fs';
+
+/**
+ * Resolves a usable Chrome/Chromium executable path.
+ * Puppeteer's bundled browser is tried first; falls back to system installs.
+ */
+function resolveChromePath() {
+  // Known system paths on Ubuntu/Debian servers
+  const candidates = [
+    '/usr/bin/google-chrome',
+    '/usr/bin/google-chrome-stable',
+    '/usr/bin/chromium-browser',
+    '/usr/bin/chromium',
+    '/snap/bin/chromium',
+  ];
+
+  for (const p of candidates) {
+    if (existsSync(p)) return p;
+  }
+
+  // Last resort: ask the shell
+  try {
+    const found = execSync('which google-chrome || which chromium-browser || which chromium', {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+    if (found && existsSync(found)) return found;
+  } catch {
+    // ignore
+  }
+
+  return null; // let puppeteer use its own bundled binary (will throw if missing)
+}
+
 
 /**
  * Generates a PDF invoice for a ShopNear order using Puppeteer.
@@ -27,8 +62,10 @@ export async function generateInvoicePDF(order) {
 
   let browser;
   try {
+    const executablePath = resolveChromePath();
     browser = await puppeteer.launch({
       headless: 'new',
+      ...(executablePath ? { executablePath } : {}),
       args: [
         '--no-sandbox',
         '--disable-setuid-sandbox',
