@@ -27,7 +27,7 @@ import { useCart } from '../context/CartContext';
 import toast from 'react-hot-toast';
 import { BUSINESS_CATEGORIES, HOMEPAGE_CATEGORY_GROUPS } from '../utils/constants';
 import { publicCatalogApi } from '../api/publicCatalog';
-import { getDummyShopsWithLocation, getDummyServicesWithLocation, DUMMY_PRODUCTS } from '../utils/dummyData';
+import { getDummyServicesWithLocation } from '../utils/dummyData';
 
 /* ─── Helpers ───────────────────────────────────────────────────── */
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
@@ -610,20 +610,19 @@ export default function Home() {
         const trendingItems = (location && r.data?.area?.length > 0)
           ? r.data.area
           : (r.data?.platform || []);
-        setPopularProducts([...trendingItems, ...DUMMY_PRODUCTS]);
+        setPopularProducts(trendingItems);
       })
       .catch(() => {
-        setPopularProducts(DUMMY_PRODUCTS);
+        setPopularProducts([]);
       })
       .finally(() => setPopularProductsL(false));
 
     // Fetch general shops/partners sorted by rating
     setAllShopsL(true);
-    const dummyShopsList = getDummyShopsWithLocation(location || { lat: 28.6139, lng: 77.2090 });
     shopsApi.searchNearbyShops({ lat: queryCoords.lat, lng: queryCoords.lng, radius, sortBy: 'rating', limit: 12 })
-      .then((r) => setAllShops([...(r.data?.shops || []), ...dummyShopsList]))
+      .then((r) => setAllShops(r.data?.shops || []))
       .catch(() => {
-        setAllShops(dummyShopsList);
+        setAllShops([]);
       })
       .finally(() => setAllShopsL(false));
   }, [location]);
