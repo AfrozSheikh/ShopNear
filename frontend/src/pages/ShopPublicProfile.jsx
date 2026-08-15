@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/@tanstack/react-query';
 import { motion } from 'framer-motion';
 import api from '../services/api';
 import { format } from 'date-fns';
+import ShopBusinessCardModal from '../components/shop/ShopBusinessCardModal';
 import {
   MapPinIcon,
   PhoneIcon,
@@ -17,6 +18,7 @@ import {
   ArrowLeftIcon,
   CheckBadgeIcon,
   CurrencyRupeeIcon,
+  QrCodeIcon,
 } from '@heroicons/react/24/outline';
 import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
 import { StarIcon } from '@heroicons/react/24/outline';
@@ -39,6 +41,7 @@ const RatingStars = ({ rating }) => (
 function ShopPublicProfile() {
   const { shopId } = useParams();
   const navigate = useNavigate();
+  const [isCardModalOpen, setIsCardModalOpen] = useState(false);
 
   const { data: shop, isLoading } = useQuery({
     queryKey: ['public-shop', shopId],
@@ -180,14 +183,33 @@ function ShopPublicProfile() {
                 </div>
               </div>
 
-              {/* Rating badge */}
-              {shop.rating?.average > 0 && (
-                <div className="flex flex-col items-center bg-amber-50 rounded-2xl px-5 py-4 border border-amber-100 self-start flex-shrink-0">
-                  <span className="text-2xl font-extrabold text-amber-700">{shop.rating.average.toFixed(1)}</span>
-                  <RatingStars rating={Math.round(shop.rating.average)} />
-                  <span className="text-[10px] text-secondary-400 mt-1 font-medium">{shop.rating.count} reviews</span>
-                </div>
-              )}
+              {/* Actions & Rating badge */}
+              <div className="flex flex-col sm:flex-row items-center gap-3 self-start flex-shrink-0">
+                <motion.button
+                  type="button"
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => setIsCardModalOpen(true)}
+                  className="flex items-center space-x-2 px-4 py-3 rounded-2xl bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-amber-300 font-bold text-xs shadow-lg shadow-slate-900/20 border border-amber-400/30 hover:border-amber-400 transition-all cursor-pointer group"
+                >
+                  <QrCodeIcon className="w-5 h-5 text-amber-400 group-hover:rotate-12 transition-transform" />
+                  <div className="text-left">
+                    <div className="text-[9px] uppercase tracking-wider text-slate-400 font-bold">DIGITAL CARD</div>
+                    <div className="text-xs text-amber-300 font-extrabold flex items-center">
+                      <span>View Premium Card</span>
+                      <SparklesIcon className="w-3 h-3 ml-1 text-amber-400 animate-pulse" />
+                    </div>
+                  </div>
+                </motion.button>
+
+                {shop.rating?.average > 0 && (
+                  <div className="flex flex-col items-center bg-amber-50 rounded-2xl px-5 py-3 border border-amber-100 flex-shrink-0">
+                    <span className="text-xl font-extrabold text-amber-700">{shop.rating.average.toFixed(1)}</span>
+                    <RatingStars rating={Math.round(shop.rating.average)} />
+                    <span className="text-[10px] text-secondary-400 mt-0.5 font-medium">{shop.rating.count} reviews</span>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 
@@ -410,6 +432,13 @@ function ShopPublicProfile() {
           </div>
         </div>
       </div>
+
+      {/* Digital Business Card Modal */}
+      <ShopBusinessCardModal
+        isOpen={isCardModalOpen}
+        onClose={() => setIsCardModalOpen(false)}
+        shop={shop}
+      />
     </div>
   );
 }

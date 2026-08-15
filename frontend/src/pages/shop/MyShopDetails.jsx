@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { QRCodeSVG } from 'qrcode.react';
+import ShopBusinessCardModal from '../../components/shop/ShopBusinessCardModal';
 import {
   BuildingStorefrontIcon,
   MapPinIcon,
@@ -30,6 +31,7 @@ import {
   PrinterIcon,
   XMarkIcon,
   ShareIcon,
+  SparklesIcon,
 } from '@heroicons/react/24/outline';
 import { shopsApi } from '../../api/shops';
 import { shopInventoryV2Api } from '../../api/shopInventoryV2';
@@ -77,6 +79,7 @@ const MyShopDetails = () => {
   const [selectedImage, setSelectedImage] = useState(0);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
+  const [showBusinessCardModal, setShowBusinessCardModal] = useState(false);
   const qrRef = useRef(null);
   const { summary: pendingSummary } = useShopPendingSummary(shopId);
 
@@ -325,6 +328,13 @@ const MyShopDetails = () => {
           >
             <PencilIcon className="h-4 w-4 mr-2" /> Edit Shop
           </Link>
+          <button
+            onClick={() => setShowBusinessCardModal(true)}
+            className="inline-flex items-center px-5 py-2.5 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-amber-300 font-extrabold text-sm rounded-xl border border-amber-400/40 hover:border-amber-400 hover:shadow-lg hover:shadow-slate-900/20 transition-all cursor-pointer group shadow-sm"
+          >
+            <SparklesIcon className="h-4 w-4 mr-2 text-amber-400 group-hover:rotate-12 transition-transform" />
+            <span>Digital Business Card</span>
+          </button>
           <button
             onClick={() => setShowQrModal(true)}
             className="inline-flex items-center px-5 py-2.5 bg-white text-primary-600 font-bold text-sm rounded-xl border border-violet-200 hover:bg-primary-50 hover:border-violet-300 transition-all shadow-sm"
@@ -819,6 +829,13 @@ const MyShopDetails = () => {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Digital Business Card Modal */}
+      <ShopBusinessCardModal
+        isOpen={showBusinessCardModal}
+        onClose={() => setShowBusinessCardModal(false)}
+        shop={shop}
+      />
     </div>
   );
 };

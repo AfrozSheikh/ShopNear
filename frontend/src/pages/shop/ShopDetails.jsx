@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import ShopBusinessCardModal from '../../components/shop/ShopBusinessCardModal';
 import {
   MapPinIcon,
   PhoneIcon,
@@ -14,6 +15,8 @@ import {
   CheckBadgeIcon,
   WrenchScrewdriverIcon,
   ArrowUpOnSquareIcon,
+  QrCodeIcon,
+  SparklesIcon,
 } from '@heroicons/react/24/outline';
 import { HeartIcon as HeartSolid, StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
 import { FaHouse, FaScissors, FaWrench, FaSocks, FaBolt, FaDroplet, FaBroom, FaBook, FaHeartPulse, FaCamera, FaScrewdriverWrench, FaComments, FaClipboardList } from 'react-icons/fa6';
@@ -80,6 +83,7 @@ const ShopDetails = () => {
   const [selectedImage, setSelectedImage] = useState(0);
   const [distance, setDistance] = useState(null);
   const [showListModal, setShowListModal] = useState(false);
+  const [isCardModalOpen, setIsCardModalOpen] = useState(false);
 
   useEffect(() => { fetchShopDetails(); }, [id]);
 
@@ -429,6 +433,15 @@ const ShopDetails = () => {
 
               {/* Action buttons */}
               <div className="flex flex-wrap gap-2 mt-auto">
+                <button
+                  type="button"
+                  onClick={() => setIsCardModalOpen(true)}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-amber-300 rounded-xl font-extrabold text-sm border border-amber-400/40 hover:border-amber-400 hover:shadow-lg transition-all cursor-pointer group shadow-sm"
+                >
+                  <QrCodeIcon className="h-4 w-4 text-amber-400 group-hover:rotate-12 transition-transform" />
+                  <span>Digital Card</span>
+                  <SparklesIcon className="h-3.5 w-3.5 text-amber-400 animate-pulse" />
+                </button>
                 <a
                   href={`tel:${shop.contactNumber}`}
                   className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary-600 text-white rounded-xl font-semibold text-sm hover:bg-primary-700 transition-colors shadow-md shadow-primary-500/20"
@@ -766,6 +779,13 @@ const ShopDetails = () => {
         products={products}
         shop={shop}
         onConfirm={handleListConfirm}
+      />
+
+      {/* Digital Business Card Modal */}
+      <ShopBusinessCardModal
+        isOpen={isCardModalOpen}
+        onClose={() => setIsCardModalOpen(false)}
+        shop={shop}
       />
     </div>
   );
