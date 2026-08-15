@@ -140,7 +140,7 @@ const Cart = () => {
             <div className="flex gap-3">
               <Link to={`/products/${item.productId}`} className="flex-shrink-0">
                 <img
-                  src={getImgUrl(item.image) || `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" fill="%23f1f5f9"><rect width="100" height="100"/></svg>')}`}
+                  src={getImgUrl(item.image) || `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" fill="#f1f5f9"><rect width="100" height="100"/></svg>')}`}
                   alt={item.name}
                   className="w-20 h-20 rounded-xl object-cover bg-secondary-50"
                   onError={(e) => { e.target.style.display = 'none'; }}
@@ -291,7 +291,7 @@ const Cart = () => {
                       {/* Image */}
                       <Link to={`/products/${item.productId}`} className="flex-shrink-0">
                         <img
-                          src={getImgUrl(item.image) || `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" fill="%23f1f5f9"><rect width="100" height="100"/></svg>')}`}
+                          src={getImgUrl(item.image) || `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" fill="#f1f5f9"><rect width="100" height="100"/></svg>')}`}
                           alt={item.name}
                           className="w-20 h-20 object-cover rounded-xl border border-secondary-100"
                           onError={(e) => { e.target.style.display = 'none'; }}

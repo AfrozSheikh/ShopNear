@@ -94,9 +94,7 @@ const ShopLayout = () => {
       {/* Logo */}
       <div className="h-16 flex items-center justify-between px-5 shrink-0">
         <Link to="/" className="flex items-center">
-          <div className="rounded-2xl overflow-hidden shadow-lg">
-            <img src="/shopnear-logo.png" alt="ShopNear" className="h-10 w-10 object-cover" />
-          </div>
+          <img src="/buyntra-logo.png" alt="Buyntra" className="h-10 w-10 object-contain" />
         </Link>
         <button onClick={() => setSidebarOpen(false)} className="lg:hidden text-secondary-400 hover:text-white transition-colors">
           <XMarkIcon className="h-6 w-6" />

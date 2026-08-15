@@ -26,7 +26,7 @@ const emptyForm = {
   categoryId: '',
   subcategoryId: '',
   // brandId: '',
-  attributes: [{ key: '', value: '' }],
+  attributes: '{}',
   catalogStatus: 'approved',
   qualityNotes: '',
   description: '',
@@ -46,23 +46,6 @@ const emptyForm = {
   galleryUrls: '',
   productImageFile: null,
   galleryFiles: [],
-};
-
-/** Convert a plain object / Map back to [{key, value}] rows for the builder */
-const objectToRows = (obj) => {
-  if (!obj || typeof obj !== 'object') return [{ key: '', value: '' }];
-  const entries = obj instanceof Map ? [...obj.entries()] : Object.entries(obj);
-  if (entries.length === 0) return [{ key: '', value: '' }];
-  return entries.map(([k, v]) => ({ key: String(k), value: String(v ?? '') }));
-};
-
-/** Serialise [{key, value}] rows to a JSON string for the API */
-const rowsToJson = (rows) => {
-  const obj = {};
-  rows.forEach(({ key, value }) => {
-    if (key.trim()) obj[key.trim()] = value;
-  });
-  return JSON.stringify(obj);
 };
 
 const appendIfDefined = (formData, key, value) => {
@@ -207,7 +190,7 @@ const MasterProductManager = () => {
       categoryId: product.categoryId?._id || '',
       subcategoryId: product.subcategoryId?._id || '',
       // brandId: product.brandId?._id || '',
-      attributes: objectToRows(product.attributes || {}),
+      attributes: JSON.stringify(product.attributes || {}, null, 2),
       catalogStatus: product.catalogQuality?.status || 'approved',
       qualityNotes: product.catalogQuality?.notes || '',
       description: product.description || '',
@@ -277,12 +260,14 @@ const MasterProductManager = () => {
     if (mrp !== null && (Number.isNaN(mrp) || mrp < defaultPrice)) {
       nextErrors.mrp = 'MRP cannot be less than default price';
     }
-    if (form.attributes && form.attributes.length > 0) {
-      const hasInvalidRow = form.attributes.some(
-        (row) => row.value.trim() !== '' && row.key.trim() === ''
-      );
-      if (hasInvalidRow) {
-        nextErrors.attributes = 'Each specification must have a label';
+    if (form.attributes) {
+      try {
+        const parsed = JSON.parse(form.attributes);
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+          nextErrors.attributes = 'Attributes must be a JSON object';
+        }
+      } catch (error) {
+        nextErrors.attributes = 'Attributes must be valid JSON';
       }
     }
 
@@ -297,7 +282,7 @@ const MasterProductManager = () => {
     appendIfDefined(formData, 'categoryId', form.categoryId);
     appendIfDefined(formData, 'subcategoryId', form.subcategoryId);
     // appendIfDefined(formData, 'brandId', form.brandId);
-    appendIfDefined(formData, 'attributes', rowsToJson(form.attributes));
+    appendIfDefined(formData, 'attributes', form.attributes);
     appendIfDefined(formData, 'catalogStatus', form.catalogStatus);
     appendIfDefined(formData, 'qualityNotes', form.qualityNotes);
     appendIfDefined(formData, 'description', form.description);
@@ -861,73 +846,15 @@ const MasterProductManager = () => {
                 </div>
 
                 <div className="lg:col-span-2">
-                  <div className="flex items-center justify-between">
-                    <label className="text-sm font-bold text-secondary-800">Base Specifications</label>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleFieldChange('attributes', [
-                          ...form.attributes,
-                          { key: '', value: '' },
-                        ])
-                      }
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-primary-50 px-3 py-1.5 text-xs font-bold text-primary-700 transition hover:bg-primary-100"
-                    >
-                      <PlusIcon className="h-3.5 w-3.5" />
-                      Add row
-                    </button>
-                  </div>
-                  <p className="mt-1 text-xs text-secondary-400">
-                    Add any product detail as a label + value pair (e.g. Color → Black, RAM → 8GB).
-                  </p>
-                  <div className="mt-3 space-y-2">
-                    {form.attributes.map((row, index) => (
-                      <div key={index} className="flex items-center gap-2">
-                        <input
-                          type="text"
-                          value={row.key}
-                          onChange={(e) => {
-                            const next = form.attributes.map((r, i) =>
-                              i === index ? { ...r, key: e.target.value } : r
-                            );
-                            handleFieldChange('attributes', next);
-                          }}
-                          placeholder="Label (e.g. Color)"
-                          className="flex-1 rounded-2xl border border-secondary-200 bg-white px-4 py-2.5 text-sm text-secondary-900 shadow-sm outline-none transition focus:border-primary-500"
-                        />
-                        <span className="text-secondary-400">→</span>
-                        <input
-                          type="text"
-                          value={row.value}
-                          onChange={(e) => {
-                            const next = form.attributes.map((r, i) =>
-                              i === index ? { ...r, value: e.target.value } : r
-                            );
-                            handleFieldChange('attributes', next);
-                          }}
-                          placeholder="Value (e.g. Black)"
-                          className="flex-1 rounded-2xl border border-secondary-200 bg-white px-4 py-2.5 text-sm text-secondary-900 shadow-sm outline-none transition focus:border-primary-500"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const next = form.attributes.filter((_, i) => i !== index);
-                            handleFieldChange(
-                              'attributes',
-                              next.length ? next : [{ key: '', value: '' }]
-                            );
-                          }}
-                          className="rounded-xl p-2 text-secondary-400 transition hover:bg-red-50 hover:text-red-500"
-                          title="Remove row"
-                        >
-                          <TrashIcon className="h-4 w-4" />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                  {errors.attributes && (
-                    <p className="mt-2 text-xs font-semibold text-red-600">{errors.attributes}</p>
-                  )}
+                  <label className="text-sm font-bold text-secondary-800">Base specifications JSON</label>
+                  <textarea
+                    rows="4"
+                    value={form.attributes}
+                    onChange={(event) => handleFieldChange('attributes', event.target.value)}
+                    className="mt-2 block w-full rounded-2xl border border-secondary-200 bg-white px-4 py-3 text-sm text-secondary-900 shadow-sm outline-none transition focus:border-primary-500"
+                    placeholder='{"ram":"8GB","storage":"128GB","color":"Black"}'
+                  />
+                  {errors.attributes && <p className="mt-2 text-xs font-semibold text-red-600">{errors.attributes}</p>}
                 </div>
 
                 <div className="lg:col-span-2">

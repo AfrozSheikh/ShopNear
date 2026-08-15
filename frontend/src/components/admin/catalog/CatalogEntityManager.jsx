@@ -25,21 +25,6 @@ const statusBadgeClass = (isActive) =>
 const resolveConfigValue = (value, context) =>
   typeof value === 'function' ? value(context) : value;
 
-const objectToRows = (obj) => {
-  if (!obj || typeof obj !== 'object') return [{ key: '', value: '' }];
-  const entries = obj instanceof Map ? [...obj.entries()] : Object.entries(obj);
-  if (entries.length === 0) return [{ key: '', value: '' }];
-  return entries.map(([k, v]) => ({ key: String(k), value: String(v ?? '') }));
-};
-
-const rowsToJson = (rows) => {
-  const obj = {};
-  (rows || []).forEach(({ key, value }) => {
-    if (key.trim()) obj[key.trim()] = value;
-  });
-  return JSON.stringify(obj);
-};
-
 const buildFormData = (values, fields) => {
   const formData = new FormData();
 
@@ -55,12 +40,6 @@ const buildFormData = (values, fields) => {
       if (value instanceof File) {
         formData.append(field.fileFieldName || field.name, value);
       }
-      return;
-    }
-
-    // key-value builder — serialise to JSON string
-    if (field.type === 'keyvalue') {
-      formData.append(field.apiFieldName || field.name, rowsToJson(value));
       return;
     }
 
@@ -127,65 +106,6 @@ const renderField = (field, value, onChange, error) => {
         disabled={field.disabled}
         className={`${baseClass} cursor-pointer file:mr-4 file:rounded-xl file:border-0 file:bg-primary-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-primary-700`}
       />
-    );
-  }
-
-  if (field.type === 'keyvalue') {
-    const rows = Array.isArray(value) ? value : [{ key: '', value: '' }];
-    return (
-      <div className="mt-2 space-y-2">
-        {rows.map((row, index) => (
-          <div key={index} className="flex items-center gap-2">
-            <input
-              type="text"
-              value={row.key}
-              disabled={field.disabled}
-              onChange={(e) => {
-                const next = rows.map((r, i) =>
-                  i === index ? { ...r, key: e.target.value } : r
-                );
-                onChange(field.name, next);
-              }}
-              placeholder="Label (e.g. Color)"
-              className="flex-1 rounded-2xl border border-secondary-200 bg-white px-4 py-2.5 text-sm text-secondary-900 shadow-sm outline-none transition focus:border-primary-500 disabled:bg-secondary-50 disabled:text-secondary-400"
-            />
-            <span className="text-secondary-400">→</span>
-            <input
-              type="text"
-              value={row.value}
-              disabled={field.disabled}
-              onChange={(e) => {
-                const next = rows.map((r, i) =>
-                  i === index ? { ...r, value: e.target.value } : r
-                );
-                onChange(field.name, next);
-              }}
-              placeholder="Value (e.g. Black)"
-              className="flex-1 rounded-2xl border border-secondary-200 bg-white px-4 py-2.5 text-sm text-secondary-900 shadow-sm outline-none transition focus:border-primary-500 disabled:bg-secondary-50 disabled:text-secondary-400"
-            />
-            <button
-              type="button"
-              disabled={field.disabled}
-              onClick={() => {
-                const next = rows.filter((_, i) => i !== index);
-                onChange(field.name, next.length ? next : [{ key: '', value: '' }]);
-              }}
-              className="rounded-xl p-2 text-secondary-400 transition hover:bg-red-50 hover:text-red-500 disabled:pointer-events-none"
-            >
-              <TrashIcon className="h-4 w-4" />
-            </button>
-          </div>
-        ))}
-        <button
-          type="button"
-          disabled={field.disabled}
-          onClick={() => onChange(field.name, [...rows, { key: '', value: '' }])}
-          className="mt-1 inline-flex items-center gap-1.5 rounded-xl bg-primary-50 px-3 py-1.5 text-xs font-bold text-primary-700 transition hover:bg-primary-100 disabled:pointer-events-none disabled:opacity-50"
-        >
-          <PlusIcon className="h-3.5 w-3.5" />
-          Add row
-        </button>
-      </div>
     );
   }
 

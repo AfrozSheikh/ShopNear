@@ -1,4 +1,4 @@
-// Dummy data for ShopNear frontend demonstration with 15 shops, 15 services, and products
+// Dummy data for Buyntra frontend demonstration with 15 shops, 15 services, and products
 
 export const DUMMY_SHOPS = [
   {

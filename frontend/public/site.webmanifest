@@ -1,6 +1,6 @@
 {
-  "name": "ShopNear",
-  "short_name": "ShopNear",
+  "name": "Buyntra",
+  "short_name": "Buyntra",
   "description": "Discover local shops, check real-time stock, and order from stores near you.",
   "start_url": "/",
   "display": "standalone",
@@ -8,9 +8,9 @@
   "theme_color": "#2563eb",
   "icons": [
     {
-      "src": "/favicon.svg",
+      "src": "/buyntra-logo.png",
       "sizes": "any",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]

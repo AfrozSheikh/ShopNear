@@ -21,6 +21,7 @@ import { shopsApi } from '../../api/shops';
 import { BUSINESS_CATEGORIES, HOMEPAGE_CATEGORY_GROUPS } from '../../utils/constants';
 import RadiusSelector from '../../components/RadiusSelector';
 import toast from 'react-hot-toast';
+import { getDummyShopsWithLocation } from '../../utils/dummyData';
 
 /* ─── Constants ─────────────────────────────────────────────── */
 const CATEGORY_ICONS = {
@@ -51,7 +52,7 @@ const CATEGORY_COLORS = {
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
 const PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" fill="%23e2e8f0"><rect width="800" height="600"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="28" fill="%2394a3b8">No Image</text></svg>'
+  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" fill="#e2e8f0"><rect width="800" height="600"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="28" fill="#94a3b8">No Image</text></svg>'
 );
 
 /* ─── Helpers ───────────────────────────────────────────────── */
@@ -427,6 +428,7 @@ const AllShops = () => {
   }, [location, searchRadius]);
 
   const fetchShops = async () => {
+    const dummyShops = getDummyShopsWithLocation(location || { lat: 28.6139, lng: 77.2090 });
     try {
       setLoading(true);
       setFetchError(false);
@@ -438,11 +440,11 @@ const AllShops = () => {
         radius: searchRadius,
         limit: 80,
       });
-      setAllShops(res.data.shops || []);
+      setAllShops([...(res.data.shops || []), ...dummyShops]);
     } catch {
       setFetchError(true);
       toast.error('Failed to load shops. Please try again.');
-      setAllShops([]);
+      setAllShops(dummyShops);
     } finally {
       setLoading(false);
     }

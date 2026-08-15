@@ -18,6 +18,7 @@ import { FaMagnifyingGlass, FaStore, FaBoxOpen, FaLocationDot } from 'react-icon
 import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
 import { searchApi } from '../../api/search';
 import PublicCatalogFilters from '../../components/catalog/PublicCatalogFilters';
+import ProductCard from '../../components/product/ProductCard';
 import { useLocation } from '../../context/LocationContext';
 import { useDebounce } from '../../hooks/useDebounce';
 import { BUSINESS_CATEGORIES, HOMEPAGE_CATEGORY_GROUPS, SORT_OPTIONS } from '../../utils/constants';
@@ -25,10 +26,10 @@ import { formatCurrency } from '../../utils/helpers';
 import toast from 'react-hot-toast';
 
 const SHOP_PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" fill="%23e2e8f0"><rect width="800" height="600"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="28" fill="%2394a3b8">No Image</text></svg>'
+  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" fill="#e2e8f0"><rect width="800" height="600"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="28" fill="#94a3b8">No Image</text></svg>'
 );
 const PRODUCT_PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" fill="%23f1f5f9"><rect width="400" height="400"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="20" fill="%2394a3b8">No Image</text></svg>'
+  '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" fill="#f1f5f9"><rect width="400" height="400"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="20" fill="#94a3b8">No Image</text></svg>'
 );
 
 const getCategoryLabel = (value) =>
@@ -723,54 +724,18 @@ const SearchResults = () => {
                     </button>
                   </div>
                 )}
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5">
                   {results.products.map((product, i) => (
                     <motion.div
                       key={product._id}
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: i * 0.05 }}
-                      whileHover={{ y: -6 }}
-                      className="bg-white rounded-2xl overflow-hidden shadow-sm border border-secondary-100 hover:shadow-xl transition-all duration-300 cursor-pointer group"
-                      onClick={() => navigate(`/products/${product._id}`)}
                     >
-                      <div className="relative h-48 overflow-hidden">
-                        <img
-                          src={product.images?.[0]?.url || PRODUCT_PLACEHOLDER}
-                          alt={product.name}
-                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                          onError={(e) => { e.target.onerror = null; e.target.src = PRODUCT_PLACEHOLDER; }}
-                        />
-                        <span className={`absolute top-3 right-3 px-2.5 py-1 rounded-full text-xs font-bold shadow-sm ${
-                          product.isInStock ? 'bg-emerald-500 text-white' : 'bg-red-500 text-white'
-                        }`}>
-                          {product.isInStock ? 'In Stock' : 'Out of Stock'}
-                        </span>
-                        {product.mrp && product.mrp > product.price && (
-                          <span className="absolute top-3 left-3 bg-red-500 text-white px-2 py-0.5 rounded-full text-xs font-bold shadow-sm">
-                            {Math.round(((product.mrp - product.price) / product.mrp) * 100)}% OFF
-                          </span>
-                        )}
-                      </div>
-                      <div className="p-4">
-                        <h3 className="font-bold text-secondary-900 truncate group-hover:text-primary-600 transition-colors">{product.name}</h3>
-                        <p className="text-xs text-secondary-400 truncate mt-0.5 flex items-center">
-                          <BuildingStorefrontIcon className="h-3 w-3 mr-1 flex-shrink-0" />{product.shopDetails?.name || product.shop?.name}
-                        </p>
-                        <div className="flex justify-between items-center mt-3">
-                          <div className="flex items-baseline space-x-1.5">
-                            <span className="text-lg font-extrabold text-primary-600">{formatCurrency(product.price)}</span>
-                            {product.mrp && product.mrp > product.price && (
-                              <span className="text-xs text-secondary-400 line-through">{formatCurrency(product.mrp)}</span>
-                            )}
-                          </div>
-                          {fmtDistance(product.distance) && (
-                            <span className="text-xs text-secondary-400 flex items-center bg-secondary-50 px-2 py-0.5 rounded-full">
-                              <MapPinIcon className="h-3 w-3 mr-0.5" />{fmtDistance(product.distance)}
-                            </span>
-                          )}
-                        </div>
-                      </div>
+                      <ProductCard
+                        product={product}
+                        deliveryText={fmtDistance(product.distance) ? `${fmtDistance(product.distance)} away` : undefined}
+                      />
                     </motion.div>
                   ))}
                 </div>

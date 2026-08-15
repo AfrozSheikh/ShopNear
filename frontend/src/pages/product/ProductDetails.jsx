@@ -29,7 +29,7 @@ import { isDummyId, getDummyProduct, getDummyShop, getDummyProductsForShop } fro
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
 
 const PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" fill="%23f1f5f9"><rect width="600" height="600"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="24" fill="%2394a3b8">No Image</text></svg>'
+  '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" fill="#f1f5f9"><rect width="600" height="600"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="24" fill="#94a3b8">No Image</text></svg>'
 );
 
 const getImgUrl = (url) => {
@@ -116,7 +116,7 @@ const ProductDetails = () => {
 
   const handleShare = async () => {
     try {
-      await navigator.share({ title: product.name, text: `Check out ${product.name} on ShopNear`, url: window.location.href });
+      await navigator.share({ title: product.name, text: `Check out ${product.name} on Buyntra`, url: window.location.href });
     } catch {
       navigator.clipboard.writeText(window.location.href);
       toast.success('Link copied!');
