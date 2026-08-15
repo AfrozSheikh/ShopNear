@@ -1,4 +1,34 @@
 import puppeteer from 'puppeteer';
+import { execSync } from 'child_process';
+import { existsSync } from 'fs';
+
+/**
+ * Resolves a usable Chrome/Chromium executable path.
+ * Puppeteer's bundled browser is tried first; falls back to system installs.
+ */
+function resolveChromePath() {
+  const candidates = [
+    '/usr/bin/google-chrome',
+    '/usr/bin/google-chrome-stable',
+    '/usr/bin/chromium-browser',
+    '/usr/bin/chromium',
+    '/snap/bin/chromium',
+  ];
+  for (const p of candidates) {
+    if (existsSync(p)) return p;
+  }
+  try {
+    const found = execSync(
+      'which google-chrome || which chromium-browser || which chromium',
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }
+    ).trim();
+    if (found && existsSync(found)) return found;
+  } catch {
+    // ignore
+  }
+  return null; // let puppeteer use its own bundled binary
+}
+
 
 /**
  * Generates a PDF invoice for a ShopNear order using Puppeteer.
@@ -27,8 +57,10 @@ export async function generateInvoicePDF(order) {
 
   let browser;
   try {
+    const executablePath = resolveChromePath();
     browser = await puppeteer.launch({
       headless: 'new',
+      ...(executablePath ? { executablePath } : {}),
       args: [
         '--no-sandbox',
         '--disable-setuid-sandbox',
@@ -40,7 +72,8 @@ export async function generateInvoicePDF(order) {
     const page = await browser.newPage();
     await page.setContent(htmlContent, { waitUntil: 'networkidle0' });
     
-    const buffer = await page.pdf({
+    // Puppeteer >=21 returns Uint8Array — always normalise to Buffer
+    const pdfRaw = await page.pdf({
       format: 'A4',
       printBackground: true,
       margin: {
@@ -50,6 +83,7 @@ export async function generateInvoicePDF(order) {
         left: '30px',
       },
     });
+    const buffer = Buffer.isBuffer(pdfRaw) ? pdfRaw : Buffer.from(pdfRaw);
 
     return {
       buffer,
@@ -455,7 +489,7 @@ function getInvoiceHTML({
         <!-- Header Banner -->
         <div class="header-banner">
           <div class="brand-section">
-            <h1>ShopNear</h1>
+            <h1>Buyntra</h1>
             <p>Your local commerce partner</p>
           </div>
           <div class="title-section">
@@ -515,7 +549,7 @@ function getInvoiceHTML({
           <div class="info-card">
             <div class="info-card-title">Sold By</div>
             <div class="info-card-content">
-              <h3>${safeText(shop.name, 'ShopNear Partner Shop')}</h3>
+              <h3>${safeText(shop.name, 'Buyntra Partner Shop')}</h3>
               <p style="color: #475569;">
                 ${shop.address?.fullAddress || joinAddress(shop.address)}
               </p>
@@ -569,7 +603,7 @@ function getInvoiceHTML({
 
         <!-- Footer -->
         <div class="footer">
-          <h4>Thank you for shopping with ShopNear.</h4>
+          <h4>Thank you for shopping with Buyntra.</h4>
           <p>This is a computer-generated invoice and does not require a signature.</p>
         </div>
       </div>
