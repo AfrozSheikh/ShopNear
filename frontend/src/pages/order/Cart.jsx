@@ -221,26 +221,32 @@ const Cart = () => {
     {/* ═══════════════════════════════════════════════════════════
         DESKTOP CART
         ═══════════════════════════════════════════════════════════ */}
-    <div className="hidden md:block min-h-screen bg-secondary-50">
-      {/* Header */}
-      <div className="hero-gradient py-8">
-        <div className="container-custom">
-          <h1 className="text-2xl md:text-3xl font-extrabold text-white mb-1 flex items-center gap-3">
-            {isListOrder ? (
-              <ClipboardDocumentListIcon className="h-8 w-8" />
-            ) : (
-              <ShoppingCartIcon className="h-8 w-8" />
-            )}
-            {isListOrder ? 'List Order' : 'Shopping Cart'}
-          </h1>
-          <p className="text-white/60 text-sm">
-            {itemCount} item{itemCount !== 1 ? 's' : ''} • {cart.shopName || 'Your Cart'}
-          </p>
+    <div className="hidden md:block min-h-screen bg-secondary-50 py-8">
+      <div className="container-custom">
+        {/* Header */}
+        <div className="mb-6 flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-extrabold text-secondary-900 flex items-center gap-3">
+              {isListOrder ? (
+                <ClipboardDocumentListIcon className="h-8 w-8 text-primary-600" />
+              ) : (
+                <ShoppingCartIcon className="h-8 w-8 text-primary-600" />
+              )}
+              {isListOrder ? 'List Order' : 'Shopping Cart'}
+            </h1>
+            <p className="text-secondary-500 text-sm mt-1">
+              {itemCount} item{itemCount !== 1 ? 's' : ''} • {cart.shopName || 'Your Cart'}
+            </p>
+          </div>
+          <Link
+            to="/products"
+            className="inline-flex items-center gap-2 text-sm font-bold text-primary-600 hover:text-primary-700 bg-primary-50 hover:bg-primary-100 px-4 py-2.5 rounded-xl transition-all"
+          >
+            <ArrowRightIcon className="h-4 w-4 rotate-180" />
+            Continue Shopping
+          </Link>
         </div>
-        <div className="h-6 bg-gradient-to-t from-secondary-50 to-transparent" />
-      </div>
 
-      <div className="container-custom py-6">
         <div className="grid lg:grid-cols-3 gap-6">
           {/* Cart items */}
           <div className="lg:col-span-2">
