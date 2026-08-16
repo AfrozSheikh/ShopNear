@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   MapPinIcon,
   PhoneIcon,
@@ -45,6 +45,7 @@ const Checkout = () => {
   const [creditAccount, setCreditAccount] = useState(null);
   const [creditLoading, setCreditLoading] = useState(false);
   const [requestingCredit, setRequestingCredit] = useState(false);
+  const [showMobileSummary, setShowMobileSummary] = useState(false);
 
   // Address state
   const [savedAddresses, setSavedAddresses] = useState([]);
@@ -448,9 +449,9 @@ const Checkout = () => {
                     <TruckIcon className="h-5 w-5 mr-2 text-primary-600" />
                     How would you like to receive your order?
                   </h2>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-2 gap-3 sm:gap-4">
                     <label
-                      className={`flex flex-col items-center justify-center p-5 border-2 rounded-xl cursor-pointer transition-all ${
+                      className={`flex flex-col items-center justify-center p-3 sm:p-5 border-2 rounded-2xl cursor-pointer transition-all text-center ${
                         fulfillmentType === FULFILLMENT_TYPE.DELIVERY
                           ? 'border-primary-500 bg-primary-50 ring-2 ring-primary-200'
                           : 'border-secondary-200 hover:border-secondary-300'
@@ -467,23 +468,23 @@ const Checkout = () => {
                         className="sr-only"
                         disabled={!shop.isDeliveryAvailable}
                       />
-                      <TruckIcon className={`h-8 w-8 mb-2 ${fulfillmentType === FULFILLMENT_TYPE.DELIVERY ? 'text-primary-600' : 'text-secondary-400'}`} />
-                      <span className={`font-bold text-sm ${fulfillmentType === FULFILLMENT_TYPE.DELIVERY ? 'text-primary-700' : 'text-secondary-600'}`}>
+                      <TruckIcon className={`h-6 w-6 sm:h-8 sm:w-8 mb-1.5 ${fulfillmentType === FULFILLMENT_TYPE.DELIVERY ? 'text-primary-600' : 'text-secondary-400'}`} />
+                      <span className={`font-bold text-xs sm:text-sm ${fulfillmentType === FULFILLMENT_TYPE.DELIVERY ? 'text-primary-700' : 'text-secondary-600'}`}>
                         Home Delivery
                       </span>
                       {!shop.isDeliveryAvailable && (
-                        <span className="text-xs text-secondary-400 mt-1">Not available</span>
+                        <span className="text-[11px] text-secondary-400 mt-0.5">Not available</span>
                       )}
                       {shop.isDeliveryAvailable && shop.deliveryCharge > 0 && (
-                        <span className="text-xs text-secondary-500 mt-1">+{formatCurrency(shop.deliveryCharge)}</span>
+                        <span className="text-[11px] text-secondary-500 mt-0.5">+{formatCurrency(shop.deliveryCharge)}</span>
                       )}
                       {shop.isDeliveryAvailable && shop.deliveryCharge === 0 && (
-                        <span className="text-xs text-emerald-600 font-medium mt-1">Free delivery</span>
+                        <span className="text-[11px] text-emerald-600 font-medium mt-0.5">Free delivery</span>
                       )}
                     </label>
 
                     <label
-                      className={`flex flex-col items-center justify-center p-5 border-2 rounded-xl cursor-pointer transition-all ${
+                      className={`flex flex-col items-center justify-center p-3 sm:p-5 border-2 rounded-2xl cursor-pointer transition-all text-center ${
                         fulfillmentType === FULFILLMENT_TYPE.PICKUP
                           ? 'border-primary-500 bg-primary-50 ring-2 ring-primary-200'
                           : 'border-secondary-200 hover:border-secondary-300'
@@ -497,11 +498,11 @@ const Checkout = () => {
                         onChange={() => setFulfillmentType(FULFILLMENT_TYPE.PICKUP)}
                         className="sr-only"
                       />
-                      <BuildingStorefrontIcon className={`h-8 w-8 mb-2 ${fulfillmentType === FULFILLMENT_TYPE.PICKUP ? 'text-primary-600' : 'text-secondary-400'}`} />
-                      <span className={`font-bold text-sm ${fulfillmentType === FULFILLMENT_TYPE.PICKUP ? 'text-primary-700' : 'text-secondary-600'}`}>
+                      <BuildingStorefrontIcon className={`h-6 w-6 sm:h-8 sm:w-8 mb-1.5 ${fulfillmentType === FULFILLMENT_TYPE.PICKUP ? 'text-primary-600' : 'text-secondary-400'}`} />
+                      <span className={`font-bold text-xs sm:text-sm ${fulfillmentType === FULFILLMENT_TYPE.PICKUP ? 'text-primary-700' : 'text-secondary-600'}`}>
                         Store Pickup
                       </span>
-                      <span className="text-xs text-emerald-600 font-medium mt-1">Free · No delivery charge</span>
+                      <span className="text-[11px] text-emerald-600 font-medium mt-0.5">Free · No charge</span>
                     </label>
                   </div>
 
@@ -599,8 +600,8 @@ const Checkout = () => {
                     {savedAddresses.length > 0 && (
                       <p className="text-sm font-medium text-secondary-600">Enter new address</p>
                     )}
-                    <div className="grid md:grid-cols-2 gap-4">
-                      <div className="md:col-span-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                      <div className="sm:col-span-2">
                         <label className="block text-sm font-medium text-secondary-700 mb-2">
                           Street Address *
                         </label>
@@ -731,25 +732,27 @@ const Checkout = () => {
                 </h2>
 
                 <div className="space-y-3">
-                  <label className="flex items-center p-4 border rounded-lg cursor-pointer hover:bg-secondary-50">
-                    <input
-                      type="radio"
-                      name="paymentMethod"
-                      value={PAYMENT_METHODS.RAZORPAY}
-                      checked={paymentMethod === PAYMENT_METHODS.RAZORPAY}
-                      onChange={(e) => setPaymentMethod(e.target.value)}
-                      className="mr-3"
-                    />
-                    <div className="flex-1">
-                      <span className="font-medium">Online Payment</span>
-                      <p className="text-sm text-secondary-500">
-                        Pay via Credit/Debit Card, UPI, Net Banking
-                      </p>
+                  <label className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 sm:p-4 border rounded-2xl cursor-pointer hover:bg-secondary-50 transition-all">
+                    <div className="flex items-center space-x-3">
+                      <input
+                        type="radio"
+                        name="paymentMethod"
+                        value={PAYMENT_METHODS.RAZORPAY}
+                        checked={paymentMethod === PAYMENT_METHODS.RAZORPAY}
+                        onChange={(e) => setPaymentMethod(e.target.value)}
+                        className="h-4 w-4 text-primary-600 focus:ring-primary-500"
+                      />
+                      <div>
+                        <span className="font-bold text-secondary-900 text-sm sm:text-base">Online Payment</span>
+                        <p className="text-xs text-secondary-500">
+                          Pay via Credit/Debit Card, UPI, Net Banking
+                        </p>
+                      </div>
                     </div>
-                    <div className="flex gap-2">
-                      <span className="px-2 py-1 bg-secondary-100 text-secondary-700 text-[10px] font-bold rounded-md tracking-wide">CARDS</span>
-                      <span className="px-2 py-1 bg-secondary-100 text-secondary-700 text-[10px] font-bold rounded-md tracking-wide">UPI</span>
-                      <span className="px-2 py-1 bg-secondary-100 text-secondary-700 text-[10px] font-bold rounded-md tracking-wide">NETBANKING</span>
+                    <div className="flex items-center gap-1.5 pl-7 sm:pl-0 flex-wrap">
+                      <span className="px-2 py-0.5 bg-secondary-100 text-secondary-700 text-[10px] font-bold rounded-md tracking-wide">CARDS</span>
+                      <span className="px-2 py-0.5 bg-secondary-100 text-secondary-700 text-[10px] font-bold rounded-md tracking-wide">UPI</span>
+                      <span className="px-2 py-0.5 bg-secondary-100 text-secondary-700 text-[10px] font-bold rounded-md tracking-wide">NETBANKING</span>
                     </div>
                   </label>
 
@@ -949,22 +952,91 @@ const Checkout = () => {
       </div>
 
       {/* Mobile sticky place-order bar */}
-      <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-secondary-100 shadow-[0_-4px_20px_-4px_rgba(0,0,0,0.06)] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <div className="flex items-end justify-between mb-2.5">
+      <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-secondary-200 shadow-[0_-4px_25px_-4px_rgba(0,0,0,0.12)] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="flex items-center justify-between mb-2.5">
           <div>
-            <p className="text-xs text-secondary-500">Total Amount</p>
-            <p className="text-lg font-extrabold text-secondary-900">{formatCurrency(payableTotal)}</p>
+            <p className="text-[10px] font-semibold text-secondary-500 uppercase tracking-wider">Total Amount</p>
+            <p className="text-xl font-extrabold text-secondary-900 leading-none">{formatCurrency(payableTotal)}</p>
           </div>
-          <button type="button" className="text-xs font-bold text-primary-500">View Details</button>
+          <button
+            type="button"
+            onClick={() => setShowMobileSummary(!showMobileSummary)}
+            className="text-xs font-bold text-primary-600 hover:text-primary-700 underline"
+          >
+            {showMobileSummary ? 'Hide Details ▲' : 'View Details ▼'}
+          </button>
         </div>
         <button
           onClick={handleSubmit(onSubmit)}
           disabled={loading || (fulfillmentType === FULFILLMENT_TYPE.DELIVERY && !deliveryAvailable)}
-          className="w-full py-3.5 rounded-xl bg-primary-500 text-white font-bold text-sm shadow-lg shadow-primary-500/30 disabled:opacity-60"
+          className="w-full py-3.5 rounded-xl bg-primary-600 hover:bg-primary-700 active:scale-[0.98] text-white font-extrabold text-base shadow-lg shadow-primary-600/30 disabled:opacity-60 transition-all flex items-center justify-center gap-2"
         >
-          {loading ? 'Processing…' : 'Place Order'}
+          {loading ? 'Processing…' : `Place Order • ${formatCurrency(payableTotal)}`}
         </button>
       </div>
+
+      {/* Mobile Order Summary Sheet */}
+      <AnimatePresence>
+        {showMobileSummary && (
+          <div
+            className="md:hidden fixed inset-0 z-50 flex items-end bg-black/50 backdrop-blur-xs"
+            onClick={() => setShowMobileSummary(false)}
+          >
+            <motion.div
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+              className="w-full bg-white rounded-t-3xl p-5 space-y-4 max-h-[80vh] overflow-y-auto"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between border-b border-secondary-100 pb-3">
+                <h3 className="font-extrabold text-base text-secondary-900">Order Summary ({cart.items.length} items)</h3>
+                <button
+                  onClick={() => setShowMobileSummary(false)}
+                  className="w-7 h-7 rounded-full bg-secondary-100 text-secondary-600 font-bold flex items-center justify-center text-xs"
+                >
+                  ✕
+                </button>
+              </div>
+
+              {shop && (
+                <div className="flex items-center gap-3 p-3 bg-secondary-50 rounded-xl">
+                  <BuildingStorefrontIcon className="h-5 w-5 text-primary-600 shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-secondary-900 truncate">{shop.name}</p>
+                    <p className="text-[11px] text-secondary-500 truncate">{shop.address?.street}, {shop.address?.city}</p>
+                  </div>
+                </div>
+              )}
+
+              <div className="space-y-2 max-h-40 overflow-y-auto">
+                {cart.items.map((item) => (
+                  <div key={item.productId} className="flex justify-between text-xs sm:text-sm">
+                    <span className="text-secondary-700 font-medium truncate pr-2">{item.name} × {item.quantity}</span>
+                    <span className="font-bold text-secondary-900 shrink-0">{formatCurrency(item.price * item.quantity)}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="border-t border-secondary-100 pt-3 space-y-2 text-xs sm:text-sm">
+                <div className="flex justify-between text-secondary-600">
+                  <span>Subtotal</span>
+                  <span>{formatCurrency(cart.total)}</span>
+                </div>
+                <div className="flex justify-between text-secondary-600">
+                  <span>Fulfillment</span>
+                  <span>{fulfillmentType === FULFILLMENT_TYPE.PICKUP ? 'Store Pickup (Free)' : deliveryCharge > 0 ? formatCurrency(deliveryCharge) : 'Free'}</span>
+                </div>
+                <div className="flex justify-between font-extrabold text-sm sm:text-base pt-2 border-t text-secondary-900">
+                  <span>Total Payable</span>
+                  <span className="text-primary-600">{formatCurrency(payableTotal)}</span>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

@@ -3,6 +3,7 @@ import Navbar from './Navbar';
 import Footer from './Footer';
 import MobileHeader from './MobileHeader';
 import MobileBottomNav from './MobileBottomNav';
+import MobileCartBar from '../cart/MobileCartBar';
 import { Outlet, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 
@@ -16,7 +17,7 @@ const MOBILE_HEADER_HIDDEN_PATHS = [
 
 const MOBILE_BOTTOM_NAV_HIDDEN_PATHS = [
   '/login', '/register', '/verify-otp', '/forgot-password', '/reset-password',
-  '/checkout', '/order-confirmation', '/payment/callback', '/book/',
+  '/checkout', '/order-confirmation', '/payment/callback', '/book/', '/products/', '/cart',
 ];
 
 const Layout = () => {
@@ -53,6 +54,9 @@ const Layout = () => {
       <main className={`flex-grow ${!hideMobileBottomNav ? 'pb-20 md:pb-0' : ''}`}>
         <Outlet />
       </main>
+
+      {/* Mobile Floating Cart Bar */}
+      <MobileCartBar />
 
       {/* Desktop footer */}
       <div className="hidden md:block">

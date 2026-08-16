@@ -194,23 +194,26 @@ const Cart = () => {
       </div>
 
       {/* Total card + sticky checkout */}
-      <div className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-secondary-100 shadow-[0_-4px_20px_-4px_rgba(0,0,0,0.06)] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <div className="flex items-end justify-between mb-3">
+      <div className="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-secondary-200 shadow-[0_-4px_25px_-4px_rgba(0,0,0,0.12)] px-4 pt-3.5 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div className="flex items-center justify-between mb-3">
           <div>
-            <p className="text-xs text-secondary-500">Total Amount</p>
-            <p className="text-xl font-extrabold text-secondary-900">{formatCurrency(cart.total)}</p>
+            <p className="text-[11px] font-semibold text-secondary-500 uppercase tracking-wider">Total Amount</p>
+            <p className="text-2xl font-extrabold text-secondary-900 leading-tight">{formatCurrency(cart.total)}</p>
           </div>
           {cart.items.reduce((s, i) => s + (i.mrp ? (i.mrp - i.price) * i.quantity : 0), 0) > 0 && (
-            <p className="text-xs font-bold text-emerald-600">
-              You Save {formatCurrency(cart.items.reduce((s, i) => s + (i.mrp ? (i.mrp - i.price) * i.quantity : 0), 0))}
-            </p>
+            <div className="px-2.5 py-1 bg-emerald-50 border border-emerald-200 rounded-lg text-right">
+              <p className="text-xs font-bold text-emerald-700">
+                You Save {formatCurrency(cart.items.reduce((s, i) => s + (i.mrp ? (i.mrp - i.price) * i.quantity : 0), 0))}
+              </p>
+            </div>
           )}
         </div>
         <button
           onClick={handleCheckout}
-          className="w-full py-3.5 rounded-xl bg-primary-500 text-white font-bold text-sm shadow-lg shadow-primary-500/30"
+          className="w-full py-3.5 rounded-xl bg-primary-600 hover:bg-primary-700 active:scale-[0.98] text-white font-extrabold text-base shadow-lg shadow-primary-600/30 flex items-center justify-center gap-2 transition-all"
         >
-          Checkout
+          <span>Proceed to Checkout</span>
+          <ArrowRightIcon className="h-5 w-5" />
         </button>
       </div>
     </div>

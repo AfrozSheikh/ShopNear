@@ -114,6 +114,20 @@ const ProductDetails = () => {
     toast.success(`${quantity} item${quantity > 1 ? 's' : ''} added to cart!`);
   };
 
+  const handleBuyNow = () => {
+    if (!isAuthenticated) {
+      toast.error('Please login to buy');
+      navigate('/login', { state: { from: `/products/${id}` } });
+      return;
+    }
+    if (!product.isInStock) {
+      toast.error('Product is out of stock');
+      return;
+    }
+    addToCart({ ...product, price: product.price }, product.shop, quantity);
+    navigate('/cart');
+  };
+
   const handleShare = async () => {
     try {
       await navigator.share({ title: product.name, text: `Check out ${product.name} on Buyntra`, url: window.location.href });
@@ -350,26 +364,18 @@ const ProductDetails = () => {
       )}
 
       {/* Sticky action bar */}
-      <div className="fixed bottom-0 inset-x-0 z-40 md:hidden bg-white border-t border-secondary-100 px-3 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center gap-2 shadow-[0_-4px_20px_-4px_rgba(0,0,0,0.06)]">
-        {shop.phone ? (
-          <a
-            href={`tel:${shop.phone}`}
-            className="flex-1 py-3 rounded-xl border-2 border-secondary-200 text-secondary-900 font-bold text-sm text-center"
-          >
-            Call Store
-          </a>
-        ) : (
-          <button
-            onClick={() => navigate(`/shops/${shop._id}`)}
-            className="flex-1 py-3 rounded-xl border-2 border-secondary-200 text-secondary-900 font-bold text-sm text-center"
-          >
-            View Store
-          </button>
-        )}
+      <div className="fixed bottom-0 inset-x-0 z-40 md:hidden bg-white/95 backdrop-blur-md border-t border-secondary-200 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center gap-2 shadow-[0_-4px_25px_-4px_rgba(0,0,0,0.12)]">
         <button
           onClick={handleAddToCart}
           disabled={!product.isInStock}
-          className="flex-1 py-3 rounded-xl bg-primary-500 text-white font-bold text-sm shadow-lg shadow-primary-500/30 disabled:opacity-60 disabled:bg-secondary-400"
+          className="flex-1 py-3 rounded-xl border-2 border-primary-600 text-primary-600 font-bold text-xs sm:text-sm text-center disabled:opacity-50 disabled:border-secondary-300 disabled:text-secondary-400 active:scale-95 transition-all"
+        >
+          Add to Cart
+        </button>
+        <button
+          onClick={handleBuyNow}
+          disabled={!product.isInStock}
+          className="flex-1 py-3 rounded-xl bg-primary-600 text-white font-bold text-xs sm:text-sm shadow-lg shadow-primary-600/30 disabled:opacity-60 disabled:bg-secondary-400 active:scale-95 transition-all"
         >
           {product.isInStock ? 'Buy Now' : 'Unavailable'}
         </button>
