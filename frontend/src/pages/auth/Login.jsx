@@ -6,6 +6,7 @@ import { EnvelopeIcon, LockClosedIcon, EyeIcon, EyeSlashIcon, ShoppingBagIcon } 
 import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
 import { parseError, parseFieldErrors } from '../../utils/helpers';
+import { ROLE_HOME_PATH } from '../../utils/constants';
 
 const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -15,12 +16,10 @@ const Login = () => {
   const location = useLocation();
   const { register, handleSubmit, setError, formState: { errors } } = useForm();
 
-  const from = location.state?.from?.pathname || '/';
+  const from = location.state?.from?.pathname || null;
 
   if (isAuthenticated) {
-    if (user?.role === 'admin') return <Navigate to="/admin/dashboard" replace />;
-    if (user?.role === 'shop_owner') return <Navigate to="/dashboard/my-shops" replace />;
-    return <Navigate to="/" replace />;
+    return <Navigate to={from || ROLE_HOME_PATH[user?.role] || '/'} replace />;
   }
 
   const onSubmit = async (data) => {
@@ -28,15 +27,9 @@ const Login = () => {
       setLoading(true);
       const res = await login(data.email, data.password);
       
-      let redirectPath = from;
-      // Admin and shop_owner should ALWAYS go to their respective dashboards
-      if (res.user.role === 'admin') {
-        redirectPath = '/admin/dashboard';
-      } else if (res.user.role === 'shop_owner') {
-        redirectPath = '/dashboard/my-shops';
-      }
-      // Customers go to their intended page or home
-      
+      // Honour the page they were deep-linked from; otherwise land each role on its home.
+      const redirectPath = from || ROLE_HOME_PATH[res.user.role] || '/';
+
       navigate(redirectPath, { replace: true });
     } catch (error) {
       const fieldErrors = parseFieldErrors(error);

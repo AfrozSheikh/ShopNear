@@ -2,6 +2,7 @@ import React, { createContext, useState, useContext, useEffect } from 'react';
 import { authApi } from '../api/auth';
 import toast from 'react-hot-toast';
 import { jwtDecode } from 'jwt-decode';
+import { USER_ROLES } from '../utils/constants';
 
 const AuthContext = createContext();
 
@@ -181,10 +182,19 @@ export const AuthProvider = ({ children }) => {
     return response.data;
   };
 
+  const role = user?.role || null;
+  const isCustomer = role === USER_ROLES.CUSTOMER;
+  const isShopOwner = role === USER_ROLES.SHOP_OWNER;
+  const isAdmin = role === USER_ROLES.ADMIN;
+
   const value = {
     user,
     loading,
     isAuthenticated,
+    role,
+    isCustomer,
+    isShopOwner,
+    isAdmin,
     login,
     register,
     logout,

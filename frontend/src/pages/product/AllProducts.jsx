@@ -16,7 +16,7 @@ import PublicCatalogFilters from '../../components/catalog/PublicCatalogFilters'
 import RadiusSelector from '../../components/RadiusSelector';
 import ProductCard from '../../components/product/ProductCard';
 import { useCart } from '../../context/CartContext';
-import { useAuth } from '../../context/AuthContext';
+import { useCustomerAction } from '../../hooks/useCustomerAction';
 import { useLocation } from '../../context/LocationContext';
 import { BUSINESS_CATEGORIES } from '../../utils/constants';
 import toast from 'react-hot-toast';
@@ -45,7 +45,7 @@ const AllProducts = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { addToCart } = useCart();
-  const { isAuthenticated } = useAuth();
+  const { requireCustomer } = useCustomerAction();
   const { location, getCurrentLocation } = useLocation();
   const [searchRadius, setSearchRadius] = useState(10);
 
@@ -128,11 +128,7 @@ const AllProducts = () => {
   };
 
   const handleAddToCart = (product) => {
-    if (!isAuthenticated) {
-      toast.error('Please login to add to cart');
-      navigate('/login');
-      return;
-    }
+    if (!requireCustomer('Please login to add to cart')) return;
     addToCart(product, product.shop?._id || product.shop);
     toast.success('Added to cart!');
   };

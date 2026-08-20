@@ -18,15 +18,18 @@ import {
 } from '@heroicons/react/24/outline';
 import { useLocation } from '../../context/LocationContext';
 import { useAuth } from '../../context/AuthContext';
+import { USER_ROLES, ROLE_HOME_PATH } from '../../utils/constants';
 
 const MobileHeader = () => {
   const navigate = useNavigate();
   const routerLocation = useRouterLocation();
-  const { user, isAuthenticated, logout } = useAuth();
+  const { user, isAuthenticated, isCustomer, logout } = useAuth();
   const { location, getCurrentLocation, loading: locationLoading } = useLocation();
   const [searchQuery, setSearchQuery] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
+
+  const showCustomerActions = !isAuthenticated || isCustomer;
 
   useEffect(() => {
     setSearchQuery('');
@@ -114,21 +117,37 @@ const MobileHeader = () => {
             </div>
           </form>
 
-          <Link
-            to={isAuthenticated ? '/favorites' : '/login'}
-            className="shrink-0 p-2 rounded-full text-secondary-500 hover:text-rose-500 hover:bg-rose-50 transition-colors"
-            aria-label="Favorites"
-          >
-            <HeartIcon className="h-6 w-6" />
-          </Link>
+          {showCustomerActions && (
+            <Link
+              to={isAuthenticated ? '/favorites' : '/login'}
+              className="shrink-0 p-2 rounded-full text-secondary-500 hover:text-rose-500 hover:bg-rose-50 transition-colors"
+              aria-label="Favorites"
+            >
+              <HeartIcon className="h-6 w-6" />
+            </Link>
+          )}
 
-          <Link
-            to={isAuthenticated ? '/orders' : '/login'}
-            className="shrink-0 p-2 rounded-full text-secondary-500 hover:text-primary-600 hover:bg-primary-50 transition-colors"
-            aria-label="My orders"
-          >
-            <ClipboardDocumentListIcon className="h-6 w-6" />
-          </Link>
+          {showCustomerActions && (
+            <Link
+              to={isAuthenticated ? '/orders' : '/login'}
+              className="shrink-0 p-2 rounded-full text-secondary-500 hover:text-primary-600 hover:bg-primary-50 transition-colors"
+              aria-label="My orders"
+            >
+              <ClipboardDocumentListIcon className="h-6 w-6" />
+            </Link>
+          )}
+
+          {isAuthenticated && !isCustomer && (
+            <Link
+              to={ROLE_HOME_PATH[user?.role] || '/'}
+              className="shrink-0 p-2 rounded-full text-primary-600 bg-primary-50 border border-primary-200 hover:bg-primary-100 transition-colors"
+              aria-label={user?.role === USER_ROLES.ADMIN ? 'Admin panel' : 'Seller dashboard'}
+            >
+              {user?.role === USER_ROLES.ADMIN
+                ? <Cog6ToothIcon className="h-6 w-6" />
+                : <BuildingStorefrontIcon className="h-6 w-6" />}
+            </Link>
+          )}
 
           <div className="relative shrink-0" ref={menuRef}>
             <button

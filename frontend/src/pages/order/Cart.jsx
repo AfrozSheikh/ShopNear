@@ -13,7 +13,7 @@ import {
   ClipboardDocumentListIcon,
 } from '@heroicons/react/24/outline';
 import { useCart } from '../../context/CartContext';
-import { useAuth } from '../../context/AuthContext';
+import { useCustomerAction } from '../../hooks/useCustomerAction';
 import { formatCurrency } from '../../utils/helpers';
 import { ORDER_TYPE } from '../../utils/constants';
 import toast from 'react-hot-toast';
@@ -29,14 +29,10 @@ const getImgUrl = (url) => {
 const Cart = () => {
   const navigate = useNavigate();
   const { cart, updateQuantity, removeFromCart, clearCart } = useCart();
-  const { isAuthenticated } = useAuth();
+  const { requireCustomer } = useCustomerAction();
 
   const handleCheckout = () => {
-    if (!isAuthenticated) {
-      toast.error('Please login to checkout');
-      navigate('/login', { state: { from: '/cart' } });
-      return;
-    }
+    if (!requireCustomer('Please login to checkout')) return;
     if (cart.items.length === 0) {
       toast.error('Your cart is empty');
       return;

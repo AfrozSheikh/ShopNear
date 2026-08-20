@@ -16,7 +16,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { StarIcon as StarIconSolid, HeartIcon as HeartSolid } from '@heroicons/react/24/solid';
 import { servicesApi } from '../../api/services';
-import { useAuth } from '../../context/AuthContext';
+import { useCustomerAction } from '../../hooks/useCustomerAction';
 import { useLocation } from '../../context/LocationContext';
 import { calculateDistance } from '../../utils/helpers';
 import toast from 'react-hot-toast';
@@ -47,7 +47,7 @@ const img = (url) => (url && (url.startsWith('data:') || url.startsWith('http'))
 const ServiceDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
+  const { requireCustomer } = useCustomerAction();
   const { location: userLocation } = useLocation();
 
   const [service, setService] = useState(null);
@@ -119,16 +119,17 @@ const ServiceDetails = () => {
   };
 
   const handleBook = () => {
-    if (!isAuthenticated) {
-      toast.error('Please login to book');
-      navigate('/login', { state: { from: `/services/${id}` } });
-      return;
-    }
+    if (!requireCustomer('Please login to book')) return;
     if (service.shop?._id) {
       navigate(`/book/${service.shop._id}/${service._id}`);
     } else {
       navigate(`/book/service/${service._id}`);
     }
+  };
+
+  const handleBookRelated = (s) => {
+    if (!requireCustomer('Please login to book')) return;
+    navigate(s.shop?._id ? `/book/${s.shop._id}/${s._id}` : `/book/service/${s._id}`);
   };
 
   // ── Loading ──────────────────────────────────────────────────────────────────
@@ -416,13 +417,13 @@ const ServiceDetails = () => {
                         <span className="text-primary-600 font-extrabold">₹{ep.toLocaleString('en-IN')}</span>
                         <Link to={`/services/${s._id}`} className="text-xs font-semibold text-secondary-500 hover:text-primary-600 transition-colors">Details →</Link>
                       </div>
-                      <Link
-                        to={s.shop?._id ? `/book/${s.shop._id}/${s._id}` : `/book/service/${s._id}`}
+                      <button
+                        onClick={() => handleBookRelated(s)}
                         className="w-full flex items-center justify-center gap-1.5 py-2 bg-primary-600 text-white text-xs font-semibold rounded-lg hover:bg-primary-700 transition-colors"
                       >
                         <CalendarDaysIcon className="h-3.5 w-3.5" />
                         Book Now
-                      </Link>
+                      </button>
                     </div>
                   </motion.div>
                 );

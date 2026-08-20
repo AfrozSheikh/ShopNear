@@ -17,6 +17,7 @@ import {
 } from 'react-icons/fa6';
 import { useLocation } from '../context/LocationContext';
 import { useAuth } from '../context/AuthContext';
+import { useCustomerAction } from '../hooks/useCustomerAction';
 import { shopsApi } from '../api/shops';
 import { servicesApi } from '../api/services';
 import { productsApi } from '../api/products';
@@ -494,7 +495,8 @@ const SvcCard = ({ service, navigate }) => {
    ════════════════════════════════════════════════════════════════ */
 export default function Home() {
   const { location } = useLocation();
-  const { user, isAuthenticated } = useAuth();
+  const { user } = useAuth();
+  const { requireCustomer } = useCustomerAction();
   const { addToCart } = useCart();
   const navigate = useNavigate();
   const [popularProducts, setPopularProducts] = useState([]);
@@ -587,11 +589,7 @@ export default function Home() {
   }, [featuredProducts]);
 
   const handleAddToCart = (product) => {
-    if (!isAuthenticated) {
-      toast.error('Please login to add items to your cart');
-      navigate('/login');
-      return;
-    }
+    if (!requireCustomer('Please login to add items to your cart')) return;
     addToCart(product, product.shop?._id || product.shop);
     toast.success(`${product.name} added to cart!`);
   };

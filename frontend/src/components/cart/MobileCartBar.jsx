@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ShoppingBagIcon, ArrowRightIcon } from '@heroicons/react/24/solid';
+import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { formatCurrency } from '../../utils/helpers';
 
@@ -18,12 +19,13 @@ const HIDDEN_PATHS = [
 const MobileCartBar = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { isAuthenticated, isCustomer } = useAuth();
   const { cart, getCartCount } = useCart();
   const cartCount = getCartCount();
 
   const isHidden = HIDDEN_PATHS.some((path) => location.pathname.startsWith(path));
 
-  if (cartCount === 0 || isHidden) {
+  if (cartCount === 0 || isHidden || (isAuthenticated && !isCustomer)) {
     return null;
   }
 

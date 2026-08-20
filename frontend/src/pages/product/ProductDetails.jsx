@@ -19,7 +19,7 @@ import {
 import { StarIcon as StarSolid } from '@heroicons/react/24/solid';
 import { productsApi } from '../../api/products';
 import { shopsApi } from '../../api/shops';
-import { useAuth } from '../../context/AuthContext';
+import { useCustomerAction } from '../../hooks/useCustomerAction';
 import { useCart } from '../../context/CartContext';
 import { useLocation } from '../../context/LocationContext';
 import { formatCurrency, calculateDistance } from '../../utils/helpers';
@@ -41,7 +41,7 @@ const getImgUrl = (url) => {
 const ProductDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
+  const { requireCustomer } = useCustomerAction();
   const { addToCart } = useCart();
   const { location: userLocation } = useLocation();
 
@@ -101,11 +101,7 @@ const ProductDetails = () => {
   };
 
   const handleAddToCart = () => {
-    if (!isAuthenticated) {
-      toast.error('Please login to add items to cart');
-      navigate('/login', { state: { from: `/products/${id}` } });
-      return;
-    }
+    if (!requireCustomer('Please login to add items to cart')) return;
     if (!product.isInStock) {
       toast.error('Product is out of stock');
       return;
@@ -115,11 +111,7 @@ const ProductDetails = () => {
   };
 
   const handleBuyNow = () => {
-    if (!isAuthenticated) {
-      toast.error('Please login to buy');
-      navigate('/login', { state: { from: `/products/${id}` } });
-      return;
-    }
+    if (!requireCustomer('Please login to buy')) return;
     if (!product.isInStock) {
       toast.error('Product is out of stock');
       return;

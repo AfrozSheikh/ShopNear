@@ -29,6 +29,7 @@ import { shopsApi } from '../../api/shops';
 import { productsApi } from '../../api/products';
 import { servicesApi } from '../../api/services';
 import { useAuth } from '../../context/AuthContext';
+import { useCustomerAction } from '../../hooks/useCustomerAction';
 import { useCart } from '../../context/CartContext';
 import { useLocation } from '../../context/LocationContext';
 import { formatCurrency, calculateDistance } from '../../utils/helpers';
@@ -71,7 +72,8 @@ const TABS = [
 const ShopDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user, isAuthenticated, isShopFavorited, toggleFavoriteShop } = useAuth();
+  const { user, isShopFavorited, toggleFavoriteShop } = useAuth();
+  const { requireCustomer } = useCustomerAction();
   const { addToCart, addListToCart } = useCart();
   const { location: userLocation } = useLocation();
 
@@ -155,31 +157,19 @@ const ShopDetails = () => {
   };
 
   const handleAddToCart = (product) => {
-    if (!isAuthenticated) {
-      toast.error('Please login to add items to cart');
-      navigate('/login', { state: { from: `/shops/${id}` } });
-      return;
-    }
+    if (!requireCustomer('Please login to add items to cart')) return;
     addToCart(product, id, shop?.name);
     toast.success('Added to cart!');
   };
 
   const handleBuyNow = (product) => {
-    if (!isAuthenticated) {
-      toast.error('Please login to buy');
-      navigate('/login', { state: { from: `/shops/${id}` } });
-      return;
-    }
+    if (!requireCustomer('Please login to buy')) return;
     addToCart(product, id, shop?.name);
     navigate('/cart');
   };
 
   const handleOpenListModal = () => {
-    if (!isAuthenticated) {
-      toast.error('Please login to create a list order');
-      navigate('/login', { state: { from: `/shops/${id}` } });
-      return;
-    }
+    if (!requireCustomer('Please login to create a list order')) return;
     if (products.filter(p => p.isInStock !== false).length === 0) {
       toast.error('No products available in this shop');
       return;
@@ -195,6 +185,11 @@ const ShopDetails = () => {
     }
   };
 
+  const handleBookService = (serviceId) => {
+    if (!requireCustomer('Please login to book a service')) return;
+    navigate(`/book/${shop._id}/${serviceId}`);
+  };
+
   const handleShare = async () => {
     try {
       await navigator.share({ title: shop.name, text: `Check out ${shop.name} on Buyntra`, url: window.location.href });
@@ -205,11 +200,7 @@ const ShopDetails = () => {
   };
 
   const handleFavoriteToggle = async () => {
-    if (!isAuthenticated) {
-      toast.error('Please login to save favorite shops');
-      navigate('/login', { state: { from: `/shops/${id}` } });
-      return;
-    }
+    if (!requireCustomer('Please login to save favorite shops')) return;
     try {
       const wasFavorited = isShopFavorited(id);
       await toggleFavoriteShop(id);
@@ -690,12 +681,12 @@ const ShopDetails = () => {
                               >
                                 Details
                               </Link>
-                              <Link
-                                to={`/book/${shop._id}/${service._id}`}
+                              <button
+                                onClick={() => handleBookService(service._id)}
                                 className="flex-1 py-1.5 bg-primary-600 text-white text-xs rounded-lg text-center hover:bg-primary-700 font-medium transition-colors"
                               >
                                 Book Now
-                              </Link>
+                              </button>
                             </div>
                           </motion.div>
                         );

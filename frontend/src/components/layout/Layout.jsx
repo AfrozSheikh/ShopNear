@@ -4,8 +4,7 @@ import Footer from './Footer';
 import MobileHeader from './MobileHeader';
 import MobileBottomNav from './MobileBottomNav';
 import MobileCartBar from '../cart/MobileCartBar';
-import { Outlet, Navigate, useLocation } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
+import { Outlet, useLocation } from 'react-router-dom';
 
 // Routes where the mobile bottom nav and global mobile header should be hidden
 // (auth pages, checkout flow, detail pages with their own headers, etc.)
@@ -21,21 +20,7 @@ const MOBILE_BOTTOM_NAV_HIDDEN_PATHS = [
 ];
 
 const Layout = () => {
-  const { user, loading } = useAuth();
   const location = useLocation();
-
-  if (!loading && user && (user.role === 'admin' || user.role === 'shop_owner')) {
-    const allowedSharedPaths = ['/profile', '/change-password', '/401', '/404'];
-    const isAllowed = allowedSharedPaths.some(path => location.pathname.startsWith(path));
-
-    if (!isAllowed) {
-      if (user.role === 'admin') {
-        return <Navigate to="/admin/dashboard" replace />;
-      } else if (user.role === 'shop_owner') {
-        return <Navigate to="/dashboard/my-shops" replace />;
-      }
-    }
-  }
 
   const path = location.pathname;
   const hideMobileHeader = MOBILE_HEADER_HIDDEN_PATHS.some(p => path.startsWith(p));

@@ -52,12 +52,20 @@ const Footer = () => {
     },
   ];
 
-  const filteredColumns = columns.filter((col) => {
-    if (isAuthenticated && user?.role === 'customer' && col.title === 'For Shop Owners') {
-      return false;
-    }
-    return true;
-  });
+  const isCustomerOrGuest = !isAuthenticated || user?.role === 'customer';
+  const CUSTOMER_ONLY_LINKS = ['/orders', '/cart'];
+
+  const filteredColumns = columns
+    .filter((col) => {
+      if (isAuthenticated && user?.role === 'customer' && col.title === 'For Shop Owners') {
+        return false;
+      }
+      return true;
+    })
+    .map((col) => ({
+      ...col,
+      links: col.links.filter((link) => isCustomerOrGuest || !CUSTOMER_ONLY_LINKS.includes(link.to)),
+    }));
 
   const socials = [
     {

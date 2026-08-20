@@ -20,18 +20,23 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useLocation } from '../../context/LocationContext';
+import { USER_ROLES, ROLE_HOME_PATH } from '../../utils/constants';
 
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [scrolled, setScrolled] = useState(false);
   const [searchFocused, setSearchFocused] = useState(false);
-  const { user, isAuthenticated, logout } = useAuth();
+  const { user, isAuthenticated, isCustomer, logout } = useAuth();
   const { getCartCount } = useCart();
   const { location, getCurrentLocation, loading: locationLoading } = useLocation();
   const navigate = useNavigate();
   const routerLocation = useRouterLocation();
   const menuRef = useRef(null);
+
+  // Guests still see the customer actions (they get sent to login); sellers and
+  // admins get a shortcut into their own dashboard instead.
+  const showCustomerActions = !isAuthenticated || isCustomer;
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
@@ -194,23 +199,43 @@ const Navbar = () => {
               </motion.div>
             </form>
 
-            <motion.div whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.95 }}>
-              <Link
-                to={isAuthenticated ? '/favorites' : '/login'}
-                className="flex items-center justify-center p-2.5 rounded-xl text-secondary-500 hover:text-rose-500 hover:bg-rose-50 transition-all duration-200"
-              >
-                <HeartIcon className="h-6 w-6" />
-              </Link>
-            </motion.div>
+            {showCustomerActions && (
+              <motion.div whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.95 }}>
+                <Link
+                  to={isAuthenticated ? '/favorites' : '/login'}
+                  className="flex items-center justify-center p-2.5 rounded-xl text-secondary-500 hover:text-rose-500 hover:bg-rose-50 transition-all duration-200"
+                >
+                  <HeartIcon className="h-6 w-6" />
+                </Link>
+              </motion.div>
+            )}
 
-            <motion.div whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.95 }}>
-              <Link
-                to={isAuthenticated ? '/orders' : '/login'}
-                className="flex items-center justify-center p-2.5 rounded-xl text-secondary-500 hover:text-primary-600 hover:bg-primary-50 transition-all duration-200"
-              >
-                <ClipboardDocumentListIcon className="h-6 w-6" />
-              </Link>
-            </motion.div>
+            {showCustomerActions && (
+              <motion.div whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.95 }}>
+                <Link
+                  to={isAuthenticated ? '/orders' : '/login'}
+                  className="flex items-center justify-center p-2.5 rounded-xl text-secondary-500 hover:text-primary-600 hover:bg-primary-50 transition-all duration-200"
+                >
+                  <ClipboardDocumentListIcon className="h-6 w-6" />
+                </Link>
+              </motion.div>
+            )}
+
+            {isAuthenticated && !isCustomer && (
+              <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}>
+                <Link
+                  to={ROLE_HOME_PATH[user?.role] || '/'}
+                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-bold text-primary-600 bg-primary-50 border border-primary-200 hover:bg-primary-100 transition-colors"
+                >
+                  {user?.role === USER_ROLES.ADMIN
+                    ? <Cog6ToothIcon className="h-5 w-5" />
+                    : <BuildingStorefrontIcon className="h-5 w-5" />}
+                  <span className="hidden lg:inline">
+                    {user?.role === USER_ROLES.ADMIN ? 'Admin Panel' : 'Dashboard'}
+                  </span>
+                </Link>
+              </motion.div>
+            )}
 
             <div className="relative" ref={menuRef}>
               <motion.button

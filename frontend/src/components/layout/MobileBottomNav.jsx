@@ -6,6 +6,8 @@ import {
   ClipboardDocumentListIcon,
   ShoppingCartIcon,
   UserIcon,
+  BuildingStorefrontIcon,
+  Cog6ToothIcon,
 } from '@heroicons/react/24/outline';
 import {
   HomeIcon as HomeSolid,
@@ -13,26 +15,41 @@ import {
   ClipboardDocumentListIcon as OrdersSolid,
   ShoppingCartIcon as CartSolid,
   UserIcon as UserSolid,
+  BuildingStorefrontIcon as StoreSolid,
+  Cog6ToothIcon as CogSolid,
 } from '@heroicons/react/24/solid';
+import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
+import { USER_ROLES } from '../../utils/constants';
 
 const items = [
   { to: '/', label: 'Home', Icon: HomeIcon, ActiveIcon: HomeSolid, match: (p) => p === '/' },
   { to: '/search', label: 'Search', Icon: MagnifyingGlassIcon, ActiveIcon: SearchSolid, match: (p) => p.startsWith('/search') },
-  { to: '/orders', label: 'Orders', Icon: ClipboardDocumentListIcon, ActiveIcon: OrdersSolid, match: (p) => p.startsWith('/orders') || p.startsWith('/my-bookings') },
-  { to: '/cart', label: 'Cart', Icon: ShoppingCartIcon, ActiveIcon: CartSolid, match: (p) => p.startsWith('/cart'), isCart: true },
+  { to: '/orders', label: 'Orders', Icon: ClipboardDocumentListIcon, ActiveIcon: OrdersSolid, match: (p) => p.startsWith('/orders') || p.startsWith('/my-bookings'), customerOnly: true },
+  { to: '/cart', label: 'Cart', Icon: ShoppingCartIcon, ActiveIcon: CartSolid, match: (p) => p.startsWith('/cart'), isCart: true, customerOnly: true },
+  { to: '/dashboard/my-shops', label: 'My Shops', Icon: BuildingStorefrontIcon, ActiveIcon: StoreSolid, match: (p) => p.startsWith('/dashboard'), roles: [USER_ROLES.SHOP_OWNER] },
+  { to: '/admin/dashboard', label: 'Admin', Icon: Cog6ToothIcon, ActiveIcon: CogSolid, match: (p) => p.startsWith('/admin'), roles: [USER_ROLES.ADMIN] },
   { to: '/profile', label: 'Profile', Icon: UserIcon, ActiveIcon: UserSolid, match: (p) => p.startsWith('/profile') || p.startsWith('/favorites') || p.startsWith('/credit-accounts') },
 ];
 
 const MobileBottomNav = () => {
   const { pathname } = useLocation();
+  const { role } = useAuth();
   const { getCartCount } = useCart();
   const cartCount = getCartCount();
+
+  // Sellers/admins get a dashboard tab instead of the customer-only Orders/Cart.
+  const isCustomerOrGuest = !role || role === USER_ROLES.CUSTOMER;
+  const visibleItems = items.filter((item) => {
+    if (item.customerOnly) return isCustomerOrGuest;
+    if (item.roles) return item.roles.includes(role);
+    return true;
+  });
 
   return (
     <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-secondary-100 shadow-[0_-4px_20px_-4px_rgba(0,0,0,0.06)]">
       <ul className="flex items-center justify-around px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-        {items.map((item) => {
+        {visibleItems.map((item) => {
           const active = item.match(pathname);
           const Glyph = active ? item.ActiveIcon : item.Icon;
           return (

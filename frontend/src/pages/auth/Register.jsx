@@ -18,7 +18,7 @@ import {
   FaMagnifyingGlass, FaBolt, FaRocket, FaUsers, FaChartLine, FaMoneyBillWave,
 } from 'react-icons/fa6';
 import { useAuth } from '../../context/AuthContext';
-import { USER_ROLES } from '../../utils/constants';
+import { USER_ROLES, ROLE_HOME_PATH } from '../../utils/constants';
 import toast from 'react-hot-toast';
 import { parseError, parseFieldErrors } from '../../utils/helpers';
 
@@ -37,9 +37,7 @@ const Register = () => {
   const navigate = useNavigate();
 
   if (isAuthenticated) {
-    if (user?.role === 'admin') return <Navigate to="/admin/dashboard" replace />;
-    if (user?.role === 'shop_owner') return <Navigate to="/dashboard/my-shops" replace />;
-    return <Navigate to="/" replace />;
+    return <Navigate to={ROLE_HOME_PATH[user?.role] || '/'} replace />;
   }
   
   const {
