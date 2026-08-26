@@ -19,6 +19,7 @@ import { shopsApi } from '../../api/shops';
 import { downloadBlob, formatCurrency, formatRelativeTime, getFilenameFromDisposition, parseError } from '../../utils/helpers';
 import { FULFILLMENT_TYPE, ORDER_STATUS, ORDER_STATUS_COLORS, PAYMENT_METHODS, PAYMENT_STATUS_COLORS } from '../../utils/constants';
 import { getOrderStatusLabel, getPaymentMethodLabel, getPaymentStatusLabel } from '../../utils/orderLedger';
+import { useLiveOrderEvents } from '../../hooks/useLiveOrderEvents';
 
 const PAYMENT_OPTIONS = [
   { value: PAYMENT_METHODS.CASH, label: 'Cash' },
@@ -54,6 +55,11 @@ const ShopOrders = () => {
     fetchShop();
   }, [shopId]);
 
+  // A new order for this shop refreshes the list in place, no reload needed.
+  useLiveOrderEvents(shopId, () => {
+    fetchOrders({ silent: true });
+  });
+
   const filteredTabs = useMemo(() => ([
     { id: 'all', label: 'All Orders' },
     { id: ORDER_STATUS.REQUESTED, label: 'Needs Action' },
@@ -71,9 +77,11 @@ const ShopOrders = () => {
     }
   };
 
-  const fetchOrders = async () => {
+  const fetchOrders = async ({ silent = false } = {}) => {
     try {
-      setLoading(true);
+      if (!silent) {
+        setLoading(true);
+      }
       const params = { page: 1, limit: 100 };
 
       if (searchTerm.trim()) {

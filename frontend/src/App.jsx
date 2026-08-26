@@ -31,6 +31,7 @@ import ShopDetails from './pages/shop/ShopDetails';
 import CreateShop from './pages/shop/CreateShop';
 import EditShop from './pages/shop/EditShop';
 import MyShops from './pages/shop/MyShops';
+import Notifications from './pages/Notifications';
 import MyShopDetails from './pages/shop/MyShopDetails';
 
 // Product Pages
@@ -243,6 +244,11 @@ function App() {
           <Route path="shop/:shopId/appointments" element={
             <ProtectedRoute requiredRole="shop_owner">
               <ShopAppointments />
+            </ProtectedRoute>
+          } />
+          <Route path="notifications" element={
+            <ProtectedRoute requiredRole="shop_owner">
+              <Notifications />
             </ProtectedRoute>
           } />
           <Route path="*" element={<Navigate to="my-shops" replace />} />

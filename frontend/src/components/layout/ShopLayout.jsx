@@ -17,6 +17,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { useShopPendingSummary } from '../../hooks/useShopPendingSummary';
 import ThemeToggleButton from './ThemeToggleButton';
+import NotificationBell from '../notifications/NotificationBell';
 
 const ShopLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -240,6 +241,7 @@ const ShopLayout = () => {
           </div>
 
           <div className="flex items-center space-x-3">
+            <NotificationBell />
             <Link
               to="/dashboard/create-shop"
               className="inline-flex items-center space-x-2 px-5 py-2.5 bg-gradient-to-r from-primary-500 to-primary-700 rounded-xl text-white text-sm font-semibold shadow-lg shadow-primary-500/25 hover:shadow-primary-500/40 transition-all duration-300"

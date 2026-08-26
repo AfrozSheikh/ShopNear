@@ -1,5 +1,6 @@
 import Order from '../models/Order.js';
 import EmailService from './emailService.js';
+import NotificationService from './notificationService.js';
 
 class OrderNotificationService {
   async getOrderForNotifications(orderId) {
@@ -45,6 +46,13 @@ class OrderNotificationService {
       );
     }
 
+    // In-app + push notification to the owner of this order's shop only.
+    jobs.push(
+      NotificationService.notifyNewOrder(order, { confirmed: false }).catch((error) => {
+        console.error('[OrderNotificationService] Failed to create shop owner order placed notification:', error.message);
+      })
+    );
+
     await Promise.all(jobs);
   }
 
@@ -72,6 +80,13 @@ class OrderNotificationService {
         })
       );
     }
+
+    // In-app + push notification to the owner of this order's shop only.
+    jobs.push(
+      NotificationService.notifyNewOrder(order, { confirmed: true }).catch((error) => {
+        console.error('[OrderNotificationService] Failed to create shop owner order confirmation notification:', error.message);
+      })
+    );
 
     await Promise.all(jobs);
   }

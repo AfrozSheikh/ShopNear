@@ -112,6 +112,31 @@ export const AUDIT_ACTIONS = {
   INVENTORY_UPDATE: 'inventory_update',
 };
 
+// Notification type values match the ones the notifications UI already switches
+// on for icons/colours, so the existing page renders them without changes.
+export const NOTIFICATION_TYPES = {
+  ORDER_PLACED: 'order_placed',
+  ORDER_CONFIRMED: 'order_confirmed',
+  ORDER_OUT_FOR_DELIVERY: 'order_out_for_delivery',
+  ORDER_DELIVERED: 'order_delivered',
+  ORDER_CANCELLED: 'order_cancelled',
+  PAYMENT_SUCCESS: 'payment_success',
+  PAYMENT_FAILED: 'payment_failed',
+  SHOP_VERIFIED: 'shop_verified',
+  SHOP_REJECTED: 'shop_rejected',
+};
+
+// Drives the filter tabs on the notifications page (?type=all|order|payment|shop)
+export const NOTIFICATION_CATEGORY = {
+  ORDER: 'order',
+  PAYMENT: 'payment',
+  SHOP: 'shop',
+  APPOINTMENT: 'appointment',
+};
+
+// Notifications self-delete via a MongoDB TTL index after this many days
+export const NOTIFICATION_RETENTION_DAYS = 7;
+
 export const OTP_EXPIRY = 10 * 60 * 1000; // 10 minutes
 export const REFRESH_TOKEN_EXPIRY = 7 * 24 * 60 * 60 * 1000; // 7 days
 export const MAX_DISTANCE_KM = 50;

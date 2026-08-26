@@ -15,6 +15,7 @@ import adminRoutes from './v1/adminRoutes.js';
 import serviceRoutes from './v1/serviceRoutes.js';
 import appointmentRoutes from './v1/appointmentRoutes.js';
 import trendingRoutes from './v1/trendingRoutes.js';
+import notificationRoutes from './v1/notificationRoutes.js';
 import trendingService from '../services/trendingService.js';
 import productProjectionService from '../services/projections/productProjectionService.js';
 
@@ -33,6 +34,7 @@ router.use('/admin', adminRoutes);
 router.use('/services', serviceRoutes);
 router.use('/appointments', appointmentRoutes);
 router.use('/trending', trendingRoutes);
+router.use('/notifications', notificationRoutes);
 
 // ── Start trending background job once DB is ready ──────────────────────────
 mongoose.connection.once('open', () => {

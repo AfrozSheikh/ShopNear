@@ -1,50 +1,36 @@
 import React, { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/@tanstack/react-query';
-import api from '../services/api';
+import { useNavigate } from 'react-router-dom';
 import { formatDistanceToNow } from 'date-fns';
 import {
   BellIcon,
   ShoppingBagIcon,
   BuildingStorefrontIcon,
   CurrencyRupeeIcon,
-  CheckCircleIcon,
   XCircleIcon,
   TruckIcon,
 } from '@heroicons/react/24/outline';
-import toast from 'react-hot-toast';
+import { useNotifications } from '../hooks/useNotifications';
+import { formatCurrency } from '../utils/helpers';
+
+const FILTERS = [
+  { id: 'all', label: 'All' },
+  { id: 'order', label: 'Orders' },
+  { id: 'payment', label: 'Payments' },
+  { id: 'shop', label: 'Shop' },
+];
 
 function Notifications() {
   const [filter, setFilter] = useState('all');
-  const queryClient = useQueryClient();
+  const navigate = useNavigate();
 
-  const { data, isLoading } = useQuery({
-    queryKey: ['notifications', filter],
-    queryFn: async () => {
-      const response = await api.get(`/notifications?type=${filter}`);
-      return response.data;
-    },
-  });
-
-  const markAsReadMutation = useMutation({
-    mutationFn: async (notificationId) => {
-      const response = await api.patch(`/notifications/${notificationId}/read`);
-      return response.data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['notifications'] });
-    },
-  });
-
-  const markAllAsReadMutation = useMutation({
-    mutationFn: async () => {
-      const response = await api.post('/notifications/mark-all-read');
-      return response.data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['notifications'] });
-      toast.success('All notifications marked as read');
-    },
-  });
+  const {
+    notifications,
+    unreadCount,
+    isLoading,
+    markAsRead,
+    markAllAsRead,
+    clearAll,
+  } = useNotifications(filter);
 
   const getNotificationIcon = (type) => {
     switch (type) {
@@ -88,6 +74,15 @@ function Notifications() {
     }
   };
 
+  const handleOpen = (notification) => {
+    if (!notification.read) {
+      markAsRead.mutate(notification._id);
+    }
+    if (notification.link) {
+      navigate(notification.link);
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="flex justify-center items-center h-64">
@@ -96,10 +91,8 @@ function Notifications() {
     );
   }
 
-  const unreadCount = data?.notifications?.filter(n => !n.read).length || 0;
-
   return (
-    <div className="max-w-4xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+    <div className="max-w-4xl mx-auto">
       <div className="bg-white shadow rounded-lg">
         {/* Header */}
         <div className="px-6 py-4 border-b border-gray-200">
@@ -113,80 +106,76 @@ function Notifications() {
                 </span>
               )}
             </div>
-            {unreadCount > 0 && (
-              <button
-                onClick={() => markAllAsReadMutation.mutate()}
-                className="text-sm text-primary-600 hover:text-primary-800"
-              >
-                Mark all as read
-              </button>
-            )}
+            <div className="flex items-center gap-3">
+              {unreadCount > 0 && (
+                <button
+                  onClick={() => markAllAsRead.mutate()}
+                  className="text-sm text-primary-600 hover:text-primary-800"
+                >
+                  Mark all as read
+                </button>
+              )}
+              {notifications.length > 0 && (
+                <button
+                  onClick={() => clearAll.mutate()}
+                  className="text-sm text-rose-600 hover:text-rose-800"
+                >
+                  Clear all
+                </button>
+              )}
+            </div>
           </div>
 
           {/* Filters */}
           <div className="mt-4 flex space-x-2">
-            <button
-              onClick={() => setFilter('all')}
-              className={`px-3 py-1 text-sm font-medium rounded-md ${
-                filter === 'all'
-                  ? 'bg-primary-100 text-primary-800'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-              }`}
-            >
-              All
-            </button>
-            <button
-              onClick={() => setFilter('order')}
-              className={`px-3 py-1 text-sm font-medium rounded-md ${
-                filter === 'order'
-                  ? 'bg-primary-100 text-primary-800'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-              }`}
-            >
-              Orders
-            </button>
-            <button
-              onClick={() => setFilter('payment')}
-              className={`px-3 py-1 text-sm font-medium rounded-md ${
-                filter === 'payment'
-                  ? 'bg-primary-100 text-primary-800'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-              }`}
-            >
-              Payments
-            </button>
-            <button
-              onClick={() => setFilter('shop')}
-              className={`px-3 py-1 text-sm font-medium rounded-md ${
-                filter === 'shop'
-                  ? 'bg-primary-100 text-primary-800'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-              }`}
-            >
-              Shop
-            </button>
+            {FILTERS.map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setFilter(tab.id)}
+                className={`px-3 py-1 text-sm font-medium rounded-md ${
+                  filter === tab.id
+                    ? 'bg-primary-100 text-primary-800'
+                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
           </div>
         </div>
 
         {/* Notifications List */}
         <div className="divide-y divide-gray-200">
-          {data?.notifications?.length === 0 ? (
+          {notifications.length === 0 ? (
             <div className="text-center py-12">
               <BellIcon className="mx-auto h-12 w-12 text-gray-400" />
               <h3 className="mt-2 text-sm font-medium text-gray-900">No notifications</h3>
               <p className="mt-1 text-sm text-gray-500">
-                You're all caught up! Check back later for updates.
+                You&apos;re all caught up! Check back later for updates.
               </p>
             </div>
           ) : (
-            data?.notifications?.map((notification) => (
+            notifications.map((notification) => (
               <div
                 key={notification._id}
-                className={`px-6 py-4 ${!notification.read ? 'bg-primary-50' : ''} hover:bg-gray-50 transition-colors duration-150`}
-                onClick={() => !notification.read && markAsReadMutation.mutate(notification._id)}
+                role="button"
+                tabIndex={0}
+                onClick={() => handleOpen(notification)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    handleOpen(notification);
+                  }
+                }}
+                className={`px-6 py-4 cursor-pointer ${
+                  !notification.read ? 'bg-primary-50' : ''
+                } hover:bg-gray-50 transition-colors duration-150`}
               >
                 <div className="flex items-start space-x-3">
-                  <div className={`flex-shrink-0 p-2 rounded-lg ${getNotificationColor(notification.type)}`}>
+                  <div
+                    className={`flex-shrink-0 p-2 rounded-lg ${getNotificationColor(
+                      notification.type
+                    )}`}
+                  >
                     {getNotificationIcon(notification.type)}
                   </div>
                   <div className="flex-1 min-w-0">
@@ -195,19 +184,21 @@ function Notifications() {
                         {notification.title}
                       </p>
                       <p className="text-xs text-gray-500">
-                        {formatDistanceToNow(new Date(notification.createdAt), { addSuffix: true })}
+                        {formatDistanceToNow(new Date(notification.createdAt), {
+                          addSuffix: true,
+                        })}
                       </p>
                     </div>
-                    <p className="mt-1 text-sm text-gray-600">
-                      {notification.message}
-                    </p>
+                    <p className="mt-1 text-sm text-gray-600">{notification.message}</p>
                     {notification.data && (
                       <div className="mt-2 text-xs text-gray-500">
                         {notification.data.orderNumber && (
                           <span>Order: {notification.data.orderNumber}</span>
                         )}
-                        {notification.data.amount && (
-                          <span className="ml-3">Amount: ₹{notification.data.amount}</span>
+                        {typeof notification.data.amount === 'number' && (
+                          <span className="ml-3">
+                            Amount: {formatCurrency(notification.data.amount)}
+                          </span>
                         )}
                       </div>
                     )}
