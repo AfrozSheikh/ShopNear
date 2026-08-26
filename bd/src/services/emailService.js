@@ -1,5 +1,6 @@
 import nodemailer from 'nodemailer';
 import dotenv from 'dotenv';
+import logger from '../utils/logger.js';
 
 dotenv.config();
 
@@ -47,11 +48,13 @@ class EmailService {
       };
 
       const info = await this.transporter.sendMail(mailOptions);
-      console.log('Email sent:', info.messageId);
+      logger.info(`[Email] Sent "${subject}" to ${to} (${info.messageId})`);
       return info;
     } catch (error) {
-      console.error('Email sending failed:', error);
-      throw new Error('Failed to send email');
+      // Preserve the underlying SMTP reason — the previous generic message hid
+      // whether the cause was auth, connectivity or a rejected recipient.
+      logger.error(`[Email] Failed to send "${subject}" to ${to}: ${error.message}`);
+      throw new Error(`Failed to send email: ${error.message}`);
     }
   }
 

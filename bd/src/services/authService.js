@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import User from '../models/User.js';
 import AppError from '../utils/AppError.js';
 import EmailService from './emailService.js';
+import logger from '../utils/logger.js';
 import { OTP_EXPIRY, REFRESH_TOKEN_EXPIRY, USER_ROLES } from '../config/constants.js';
 
 class AuthService {
@@ -121,10 +122,20 @@ class AuthService {
       const otp = user.generateEmailOTP();
       await user.save({ validateBeforeSave: false });
       
-      // Send OTP email (don't await to not block response)
-      this.emailService.sendOTPEmail(user.email, otp).catch(error => {
-        console.error('Failed to send OTP email:', error);
-      });
+      // Send OTP email (don't await to not block response). Log both outcomes
+      // through winston: a silent failure here leaves the user stranded on the
+      // verify screen with no way to tell why the code never arrived.
+      this.emailService
+        .sendOTPEmail(user.email, otp)
+        .then(() => {
+          logger.info(`[Auth] OTP email accepted by mail server for ${user.email}`);
+        })
+        .catch((error) => {
+          logger.error(
+            `[Auth] OTP email FAILED for ${user.email}: ${error.message}. ` +
+            'Run: node scripts/testEmail.js <address> to diagnose.'
+          );
+        });
 
       // Generate tokens
       const { accessToken, refreshToken } = this.generateTokens(user._id);
