@@ -31,7 +31,7 @@ function resolveChromePath() {
 
 
 /**
- * Generates a PDF invoice for a ShopNear order using Puppeteer.
+ * Generates a PDF invoice for a Buyntra order using Puppeteer.
  * @param {Object} order
  * @returns {Promise<{ buffer: Buffer, filename: string }>}
  */

@@ -279,7 +279,7 @@ class AuthService {
 
       // Send welcome email
       this.emailService.sendWelcomeEmail(user.email, user.fullName).catch(error => {
-        console.error('Failed to send welcome email:', error);
+        logger.error(`[Auth] Failed to send welcome email to ${user.email}: ${error.message}`);
       });
 
       const userResponse = user.toObject();

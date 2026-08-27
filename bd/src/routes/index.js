@@ -92,7 +92,7 @@ router.get('/stats', async (req, res) => {
 router.get('/health', (req, res) => {
   res.status(200).json({
     status: 'success',
-    message: 'ShopNear API is running',
+    message: 'Buyntra API is running',
     timestamp: new Date().toISOString(),
   });
 });

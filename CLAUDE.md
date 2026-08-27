@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-ShopNear is a local commerce discovery platform — a full-stack marketplace connecting customers with nearby shops, products, and services. It uses geolocation-based discovery with radius search.
+Buyntra is a local commerce discovery platform — a full-stack marketplace connecting customers with nearby shops, products, and services. It uses geolocation-based discovery with radius search.
 
 ## Monorepo Structure
 
@@ -46,7 +46,7 @@ bd/src/
 ├── models/         # Mongoose schemas (User, Shop, Product, Order, Service, Appointment, etc.)
 ├── routes/v1/      # Express routes, all mounted under /api/v1
 ├── middleware/      # auth (JWT), errorHandler, rateLimiter, upload (multer), validation
-├── config/         # database, constants (enums), razorpay, email
+├── config/         # database, constants (enums), razorpay
 └── utils/          # AppError, catchAsync, logger (winston), geocoding
 ```
 

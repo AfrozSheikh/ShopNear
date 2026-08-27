@@ -12,7 +12,7 @@ export const getCoordinatesFromAddress = async (address) => {
         limit: 1,
       },
       headers: {
-        'User-Agent': 'ShopNear/1.0',
+        'User-Agent': 'Buyntra/1.0 (+https://www.buyntra.in)',
       },
     });
 
@@ -60,7 +60,7 @@ export const getAddressFromCoordinates = async (lat, lon) => {
           format: 'json',
         },
         headers: {
-          'User-Agent': 'ShopNear/1.0',
+          'User-Agent': 'Buyntra/1.0 (+https://www.buyntra.in)',
         },
       }
     );

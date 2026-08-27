@@ -525,7 +525,7 @@ export default function Home() {
         cta: 'Visit Shop',
         link: `/shops/${shop._id}`,
         image: shop.images?.[0]?.url || '',
-        color: '#f97316', // Shop Near branding orange color
+        color: '#f97316', // Buyntra branding orange color
       });
     });
 

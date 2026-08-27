@@ -88,9 +88,9 @@ export const CARD_THEMES = {
     buttonText: '#ffffff',
     glowColor: 'rgba(244, 114, 182, 0.3)',
   },
-  shopNearOrange: {
-    id: 'shopNearOrange',
-    name: 'ShopNear Sunset',
+  buyntraOrange: {
+    id: 'buyntraOrange',
+    name: 'Buyntra Sunset',
     accentColor: '#f97316',
     cardBg: 'linear-gradient(135deg, #1c0a00 0%, #381305 50%, #200b02 100%)',
     borderBg: 'linear-gradient(135deg, #f97316, #fdba74, #ea580c, #fef08a)',
@@ -130,7 +130,7 @@ export const CARD_THEMES = {
  * Generate vCard content (.vcf file format)
  */
 export const downloadVCard = (shop) => {
-  const shopName = shop?.name || 'ShopNear Store';
+  const shopName = shop?.name || 'Buyntra Store';
   const phone = shop?.phone || shop?.contactNumber || '';
   const email = shop?.email || '';
   const addressStr = typeof shop?.address === 'string'
@@ -139,7 +139,7 @@ export const downloadVCard = (shop) => {
         .filter(Boolean)
         .join(', ');
   const shopUrl = window.location.origin + `/shop/${shop?._id || shop?.id}`;
-  const tagline = shop?.description || shop?.tagline || 'Local Commerce Store on Buyntra/ShopNear';
+  const tagline = shop?.description || shop?.tagline || 'Local Commerce Store on Buyntra';
 
   const vCardData = [
     'BEGIN:VCARD',
@@ -151,7 +151,7 @@ export const downloadVCard = (shop) => {
     email ? `EMAIL;TYPE=PREF,INTERNET:${email}` : '',
     addressStr ? `ADR;TYPE=WORK:;;${addressStr};;;;` : '',
     `URL:${shopUrl}`,
-    'NOTE:Verified Business Card on Buyntra (ShopNear)',
+    'NOTE:Verified Business Card on Buyntra',
     'END:VCARD',
   ]
     .filter(Boolean)
@@ -194,7 +194,7 @@ export default function BusinessCard({ shop, themeKey = 'midnightGold', onFlip, 
     ? shop.address
     : [shop?.address?.street, shop?.address?.city, shop?.address?.state, shop?.address?.pincode].filter(Boolean).join(', ') || '123 Commerce Way, Tech District, City';
   const phone = shop?.phone || shop?.contactNumber || '+91 98765 43210';
-  const email = shop?.email || 'contact@store.buyntra.com';
+  const email = shop?.email || 'contact@store.buyntra.in';
   const shopId = shop?._id || shop?.id || 'demo-shop';
   const profileUrl = `${window.location.origin}/shop/${shopId}`;
 

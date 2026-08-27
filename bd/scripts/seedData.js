@@ -25,7 +25,7 @@ async function seedDatabase() {
 
     // Create admin user
     const admin = await User.create({
-      email: 'admin@shopnear.com',
+      email: 'admin@buyntra.in',
       password: 'Admin@123456',
       fullName: 'Admin User',
       phone: '9876543210',
@@ -39,7 +39,7 @@ async function seedDatabase() {
     const owners = [];
     for (let i = 1; i <= 5; i++) {
       const owner = await User.create({
-        email: `owner${i}@shopnear.com`,
+        email: `owner${i}@buyntra.in`,
         password: 'Owner@123456',
         fullName: `Shop Owner ${i}`,
         phone: `987654321${i}`,
@@ -54,7 +54,7 @@ async function seedDatabase() {
     // Create customers
     for (let i = 1; i <= 10; i++) {
       await User.create({
-        email: `customer${i}@shopnear.com`,
+        email: `customer${i}@buyntra.in`,
         password: 'Customer@123456',
         fullName: `Customer ${i}`,
         phone: `98765432${i}${i}`,
@@ -177,9 +177,9 @@ async function seedDatabase() {
 
     console.log('\n✅ Database seeded successfully');
     console.log('\nTest Credentials:');
-    console.log('Admin: admin@shopnear.com / Admin@123456');
-    console.log('Shop Owner: owner1@shopnear.com / Owner@123456');
-    console.log('Customer: customer1@shopnear.com / Customer@123456');
+    console.log('Admin: admin@buyntra.in / Admin@123456');
+    console.log('Shop Owner: owner1@buyntra.in / Owner@123456');
+    console.log('Customer: customer1@buyntra.in / Customer@123456');
 
     process.exit(0);
   } catch (error) {

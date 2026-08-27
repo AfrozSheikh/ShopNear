@@ -1,6 +1,7 @@
 import Order from '../models/Order.js';
 import { generateInvoicePDF } from '../utils/invoiceGenerator.js';
 import EmailService from './emailService.js';
+import logger from '../utils/logger.js';
 
 class InvoiceService {
   getInvoiceDownloadUrl(orderId) {
@@ -15,12 +16,12 @@ class InvoiceService {
         .populate('items.product', 'name price unit');
 
       if (!order) {
-        console.error(`[InvoiceService] Order not found: ${orderId}`);
+        logger.error(`[InvoiceService] Order not found: ${orderId}`);
         return;
       }
 
       if (order.invoice?.file?.size) {
-        console.log(`[InvoiceService] Invoice already exists for order ${order.orderNumber}`);
+        logger.info(`[InvoiceService] Invoice already exists for order ${order.orderNumber}`);
         return order.invoice.url || this.getInvoiceDownloadUrl(order._id);
       }
 
@@ -55,17 +56,23 @@ class InvoiceService {
       const customerEmail = order.customer?.email;
       if (customerEmail) {
         try {
+          // sendEmail logs the accepted recipients itself on success.
           await EmailService.sendInvoiceEmail(customerEmail, order, buffer, filename);
-          console.log(`[InvoiceService] Invoice email sent to ${customerEmail}`);
         } catch (emailErr) {
-          console.error('[InvoiceService] Failed to send invoice email:', emailErr.message);
+          logger.error(
+            `[InvoiceService] Failed to send invoice email for order ${order.orderNumber} to ${customerEmail}: ${emailErr.message}`
+          );
         }
+      } else {
+        logger.warn(
+          `[InvoiceService] Order ${order.orderNumber} has no customer email — invoice not emailed`
+        );
       }
 
-      console.log(`[InvoiceService] Invoice generated: ${invoiceUrl}`);
+      logger.info(`[InvoiceService] Invoice generated: ${invoiceUrl}`);
       return invoiceUrl;
     } catch (err) {
-      console.error('[InvoiceService] Invoice generation failed:', err.message);
+      logger.error(`[InvoiceService] Invoice generation failed for order ${orderId}: ${err.message}`);
     }
   }
 }
