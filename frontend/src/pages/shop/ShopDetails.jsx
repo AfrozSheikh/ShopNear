@@ -562,7 +562,7 @@ const ShopDetails = () => {
                       <p className="font-medium">No products available yet</p>
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
                       {products.map((product) => (
                         <motion.div
                           key={product._id}
@@ -573,7 +573,7 @@ const ShopDetails = () => {
                             <img
                               src={getImgUrl(product.images?.[0]?.url)}
                               alt={product.name}
-                              className="w-full h-36 object-cover group-hover:scale-105 transition-transform duration-500"
+                              className="w-full h-32 sm:h-36 object-cover group-hover:scale-105 transition-transform duration-500"
                               onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
                             />
                             {!product.isInStock && (
@@ -582,25 +582,25 @@ const ShopDetails = () => {
                               </div>
                             )}
                             {product.mrp > product.price && (
-                              <span className="absolute top-2 right-2 bg-rose-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
+                              <span className="absolute top-2 right-2 bg-rose-500 text-white text-[10px] sm:text-xs font-bold px-1.5 sm:px-2 py-0.5 rounded-full">
                                 {Math.round((1 - product.price / product.mrp) * 100)}% off
                               </span>
                             )}
                           </Link>
-                          <div className="p-3 flex flex-col flex-1">
+                          <div className="p-2.5 sm:p-3 flex flex-col flex-1">
                             <Link to={`/products/${product._id}`} className="font-semibold text-secondary-900 hover:text-primary-600 transition-colors text-sm leading-snug mb-1 line-clamp-2">
                               {product.name}
                             </Link>
                             {product.quantity && (
                               <p className="text-xs text-secondary-400 mb-2">{product.quantity} {product.unit}</p>
                             )}
-                            <div className="flex items-center gap-2 mb-3 mt-auto">
+                            <div className="flex items-center flex-wrap gap-x-2 mb-3 mt-auto">
                               <span className="text-primary-600 font-bold">{formatCurrency(product.price)}</span>
                               {product.mrp > product.price && (
                                 <span className="text-xs text-secondary-400 line-through">{formatCurrency(product.mrp)}</span>
                               )}
                             </div>
-                            <div className="flex gap-1.5">
+                            <div className="flex flex-col sm:flex-row gap-1.5">
                               <button
                                 onClick={() => handleAddToCart(product)}
                                 disabled={!product.isInStock}
