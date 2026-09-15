@@ -166,8 +166,20 @@ class OrderService {
       }
 
       const taxTotal = orderItems.reduce((sum, item) => sum + item.taxAmount, 0);
-      const deliveryCharge = orderData.deliveryCharge != null ? Number(orderData.deliveryCharge) : 0;
-      const effectiveDeliveryCharge = fulfillmentType === FULFILLMENT_TYPE.PICKUP ? 0 : deliveryCharge;
+
+      // Enforce the shop's minimum order value on delivery orders. Pickups are
+      // exempt because there is no delivery leg.
+      const isPickup = fulfillmentType === FULFILLMENT_TYPE.PICKUP;
+      if (!isPickup && shop.minOrderAmount > 0 && subtotal < shop.minOrderAmount) {
+        throw new AppError(
+          `Minimum order amount for this shop is ${shop.minOrderAmount}`,
+          400
+        );
+      }
+
+      // Delivery charge is authoritative from the shop, never trusted from the
+      // client, so a caller cannot tamper with the amount they owe.
+      const effectiveDeliveryCharge = isPickup ? 0 : Number(shop.deliveryCharge || 0);
       const totalAmount = subtotal + taxTotal + effectiveDeliveryCharge;
       let creditAccount = null;
 

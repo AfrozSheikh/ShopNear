@@ -24,7 +24,6 @@ import { useCart } from '../../context/CartContext';
 import { useLocation } from '../../context/LocationContext';
 import { formatCurrency, calculateDistance } from '../../utils/helpers';
 import toast from 'react-hot-toast';
-import { isDummyId, getDummyProduct, getDummyShop, getDummyProductsForShop } from '../../utils/dummyData';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
 
@@ -66,16 +65,6 @@ const ProductDetails = () => {
   }, [shop, userLocation]);
 
   const fetchProductDetails = async () => {
-    if (isDummyId(id)) {
-      setLoading(true);
-      const productData = getDummyProduct(id);
-      setProduct(productData);
-      const shopData = getDummyShop(productData.shop);
-      setShop(shopData);
-      setRelatedProducts(getDummyProductsForShop(productData.shop).filter(p => p._id !== id).slice(0, 4));
-      setLoading(false);
-      return;
-    }
     try {
       setLoading(true);
       const response = await productsApi.getProductById(id);
@@ -171,11 +160,6 @@ const ProductDetails = () => {
 
   return (
     <>
-      {isDummyId(id) && (
-        <div className="bg-amber-50 border-b border-amber-200 text-amber-800 px-4 py-3 text-center text-sm font-extrabold flex items-center justify-center gap-1.5 animate-pulse sticky top-0 z-50">
-          <span>⚠️ Demo Product (Dummy Data) - This is for testing and demonstration purposes.</span>
-        </div>
-      )}
     {/* ═══════════════════════════════════════════════════════════
         MOBILE PRODUCT DETAILS — clean layout
         ═══════════════════════════════════════════════════════════ */}
@@ -302,23 +286,27 @@ const ProductDetails = () => {
         </div>
       </Link>
 
-      {/* Feature pills */}
+      {/* Feature pills — derived from the shop's real settings */}
       <div className="px-4 mt-4 grid grid-cols-3 gap-2">
         <div className="bg-white border border-secondary-100 rounded-2xl p-3 text-center">
           <BuildingStorefrontIcon className="h-5 w-5 text-primary-500 mx-auto" />
           <p className="text-[11px] font-bold text-secondary-900 mt-1.5">Store Pickup</p>
-          <p className="text-[10px] text-secondary-500">Today</p>
+          <p className="text-[10px] text-secondary-500">Available</p>
         </div>
-        <div className="bg-white border border-secondary-100 rounded-2xl p-3 text-center">
-          <TruckIcon className="h-5 w-5 text-primary-500 mx-auto" />
-          <p className="text-[11px] font-bold text-secondary-900 mt-1.5">Fast Delivery</p>
-          <p className="text-[10px] text-secondary-500">{shop.deliveryRadius ? `Within ${shop.deliveryRadius} km` : '30-60 mins'}</p>
-        </div>
-        <div className="bg-white border border-secondary-100 rounded-2xl p-3 text-center">
-          <CheckBadgeIcon className="h-5 w-5 text-primary-500 mx-auto" />
-          <p className="text-[11px] font-bold text-secondary-900 mt-1.5">Verified</p>
-          <p className="text-[10px] text-secondary-500">Shop</p>
-        </div>
+        {shop.isDeliveryAvailable && (
+          <div className="bg-white border border-secondary-100 rounded-2xl p-3 text-center">
+            <TruckIcon className="h-5 w-5 text-primary-500 mx-auto" />
+            <p className="text-[11px] font-bold text-secondary-900 mt-1.5">Delivery</p>
+            <p className="text-[10px] text-secondary-500">{shop.deliveryRadius ? `Within ${shop.deliveryRadius} km` : 'Available'}</p>
+          </div>
+        )}
+        {shop.status === 'approved' && (
+          <div className="bg-white border border-secondary-100 rounded-2xl p-3 text-center">
+            <CheckBadgeIcon className="h-5 w-5 text-primary-500 mx-auto" />
+            <p className="text-[11px] font-bold text-secondary-900 mt-1.5">Verified</p>
+            <p className="text-[10px] text-secondary-500">Shop</p>
+          </div>
+        )}
       </div>
 
       {/* Description */}

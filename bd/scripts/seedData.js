@@ -5,12 +5,28 @@ import User from '../src/models/User.js';
 import Shop from '../src/models/Shop.js';
 import Product from '../src/models/Product.js';
 import Inventory from '../src/models/Inventory.js';
+import ShopInventory from '../src/models/inventory/ShopInventory.js';
+import InventoryMovement from '../src/models/inventory/InventoryMovement.js';
 import { USER_ROLES, SHOP_STATUS } from '../src/config/constants.js';
 
 dotenv.config();
 
+// This script WIPES users, shops, products and inventory before creating demo data.
+// Refuse to run against anything other than a local database unless explicitly allowed.
+const isLocalDatabase = (uri = '') =>
+  /^mongodb:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?\//.test(uri);
+
 async function seedDatabase() {
   try {
+    if (!isLocalDatabase(process.env.MONGODB_URI) && process.env.ALLOW_DEMO_SEED !== 'true') {
+      console.error(
+        'Refusing to run the demo seed: it deletes all users, shops, products and inventory, ' +
+          'and MONGODB_URI is not a local database. ' +
+          'Set ALLOW_DEMO_SEED=true only if you really want to wipe this database.'
+      );
+      process.exit(1);
+    }
+
     await mongoose.connect(process.env.MONGODB_URI);
     console.log('Connected to MongoDB');
 
@@ -20,6 +36,10 @@ async function seedDatabase() {
       Shop.deleteMany({}),
       Product.deleteMany({}),
       Inventory.deleteMany({}),
+      // Catalog-based shop stock belongs to the shops deleted above; leaving it
+      // behind creates orphaned inventory that never shows on the website.
+      ShopInventory.deleteMany({}),
+      InventoryMovement.deleteMany({}),
     ]);
     console.log('Cleared existing data');
 

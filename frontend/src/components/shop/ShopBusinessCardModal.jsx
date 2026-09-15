@@ -20,8 +20,8 @@ export default function ShopBusinessCardModal({ isOpen, onClose, shop }) {
   if (!isOpen) return null;
 
   const shopName = shop?.name || 'Buyntra Store';
-  const shopId = shop?._id || shop?.id || 'demo-shop';
-  const profileUrl = `${window.location.origin}/shop/${shopId}`;
+  const shopId = shop?._id || shop?.id || '';
+  const profileUrl = `${window.location.origin}/shops/${shopId}`;
   const phone = shop?.phone || shop?.contactNumber || '';
 
   const handleCopyLink = () => {

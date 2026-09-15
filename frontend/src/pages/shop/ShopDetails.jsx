@@ -36,7 +36,6 @@ import { formatCurrency, calculateDistance } from '../../utils/helpers';
 import { BUSINESS_CATEGORIES } from '../../utils/constants';
 import ListOrderModal from '../../components/shop/ListOrderModal';
 import toast from 'react-hot-toast';
-import { isDummyId, getDummyShop, getDummyProductsForShop, getDummyServicesForShop } from '../../utils/dummyData';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
 
@@ -69,6 +68,8 @@ const TABS = [
   { id: 'reviews', label: 'Reviews', icon: StarIcon },
 ];
 
+const PRODUCTS_PAGE_SIZE = 48;
+
 const ShopDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -79,6 +80,10 @@ const ShopDetails = () => {
 
   const [shop, setShop] = useState(null);
   const [products, setProducts] = useState([]);
+  const [productTotal, setProductTotal] = useState(0);
+  const [productPage, setProductPage] = useState(1);
+  const [productPages, setProductPages] = useState(1);
+  const [loadingMoreProducts, setLoadingMoreProducts] = useState(false);
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('products');
@@ -100,27 +105,18 @@ const ShopDetails = () => {
   }, [shop, userLocation]);
 
   const fetchShopDetails = async () => {
-    if (isDummyId(id)) {
-      setLoading(true);
-      const shopData = getDummyShop(id);
-      setShop(shopData);
-      setProducts(getDummyProductsForShop(id));
-      setServices(getDummyServicesForShop(id));
-      if (shopData.businessType === 'service_center') {
-        setActiveTab('services');
-      }
-      setLoading(false);
-      return;
-    }
     try {
       setLoading(true);
       const [shopRes, productsRes] = await Promise.all([
         shopsApi.getShopById(id),
-        productsApi.getShopProducts(id, { limit: 50 }),
+        productsApi.getShopProducts(id, { limit: PRODUCTS_PAGE_SIZE, page: 1 }),
       ]);
       const shopData = shopRes.data.shop;
       setShop(shopData);
       setProducts(productsRes.data.products);
+      setProductTotal(productsRes.data.pagination?.total ?? productsRes.data.products.length);
+      setProductPage(1);
+      setProductPages(productsRes.data.pagination?.pages || 1);
 
       if (shopData.businessType === 'service_center' || shopData.businessType === 'hybrid') {
         try {
@@ -134,6 +130,21 @@ const ShopDetails = () => {
       navigate('/');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const loadMoreProducts = async () => {
+    try {
+      setLoadingMoreProducts(true);
+      const nextPage = productPage + 1;
+      const res = await productsApi.getShopProducts(id, { limit: PRODUCTS_PAGE_SIZE, page: nextPage });
+      setProducts((prev) => [...prev, ...(res.data.products || [])]);
+      setProductPage(nextPage);
+      setProductPages(res.data.pagination?.pages || nextPage);
+    } catch {
+      toast.error('Could not load more products. Please try again.');
+    } finally {
+      setLoadingMoreProducts(false);
     }
   };
 
@@ -257,11 +268,6 @@ const ShopDetails = () => {
 
   return (
     <div className="min-h-screen bg-secondary-50">
-      {isDummyId(id) && (
-        <div className="bg-amber-50 border-b border-amber-200 text-amber-800 px-4 py-3 text-center text-sm font-extrabold flex items-center justify-center gap-1.5 animate-pulse sticky top-0 z-50">
-          <span>⚠️ Demo Shop (Dummy Data) - This is for testing and demonstration purposes.</span>
-        </div>
-      )}
 
       {/* ── Sticky Back Bar ── */}
       <div className="bg-white/95 backdrop-blur-md border-b sticky top-16 z-30 shadow-sm w-full">
@@ -403,7 +409,7 @@ const ShopDetails = () => {
                 <div className="flex gap-5 mb-5 pb-5 border-b border-secondary-100">
                   {shop.businessType !== 'service_center' && (
                     <div>
-                      <p className="text-xl font-extrabold text-secondary-900">{products.length}</p>
+                      <p className="text-xl font-extrabold text-secondary-900">{productTotal}</p>
                       <p className="text-xs text-secondary-500 mt-0.5">Products</p>
                     </div>
                   )}
@@ -530,9 +536,9 @@ const ShopDetails = () => {
               >
                 <tab.icon className="h-4 w-4" />
                 {tab.label}
-                {tab.id === 'products' && products.length > 0 && (
+                {tab.id === 'products' && productTotal > 0 && (
                   <span className={`text-xs px-1.5 py-0.5 rounded-full font-bold ${activeTab === tab.id ? 'bg-white/20' : 'bg-secondary-200'}`}>
-                    {products.length}
+                    {productTotal}
                   </span>
                 )}
                 {tab.id === 'services' && services.length > 0 && (
@@ -613,6 +619,18 @@ const ShopDetails = () => {
                           </div>
                         </motion.div>
                       ))}
+                    </div>
+                  )}
+                  {productPage < productPages && (
+                    <div className="mt-6 text-center">
+                      <p className="text-xs text-secondary-400 mb-3">Showing {products.length} of {productTotal} products</p>
+                      <button
+                        onClick={loadMoreProducts}
+                        disabled={loadingMoreProducts}
+                        className="px-6 py-2.5 rounded-xl border border-primary-200 text-primary-600 text-sm font-semibold hover:bg-primary-50 transition-colors disabled:opacity-50"
+                      >
+                        {loadingMoreProducts ? 'Loading…' : 'Load more products'}
+                      </button>
                     </div>
                   )}
                 </motion.div>

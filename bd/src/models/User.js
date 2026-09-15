@@ -1,6 +1,11 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
+import crypto from 'crypto';
 import { OTP_EXPIRY, USER_ROLES } from '../config/constants.js';
+
+// OTPs are stored only as a SHA-256 hash, and compared in constant time.
+const hashOTP = (otp) => crypto.createHash('sha256').update(String(otp)).digest('hex');
+const OTP_MAX_ATTEMPTS = 5;
 
 const userSchema = new mongoose.Schema(
   {
@@ -45,8 +50,9 @@ const userSchema = new mongoose.Schema(
       default: false,
     },
     emailOTP: {
-      code: String,
+      code: String, // SHA-256 hash of the OTP, never the plain code
       expiresAt: Date,
+      attempts: { type: Number, default: 0 },
     },
     refreshToken: {
       token: String,
@@ -116,10 +122,44 @@ const userSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-    toJSON: { virtuals: true },
+    toJSON: {
+      virtuals: true,
+      // Never serialize security-sensitive fields, even if a controller returns
+      // a User document directly (e.g. GET /auth/me returns req.user).
+      transform(doc, ret) {
+        delete ret.password;
+        delete ret.emailOTP;
+        delete ret.refreshToken;
+        delete ret.passwordResetToken;
+        delete ret.passwordResetExpires;
+        delete ret.passwordChangedAt;
+        delete ret.loginAttempts;
+        delete ret.lockUntil;
+        return ret;
+      },
+    },
     toObject: { virtuals: true },
   }
 );
+
+// Shared sanitizer for response bodies built from user.toObject() (which does not
+// run the toJSON transform). Keeps a single source of truth for what is private.
+const SENSITIVE_USER_FIELDS = [
+  'password',
+  'emailOTP',
+  'refreshToken',
+  'passwordResetToken',
+  'passwordResetExpires',
+  'passwordChangedAt',
+  'loginAttempts',
+  'lockUntil',
+];
+export const sanitizeUser = (user) => {
+  if (!user) return user;
+  const obj = typeof user.toObject === 'function' ? user.toObject() : { ...user };
+  for (const field of SENSITIVE_USER_FIELDS) delete obj[field];
+  return obj;
+};
 
 // Indexes
 userSchema.index({ email: 1, isActive: 1 });
@@ -165,27 +205,42 @@ userSchema.methods.comparePassword = async function (candidatePassword) {
   return await bcrypt.compare(candidatePassword, this.password);
 };
 
-// Generate email OTP
+// Generate email OTP. Returns the plain code (to email) but stores only its hash.
 userSchema.methods.generateEmailOTP = function () {
-  const otp = Math.floor(100000 + Math.random() * 900000).toString();
+  const otp = crypto.randomInt(100000, 1000000).toString();
   this.emailOTP = {
-    code: otp,
+    code: hashOTP(otp),
     expiresAt: new Date(Date.now() + OTP_EXPIRY),
+    attempts: 0,
   };
   return otp;
+};
+
+// Constant-time OTP check with an attempt limit; the code is burned after too
+// many wrong guesses. Returns true only on an exact, unexpired match.
+userSchema.methods.checkEmailOTP = function (otp) {
+  const stored = this.emailOTP;
+  if (!stored || !stored.code || !stored.expiresAt) return false;
+  if (stored.expiresAt <= new Date()) return false;
+  if ((stored.attempts || 0) >= OTP_MAX_ATTEMPTS) return false;
+
+  const expected = Buffer.from(stored.code);
+  const actual = Buffer.from(hashOTP(otp));
+  const match = expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
+  if (!match) {
+    this.emailOTP.attempts = (stored.attempts || 0) + 1;
+    return false;
+  }
+  return true;
 };
 
 userSchema.methods.isVerificationWindowExpired = function () {
   return !this.isEmailVerified && this.createdAt && (Date.now() - this.createdAt.getTime()) >= OTP_EXPIRY;
 };
 
-// Verify email OTP
+// Verify email OTP (email-verification flow). Uses the hardened check above.
 userSchema.methods.verifyEmailOTP = function (otp) {
-  if (
-    this.emailOTP &&
-    this.emailOTP.code === otp &&
-    this.emailOTP.expiresAt > new Date()
-  ) {
+  if (this.checkEmailOTP(otp)) {
     this.isEmailVerified = true;
     this.emailOTP = undefined;
     return true;

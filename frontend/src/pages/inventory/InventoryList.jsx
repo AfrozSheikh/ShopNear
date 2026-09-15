@@ -26,6 +26,8 @@ import {
   getCatalogItemUnitLabel,
 } from '../../utils/catalogInventory';
 
+const PAGE_SIZE = 50;
+
 const InventoryList = () => {
   const { shopId } = useParams();
   const navigate = useNavigate();
@@ -50,7 +52,15 @@ const InventoryList = () => {
     outOfStock: 0,
   });
 
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState({ total: 0, pages: 1 });
+
   const debouncedSearch = useDebounce(searchTerm, 400);
+
+  // Any search/filter change starts again from the first page.
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedSearch, filters]);
 
   useEffect(() => {
     const fetchShop = async () => {
@@ -69,57 +79,53 @@ const InventoryList = () => {
   }, [shopId]);
 
   useEffect(() => {
+    // Ignore responses from superseded requests (e.g. filter changed while on page 3).
+    let cancelled = false;
     const fetchInventory = async () => {
       try {
         setLoading(true);
         const response = await shopInventoryV2Api.getInventory(shopId, {
-          limit: 100,
+          page,
+          limit: PAGE_SIZE,
           search: debouncedSearch || undefined,
           categoryId: filters.categoryId || undefined,
           subcategoryId: filters.subcategoryId || undefined,
           lowStock: filters.lowStock || undefined,
           outOfStock: filters.outOfStock || undefined,
         });
+        if (cancelled) return;
 
-        const items = response.data.inventory || [];
-        setInventory(items);
-
-        const nextStats = items.reduce(
-          (acc, item) => {
-            const availableQuantity = item.stock?.availableQuantity || 0;
-            const minimumStockAlert = item.stock?.minimumStockAlert ?? 5;
-            const unitPrice = getInventoryDisplayPrice(item);
-
-            acc.totalItems += 1;
-            acc.totalUnits += item.stock?.stockQuantity || 0;
-            acc.totalValue += availableQuantity * unitPrice;
-            if (availableQuantity <= 0) {
-              acc.outOfStock += 1;
-            } else if (availableQuantity <= minimumStockAlert) {
-              acc.lowStock += 1;
-            }
-
-            return acc;
-          },
-          {
-            totalItems: 0,
-            totalUnits: 0,
-            totalValue: 0,
-            lowStock: 0,
-            outOfStock: 0,
-          }
-        );
-
-        setStats(nextStats);
+        setInventory(response.data.inventory || []);
+        setPagination({
+          total: response.data.pagination?.total || 0,
+          pages: response.data.pagination?.pages || 1,
+        });
+        // Summary is computed by the backend across all matching items, not just this page.
+        setStats({
+          totalItems: 0,
+          totalUnits: 0,
+          totalValue: 0,
+          lowStock: 0,
+          outOfStock: 0,
+          ...response.data.summary,
+        });
       } catch (error) {
-        toast.error('Failed to load inventory');
+        if (!cancelled) toast.error('Failed to load inventory');
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
     fetchInventory();
-  }, [debouncedSearch, filters, shopId]);
+    return () => {
+      cancelled = true;
+    };
+  }, [debouncedSearch, filters, shopId, page]);
+
+  const goToPage = (nextPage) => {
+    setPage(nextPage);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const isShopOwner = user && shop && user._id === (shop.owner?._id || shop.owner);
 
@@ -500,6 +506,36 @@ const InventoryList = () => {
               </motion.div>
             );
           })}
+
+          {pagination.pages > 1 && (
+            <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-secondary-200 bg-white px-5 py-4 shadow-sm sm:flex-row">
+              <p className="text-sm text-secondary-500">
+                Showing {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, pagination.total)} of{' '}
+                <span className="font-semibold text-secondary-800">{pagination.total}</span> items
+              </p>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => goToPage(page - 1)}
+                  disabled={page <= 1}
+                  className="rounded-xl border border-secondary-200 bg-white px-4 py-2 text-sm font-semibold text-secondary-700 transition-colors hover:bg-secondary-50 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Previous
+                </button>
+                <span className="px-2 text-sm font-medium text-secondary-600">
+                  Page {page} of {pagination.pages}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => goToPage(page + 1)}
+                  disabled={page >= pagination.pages}
+                  className="rounded-xl border border-secondary-200 bg-white px-4 py-2 text-sm font-semibold text-secondary-700 transition-colors hover:bg-secondary-50 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

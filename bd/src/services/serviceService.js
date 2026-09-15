@@ -6,6 +6,35 @@ import AuditLog from '../models/AuditLog.js';
 import mongoose from 'mongoose';
 import ServiceCategory from '../models/ServiceCategory.js';
 
+// Fields a shop owner is allowed to set/change on a service. Verification state
+// (status, verifiedBy), aggregates (rating, totalRatings, totalBookings) and
+// ownership (owner, shop, serviceCode) are controlled by the server only.
+const OWNER_EDITABLE_SERVICE_FIELDS = [
+  'name',
+  'description',
+  'category',
+  'serviceType',
+  'durationMinutes',
+  'basePrice',
+  'discountPrice',
+  'images',
+  'isActive',
+  'contactNumber',
+  'email',
+  'address',
+  'location',
+  'availabilityHours',
+];
+
+const pickFields = (source, allowed) => {
+  const out = {};
+  if (!source || typeof source !== 'object') return out;
+  for (const key of allowed) {
+    if (Object.prototype.hasOwnProperty.call(source, key)) out[key] = source[key];
+  }
+  return out;
+};
+
 class ServiceService {
   // Create a service. shopId is optional — null means standalone (no shop).
   async createService(ownerId, serviceData, shopId = null) {
@@ -56,7 +85,7 @@ class ServiceService {
     });
 
     const service = await Service.create({
-      ...cleaned,
+      ...pickFields(cleaned, OWNER_EDITABLE_SERVICE_FIELDS),
       owner: ownerId,
       shop: shopId || null,
       status: SERVICE_STATUS.UNVERIFIED,
@@ -164,8 +193,9 @@ class ServiceService {
       throw new AppError('Not authorized to update this service', 403);
     }
 
-    delete updateData.shop;
-    delete updateData.owner;
+    // Owners may only edit whitelisted fields — never verification status,
+    // ratings/booking aggregates, ownership or the service code.
+    updateData = pickFields(updateData, OWNER_EDITABLE_SERVICE_FIELDS);
 
     // Handle location update
     if (updateData.location?.lat && updateData.location?.lng) {

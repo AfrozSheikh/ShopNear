@@ -10,7 +10,6 @@ import {
   CheckCircleIcon,
   XCircleIcon,
   ChartBarIcon,
-  ArrowTrendingUpIcon,
   ClipboardDocumentListIcon,
   SparklesIcon,
   WrenchScrewdriverIcon,
@@ -108,12 +107,12 @@ const Dashboard = () => {
     {
        title: 'Total Users',
        value: stats.totalUsers,
-       subtitle: '+12% from last month',
+       subtitle: 'Registered accounts',
        icon: UsersIcon,
        gradient: 'from-primary-500 to-primary-600',
        bgHover: 'group-hover:bg-primary-50',
        textColor: 'text-primary-600',
-       subtitleIcon: ArrowTrendingUpIcon,
+       subtitleIcon: ChartBarIcon,
     },
     {
        title: 'Total Shops',
@@ -128,22 +127,22 @@ const Dashboard = () => {
     {
        title: 'Total Orders',
        value: stats.totalOrders,
-       subtitle: '+8% from last month',
+       subtitle: 'All time',
        icon: ShoppingBagIcon,
        gradient: 'from-primary-500 to-pink-600',
        bgHover: 'group-hover:bg-primary-50',
        textColor: 'text-primary-600',
-       subtitleIcon: ArrowTrendingUpIcon,
+       subtitleIcon: ChartBarIcon,
     },
     {
        title: 'Total Revenue',
        value: formatCurrency(stats.totalRevenue),
-       subtitle: '+15% from last month',
+       subtitle: 'All time',
        icon: CurrencyRupeeIcon,
        gradient: 'from-amber-500 to-orange-600',
        bgHover: 'group-hover:bg-amber-50',
        textColor: 'text-amber-600',
-       subtitleIcon: ArrowTrendingUpIcon,
+       subtitleIcon: ChartBarIcon,
     }
   ];
 
@@ -226,10 +225,7 @@ const Dashboard = () => {
                  </div>
                  Revenue Overview
                </h2>
-               <select className="text-sm font-semibold border-secondary-200 rounded-xl text-secondary-700 focus:ring-primary-500 focus:border-primary-500 bg-secondary-50 py-2 pl-4 pr-10 cursor-pointer hover:bg-secondary-100 transition-colors">
-                  <option>Last 6 Months</option>
-                  <option>Last Year</option>
-               </select>
+               <span className="text-sm font-semibold text-secondary-500">Last 6 months</span>
             </div>
             <div className="h-72">
               <ResponsiveContainer width="100%" height="100%">
@@ -290,7 +286,7 @@ const Dashboard = () => {
                 </PieChart>
               </ResponsiveContainer>
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                <span className="text-4xl font-extrabold text-secondary-900">800</span>
+                <span className="text-4xl font-extrabold text-secondary-900">{stats.totalOrders ?? 0}</span>
                 <span className="text-[10px] font-bold text-secondary-400 uppercase tracking-widest mt-1">Total Orders</span>
               </div>
             </div>

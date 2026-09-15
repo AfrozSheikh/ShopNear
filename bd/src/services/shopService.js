@@ -21,9 +21,44 @@ const normalizeGstNumber = (value) => {
   return upper;
 };
 
+// Fields a shop owner is allowed to set/change. Anything else (status,
+// verifiedBy, rating, totalRatings, owner, isActive, verifiedAt, statusReason,
+// meta) is controlled by the server/admin only and must never come from the body.
+const OWNER_EDITABLE_SHOP_FIELDS = [
+  'name',
+  'description',
+  'address',
+  'location',
+  'contactNumber',
+  'alternateNumber',
+  'email',
+  'gstNumber',
+  'businessCategory',
+  'businessType',
+  'businessHours',
+  'bookingSettings',
+  'images',
+  'existingImages',
+  'governmentId',
+  'isDeliveryAvailable',
+  'deliveryRadius',
+  'deliveryCharge',
+  'minOrderAmount',
+  'isHomeServiceAvailable',
+];
+
+const pickFields = (source = {}, allowed) => {
+  const out = {};
+  for (const key of allowed) {
+    if (Object.prototype.hasOwnProperty.call(source, key)) out[key] = source[key];
+  }
+  return out;
+};
+
 class ShopService {
   // Create a new shop
-  async createShop(ownerId, shopData) {
+  async createShop(ownerId, rawShopData) {
+    const shopData = pickFields(rawShopData, OWNER_EDITABLE_SHOP_FIELDS);
     const useTransaction = process.env.ENABLE_TRANSACTIONS === 'true';
     const session = useTransaction ? await mongoose.startSession() : null;
     if (session) session.startTransaction();
@@ -118,14 +153,16 @@ class ShopService {
   }
 
   // Get shop by ID
-  async getShopById(shopId, includeProducts = false) {
-    const query = Shop.findById(shopId).populate('owner', 'fullName');
-    
-    if (includeProducts) {
-      query.populate('products');
-    }
-
-    const shop = await query.lean();
+  // Returns lightweight shop details only. Products are NOT embedded: every product
+  // carries a base64 image, so embedding them made the response grow with the shop's
+  // catalog (~25 MB for a 500-product shop). Pages load products separately and
+  // paginated via GET /products/shop/:shopId. The government ID document is private
+  // (admins read it through the admin shops endpoint) and is excluded here.
+  async getShopById(shopId) {
+    const shop = await Shop.findById(shopId)
+      .select('-governmentId')
+      .populate('owner', 'fullName')
+      .lean();
     if (!shop) {
       throw new AppError('Shop not found', 404);
     }
@@ -134,7 +171,7 @@ class ShopService {
   }
 
   // Update shop
-  async updateShop(shopId, ownerId, updateData, isAdmin = false) {
+  async updateShop(shopId, ownerId, rawUpdateData, isAdmin = false) {
     const useTransaction = process.env.ENABLE_TRANSACTIONS === 'true';
     const session = useTransaction ? await mongoose.startSession() : null;
     if (session) session.startTransaction();
@@ -149,6 +186,13 @@ class ShopService {
       if (!isAdmin && shop.owner.toString() !== ownerId) {
         throw new AppError('You do not own this shop', 403);
       }
+
+      // Owners may only change whitelisted fields. Admins may additionally set
+      // verification status. This blocks a shop owner from self-approving,
+      // reassigning ownership, or forging ratings via the request body.
+      const updateData = isAdmin
+        ? rawUpdateData
+        : pickFields(rawUpdateData, OWNER_EDITABLE_SHOP_FIELDS);
 
       const before = shop.toObject();
 

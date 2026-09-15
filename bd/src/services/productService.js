@@ -132,6 +132,16 @@ class ProductService {
           isInStock: { $gt: [{ $ifNull: ['$inventory.availableQuantity', 0] }, 0] },
         },
       },
+      // Do not expose the internal inventory doc (reorder point, batch, shelf,
+      // costs) or product audit fields on this public shop-products endpoint.
+      {
+        $project: {
+          inventory: 0,
+          createdBy: 0,
+          updatedBy: 0,
+          'meta.inventoryId': 0,
+        },
+      },
     ];
 
     if (inStock === 'true') {
@@ -192,14 +202,21 @@ class ProductService {
 
     product.shopDetails = shop;
 
+    // Never expose internal product audit fields publicly.
+    delete product.createdBy;
+    delete product.updatedBy;
+    if (product.meta) delete product.meta.inventoryId;
+
     if (includeInventory) {
       const inventory = await Inventory.findOne({
         shop: product.shop,
         product: productId,
       }).lean();
-      product.inventory = inventory || { quantity: 0, availableQuantity: 0 };
-      product.availableQuantity = product.inventory.availableQuantity || 0;
-      product.isInStock = product.availableQuantity > 0;
+      const availableQuantity = inventory?.availableQuantity || 0;
+      // Expose only public stock status, not reorder point / batch / shelf / cost.
+      product.availableQuantity = availableQuantity;
+      product.isInStock = availableQuantity > 0;
+      product.inventory = { availableQuantity, isInStock: availableQuantity > 0 };
     }
 
     return product;
@@ -525,6 +542,26 @@ class ProductService {
       if (maxPrice) priceMatch.$lte = parseFloat(maxPrice);
       pipeline.push({ $match: { price: priceMatch } });
     }
+
+    // Strip inventory internals and private shop fields from the public result
+    // (keeps distance/score/availableQuantity used by later stages).
+    pipeline.push({
+      $project: {
+        inventory: 0,
+        createdBy: 0,
+        updatedBy: 0,
+        'meta.inventoryId': 0,
+        'shopDetails.governmentId': 0,
+        'shopDetails.gstNumber': 0,
+        'shopDetails.owner': 0,
+        'shopDetails.verifiedBy': 0,
+        'shopDetails.statusReason': 0,
+        'shopDetails.meta': 0,
+        'shopDetails.bookingSettings': 0,
+        'shopDetails.email': 0,
+        'shopDetails.__v': 0,
+      },
+    });
 
     // Add sorting
     const sortStage = {};

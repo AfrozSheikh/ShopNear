@@ -477,7 +477,8 @@ export const getSystemHealth = catchAsync(async (req, res, next) => {
     },
     services: {
       database: dbStatus,
-      storage: 'healthy',
+      // The API is healthy by definition if it answered this request. Storage,
+      // payment and email are not actively checked, so they are not reported.
       api: 'healthy',
     },
     metrics: {

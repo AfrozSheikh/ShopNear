@@ -353,19 +353,53 @@ class ShopInventoryV2Service {
       { $project: buildInventoryProjection() }
     );
 
-    const countPipeline = [...pipeline];
-    countPipeline.splice(-4, 4);
-    countPipeline.push({ $count: 'total' });
+    // Totals across ALL matching items (not just the current page), so the
+    // dashboard summary stays correct for shops with more items than one page.
+    const availableQuantity = { $ifNull: ['$stock.availableQuantity', 0] };
+    const summaryPipeline = [...pipeline];
+    summaryPipeline.splice(-4, 4);
+    summaryPipeline.push({
+      $group: {
+        _id: null,
+        total: { $sum: 1 },
+        totalUnits: { $sum: { $ifNull: ['$stock.stockQuantity', 0] } },
+        totalValue: {
+          $sum: {
+            $multiply: [
+              availableQuantity,
+              { $ifNull: ['$pricing.discountPrice', { $ifNull: ['$effectivePrice', 0] }] },
+            ],
+          },
+        },
+        outOfStock: { $sum: { $cond: [{ $lte: [availableQuantity, 0] }, 1, 0] } },
+        lowStock: {
+          $sum: {
+            $cond: [
+              {
+                $and: [
+                  { $gt: [availableQuantity, 0] },
+                  { $lte: [availableQuantity, { $ifNull: ['$stock.minimumStockAlert', 5] }] },
+                ],
+              },
+              1,
+              0,
+            ],
+          },
+        },
+      },
+    });
 
-    const [inventory, countResult] = await Promise.all([
+    const [inventory, summaryResult] = await Promise.all([
       ShopInventory.aggregate(pipeline),
-      ShopInventory.aggregate(countPipeline),
+      ShopInventory.aggregate(summaryPipeline),
     ]);
 
-    const total = countResult[0]?.total || 0;
+    const { total = 0, totalUnits = 0, totalValue = 0, lowStock = 0, outOfStock = 0 } =
+      summaryResult[0] || {};
 
     return {
       inventory,
+      summary: { totalItems: total, totalUnits, totalValue, lowStock, outOfStock },
       pagination: {
         page,
         limit,

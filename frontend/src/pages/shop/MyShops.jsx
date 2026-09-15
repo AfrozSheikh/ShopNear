@@ -469,7 +469,7 @@ const MyShops = () => {
                 </div>
                 <p className="font-extrabold text-lg text-white mb-2">Visual Merchandising</p>
                 <p className="text-sm text-primary-100 leading-relaxed font-medium">
-                  Shops with professional, high-resolution storefront and product photography see a 40% higher conversion rate.
+                  Clear, well-lit storefront and product photos help customers recognise your shop and choose your products.
                 </p>
               </div>
             </div>

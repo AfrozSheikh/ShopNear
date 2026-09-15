@@ -62,7 +62,7 @@ const ShippingReturns = () => {
 
           <div className="grid md:grid-cols-3 gap-6 mb-12">
             {[
-              { icon: ClockIcon, title: '30–60 Minutes', desc: 'Most shops deliver within 30–60 minutes for in-radius orders.', gradient: 'from-primary-500 to-primary-600' },
+              { icon: ClockIcon, title: 'Local Delivery', desc: 'Delivery times depend on the shop and your distance from it.', gradient: 'from-primary-500 to-primary-600' },
               { icon: TruckIcon, title: 'Shop Manages Delivery', desc: 'Each shop sets their own delivery radius and fee. You\'ll see it clearly at checkout.', gradient: 'from-emerald-500 to-teal-600' },
               { icon: ShoppingBagIcon, title: 'Or Pick Up In-Store', desc: 'Many shops offer free in-store pickup. Choose it at checkout and collect when ready.', gradient: 'from-primary-500 to-pink-600' },
             ].map((item, i) => (

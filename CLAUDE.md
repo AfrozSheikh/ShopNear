@@ -19,7 +19,7 @@ Both are ES modules (`"type": "module"` in package.json).
 ```bash
 npm run dev              # Start with nodemon (port 3000)
 npm start                # Production server
-npm run seed             # Seed database
+npm run seed             # LOCAL ONLY: wipe users/shops/products and create demo data
 npm run create-indexes   # Create MongoDB indexes
 npm test                 # Jest tests
 npm run lint             # ESLint

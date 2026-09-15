@@ -20,8 +20,13 @@ export const protect = catchAsync(async (req, res, next) => {
   }
 
   try {
-    // Verify token
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    // Verify token — pin the algorithm and reject a refresh token used as an
+    // access token (they are signed with different secrets, but the type claim
+    // is a cheap extra guard).
+    const decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
+    if (decoded.type && decoded.type !== 'access') {
+      return next(new AppError('Invalid token. Please log in again', 401));
+    }
 
     // Check if user still exists
     const user = await User.findById(decoded.id).select('-password');

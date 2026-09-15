@@ -16,7 +16,6 @@ import {
   UserGroupIcon,
   BuildingStorefrontIcon,
 } from '@heroicons/react/24/outline';
-import { StarIcon } from '@heroicons/react/24/solid';
 import { FaClipboardList, FaCircleCheck, FaBoxOpen, FaRocket } from 'react-icons/fa6';
 
 /* ── Scroll-reveal ── */
@@ -51,12 +50,6 @@ const pricing = [
   { category: 'Restaurant & Bakery', commission: '7%', note: 'Per successful order', popular: true },
   { category: 'Electronics & Hardware', commission: '8%', note: 'Per successful order', popular: false },
   { category: 'Fashion & Lifestyle', commission: '10%', note: 'Per successful order', popular: false },
-];
-
-const testimonials = [
-  { name: 'Ramesh Yadav', shop: 'Yadav Electronics · Bangalore', quote: 'Since listing on Buyntra, I get 15–20 new online orders a week — mostly from customers who never walked into my shop before. My monthly revenue has grown by 40%.', avatar: 'from-emerald-400 to-teal-600' },
-  { name: 'Sunita Devi', shop: 'Sunita Fashion Store · Mumbai', quote: 'The inventory management is a game-changer. I update stock from my phone and customers can see what\'s available instantly. No more phone calls!', avatar: 'from-pink-400 to-rose-600' },
-  { name: 'Mohan Lal', shop: 'Fresh Corner Grocery · Pune', quote: 'I was skeptical at first, but Buyntra brought me 30% more revenue in 2 months. The onboarding was so easy my son helped me set it up in one evening.', avatar: 'from-primary-400 to-primary-600' },
 ];
 
 const SellOnBuyntra = () => {
@@ -111,7 +104,7 @@ const SellOnBuyntra = () => {
           <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}
             className="text-lg md:text-xl text-white/55 max-w-2xl mx-auto mb-10 leading-relaxed"
           >
-            Join 1,200+ partner shops already on Buyntra. Get discovered online, manage your inventory, and accept orders — all in one place.
+            Join the local shops already on Buyntra. Get discovered online, manage your inventory, and accept orders — all in one place.
           </motion.p>
 
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }}
@@ -263,42 +256,6 @@ const SellOnBuyntra = () => {
       {/* ═══════════════════════════════════════════════════════════
            TESTIMONIALS
          ═══════════════════════════════════════════════════════════ */}
-      <section className="py-24 bg-gradient-to-br from-secondary-50 via-primary-50/30 to-primary-50/30 relative overflow-hidden">
-        <div className="absolute bottom-0 left-0 w-80 h-80 bg-primary-500/5 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2" />
-        <div className="container-custom relative z-10">
-          <Reveal className="text-center mb-14">
-            <span className="inline-flex items-center px-3 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-bold uppercase tracking-wider mb-3">
-              ⭐ Success Stories
-            </span>
-            <h2 className="text-3xl md:text-4xl font-extrabold text-secondary-900">Loved by shop owners</h2>
-            <p className="text-secondary-500 mt-2">Real stories from real businesses growing with Buyntra.</p>
-          </Reveal>
-
-          <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-            {testimonials.map((t, i) => (
-              <Reveal key={i} delay={i * 0.12}>
-                <motion.div whileHover={{ y: -6 }}
-                  className="bg-white rounded-2xl p-7 border border-secondary-100 shadow-sm hover:shadow-xl transition-all duration-300 h-full flex flex-col"
-                >
-                  <div className="flex items-center space-x-1 mb-5">
-                    {[...Array(5)].map((_, j) => <StarIcon key={j} className="h-4 w-4 text-amber-400" />)}
-                  </div>
-                  <blockquote className="text-secondary-600 text-sm leading-relaxed flex-1 mb-6">"{t.quote}"</blockquote>
-                  <div className="flex items-center space-x-3 pt-5 border-t border-secondary-100">
-                    <div className={`w-11 h-11 rounded-full bg-gradient-to-br ${t.avatar} flex items-center justify-center text-white font-bold text-sm shadow-md ring-2 ring-white`}>
-                      {t.name.charAt(0)}
-                    </div>
-                    <div>
-                      <p className="font-bold text-secondary-900 text-sm">{t.name}</p>
-                      <p className="text-xs text-secondary-500">{t.shop}</p>
-                    </div>
-                  </div>
-                </motion.div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* ═══════════════════════════════════════════════════════════
            FINAL CTA

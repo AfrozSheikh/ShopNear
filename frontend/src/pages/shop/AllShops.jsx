@@ -21,7 +21,6 @@ import { shopsApi } from '../../api/shops';
 import { BUSINESS_CATEGORIES, HOMEPAGE_CATEGORY_GROUPS } from '../../utils/constants';
 import RadiusSelector from '../../components/RadiusSelector';
 import toast from 'react-hot-toast';
-import { getDummyShopsWithLocation } from '../../utils/dummyData';
 
 /* ─── Constants ─────────────────────────────────────────────── */
 const CATEGORY_ICONS = {
@@ -428,23 +427,21 @@ const AllShops = () => {
   }, [location, searchRadius]);
 
   const fetchShops = async () => {
-    const dummyShops = getDummyShopsWithLocation(location || { lat: 28.6139, lng: 77.2090 });
     try {
       setLoading(true);
       setFetchError(false);
-      const lat = location?.lat || 28.6139;
-      const lng = location?.lng || 77.2090;
-      const res = await shopsApi.searchNearbyShops({
-        lat,
-        lng,
-        radius: searchRadius,
-        limit: 80,
-      });
-      setAllShops([...(res.data.shops || []), ...dummyShops]);
+      // Without a user location, list shops platform-wide from a reference point
+      // (centre of India) instead of silently limiting results to one city.
+      const res = await shopsApi.searchNearbyShops(
+        location
+          ? { lat: location.lat, lng: location.lng, radius: searchRadius, limit: 80 }
+          : { lat: 22.9734, lng: 78.6569, radius: 5000, limit: 80 }
+      );
+      setAllShops(res.data.shops || []);
     } catch {
       setFetchError(true);
       toast.error('Failed to load shops. Please try again.');
-      setAllShops(dummyShops);
+      setAllShops([]);
     } finally {
       setLoading(false);
     }
@@ -568,19 +565,21 @@ const AllShops = () => {
       )}
 
       {/* ══ EMPTY / ERROR STATES ══ */}
-      {location && !loading && (fetchError || (!fetchError && allShops.length === 0)) && (
+      {!loading && (fetchError || allShops.length === 0) && (
         <section className="py-16 container-custom">
           <div className="max-w-sm mx-auto text-center">
             <div className="w-16 h-16 rounded-2xl bg-secondary-50 border border-secondary-100 flex items-center justify-center mx-auto mb-5">
               <BuildingStorefrontIcon className="h-8 w-8 text-secondary-300" />
             </div>
             <h2 className="text-xl font-extrabold text-secondary-900 mb-2">
-              {fetchError ? 'Could not load shops' : 'No shops found nearby'}
+              {fetchError ? 'Could not load shops' : location ? 'No shops found nearby' : 'No shops available yet'}
             </h2>
             <p className="text-secondary-500 text-sm mb-6">
               {fetchError
                 ? 'There was a problem reaching the server. Check your connection and try again.'
-                : `No approved shops found within ${searchRadius} km of your location. Try expanding the search radius.`}
+                : location
+                  ? `No approved shops found within ${searchRadius} km of your location. Try expanding the search radius.`
+                  : 'There are no approved shops on Buyntra yet. Please check back soon.'}
             </p>
             <button
               onClick={fetchShops}

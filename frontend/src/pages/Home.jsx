@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { motion, useInView } from 'framer-motion';
 import {
   MapPinIcon, ArrowRightIcon, BuildingStorefrontIcon,
-  MagnifyingGlassIcon, WrenchScrewdriverIcon, ClockIcon,
+  MagnifyingGlassIcon, ClockIcon,
   ChevronLeftIcon, ChevronRightIcon, CheckBadgeIcon,
   ShoppingCartIcon, CubeTransparentIcon,
 } from '@heroicons/react/24/outline';
@@ -24,8 +24,6 @@ import { productsApi } from '../api/products';
 import { useCart } from '../context/CartContext';
 import toast from 'react-hot-toast';
 import { BUSINESS_CATEGORIES, HOMEPAGE_CATEGORY_GROUPS } from '../utils/constants';
-import { publicCatalogApi } from '../api/publicCatalog';
-import { getDummyShopsWithLocation, getDummyServicesWithLocation, DUMMY_PRODUCTS } from '../utils/dummyData';
 import ProductCard from '../components/product/ProductCard';
 import ServiceCard from '../components/product/ServiceCard';
 
@@ -39,82 +37,22 @@ const getImgUrl = (url) => {
   if (url.startsWith('data:') || url.startsWith('http')) return url;
   return `${API_BASE}${url.startsWith('/') ? '' : '/'}${url}`;
 };
+// Open/closed from the shop's real business hours; null when hours are unknown.
+const DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+const getOpenStatus = (businessHours) => {
+  const now = new Date();
+  const today = businessHours?.[DAYS[now.getDay()]];
+  if (!today) return null;
+  if (today.closed) return false;
+  if (!today.open || !today.close) return null;
+  const minutes = now.getHours() * 60 + now.getMinutes();
+  const toMinutes = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + (m || 0); };
+  return minutes >= toMinutes(today.open) && minutes < toMinutes(today.close);
+};
 const getCategoryLabel = (cat) =>
   BUSINESS_CATEGORIES.find((c) => c.value === cat)?.label || cat || '';
 
-/* ─── Hero slide data ───────────────────────────────────────────── */
-const HERO_SLIDES = [
-  {
-    id: 'shops',
-    badge: 'Partner Shops',
-    titleLine1: 'Everything You Need,',
-    titleLine2: 'Near You',
-    subtitle: 'Groceries, electronics, fashion and more — from shops right around the corner.',
-    cta: 'Explore All Shops',
-    link: '/shops',
-    stats: ['500+ Shops', '10 Categories', 'Same-day Delivery'],
-    bg1: '#1e1e1e',
-    bg2: '#2e2e2e',
-    glow1: '#f97316',
-    glow2: '#ea580c',
-    accent: '#f97316',
-    btnFrom: '#f97316',
-    btnTo: '#c2410c',
-    icons: [
-      { Icon: FaCartShopping, color: '#34d399', label: 'Essentials' },
-      { Icon: FaMicrochip,    color: '#60a5fa', label: 'Electronics' },
-      { Icon: FaShirt,        color: '#c084fc', label: 'Fashion' },
-      { Icon: FaUtensils,     color: '#fb923c', label: 'Food' },
-      { Icon: FaHeartPulse,   color: '#f87171', label: 'Health' },
-      { Icon: FaBaby,         color: '#fbbf24', label: 'Baby & Kids' },
-      { Icon: FaScissors,     color: '#e879f9', label: 'Beauty' },
-      { Icon: FaHammer,       color: '#94a3b8', label: 'Hardware' },
-      { Icon: FaBookOpen,     color: '#818cf8', label: 'Books' },
-    ],
-  },
-  {
-    id: 'services',
-    badge: 'Professional Services',
-    titleLine1: 'Trusted Pros,',
-    titleLine2: 'Ready to Book',
-    subtitle: 'Salon, repairs, plumbing, tutoring and more — book skilled professionals instantly.',
-    cta: 'Explore All Services',
-    link: '/services',
-    stats: ['50+ Service Types', '100+ Providers', 'Instant Booking'],
-    bg1: '#1a1a1a',
-    bg2: '#252525',
-    glow1: '#fb923c',
-    glow2: '#f97316',
-    accent: '#fb923c',
-    btnFrom: '#f97316',
-    btnTo: '#c2410c',
-    icons: [
-      { Icon: FaScissors,         color: '#e879f9', label: 'Salon' },
-      { Icon: FaWrench,           color: '#fbbf24', label: 'Repair' },
-      { Icon: FaShirt,            color: '#c084fc', label: 'Tailoring' },
-      { Icon: FaBolt,             color: '#facc15', label: 'Electrical' },
-      { Icon: FaDroplet,          color: '#60a5fa', label: 'Plumbing' },
-      { Icon: FaBroom,            color: '#34d399', label: 'Cleaning' },
-      { Icon: FaBook,             color: '#818cf8', label: 'Tutoring' },
-      { Icon: FaHeartPulse,       color: '#f87171', label: 'Healthcare' },
-      { Icon: FaDumbbell,         color: '#fb923c', label: 'Fitness' },
-    ],
-  },
-];
-
-/* ─── Category gradient map (inline styles) ─────────────────────── */
-const CAT_GRADIENTS = {
-  essentials:         ['#34d399', '#059669'],
-  electronics_mobile: ['#38bdf8', '#2563eb'],
-  fashion_lifestyle:  ['#f472b6', '#db2777'],
-  health_wellness:    ['#2dd4bf', '#0891b2'],
-  baby_kids:          ['#fbbf24', '#f97316'],
-  food_drink:         ['#fb923c', '#ef4444'],
-  beauty_salon:       ['#e879f9', '#9333ea'],
-  books_stationery:   ['#818cf8', '#7c3aed'],
-  home_hardware:      ['#94a3b8', '#475569'],
-  speciality:         ['#a3e635', '#16a34a'],
-};
+/* ─── Category icons ─────────────────────────────────────────────── */
 const CAT_ICONS = {
   essentials: FaCartShopping, electronics_mobile: FaMicrochip,
   fashion_lifestyle: FaShirt, health_wellness: FaHeartPulse,
@@ -135,116 +73,6 @@ const SVC_META = {
   fitness:     { Icon: FaDumbbell,         bg: '#fff7ed', text: '#c2410c', label: 'Fitness' },
   photography: { Icon: FaCamera,           bg: '#ecfdf5', text: '#047857', label: 'Photography' },
   other:       { Icon: FaScrewdriverWrench, bg: '#f8fafc', text: '#475569', label: 'Other' },
-};
-
-/* ─── Product Category List ─────────────────────────────────────── */
-const PRODUCT_CAT_LIST = [
-  { value: 'grocery', label: 'Grocery', Icon: FaCartShopping, color: 'text-emerald-500 bg-emerald-50 border-emerald-100 hover:bg-emerald-100' },
-  { value: 'electronics', label: 'Electronics', Icon: FaMicrochip, color: 'text-blue-500 bg-blue-50 border-blue-100 hover:bg-blue-100' },
-  { value: 'fashion', label: 'Fashion', Icon: FaShirt, color: 'text-purple-500 bg-purple-50 border-purple-100 hover:bg-purple-100' },
-  { value: 'pharmacy', label: 'Pharmacy', Icon: FaHeartPulse, color: 'text-rose-500 bg-rose-50 border-rose-100 hover:bg-rose-100' },
-  { value: 'restaurant', label: 'Food', Icon: FaUtensils, color: 'text-orange-500 bg-orange-50 border-orange-100 hover:bg-orange-100' },
-  { value: 'bakery', label: 'Bakery', Icon: FaBaby, color: 'text-pink-500 bg-pink-50 border-pink-100 hover:bg-pink-100' },
-  { value: 'hardware', label: 'Hardware', Icon: FaHammer, color: 'text-slate-500 bg-slate-50 border-slate-100 hover:bg-slate-100' },
-  { value: 'stationery', label: 'Stationery', Icon: FaBookOpen, color: 'text-indigo-500 bg-indigo-50 border-indigo-100 hover:bg-indigo-100' },
-];
-
-const getCategoryStyles = (name = '') => {
-  const lowerName = name.toLowerCase();
-  
-  if (lowerName.includes('groc') || lowerName.includes('kirana') || lowerName.includes('food') || lowerName.includes('dairy') || lowerName.includes('vegetable') || lowerName.includes('fruit') || lowerName.includes('meat') || lowerName.includes('seafood')) {
-    return {
-      Icon: FaCartShopping,
-      color: 'text-emerald-500 bg-emerald-50 border-emerald-100 hover:bg-emerald-100'
-    };
-  }
-  if (lowerName.includes('elect') || lowerName.includes('mobile') || lowerName.includes('access') || lowerName.includes('phone') || lowerName.includes('computer')) {
-    return {
-      Icon: FaMicrochip,
-      color: 'text-blue-500 bg-blue-50 border-blue-100 hover:bg-blue-100'
-    };
-  }
-  if (lowerName.includes('fashion') || lowerName.includes('cloth') || lowerName.includes('wear') || lowerName.includes('textile') || lowerName.includes('shoe') || lowerName.includes('footwear') || lowerName.includes('jewel')) {
-    return {
-      Icon: FaShirt,
-      color: 'text-purple-500 bg-purple-50 border-purple-100 hover:bg-purple-100'
-    };
-  }
-  if (lowerName.includes('pharm') || lowerName.includes('med') || lowerName.includes('health') || lowerName.includes('wellness') || lowerName.includes('ayur')) {
-    return {
-      Icon: FaHeartPulse,
-      color: 'text-rose-500 bg-rose-50 border-rose-100 hover:bg-rose-100'
-    };
-  }
-  if (lowerName.includes('rest') || lowerName.includes('bakery') || lowerName.includes('sweet') || lowerName.includes('dhaba') || lowerName.includes('cafe')) {
-    return {
-      Icon: FaUtensils,
-      color: 'text-orange-500 bg-orange-50 border-orange-100 hover:bg-orange-100'
-    };
-  }
-  if (lowerName.includes('station') || lowerName.includes('book') || lowerName.includes('study') || lowerName.includes('paper')) {
-    return {
-      Icon: FaBookOpen,
-      color: 'text-indigo-500 bg-indigo-50 border-indigo-100 hover:bg-indigo-100'
-    };
-  }
-  if (lowerName.includes('hard') || lowerName.includes('tool') || lowerName.includes('furn') || lowerName.includes('home') || lowerName.includes('build')) {
-    return {
-      Icon: FaHammer,
-      color: 'text-slate-500 bg-slate-50 border-slate-100 hover:bg-slate-100'
-    };
-  }
-  if (lowerName.includes('baby') || lowerName.includes('kid') || lowerName.includes('toy')) {
-    return {
-      Icon: FaBaby,
-      color: 'text-pink-500 bg-pink-50 border-pink-100 hover:bg-pink-100'
-    };
-  }
-  if (lowerName.includes('salon') || lowerName.includes('beauty') || lowerName.includes('groom')) {
-    return {
-      Icon: FaScissors,
-      color: 'text-fuchsia-500 bg-fuchsia-50 border-fuchsia-100 hover:bg-fuchsia-100'
-    };
-  }
-  return {
-    Icon: FaBagShopping,
-    color: 'text-secondary-500 bg-secondary-50 border-secondary-100 hover:bg-secondary-100'
-  };
-};
-
-const CountdownTimer = () => {
-  const [timeLeft, setTimeLeft] = useState({ hours: 0, minutes: 0, seconds: 0 });
-
-  useEffect(() => {
-    const calculateTimeLeft = () => {
-      const now = new Date();
-      const midnight = new Date();
-      midnight.setHours(24, 0, 0, 0);
-      const diff = midnight - now;
-
-      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-      const minutes = Math.floor((diff / 1000 / 60) % 60);
-      const seconds = Math.floor((diff / 1000) % 60);
-
-      setTimeLeft({ hours, minutes, seconds });
-    };
-
-    calculateTimeLeft();
-    const interval = setInterval(calculateTimeLeft, 1000);
-    return () => clearInterval(interval);
-  }, []);
-
-  const format = (num) => String(num).padStart(2, '0');
-
-  return (
-    <div className="flex items-center gap-1.5 font-mono text-sm font-bold">
-      <span className="bg-rose-500 text-white px-2.5 py-1 rounded-lg shadow-sm">{format(timeLeft.hours)}</span>
-      <span className="text-rose-500 font-extrabold">:</span>
-      <span className="bg-rose-500 text-white px-2.5 py-1 rounded-lg shadow-sm">{format(timeLeft.minutes)}</span>
-      <span className="text-rose-500 font-extrabold">:</span>
-      <span className="bg-rose-500 text-white px-2.5 py-1 rounded-lg shadow-sm">{format(timeLeft.seconds)}</span>
-    </div>
-  );
 };
 
 /* ─── Reveal ────────────────────────────────────────────────────── */
@@ -380,7 +208,7 @@ const PosterSlider = ({ slides, navigate }) => {
 };
 
 /* ─── HScroll (horizontal scroll row) ──────────────────────────── */
-const HScroll = ({ children, loading, skeletonCount = 6, emptyMsg }) => {
+const HScroll = ({ children, loading, skeletonCount = 6, emptyMsg, error, onRetry }) => {
   const ref = useRef(null);
   const scroll = (d) => ref.current?.scrollBy({ left: d * 420, behavior: 'smooth' });
   if (loading) return (
@@ -388,6 +216,16 @@ const HScroll = ({ children, loading, skeletonCount = 6, emptyMsg }) => {
       {Array.from({ length: skeletonCount }).map((_, i) => (
         <div key={i} className="flex-shrink-0 w-44 h-48 rounded-2xl animate-pulse bg-secondary-100 border border-secondary-100" />
       ))}
+    </div>
+  );
+  if (error) return (
+    <div className="py-10 text-center rounded-2xl bg-secondary-50 border border-secondary-100">
+      <p className="text-secondary-500 text-sm font-medium">{error}</p>
+      {onRetry && (
+        <button onClick={onRetry} className="mt-3 px-4 py-2 rounded-xl bg-primary-600 text-white text-xs font-bold hover:bg-primary-700 transition-colors">
+          Try again
+        </button>
+      )}
     </div>
   );
   const items = React.Children.toArray(children).filter(Boolean);
@@ -411,84 +249,6 @@ const HScroll = ({ children, loading, skeletonCount = 6, emptyMsg }) => {
   );
 };
 
-/* ─── Shop card ─────────────────────────────────────────────────── */
-const ShopCard = ({ shop, navigate }) => (
-  <motion.div whileHover={{ y: -5 }} transition={{ duration: 0.22 }}
-    className="flex-shrink-0 w-44 bg-white rounded-2xl overflow-hidden border border-secondary-100 shadow-[0_2px_12px_rgba(0,0,0,0.06)] hover:shadow-[0_12px_32px_rgba(0,0,0,0.12)] transition-shadow duration-300 cursor-pointer group"
-    onClick={() => navigate(`/shops/${shop._id}`)}>
-    <div className="relative h-28 overflow-hidden bg-secondary-100">
-      <img src={getImgUrl(shop.images?.[0]?.url)} alt={shop.name}
-        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-        onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }} />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/65 to-transparent" />
-      {shop.distance != null && (
-        <span className="absolute top-2 right-2 bg-white/90 text-secondary-700 text-[10px] font-bold px-1.5 py-0.5 rounded-full flex items-center gap-0.5 shadow-sm">
-          <MapPinIcon className="h-2.5 w-2.5 text-primary-500" />{shop.distance} km
-        </span>
-      )}
-      {shop.rating > 0 && (
-        <span className="absolute bottom-2 left-2 bg-black/50 backdrop-blur-sm px-1.5 py-0.5 rounded-full flex items-center gap-0.5">
-          <StarSolid className="h-2.5 w-2.5 text-amber-400" />
-          <span className="text-white text-[10px] font-bold">{shop.rating.toFixed(1)}</span>
-        </span>
-      )}
-      {shop.isDeliveryAvailable && (
-        <span className="absolute bottom-2 right-2 bg-emerald-500/85 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full flex items-center gap-0.5">
-          <FaTruck size={7} /> Del
-        </span>
-      )}
-    </div>
-    <div className="p-2.5">
-      <h3 className="font-bold text-[13px] text-secondary-900 truncate group-hover:text-primary-600 transition-colors">{shop.name}</h3>
-      <p className="text-secondary-400 text-[11px] mt-0.5 truncate">{getCategoryLabel(shop.businessCategory)}</p>
-    </div>
-  </motion.div>
-);
-
-const SvcCard = ({ service, navigate }) => {
-  const meta = SVC_META[service.categoryDetails?.icon || service.category] || SVC_META.other;
-  const ep = service.discountPrice && service.discountPrice < service.basePrice
-    ? service.discountPrice : service.basePrice;
-  return (
-    <motion.div whileHover={{ y: -5 }} transition={{ duration: 0.22 }}
-      className="flex-shrink-0 w-44 bg-white rounded-2xl overflow-hidden border border-secondary-100 shadow-[0_2px_12px_rgba(0,0,0,0.06)] hover:shadow-[0_12px_32px_rgba(0,0,0,0.12)] transition-shadow duration-300 cursor-pointer group"
-      onClick={() => navigate(`/services/${service._id}`)}>
-      <div className="relative h-28 overflow-hidden" style={{ backgroundColor: meta.bg }}>
-        {service.images?.[0]?.url ? (
-          <img src={service.images[0].url} alt={service.name}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-            onError={(e) => { e.target.onerror = null; }} />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center" style={{ color: meta.text, opacity: 0.3 }}>
-            <meta.Icon size={44} />
-          </div>
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/55 to-transparent" />
-        {service.rating > 0 && (
-          <span className="absolute bottom-2 left-2 bg-black/50 backdrop-blur-sm px-1.5 py-0.5 rounded-full flex items-center gap-0.5">
-            <StarSolid className="h-2.5 w-2.5 text-amber-400" />
-            <span className="text-white text-[10px] font-bold">{service.rating.toFixed(1)}</span>
-          </span>
-        )}
-        {service.discountPrice && service.discountPrice < service.basePrice && (
-          <span className="absolute top-2 right-2 bg-green-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full">
-            {Math.round(((service.basePrice - service.discountPrice) / service.basePrice) * 100)}% OFF
-          </span>
-        )}
-      </div>
-      <div className="p-2.5">
-        <h3 className="font-bold text-[13px] text-secondary-900 truncate group-hover:text-primary-600 transition-colors">{service.name}</h3>
-        <div className="flex items-center justify-between mt-0.5">
-          <span className="text-secondary-400 text-[11px] flex items-center gap-0.5">
-            <ClockIcon className="h-3 w-3" />{service.durationMinutes}m
-          </span>
-          <span className="text-primary-600 font-extrabold text-[12px]">₹{ep?.toLocaleString('en-IN')}</span>
-        </div>
-      </div>
-    </motion.div>
-  );
-};
-
 
 /* ════════════════════════════════════════════════════════════════
    HOME PAGE
@@ -502,13 +262,14 @@ export default function Home() {
   const [popularProducts, setPopularProducts] = useState([]);
   const [allShops, setAllShops]         = useState([]);
   const [services, setServices]   = useState([]);
-  const [serviceCategories, setServiceCategories] = useState([]);
-  const [popularProductsL, setPopularProductsL] = useState(false);
+  const [popularProductsL, setPopularProductsL] = useState(true);
   const [allShopsL, setAllShopsL]       = useState(true);
   const [svcsL, setSvcsL]         = useState(true);
-  const [featuredProducts, setFeaturedProducts] = useState([]);
-  const [productsLoading, setProductsLoading] = useState(false);
-  const [dealProducts, setDealProducts] = useState([]);
+  const [popularError, setPopularError] = useState(null);
+  const [shopsError, setShopsError] = useState(null);
+  const [svcsError, setSvcsError] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const retry = () => setReloadKey((k) => k + 1);
 
   // Dynamic slides for the posters slider from the database shops and services
   const sliderSlides = React.useMemo(() => {
@@ -579,86 +340,59 @@ export default function Home() {
       .filter((g) => g.count >= 1);
   }, [allShops]);
 
-  useEffect(() => {
-    const discounted = featuredProducts.filter(p => p.mrp > p.price);
-    if (discounted.length === 0) {
-      setDealProducts(featuredProducts.slice(0, 4));
-    } else {
-      setDealProducts(discounted.slice(0, 5));
-    }
-  }, [featuredProducts]);
-
   const handleAddToCart = (product) => {
     if (!requireCustomer('Please login to add items to your cart')) return;
     addToCart(product, product.shop?._id || product.shop);
     toast.success(`${product.name} added to cart!`);
   };
 
+  // Everything below comes from the backend only — no sample/fallback data.
+  // The shop search API requires coordinates, so without a user location we query
+  // from a reference point with a radius covering the whole country (platform-wide
+  // results; distances are not shown in that case).
   useEffect(() => {
-    const queryCoords = location || { lat: 28.6139, lng: 77.2090 };
-    const radius = location ? 15 : 10000;
+    const params = location
+      ? { lat: location.lat, lng: location.lng, radius: 15 }
+      : { lat: 22.9734, lng: 78.6569, radius: 5000 };
 
-    // Fetch popular products
     setPopularProductsL(true);
-    productsApi.getTrending({ lat: queryCoords.lat, lng: queryCoords.lng, radius, limit: 12 })
+    setPopularError(null);
+    productsApi.getTrending({ ...params, limit: 12 })
       .then((r) => {
         const trendingItems = (location && r.data?.area?.length > 0)
           ? r.data.area
           : (r.data?.platform || []);
-        setPopularProducts([...trendingItems, ...DUMMY_PRODUCTS]);
+        setPopularProducts(trendingItems);
       })
       .catch(() => {
-        setPopularProducts(DUMMY_PRODUCTS);
+        setPopularProducts([]);
+        setPopularError('Could not load popular products.');
       })
       .finally(() => setPopularProductsL(false));
 
-    // Fetch general shops/partners sorted by rating
     setAllShopsL(true);
-    const dummyShopsList = getDummyShopsWithLocation(location || { lat: 28.6139, lng: 77.2090 });
-    shopsApi.searchNearbyShops({ lat: queryCoords.lat, lng: queryCoords.lng, radius, sortBy: 'rating', limit: 12 })
-      .then((r) => setAllShops([...(r.data?.shops || []), ...dummyShopsList]))
+    setShopsError(null);
+    shopsApi.searchNearbyShops({ ...params, sortBy: 'rating', limit: 12 })
+      .then((r) => setAllShops(r.data?.shops || []))
       .catch(() => {
-        setAllShops(dummyShopsList);
+        setAllShops([]);
+        setShopsError('Could not load shops.');
       })
       .finally(() => setAllShopsL(false));
-  }, [location]);
+  }, [location, reloadKey]);
 
   useEffect(() => {
-    const dummySvcList = getDummyServicesWithLocation(location || { lat: 28.6139, lng: 77.2090 });
-    Promise.all([
-      servicesApi.getAllServices({ limit: 12, isActive: true }).catch(() => ({ data: { services: [] } })),
-      servicesApi.getCategories().catch(() => ({ data: { categories: [] } }))
-    ])
-      .then(([svcRes, catRes]) => {
-        setServices([...(svcRes.data?.services || []), ...dummySvcList]);
-        setServiceCategories(catRes.data?.categories || []);
-      })
+    setSvcsL(true);
+    setSvcsError(null);
+    servicesApi.getAllServices({ limit: 12, isActive: true })
+      .then((r) => setServices(r.data?.services || []))
       .catch(() => {
-        setServices(dummySvcList);
+        setServices([]);
+        setSvcsError('Could not load services.');
       })
       .finally(() => setSvcsL(false));
-  }, [location]);
+  }, [location, reloadKey]);
 
-  useEffect(() => {
-    setProductsLoading(true);
-    const apiCall = location ? productsApi.searchProducts : productsApi.getAllProducts;
-    const params = location
-      ? { lat: location.lat, lng: location.lng, radius: 10, limit: 10 }
-      : { limit: 10 };
-
-    apiCall(params)
-      .then((res) => {
-        setFeaturedProducts(res.data?.products || []);
-      })
-      .catch((err) => {
-        console.error('Failed to fetch featured products', err);
-      })
-      .finally(() => {
-        setProductsLoading(false);
-      });
-  }, [location]);
-
-  // Cleaned up shoes products effect as the Shoes row section is removed
 
   return (
     <div className="min-h-screen bg-slate-50/50 pb-12">
@@ -741,9 +475,11 @@ export default function Home() {
         </section>
 
         {/* ─── SECTION 2: POSTERS CAROUSEL ─────────────────────────── */}
-        <section>
-          <PosterSlider slides={sliderSlides} navigate={navigate} />
-        </section>
+        {(allShopsL || svcsL || sliderSlides.length > 0) && (
+          <section>
+            <PosterSlider slides={sliderSlides} navigate={navigate} />
+          </section>
+        )}
 
         {/* ─── SECTION 3: POPULAR (FAMOUS NEARBY) ────────────────────── */}
         <section>
@@ -760,7 +496,7 @@ export default function Home() {
             </Link>
           </div>
 
-          <HScroll loading={popularProductsL} skeletonCount={5} emptyMsg="No popular products found nearby.">
+          <HScroll loading={popularProductsL} skeletonCount={5} emptyMsg={location ? "No products available near you yet." : "No products available yet."} error={popularError} onRetry={retry}>
             {popularProducts.map((product) => (
               <motion.div key={product._id} whileHover={{ y: -6 }} transition={{ duration: 0.2 }}>
                 <ProductCard
@@ -789,7 +525,7 @@ export default function Home() {
             </Link>
           </div>
 
-          <HScroll loading={allShopsL} skeletonCount={5} emptyMsg="No partner shops found.">
+          <HScroll loading={allShopsL} skeletonCount={5} emptyMsg={location ? "No shops near you yet." : "No shops available yet."} error={shopsError} onRetry={retry}>
             {allShops.map((shop) => {
               const hasImage = Boolean(shop.images?.[0]?.url);
               return (
@@ -849,9 +585,15 @@ export default function Home() {
                       <span className="text-[9px] font-bold text-secondary-400">
                         {shop.isDeliveryAvailable ? 'Delivery' : 'Pickup'}
                       </span>
-                      <span className="text-[9px] font-black text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-md">
-                        Open
-                      </span>
+                      {(() => {
+                        const open = getOpenStatus(shop.businessHours);
+                        if (open === null) return null;
+                        return (
+                          <span className={`text-[9px] font-black px-1.5 py-0.5 rounded-md ${open ? "text-emerald-600 bg-emerald-50" : "text-secondary-500 bg-secondary-100"}`}>
+                            {open ? "Open" : "Closed"}
+                          </span>
+                        );
+                      })()}
                     </div>
                   </div>
                 </motion.div>
@@ -875,7 +617,7 @@ export default function Home() {
             </Link>
           </div>
 
-          <HScroll loading={svcsL} skeletonCount={5} emptyMsg="Services list is loading or empty.">
+          <HScroll loading={svcsL} skeletonCount={5} emptyMsg="No services available yet." error={svcsError} onRetry={retry}>
             {services.map((service) => {
               const meta = SVC_META[service.categoryDetails?.icon || service.category] || SVC_META.other;
               return (
@@ -907,24 +649,6 @@ export default function Home() {
                 </div>
                 <h3 className="font-extrabold text-secondary-900 text-xs mb-1">{title}</h3>
                 <p className="text-secondary-400 text-[11px] leading-relaxed font-medium">{desc}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* ─── SECTION 7: TRUST NUMBERS ────────────────────────────── */}
-        <section className="bg-white p-5 rounded-2xl border border-secondary-100 shadow-xs">
-          <div className="grid grid-cols-2 md:grid-cols-4 divide-y divide-secondary-100 md:divide-y-0 md:divide-x divide-secondary-100">
-            {[
-              { value: '500+', label: 'Partner Shops', Icon: BuildingStorefrontIcon },
-              { value: '50+', label: 'Service Categories', Icon: WrenchScrewdriverIcon },
-              { value: '10+', label: 'Cities Covered', Icon: MapPinIcon },
-              { value: '100%', label: 'Verified Partners', Icon: CheckBadgeIcon },
-            ].map(({ value, label, Icon }, i) => (
-              <div key={label} className="flex flex-col items-center gap-1 py-4 px-6 text-center">
-                <Icon className="h-5 w-5 text-primary-500 mb-0.5" />
-                <span className="text-xl font-black text-secondary-900">{value}</span>
-                <span className="text-secondary-400 text-[9px] font-black uppercase tracking-wider">{label}</span>
               </div>
             ))}
           </div>

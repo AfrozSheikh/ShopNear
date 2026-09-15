@@ -5,8 +5,6 @@ import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import {
   EnvelopeIcon,
-  PhoneIcon,
-  ChatBubbleLeftEllipsisIcon,
   QuestionMarkCircleIcon,
   BuildingStorefrontIcon,
   ShoppingBagIcon,
@@ -37,7 +35,7 @@ const TABS = [
 const tabFAQs = {
   general: [
     { q: 'What is Buyntra?', a: 'Buyntra connects customers with offline shops. You can discover nearby stores, check real-time stock, and order online or visit in person.' },
-    { q: 'Which cities is Buyntra available in?', a: 'Currently live in Bangalore, Mumbai, and Pune. More cities are actively being onboarded — check back soon!' },
+    { q: 'Which cities is Buyntra available in?', a: 'Buyntra is available wherever partner shops have joined. Share your location on the home page to see the shops near you.' },
     { q: 'Is Buyntra free for customers?', a: 'Yes, completely free. No platform fees for customers at all.' },
   ],
   orders: [
@@ -87,17 +85,16 @@ const Contact = () => {
   const [submitting, setSubmitting] = useState(false);
   const { register, handleSubmit, formState: { errors }, reset } = useForm();
 
-  const onSubmit = async (data) => {
-    try {
-      setSubmitting(true);
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      toast.success("Message sent! We'll get back to you soon.");
-      reset();
-    } catch {
-      toast.error('Failed to send message. Please try again.');
-    } finally {
-      setSubmitting(false);
-    }
+  // There is no contact-form API, so the message is handed to the user's email app
+  // addressed to support. Nothing is reported as "sent" unless it actually is.
+  const onSubmit = (data) => {
+    setSubmitting(true);
+    const subject = encodeURIComponent(`[${data.subject}] Message from ${data.name}`);
+    const body = encodeURIComponent(`${data.message}\n\nName: ${data.name}\nContact: ${data.contact}`);
+    window.location.href = `mailto:support@buyntra.in?subject=${subject}&body=${body}`;
+    toast.success('Opening your email app. Send the email to reach our support team.');
+    reset();
+    setSubmitting(false);
   };
 
   return (
@@ -162,18 +159,8 @@ const Contact = () => {
          ═══════════════════════════════════════════════════════════ */}
       <section className="py-16 bg-white">
         <div className="container-custom">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-4xl mx-auto">
+          <div className="grid grid-cols-1 gap-6 max-w-sm mx-auto">
             {[
-              {
-                icon: ChatBubbleLeftEllipsisIcon,
-                title: 'WhatsApp Us',
-                desc: 'Fastest way to reach us',
-                action: 'https://wa.me/919876543210',
-                actionLabel: 'Chat on WhatsApp',
-                gradient: 'from-green-400 to-emerald-500',
-                hoverBorder: 'hover:border-emerald-200',
-                hoverShadow: 'hover:shadow-emerald-100',
-              },
               {
                 icon: EnvelopeIcon,
                 title: 'Email Support',
@@ -183,16 +170,6 @@ const Contact = () => {
                 gradient: 'from-primary-400 to-primary-500',
                 hoverBorder: 'hover:border-primary-200',
                 hoverShadow: 'hover:shadow-blue-100',
-              },
-              {
-                icon: PhoneIcon,
-                title: 'Call Us',
-                desc: '+91 98765 43210\nMon–Sat, 9am–6pm',
-                action: 'tel:+919876543210',
-                actionLabel: 'Call Now',
-                gradient: 'from-primary-400 to-pink-500',
-                hoverBorder: 'hover:border-primary-200',
-                hoverShadow: 'hover:shadow-purple-100',
               },
             ].map((card, i) => (
               <Reveal key={i} delay={i * 0.1}>
@@ -376,15 +353,7 @@ const Contact = () => {
                 <FaGlobe size={28} />
               </div>
               <h3 className="text-xl font-extrabold text-secondary-900 mb-2">We're a remote-first team</h3>
-              <p className="text-secondary-500 text-sm leading-relaxed mb-6">Our team works across India — Bangalore, Mumbai, Hyderabad. We don't have a single office, but we're always reachable.</p>
-              <div className="flex flex-wrap justify-center gap-3">
-                {['Bangalore', 'Mumbai', 'Hyderabad'].map((city, i) => (
-                  <span key={i} className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-full bg-white border border-secondary-100 text-sm font-medium text-secondary-600 shadow-sm">
-                    <MapPinIcon className="h-3.5 w-3.5 text-primary-500" />
-                    <span>{city}</span>
-                  </span>
-                ))}
-              </div>
+              <p className="text-secondary-500 text-sm leading-relaxed mb-6">Our team works remotely across India. We don't have a single office, but we're always reachable at support@buyntra.in.</p>
             </div>
           </Reveal>
         </div>

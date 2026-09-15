@@ -82,7 +82,7 @@ export const getMyShops = catchAsync(async (req, res, next) => {
 });
 
 export const getShop = catchAsync(async (req, res, next) => {
-  const shop = await ShopService.getShopById(req.params.id, true);
+  const shop = await ShopService.getShopById(req.params.id);
 
   res.status(200).json({
     status: 'success',

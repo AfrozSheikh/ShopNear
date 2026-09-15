@@ -22,7 +22,6 @@ import { servicesApi } from '../../api/services';
 import { shopsApi } from '../../api/shops';
 import RadiusSelector from '../../components/RadiusSelector';
 import toast from 'react-hot-toast';
-import { getDummyServicesWithLocation } from '../../utils/dummyData';
 
 /* ─── Constants ─────────────────────────────────────────────── */
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
@@ -485,7 +484,6 @@ const AllServices = () => {
   const [searchInput, setSearchInput] = useState('');
 
   const fetchServices = async () => {
-    const dummySvcs = getDummyServicesWithLocation(location || { lat: 28.6139, lng: 77.2090 });
     try {
       setLoading(true);
       setFetchError(false);
@@ -493,11 +491,11 @@ const AllServices = () => {
         limit: 100,
         isActive: true,
       });
-      setAllServices([...(res.data?.services || []), ...dummySvcs]);
+      setAllServices(res.data?.services || []);
     } catch {
       setFetchError(true);
       toast.error('Failed to load services. Please try again.');
-      setAllServices(dummySvcs);
+      setAllServices([]);
     } finally {
       setLoading(false);
     }
@@ -589,15 +587,25 @@ const AllServices = () => {
   );
 
   const categoryGroups = useMemo(() => {
-    return CAT_PILLS.map((pill) => {
-      const groupServices = filteredServices
-        .filter((s) => s.category === pill.value || s.categoryDetails?.slug === pill.value)
-        .slice(0, 14);
-      return {
-        ...pill,
-        services: groupServices,
-      };
-    }).filter((g) => g.services.length >= 1);
+    const inPill = (s, value) => s.category === value || s.categoryDetails?.slug === value;
+    const groups = CAT_PILLS.map((pill) => ({
+      ...pill,
+      services: filteredServices.filter((s) => inPill(s, pill.value)).slice(0, 14),
+    }));
+    // Real services whose category isn't one of the styled pills still get listed.
+    const ungrouped = filteredServices.filter((s) => !CAT_PILLS.some((p) => inPill(s, p.value)));
+    if (ungrouped.length) {
+      const other = SVC_META.other;
+      groups.push({
+        value: 'other',
+        label: 'Other Services',
+        Icon: other.Icon,
+        bg: other.bgBadge,
+        text: other.text,
+        services: ungrouped.slice(0, 14),
+      });
+    }
+    return groups.filter((g) => g.services.length >= 1);
   }, [filteredServices]);
 
   return (
@@ -719,19 +727,21 @@ const AllServices = () => {
       )}
 
       {/* ══ EMPTY / ERROR STATES ══ */}
-      {location && !loading && (fetchError || (!fetchError && filteredServices.length === 0)) && (
+      {!loading && (fetchError || filteredServices.length === 0) && (
         <section className="py-16 container-custom">
           <div className="max-w-sm mx-auto text-center">
             <div className="w-16 h-16 rounded-2xl bg-secondary-50 border border-secondary-100 flex items-center justify-center mx-auto mb-5">
               <WrenchScrewdriverIcon className="h-8 w-8 text-secondary-300" />
             </div>
             <h2 className="text-xl font-extrabold text-secondary-900 mb-2">
-              {fetchError ? 'Could not load services' : 'No services found nearby'}
+              {fetchError ? 'Could not load services' : location ? 'No services found nearby' : 'No services available yet'}
             </h2>
             <p className="text-secondary-500 text-sm mb-6">
               {fetchError
                 ? 'There was a problem reaching the server. Check your connection and try again.'
-                : `No services found within ${searchRadius} km of your location. Try expanding the search radius or clearing search.`}
+                : location
+                  ? `No services found within ${searchRadius} km of your location. Try expanding the search radius or clearing search.`
+                  : 'No services match right now. Please check back soon.'}
             </p>
             {search && (
               <button

@@ -92,9 +92,23 @@ export const getAllProducts = catchAsync(async (req, res, next) => {
         'shop.status': 'approved',
       },
     },
+    // Strip the inventory doc and any private shop / internal fields before the
+    // response. Shop owners' government ID, GST, contact-owner id and internal
+    // audit fields must never reach a public product listing.
     {
       $project: {
         inventory: 0,
+        createdBy: 0,
+        updatedBy: 0,
+        'meta.inventoryId': 0,
+        'shop.governmentId': 0,
+        'shop.gstNumber': 0,
+        'shop.owner': 0,
+        'shop.verifiedBy': 0,
+        'shop.statusReason': 0,
+        'shop.meta': 0,
+        'shop.bookingSettings': 0,
+        'shop.__v': 0,
       },
     },
     { $sort: { [sortBy]: parseInt(sortOrder) } },

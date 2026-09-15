@@ -117,9 +117,9 @@ const About = () => {
             className="flex flex-wrap justify-center gap-6 mt-10"
           >
             {[
-              { icon: CheckBadgeIcon, color: 'text-emerald-400', text: '1,200+ Verified Shops' },
-              { icon: CubeIcon, color: 'text-primary-400', text: '25,000+ Products' },
-              { icon: MapPinIcon, color: 'text-amber-400', text: '12+ Cities' },
+              { icon: CheckBadgeIcon, color: 'text-emerald-400', text: 'Verified local shops' },
+              { icon: CubeIcon, color: 'text-primary-400', text: 'Real-time stock' },
+              { icon: MapPinIcon, color: 'text-amber-400', text: 'Shops near you' },
             ].map((stat, i) => (
               <span key={i} className="flex items-center space-x-2 text-white/50 text-sm">
                 <stat.icon className={`h-4 w-4 ${stat.color}`} />
@@ -173,7 +173,7 @@ const About = () => {
                   {[
                     'Every shop gets an online storefront in minutes',
                     'Real-time inventory so customers know before they go',
-                    'Fast delivery in 30–60 mins from nearby shops',
+                    'Delivery or pickup from nearby shops',
                     'Shop owners get orders, analytics & tools to grow',
                   ].map((item, i) => (
                     <li key={i} className="flex items-start space-x-3">

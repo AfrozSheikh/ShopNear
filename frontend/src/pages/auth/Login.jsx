@@ -109,9 +109,9 @@ const Login = () => {
             {/* Stats */}
             <div className="flex space-x-8 mt-12">
               {[
-                { value: '500+', label: 'Nearby Shops' },
-                { value: '10K+', label: 'Products' },
-                { value: '3', label: 'Cities' },
+                { value: 'Local', label: 'Shops near you' },
+                { value: 'Live', label: 'Stock updates' },
+                { value: 'Fast', label: 'Pickup & delivery' },
               ].map((stat) => (
                 <div key={stat.label}>
                   <p className="text-2xl font-bold text-white">{stat.value}</p>

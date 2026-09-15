@@ -26,9 +26,11 @@ const app = express();
 // Trust proxy - required for rate limiting behind reverse proxy
 app.set('trust proxy', 1);
 
-// Body parser, reading data from body into req.body
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+// Body parser, reading data from body into req.body. A small default keeps most
+// routes cheap; the routes that legitimately accept base64 images (shop/catalog
+// image uploads) go through multipart/multer with its own limits, not JSON.
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
 // Data sanitization against NoSQL query injection
 app.use(mongoSanitize());
@@ -36,12 +38,41 @@ app.use(mongoSanitize());
 // Data sanitization against XSS
 app.use(xss());
 
+// Protect against HTTP parameter pollution: ?status=a&status=b arrives as an
+// array and can break query logic (e.g. turn a string filter into an array).
+// Collapse duplicated query params to their last value.
+app.use((req, res, next) => {
+  if (req.query) {
+    for (const key of Object.keys(req.query)) {
+      if (Array.isArray(req.query[key])) req.query[key] = req.query[key][req.query[key].length - 1];
+    }
+  }
+  next();
+});
+
 // Compression middleware
 app.use(compression());
 
-// Enable CORS — allow all origins
+// Enable CORS — restrict to known frontend origins. Extra origins can be added
+// via the ALLOWED_ORIGINS env var (comma-separated) without a code change.
+const defaultOrigins =
+  process.env.NODE_ENV === 'production'
+    ? ['https://www.buyntra.in', 'https://buyntra.in']
+    : ['http://localhost:5173', 'http://127.0.0.1:5173'];
+const allowedOrigins = [
+  ...defaultOrigins,
+  ...(process.env.ALLOWED_ORIGINS || '')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean),
+];
 const corsOptions = {
-  origin: '*',
+  origin: (origin, callback) => {
+    // Allow non-browser clients (no Origin header) and whitelisted origins.
+    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+    return callback(new AppError('Not allowed by CORS', 403));
+  },
+  credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
   optionsSuccessStatus: 200,
@@ -67,12 +98,14 @@ app.use((req, res, next) => {
 });
 
 
-// Apply rate limiting
-// app.use('/api/v1/auth', rateLimiters.auth);
-// app.use('/api/v1/search', rateLimiters.search);
-// app.use('/api/v1/orders', rateLimiters.order);
-// app.use('/api/v1/admin', rateLimiters.admin);
-// app.use('/api/v1', rateLimiters.api);
+// Apply rate limiting. The strict per-account auth/OTP limiters are applied
+// inside authRoutes on the sensitive endpoints only, so /auth/me and
+// /auth/refresh-token are not throttled by the login limiter.
+app.use('/api/v1/search', rateLimiters.search);
+app.use('/api/v1/orders', rateLimiters.order);
+app.use('/api/v1/admin', rateLimiters.admin);
+app.use('/api/v1', rateLimiters.api);
+app.use('/api/v2', rateLimiters.api);
 
 // API routes
 app.use('/api/v1', routes);

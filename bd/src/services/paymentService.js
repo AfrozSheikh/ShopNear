@@ -291,7 +291,7 @@ class PaymentService {
   }
 
   // Verify payment
-  async verifyPayment(orderId, paymentId, signature) {
+  async verifyPayment(orderId, paymentId, signature, requesterId = null) {
     const useTransaction = process.env.ENABLE_TRANSACTIONS === 'true';
     const session = useTransaction ? await mongoose.startSession() : null;
     if (session) session.startTransaction();
@@ -304,6 +304,12 @@ class PaymentService {
 
       if (!payment) {
         throw new AppError('Payment not found', 404);
+      }
+
+      // Only the customer who owns this payment may confirm it. This blocks an
+      // attacker from replaying another user's order id to force a state change.
+      if (requesterId && payment.user?.toString() !== requesterId.toString()) {
+        throw new AppError('You are not authorized to verify this payment', 403);
       }
 
       if (payment.status === PAYMENT_STATUS.SUCCESS) {
@@ -527,16 +533,34 @@ class PaymentService {
     return payment;
   }
 
-  // Get payment by ID
-  async getPaymentById(paymentId) {
+  // Get payment by ID. `requester` ({ userId, role }) is required so we can
+  // enforce that only the paying customer, the shop that owns the order, or an
+  // admin may read a payment record.
+  async getPaymentById(paymentId, requester = {}) {
     const payment = await Payment.findById(paymentId)
-      .populate('order')
+      .populate({ path: 'order', populate: { path: 'shop', select: 'owner name' } })
       .populate('user', 'fullName email')
       .populate('recordedBy', 'fullName role')
       .lean();
 
     if (!payment) {
       throw new AppError('Payment not found', 404);
+    }
+
+    const { userId, role } = requester;
+    const isAdmin = role === 'admin';
+    const isPayer = userId && payment.user?._id?.toString() === userId.toString();
+    const shopOwnerId = payment.order?.shop?.owner?.toString();
+    const isShopOwner = userId && shopOwnerId && shopOwnerId === userId.toString();
+
+    if (!isAdmin && !isPayer && !isShopOwner) {
+      throw new AppError('You are not authorized to view this payment', 403);
+    }
+
+    // Never expose gateway secrets / raw webhook payloads to API clients.
+    if (payment.gatewayDetails) {
+      delete payment.gatewayDetails.razorpaySignature;
+      delete payment.gatewayDetails.razorpayWebhookData;
     }
 
     return payment;

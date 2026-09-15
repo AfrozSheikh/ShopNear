@@ -1,33 +1,53 @@
 import rateLimit from 'express-rate-limit';
 import logger from '../utils/logger.js';
 
-const createRateLimiter = (windowMs, max, message) => {
+const createRateLimiter = (windowMs, max, message, options = {}) => {
   return rateLimit({
     windowMs,
     max,
     message: { error: message },
     handler: (req, res) => {
-      logger.warn(`Rate limit exceeded for IP: ${req.ip}`);
-      res.status(429).json({ error: message });
+      logger.warn(`Rate limit exceeded for IP: ${req.ip} on ${req.originalUrl}`);
+      res.status(429).json({ status: 'fail', error: message });
     },
     standardHeaders: true,
     legacyHeaders: false,
+    ...options,
   });
+};
+
+// Key sensitive auth attempts by IP + the email in the body, so one attacker
+// cannot spread a brute-force across many accounts from a single IP, and so a
+// shared IP (office/college NAT) does not lock out unrelated users.
+const authKey = (req) => {
+  const email = String(req.body?.email || '').toLowerCase().trim();
+  return `${req.ip}:${email}`;
 };
 
 // Different rate limits for different endpoints
 const rateLimiters = {
-  // Auth endpoints - stricter limits
+  // Login / register - stricter limits, keyed on IP + email
   auth: createRateLimiter(
     15 * 60 * 1000, // 15 minutes
-    5,
-    'Too many login attempts, please try again after 15 minutes'
+    10,
+    'Too many attempts, please try again after 15 minutes',
+    { keyGenerator: authKey }
   ),
 
-  // API endpoints - standard limits
+  // Password reset / OTP verification - very strict, keyed on IP + email.
+  // This is the primary brute-force guard for the 6-digit OTP.
+  otp: createRateLimiter(
+    15 * 60 * 1000, // 15 minutes
+    8,
+    'Too many verification attempts, please try again later',
+    { keyGenerator: authKey }
+  ),
+
+  // API endpoints - generous per-IP ceiling so normal browsing (a page can fire
+  // many calls) is never throttled, while runaway scraping/abuse is still capped.
   api: createRateLimiter(
     60 * 1000, // 1 minute
-    60,
+    300,
     'Too many requests, please try again later'
   ),
 

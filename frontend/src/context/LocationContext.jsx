@@ -29,8 +29,18 @@ const fetchAddressFromCoords = async (lat, lng) => {
 
 export const LocationProvider = ({ children }) => {
   const [location, setLocation] = useState(() => {
-    const saved = localStorage.getItem('userLocation');
-    return saved ? JSON.parse(saved) : null;
+    try {
+      const saved = JSON.parse(localStorage.getItem('userLocation'));
+      // Only trust a saved value shaped like { lat, lng }; anything else (e.g. a
+      // plain address string from an older build) is discarded instead of crashing.
+      if (saved && typeof saved === 'object' && saved.lat != null && saved.lng != null) {
+        return saved;
+      }
+    } catch {
+      // Malformed JSON — fall through and clear it.
+    }
+    localStorage.removeItem('userLocation');
+    return null;
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);

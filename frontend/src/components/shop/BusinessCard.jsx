@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { QRCodeSVG } from 'qrcode.react';
+import { BUSINESS_CATEGORIES } from '../../utils/constants';
 import {
   SparklesIcon,
   CheckBadgeIcon,
@@ -138,7 +139,7 @@ export const downloadVCard = (shop) => {
     : [shop?.address?.street, shop?.address?.city, shop?.address?.state, shop?.address?.pincode]
         .filter(Boolean)
         .join(', ');
-  const shopUrl = window.location.origin + `/shop/${shop?._id || shop?.id}`;
+  const shopUrl = window.location.origin + `/shops/${shop?._id || shop?.id}`;
   const tagline = shop?.description || shop?.tagline || 'Local Commerce Store on Buyntra';
 
   const vCardData = [
@@ -182,21 +183,25 @@ export default function BusinessCard({ shop, themeKey = 'midnightGold', onFlip, 
     }
   };
 
-  const shopName = shop?.name || 'Grand Luxury Store';
-  const category = shop?.category || shop?.businessType || 'Retail & Shopping';
-  const rating = shop?.ratings?.average || shop?.rating || 4.9;
-  const reviewCount = shop?.ratings?.count || shop?.reviewsCount || 128;
-  const isVerified = shop?.isVerified ?? true;
+  // Only the shop's real data is shown; missing fields are hidden, never invented.
+  const shopName = shop?.name || '';
+  const category =
+    BUSINESS_CATEGORIES.find((c) => c.value === shop?.businessCategory)?.label ||
+    shop?.businessCategory ||
+    '';
+  const rating = Number(shop?.rating) || 0;
+  const reviewCount = Number(shop?.totalRatings) || 0;
+  const isVerified = shop?.status === 'approved';
   const address = typeof shop?.address === 'string'
     ? shop.address
-    : [shop?.address?.city, shop?.address?.state].filter(Boolean).join(', ') || 'Main Market, City Center';
+    : [shop?.address?.city, shop?.address?.state].filter(Boolean).join(', ');
   const fullAddress = typeof shop?.address === 'string'
     ? shop.address
-    : [shop?.address?.street, shop?.address?.city, shop?.address?.state, shop?.address?.pincode].filter(Boolean).join(', ') || '123 Commerce Way, Tech District, City';
-  const phone = shop?.phone || shop?.contactNumber || '+91 98765 43210';
-  const email = shop?.email || 'contact@store.buyntra.in';
-  const shopId = shop?._id || shop?.id || 'demo-shop';
-  const profileUrl = `${window.location.origin}/shop/${shopId}`;
+    : [shop?.address?.street, shop?.address?.city, shop?.address?.state, shop?.address?.pincode].filter(Boolean).join(', ');
+  const phone = shop?.contactNumber || shop?.phone || '';
+  const email = shop?.email || '';
+  const shopId = shop?._id || shop?.id || '';
+  const profileUrl = `${window.location.origin}/shops/${shopId}`;
 
   const logoUrl = shop?.logo || shop?.images?.[0] || shop?.coverImage;
 
@@ -240,7 +245,7 @@ export default function BusinessCard({ shop, themeKey = 'midnightGold', onFlip, 
                 }}
               >
                 <SparklesIcon className="w-3.5 h-3.5" />
-                <span>Verified Merchant</span>
+                <span>{isVerified ? 'Verified Merchant' : 'Buyntra Merchant'}</span>
                 {isVerified && <CheckBadgeIcon className="w-4 h-4 ml-0.5" style={{ color: currentTheme.accentColor }} />}
               </div>
 
@@ -285,7 +290,8 @@ export default function BusinessCard({ shop, themeKey = 'midnightGold', onFlip, 
                   {category}
                 </p>
 
-                {/* Rating Stars */}
+                {/* Rating Stars (only when the shop has real ratings) */}
+                {reviewCount > 0 && (
                 <div className="flex items-center space-x-1.5 mt-2">
                   <div className="flex items-center space-x-0.5">
                     {[1, 2, 3, 4, 5].map((s) => (
@@ -305,6 +311,7 @@ export default function BusinessCard({ shop, themeKey = 'midnightGold', onFlip, 
                     ({reviewCount})
                   </span>
                 </div>
+                )}
               </div>
             </div>
 
@@ -385,15 +392,19 @@ export default function BusinessCard({ shop, themeKey = 'midnightGold', onFlip, 
                   <span className="line-clamp-2 leading-tight">{fullAddress}</span>
                 </div>
 
+                {phone && (
                 <div className="flex items-center space-x-2">
                   <PhoneIcon className="w-4 h-4 flex-shrink-0" style={{ color: currentTheme.accentColor }} />
                   <span className="font-semibold text-white truncate">{phone}</span>
                 </div>
+                )}
 
+                {email && (
                 <div className="flex items-center space-x-2">
                   <EnvelopeIcon className="w-4 h-4 flex-shrink-0" style={{ color: currentTheme.accentColor }} />
                   <span className="truncate">{email}</span>
                 </div>
+                )}
               </div>
             </div>
 
