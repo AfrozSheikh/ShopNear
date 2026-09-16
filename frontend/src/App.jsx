@@ -91,6 +91,9 @@ import BookingFlow from './pages/booking/BookingFlow';
 import StandaloneBookingFlow from './pages/booking/StandaloneBookingFlow';
 import MyBookings from './pages/booking/MyBookings';
 
+// Delivery Operations (standalone console, its own chrome)
+import DeliveryDashboard from './pages/delivery/DeliveryDashboard';
+
 // Admin Pages
 import AdminDashboard from './pages/admin/Dashboard';
 import UsersList from './pages/admin/UsersList';
@@ -304,6 +307,15 @@ function App() {
           } />
           <Route path="*" element={<Navigate to="dashboard" replace />} />
         </Route>
+
+        {/* DELIVERY OPERATIONS (standalone — deliberately outside every layout
+            shell, so the console fills the screen and carries no customer or
+            seller navigation) */}
+        <Route path="/delivery-dashboard" element={
+          <ProtectedRoute allowedRoles={['delivery', 'admin']}>
+            <DeliveryDashboard />
+          </ProtectedRoute>
+        } />
 
         {/* PUBLIC & CUSTOMER ROUTES (uses default Layout) */}
         <Route element={<Layout />}>

@@ -8,6 +8,7 @@ const ROLE_HOME_LABEL = {
   [USER_ROLES.CUSTOMER]: 'Continue shopping',
   [USER_ROLES.SHOP_OWNER]: 'Go to Seller Dashboard',
   [USER_ROLES.ADMIN]: 'Go to Admin Panel',
+  [USER_ROLES.DELIVERY]: 'Go to Delivery Dashboard',
 };
 
 // Shown in place (URL preserved) when the account type can't use this page.

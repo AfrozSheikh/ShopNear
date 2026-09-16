@@ -13,7 +13,10 @@
     "format": "prettier --write \"src/**/*.js\"",
     "seed": "node scripts/seedData.js",
     "create-indexes": "node scripts/createIndexes.js",
-    "test-notification": "node scripts/sendTestNotification.js"
+    "test-notification": "node scripts/sendTestNotification.js",
+    "test-email": "node scripts/testEmail.js",
+    "preview-emails": "node scripts/previewEmails.js",
+    "create-delivery-user": "node scripts/createDeliveryUser.js"
   },
   "dependencies": {
     "axios": "^1.6.0",

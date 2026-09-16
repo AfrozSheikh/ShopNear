@@ -294,8 +294,22 @@ shopSchema.pre('validate', function (next) {
 });
 
 // Pre-save middleware to generate full address
+//
+// Built by joining only the parts that are set. Interpolating them directly
+// wrote the literal string "undefined" into the address whenever one was
+// missing — which then showed up verbatim in order emails and invoices.
 shopSchema.pre('save', function (next) {
-  this.address.fullAddress = `${this.address.street}, ${this.address.city}, ${this.address.state} - ${this.address.pincode}, ${this.address.country}`;
+  const { street, city, state, pincode, country } = this.address || {};
+  const locality = [city, state].filter(Boolean).join(', ');
+
+  this.address.fullAddress = [
+    street,
+    pincode ? `${locality} - ${pincode}` : locality,
+    country,
+  ]
+    .filter(Boolean)
+    .join(', ');
+
   next();
 });
 

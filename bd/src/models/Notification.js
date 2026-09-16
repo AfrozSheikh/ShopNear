@@ -46,6 +46,11 @@ const notificationSchema = new mongoose.Schema(
       amount: Number,
       customerName: String,
       itemCount: Number,
+      // Set when the change came from the delivery console rather than the
+      // shop's own dashboard, so the owner can tell who moved their order.
+      previousStatus: String,
+      newStatus: String,
+      source: String,
     },
     read: {
       type: Boolean,

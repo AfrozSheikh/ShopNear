@@ -1,18 +1,20 @@
 import Order from '../models/Order.js';
-import EmailService from './emailService.js';
+import EmailService, { PLATFORM_ALERT_EMAIL } from './emailService.js';
 import NotificationService from './notificationService.js';
 import logger from '../utils/logger.js';
 
 class OrderNotificationService {
+  // Phone numbers and addresses are pulled in for the platform alert, which is
+  // read by someone with no dashboard to look the order up in.
   async getOrderForNotifications(orderId) {
     return Order.findById(orderId)
-      .populate('customer', 'fullName email')
+      .populate('customer', 'fullName email phone')
       .populate({
         path: 'shop',
-        select: 'name email owner',
+        select: 'name email owner contactNumber address',
         populate: {
           path: 'owner',
-          select: 'fullName email',
+          select: 'fullName email phone',
         },
       })
       .lean();
@@ -71,6 +73,19 @@ class OrderNotificationService {
         );
       })
     );
+
+    // Operations copy of every order, regardless of shop. Sits alongside the
+    // other jobs so it inherits the same "once per real order" timing: at
+    // placement for cash and pay-later, at payment verification for online.
+    if (PLATFORM_ALERT_EMAIL) {
+      jobs.push(
+        EmailService.sendPlatformOrderAlertEmail(order, { confirmed }).catch((error) => {
+          logger.error(
+            `[OrderNotificationService] Failed to send platform ${stage} alert for order ${ref}: ${error.message}`
+          );
+        })
+      );
+    }
 
     return jobs;
   }

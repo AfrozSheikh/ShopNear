@@ -2,6 +2,20 @@ export const USER_ROLES = {
   CUSTOMER: 'customer',
   SHOP_OWNER: 'shop_owner',
   ADMIN: 'admin',
+  // Operations staff who move orders through the delivery leg across every
+  // shop. Deliberately cannot accept or reject an order — whether to take a
+  // sale stays with the shop that has to fulfil it.
+  DELIVERY: 'delivery',
+};
+
+// The transitions the delivery console is allowed to drive. Anything outside
+// this map stays with the shop owner, so the two roles cannot fight over the
+// same decision.
+export const DELIVERY_ALLOWED_TRANSITIONS = {
+  accepted: ['preparing'],
+  preparing: ['ready_for_pickup', 'out_for_delivery'],
+  ready_for_pickup: ['completed'],
+  out_for_delivery: ['completed'],
 };
 
 export const BUSINESS_TYPE = {
