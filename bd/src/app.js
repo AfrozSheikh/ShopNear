@@ -53,26 +53,17 @@ app.use((req, res, next) => {
 // Compression middleware
 app.use(compression());
 
-// Enable CORS — restrict to known frontend origins. Extra origins can be added
-// via the ALLOWED_ORIGINS env var (comma-separated) without a code change.
-const defaultOrigins =
-  process.env.NODE_ENV === 'production'
-    ? ['https://www.buyntra.in', 'https://buyntra.in']
-    : ['http://localhost:5173', 'http://127.0.0.1:5173'];
-const allowedOrigins = [
-  ...defaultOrigins,
-  ...(process.env.ALLOWED_ORIGINS || '')
-    .split(',')
-    .map((o) => o.trim())
-    .filter(Boolean),
-];
+// Enable CORS for every origin.
+//
+// `credentials` is deliberately off: the browser refuses the `*` wildcard on a
+// credentialed request, so the two cannot be combined. Nothing here relies on
+// it — authentication is a Bearer token the client reads from localStorage and
+// sets on each request, never a cookie the browser attaches on its own. That
+// is also why the wildcard does not open a CSRF hole: a third-party page can
+// call this API, but it cannot make the browser attach anyone's token.
 const corsOptions = {
-  origin: (origin, callback) => {
-    // Allow non-browser clients (no Origin header) and whitelisted origins.
-    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
-    return callback(new AppError('Not allowed by CORS', 403));
-  },
-  credentials: true,
+  origin: '*',
+  credentials: false,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
   optionsSuccessStatus: 200,

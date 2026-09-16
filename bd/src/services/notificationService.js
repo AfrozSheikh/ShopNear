@@ -1,5 +1,8 @@
 import Notification from '../models/Notification.js';
 import logger from '../utils/logger.js';
+// Absolute links go to real people outside the app, so they must never be
+// built from FRONTEND_URL (localhost in development). See config/appUrl.js.
+import { publicUrl } from '../config/appUrl.js';
 import {
   NOTIFICATION_TYPES,
   NOTIFICATION_CATEGORY,
@@ -7,7 +10,7 @@ import {
   MAX_PAGE_SIZE,
 } from '../config/constants.js';
 
-const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:5173';
+
 
 class NotificationService {
   // Persist a notification for exactly one user. The dashboard polls for these
@@ -72,7 +75,7 @@ class NotificationService {
 
   // Absolute URL variant, for channels that cannot resolve a relative path.
   buildAbsoluteLink(link) {
-    return `${FRONTEND_URL.replace(/\/$/, '')}${link}`;
+    return publicUrl(link);
   }
 
   async list(userId, query = {}) {

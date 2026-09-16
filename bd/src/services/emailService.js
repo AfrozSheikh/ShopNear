@@ -1,10 +1,12 @@
 import nodemailer from 'nodemailer';
 import dotenv from 'dotenv';
 import logger from '../utils/logger.js';
+// Never FRONTEND_URL — that is localhost in development, and these links are
+// read by customers. See config/appUrl.js.
+import { APP_PUBLIC_URL as APP_URL } from '../config/appUrl.js';
 
 dotenv.config();
 
-const APP_URL = (process.env.FRONTEND_URL || 'https://buyntra.in').replace(/\/$/, '');
 const SUPPORT_EMAIL = process.env.EMAIL_REPLY_TO || 'support@buyntra.in';
 
 // Every order on the platform is copied here so operations sees it without

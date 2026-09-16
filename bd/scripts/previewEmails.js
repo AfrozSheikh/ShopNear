@@ -123,6 +123,14 @@ const run = async () => {
     if (!/<title>/.test(mail.html)) {
       problems.push(`${name}: no <title>`);
     }
+    // A localhost link is dead for everyone who receives the mail, and it is
+    // the kind of thing that only shows up once it is already in an inbox.
+    const badLinks = (mail.html.match(/href="[^"]*"/g) || []).filter((href) =>
+      /localhost|127\.0\.0\.1|0\.0\.0\.0|undefined|\/\/\//.test(href)
+    );
+    if (badLinks.length) {
+      problems.push(`${name}: unreachable link(s) ${badLinks.join(', ')}`);
+    }
 
     const subjectLen = mail.subject.length;
     const flag = subjectLen > 78 ? '  <-- subject over 78 chars, will truncate' : '';
