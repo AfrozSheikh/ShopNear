@@ -80,8 +80,8 @@ function ProductDetails() {
     return (
       <div className="min-h-screen bg-secondary-50">
         <div className="container-custom py-8">
-          <div className="bg-white rounded-2xl p-6 animate-pulse">
-            <div className="grid md:grid-cols-2 gap-8">
+          <div className="bg-white rounded-2xl p-4 sm:p-6 animate-pulse">
+            <div className="grid md:grid-cols-2 gap-4 sm:gap-8">
               <div className="aspect-square bg-secondary-200 rounded-2xl" />
               <div className="space-y-4">
                 <div className="h-8 bg-secondary-200 rounded-lg w-3/4" />
@@ -153,7 +153,7 @@ function ProductDetails() {
         <div className="bg-white rounded-2xl shadow-sm border border-secondary-100 overflow-hidden">
           <div className="grid md:grid-cols-2 gap-0">
             {/* Image Gallery */}
-            <div className="p-6 bg-secondary-50">
+            <div className="p-4 sm:p-6 bg-secondary-50">
               <div className="aspect-square rounded-2xl overflow-hidden bg-white border border-secondary-100 relative">
                 <img
                   src={resolveImageUrl(currentImage?.url)}
@@ -199,7 +199,7 @@ function ProductDetails() {
             </div>
 
             {/* Product Info */}
-            <div className="p-6 flex flex-col">
+            <div className="p-4 sm:p-6 flex flex-col">
               {product.category && (
                 <span className="inline-flex items-center px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-bold w-fit mb-3 capitalize">
                   <TagIcon className="h-3 w-3 mr-1" />

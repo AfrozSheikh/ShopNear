@@ -228,7 +228,7 @@ export default function BusinessCard({ shop, themeKey = 'midnightGold', onFlip, 
           }}
         >
           <div
-            className="w-full h-full rounded-[14px] p-6 flex flex-col justify-between relative overflow-hidden"
+            className="w-full h-full rounded-[14px] p-4 sm:p-6 flex flex-col justify-between relative overflow-hidden"
             style={{ background: currentTheme.cardBg }}
           >
             {/* Shimmer Overlay */}
@@ -350,7 +350,7 @@ export default function BusinessCard({ shop, themeKey = 'midnightGold', onFlip, 
           }}
         >
           <div
-            className="w-full h-full rounded-[14px] p-5 flex flex-col justify-between relative overflow-hidden"
+            className="w-full h-full rounded-[14px] p-3.5 sm:p-5 flex flex-col justify-between relative overflow-hidden"
             style={{ background: currentTheme.cardBg }}
           >
             {/* Top Bar: Title & Flip Hint */}

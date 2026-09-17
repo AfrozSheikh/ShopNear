@@ -58,10 +58,10 @@ const ResetPassword = () => {
   if (!token) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-secondary-50 via-white to-primary-50 flex items-center justify-center px-4 py-12">
+    <div className="min-h-screen bg-gradient-to-br from-secondary-50 via-white to-primary-50 flex items-center justify-center px-4 py-8 sm:py-12">
       <div className="w-full max-w-md">
         {/* Logo */}
-        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-center space-x-2 mb-8">
+        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-center space-x-2 mb-5 sm:mb-8">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-lg shadow-primary-500/30">
             <ShoppingBagIcon className="h-6 w-6 text-white" />
           </div>
@@ -71,10 +71,10 @@ const ResetPassword = () => {
         </motion.div>
 
         {/* Card */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-3xl shadow-xl shadow-secondary-200/50 border border-secondary-100 p-8 md:p-10">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-2xl shadow-xl shadow-secondary-200/50 border border-secondary-100 p-3.5 sm:p-5 sm:p-8 md:p-10">
           {!resetSuccess ? (
             <>
-              <div className="text-center mb-8">
+              <div className="text-center mb-5 sm:mb-8">
                 <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary-500 to-primary-500 flex items-center justify-center mx-auto mb-5 shadow-xl shadow-primary-500/25">
                   <ShieldCheckIcon className="h-10 w-10 text-white" />
                 </div>

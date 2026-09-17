@@ -92,7 +92,7 @@ const MyBookings = () => {
   return (
     <div className="min-h-screen bg-secondary-50">
       {/* ══ NAV BACK ══ */}
-      <div className="bg-white border-b border-secondary-100 mb-8">
+      <div className="bg-white border-b border-secondary-100 mb-5 sm:mb-8">
         <div className="container-custom">
           <div className="flex items-center gap-3 py-3">
             <Link to="/" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 transition-all">
@@ -107,7 +107,7 @@ const MyBookings = () => {
 
       <div className="py-8 px-4">
       <div className="max-w-2xl mx-auto">
-        <div className="mb-8">
+        <div className="mb-5 sm:mb-8">
           <h1 className="text-2xl font-bold text-secondary-900">My Bookings</h1>
           <p className="text-secondary-500 text-sm mt-1">Track and manage your service bookings</p>
         </div>
@@ -154,7 +154,7 @@ const MyBookings = () => {
                   key={apt._id}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="bg-white rounded-2xl border border-secondary-100 p-5 shadow-sm"
+                  className="bg-white rounded-2xl border border-secondary-100 p-3.5 sm:p-5 shadow-sm"
                 >
                   {/* Status + ID */}
                   <div className="flex items-center justify-between mb-3">
@@ -247,7 +247,7 @@ const MyBookings = () => {
               animate={{ scale: 1 }}
               exit={{ scale: 0.95 }}
               onClick={(e) => e.stopPropagation()}
-              className="bg-white rounded-3xl p-8 max-w-sm w-full shadow-2xl"
+              className="bg-white rounded-2xl p-3.5 sm:p-5 sm:p-8 max-w-sm w-full shadow-2xl"
             >
               <h3 className="text-xl font-bold text-secondary-900 mb-1">Rate Service</h3>
               <p className="text-sm text-secondary-500 mb-6">{ratingModal.serviceName}</p>

@@ -33,12 +33,12 @@ const OrderConfirmation = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-secondary-50 py-12">
+      <div className="min-h-screen bg-secondary-50 py-8 sm:py-12">
         <div className="container-custom max-w-3xl">
-          <div className="animate-pulse space-y-6">
+          <div className="animate-pulse space-y-4 sm:space-y-6">
             <div className="mx-auto h-16 w-16 rounded-full bg-secondary-200" />
             <div className="mx-auto h-8 w-64 rounded bg-secondary-200" />
-            <div className="h-72 rounded-3xl bg-secondary-200" />
+            <div className="h-72 rounded-2xl bg-secondary-200" />
           </div>
         </div>
       </div>
@@ -56,8 +56,8 @@ const OrderConfirmation = () => {
     : 'Your order has been created and is waiting for the next fulfillment step.';
 
   return (
-    <div className="min-h-screen bg-secondary-50 py-12">
-      <div className="container-custom max-w-3xl space-y-8">
+    <div className="min-h-screen bg-secondary-50 py-8 sm:py-12">
+      <div className="container-custom max-w-3xl space-y-5 sm:space-y-8">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -74,7 +74,7 @@ const OrderConfirmation = () => {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.05 }}
-          className="overflow-hidden rounded-3xl border border-secondary-200 bg-white shadow-sm"
+          className="overflow-hidden rounded-2xl border border-secondary-200 bg-white shadow-sm"
         >
           <div className="border-b border-secondary-100 px-6 py-5">
             <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">

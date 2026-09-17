@@ -145,7 +145,7 @@ function ShopSettings() {
         <div className="px-6 py-6">
           {/* General Settings */}
           {activeTab === 'general' && (
-            <form onSubmit={handleGeneralSubmit} className="space-y-6">
+            <form onSubmit={handleGeneralSubmit} className="space-y-4 sm:space-y-6">
               <div>
                 <label className="block text-sm font-medium text-gray-700">
                   Shop Name
@@ -227,7 +227,7 @@ function ShopSettings() {
 
           {/* Address Settings */}
           {activeTab === 'address' && (
-            <form onSubmit={handleAddressSubmit} className="space-y-6">
+            <form onSubmit={handleAddressSubmit} className="space-y-4 sm:space-y-6">
               <div>
                 <label className="block text-sm font-medium text-gray-700">
                   Street Address
@@ -308,7 +308,7 @@ function ShopSettings() {
 
           {/* Business Hours */}
           {activeTab === 'hours' && (
-            <form onSubmit={handleHoursSubmit} className="space-y-6">
+            <form onSubmit={handleHoursSubmit} className="space-y-4 sm:space-y-6">
               {['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].map((day) => {
                 const hours = shop?.operatingHours?.find(h => h.day === day) || {
                   day,
@@ -364,7 +364,7 @@ function ShopSettings() {
 
           {/* Delivery Settings */}
           {activeTab === 'delivery' && (
-            <form onSubmit={handleDeliverySubmit} className="space-y-6">
+            <form onSubmit={handleDeliverySubmit} className="space-y-4 sm:space-y-6">
               <div className="flex items-center">
                 <input
                   type="checkbox"

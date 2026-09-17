@@ -253,14 +253,14 @@ const SearchResults = () => {
           </div>
         </div>
 
-        <div className="flex items-center justify-center py-12">
+        <div className="flex items-center justify-center py-8 sm:py-12">
           <div className="container-custom">
           <div className="max-w-md mx-auto text-center">
             <div className="w-20 h-20 mx-auto mb-6 rounded-2xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-lg">
               <MapPinIcon className="h-10 w-10 text-white" />
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-secondary-900 mb-3">Enable Location</h1>
-            <p className="text-secondary-500 mb-8 leading-relaxed">
+            <p className="text-secondary-500 mb-5 sm:mb-8 leading-relaxed">
               Allow location access to discover amazing shops and products right in your neighbourhood.
             </p>
             <motion.button
@@ -317,9 +317,6 @@ const SearchResults = () => {
         </div>
       </div>
 
-      {/* ═══════════════════════════════════════════════════════════
-           PREMIUM SEARCH HEADER
-         ═══════════════════════════════════════════════════════════ */}
       <div className="bg-white/95 backdrop-blur-md border-b border-secondary-100 sticky top-16 z-40 shadow-sm w-full">
         <div className="container-custom py-4">
           <form onSubmit={handleSearch} className="relative group">
@@ -574,20 +571,17 @@ const SearchResults = () => {
         </div>
       </div>
 
-      {/* ═══════════════════════════════════════════════════════════
-           RESULTS CONTENT
-         ═══════════════════════════════════════════════════════════ */}
       <div className="container-custom py-8">
         {loading ? (
           <div className="space-y-10">
             {/* Shimmer skeletons for shops */}
             <div>
               <div className="h-5 bg-secondary-200 rounded-lg w-32 mb-5 animate-pulse" />
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
                 {[1, 2, 3].map(i => (
                   <div key={i} className="rounded-2xl overflow-hidden border border-secondary-100 bg-white animate-pulse">
                     <div className="h-52 bg-gradient-to-r from-secondary-100 via-secondary-200 to-secondary-100 bg-[length:200%_100%]" style={{ animation: 'shimmer 1.5s infinite' }} />
-                    <div className="p-5 space-y-3">
+                    <div className="p-3.5 sm:p-5 space-y-3">
                       <div className="h-5 bg-secondary-200 rounded-lg w-3/4" />
                       <div className="h-4 bg-secondary-200 rounded-lg w-1/2" />
                       <div className="flex gap-2"><div className="h-6 bg-secondary-200 rounded-full w-20" /><div className="h-6 bg-secondary-200 rounded-full w-16" /></div>
@@ -648,7 +642,7 @@ const SearchResults = () => {
                     </button>
                   </div>
                 )}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
                   {results.shops.map((shop, i) => (
                     <motion.div
                       key={shop._id}
@@ -753,7 +747,7 @@ const SearchResults = () => {
                   <MagnifyingGlassIcon className="h-10 w-10 text-secondary-300" />
                 </div>
                 <h3 className="text-xl font-extrabold text-secondary-900 mb-2">No results found</h3>
-                <p className="text-secondary-500 mb-8 max-w-md mx-auto text-sm leading-relaxed">
+                <p className="text-secondary-500 mb-5 sm:mb-8 max-w-md mx-auto text-sm leading-relaxed">
                   {searchTerm
                     ? <>We couldn't find any matches for "<span className="font-semibold">{searchTerm}</span>". Try adjusting your search or filters.</>
                     : 'No results found for your current filters. Try expanding the radius or clearing filters.'}
@@ -1062,7 +1056,7 @@ const MobileSearchResults = ({
             ))}
 
             {!loading && shops.length === 0 && products.length === 0 && (
-              <div className="text-center py-16 px-6">
+              <div className="text-center py-10 sm:py-16 px-6">
                 <div className="w-16 h-16 mx-auto rounded-2xl bg-secondary-100 flex items-center justify-center mb-3">
                   <MagnifyingGlassIcon className="h-8 w-8 text-secondary-400" />
                 </div>

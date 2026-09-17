@@ -114,7 +114,7 @@ const ShopLayout = () => {
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto px-3 space-y-6">
+      <nav className="flex-1 overflow-y-auto px-3 space-y-4 sm:space-y-6">
         {/* Platform section */}
         <div>
           <h3 className="px-4 text-[10px] font-bold text-secondary-500 uppercase tracking-widest mb-2">Platform</h3>

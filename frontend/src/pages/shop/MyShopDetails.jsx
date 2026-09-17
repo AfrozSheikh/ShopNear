@@ -223,16 +223,16 @@ const MyShopDetails = () => {
   if (loading) {
     return (
       <div className="min-h-screen bg-secondary-50">
-        <div className="hero-gradient h-48" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 pb-12 space-y-6">
-          <div className="animate-pulse space-y-6">
+        <div className="h-8 w-40 rounded bg-secondary-200" />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 pb-12 space-y-4 sm:space-y-6">
+          <div className="animate-pulse space-y-4 sm:space-y-6">
             <div className="h-10 bg-white/20 rounded-xl w-1/3" />
-            <div className="grid lg:grid-cols-3 gap-6">
-              <div className="lg:col-span-2 space-y-6">
+            <div className="grid lg:grid-cols-3 gap-3 sm:gap-6">
+              <div className="lg:col-span-2 space-y-4 sm:space-y-6">
                 <div className="h-72 bg-white rounded-2xl border border-secondary-100 shadow-sm" />
                 <div className="h-56 bg-white rounded-2xl border border-secondary-100 shadow-sm" />
               </div>
-              <div className="space-y-6">
+              <div className="space-y-4 sm:space-y-6">
                 <div className="h-48 bg-white rounded-2xl border border-secondary-100 shadow-sm" />
                 <div className="h-64 bg-white rounded-2xl border border-secondary-100 shadow-sm" />
               </div>
@@ -262,9 +262,6 @@ const MyShopDetails = () => {
   return (
     <div className="min-h-screen bg-secondary-50 pb-10">
 
-      {/* ═══════════════════════════════════════════════════════════
-           HERO HEADER
-         ═══════════════════════════════════════════════════════════ */}
       <div className="hero-gradient relative border-b border-white/10 pb-32 pt-8">
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-10 right-[10%] w-64 h-64 bg-primary-500/20 rounded-full blur-3xl animate-float" />
@@ -283,7 +280,7 @@ const MyShopDetails = () => {
             <ArrowLeftIcon className="h-4 w-4 mr-1.5" /> Back to My Shops
           </motion.button>
 
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-6">
             <div>
               <div className="inline-flex items-center space-x-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-white/90 text-xs font-bold uppercase tracking-wider mb-4">
                 <BuildingStorefrontIcon className="h-4 w-4 text-primary-300" />
@@ -305,11 +302,8 @@ const MyShopDetails = () => {
         </div>
       </div>
 
-      <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto -mt-20 relative z-20 space-y-6">
+      <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto -mt-20 relative z-20 space-y-4 sm:space-y-6">
 
-        {/* ═══════════════════════════════════════════════════════════
-             ACTION BUTTONS
-           ═══════════════════════════════════════════════════════════ */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -360,7 +354,7 @@ const MyShopDetails = () => {
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-red-50 border border-red-200 rounded-2xl p-5"
+            className="bg-red-50 border border-red-200 rounded-2xl p-3.5 sm:p-5"
           >
             <div className="flex items-start gap-3">
               <div className="w-10 h-10 rounded-xl bg-red-100 flex items-center justify-center flex-shrink-0">
@@ -374,12 +368,12 @@ const MyShopDetails = () => {
           </motion.div>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-6">
 
           {/* ═══════════════════════════════════════════════════════════
                LEFT COLUMN — MAIN CONTENT
              ═══════════════════════════════════════════════════════════ */}
-          <div className="lg:col-span-2 space-y-6">
+          <div className="lg:col-span-2 space-y-4 sm:space-y-6">
 
             {/* Image Gallery */}
             {images.length > 0 && (
@@ -434,7 +428,7 @@ const MyShopDetails = () => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2 }}
-                className="bg-white rounded-2xl border border-secondary-100 shadow-sm p-6"
+                className="bg-white rounded-2xl border border-secondary-100 shadow-sm p-4 sm:p-6"
               >
                 <h2 className="text-sm font-extrabold text-secondary-400 uppercase tracking-widest mb-4">Quick Actions</h2>
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
@@ -466,7 +460,7 @@ const MyShopDetails = () => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.25 }}
-                className="bg-white rounded-2xl border border-secondary-100 shadow-sm p-6"
+                className="bg-white rounded-2xl border border-secondary-100 shadow-sm p-4 sm:p-6"
               >
                 <h2 className="text-sm font-extrabold text-secondary-400 uppercase tracking-widest mb-3">About This Shop</h2>
                 <p className="text-secondary-700 text-sm leading-relaxed">{shop.description}</p>
@@ -478,7 +472,7 @@ const MyShopDetails = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
-              className="bg-white rounded-2xl border border-secondary-100 shadow-sm p-6"
+              className="bg-white rounded-2xl border border-secondary-100 shadow-sm p-4 sm:p-6"
             >
               <div className="flex items-center space-x-2 mb-4">
                 <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-md">
@@ -549,14 +543,14 @@ const MyShopDetails = () => {
           {/* ═══════════════════════════════════════════════════════════
                RIGHT COLUMN — SIDEBAR
              ═══════════════════════════════════════════════════════════ */}
-          <div className="space-y-6">
+          <div className="space-y-4 sm:space-y-6">
 
             {/* Shop Info Card */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.15 }}
-              className="bg-white rounded-2xl border border-secondary-100 shadow-sm p-6"
+              className="bg-white rounded-2xl border border-secondary-100 shadow-sm p-4 sm:p-6"
             >
               <h3 className="font-bold text-secondary-900 mb-4 text-sm uppercase tracking-wider">Shop Information</h3>
               <div className="space-y-4">
@@ -619,7 +613,7 @@ const MyShopDetails = () => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2 }}
-                className="bg-white rounded-2xl border border-secondary-100 shadow-sm p-6"
+                className="bg-white rounded-2xl border border-secondary-100 shadow-sm p-4 sm:p-6"
               >
                 <div className="flex items-center space-x-2 mb-4">
                   <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-md">
@@ -648,7 +642,7 @@ const MyShopDetails = () => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.25 }}
-                className="bg-white rounded-2xl border border-secondary-100 shadow-sm p-6"
+                className="bg-white rounded-2xl border border-secondary-100 shadow-sm p-4 sm:p-6"
               >
                 <h3 className="font-bold text-secondary-900 mb-4 text-sm uppercase tracking-wider">Performance</h3>
                 <div className="space-y-3">
@@ -672,7 +666,7 @@ const MyShopDetails = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
-              className="bg-secondary-50 rounded-2xl border border-secondary-200 p-5"
+              className="bg-secondary-50 rounded-2xl border border-secondary-200 p-3.5 sm:p-5"
             >
               <h3 className="font-bold text-secondary-500 mb-3 text-xs uppercase tracking-widest">Shop Metadata</h3>
               <div className="space-y-2 text-xs">
@@ -700,9 +694,6 @@ const MyShopDetails = () => {
         </div>
       </div>
 
-      {/* ═══════════════════════════════════════════════════════════
-           QR CODE MODAL
-         ═══════════════════════════════════════════════════════════ */}
       <AnimatePresence>
         {showQrModal && (
           <motion.div
@@ -717,7 +708,7 @@ const MyShopDetails = () => {
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.92, opacity: 0, y: 20 }}
               transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-              className="bg-white rounded-3xl p-8 max-w-sm w-full shadow-2xl relative overflow-hidden"
+              className="bg-white rounded-2xl p-3.5 sm:p-5 sm:p-8 max-w-sm w-full shadow-2xl relative overflow-hidden"
               onClick={(e) => e.stopPropagation()}
             >
               {/* decorative blobs */}
@@ -744,7 +735,7 @@ const MyShopDetails = () => {
               {/* QR Code */}
               <div
                 ref={qrRef}
-                className="relative z-10 flex flex-col items-center bg-gradient-to-b from-primary-50 to-primary-50 rounded-2xl p-6 border border-violet-100 mb-6"
+                className="relative z-10 flex flex-col items-center bg-gradient-to-b from-primary-50 to-primary-50 rounded-2xl p-4 sm:p-6 border border-violet-100 mb-6"
               >
                 <QRCodeSVG
                   value={shopPublicUrl}
@@ -785,9 +776,6 @@ const MyShopDetails = () => {
         )}
       </AnimatePresence>
 
-      {/* ═══════════════════════════════════════════════════════════
-           DELETE CONFIRMATION MODAL
-         ═══════════════════════════════════════════════════════════ */}
       <AnimatePresence>
         {showDeleteConfirm && (
           <motion.div
@@ -801,7 +789,7 @@ const MyShopDetails = () => {
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-white rounded-2xl p-6 max-w-md w-full shadow-2xl"
+              className="bg-white rounded-2xl p-4 sm:p-6 max-w-md w-full shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="w-14 h-14 rounded-2xl bg-red-100 flex items-center justify-center mx-auto mb-4">

@@ -127,13 +127,13 @@ const Register = () => {
       ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-secondary-50 via-white to-primary-50 py-12 px-4">
+    <div className="min-h-screen bg-gradient-to-br from-secondary-50 via-white to-primary-50 py-8 sm:py-12 px-4">
       <div className="max-w-2xl mx-auto">
         {/* Logo */}
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="flex items-center justify-center space-x-2 mb-8"
+          className="flex items-center justify-center space-x-2 mb-5 sm:mb-8"
         >
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-lg shadow-primary-500/30">
             <ShoppingBagIcon className="h-6 w-6 text-white" />
@@ -148,10 +148,10 @@ const Register = () => {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-white rounded-3xl shadow-xl shadow-secondary-200/50 border border-secondary-100 p-8 md:p-10"
+          className="bg-white rounded-2xl shadow-xl shadow-secondary-200/50 border border-secondary-100 p-3.5 sm:p-5 sm:p-8 md:p-10"
         >
           {/* Header */}
-          <div className="text-center mb-8">
+          <div className="text-center mb-5 sm:mb-8">
             <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-secondary-900 mb-2">Create an Account</h1>
             <p className="text-secondary-500">
               Join Buyntra and start exploring shops
@@ -159,7 +159,7 @@ const Register = () => {
           </div>
 
           {/* Role Selection */}
-          <div className="mb-8">
+          <div className="mb-5 sm:mb-8">
             <label className="block text-sm font-semibold text-secondary-700 mb-3">
               I want to join as
             </label>
@@ -169,7 +169,7 @@ const Register = () => {
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => setRole(USER_ROLES.CUSTOMER)}
-                className={`p-5 border-2 rounded-2xl text-center transition-all duration-200 ${
+                className={`p-3.5 sm:p-5 border-2 rounded-2xl text-center transition-all duration-200 ${
                   role === USER_ROLES.CUSTOMER
                     ? 'border-primary-500 bg-primary-50 shadow-lg shadow-primary-500/10'
                     : 'border-secondary-200 hover:border-secondary-300 bg-white'
@@ -196,7 +196,7 @@ const Register = () => {
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => setRole(USER_ROLES.SHOP_OWNER)}
-                className={`p-5 border-2 rounded-2xl text-center transition-all duration-200 ${
+                className={`p-3.5 sm:p-5 border-2 rounded-2xl text-center transition-all duration-200 ${
                   role === USER_ROLES.SHOP_OWNER
                     ? 'border-primary-500 bg-primary-50 shadow-lg shadow-primary-500/10'
                     : 'border-secondary-200 hover:border-secondary-300 bg-white'

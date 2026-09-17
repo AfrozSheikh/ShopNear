@@ -168,18 +168,18 @@ const InventoryList = () => {
 
   if (loading || shopLoading) {
     return (
-      <div className="space-y-6">
-        <div className="animate-pulse space-y-6">
+      <div className="space-y-4 sm:space-y-6">
+        <div className="animate-pulse space-y-4 sm:space-y-6">
           <div className="h-8 w-72 rounded bg-secondary-200" />
           <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
             {[1, 2, 3, 4, 5].map((item) => (
               <div key={item} className="h-28 rounded-2xl bg-secondary-200" />
             ))}
           </div>
-          <div className="h-24 rounded-3xl bg-secondary-200" />
+          <div className="h-24 rounded-2xl bg-secondary-200" />
           <div className="space-y-4">
             {[1, 2, 3].map((item) => (
-              <div key={item} className="h-44 rounded-3xl bg-secondary-200" />
+              <div key={item} className="h-44 rounded-2xl bg-secondary-200" />
             ))}
           </div>
         </div>
@@ -190,7 +190,7 @@ const InventoryList = () => {
   if (!isShopOwner) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="max-w-md rounded-3xl border border-red-100 bg-white p-10 text-center shadow-sm">
+        <div className="max-w-md rounded-2xl border border-red-100 bg-white p-10 text-center shadow-sm">
           <h1 className="text-3xl font-bold text-red-600">Access denied</h1>
           <p className="mt-3 text-sm text-secondary-600">
             You do not have permission to manage this shop inventory.
@@ -354,7 +354,7 @@ const InventoryList = () => {
         <motion.div
           initial={{ opacity: 0, scale: 0.98 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="rounded-3xl border border-secondary-200 bg-white p-14 text-center shadow-sm"
+          className="rounded-2xl border border-secondary-200 bg-white p-14 text-center shadow-sm"
         >
           <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-primary-50">
             <ArchiveBoxArrowDownIcon className="h-10 w-10 text-primary-600" />
@@ -398,7 +398,7 @@ const InventoryList = () => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.04 }}
-                className="rounded-3xl border border-secondary-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md"
+                className="rounded-2xl border border-secondary-200 bg-white p-3.5 sm:p-5 shadow-sm transition-shadow hover:shadow-md"
               >
                 <div className="grid gap-5 xl:grid-cols-[1.6fr_0.8fr_0.8fr_0.7fr_auto] xl:items-center">
                   <div className="flex gap-4">
@@ -571,7 +571,7 @@ const InventoryList = () => {
           <motion.div
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            className="relative z-10 w-full max-w-md rounded-3xl border border-secondary-200 bg-white p-7 shadow-2xl"
+            className="relative z-10 w-full max-w-md rounded-2xl border border-secondary-200 bg-white p-7 shadow-2xl"
           >
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-red-100">
               <ExclamationTriangleIcon className="h-7 w-7 text-red-600" />

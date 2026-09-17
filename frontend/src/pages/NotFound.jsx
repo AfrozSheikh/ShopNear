@@ -12,7 +12,7 @@ const NotFound = () => {
           initial={{ opacity: 0, scale: 0.5 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ type: 'spring', stiffness: 200, damping: 20, duration: 0.8 }}
-          className="relative mb-8"
+          className="relative mb-5 sm:mb-8"
         >
           <span className="text-[180px] md:text-[220px] font-black leading-none bg-gradient-to-br from-primary-400 via-purple-500 to-pink-500 bg-clip-text text-transparent select-none">
             404

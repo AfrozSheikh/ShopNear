@@ -75,8 +75,8 @@ function AdminUsers() {
 
   if (isLoading) {
     return (
-      <div className="space-y-6">
-        <div className="animate-pulse space-y-6">
+      <div className="space-y-4 sm:space-y-6">
+        <div className="animate-pulse space-y-4 sm:space-y-6">
           <div className="h-8 bg-secondary-200 rounded w-1/4"></div>
           <div className="h-12 bg-secondary-200 rounded-xl"></div>
           <div className="h-96 bg-secondary-200 rounded-2xl"></div>
@@ -88,7 +88,7 @@ function AdminUsers() {
   const BuildingStorefrontIcon = UserGroupIcon; // Fallback mapping if used
 
   return (
-    <div className="space-y-6 pb-10">
+    <div className="space-y-4 sm:space-y-6 pb-10">
       <motion.div
          initial={{ opacity: 0, y: 20 }}
          animate={{ opacity: 1, y: 0 }}
@@ -299,7 +299,7 @@ function UserManagementModal({ user, onClose, onAction }) {
 
         <div className="px-6 py-6">
           {/* User Information */}
-          <div className="bg-secondary-50 rounded-xl p-5 mb-6 border border-secondary-100">
+          <div className="bg-secondary-50 rounded-xl p-3.5 sm:p-5 mb-6 border border-secondary-100">
             <div className="grid grid-cols-2 gap-y-4 gap-x-6">
               <div>
                 <p className="text-xs font-medium text-secondary-500 uppercase tracking-wider mb-1">Email Access</p>
@@ -354,7 +354,7 @@ function UserManagementModal({ user, onClose, onAction }) {
               <label className="block text-sm font-semibold text-secondary-900 mb-3">
                 Select Administrative Action
               </label>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {user.status !== 'active' && (
                   <button
                     onClick={() => setSelectedAction('activate')}

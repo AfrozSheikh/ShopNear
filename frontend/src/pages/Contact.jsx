@@ -60,7 +60,7 @@ const FAQItem = ({ faq, index }) => {
       transition={{ delay: index * 0.05 }}
       className="bg-white rounded-xl border border-secondary-100 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden"
     >
-      <button onClick={() => setOpen(!open)} className="w-full flex items-center justify-between p-5 text-left group">
+      <button onClick={() => setOpen(!open)} className="w-full flex items-center justify-between p-3.5 sm:p-5 text-left group">
         <h4 className="font-semibold text-secondary-900 group-hover:text-primary-600 transition-colors pr-4">{faq.q}</h4>
         <ChevronDownIcon className={`h-5 w-5 text-secondary-400 flex-shrink-0 transition-transform duration-300 ${open ? 'rotate-180 text-primary-500' : ''}`} />
       </button>
@@ -116,9 +116,6 @@ const Contact = () => {
         </div>
       </div>
 
-      {/* ═══════════════════════════════════════════════════════════
-           HERO
-         ═══════════════════════════════════════════════════════════ */}
       <section className="relative min-h-[50vh] flex items-center hero-gradient overflow-hidden">
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-20 left-[10%] w-80 h-80 bg-primary-500/15 rounded-full blur-3xl animate-float" />
@@ -129,7 +126,7 @@ const Contact = () => {
 
         <div className="container-custom relative z-10 text-center py-20">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-            className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-white/90 text-sm font-medium mb-8"
+            className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-white/90 text-sm font-medium mb-5 sm:mb-8"
           >
             <SparklesIcon className="h-4 w-4 text-amber-400" />
             <span>Support</span>
@@ -154,12 +151,9 @@ const Contact = () => {
         <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white to-transparent" />
       </section>
 
-      {/* ═══════════════════════════════════════════════════════════
-           QUICK CONTACT CARDS
-         ═══════════════════════════════════════════════════════════ */}
-      <section className="py-16 bg-white">
+      <section className="py-10 sm:py-16 bg-white">
         <div className="container-custom">
-          <div className="grid grid-cols-1 gap-6 max-w-sm mx-auto">
+          <div className="grid grid-cols-1 gap-3 sm:gap-6 max-w-sm mx-auto">
             {[
               {
                 icon: EnvelopeIcon,
@@ -211,7 +205,7 @@ const Contact = () => {
                   <FaLightbulb size={11} /> Quick Answers
                 </span>
                 <h2 className="text-2xl md:text-2xl sm:text-3xl font-extrabold text-secondary-900 mb-2">How can we help?</h2>
-                <p className="text-secondary-500 text-sm mb-8">Pick a topic and find your answer instantly.</p>
+                <p className="text-secondary-500 text-sm mb-5 sm:mb-8">Pick a topic and find your answer instantly.</p>
 
                 {/* Tab pills */}
                 <div className="flex flex-wrap gap-2 mb-6">
@@ -257,12 +251,12 @@ const Contact = () => {
 
             {/* Contact Form */}
             <Reveal delay={0.15}>
-              <motion.div className="bg-white rounded-2xl p-8 border border-secondary-100 shadow-sm hover:shadow-lg transition-shadow duration-300">
+              <motion.div className="bg-white rounded-2xl p-3.5 sm:p-5 sm:p-8 border border-secondary-100 shadow-sm hover:shadow-lg transition-shadow duration-300">
                 <span className="inline-flex items-center px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-bold uppercase tracking-wider mb-3">
                   <EnvelopeIcon className="h-3.5 w-3.5 mr-1" /> Get in Touch
                 </span>
                 <h2 className="text-2xl font-extrabold text-secondary-900 mb-1">Send us a message</h2>
-                <p className="text-sm text-secondary-500 mb-8">We respond within 4–8 business hours.</p>
+                <p className="text-sm text-secondary-500 mb-5 sm:mb-8">We respond within 4–8 business hours.</p>
 
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
                   <div className="grid sm:grid-cols-2 gap-4">
@@ -342,13 +336,10 @@ const Contact = () => {
         </div>
       </section>
 
-      {/* ═══════════════════════════════════════════════════════════
-           REMOTE-FIRST TEAM
-         ═══════════════════════════════════════════════════════════ */}
-      <section className="py-16 bg-white">
+      <section className="py-10 sm:py-16 bg-white">
         <div className="container-custom">
           <Reveal>
-            <div className="max-w-3xl mx-auto bg-gradient-to-br from-primary-50 to-primary-50 rounded-2xl p-8 border border-primary-100 text-center">
+            <div className="max-w-3xl mx-auto bg-gradient-to-br from-primary-50 to-primary-50 rounded-2xl p-3.5 sm:p-5 sm:p-8 border border-primary-100 text-center">
               <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-lg text-white">
                 <FaGlobe size={28} />
               </div>

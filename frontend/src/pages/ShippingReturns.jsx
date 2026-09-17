@@ -60,14 +60,14 @@ const ShippingReturns = () => {
             <p className="text-secondary-500 mt-3">Delivery on Buyntra is managed by each shop — not a central warehouse. Here's what that means for you.</p>
           </Reveal>
 
-          <div className="grid md:grid-cols-3 gap-6 mb-12">
+          <div className="grid md:grid-cols-3 gap-3 sm:gap-6 mb-12">
             {[
               { icon: ClockIcon, title: 'Local Delivery', desc: 'Delivery times depend on the shop and your distance from it.', gradient: 'from-primary-500 to-primary-600' },
               { icon: TruckIcon, title: 'Shop Manages Delivery', desc: 'Each shop sets their own delivery radius and fee. You\'ll see it clearly at checkout.', gradient: 'from-emerald-500 to-teal-600' },
               { icon: ShoppingBagIcon, title: 'Or Pick Up In-Store', desc: 'Many shops offer free in-store pickup. Choose it at checkout and collect when ready.', gradient: 'from-primary-500 to-pink-600' },
             ].map((item, i) => (
               <Reveal key={i} delay={i * 0.1}>
-                <motion.div whileHover={{ y: -4 }} className="rounded-2xl p-6 border border-secondary-100 shadow-sm hover:shadow-lg transition-all text-center">
+                <motion.div whileHover={{ y: -4 }} className="rounded-2xl p-4 sm:p-6 border border-secondary-100 shadow-sm hover:shadow-lg transition-all text-center">
                   <div className={`w-12 h-12 mx-auto mb-4 rounded-xl bg-gradient-to-br ${item.gradient} flex items-center justify-center`}>
                     <item.icon className="h-6 w-6 text-white" />
                   </div>
@@ -80,7 +80,7 @@ const ShippingReturns = () => {
 
           {/* Additional delivery notes */}
           <Reveal>
-            <div className="bg-primary-50 border border-primary-100 rounded-2xl p-6">
+            <div className="bg-primary-50 border border-primary-100 rounded-2xl p-4 sm:p-6">
               <h3 className="font-bold text-primary-800 mb-3 flex items-center space-x-2">
                 <ClockIcon className="h-5 w-5" /><span>Delivery Timelines</span>
               </h3>
@@ -107,9 +107,9 @@ const ShippingReturns = () => {
             <h2 className="text-3xl md:text-4xl font-extrabold mt-2 text-secondary-900">Returns & Refunds</h2>
           </Reveal>
 
-          <div className="grid md:grid-cols-2 gap-8 mb-10">
+          <div className="grid md:grid-cols-2 gap-4 sm:gap-8 mb-10">
             <Reveal delay={0.1}>
-              <div className="bg-white rounded-2xl p-6 border border-secondary-100 shadow-sm">
+              <div className="bg-white rounded-2xl p-4 sm:p-6 border border-secondary-100 shadow-sm">
                 <div className="flex items-center space-x-2 mb-4">
                   <ArrowPathIcon className="h-5 w-5 text-emerald-600" />
                   <h3 className="font-bold text-secondary-900">When Can I Return?</h3>
@@ -127,7 +127,7 @@ const ShippingReturns = () => {
               </div>
             </Reveal>
             <Reveal delay={0.15}>
-              <div className="bg-white rounded-2xl p-6 border border-secondary-100 shadow-sm">
+              <div className="bg-white rounded-2xl p-4 sm:p-6 border border-secondary-100 shadow-sm">
                 <div className="flex items-center space-x-2 mb-4">
                   <ExclamationTriangleIcon className="h-5 w-5 text-amber-500" />
                   <h3 className="font-bold text-secondary-900">Non-Returnable Items</h3>
@@ -148,7 +148,7 @@ const ShippingReturns = () => {
 
           {/* Refund process */}
           <Reveal>
-            <div className="bg-white rounded-2xl p-6 border border-secondary-100 shadow-sm">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-secondary-100 shadow-sm">
               <h3 className="font-bold text-secondary-900 mb-4">How to Raise a Return</h3>
               <div className="grid sm:grid-cols-3 gap-4">
                 {[

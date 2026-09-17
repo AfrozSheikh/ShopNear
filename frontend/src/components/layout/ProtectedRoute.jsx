@@ -18,7 +18,7 @@ const RoleRestricted = ({ role, allowedRoles }) => {
   const customerOnly = allowedRoles.length === 1 && allowedRoles[0] === USER_ROLES.CUSTOMER;
 
   return (
-    <div className="min-h-[70vh] flex items-center justify-center px-4 py-16">
+    <div className="min-h-[70vh] flex items-center justify-center px-4 py-10 sm:py-16">
       <div className="max-w-md w-full text-center">
         <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-amber-50 border border-amber-100 flex items-center justify-center">
           <ShieldExclamationIcon className="h-8 w-8 text-amber-500" />
@@ -26,7 +26,7 @@ const RoleRestricted = ({ role, allowedRoles }) => {
         <h1 className="text-2xl font-extrabold text-secondary-900 mb-2">
           {customerOnly ? 'Customer accounts only' : 'Not available for your account'}
         </h1>
-        <p className="text-secondary-500 mb-8 leading-relaxed">
+        <p className="text-secondary-500 mb-5 sm:mb-8 leading-relaxed">
           {customerOnly
             ? 'Orders, bookings, saved shops and credit are only available on customer accounts. You can still browse every shop, product and service on Buyntra.'
             : 'Your account type does not have access to this page.'}

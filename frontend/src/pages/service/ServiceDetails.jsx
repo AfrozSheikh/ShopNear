@@ -126,9 +126,9 @@ const ServiceDetails = () => {
   // ── Loading ──────────────────────────────────────────────────────────────────
   if (loading) {
     return (
-      <div className="min-h-screen bg-secondary-50 py-12">
+      <div className="min-h-screen bg-secondary-50 py-8 sm:py-12">
         <div className="container-custom animate-pulse">
-          <div className="grid md:grid-cols-2 gap-8">
+          <div className="grid md:grid-cols-2 gap-4 sm:gap-8">
             <div className="h-96 bg-secondary-200 rounded-2xl" />
             <div className="space-y-4">
               <div className="h-8 bg-secondary-200 rounded w-3/4" />
@@ -225,7 +225,7 @@ const ServiceDetails = () => {
           </div>
 
           {/* ── Right: Service info ───────────────────────────────────────────── */}
-          <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="space-y-6">
+          <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="space-y-4 sm:space-y-6">
 
             {/* Header */}
             <div>
@@ -301,7 +301,7 @@ const ServiceDetails = () => {
             )}
 
             {/* What's included / highlights */}
-            <div className="bg-primary-50 rounded-2xl p-5 space-y-2">
+            <div className="bg-primary-50 rounded-2xl p-3.5 sm:p-5 space-y-2">
               {[
                 { icon: CheckBadgeIcon, text: `${service.durationMinutes}-minute session` },
                 { icon: CheckBadgeIcon, text: typeBadge.label },
@@ -383,7 +383,7 @@ const ServiceDetails = () => {
             <h2 className="text-2xl font-bold text-secondary-900 mb-6">
               {shop ? 'More from this shop' : 'Similar services'}
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
               {relatedServices.map(s => {
                 const ep = s.discountPrice && s.discountPrice < s.basePrice ? s.discountPrice : s.basePrice;
                 const sIconKey = s.categoryDetails?.icon || s.category;
@@ -427,7 +427,7 @@ const ProviderCard = ({ shop, owner, distance, contactNumber, contactEmail, disp
   if (!shop && !owner) return null;
 
   return (
-    <div className="bg-white rounded-2xl border border-secondary-100 p-5 shadow-sm space-y-4">
+    <div className="bg-white rounded-2xl border border-secondary-100 p-3.5 sm:p-5 shadow-sm space-y-4">
       <h3 className="text-xs font-bold text-secondary-400 uppercase tracking-widest">
         {shop ? 'Shop' : 'Provider'}
       </h3>

@@ -70,9 +70,6 @@ const SellOnBuyntra = () => {
         </div>
       </div>
 
-      {/* ═══════════════════════════════════════════════════════════
-           HERO
-         ═══════════════════════════════════════════════════════════ */}
       <section className="relative min-h-[75vh] flex items-center hero-gradient overflow-hidden">
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-20 left-[8%] w-80 h-80 bg-primary-500/15 rounded-full blur-3xl animate-float" />
@@ -84,7 +81,7 @@ const SellOnBuyntra = () => {
 
         <div className="container-custom relative z-10 text-center py-20">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-            className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-white/90 text-sm font-medium mb-8"
+            className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-white/90 text-sm font-medium mb-5 sm:mb-8"
           >
             <BuildingStorefrontIcon className="h-4 w-4 text-amber-400" />
             <span>For Partner Businesses</span>
@@ -127,7 +124,7 @@ const SellOnBuyntra = () => {
           </motion.div>
 
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.1 }}
-            className="flex flex-wrap justify-center gap-6 mt-10"
+            className="flex flex-wrap justify-center gap-3 sm:gap-6 mt-10"
           >
             {[
               { icon: CurrencyRupeeIcon, text: 'No monthly fees' },
@@ -145,9 +142,6 @@ const SellOnBuyntra = () => {
         <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-white to-transparent" />
       </section>
 
-      {/* ═══════════════════════════════════════════════════════════
-           BENEFITS
-         ═══════════════════════════════════════════════════════════ */}
       <section className="py-24 bg-white">
         <div className="container-custom">
           <Reveal className="text-center mb-14">
@@ -158,7 +152,7 @@ const SellOnBuyntra = () => {
             <p className="text-secondary-500 mt-2 max-w-lg mx-auto">All the tools to bring your shop online and grow your customer base.</p>
           </Reveal>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
             {benefits.map((b, i) => (
               <Reveal key={i} delay={i * 0.1}>
                 <motion.div whileHover={{ y: -8 }}
@@ -190,13 +184,13 @@ const SellOnBuyntra = () => {
             <p className="text-secondary-500 mt-2 max-w-lg mx-auto">Four simple steps to take your shop digital.</p>
           </Reveal>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 max-w-5xl mx-auto relative">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-8 max-w-5xl mx-auto relative">
             {/* Connector line (desktop) */}
             <div className="hidden lg:block absolute top-20 left-[15%] right-[15%] h-0.5 bg-gradient-to-r from-primary-200 via-purple-200 via-emerald-200 to-amber-200" />
 
             {steps.map((s, i) => (
               <Reveal key={i} delay={i * 0.12}>
-                <motion.div whileHover={{ y: -8 }} className="relative text-center bg-white rounded-2xl p-8 border border-secondary-100 shadow-sm hover:shadow-xl transition-all duration-300">
+                <motion.div whileHover={{ y: -8 }} className="relative text-center bg-white rounded-2xl p-3.5 sm:p-5 sm:p-8 border border-secondary-100 shadow-sm hover:shadow-xl transition-all duration-300">
                   <div className={`absolute -top-4 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-gradient-to-r ${s.gradient} text-white text-xs font-extrabold shadow-lg`}>
                     STEP {i + 1}
                   </div>
@@ -210,9 +204,6 @@ const SellOnBuyntra = () => {
         </div>
       </section>
 
-      {/* ═══════════════════════════════════════════════════════════
-           PRICING
-         ═══════════════════════════════════════════════════════════ */}
       <section className="py-24 bg-white">
         <div className="container-custom max-w-3xl">
           <Reveal className="text-center mb-12">
@@ -253,13 +244,7 @@ const SellOnBuyntra = () => {
         </div>
       </section>
 
-      {/* ═══════════════════════════════════════════════════════════
-           TESTIMONIALS
-         ═══════════════════════════════════════════════════════════ */}
 
-      {/* ═══════════════════════════════════════════════════════════
-           FINAL CTA
-         ═══════════════════════════════════════════════════════════ */}
       <section className="py-24 bg-gradient-to-br from-primary-600 via-primary-700 to-primary-800 text-white relative overflow-hidden">
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
           <div className="absolute -top-20 -left-20 w-72 h-72 bg-white/5 rounded-full blur-3xl animate-float" />
@@ -272,7 +257,7 @@ const SellOnBuyntra = () => {
               <RocketLaunchIcon className="h-8 w-8 text-white" />
             </div>
             <h2 className="text-3xl md:text-4xl font-extrabold mb-4">Ready to grow your shop?</h2>
-            <p className="opacity-70 mb-8 text-lg">Join Buyntra for free. Your shop can be live in less than 48 hours.</p>
+            <p className="opacity-70 mb-5 sm:mb-8 text-lg">Join Buyntra for free. Your shop can be live in less than 48 hours.</p>
 
             <ul className="flex flex-wrap justify-center gap-4 text-sm mb-10 text-white/70">
               {['No setup fees', 'No monthly subscription', '24-48 hr onboarding', 'Dedicated support'].map((item, i) => (

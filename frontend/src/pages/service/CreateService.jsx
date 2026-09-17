@@ -139,7 +139,7 @@ const CreateService = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary-900 via-violet-800 to-primary-900 relative py-12 lg:py-20 overflow-hidden">
+    <div className="min-h-screen bg-gradient-to-br from-primary-900 via-violet-800 to-primary-900 relative py-8 sm:py-12 lg:py-20 overflow-hidden">
       {/* Background */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-0 right-0 w-96 h-96 bg-pink-500/20 rounded-full blur-[100px] animate-float" />
@@ -153,7 +153,7 @@ const CreateService = () => {
           {/* Header */}
           <div className="text-center mb-10">
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-              <div className="inline-flex justify-center items-center w-20 h-20 bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl shadow-xl mb-6">
+              <div className="inline-flex justify-center items-center w-20 h-20 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl shadow-xl mb-6">
                 <WrenchScrewdriverIcon className="h-10 w-10 text-white" />
               </div>
               <h1 className="text-4xl lg:text-5xl font-extrabold text-white tracking-tight mb-4 drop-shadow-lg">
@@ -171,7 +171,7 @@ const CreateService = () => {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="bg-white/95 backdrop-blur-2xl p-6 sm:p-10 lg:p-14 rounded-[2.5rem] shadow-2xl border border-white/50"
+            className="bg-white/95 backdrop-blur-2xl p-4 sm:p-6 sm:p-10 lg:p-14 rounded-[2.5rem] shadow-2xl border border-white/50"
           >
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-12">
 
@@ -197,7 +197,7 @@ const CreateService = () => {
                   />
                 </div>
 
-                <div className="grid md:grid-cols-2 gap-6">
+                <div className="grid md:grid-cols-2 gap-3 sm:gap-6">
                   <div>
                     <Label>Category <Req /></Label>
                     <select
@@ -246,7 +246,7 @@ const CreateService = () => {
 
               {/* 2 — Pricing */}
               <Section color="from-emerald-400 to-teal-500" icon={<CurrencyRupeeIcon className="h-6 w-6 text-emerald-600" />} iconBg="bg-emerald-100" title="Pricing">
-                <div className="grid md:grid-cols-2 gap-6">
+                <div className="grid md:grid-cols-2 gap-3 sm:gap-6">
                   <div>
                     <Label>Base Price (₹) <Req /></Label>
                     <input
@@ -271,7 +271,7 @@ const CreateService = () => {
 
               {/* 3 — Contact Info */}
               <Section color="from-primary-400 to-primary-500" icon={<PhoneIcon className="h-6 w-6 text-primary-600" />} iconBg="bg-primary-100" title="Contact Information" subtitle="Customers will use these details to reach you">
-                <div className="grid md:grid-cols-2 gap-6">
+                <div className="grid md:grid-cols-2 gap-3 sm:gap-6">
                   <div>
                     <Label>Contact Number <span className="text-secondary-400 font-normal normal-case">optional</span></Label>
                     <PhoneInput
@@ -321,7 +321,7 @@ const CreateService = () => {
                   </motion.div>
                 )}
 
-                <div className="grid md:grid-cols-2 gap-5 bg-secondary-50 border border-secondary-100 rounded-2xl p-5 shadow-inner">
+                <div className="grid md:grid-cols-2 gap-5 bg-secondary-50 border border-secondary-100 rounded-2xl p-3.5 sm:p-5 shadow-inner">
                   <div className="col-span-1 md:col-span-2">
                     <Label>Street Address</Label>
                     <input {...register('address.street')} className="input-field bg-white" placeholder="e.g. 12/A Main Road, Sector 5" />
@@ -394,7 +394,7 @@ const CreateService = () => {
 
               {/* 6 — Images */}
               <Section color="from-rose-400 to-pink-500" icon={<PhotoIcon className="h-6 w-6 text-rose-600" />} iconBg="bg-rose-100" title="Service Images" subtitle="Optional — up to 5 photos showing your work">
-                <div className="bg-secondary-50 p-5 rounded-2xl border border-secondary-100">
+                <div className="bg-secondary-50 p-3.5 sm:p-5 rounded-2xl border border-secondary-100">
                   <label className="flex flex-col items-center justify-center w-full h-36 border-2 border-dashed border-rose-300 bg-white rounded-2xl cursor-pointer hover:border-rose-500 hover:bg-rose-50 transition-colors group mb-4">
                     <div className="flex flex-col items-center gap-2">
                       <div className="p-3 bg-rose-100 rounded-full group-hover:bg-rose-200 transition-colors">
@@ -435,7 +435,7 @@ const CreateService = () => {
               </Section>
 
               {/* 7 — Active toggle */}
-              <div className="flex items-center justify-between bg-white rounded-2xl border border-secondary-100 p-5 shadow-sm">
+              <div className="flex items-center justify-between bg-white rounded-2xl border border-secondary-100 p-3.5 sm:p-5 shadow-sm">
                 <div>
                   <p className="font-bold text-secondary-800">Make Active Immediately</p>
                   <p className="text-xs text-secondary-500 mt-0.5">Customers can discover and book this service right away</p>

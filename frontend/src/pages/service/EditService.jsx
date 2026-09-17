@@ -83,12 +83,12 @@ const EditService = () => {
   };
 
   if (fetchLoading) {
-    return <div className="p-8"><div className="animate-pulse h-64 bg-secondary-200 rounded-2xl" /></div>;
+    return <div className="p-3.5 sm:p-5 sm:p-8"><div className="animate-pulse h-64 bg-secondary-200 rounded-2xl" /></div>;
   }
 
   return (
-    <div className="p-6 md:p-8 max-w-2xl mx-auto">
-      <div className="mb-8">
+    <div className="p-4 sm:p-6 md:p-8 max-w-2xl mx-auto">
+      <div className="mb-5 sm:mb-8">
         <h1 className="text-2xl font-bold text-secondary-900">Edit Service</h1>
         <p className="text-secondary-500 text-sm mt-1">Update the details of your service</p>
       </div>
@@ -97,9 +97,9 @@ const EditService = () => {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         onSubmit={handleSubmit(onSubmit)}
-        className="space-y-6"
+        className="space-y-4 sm:space-y-6"
       >
-        <div className="bg-white rounded-2xl border border-secondary-100 p-6 space-y-5">
+        <div className="bg-white rounded-2xl border border-secondary-100 p-4 sm:p-6 space-y-5">
           <h2 className="font-semibold text-secondary-800">Service Details</h2>
           <div>
             <label className="block text-sm font-medium text-secondary-700 mb-1.5">Service Name *</label>
@@ -124,7 +124,7 @@ const EditService = () => {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-secondary-100 p-6 space-y-4">
+        <div className="bg-white rounded-2xl border border-secondary-100 p-4 sm:p-6 space-y-4">
           <h2 className="font-semibold text-secondary-800">Pricing</h2>
           <div className="grid grid-cols-2 gap-4">
             <div>
@@ -138,7 +138,7 @@ const EditService = () => {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-secondary-100 p-6 space-y-4">
+        <div className="bg-white rounded-2xl border border-secondary-100 p-4 sm:p-6 space-y-4">
           <h2 className="font-semibold text-secondary-800">Service Type</h2>
           <div className="grid grid-cols-3 gap-3">
             {[
@@ -158,7 +158,7 @@ const EditService = () => {
         </div>
 
         {/* New Images */}
-        <div className="bg-white rounded-2xl border border-secondary-100 p-6">
+        <div className="bg-white rounded-2xl border border-secondary-100 p-4 sm:p-6">
           <h2 className="font-semibold text-secondary-800 mb-4">Update Images <span className="text-secondary-400 font-normal text-sm">(replaces existing)</span></h2>
           <div className="flex flex-wrap gap-3">
             {newPreviews.map((src, i) => (
@@ -179,7 +179,7 @@ const EditService = () => {
           </div>
         </div>
 
-        <div className="flex items-center justify-between bg-white rounded-2xl border border-secondary-100 p-5">
+        <div className="flex items-center justify-between bg-white rounded-2xl border border-secondary-100 p-3.5 sm:p-5">
           <div>
             <p className="font-medium text-secondary-800">Active</p>
             <p className="text-xs text-secondary-500">Customers can see and book this service</p>

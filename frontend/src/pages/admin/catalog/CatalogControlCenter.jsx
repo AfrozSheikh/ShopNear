@@ -597,8 +597,8 @@ const CatalogControlCenter = () => {
   }[activeTab] || categoryManager;
 
   return (
-    <div className="space-y-8 pb-10">
-      <div className="rounded-[32px] border border-secondary-200 bg-gradient-to-br from-secondary-900 via-secondary-800 to-primary-900 p-8 text-white shadow-xl">
+    <div className="space-y-5 sm:space-y-8 pb-10">
+      <div className="rounded-[32px] border border-secondary-200 bg-gradient-to-br from-secondary-900 via-secondary-800 to-primary-900 p-3.5 sm:p-5 sm:p-8 text-white shadow-xl">
         <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}>
           <div className="inline-flex items-center rounded-full bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.24em] text-white/80">
             Admin Catalog Control Center
@@ -625,7 +625,7 @@ const CatalogControlCenter = () => {
               key={tab.id}
               type="button"
               onClick={() => setSearchParams({ tab: tab.id })}
-              className={`rounded-3xl border p-5 text-left transition ${
+              className={`rounded-2xl border p-3.5 sm:p-5 text-left transition ${
                 isActive
                   ? 'border-primary-300 bg-primary-50 shadow-sm'
                   : 'border-secondary-200 bg-white hover:border-secondary-300 hover:bg-secondary-50'

@@ -127,14 +127,14 @@ const OrderDetails = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-secondary-50 py-12">
+      <div className="min-h-screen bg-secondary-50 py-8 sm:py-12">
         <div className="container-custom max-w-5xl">
-          <div className="animate-pulse space-y-6">
+          <div className="animate-pulse space-y-4 sm:space-y-6">
             <div className="h-8 w-40 rounded bg-secondary-200" />
-            <div className="h-44 rounded-3xl bg-secondary-200" />
-            <div className="grid gap-6 lg:grid-cols-[1.3fr,0.9fr]">
-              <div className="h-96 rounded-3xl bg-secondary-200" />
-              <div className="h-96 rounded-3xl bg-secondary-200" />
+            <div className="h-44 rounded-2xl bg-secondary-200" />
+            <div className="grid gap-3 sm:gap-6 lg:grid-cols-[1.3fr,0.9fr]">
+              <div className="h-96 rounded-2xl bg-secondary-200" />
+              <div className="h-96 rounded-2xl bg-secondary-200" />
             </div>
           </div>
         </div>
@@ -171,8 +171,8 @@ const OrderDetails = () => {
       downloadingInvoice={downloadingInvoice}
     />
 
-    <div className="hidden md:block min-h-screen bg-secondary-50 py-12">
-      <div className="container-custom max-w-6xl space-y-6">
+    <div className="hidden md:block min-h-screen bg-secondary-50 py-8 sm:py-12">
+      <div className="container-custom max-w-6xl space-y-4 sm:space-y-6">
         <button
           type="button"
           onClick={() => navigate(-1)}
@@ -185,7 +185,7 @@ const OrderDetails = () => {
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          className="overflow-hidden rounded-3xl border border-secondary-200 bg-white shadow-sm"
+          className="overflow-hidden rounded-2xl border border-secondary-200 bg-white shadow-sm"
         >
           <div className="bg-primary-700 px-6 py-6 text-white">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
@@ -272,13 +272,13 @@ const OrderDetails = () => {
           </div>
         </motion.div>
 
-        <div className="grid gap-6 lg:grid-cols-[1.35fr,0.95fr]">
-          <div className="space-y-6">
+        <div className="grid gap-3 sm:gap-6 lg:grid-cols-[1.35fr,0.95fr]">
+          <div className="space-y-4 sm:space-y-6">
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.05 }}
-              className="rounded-3xl border border-secondary-200 bg-white p-6 shadow-sm"
+              className="rounded-2xl border border-secondary-200 bg-white p-4 sm:p-6 shadow-sm"
             >
               <h2 className="text-xl font-bold text-secondary-900">Items Purchased</h2>
               <div className="mt-5 space-y-4">
@@ -314,7 +314,7 @@ const OrderDetails = () => {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
-              className="rounded-3xl border border-secondary-200 bg-white p-6 shadow-sm"
+              className="rounded-2xl border border-secondary-200 bg-white p-4 sm:p-6 shadow-sm"
             >
               <h2 className="text-xl font-bold text-secondary-900">Payment Record</h2>
               <div className="mt-5 grid gap-4 md:grid-cols-2">
@@ -370,12 +370,12 @@ const OrderDetails = () => {
             </motion.div>
           </div>
 
-          <div className="space-y-6">
+          <div className="space-y-4 sm:space-y-6">
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.15 }}
-              className="rounded-3xl border border-secondary-200 bg-white p-6 shadow-sm"
+              className="rounded-2xl border border-secondary-200 bg-white p-4 sm:p-6 shadow-sm"
             >
               <h2 className="flex items-center gap-2 text-xl font-bold text-secondary-900">
                 <BuildingStorefrontIcon className="h-5 w-5 text-primary-600" />
@@ -424,7 +424,7 @@ const OrderDetails = () => {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
-              className="rounded-3xl border border-secondary-200 bg-white p-6 shadow-sm"
+              className="rounded-2xl border border-secondary-200 bg-white p-4 sm:p-6 shadow-sm"
             >
               <h2 className="flex items-center gap-2 text-xl font-bold text-secondary-900">
                 {isPickup ? (
@@ -464,7 +464,7 @@ const OrderDetails = () => {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.25 }}
-              className="rounded-3xl border border-secondary-200 bg-white p-6 shadow-sm"
+              className="rounded-2xl border border-secondary-200 bg-white p-4 sm:p-6 shadow-sm"
             >
               <h2 className="flex items-center gap-2 text-xl font-bold text-secondary-900">
                 <TruckIcon className="h-5 w-5 text-primary-600" />
@@ -495,7 +495,7 @@ const OrderDetails = () => {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
-              className="rounded-3xl border border-secondary-200 bg-white p-6 shadow-sm"
+              className="rounded-2xl border border-secondary-200 bg-white p-4 sm:p-6 shadow-sm"
             >
               <h2 className="flex items-center gap-2 text-xl font-bold text-secondary-900">
                 <CreditCardIcon className="h-5 w-5 text-primary-600" />

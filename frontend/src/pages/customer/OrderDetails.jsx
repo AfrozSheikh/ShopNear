@@ -118,7 +118,7 @@ function OrderDetails() {
 
   if (!order) {
     return (
-      <div className="text-center py-12">
+      <div className="text-center py-8 sm:py-12">
         <p className="text-gray-500">Order not found</p>
         <button
           onClick={() => navigate('/orders')}

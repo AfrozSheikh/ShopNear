@@ -61,7 +61,7 @@ function Search() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 sm:gap-8">
         {/* Filters */}
         <div className="lg:col-span-1">
           <SearchFilters
@@ -86,18 +86,18 @@ function Search() {
 
           {/* Not ready to fetch at all */}
           {!canFetch ? (
-            <div className="text-center py-16">
+            <div className="text-center py-10 sm:py-16">
               <MapPinIcon className="mx-auto h-12 w-12 text-gray-300 mb-3" />
               <p className="text-gray-500">
                 Enter a search term or allow location access to find nearby products.
               </p>
             </div>
           ) : isLoading ? (
-            <div className="flex justify-center py-12">
+            <div className="flex justify-center py-8 sm:py-12">
               <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
             </div>
           ) : error ? (
-            <div className="text-center py-12">
+            <div className="text-center py-8 sm:py-12">
               <p className="text-red-600">Error loading products. Please try again.</p>
             </div>
           ) : (
@@ -122,11 +122,11 @@ function Search() {
 
               {/* Products grid */}
               {data?.products?.length === 0 ? (
-                <div className="text-center py-12">
+                <div className="text-center py-8 sm:py-12">
                   <p className="text-gray-500">No products found. Try adjusting your filters.</p>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
                   {data?.products.map((product) => (
                     <ProductCard key={`${product._id}-${product.shop?.id}`} product={product} />
                   ))}

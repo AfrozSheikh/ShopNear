@@ -128,7 +128,7 @@ const StandaloneBookingFlow = () => {
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="bg-white rounded-3xl p-10 max-w-md w-full text-center shadow-xl"
+          className="bg-white rounded-2xl p-10 max-w-md w-full text-center shadow-xl"
         >
           <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
             <CheckCircleIcon className="h-12 w-12 text-green-500" />
@@ -180,7 +180,7 @@ const StandaloneBookingFlow = () => {
           >
             <ChevronLeftIcon className="h-4 w-4 mr-1" /> Back
           </button>
-          <div className="bg-white rounded-2xl p-5 border border-secondary-100 shadow-sm">
+          <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-secondary-100 shadow-sm">
             <div className="flex items-start gap-4">
               <div className="w-14 h-14 bg-primary-100 rounded-2xl flex items-center justify-center text-primary-600 flex-shrink-0">
                 <CatIcon size={22} />
@@ -201,7 +201,7 @@ const StandaloneBookingFlow = () => {
         </div>
 
         {/* Progress steps */}
-        <div className="flex items-center justify-between mb-8 px-2">
+        <div className="flex items-center justify-between mb-5 sm:mb-8 px-2">
           {STEPS.map((s, i) => (
             <React.Fragment key={s}>
               <div className="flex flex-col items-center">
@@ -225,7 +225,7 @@ const StandaloneBookingFlow = () => {
           {step === 0 && (
             <motion.div key="date"
               initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}
-              className="bg-white rounded-2xl p-6 border border-secondary-100 shadow-sm"
+              className="bg-white rounded-2xl p-4 sm:p-6 border border-secondary-100 shadow-sm"
             >
               <h2 className="font-bold text-secondary-900 text-lg mb-1 flex items-center gap-2">
                 <CalendarDaysIcon className="h-5 w-5 text-primary-600" /> Select a Date
@@ -260,7 +260,7 @@ const StandaloneBookingFlow = () => {
           {step === 1 && (
             <motion.div key="time"
               initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}
-              className="bg-white rounded-2xl p-6 border border-secondary-100 shadow-sm"
+              className="bg-white rounded-2xl p-4 sm:p-6 border border-secondary-100 shadow-sm"
             >
               <h2 className="font-bold text-secondary-900 text-lg mb-1 flex items-center gap-2">
                 <ClockIcon className="h-5 w-5 text-primary-600" /> Pick a Time Slot
@@ -317,7 +317,7 @@ const StandaloneBookingFlow = () => {
           {step === 2 && (
             <motion.div key="confirm"
               initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}
-              className="bg-white rounded-2xl p-6 border border-secondary-100 shadow-sm"
+              className="bg-white rounded-2xl p-4 sm:p-6 border border-secondary-100 shadow-sm"
             >
               <h2 className="font-bold text-secondary-900 text-lg mb-5">Confirm Booking</h2>
 

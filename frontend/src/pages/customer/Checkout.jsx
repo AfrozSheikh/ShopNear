@@ -125,7 +125,7 @@ function Checkout() {
 
   if (!order) {
     return (
-      <div className="text-center py-12">
+      <div className="text-center py-8 sm:py-12">
         <p className="text-gray-500">Order not found</p>
       </div>
     );
@@ -133,7 +133,7 @@ function Checkout() {
 
   if (order.status !== 'pending') {
     return (
-      <div className="text-center py-12">
+      <div className="text-center py-8 sm:py-12">
         <p className="text-gray-500">This order is no longer pending payment</p>
         <button
           onClick={() => navigate(`/orders/${orderId}`)}
@@ -147,14 +147,14 @@ function Checkout() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <h1 className="text-2xl font-semibold text-gray-900 mb-8">Checkout</h1>
+      <h1 className="text-2xl font-semibold text-gray-900 mb-5 sm:mb-8">Checkout</h1>
 
       <div className="lg:grid lg:grid-cols-2 lg:gap-x-12 xl:gap-x-16">
         {/* Left column - Form */}
         <div>
           {/* Delivery Address */}
           {order.delivery.type === 'delivery' && (
-            <div className="bg-white shadow rounded-lg p-6 mb-6">
+            <div className="bg-white shadow rounded-lg p-4 sm:p-6 mb-6">
               <h2 className="text-lg font-medium text-gray-900 mb-4 flex items-center">
                 <MapPinIcon className="h-5 w-5 mr-2 text-gray-400" />
                 Delivery Address
@@ -207,7 +207,7 @@ function Checkout() {
           )}
 
           {/* Payment Method */}
-          <div className="bg-white shadow rounded-lg p-6">
+          <div className="bg-white shadow rounded-lg p-4 sm:p-6">
             <h2 className="text-lg font-medium text-gray-900 mb-4 flex items-center">
               <CreditCardIcon className="h-5 w-5 mr-2 text-gray-400" />
               Payment Method
@@ -243,7 +243,7 @@ function Checkout() {
 
         {/* Right column - Order Summary */}
         <div className="mt-10 lg:mt-0">
-          <div className="bg-white shadow rounded-lg p-6 sticky top-6">
+          <div className="bg-white shadow rounded-lg p-4 sm:p-6 sticky top-6">
             <h2 className="text-lg font-medium text-gray-900 mb-4">Order Summary</h2>
 
             {/* Items */}

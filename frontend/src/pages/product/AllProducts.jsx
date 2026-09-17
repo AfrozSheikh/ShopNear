@@ -281,13 +281,13 @@ const AllProducts = () => {
               exit={{ opacity: 0, height: 0 }}
               className="overflow-hidden mb-6"
             >
-              <div className="bg-white rounded-2xl border border-secondary-100 p-6 shadow-sm">
+              <div className="bg-white rounded-2xl border border-secondary-100 p-4 sm:p-6 shadow-sm">
                 <PublicCatalogFilters
                   value={catalogFilters}
                   onChange={setCatalogFilters}
                 />
 
-                <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
                   {/* In Stock */}
                   <label className="flex items-center gap-3 cursor-pointer group">
                     <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all ${

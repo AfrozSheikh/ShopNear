@@ -57,7 +57,7 @@ const ServiceList = () => {
 
   if (loading) {
     return (
-      <div className="p-8">
+      <div className="p-3.5 sm:p-5 sm:p-8">
         <div className="animate-pulse space-y-4">
           {[1, 2, 3].map((i) => (
             <div key={i} className="h-24 bg-secondary-200 rounded-xl" />
@@ -68,9 +68,9 @@ const ServiceList = () => {
   }
 
   return (
-    <div className="p-6 md:p-8">
+    <div className="p-4 sm:p-6 md:p-8">
       {/* Header */}
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex items-center justify-between mb-5 sm:mb-8">
         <div>
           <h1 className="text-2xl font-bold text-secondary-900">Services</h1>
           <p className="text-secondary-500 text-sm mt-1">{shop?.name} • {services.length} service{services.length !== 1 ? 's' : ''}</p>
@@ -107,7 +107,7 @@ const ServiceList = () => {
             <motion.div
               key={service._id}
               whileHover={{ y: -2 }}
-              className="bg-white border border-secondary-100 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all"
+              className="bg-white border border-secondary-100 rounded-2xl p-3.5 sm:p-5 shadow-sm hover:shadow-md transition-all"
             >
               <div className="flex justify-between items-start mb-3">
                 <div className="flex items-center gap-3">

@@ -228,8 +228,8 @@ const ShopOrders = () => {
 
   if (loading) {
     return (
-      <div className="space-y-6">
-        <div className="animate-pulse space-y-6">
+      <div className="space-y-4 sm:space-y-6">
+        <div className="animate-pulse space-y-4 sm:space-y-6">
           <div className="h-8 w-56 rounded bg-secondary-200" />
           <div className="grid gap-4 md:grid-cols-4">
             {[1, 2, 3, 4].map((card) => (
@@ -237,7 +237,7 @@ const ShopOrders = () => {
             ))}
           </div>
           {[1, 2, 3].map((row) => (
-            <div key={row} className="h-64 rounded-3xl bg-secondary-200" />
+            <div key={row} className="h-64 rounded-2xl bg-secondary-200" />
           ))}
         </div>
       </div>
@@ -245,7 +245,7 @@ const ShopOrders = () => {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5 sm:space-y-8">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-secondary-900">Order Records</h1>
@@ -267,19 +267,19 @@ const ShopOrders = () => {
       </div>
 
       <div className="grid gap-4 md:grid-cols-4">
-        <div className="rounded-2xl border border-secondary-200 bg-white p-5 shadow-sm">
+        <div className="rounded-2xl border border-secondary-200 bg-white p-3.5 sm:p-5 shadow-sm">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-secondary-500">Total Orders</p>
           <p className="mt-3 text-2xl font-black text-secondary-900">{summary.totalOrders}</p>
         </div>
-        <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-5 shadow-sm">
+        <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-3.5 sm:p-5 shadow-sm">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-700">Billed</p>
           <p className="mt-3 text-2xl font-black text-emerald-700">{formatCurrency(summary.totalAmount)}</p>
         </div>
-        <div className="rounded-2xl border border-primary-100 bg-primary-50 p-5 shadow-sm">
+        <div className="rounded-2xl border border-primary-100 bg-primary-50 p-3.5 sm:p-5 shadow-sm">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary-700">Collected</p>
           <p className="mt-3 text-2xl font-black text-primary-700">{formatCurrency(summary.totalPaid)}</p>
         </div>
-        <div className="rounded-2xl border border-amber-100 bg-amber-50 p-5 shadow-sm">
+        <div className="rounded-2xl border border-amber-100 bg-amber-50 p-3.5 sm:p-5 shadow-sm">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-amber-700">Outstanding</p>
           <p className="mt-3 text-2xl font-black text-amber-700">{formatCurrency(summary.totalDue)}</p>
         </div>
@@ -305,7 +305,7 @@ const ShopOrders = () => {
       </div>
 
       {orders.length === 0 ? (
-        <div className="rounded-3xl border border-secondary-200 bg-white px-8 py-16 text-center shadow-sm">
+        <div className="rounded-2xl border border-secondary-200 bg-white px-8 py-10 sm:py-16 text-center shadow-sm">
           <ShoppingBagIcon className="mx-auto h-14 w-14 text-secondary-300" />
           <h2 className="mt-5 text-xl font-bold text-secondary-900">No order records found</h2>
           <p className="mt-2 text-secondary-500">
@@ -330,7 +330,7 @@ const ShopOrders = () => {
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.04 }}
-                className="overflow-hidden rounded-3xl border border-secondary-200 bg-white shadow-sm"
+                className="overflow-hidden rounded-2xl border border-secondary-200 bg-white shadow-sm"
               >
                 <div className="border-b border-secondary-100 px-5 py-5">
                   <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">

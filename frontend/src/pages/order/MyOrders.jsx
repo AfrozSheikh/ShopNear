@@ -143,8 +143,8 @@ const MyOrders = () => {
           </div>
         </div>
 
-        <div className="container-custom py-12 max-w-5xl">
-          <div className="animate-pulse space-y-6">
+        <div className="container-custom py-8 sm:py-12 max-w-5xl">
+          <div className="animate-pulse space-y-4 sm:space-y-6">
             <div className="h-8 w-48 rounded bg-secondary-200" />
             <div className="grid gap-4 md:grid-cols-4">
               {[1, 2, 3, 4].map((card) => (
@@ -176,7 +176,7 @@ const MyOrders = () => {
         </div>
       </div>
 
-      <div className="container-custom py-12 max-w-5xl space-y-8">
+      <div className="container-custom py-8 sm:py-12 max-w-5xl space-y-5 sm:space-y-8">
         <div>
           <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-secondary-900">My Purchase Records</h1>
           <p className="mt-2 text-secondary-600">
@@ -190,7 +190,7 @@ const MyOrders = () => {
               key={card.key}
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              className={`rounded-2xl border border-secondary-200 p-5 shadow-sm ${card.tone}`}
+              className={`rounded-2xl border border-secondary-200 p-3.5 sm:p-5 shadow-sm ${card.tone}`}
             >
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-secondary-500">{card.label}</p>
               <p className="mt-3 text-2xl font-black">
@@ -226,7 +226,7 @@ const MyOrders = () => {
         </div>
 
         {orders.length === 0 ? (
-          <div className="rounded-3xl border border-secondary-200 bg-white px-8 py-16 text-center shadow-sm">
+          <div className="rounded-2xl border border-secondary-200 bg-white px-8 py-10 sm:py-16 text-center shadow-sm">
             <ShoppingBagIcon className="mx-auto h-14 w-14 text-secondary-300" />
             <h2 className="mt-5 text-xl font-bold text-secondary-900">No records found</h2>
             <p className="mt-2 text-secondary-500">
@@ -249,7 +249,7 @@ const MyOrders = () => {
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.04 }}
-                  className="rounded-3xl border border-secondary-200 bg-white shadow-sm"
+                  className="rounded-2xl border border-secondary-200 bg-white shadow-sm"
                 >
                   <div className="flex flex-col gap-4 border-b border-secondary-100 px-5 py-5 md:flex-row md:items-start md:justify-between">
                     <div className="space-y-3">

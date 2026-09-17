@@ -58,7 +58,7 @@ export default function ShopBusinessCardModal({ isOpen, onClose, shop }) {
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.9, y: 20 }}
           transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-          className="relative w-full max-w-lg bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl overflow-hidden z-10 text-white"
+          className="relative w-full max-w-lg bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden z-10 text-white"
         >
           {/* Top Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800/80 bg-slate-900/50">
@@ -81,7 +81,7 @@ export default function ShopBusinessCardModal({ isOpen, onClose, shop }) {
           </div>
 
           {/* Body Content */}
-          <div className="p-6 space-y-6">
+          <div className="p-4 sm:p-6 space-y-4 sm:space-y-6">
             {/* Theme Selector Palette */}
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">

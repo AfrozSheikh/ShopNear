@@ -119,7 +119,7 @@ const FAQ = () => {
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
             <span className="inline-block text-xs font-bold tracking-widest uppercase text-primary-400 mb-4">Help Centre</span>
             <h1 className="text-4xl md:text-5xl font-extrabold mb-4">Frequently Asked Questions</h1>
-            <p className="text-white/60 max-w-xl mx-auto mb-8">Find quick answers to the most common questions about Buyntra.</p>
+            <p className="text-white/60 max-w-xl mx-auto mb-5 sm:mb-8">Find quick answers to the most common questions about Buyntra.</p>
 
             {/* Search */}
             <div className="relative max-w-lg mx-auto">
@@ -140,7 +140,7 @@ const FAQ = () => {
       </section>
 
       {/* Content */}
-      <section className="py-16">
+      <section className="py-10 sm:py-16">
         <div className="container-custom">
           {/* Category pills */}
           {!isSearching && (
@@ -165,7 +165,7 @@ const FAQ = () => {
           )}
 
           {isSearching && (
-            <p className="text-center text-secondary-500 text-sm mb-8">
+            <p className="text-center text-secondary-500 text-sm mb-5 sm:mb-8">
               {filteredFAQs.length} result{filteredFAQs.length !== 1 ? 's' : ''} for <strong>"{searchQuery}"</strong>
             </p>
           )}
@@ -186,7 +186,7 @@ const FAQ = () => {
                     <FAQItem key={i} faq={faq} id={`${activeCategory}-${i}`} />
                   ))
                 ) : (
-                  <div className="text-center py-16 bg-secondary-50 rounded-2xl">
+                  <div className="text-center py-10 sm:py-16 bg-secondary-50 rounded-2xl">
                     <div className="flex justify-center mb-4 text-secondary-300"><MagnifyingGlassIcon className="h-14 w-14" /></div>
                     <p className="text-secondary-600 font-semibold">No results found</p>
                     <p className="text-secondary-400 text-sm mt-1">Try different keywords or browse by category</p>
@@ -198,7 +198,7 @@ const FAQ = () => {
 
           {/* CTA */}
           <div className="max-w-3xl mx-auto mt-10">
-            <div className="bg-gradient-to-r from-primary-50 to-primary-50 border border-primary-100 rounded-2xl p-8 text-center">
+            <div className="bg-gradient-to-r from-primary-50 to-primary-50 border border-primary-100 rounded-2xl p-3.5 sm:p-5 sm:p-8 text-center">
               <div className="flex justify-center mb-3 text-secondary-400"><FaCircleQuestion size={36} /></div>
               <h3 className="text-xl font-bold text-secondary-900 mb-2">Still have questions?</h3>
               <p className="text-secondary-500 text-sm mb-5">Our team is reachable via WhatsApp, email, or the contact form.</p>

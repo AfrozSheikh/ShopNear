@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { PageHeader } from '../../components/ui/Page';
 import { adminApi } from '../../api/admin';
 import { USER_ROLES } from '../../utils/constants';
 import { format } from 'date-fns';
@@ -113,10 +114,10 @@ const UsersList = () => {
 
   if (loading && users.length === 0) {
     return (
-      <div className="min-h-screen bg-secondary-50">
-        <div className="hero-gradient h-48" />
-        <div className="space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 pb-12">
-          <div className="animate-pulse space-y-6">
+      <div>
+        <div className="h-8 w-40 rounded bg-secondary-200" />
+        <div className="space-y-4 sm:space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 pb-12">
+          <div className="animate-pulse space-y-4 sm:space-y-6">
             <div className="grid grid-cols-2 lg:grid-cols-6 gap-4">
                {[...Array(6)].map((_, i) => (
                   <div key={i} className="h-28 bg-white rounded-2xl shadow-sm border border-secondary-100"></div>
@@ -130,36 +131,11 @@ const UsersList = () => {
   }
 
   return (
-    <div className="min-h-screen bg-secondary-50 pb-10">
-      {/* ═══════════════════════════════════════════════════════════
-           HERO HEADER
-         ═══════════════════════════════════════════════════════════ */}
-      <div className="hero-gradient relative border-b border-white/10 pb-20 pt-10">
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-10 left-[5%] w-60 h-60 bg-primary-500/20 rounded-full blur-3xl animate-float" />
-          <div className="absolute bottom-[-10%] right-[15%] w-80 h-80 bg-primary-500/20 rounded-full blur-3xl animate-float-slow" />
-          <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '32px 32px' }} />
-        </div>
-        
-        <div className="relative z-10 px-4 sm:px-6 lg:px-8">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-2">
-            <div className="inline-flex items-center space-x-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-white/90 text-xs font-bold uppercase tracking-wider mb-4">
-              <UserGroupIcon className="h-4 w-4 text-emerald-400" />
-              <span>User Management</span>
-            </div>
-            <h1 className="text-3xl md:text-4xl font-extrabold text-white tracking-tight">Active Directory</h1>
-            <p className="text-white/70 text-sm mt-2 max-w-xl">
-              View, filter, and manage permissions and access levels for all registered users across the platform.
-            </p>
-          </motion.div>
-        </div>
-      </div>
+    <div className="pb-8">
+      <PageHeader title="Users" />
 
-      <div className="px-4 sm:px-6 lg:px-8 -mt-14 relative z-20 space-y-6">
+      <div className="space-y-4 sm:space-y-6">
 
-        {/* ═══════════════════════════════════════════════════════════
-             STATS CARDS
-           ═══════════════════════════════════════════════════════════ */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -174,7 +150,7 @@ const UsersList = () => {
             { label: 'Active', value: stats.active, color: 'text-emerald-700', bg: 'bg-emerald-50', border: 'border-emerald-100 hover:border-emerald-300' },
             { label: 'Inactive', value: stats.inactive, color: 'text-red-700', bg: 'bg-red-50', border: 'border-red-100 hover:border-red-300' },
           ].map((stat, i) => (
-             <div key={i} className={`${stat.bg} ${stat.border} p-5 rounded-2xl shadow-sm flex flex-col items-center justify-center text-center transition-all duration-300 hover:-translate-y-1 hover:shadow-md cursor-default`}>
+             <div key={i} className={`${stat.bg} ${stat.border} p-3.5 sm:p-5 rounded-2xl shadow-sm flex flex-col items-center justify-center text-center transition-all duration-300 hover:-translate-y-1 hover:shadow-md cursor-default`}>
                <p className={`text-2xl font-extrabold ${stat.color}`}>{stat.value}</p>
                <p className={`text-[10px] font-bold uppercase tracking-wider mt-1 opacity-80 ${stat.color}`}>{stat.label}</p>
              </div>
@@ -188,7 +164,7 @@ const UsersList = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="bg-white shadow-sm rounded-2xl p-5 border border-secondary-100 flex flex-col md:flex-row md:items-center justify-between gap-4"
+          className="bg-white shadow-sm rounded-2xl p-3.5 sm:p-5 border border-secondary-100 flex flex-col md:flex-row md:items-center justify-between gap-4"
         >
           <div className="flex flex-wrap gap-2">
             {[
@@ -225,9 +201,6 @@ const UsersList = () => {
           </div>
         </motion.div>
 
-        {/* ═══════════════════════════════════════════════════════════
-             USERS TABLE
-           ═══════════════════════════════════════════════════════════ */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -249,7 +222,7 @@ const UsersList = () => {
               <tbody className="bg-white divide-y divide-secondary-100">
                 {users.length === 0 ? (
                    <tr>
-                      <td colSpan="6" className="px-6 py-16 text-center">
+                      <td colSpan="6" className="px-6 py-10 sm:py-16 text-center">
                          <div className="w-16 h-16 mx-auto rounded-2xl bg-secondary-50 flex items-center justify-center mb-4 border border-secondary-100">
                             <UserGroupIcon className="h-8 w-8 text-secondary-300" />
                          </div>
@@ -392,7 +365,7 @@ function UserManagementModal({ user, onClose, onAction }) {
         initial={{ opacity: 0, scale: 0.95, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 10 }}
-        className="bg-white rounded-3xl max-w-2xl w-full relative z-10 shadow-2xl overflow-hidden"
+        className="bg-white rounded-2xl max-w-2xl w-full relative z-10 shadow-2xl overflow-hidden"
       >
         <div className="px-8 py-6 border-b border-secondary-100 flex justify-between items-center bg-gradient-to-r from-secondary-50 to-white">
           <div className="flex items-center space-x-4">
@@ -416,7 +389,7 @@ function UserManagementModal({ user, onClose, onAction }) {
 
         <div className="px-8 py-8">
           {/* User Information */}
-          <div className="bg-white rounded-2xl p-6 mb-8 border border-secondary-200 shadow-sm relative overflow-hidden">
+          <div className="bg-white rounded-2xl p-4 sm:p-6 mb-5 sm:mb-8 border border-secondary-200 shadow-sm relative overflow-hidden">
             <div className="absolute top-0 left-0 w-1 h-full bg-primary-500"></div>
             <div className="grid grid-cols-2 gap-y-6 gap-x-8">
               <div>
@@ -448,7 +421,7 @@ function UserManagementModal({ user, onClose, onAction }) {
 
           {/* User's Shops Summary (If Shop Owner) */}
           {user.role === 'shop_owner' && (
-            <div className="mb-8">
+            <div className="mb-5 sm:mb-8">
               <h4 className="text-sm font-extrabold text-secondary-900 mb-4 flex items-center uppercase tracking-wider">
                 <BuildingStorefrontIcon className="h-5 w-5 mr-1.5 text-primary-500" />
                 Owned Shops
@@ -493,7 +466,7 @@ function UserManagementModal({ user, onClose, onAction }) {
                   <>
                     <button
                       onClick={() => setSelectedAction('activate')}
-                      className={`flex flex-col items-center justify-center p-6 border-2 rounded-2xl transition-all ${
+                      className={`flex flex-col items-center justify-center p-4 sm:p-6 border-2 rounded-2xl transition-all ${
                         selectedAction === 'activate'
                           ? 'border-emerald-500 bg-emerald-50/50 shadow-md'
                           : 'border-secondary-200 hover:border-emerald-300 bg-white hover:bg-emerald-50/20'
@@ -507,7 +480,7 @@ function UserManagementModal({ user, onClose, onAction }) {
                     </button>
                     <button
                       onClick={() => setSelectedAction('delete')}
-                      className={`flex flex-col items-center justify-center p-6 border-2 rounded-2xl transition-all ${
+                      className={`flex flex-col items-center justify-center p-4 sm:p-6 border-2 rounded-2xl transition-all ${
                         selectedAction === 'delete'
                           ? 'border-red-500 bg-red-50/50 shadow-md'
                           : 'border-secondary-200 hover:border-red-300 bg-white hover:bg-red-50/20'
@@ -524,7 +497,7 @@ function UserManagementModal({ user, onClose, onAction }) {
                   <>
                     <button
                       onClick={() => setSelectedAction('deactivate')}
-                      className={`flex flex-col items-center justify-center p-6 border-2 rounded-2xl transition-all ${
+                      className={`flex flex-col items-center justify-center p-4 sm:p-6 border-2 rounded-2xl transition-all ${
                         selectedAction === 'deactivate'
                           ? 'border-red-500 bg-red-50/50 shadow-md'
                           : 'border-secondary-200 hover:border-red-300 bg-white hover:bg-red-50/20'
@@ -538,7 +511,7 @@ function UserManagementModal({ user, onClose, onAction }) {
                     </button>
                     <button
                       onClick={() => setSelectedAction('delete')}
-                      className={`flex flex-col items-center justify-center p-6 border-2 rounded-2xl transition-all ${
+                      className={`flex flex-col items-center justify-center p-4 sm:p-6 border-2 rounded-2xl transition-all ${
                         selectedAction === 'delete'
                           ? 'border-red-500 bg-red-50/50 shadow-md'
                           : 'border-secondary-200 hover:border-red-300 bg-white hover:bg-red-50/20'

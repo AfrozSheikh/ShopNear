@@ -70,10 +70,10 @@ function Orders() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <h1 className="text-2xl font-semibold text-gray-900 mb-8">My Orders</h1>
+      <h1 className="text-2xl font-semibold text-gray-900 mb-5 sm:mb-8">My Orders</h1>
 
       {data?.orders?.length === 0 ? (
-        <div className="text-center py-12 bg-white rounded-lg shadow">
+        <div className="text-center py-8 sm:py-12 bg-white rounded-lg shadow">
           <ShoppingBagIcon className="mx-auto h-12 w-12 text-gray-400" />
           <h3 className="mt-2 text-sm font-medium text-gray-900">No orders</h3>
           <p className="mt-1 text-sm text-gray-500">You haven't placed any orders yet.</p>

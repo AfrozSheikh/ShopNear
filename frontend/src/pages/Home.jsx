@@ -135,7 +135,7 @@ const PosterSlider = ({ slides, navigate }) => {
         {slides.map((slide, i) => (
           <div
             key={slide.id}
-            className={`absolute inset-0 transition-opacity duration-700 ease-in-out flex flex-col justify-end p-6 md:p-8 ${
+            className={`absolute inset-0 transition-opacity duration-700 ease-in-out flex flex-col justify-end p-4 sm:p-6 md:p-8 ${
               i === active ? 'opacity-100 z-10' : 'opacity-0 z-0'
             }`}
           >
@@ -397,7 +397,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-slate-50/50 pb-12">
       {/* ─── HOME PAGE MAIN SECTIONS ───────────────────────────────── */}
-      <main className="container-custom mt-6 space-y-8">
+      <main className="container-custom mt-6 space-y-5 sm:space-y-8">
 
         {/* ─── SECTION 1: CATEGORIES ROW ───────────────────────────── */}
         <section>
@@ -443,13 +443,13 @@ export default function Home() {
 
         {/* ─── STATIC BANNER: EVERYTHING NEAR YOU ───────────────────── */}
         <section
-          className="relative overflow-hidden rounded-3xl text-white shadow-lg hover:shadow-xl transition-all duration-300 flex flex-col md:flex-row items-center justify-between min-h-[220px] sm:min-h-[260px] md:min-h-[320px] bg-gradient-to-br from-primary-500 to-primary-700"
+          className="relative overflow-hidden rounded-2xl text-white shadow-lg hover:shadow-xl transition-all duration-300 flex flex-col md:flex-row items-center justify-between min-h-[220px] sm:min-h-[260px] md:min-h-[320px] bg-gradient-to-br from-primary-500 to-primary-700"
         >
           {/* Subtle light glow effect */}
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-white/20 via-transparent to-transparent pointer-events-none" />
 
           {/* Left Text Content */}
-          <div className="relative z-10 p-6 sm:p-8 md:p-12 text-left flex-1">
+          <div className="relative z-10 p-4 sm:p-6 sm:p-8 md:p-12 text-left flex-1">
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white leading-tight">
               Everything<br />Near You.
             </h2>
@@ -636,13 +636,13 @@ export default function Home() {
             <p className="text-secondary-400 text-[10px] mt-1 font-medium">From neighborhood discovery to your doorstep in three steps</p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 max-w-3xl mx-auto">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-5 max-w-3xl mx-auto">
             {[
               { n: '01', bg: '#fff7ed', ic: '#ea580c', Icon: MapPinIcon, title: 'Share Location', desc: 'Allow access or type your address to view local stores.' },
               { n: '02', bg: '#fff7ed', ic: '#f97316', Icon: MagnifyingGlassIcon, title: 'Browse Products', desc: 'Browse categories and check live stock in shops.' },
               { n: '03', bg: '#ecfdf5', ic: '#059669', Icon: CheckBadgeIcon, title: 'Order or Book', desc: 'Securely buy product items or schedule service appointments.' },
             ].map(({ n, bg, ic, Icon, title, desc }, i) => (
-              <div key={n} className="relative flex flex-col items-center text-center p-5 rounded-2xl border border-secondary-100 bg-white hover:shadow-md transition-shadow group">
+              <div key={n} className="relative flex flex-col items-center text-center p-3.5 sm:p-5 rounded-2xl border border-secondary-100 bg-white hover:shadow-md transition-shadow group">
                 <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-white px-2.5 text-[10px] font-black text-secondary-300">{n}</span>
                 <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-3 group-hover:scale-105 transition-transform" style={{ backgroundColor: bg }}>
                   <Icon className="h-6 w-6" style={{ color: ic }} />
@@ -656,7 +656,7 @@ export default function Home() {
 
         {/* ─── SECTION 8: PROVIDER CTA ─────────────────────────────── */}
         {user?.role !== 'customer' && (
-          <section className="relative overflow-hidden rounded-3xl p-8 md:p-10 text-white shadow-xl" style={{ background: 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)' }}>
+          <section className="relative overflow-hidden rounded-2xl p-3.5 sm:p-5 sm:p-8 md:p-10 text-white shadow-xl" style={{ background: 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)' }}>
             <div className="pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full opacity-35" style={{ background: 'radial-gradient(circle, #f97316 0%, transparent 70%)' }} />
             <div className="relative z-10 max-w-2xl">
               <h2 className="text-xl md:text-2xl font-black mb-2">Are you a Business Owner?</h2>

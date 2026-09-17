@@ -59,7 +59,7 @@ const MyCreditAccounts = () => {
           </div>
         </div>
 
-        <div className="container-custom py-12 max-w-5xl space-y-6">
+        <div className="container-custom py-8 sm:py-12 max-w-5xl space-y-4 sm:space-y-6">
           <div className="h-8 w-56 animate-pulse rounded bg-secondary-200" />
           <div className="grid gap-4 md:grid-cols-4">
             {[1, 2, 3, 4].map((card) => (
@@ -87,7 +87,7 @@ const MyCreditAccounts = () => {
         </div>
       </div>
 
-      <div className="container-custom py-12 max-w-5xl space-y-8">
+      <div className="container-custom py-8 sm:py-12 max-w-5xl space-y-5 sm:space-y-8">
         <div>
           <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-secondary-900">My Pay Later Accounts</h1>
           <p className="mt-2 text-secondary-600">
@@ -96,26 +96,26 @@ const MyCreditAccounts = () => {
         </div>
 
         <div className="grid gap-4 md:grid-cols-4">
-          <div className="rounded-2xl border border-secondary-200 bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-secondary-200 bg-white p-3.5 sm:p-5 shadow-sm">
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-secondary-500">Accounts</p>
             <p className="mt-3 text-2xl font-black text-secondary-900">{summary.totalAccounts || 0}</p>
           </div>
-          <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-5 shadow-sm">
+          <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-3.5 sm:p-5 shadow-sm">
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">Approved</p>
             <p className="mt-3 text-2xl font-black text-emerald-700">{summary.approvedAccounts || 0}</p>
           </div>
-          <div className="rounded-2xl border border-amber-100 bg-amber-50 p-5 shadow-sm">
+          <div className="rounded-2xl border border-amber-100 bg-amber-50 p-3.5 sm:p-5 shadow-sm">
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-700">Outstanding</p>
             <p className="mt-3 text-2xl font-black text-amber-700">{formatCurrency(summary.totalOutstanding || 0)}</p>
           </div>
-          <div className="rounded-2xl border border-primary-100 bg-primary-50 p-5 shadow-sm">
+          <div className="rounded-2xl border border-primary-100 bg-primary-50 p-3.5 sm:p-5 shadow-sm">
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary-700">Available Limit</p>
             <p className="mt-3 text-2xl font-black text-primary-700">{formatCurrency(summary.totalAvailableCredit || 0)}</p>
           </div>
         </div>
 
         {accounts.length === 0 ? (
-          <div className="rounded-3xl border border-secondary-200 bg-white px-8 py-16 text-center shadow-sm">
+          <div className="rounded-2xl border border-secondary-200 bg-white px-8 py-10 sm:py-16 text-center shadow-sm">
             <ShieldCheckIcon className="mx-auto h-14 w-14 text-secondary-300" />
             <h2 className="mt-5 text-xl font-bold text-secondary-900">No pay later accounts yet</h2>
             <p className="mt-2 text-secondary-500">
@@ -133,7 +133,7 @@ const MyCreditAccounts = () => {
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.04 }}
-                className="rounded-3xl border border-secondary-200 bg-white p-6 shadow-sm"
+                className="rounded-2xl border border-secondary-200 bg-white p-4 sm:p-6 shadow-sm"
               >
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                   <div className="space-y-3">

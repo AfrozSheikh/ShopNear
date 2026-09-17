@@ -105,11 +105,11 @@ const SystemHealth = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-secondary-50 py-12">
+      <div className="min-h-screen bg-secondary-50 py-8 sm:py-12">
         <div className="container-custom">
-          <div className="animate-pulse space-y-6">
+          <div className="animate-pulse space-y-4 sm:space-y-6">
             <div className="h-8 bg-secondary-200 rounded w-1/4"></div>
-            <div className="grid md:grid-cols-2 gap-6">
+            <div className="grid md:grid-cols-2 gap-3 sm:gap-6">
               {[1, 2, 3, 4].map(i => (
                 <div key={i} className="h-40 bg-secondary-200 rounded"></div>
               ))}
@@ -129,14 +129,14 @@ const SystemHealth = () => {
   const overallStatus = h.status || 'unknown';
 
   return (
-    <div className="min-h-screen bg-secondary-50 py-12">
+    <div className="min-h-screen bg-secondary-50 py-8 sm:py-12">
       <div className="container-custom">
         <div className="max-w-7xl mx-auto">
           {/* Header */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="flex justify-between items-center mb-8"
+            className="flex justify-between items-center mb-5 sm:mb-8"
           >
             <div>
               <h1 className="text-3xl font-bold mb-2">System Health</h1>
@@ -165,12 +165,12 @@ const SystemHealth = () => {
           )}
 
           {/* System Overview */}
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-5 sm:mb-8">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
-              className="card p-6"
+              className="card p-4 sm:p-6"
             >
               <div className="flex items-center justify-between mb-2">
                 <ClockIcon className="h-8 w-8 text-primary-600" />
@@ -186,7 +186,7 @@ const SystemHealth = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
-              className="card p-6"
+              className="card p-4 sm:p-6"
             >
               <div className="flex items-center justify-between mb-2">
                 <CpuChipIcon className="h-8 w-8 text-primary-600" />
@@ -202,7 +202,7 @@ const SystemHealth = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
-              className="card p-6"
+              className="card p-4 sm:p-6"
             >
               <div className="flex items-center justify-between mb-2">
                 <UserGroupIcon className="h-8 w-8 text-primary-600" />
@@ -218,7 +218,7 @@ const SystemHealth = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4 }}
-              className="card p-6"
+              className="card p-4 sm:p-6"
             >
               <div className="flex items-center justify-between mb-2">
                 <ShoppingBagIcon className="h-8 w-8 text-primary-600" />
@@ -236,7 +236,7 @@ const SystemHealth = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5 }}
-            className="mb-8"
+            className="mb-5 sm:mb-8"
           >
             <h2 className="text-xl font-semibold mb-4">Service Status</h2>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -301,7 +301,7 @@ const SystemHealth = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.9 }}
-            className="card p-6 mt-6"
+            className="card p-4 sm:p-6 mt-6"
           >
             <h3 className="font-semibold mb-4">Recent System Events</h3>
             {recentEvents.length > 0 ? (

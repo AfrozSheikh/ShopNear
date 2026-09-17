@@ -83,23 +83,23 @@ const Reports = () => {
 
   if (loading) {
     return (
-      <div className="space-y-6">
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+      <div className="space-y-4 sm:space-y-6">
+        <div className="grid gap-3 sm:gap-6 md:grid-cols-2 xl:grid-cols-4">
           {[1, 2, 3, 4].map((card) => (
-            <div key={card} className="h-32 animate-pulse rounded-3xl bg-white shadow-sm" />
+            <div key={card} className="h-32 animate-pulse rounded-2xl bg-white shadow-sm" />
           ))}
         </div>
-        <div className="grid gap-6 xl:grid-cols-2">
-          <div className="h-96 animate-pulse rounded-3xl bg-white shadow-sm" />
-          <div className="h-96 animate-pulse rounded-3xl bg-white shadow-sm" />
+        <div className="grid gap-3 sm:gap-6 xl:grid-cols-2">
+          <div className="h-96 animate-pulse rounded-2xl bg-white shadow-sm" />
+          <div className="h-96 animate-pulse rounded-2xl bg-white shadow-sm" />
         </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <section className="overflow-hidden rounded-3xl border border-secondary-100 bg-gradient-to-br from-secondary-950 via-secondary-900 to-primary-900 p-6 text-white shadow-xl">
+    <div className="space-y-4 sm:space-y-6">
+      <section className="overflow-hidden rounded-2xl border border-secondary-100 bg-gradient-to-br from-secondary-950 via-secondary-900 to-primary-900 p-4 sm:p-6 text-white shadow-xl">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-white/75">
@@ -129,9 +129,9 @@ const Reports = () => {
         </div>
       </section>
 
-      <section className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+      <section className="grid gap-3 sm:gap-6 md:grid-cols-2 xl:grid-cols-4">
         {summaryCards.map((card) => (
-          <div key={card.label} className="rounded-3xl border border-secondary-100 bg-white p-5 shadow-sm">
+          <div key={card.label} className="rounded-2xl border border-secondary-100 bg-white p-3.5 sm:p-5 shadow-sm">
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-secondary-400">{card.label}</p>
@@ -145,8 +145,8 @@ const Reports = () => {
         ))}
       </section>
 
-      <section className="grid gap-6 xl:grid-cols-2">
-        <div className="rounded-3xl border border-secondary-100 bg-white p-6 shadow-sm">
+      <section className="grid gap-3 sm:gap-6 xl:grid-cols-2">
+        <div className="rounded-2xl border border-secondary-100 bg-white p-4 sm:p-6 shadow-sm">
           <div className="mb-6 flex items-center gap-3">
             <div className="rounded-2xl bg-primary-50 p-3 text-primary-600">
               <CurrencyRupeeIcon className="h-6 w-6" />
@@ -170,7 +170,7 @@ const Reports = () => {
           </div>
         </div>
 
-        <div className="rounded-3xl border border-secondary-100 bg-white p-6 shadow-sm">
+        <div className="rounded-2xl border border-secondary-100 bg-white p-4 sm:p-6 shadow-sm">
           <div className="mb-6 flex items-center gap-3">
             <div className="rounded-2xl bg-amber-50 p-3 text-amber-600">
               <ShoppingBagIcon className="h-6 w-6" />
@@ -210,8 +210,8 @@ const Reports = () => {
         </div>
       </section>
 
-      <section className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
-        <div className="rounded-3xl border border-secondary-100 bg-white p-6 shadow-sm">
+      <section className="grid gap-3 sm:gap-6 xl:grid-cols-[1.2fr_0.8fr]">
+        <div className="rounded-2xl border border-secondary-100 bg-white p-4 sm:p-6 shadow-sm">
           <div className="mb-6 flex items-center gap-3">
             <div className="rounded-2xl bg-primary-50 p-3 text-primary-600">
               <ShoppingBagIcon className="h-6 w-6" />
@@ -250,7 +250,7 @@ const Reports = () => {
           </div>
         </div>
 
-        <div className="rounded-3xl border border-secondary-100 bg-white p-6 shadow-sm">
+        <div className="rounded-2xl border border-secondary-100 bg-white p-4 sm:p-6 shadow-sm">
           <div className="mb-6 flex items-center gap-3">
             <div className="rounded-2xl bg-emerald-50 p-3 text-emerald-600">
               <BuildingStorefrontIcon className="h-6 w-6" />
@@ -292,8 +292,8 @@ const Reports = () => {
         </div>
       </section>
 
-      <section className="grid gap-6 xl:grid-cols-2">
-        <div className="rounded-3xl border border-secondary-100 bg-white p-6 shadow-sm">
+      <section className="grid gap-3 sm:gap-6 xl:grid-cols-2">
+        <div className="rounded-2xl border border-secondary-100 bg-white p-4 sm:p-6 shadow-sm">
           <div className="mb-6 flex items-center gap-3">
             <div className="rounded-2xl bg-cyan-50 p-3 text-cyan-600">
               <ChartBarIcon className="h-6 w-6" />
@@ -316,7 +316,7 @@ const Reports = () => {
           </div>
         </div>
 
-        <div className="rounded-3xl border border-secondary-100 bg-white p-6 shadow-sm">
+        <div className="rounded-2xl border border-secondary-100 bg-white p-4 sm:p-6 shadow-sm">
           <div className="mb-6 flex items-center gap-3">
             <div className="rounded-2xl bg-rose-50 p-3 text-rose-600">
               <HeartIcon className="h-6 w-6" />
@@ -346,7 +346,7 @@ const Reports = () => {
         </div>
       </section>
 
-      <section className="rounded-3xl border border-secondary-100 bg-white p-6 shadow-sm">
+      <section className="rounded-2xl border border-secondary-100 bg-white p-4 sm:p-6 shadow-sm">
         <div className="mb-6 flex items-center gap-3">
           <div className="rounded-2xl bg-amber-50 p-3 text-amber-600">
             <UserGroupIcon className="h-6 w-6" />

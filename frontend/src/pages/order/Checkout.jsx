@@ -418,12 +418,12 @@ const Checkout = () => {
       </div>
 
       <div className="container-custom md:pt-0 pt-4 pb-28 md:pb-0">
-        <h1 className="hidden md:block text-3xl font-bold mb-8">Checkout</h1>
+        <h1 className="hidden md:block text-3xl font-bold mb-5 sm:mb-8">Checkout</h1>
 
-        <div className="grid lg:grid-cols-3 gap-8">
+        <div className="grid lg:grid-cols-3 gap-4 sm:gap-8">
           {/* Checkout Form */}
           <div className="lg:col-span-2">
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 sm:space-y-6">
 
               {/* List Order notice */}
               {cart.orderType === ORDER_TYPE.LIST && (
@@ -444,7 +444,7 @@ const Checkout = () => {
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="bg-white rounded-lg shadow-sm p-6"
+                  className="bg-white rounded-lg shadow-sm p-4 sm:p-6"
                 >
                   <h2 className="text-xl font-semibold mb-4 flex items-center">
                     <TruckIcon className="h-5 w-5 mr-2 text-primary-600" />
@@ -525,7 +525,7 @@ const Checkout = () => {
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-white rounded-lg shadow-sm p-6"
+                className="bg-white rounded-lg shadow-sm p-4 sm:p-6"
               >
                 <h2 className="text-xl font-semibold mb-4 flex items-center">
                   <MapPinIcon className="h-5 w-5 mr-2 text-primary-600" />
@@ -680,7 +680,7 @@ const Checkout = () => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1 }}
-                className="bg-white rounded-lg shadow-sm p-6"
+                className="bg-white rounded-lg shadow-sm p-4 sm:p-6"
               >
                 <h2 className="text-xl font-semibold mb-4 flex items-center">
                   <PhoneIcon className="h-5 w-5 mr-2 text-primary-600" />
@@ -725,7 +725,7 @@ const Checkout = () => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2 }}
-                className="bg-white rounded-lg shadow-sm p-6"
+                className="bg-white rounded-lg shadow-sm p-4 sm:p-6"
               >
                 <h2 className="text-xl font-semibold mb-4 flex items-center">
                   <CreditCardIcon className="h-5 w-5 mr-2 text-primary-600" />
@@ -988,7 +988,7 @@ const Checkout = () => {
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
               transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-              className="w-full bg-white rounded-t-3xl p-5 space-y-4 max-h-[80vh] overflow-y-auto"
+              className="w-full bg-white rounded-t-3xl p-3.5 sm:p-5 space-y-4 max-h-[80vh] overflow-y-auto"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between border-b border-secondary-100 pb-3">

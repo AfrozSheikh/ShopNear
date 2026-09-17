@@ -51,7 +51,7 @@ const Cart = () => {
   // ── Empty state ────────────────────────────────────────────────
   if (cart.items.length === 0) {
     return (
-      <div className="min-h-screen bg-secondary-50 flex items-center justify-center py-16">
+      <div className="min-h-screen bg-secondary-50 flex items-center justify-center py-10 sm:py-16">
         <div className="text-center max-w-md mx-auto px-6">
           <motion.div
             initial={{ opacity: 0, scale: 0.8 }}
@@ -72,7 +72,7 @@ const Cart = () => {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.15 }}
-            className="text-secondary-500 mb-8"
+            className="text-secondary-500 mb-5 sm:mb-8"
           >
             Looks like you haven't added anything yet. Start exploring local shops!
           </motion.p>
@@ -214,9 +214,6 @@ const Cart = () => {
       </div>
     </div>
 
-    {/* ═══════════════════════════════════════════════════════════
-        DESKTOP CART
-        ═══════════════════════════════════════════════════════════ */}
     <div className="hidden md:block min-h-screen bg-secondary-50 py-8">
       <div className="container-custom">
         {/* Header */}
@@ -243,7 +240,7 @@ const Cart = () => {
           </Link>
         </div>
 
-        <div className="grid lg:grid-cols-3 gap-6">
+        <div className="grid lg:grid-cols-3 gap-3 sm:gap-6">
           {/* Cart items */}
           <div className="lg:col-span-2">
             {/* List Order Banner */}
@@ -367,7 +364,7 @@ const Cart = () => {
 
           {/* Order Summary */}
           <div className="lg:col-span-1">
-            <div className="bg-white rounded-2xl shadow-sm border border-secondary-100 p-6 sticky top-24">
+            <div className="bg-white rounded-2xl shadow-sm border border-secondary-100 p-4 sm:p-6 sticky top-24">
               <h2 className="text-lg font-extrabold text-secondary-900 mb-5 flex items-center gap-2">
                 <TagIcon className="h-5 w-5 text-primary-600" />
                 Order Summary

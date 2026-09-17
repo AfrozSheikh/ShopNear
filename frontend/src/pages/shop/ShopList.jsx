@@ -200,9 +200,9 @@ const ShopList = () => {
         </section>
 
         {/* Info cards */}
-        <section className="py-16 bg-white">
+        <section className="py-10 sm:py-16 bg-white">
           <div className="container-custom">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-3xl mx-auto">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6 max-w-3xl mx-auto">
               {[
                 { Icon: FaLocationDot, color: 'text-primary-500', title: 'Location-based Search', desc: 'We use your location to find shops within your radius.' },
                 { Icon: FaLock, color: 'text-emerald-500', title: 'Privacy First', desc: 'Your location is used only for search and never stored.' },
@@ -213,7 +213,7 @@ const ShopList = () => {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.1 }}
-                  className="bg-secondary-50 rounded-2xl p-6 text-center"
+                  className="bg-secondary-50 rounded-2xl p-4 sm:p-6 text-center"
                 >
                   <div className={`flex items-center justify-center mb-3 ${item.color}`}><item.Icon size={28} /></div>
                   <h3 className="font-bold text-secondary-900 mb-1">{item.title}</h3>
@@ -360,7 +360,7 @@ const ShopList = () => {
       {/* Shop grid */}
       <div className="container-custom py-8">
         {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
             {[...Array(8)].map((_, i) => (
               <div key={i} className="rounded-2xl overflow-hidden animate-pulse bg-white border border-secondary-100">
                 <div className="h-48 bg-secondary-200" />
@@ -388,7 +388,7 @@ const ShopList = () => {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
               {shops.map((shop, i) => (
                 <motion.div
                   key={shop._id}

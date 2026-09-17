@@ -14,16 +14,16 @@ const Unauthorized = () => {
           initial={{ opacity: 0, scale: 0.5, rotate: -10 }}
           animate={{ opacity: 1, scale: 1, rotate: 0 }}
           transition={{ type: 'spring', stiffness: 200, damping: 20 }}
-          className="relative mb-8 inline-block"
+          className="relative mb-5 sm:mb-8 inline-block"
         >
-          <div className="w-32 h-32 rounded-3xl bg-gradient-to-br from-red-500 to-orange-500 flex items-center justify-center shadow-2xl shadow-red-500/30 mx-auto">
+          <div className="w-32 h-32 rounded-2xl bg-gradient-to-br from-red-500 to-orange-500 flex items-center justify-center shadow-2xl shadow-red-500/30 mx-auto">
             <ShieldExclamationIcon className="h-16 w-16 text-white" />
           </div>
           {/* Pulse ring */}
           <motion.div
             animate={{ scale: [1, 1.5, 1], opacity: [0.5, 0, 0.5] }}
             transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
-            className="absolute inset-0 rounded-3xl border-2 border-red-300"
+            className="absolute inset-0 rounded-2xl border-2 border-red-300"
           />
         </motion.div>
 

@@ -71,7 +71,7 @@ const Favorites = () => {
       </div>
 
       <div className="hero-gradient">
-        <div className="container-custom py-12">
+        <div className="container-custom py-8 sm:py-12">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-4 py-2 text-sm text-white/80 backdrop-blur-md">
             <HeartSolid className="h-4 w-4 text-rose-300" />
             <span>Your saved shops</span>
@@ -86,11 +86,11 @@ const Favorites = () => {
 
       <div className="container-custom py-8">
         {loading ? (
-          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-3 sm:gap-6 md:grid-cols-2 xl:grid-cols-3">
             {[1, 2, 3].map((item) => (
-              <div key={item} className="overflow-hidden rounded-3xl border border-secondary-100 bg-white shadow-sm">
+              <div key={item} className="overflow-hidden rounded-2xl border border-secondary-100 bg-white shadow-sm">
                 <div className="h-52 animate-pulse bg-secondary-200" />
-                <div className="space-y-3 p-5">
+                <div className="space-y-3 p-3.5 sm:p-5">
                   <div className="h-6 w-2/3 animate-pulse rounded-full bg-secondary-200" />
                   <div className="h-4 w-1/2 animate-pulse rounded-full bg-secondary-200" />
                   <div className="h-10 animate-pulse rounded-2xl bg-secondary-200" />
@@ -99,7 +99,7 @@ const Favorites = () => {
             ))}
           </div>
         ) : favoriteShops.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-secondary-200 bg-white px-6 py-16 text-center shadow-sm">
+          <div className="rounded-2xl border border-dashed border-secondary-200 bg-white px-6 py-10 sm:py-16 text-center shadow-sm">
             <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-rose-50">
               <HeartIcon className="h-10 w-10 text-rose-400" />
             </div>
@@ -115,7 +115,7 @@ const Favorites = () => {
             </Link>
           </div>
         ) : (
-          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-3 sm:gap-6 md:grid-cols-2 xl:grid-cols-3">
             {favoriteShops.map((favorite, index) => {
               const shop = favorite.shop;
               if (!shop) return null;
@@ -126,7 +126,7 @@ const Favorites = () => {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.05 }}
-                  className="overflow-hidden rounded-3xl border border-secondary-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+                  className="overflow-hidden rounded-2xl border border-secondary-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
                 >
                   <div className="relative h-52 overflow-hidden">
                     <img
@@ -173,7 +173,7 @@ const Favorites = () => {
                     </div>
                   </div>
 
-                  <div className="p-5">
+                  <div className="p-3.5 sm:p-5">
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <h2 className="text-xl font-bold text-secondary-900">{shop.name}</h2>

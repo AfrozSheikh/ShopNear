@@ -145,7 +145,7 @@ const BannerSlider = ({ shops, navigate }) => {
       onPointerUp={onPointerUp}
       onPointerLeave={onPointerUp}
     >
-      <div className="absolute inset-0 rounded-3xl overflow-hidden pointer-events-none" aria-hidden>
+      <div className="absolute inset-0 rounded-2xl overflow-hidden pointer-events-none" aria-hidden>
         <AnimatePresence mode="wait">
           <motion.div
             key={idx}
@@ -482,9 +482,9 @@ const AllShops = () => {
         <section className="pt-4 pb-2">
           <div className="container-custom">
             {loading && !bannerShops.length ? (
-              <div className="h-64 sm:h-80 rounded-3xl bg-secondary-100 animate-pulse" />
+              <div className="h-64 sm:h-80 rounded-2xl bg-secondary-100 animate-pulse" />
             ) : (
-              <div className="rounded-3xl overflow-hidden bg-secondary-900">
+              <div className="rounded-2xl overflow-hidden bg-secondary-900">
                 <BannerSlider shops={bannerShops} navigate={navigate} />
               </div>
             )}
@@ -494,7 +494,7 @@ const AllShops = () => {
 
       {/* ══ LOCATION PROMPT ══ */}
       {!location && (
-        <section className="py-16 container-custom">
+        <section className="py-10 sm:py-16 container-custom">
           <div className="max-w-sm mx-auto text-center">
             <div className="w-16 h-16 rounded-2xl bg-primary-50 border border-primary-100 flex items-center justify-center mx-auto mb-5">
               <MapPinIcon className="h-8 w-8 text-primary-500" />
@@ -566,7 +566,7 @@ const AllShops = () => {
 
       {/* ══ EMPTY / ERROR STATES ══ */}
       {!loading && (fetchError || allShops.length === 0) && (
-        <section className="py-16 container-custom">
+        <section className="py-10 sm:py-16 container-custom">
           <div className="max-w-sm mx-auto text-center">
             <div className="w-16 h-16 rounded-2xl bg-secondary-50 border border-secondary-100 flex items-center justify-center mx-auto mb-5">
               <BuildingStorefrontIcon className="h-8 w-8 text-secondary-300" />
@@ -598,11 +598,11 @@ const AllShops = () => {
 
       {/* ══ CTA — only shown to visitors who are not logged in ══ */}
       {!isAuthenticated && (
-        <section className="py-12 bg-secondary-50 border-t border-secondary-100">
+        <section className="py-8 sm:py-12 bg-secondary-50 border-t border-secondary-100">
           <div className="container-custom">
             <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-5">
               <Reveal>
-                <div className="relative overflow-hidden bg-gradient-to-br from-primary-600 to-primary-700 rounded-3xl p-8 text-white h-full flex flex-col">
+                <div className="relative overflow-hidden bg-gradient-to-br from-primary-600 to-primary-700 rounded-2xl p-3.5 sm:p-5 sm:p-8 text-white h-full flex flex-col">
                   <div className="pointer-events-none absolute -top-8 -right-8 w-36 h-36 bg-white/10 rounded-full" />
                   <div className="mb-5 w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center">
                     <FaBagShopping size={22} />
@@ -617,7 +617,7 @@ const AllShops = () => {
                 </div>
               </Reveal>
               <Reveal delay={0.06}>
-                <div className="bg-secondary-900 rounded-3xl p-8 text-white h-full flex flex-col">
+                <div className="bg-secondary-900 rounded-2xl p-3.5 sm:p-5 sm:p-8 text-white h-full flex flex-col">
                   <div className="mb-5 w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center">
                     <FaStore size={22} />
                   </div>

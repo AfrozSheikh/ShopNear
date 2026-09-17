@@ -124,7 +124,7 @@ const ProductDetails = () => {
     return (
       <div className="min-h-screen bg-secondary-50 py-8">
         <div className="container-custom">
-          <div className="grid lg:grid-cols-2 gap-8 animate-pulse">
+          <div className="grid lg:grid-cols-2 gap-4 sm:gap-8 animate-pulse">
             <div className="space-y-4">
               <div className="h-96 bg-secondary-200 rounded-2xl" />
               <div className="grid grid-cols-4 gap-3">
@@ -398,9 +398,6 @@ const ProductDetails = () => {
       </div>
     </div>
 
-    {/* ═══════════════════════════════════════════════════════════
-        DESKTOP PRODUCT DETAILS
-        ═══════════════════════════════════════════════════════════ */}
     <div className="hidden md:block min-h-screen bg-secondary-50">
       {/* Sticky back bar */}
       <div className="bg-white/95 backdrop-blur-md border-b sticky top-16 z-30 shadow-sm w-full">
@@ -423,7 +420,7 @@ const ProductDetails = () => {
       </div>
 
       <div className="container-custom py-8">
-        <div className="grid lg:grid-cols-2 gap-8 items-start">
+        <div className="grid lg:grid-cols-2 gap-4 sm:gap-8 items-start">
           {/* Image gallery */}
           <div className="lg:sticky lg:top-28 space-y-3">
             <motion.div
@@ -522,7 +519,7 @@ const ProductDetails = () => {
             )}
 
             {/* Price card */}
-            <div className="bg-gradient-to-br from-primary-50 to-primary-50 rounded-2xl p-5 border border-primary-100">
+            <div className="bg-gradient-to-br from-primary-50 to-primary-50 rounded-2xl p-3.5 sm:p-5 border border-primary-100">
               <div className="flex items-baseline gap-3 mb-1">
                 <span className="text-2xl sm:text-3xl font-extrabold text-primary-600">{formatCurrency(product.price)}</span>
                 {product.mrp > product.price && (

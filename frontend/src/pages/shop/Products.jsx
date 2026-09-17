@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
+import { PageHeader } from '../../components/ui/Page';
 import api from '../../services/api';
 import toast from 'react-hot-toast';
 import {
@@ -83,20 +84,20 @@ function ShopProducts() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-secondary-50">
-        <div className="hero-gradient h-48" />
+      <div>
+        <div className="h-8 w-40 rounded bg-secondary-200" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 pb-12">
-          <div className="animate-pulse space-y-6">
+          <div className="animate-pulse space-y-4 sm:space-y-6">
             <div className="h-12 bg-white/20 rounded-xl w-1/3 mb-10" />
             <div className="flex justify-between items-center mb-6">
               <div className="h-12 w-64 bg-white/50 rounded-xl" />
               <div className="h-12 w-32 bg-primary-200 rounded-xl" />
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
               {[1, 2, 3, 4, 5, 6].map((i) => (
                 <div
                   key={i}
-                  className="h-72 bg-white rounded-3xl border border-secondary-100 shadow-sm"
+                  className="h-72 bg-white rounded-2xl border border-secondary-100 shadow-sm"
                 />
               ))}
             </div>
@@ -107,31 +108,11 @@ function ShopProducts() {
   }
 
   return (
-    <div className="min-h-screen bg-secondary-50 pb-10">
+    <div className="pb-8">
       {/* Hero */}
-      <div className="hero-gradient relative border-b border-white/10 pb-28 pt-10">
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-0 left-[20%] w-72 h-72 bg-primary-500/20 rounded-full blur-3xl animate-float" />
-          <div className="absolute bottom-[-10%] right-[10%] w-64 h-64 bg-primary-500/20 rounded-full blur-3xl animate-float-slow" />
-        </div>
+      <PageHeader title="Products" subtitle={EDITABLE_HINT} />
 
-        <div className="relative z-10 px-4 sm:px-6 lg:px-8">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-            <div className="inline-flex items-center space-x-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white/95 text-xs font-bold uppercase tracking-wider mb-4 shadow-sm">
-              <CubeTransparentIcon className="h-4 w-4 text-primary-300" />
-              <span>My Listings</span>
-            </div>
-            <h1 className="text-3xl md:text-5xl font-extrabold text-white tracking-tight mb-2">
-              Products in your shop
-            </h1>
-            <p className="text-white/80 text-sm max-w-xl font-medium mb-8">
-              Adjust pricing or remove a listing. {EDITABLE_HINT}
-            </p>
-          </motion.div>
-        </div>
-      </div>
-
-      <div className="px-4 sm:px-6 lg:px-8 -mt-16 relative z-20 space-y-8">
+      <div className="space-y-4 sm:space-y-6">
         {/* Search + add */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -164,7 +145,7 @@ function ShopProducts() {
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="text-center py-24 bg-white rounded-3xl border border-secondary-200 shadow-sm"
+            className="text-center py-24 bg-white rounded-2xl border border-secondary-200 shadow-sm"
           >
             <div className="w-24 h-24 mx-auto bg-primary-50 rounded-full border border-primary-100 flex items-center justify-center mb-6 shadow-inner">
               <CubeTransparentIcon className="h-12 w-12 text-primary-400" />
@@ -188,7 +169,7 @@ function ShopProducts() {
             )}
           </motion.div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-6">
             {filteredProducts.map((product, index) => (
               <motion.div
                 key={product._id}
@@ -239,7 +220,7 @@ function ShopProducts() {
                   </div>
                 </div>
 
-                <div className="p-5 flex-1 flex flex-col justify-between">
+                <div className="p-3.5 sm:p-5 flex-1 flex flex-col justify-between">
                   <h3 className="text-base font-extrabold text-secondary-900 mb-1 leading-tight line-clamp-2">
                     {product.name}
                   </h3>
@@ -364,7 +345,7 @@ function EditPricingModal({ product, shopId, onClose }) {
         initial={{ opacity: 0, scale: 0.95, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 20 }}
-        className="bg-white rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl relative z-10 border border-secondary-200"
+        className="bg-white rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl relative z-10 border border-secondary-200"
       >
         <div className="px-6 py-5 border-b border-secondary-200 flex justify-between items-start gap-4">
           <div className="min-w-0">
@@ -384,7 +365,7 @@ function EditPricingModal({ product, shopId, onClose }) {
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-5">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-5">
           <div className="flex items-start gap-3 p-3 bg-secondary-50 border border-secondary-200 rounded-xl">
             <img
               src={getProductImage(product)}
@@ -505,7 +486,7 @@ function DeleteConfirmModal({ product, isDeleting, onCancel, onConfirm }) {
         initial={{ opacity: 0, scale: 0.95, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 20 }}
-        className="bg-white rounded-3xl w-full max-w-md p-7 shadow-2xl relative z-10 border border-secondary-200"
+        className="bg-white rounded-2xl w-full max-w-md p-7 shadow-2xl relative z-10 border border-secondary-200"
       >
         <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-red-100">
           <ExclamationTriangleIcon className="h-7 w-7 text-red-600" />

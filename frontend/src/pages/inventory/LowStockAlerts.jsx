@@ -68,8 +68,8 @@ const LowStockAlerts = () => {
 
   if (loading) {
     return (
-      <div className="space-y-6">
-        <div className="animate-pulse space-y-6">
+      <div className="space-y-4 sm:space-y-6">
+        <div className="animate-pulse space-y-4 sm:space-y-6">
           <div className="h-8 w-64 rounded bg-secondary-200" />
           <div className="grid gap-4 md:grid-cols-3">
             {[1, 2, 3].map((item) => (
@@ -78,7 +78,7 @@ const LowStockAlerts = () => {
           </div>
           <div className="space-y-4">
             {[1, 2, 3].map((item) => (
-              <div key={item} className="h-40 rounded-3xl bg-secondary-200" />
+              <div key={item} className="h-40 rounded-2xl bg-secondary-200" />
             ))}
           </div>
         </div>
@@ -87,7 +87,7 @@ const LowStockAlerts = () => {
   }
 
   return (
-    <div className="space-y-8 pb-10">
+    <div className="space-y-5 sm:space-y-8 pb-10">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
           <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-secondary-900">
@@ -108,7 +108,7 @@ const LowStockAlerts = () => {
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
-        <div className="rounded-2xl border border-secondary-100 bg-white p-6 shadow-sm">
+        <div className="rounded-2xl border border-secondary-100 bg-white p-4 sm:p-6 shadow-sm">
           <p className="text-xs font-bold uppercase tracking-wider text-secondary-500">
             Total Alerts
           </p>
@@ -116,7 +116,7 @@ const LowStockAlerts = () => {
             {stats.total}
           </p>
         </div>
-        <div className="rounded-2xl border border-amber-100 bg-amber-50 p-6 shadow-sm">
+        <div className="rounded-2xl border border-amber-100 bg-amber-50 p-4 sm:p-6 shadow-sm">
           <p className="text-xs font-bold uppercase tracking-wider text-amber-600">
             Low Stock
           </p>
@@ -124,7 +124,7 @@ const LowStockAlerts = () => {
             {stats.lowStock}
           </p>
         </div>
-        <div className="rounded-2xl border border-red-100 bg-red-50 p-6 shadow-sm">
+        <div className="rounded-2xl border border-red-100 bg-red-50 p-4 sm:p-6 shadow-sm">
           <p className="text-xs font-bold uppercase tracking-wider text-red-600">
             Out of Stock
           </p>
@@ -138,7 +138,7 @@ const LowStockAlerts = () => {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="rounded-3xl border border-secondary-200 bg-white p-14 text-center shadow-sm"
+          className="rounded-2xl border border-secondary-200 bg-white p-14 text-center shadow-sm"
         >
           <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-emerald-100">
             <ExclamationTriangleIcon className="h-10 w-10 text-emerald-600" />
@@ -162,7 +162,7 @@ const LowStockAlerts = () => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.04 }}
-                className={`rounded-3xl border bg-white p-5 shadow-sm ${
+                className={`rounded-2xl border bg-white p-3.5 sm:p-5 shadow-sm ${
                   isOutOfStock ? 'border-red-200' : 'border-amber-200'
                 }`}
               >

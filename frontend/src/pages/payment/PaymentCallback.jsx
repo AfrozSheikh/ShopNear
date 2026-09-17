@@ -55,13 +55,13 @@ const PaymentCallback = () => {
   };
 
   return (
-    <div className="min-h-screen bg-secondary-50 py-12">
+    <div className="min-h-screen bg-secondary-50 py-8 sm:py-12">
       <div className="container-custom">
         <div className="max-w-md mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="card p-8 text-center"
+            className="card p-3.5 sm:p-5 sm:p-8 text-center"
           >
             {status === 'processing' && (
               <>

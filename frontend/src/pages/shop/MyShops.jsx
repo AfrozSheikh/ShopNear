@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { PageHeader } from '../../components/ui/Page';
 import { motion } from 'framer-motion';
 import {
   PlusIcon,
@@ -107,15 +108,15 @@ const MyShops = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-secondary-50">
-        <div className="hero-gradient h-48" />
-        <div className="space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 pb-12">
-          <div className="animate-pulse space-y-6">
-            <div className="flex justify-between items-end mb-8">
+      <div>
+        <div className="h-8 w-40 rounded bg-secondary-200" />
+        <div className="space-y-4 sm:space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 pb-12">
+          <div className="animate-pulse space-y-4 sm:space-y-6">
+            <div className="flex justify-between items-end mb-5 sm:mb-8">
               <div className="h-10 bg-white/20 rounded-xl w-1/3"></div>
               <div className="h-12 bg-white/20 rounded-xl w-40"></div>
             </div>
-            <div className="grid md:grid-cols-4 gap-6">
+            <div className="grid md:grid-cols-4 gap-3 sm:gap-6">
               {[1, 2, 3, 4].map(i => (
                 <div key={i} className="h-32 bg-white rounded-2xl border border-secondary-100 shadow-sm"></div>
               ))}
@@ -132,52 +133,22 @@ const MyShops = () => {
   }
 
   return (
-    <div className="min-h-screen bg-secondary-50 pb-10">
-      
-      {/* ═══════════════════════════════════════════════════════════
-           HERO HEADER
-         ═══════════════════════════════════════════════════════════ */}
-      <div className="hero-gradient relative border-b border-white/10 pb-32 pt-10">
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-10 right-[10%] w-64 h-64 bg-primary-500/20 rounded-full blur-3xl animate-float" />
-          <div className="absolute bottom-[-10%] left-[15%] w-72 h-72 bg-primary-500/20 rounded-full blur-3xl animate-float-slow" />
-          <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '32px 32px' }} />
-        </div>
-        
-        <div className="relative z-10 px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-            <div className="inline-flex items-center space-x-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-white/90 text-xs font-bold uppercase tracking-wider mb-4">
-              <BuildingStorefrontIcon className="h-4 w-4 text-primary-300" />
-              <span>Merchant Portal</span>
-            </div>
-            <h1 className="text-3xl md:text-5xl font-extrabold text-white tracking-tight mb-2">My Establishments</h1>
-            <p className="text-white/70 text-sm max-w-xl font-medium">
-              Manage your shop listings, streamline inventory, and fulfill orders all from one powerful interface.
-            </p>
-          </motion.div>
-
-          <motion.div 
-             initial={{ opacity: 0, scale: 0.95 }} 
-             animate={{ opacity: 1, scale: 1 }}
-             transition={{ delay: 0.1 }}
-             className="shrink-0"
+    <div className="pb-8">
+      <PageHeader
+        title="My Shops"
+        actions={
+          <Link
+            to="/dashboard/create-shop"
+            className="inline-flex items-center rounded-xl bg-primary-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
           >
-            <Link
-              to="/dashboard/create-shop"
-              className="inline-flex items-center justify-center px-8 py-3.5 bg-white text-primary-700 font-extrabold rounded-xl hover:bg-primary-50 transition-all shadow-xl hover:shadow-2xl hover:-translate-y-1 w-full sm:w-auto border border-primary-100"
-            >
-              <PlusIcon className="h-5 w-5 mr-2" />
-              Add New Shop
-            </Link>
-          </motion.div>
-        </div>
-      </div>
+            <PlusIcon className="mr-1.5 h-4 w-4" />
+            Add shop
+          </Link>
+        }
+      />
 
-      <div className="px-4 sm:px-6 lg:px-8 -mt-20 relative z-20 space-y-6">
+      <div className="space-y-4 sm:space-y-6">
 
-        {/* ═══════════════════════════════════════════════════════════
-             STATS CARDS
-           ═══════════════════════════════════════════════════════════ */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -185,7 +156,7 @@ const MyShops = () => {
           className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6"
         >
           {/* Total Shops */}
-          <div className="bg-white p-6 rounded-2xl border border-secondary-100 shadow-sm flex items-start justify-between relative overflow-hidden group">
+          <div className="bg-white p-4 sm:p-6 rounded-2xl border border-secondary-100 shadow-sm flex items-start justify-between relative overflow-hidden group">
             <div className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-primary-400 to-primary-500 scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300"></div>
             <div>
               <p className="text-[10px] font-bold text-secondary-400 uppercase tracking-widest mb-1.5">Total Shops</p>
@@ -197,7 +168,7 @@ const MyShops = () => {
           </div>
           
           {/* Approved */}
-          <div className="bg-white p-6 rounded-2xl border border-secondary-100 shadow-sm flex items-start justify-between relative overflow-hidden group">
+          <div className="bg-white p-4 sm:p-6 rounded-2xl border border-secondary-100 shadow-sm flex items-start justify-between relative overflow-hidden group">
             <div className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-emerald-400 to-teal-500 scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300"></div>
             <div>
               <p className="text-[10px] font-bold text-secondary-400 uppercase tracking-widest mb-1.5">Approved</p>
@@ -209,7 +180,7 @@ const MyShops = () => {
           </div>
 
           {/* Pending */}
-          <div className="bg-white p-6 rounded-2xl border border-secondary-100 shadow-sm flex items-start justify-between relative overflow-hidden group">
+          <div className="bg-white p-4 sm:p-6 rounded-2xl border border-secondary-100 shadow-sm flex items-start justify-between relative overflow-hidden group">
             <div className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-amber-400 to-orange-500 scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300"></div>
             <div>
               <p className="text-[10px] font-bold text-secondary-400 uppercase tracking-widest mb-1.5">Pending</p>
@@ -221,7 +192,7 @@ const MyShops = () => {
           </div>
 
           {/* Rejected */}
-          <div className="bg-white p-6 rounded-2xl border border-secondary-100 shadow-sm flex items-start justify-between relative overflow-hidden group">
+          <div className="bg-white p-4 sm:p-6 rounded-2xl border border-secondary-100 shadow-sm flex items-start justify-between relative overflow-hidden group">
             <div className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-red-400 to-rose-500 scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300"></div>
             <div>
               <p className="text-[10px] font-bold text-secondary-400 uppercase tracking-widest mb-1.5">Rejected</p>
@@ -233,21 +204,18 @@ const MyShops = () => {
           </div>
         </motion.div>
 
-        {/* ═══════════════════════════════════════════════════════════
-             SHOPS LIST
-           ═══════════════════════════════════════════════════════════ */}
         {shops.length === 0 ? (
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="bg-white px-8 py-20 rounded-3xl border border-secondary-200 shadow-sm text-center flex flex-col items-center justify-center mt-8 relative overflow-hidden"
+            className="bg-white px-8 py-20 rounded-2xl border border-secondary-200 shadow-sm text-center flex flex-col items-center justify-center mt-8 relative overflow-hidden"
           >
             <div className="absolute inset-0 bg-gradient-to-b from-primary-50/50 to-transparent pointer-events-none"></div>
             <div className="relative z-10 w-24 h-24 bg-gradient-to-br from-primary-100 to-primary-100 rounded-full border-4 border-white shadow-xl flex items-center justify-center mb-6">
                <BuildingStorefrontIcon className="h-10 w-10 text-primary-600 shadow-inner" />
             </div>
             <h3 className="text-2xl sm:text-3xl font-extrabold text-secondary-900 mb-3 tracking-tight">Your Digital Storefront Awaits</h3>
-            <p className="text-secondary-500 font-medium max-w-md mb-8 text-lg">
+            <p className="text-secondary-500 font-medium max-w-md mb-5 sm:mb-8 text-lg">
               Begin your selling journey by setting up your first shop on our network. It only takes a few minutes.
             </p>
             <Link to="/dashboard/create-shop" className="relative group inline-flex items-center justify-center px-8 py-4 bg-gradient-to-r from-primary-600 to-primary-600 text-white font-extrabold rounded-2xl hover:shadow-xl hover:shadow-primary-500/30 hover:-translate-y-1 transition-all overflow-hidden text-lg">
@@ -257,20 +225,20 @@ const MyShops = () => {
             </Link>
           </motion.div>
         ) : (
-          <div className="space-y-6 pt-4">
+          <div className="space-y-4 sm:space-y-6 pt-4">
             {shops.map((shop, index) => (
               <motion.div
                 key={shop._id}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.1 }}
-                className="bg-white rounded-3xl border border-secondary-200 shadow-sm hover:border-primary-300 hover:shadow-xl transition-all duration-300 group overflow-hidden relative"
+                className="bg-white rounded-2xl border border-secondary-200 shadow-sm hover:border-primary-300 hover:shadow-xl transition-all duration-300 group overflow-hidden relative"
               >
                 {/* Decorative left accent line */}
                 <div className={`absolute top-0 left-0 w-1.5 h-full ${shop.status === 'approved' ? 'bg-emerald-500' : shop.status === 'pending' ? 'bg-amber-400' : 'bg-red-500'} scale-y-0 group-hover:scale-y-100 origin-top transition-transform duration-500 hidden md:block`}></div>
 
-                <div className="p-6 sm:p-8">
-                  <div className="flex flex-col xl:flex-row xl:items-start justify-between gap-8">
+                <div className="p-4 sm:p-6 sm:p-8">
+                  <div className="flex flex-col xl:flex-row xl:items-start justify-between gap-4 sm:gap-8">
                     
                     {/* Primary Shop Info */}
                     <div className="flex items-start sm:items-center space-x-6 flex-1">
@@ -421,29 +389,26 @@ const MyShops = () => {
           </div>
         )}
 
-        {/* ═══════════════════════════════════════════════════════════
-             TIPS DESK
-           ═══════════════════════════════════════════════════════════ */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.5 }}
-          className="bg-gradient-to-r from-primary-900 to-primary-900 rounded-3xl overflow-hidden relative shadow-2xl mt-12"
+          className="bg-gradient-to-r from-primary-900 to-primary-900 rounded-2xl overflow-hidden relative shadow-2xl mt-12"
         >
           {/* Decorative background */}
           <div className="absolute top-0 right-0 w-64 h-64 bg-white opacity-5 rounded-full blur-3xl translate-x-1/2 -translate-y-1/2 pointer-events-none"></div>
           <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10 pb-4 pointer-events-none mix-blend-overlay"></div>
           
-          <div className="p-8 md:p-10 relative z-10">
-            <h3 className="text-2xl font-extrabold text-white mb-8 flex items-center tracking-tight">
+          <div className="p-3.5 sm:p-5 sm:p-8 md:p-10 relative z-10">
+            <h3 className="text-2xl font-extrabold text-white mb-5 sm:mb-8 flex items-center tracking-tight">
                <span className="bg-white/20 p-2.5 rounded-xl mr-4 backdrop-blur-md">
                  <ChartBarIcon className="h-6 w-6 text-primary-200" />
                </span>
                Merchant Success Playbook
             </h3>
             
-            <div className="grid md:grid-cols-3 gap-6 lg:gap-8">
-              <div className="flex flex-col bg-white/10 backdrop-blur-md p-6 rounded-2xl border border-white/20 hover:bg-white/15 transition-colors">
+            <div className="grid md:grid-cols-3 gap-3 sm:gap-6 lg:gap-8">
+              <div className="flex flex-col bg-white/10 backdrop-blur-md p-4 sm:p-6 rounded-2xl border border-white/20 hover:bg-white/15 transition-colors">
                 <div className="bg-primary-500/30 p-3 rounded-xl w-12 h-12 flex items-center justify-center mb-4">
                   <ClipboardDocumentListIcon className="h-6 w-6 text-white" />
                 </div>
@@ -453,7 +418,7 @@ const MyShops = () => {
                 </p>
               </div>
               
-              <div className="flex flex-col bg-white/10 backdrop-blur-md p-6 rounded-2xl border border-white/20 hover:bg-white/15 transition-colors">
+              <div className="flex flex-col bg-white/10 backdrop-blur-md p-4 sm:p-6 rounded-2xl border border-white/20 hover:bg-white/15 transition-colors">
                 <div className="bg-primary-500/30 p-3 rounded-xl w-12 h-12 flex items-center justify-center mb-4">
                   <ClockIcon className="h-6 w-6 text-white" />
                 </div>
@@ -463,7 +428,7 @@ const MyShops = () => {
                 </p>
               </div>
               
-              <div className="flex flex-col bg-white/10 backdrop-blur-md p-6 rounded-2xl border border-white/20 hover:bg-white/15 transition-colors">
+              <div className="flex flex-col bg-white/10 backdrop-blur-md p-4 sm:p-6 rounded-2xl border border-white/20 hover:bg-white/15 transition-colors">
                 <div className="bg-teal-500/30 p-3 rounded-xl w-12 h-12 flex items-center justify-center mb-4">
                   <EyeIcon className="h-6 w-6 text-white" />
                 </div>

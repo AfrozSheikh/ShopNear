@@ -231,7 +231,7 @@ const CreateShop = () => {
   };
 
   return (
-    <div className="min-h-screen hero-gradient relative py-12 lg:py-20 overflow-hidden">
+    <div className="min-h-screen hero-gradient relative py-8 sm:py-12 lg:py-20 overflow-hidden">
       {/* Background Decor */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-0 right-0 w-96 h-96 bg-primary-500/30 rounded-full blur-[100px] animate-float" />
@@ -245,7 +245,7 @@ const CreateShop = () => {
           {/* Header text outside the main form card for contrast */}
           <div className="text-center mb-10">
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-              <div className="inline-flex justify-center items-center w-20 h-20 bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl shadow-xl mb-6">
+              <div className="inline-flex justify-center items-center w-20 h-20 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl shadow-xl mb-6">
                 <BuildingStorefrontIcon className="h-10 w-10 text-white" />
               </div>
               <h1 className="text-4xl lg:text-5xl font-extrabold text-white tracking-tight mb-4 drop-shadow-lg">Establish Your Brand</h1>
@@ -259,7 +259,7 @@ const CreateShop = () => {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="bg-white/95 backdrop-blur-2xl p-6 sm:p-10 lg:p-14 rounded-[2.5rem] shadow-2xl border border-white/50"
+            className="bg-white/95 backdrop-blur-2xl p-4 sm:p-6 sm:p-10 lg:p-14 rounded-[2.5rem] shadow-2xl border border-white/50"
           >
             {/* Form */}
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-12">
@@ -274,7 +274,7 @@ const CreateShop = () => {
                   Core Business Identity
                 </h2>
                 
-                <div className="space-y-6 pl-1 lg:pl-4">
+                <div className="space-y-4 sm:space-y-6 pl-1 lg:pl-4">
                   <div>
                     <label className="block text-xs font-extrabold text-secondary-500 uppercase tracking-widest mb-2">
                       Registered Shop Name <span className="text-red-500">*</span>
@@ -300,7 +300,7 @@ const CreateShop = () => {
                     ></textarea>
                   </div>
 
-                  <div className="grid md:grid-cols-2 gap-6">
+                  <div className="grid md:grid-cols-2 gap-3 sm:gap-6">
                     <div>
                       <label className="block text-xs font-extrabold text-secondary-500 uppercase tracking-widest mb-2">
                         Primary Trade Category <span className="text-red-500">*</span>
@@ -347,8 +347,8 @@ const CreateShop = () => {
                    </div>
                    Communication Directives
                  </h2>
-                 <div className="space-y-6 pt-2 pl-1 lg:pl-4">
-                    <div className="grid md:grid-cols-2 gap-6">
+                 <div className="space-y-4 sm:space-y-6 pt-2 pl-1 lg:pl-4">
+                    <div className="grid md:grid-cols-2 gap-3 sm:gap-6">
                       <div>
                         <label className="block text-xs font-extrabold text-secondary-500 uppercase tracking-widest mb-2">
                           Main Hotline <span className="text-red-500">*</span>
@@ -417,7 +417,7 @@ const CreateShop = () => {
                      </motion.div>
                    )}
 
-                   <div className="grid md:grid-cols-2 gap-6 bg-secondary-50 border border-secondary-100 rounded-2xl p-6 shadow-inner">
+                   <div className="grid md:grid-cols-2 gap-3 sm:gap-6 bg-secondary-50 border border-secondary-100 rounded-2xl p-4 sm:p-6 shadow-inner">
                       <div className="col-span-1 md:col-span-2">
                         <label className="block text-[10px] font-extrabold text-secondary-500 uppercase tracking-widest mb-2">Street Address <span className="text-red-500">*</span></label>
                         <input type="text" {...register('address.street', { required: 'Street required' })} className={`input-field bg-white ${errors.address?.street ? 'border-red-500' : ''}`} placeholder="Street No and Block" />
@@ -448,9 +448,9 @@ const CreateShop = () => {
                    </div>
                    Bureaucratic Identity
                  </h2>
-                 <div className="space-y-6 pt-2 pl-1 lg:pl-4">
+                 <div className="space-y-4 sm:space-y-6 pt-2 pl-1 lg:pl-4">
                     
-                    <div className="bg-primary-50/50 p-6 rounded-2xl border border-primary-100">
+                    <div className="bg-primary-50/50 p-4 sm:p-6 rounded-2xl border border-primary-100">
                       <label className="block text-xs font-extrabold text-primary-900 uppercase tracking-widest mb-2">
                         Federal GST Identifier <span className="text-secondary-400 font-normal">(optional)</span>
                       </label>
@@ -468,7 +468,7 @@ const CreateShop = () => {
                       {errors.gstNumber && <p className="mt-2 text-xs font-bold text-red-600 bg-red-50 inline-block px-2 py-1 rounded">{errors.gstNumber.message}</p>}
                     </div>
 
-                    <div className="bg-secondary-50 p-6 rounded-2xl border border-secondary-100">
+                    <div className="bg-secondary-50 p-4 sm:p-6 rounded-2xl border border-secondary-100">
                       <label className="block text-xs font-extrabold text-secondary-700 uppercase tracking-widest mb-1.5">
                         Government Documentation Scan <span className="text-red-500">*</span>
                       </label>
@@ -569,7 +569,7 @@ const CreateShop = () => {
                    </div>
                    Delivery Configuration
                  </h2>
-                 <div className="pt-2 pl-1 lg:pl-4 space-y-6">
+                 <div className="pt-2 pl-1 lg:pl-4 space-y-4 sm:space-y-6">
                    {/* Delivery Toggle */}
                    <div className="flex items-center justify-between bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-100 rounded-2xl px-6 py-4 shadow-inner">
                      <div>
@@ -589,9 +589,9 @@ const CreateShop = () => {
                      <motion.div
                        initial={{ opacity: 0, height: 0 }}
                        animate={{ opacity: 1, height: 'auto' }}
-                       className="bg-secondary-50 border border-secondary-100 rounded-2xl p-6 shadow-inner"
+                       className="bg-secondary-50 border border-secondary-100 rounded-2xl p-4 sm:p-6 shadow-inner"
                      >
-                       <div className="grid md:grid-cols-3 gap-6">
+                       <div className="grid md:grid-cols-3 gap-3 sm:gap-6">
                          <div>
                            <label className="block text-xs font-extrabold text-secondary-500 uppercase tracking-widest mb-2">
                              Delivery Radius (km) <span className="text-red-500">*</span>
@@ -654,7 +654,7 @@ const CreateShop = () => {
                    Visual Merchandising
                  </h2>
                  <div className="pt-2 pl-1 lg:pl-4">
-                   <div className="bg-secondary-50 p-6 rounded-2xl border border-secondary-100">
+                   <div className="bg-secondary-50 p-4 sm:p-6 rounded-2xl border border-secondary-100">
                      <label className="block text-xs font-extrabold text-secondary-700 uppercase tracking-widest mb-1.5">
                        Storefront Assets (Max 5)
                      </label>

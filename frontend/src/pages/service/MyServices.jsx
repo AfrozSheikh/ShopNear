@@ -63,7 +63,7 @@ const MyServices = () => {
   return (
     <div>
       {/* Header */}
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex items-center justify-between mb-5 sm:mb-8">
         <div>
           <h1 className="text-2xl font-bold text-secondary-900">My Services</h1>
           <p className="text-secondary-500 text-sm mt-1">
@@ -125,7 +125,7 @@ const MyServices = () => {
                     />
                   </div>
                 )}
-                <div className="p-5">
+                <div className="p-3.5 sm:p-5">
                 <div className="flex justify-between items-start mb-3">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-primary-50 flex items-center justify-center text-primary-500 shrink-0">

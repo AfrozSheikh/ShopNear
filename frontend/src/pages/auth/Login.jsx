@@ -67,7 +67,7 @@ const Login = () => {
           <motion.div
             animate={{ y: [-20, 20, -20], x: [-10, 10, -10] }}
             transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
-            className="absolute top-20 left-20 w-32 h-32 rounded-3xl bg-white/10 backdrop-blur-sm rotate-12"
+            className="absolute top-20 left-20 w-32 h-32 rounded-2xl bg-white/10 backdrop-blur-sm rotate-12"
           />
           <motion.div
             animate={{ y: [15, -15, 15], x: [8, -8, 8] }}
@@ -93,7 +93,7 @@ const Login = () => {
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8 }}
           >
-            <div className="flex items-center space-x-3 mb-8">
+            <div className="flex items-center space-x-3 mb-5 sm:mb-8">
               <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
                 <ShoppingBagIcon className="h-7 w-7 text-white" />
               </div>
@@ -124,7 +124,7 @@ const Login = () => {
       </div>
 
       {/* Right side - Login Form */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center px-6 py-12 bg-secondary-50">
+      <div className="w-full lg:w-1/2 flex items-center justify-center px-6 py-8 sm:py-12 bg-secondary-50">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -132,7 +132,7 @@ const Login = () => {
           className="w-full max-w-md"
         >
           {/* Mobile logo */}
-          <div className="lg:hidden flex items-center justify-center space-x-2 mb-8">
+          <div className="lg:hidden flex items-center justify-center space-x-2 mb-5 sm:mb-8">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-lg shadow-primary-500/30">
               <ShoppingBagIcon className="h-6 w-6 text-white" />
             </div>
@@ -143,7 +143,7 @@ const Login = () => {
           </div>
 
           {/* Header */}
-          <div className="mb-8">
+          <div className="mb-5 sm:mb-8">
             <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-secondary-900 mb-2">Sign in</h2>
             <p className="text-secondary-500">
               Enter your credentials to access your account
@@ -279,7 +279,7 @@ const Login = () => {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
-            className="mt-6 p-5 rounded-2xl bg-gradient-to-r from-primary-50 to-primary-50 border border-primary-100"
+            className="mt-6 p-3.5 sm:p-5 rounded-2xl bg-gradient-to-r from-primary-50 to-primary-50 border border-primary-100"
           >
             <div className="flex items-center justify-between">
               <div>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { PageHeader } from '../../components/ui/Page';
 import {
   PlusIcon,
   PencilIcon,
@@ -119,11 +120,11 @@ const CategoriesManagement = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-secondary-50">
+      <div>
         <div className="hero-gradient h-48 animate-pulse" />
-        <div className="space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 pb-12">
-          <div className="animate-pulse space-y-6">
-            <div className="h-10 bg-white/20 rounded-xl w-1/3 mb-8 animate-pulse"></div>
+        <div className="space-y-4 sm:space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 pb-12">
+          <div className="animate-pulse space-y-4 sm:space-y-6">
+            <div className="h-10 bg-white/20 rounded-xl w-1/3 mb-5 sm:mb-8 animate-pulse"></div>
             <div className="h-64 bg-white rounded-2xl border border-secondary-100 shadow-sm animate-pulse"></div>
           </div>
         </div>
@@ -132,38 +133,23 @@ const CategoriesManagement = () => {
   }
 
   return (
-    <div className="min-h-screen bg-secondary-50 pb-10">
+    <div className="pb-8">
       {/* Hero Header */}
-      <div className="hero-gradient relative border-b border-white/10 pb-32 pt-10 rounded-b-3xl">
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-10 right-[10%] w-64 h-64 bg-primary-500/20 rounded-full blur-3xl animate-float" />
-          <div className="absolute bottom-[-10%] left-[15%] w-72 h-72 bg-primary-500/20 rounded-full blur-3xl animate-float-slow" />
-        </div>
-        
-        <div className="relative z-10 px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-end justify-between gap-6 max-w-7xl mx-auto">
-          <div>
-            <div className="inline-flex items-center space-x-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-white/90 text-xs font-bold uppercase tracking-wider mb-4">
-              <Squares2X2Icon className="h-4 w-4 text-primary-300" />
-              <span>Service Categories</span>
-            </div>
-            <h1 className="text-3xl md:text-5xl font-extrabold text-white tracking-tight mb-2">Service Categories</h1>
-            <p className="text-white/70 text-sm max-w-xl font-medium">
-              Configure and add categories that service providers can select. All options display dynamically.
-            </p>
-          </div>
-
+      <PageHeader
+        title="Service Categories"
+        actions={
           <button
             onClick={() => handleOpenModal()}
-            className="inline-flex items-center justify-center px-6 py-3 bg-white text-primary-700 font-extrabold rounded-xl hover:bg-primary-50 transition-all shadow-xl hover:-translate-y-0.5 border border-primary-100"
+            className="inline-flex items-center rounded-xl bg-primary-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
           >
-            <PlusIcon className="h-5 w-5 mr-2" />
-            Add Category
+            <PlusIcon className="mr-1.5 h-4 w-4" />
+            Add
           </button>
-        </div>
-      </div>
+        }
+      />
 
-      <div className="px-4 sm:px-6 lg:px-8 -mt-20 relative z-20 max-w-7xl mx-auto">
-        <div className="bg-white rounded-3xl border border-secondary-200 shadow-xl overflow-hidden">
+      <div className="max-w-7xl mx-auto">
+        <div className="bg-white rounded-2xl border border-secondary-200 shadow-xl overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
@@ -247,7 +233,7 @@ const CategoriesManagement = () => {
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative bg-white rounded-3xl border border-secondary-100 shadow-2xl w-full max-w-lg overflow-hidden z-10"
+              className="relative bg-white rounded-2xl border border-secondary-100 shadow-2xl w-full max-w-lg overflow-hidden z-10"
             >
               <div className="px-6 py-5 border-b border-secondary-100 flex items-center justify-between bg-secondary-50/50">
                 <h3 className="text-lg font-bold text-secondary-950">
@@ -261,7 +247,7 @@ const CategoriesManagement = () => {
                 </button>
               </div>
 
-              <form onSubmit={handleSave} className="p-6 space-y-4">
+              <form onSubmit={handleSave} className="p-4 sm:p-6 space-y-4">
                 {/* Category Name */}
                 <div>
                   <label className="block text-xs font-bold text-secondary-500 uppercase tracking-widest mb-1.5">

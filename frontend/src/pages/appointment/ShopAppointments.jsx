@@ -102,9 +102,9 @@ const ShopAppointments = () => {
   const todayStr = new Date().toISOString().split('T')[0];
 
   return (
-    <div className="p-6 md:p-8">
+    <div className="p-4 sm:p-6 md:p-8">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5 sm:mb-8">
         <div>
           <h1 className="text-2xl font-bold text-secondary-900">
             {shopId ? 'Shop Bookings' : 'All Bookings'}
@@ -171,7 +171,7 @@ const ShopAppointments = () => {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
-                  className={`${style.bg} ${style.border} border rounded-2xl p-5`}
+                  className={`${style.bg} ${style.border} border rounded-2xl p-3.5 sm:p-5`}
                 >
                   <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                     {/* Appointment Info */}

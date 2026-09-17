@@ -66,13 +66,13 @@ const Profile = () => {
         </div>
       </div>
 
-      <div className="container-custom py-12">
+      <div className="container-custom py-8 sm:py-12">
         <div className="max-w-4xl mx-auto">
           {/* Header */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mb-8"
+            className="mb-5 sm:mb-8"
           >
             <h1 className="text-3xl font-bold mb-2">My Profile</h1>
             <p className="text-secondary-600">
@@ -80,14 +80,14 @@ const Profile = () => {
             </p>
           </motion.div>
 
-          <div className="grid md:grid-cols-3 gap-8">
+          <div className="grid md:grid-cols-3 gap-4 sm:gap-8">
             {/* Left Column - Profile Info */}
             <div className="md:col-span-2">
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1 }}
-                className="card p-6"
+                className="card p-4 sm:p-6"
               >
                 <div className="flex justify-between items-start mb-6">
                   <h2 className="text-xl font-semibold">Personal Information</h2>
@@ -227,7 +227,7 @@ const Profile = () => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2 }}
-                className="card p-6 mt-6"
+                className="card p-4 sm:p-6 mt-6"
               >
                 <h2 className="text-xl font-semibold mb-4">Account Settings</h2>
                 <div className="space-y-3">
@@ -270,7 +270,7 @@ const Profile = () => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3 }}
-                className="space-y-6"
+                className="space-y-4 sm:space-y-6"
               >
 
                 {/* Account Created */}

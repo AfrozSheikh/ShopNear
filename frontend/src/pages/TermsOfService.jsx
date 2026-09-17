@@ -46,7 +46,7 @@ const TermsOfService = () => {
         </div>
       </div>
       {/* Hero */}
-      <section className="bg-gradient-to-br from-secondary-900 via-primary-900 to-primary-900 text-white py-16">
+      <section className="bg-gradient-to-br from-secondary-900 via-primary-900 to-primary-900 text-white py-10 sm:py-16">
         <div className="container-custom text-center">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
             <div className="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-white/10 border border-white/10 text-sm text-white/70 mb-4">
@@ -59,13 +59,13 @@ const TermsOfService = () => {
         </div>
       </section>
 
-      <div className="container-custom py-12">
+      <div className="container-custom py-8 sm:py-12">
         {/* Key Highlights */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="bg-amber-50 border border-amber-200 rounded-2xl p-6 mb-10 max-w-4xl mx-auto"
+          className="bg-amber-50 border border-amber-200 rounded-2xl p-4 sm:p-6 mb-10 max-w-4xl mx-auto"
         >
           <div className="flex items-center space-x-2 mb-4">
             <ScaleIcon className="h-5 w-5 text-amber-600" />
@@ -81,10 +81,10 @@ const TermsOfService = () => {
           </ul>
         </motion.div>
 
-        <div className="flex flex-col lg:flex-row gap-8 max-w-5xl mx-auto">
+        <div className="flex flex-col lg:flex-row gap-4 sm:gap-8 max-w-5xl mx-auto">
           {/* Sticky TOC */}
           <aside className="lg:w-1/4 shrink-0">
-            <div className="bg-white rounded-2xl border border-secondary-100 shadow-sm p-5 sticky top-32">
+            <div className="bg-white rounded-2xl border border-secondary-100 shadow-sm p-3.5 sm:p-5 sticky top-32">
               <h3 className="text-xs font-bold text-secondary-400 uppercase tracking-widest mb-3">Contents</h3>
               <ul className="space-y-1.5">
                 {sections.map((s) => (
@@ -102,7 +102,7 @@ const TermsOfService = () => {
           </aside>
 
           {/* Content */}
-          <div className="flex-1 bg-white rounded-2xl border border-secondary-100 shadow-sm p-8 space-y-10">
+          <div className="flex-1 bg-white rounded-2xl border border-secondary-100 shadow-sm p-3.5 sm:p-5 sm:p-8 space-y-10">
             <section ref={(el) => (sectionRefs.current['acceptance'] = el)} id="acceptance">
               <h2 className="text-xl font-bold text-secondary-900 mb-3">1. Acceptance of Terms</h2>
               <p className="text-secondary-600 text-sm leading-relaxed">By accessing or using Buyntra, you agree to be bound by these Terms of Service. If you do not agree, please do not use our platform. These terms apply to all users — customers, shop owners, and visitors.</p>

@@ -238,7 +238,7 @@ const ShopDetails = () => {
         <div className="bg-white border-b h-14" />
         <div className="bg-white border-b">
           <div className="container-custom py-8">
-            <div className="grid lg:grid-cols-2 gap-8">
+            <div className="grid lg:grid-cols-2 gap-4 sm:gap-8">
               <div className="aspect-[4/3] bg-secondary-200 rounded-2xl animate-pulse" />
               <div className="space-y-4">
                 <div className="h-8 bg-secondary-200 rounded-xl animate-pulse w-3/4" />
@@ -304,7 +304,7 @@ const ShopDetails = () => {
       {/* ── Hero Section: Image + Info ── */}
       <div className="bg-white border-b border-secondary-100">
         <div className="container-custom py-6 md:py-8">
-          <div className="grid lg:grid-cols-2 gap-6 lg:gap-10">
+          <div className="grid lg:grid-cols-2 gap-3 sm:gap-6 lg:gap-10">
 
             {/* Left: Image Gallery */}
             <div className="rounded-2xl overflow-hidden bg-secondary-900 aspect-[4/3] relative">
@@ -550,14 +550,14 @@ const ShopDetails = () => {
             ))}
           </div>
 
-          <div className="p-6">
+          <div className="p-4 sm:p-6">
             <AnimatePresence mode="wait">
 
               {/* Products */}
               {activeTab === 'products' && (
                 <motion.div key="products" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                   {products.length === 0 ? (
-                    <div className="text-center py-16 text-secondary-400">
+                    <div className="text-center py-10 sm:py-16 text-secondary-400">
                       <ShoppingBagIcon className="h-12 w-12 mx-auto mb-3 opacity-50" />
                       <p className="font-medium">No products available yet</p>
                     </div>
@@ -640,7 +640,7 @@ const ShopDetails = () => {
               {activeTab === 'services' && (
                 <motion.div key="services" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                   {services.length === 0 ? (
-                    <div className="text-center py-16 text-secondary-400">
+                    <div className="text-center py-10 sm:py-16 text-secondary-400">
                       <WrenchScrewdriverIcon className="h-12 w-12 mx-auto mb-3 opacity-50" />
                       <p className="font-medium">No services listed yet</p>
                     </div>
@@ -769,7 +769,7 @@ const ShopDetails = () => {
               {/* Reviews */}
               {activeTab === 'reviews' && (
                 <motion.div key="reviews" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                  <div className="text-center py-16 text-secondary-400">
+                  <div className="text-center py-10 sm:py-16 text-secondary-400">
                     <StarIcon className="h-12 w-12 mx-auto mb-3 opacity-50" />
                     <p className="font-medium">Reviews coming soon</p>
                     <p className="text-sm mt-1">Be the first to rate this shop!</p>

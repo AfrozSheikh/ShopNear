@@ -2,6 +2,7 @@ import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { PageHeader } from '../../components/ui/Page';
 import api from '../../services/api';
 import {
   CurrencyRupeeIcon,
@@ -36,17 +37,17 @@ function ShopDashboard() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-secondary-50">
-        <div className="hero-gradient h-48" />
-        <div className="space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 pb-12">
-          <div className="animate-pulse space-y-6">
-            <div className="h-10 bg-white/20 rounded-xl w-1/3 mb-8"></div>
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <div>
+        <div className="h-8 w-40 rounded bg-secondary-200" />
+        <div className="space-y-4 sm:space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 pb-12">
+          <div className="animate-pulse space-y-4 sm:space-y-6">
+            <div className="h-10 bg-white/20 rounded-xl w-1/3 mb-5 sm:mb-8"></div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
               {[1, 2, 3, 4].map(i => (
                 <div key={i} className="h-32 bg-white rounded-2xl border border-secondary-100 shadow-sm"></div>
               ))}
             </div>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-6">
                <div className="h-96 bg-white rounded-2xl border border-secondary-100 shadow-sm"></div>
                <div className="h-96 bg-white rounded-2xl border border-secondary-100 shadow-sm"></div>
             </div>
@@ -102,47 +103,22 @@ function ShopDashboard() {
   const COLORS = ['#8b5cf6', '#10b981', '#f59e0b', '#ef4444', '#3b82f6'];
 
   return (
-    <div className="min-h-screen bg-secondary-50 pb-10">
+    <div className="pb-8">
       
-      {/* ═══════════════════════════════════════════════════════════
-           HERO HEADER
-         ═══════════════════════════════════════════════════════════ */}
-      <div className="hero-gradient relative border-b border-white/10 pb-24 pt-10">
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-10 right-[15%] w-60 h-60 bg-white/10 rounded-full blur-3xl animate-float" />
-          <div className="absolute bottom-[-20%] left-[10%] w-80 h-80 bg-white/5 rounded-full blur-3xl animate-float-slow" />
-          <div className="absolute inset-0 opacity-[0.05]" style={{ backgroundImage: 'radial-gradient(circle, white 1.5px, transparent 1.5px)', backgroundSize: '24px 24px' }} />
-        </div>
-        
-        <div className="relative z-10 px-4 sm:px-6 lg:px-8">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-            <div className="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white/95 text-xs font-bold uppercase tracking-wider mb-4 shadow-sm">
-              <BoltIcon className="h-4 w-4 text-amber-300" />
-              <span>Performance Analytics</span>
-            </div>
-            <h1 className="text-3xl md:text-5xl font-extrabold text-white tracking-tight mb-2">Shop Dashboard</h1>
-            <p className="text-white/80 text-sm max-w-xl font-medium">
-              Real-time insights on your gross revenue, customer orders, and best-performing inventory.
-            </p>
-          </motion.div>
-        </div>
-      </div>
+      <PageHeader title="Dashboard" />
 
-      <div className="px-4 sm:px-6 lg:px-8 -mt-12 relative z-20 space-y-6">
+      <div className="space-y-4 sm:space-y-6">
 
-        {/* ═══════════════════════════════════════════════════════════
-             METRICS CARDS
-           ═══════════════════════════════════════════════════════════ */}
         <motion.div
            initial={{ opacity: 0, y: 20 }}
            animate={{ opacity: 1, y: 0 }}
            transition={{ delay: 0.1 }}
-           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+           className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6"
         >
           {stats.map((item, idx) => (
             <div
               key={item.name}
-              className="bg-white rounded-2xl border border-secondary-100 shadow-sm p-6 relative overflow-hidden group hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1"
+              className="bg-white rounded-2xl border border-secondary-100 shadow-sm p-4 sm:p-6 relative overflow-hidden group hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1"
             >
               {/* Animated Progress Line */}
               <div className={`absolute bottom-0 left-0 h-1.5 w-full bg-gradient-to-r ${item.hoverBg} scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-500`}></div>
@@ -166,21 +142,18 @@ function ShopDashboard() {
           ))}
         </motion.div>
 
-        {/* ═══════════════════════════════════════════════════════════
-             CHARTS
-           ═══════════════════════════════════════════════════════════ */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:gap-6 lg:grid-cols-3">
           
           {/* Revenue Chart */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
-            className="lg:col-span-2 bg-white p-6 sm:p-8 rounded-3xl border border-secondary-200 shadow-sm relative overflow-hidden"
+            className="lg:col-span-2 bg-white p-4 sm:p-6 sm:p-8 rounded-2xl border border-secondary-200 shadow-sm relative overflow-hidden"
           >
             <div className="absolute top-0 right-0 w-64 h-64 bg-primary-50 rounded-full blur-3xl opacity-50 pointer-events-none -mr-20 -mt-20" />
             
-            <div className="flex flex-col sm:flex-row items-center justify-between mb-8 relative z-10">
+            <div className="flex flex-col sm:flex-row items-center justify-between mb-5 sm:mb-8 relative z-10">
               <div>
                 <h2 className="text-xl font-extrabold text-secondary-900 flex items-center">
                   <span className="bg-primary-100 p-2 rounded-xl mr-3 shadow-inner">
@@ -243,7 +216,7 @@ function ShopDashboard() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
-            className="bg-white p-6 sm:p-8 rounded-3xl border border-secondary-200 shadow-sm relative overflow-hidden flex flex-col"
+            className="bg-white p-4 sm:p-6 sm:p-8 rounded-2xl border border-secondary-200 shadow-sm relative overflow-hidden flex flex-col"
           >
             <div className="absolute top-0 right-0 w-48 h-48 bg-emerald-50 rounded-full blur-3xl opacity-50 pointer-events-none -mr-10 -mt-10" />
             
@@ -296,14 +269,11 @@ function ShopDashboard() {
           </motion.div>
         </div>
 
-        {/* ═══════════════════════════════════════════════════════════
-             POPULAR ITEMS TABLE
-           ═══════════════════════════════════════════════════════════ */}
         <motion.div
            initial={{ opacity: 0, y: 20 }}
            animate={{ opacity: 1, y: 0 }}
            transition={{ delay: 0.5 }}
-           className="bg-white rounded-3xl border border-secondary-200 shadow-sm overflow-hidden"
+           className="bg-white rounded-2xl border border-secondary-200 shadow-sm overflow-hidden"
         >
           <div className="px-8 py-6 border-b border-secondary-100 flex flex-col sm:flex-row sm:items-center justify-between bg-gradient-to-r from-secondary-50 to-white">
             <div className="mb-4 sm:mb-0">
@@ -335,7 +305,7 @@ function ShopDashboard() {
               <tbody className="bg-white divide-y divide-secondary-50">
                 {(!analytics?.popularItems || analytics?.popularItems.length === 0) ? (
                    <tr>
-                      <td colSpan="3" className="px-8 py-12 text-center">
+                      <td colSpan="3" className="px-8 py-8 sm:py-12 text-center">
                          <CubeIcon className="h-12 w-12 text-secondary-200 mx-auto mb-3" />
                          <p className="text-secondary-500 font-bold text-sm">Awaiting sales data to rank hot items.</p>
                       </td>
