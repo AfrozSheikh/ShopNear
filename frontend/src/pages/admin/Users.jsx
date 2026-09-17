@@ -93,7 +93,7 @@ function AdminUsers() {
          initial={{ opacity: 0, y: 20 }}
          animate={{ opacity: 1, y: 0 }}
       >
-        <h1 className="text-3xl font-bold tracking-tight text-secondary-900 mb-2">User Management</h1>
+        <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-secondary-900 mb-2">User Management</h1>
         <p className="text-secondary-500 text-sm">
           View, filter, and manage permissions for all users on the platform.
         </p>

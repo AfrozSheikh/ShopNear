@@ -217,7 +217,7 @@ function ProductDetails() {
 
               {/* Price */}
               <div className="flex items-baseline gap-3 mb-4">
-                <span className="text-3xl font-extrabold text-primary-600">
+                <span className="text-2xl sm:text-3xl font-extrabold text-primary-600">
                   {formatCurrency(product.price)}
                 </span>
                 {product.mrp && product.mrp > product.price && (

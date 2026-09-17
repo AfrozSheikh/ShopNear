@@ -208,83 +208,70 @@ const InventoryList = () => {
   }
 
   return (
-    <div className="space-y-8 pb-10">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between"
-      >
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-secondary-900">
-            Inventory Management
+    <div className="space-y-5 pb-10">
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="truncate text-xl font-bold text-secondary-900 sm:text-2xl">
+            Inventory
           </h1>
-          <p className="mt-2 text-sm text-secondary-500">
-            {shop?.name} now runs on the master catalog flow. Add approved
-            products, then manage stock, pricing, and availability locally.
-          </p>
+          {shop?.name && (
+            <p className="truncate text-xs text-secondary-500">{shop.name}</p>
+          )}
         </div>
+        <Link
+          to={`/dashboard/shop/${shopId}/add-inventory`}
+          className="inline-flex shrink-0 items-center rounded-xl bg-primary-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
+        >
+          <PlusIcon className="mr-1.5 h-4 w-4" />
+          Add
+        </Link>
+      </div>
 
-        <div className="flex flex-wrap gap-3">
-          <Link
-            to={`/dashboard/shop/${shopId}/add-inventory`}
-            className="inline-flex items-center justify-center rounded-xl bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
-          >
-            <PlusIcon className="mr-2 h-5 w-5" />
-            Add from catalog
-          </Link>
-        </div>
-      </motion.div>
-
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.05 }}
-        className="grid grid-cols-2 gap-4 md:grid-cols-5"
-      >
-        <div className="rounded-2xl border border-secondary-100 bg-white p-5 shadow-sm">
-          <p className="text-xs font-bold uppercase tracking-wider text-secondary-500">
-            Inventory Items
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="rounded-xl border border-secondary-100 bg-white p-3">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-secondary-500">
+            Items
           </p>
-          <p className="mt-3 text-3xl font-extrabold text-secondary-900">
+          <p className="mt-1 text-xl font-extrabold text-secondary-900">
             {stats.totalItems}
           </p>
         </div>
-        <div className="rounded-2xl border border-primary-100 bg-primary-50 p-5 shadow-sm">
-          <p className="text-xs font-bold uppercase tracking-wider text-primary-600">
-            Total Units
+        <div className="rounded-xl border border-primary-100 bg-primary-50 p-3">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-primary-600">
+            Units
           </p>
-          <p className="mt-3 text-3xl font-extrabold text-primary-800">
+          <p className="mt-1 text-xl font-extrabold text-primary-800">
             {stats.totalUnits}
           </p>
         </div>
-        <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-5 shadow-sm">
-          <p className="text-xs font-bold uppercase tracking-wider text-emerald-600">
-            Sellable Value
+        <div className="rounded-xl border border-emerald-100 bg-emerald-50 p-3">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-600">
+            Value
           </p>
-          <p className="mt-3 truncate text-2xl font-extrabold text-emerald-800">
+          <p className="mt-1 truncate text-xl font-extrabold text-emerald-800">
             {formatCurrency(stats.totalValue)}
           </p>
         </div>
-        <div className="rounded-2xl border border-amber-100 bg-amber-50 p-5 shadow-sm">
-          <p className="text-xs font-bold uppercase tracking-wider text-amber-600">
-            Low Stock
+        <div className="rounded-xl border border-amber-100 bg-amber-50 p-3">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-amber-600">
+            Low stock
           </p>
-          <p className="mt-3 text-3xl font-extrabold text-amber-800">
+          <p className="mt-1 text-xl font-extrabold text-amber-800">
             {stats.lowStock}
           </p>
         </div>
-        <div className="rounded-2xl border border-red-100 bg-red-50 p-5 shadow-sm">
-          <p className="text-xs font-bold uppercase tracking-wider text-red-600">
-            Out of Stock
+        <div className="rounded-xl border border-red-100 bg-red-50 p-3">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-red-600">
+            Out of stock
           </p>
-          <p className="mt-3 text-3xl font-extrabold text-red-800">
+          <p className="mt-1 text-xl font-extrabold text-red-800">
             {stats.outOfStock}
           </p>
         </div>
-      </motion.div>
+      </div>
 
-      <div className="rounded-3xl border border-secondary-200 bg-white p-5 shadow-sm">
-        <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr_1fr_auto]">
+      <div className="rounded-2xl border border-secondary-200 bg-white p-3 sm:p-4">
+        <div className="grid gap-3 lg:grid-cols-[1.4fr_1fr_1fr_auto]">
           <div className="relative">
             <input
               type="text"

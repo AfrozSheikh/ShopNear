@@ -210,7 +210,7 @@ const Contact = () => {
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-bold uppercase tracking-wider mb-3">
                   <FaLightbulb size={11} /> Quick Answers
                 </span>
-                <h2 className="text-2xl md:text-3xl font-extrabold text-secondary-900 mb-2">How can we help?</h2>
+                <h2 className="text-2xl md:text-2xl sm:text-3xl font-extrabold text-secondary-900 mb-2">How can we help?</h2>
                 <p className="text-secondary-500 text-sm mb-8">Pick a topic and find your answer instantly.</p>
 
                 {/* Tab pills */}

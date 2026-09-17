@@ -89,7 +89,7 @@ const MyCreditAccounts = () => {
 
       <div className="container-custom py-12 max-w-5xl space-y-8">
         <div>
-          <h1 className="text-3xl font-bold text-secondary-900">My Pay Later Accounts</h1>
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-secondary-900">My Pay Later Accounts</h1>
           <p className="mt-2 text-secondary-600">
             Read-only view of shop-approved credit access, outstanding balances, and available limits.
           </p>

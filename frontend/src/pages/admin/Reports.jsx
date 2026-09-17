@@ -106,7 +106,7 @@ const Reports = () => {
               <ChartBarIcon className="h-4 w-4 text-cyan-300" />
               Admin Analytics
             </div>
-            <h1 className="mt-4 text-3xl font-extrabold md:text-4xl">Platform performance snapshot</h1>
+            <h1 className="mt-4 text-2xl sm:text-3xl font-extrabold md:text-4xl">Platform performance snapshot</h1>
             <p className="mt-2 max-w-3xl text-sm text-white/65 md:text-base">
               This view highlights what customers buy most, which shops convert best, how demand is distributed by
               category, and which users are returning most often.
@@ -135,7 +135,7 @@ const Reports = () => {
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-secondary-400">{card.label}</p>
-                <p className="mt-3 text-3xl font-extrabold text-secondary-900">{card.value}</p>
+                <p className="mt-3 text-2xl sm:text-3xl font-extrabold text-secondary-900">{card.value}</p>
               </div>
               <div className={`rounded-2xl bg-gradient-to-br ${card.accent} p-3 text-white shadow-lg`}>
                 <card.icon className="h-6 w-6" />

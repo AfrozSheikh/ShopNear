@@ -246,7 +246,7 @@ const MyShops = () => {
             <div className="relative z-10 w-24 h-24 bg-gradient-to-br from-primary-100 to-primary-100 rounded-full border-4 border-white shadow-xl flex items-center justify-center mb-6">
                <BuildingStorefrontIcon className="h-10 w-10 text-primary-600 shadow-inner" />
             </div>
-            <h3 className="text-3xl font-extrabold text-secondary-900 mb-3 tracking-tight">Your Digital Storefront Awaits</h3>
+            <h3 className="text-2xl sm:text-3xl font-extrabold text-secondary-900 mb-3 tracking-tight">Your Digital Storefront Awaits</h3>
             <p className="text-secondary-500 font-medium max-w-md mb-8 text-lg">
               Begin your selling journey by setting up your first shop on our network. It only takes a few minutes.
             </p>

@@ -1,11 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import {
-  CheckCircleIcon,
-  CubeTransparentIcon,
+  ChevronDownIcon,
+  ChevronLeftIcon,
   ExclamationTriangleIcon,
-  ShoppingBagIcon,
 } from '@heroicons/react/24/outline';
 import { useQuery } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
@@ -15,6 +13,7 @@ import ProductAutocomplete from '../../components/catalog/ProductAutocomplete';
 import ProductPreviewCard from '../../components/catalog/ProductPreviewCard';
 import PricingModeToggle from '../../components/inventory/PricingModeToggle';
 import SpecificationEditor from '../../components/inventory/SpecificationEditor';
+import { Field, FormSection } from '../../components/inventory/FormPrimitives';
 import { shopInventoryV2Api } from '../../api/shopInventoryV2';
 import { shopCatalogApi } from '../../api/shopCatalog';
 import { shopsApi } from '../../api/shops';
@@ -44,6 +43,7 @@ const AddInventoryItem = () => {
   const [shop, setShop] = useState(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [showMore, setShowMore] = useState(false);
 
   const { data: categoriesData } = useQuery({
     queryKey: ['catalog-categories', shopId],
@@ -116,7 +116,7 @@ const AddInventoryItem = () => {
     if (!subcategoryId) nextErrors.subcategoryId = 'Subcategory is required';
     if (!selectedProduct) nextErrors.product = 'Please select a catalog product';
     if (selectedProduct?.variants?.length > 0 && !selectedVariantId) {
-      nextErrors.productVariantId = 'Please select a product specification';
+      nextErrors.productVariantId = 'Please select a variant';
     }
 
     const stockQuantity = Number(form.stockQuantity);
@@ -138,18 +138,18 @@ const AddInventoryItem = () => {
     }
 
     if (Number.isNaN(minimumStockAlert) || minimumStockAlert < 0) {
-      nextErrors.minimumStockAlert = 'Minimum stock alert must be 0 or more';
+      nextErrors.minimumStockAlert = 'Must be 0 or more';
     }
 
     if (Number.isNaN(reorderPoint) || reorderPoint < 0) {
-      nextErrors.reorderPoint = 'Reorder point must be 0 or more';
+      nextErrors.reorderPoint = 'Must be 0 or more';
     }
 
     if (!form.useDefaultPrice) {
       if (form.customPrice === '') {
-        nextErrors.customPrice = 'Custom selling price is required';
+        nextErrors.customPrice = 'Enter your selling price';
       } else if (Number.isNaN(customPrice) || customPrice < 0) {
-        nextErrors.customPrice = 'Custom selling price must be 0 or more';
+        nextErrors.customPrice = 'Selling price must be 0 or more';
       }
     }
 
@@ -157,7 +157,7 @@ const AddInventoryItem = () => {
       if (Number.isNaN(discountPrice) || discountPrice < 0) {
         nextErrors.discountPrice = 'Discount price must be 0 or more';
       } else if (discountPrice > effectivePrice) {
-        nextErrors.discountPrice = 'Discount price cannot exceed the selling price';
+        nextErrors.discountPrice = 'Cannot exceed the selling price';
       }
     }
 
@@ -169,8 +169,7 @@ const AddInventoryItem = () => {
         (spec) => !spec.label?.trim() || !spec.value?.trim()
       )
     ) {
-      nextErrors.specifications =
-        'Every specification needs both a label and a value';
+      nextErrors.specifications = 'Every specification needs a label and a value';
     }
 
     setErrors(nextErrors);
@@ -179,7 +178,10 @@ const AddInventoryItem = () => {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    if (!validateForm()) return;
+    if (!validateForm()) {
+      toast.error('Please fix the highlighted fields');
+      return;
+    }
 
     try {
       setSubmitting(true);
@@ -211,7 +213,7 @@ const AddInventoryItem = () => {
 
       await shopInventoryV2Api.createInventoryItem(shopId, payload);
 
-      toast.success('Inventory item added successfully');
+      toast.success('Product added');
       navigate(`/dashboard/shop/${shopId}/inventory`);
     } catch (error) {
       toast.error(parseError(error));
@@ -222,14 +224,11 @@ const AddInventoryItem = () => {
 
   if (loading) {
     return (
-      <div className="space-y-6">
-        <div className="animate-pulse space-y-6">
-          <div className="h-8 w-64 rounded bg-secondary-200" />
-          <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-            <div className="h-[520px] rounded-3xl bg-secondary-200" />
-            <div className="h-[520px] rounded-3xl bg-secondary-200" />
-          </div>
-        </div>
+      <div className="animate-pulse space-y-4">
+        <div className="h-7 w-44 rounded bg-secondary-200" />
+        <div className="h-12 rounded-xl bg-secondary-200" />
+        <div className="h-12 rounded-xl bg-secondary-200" />
+        <div className="h-40 rounded-2xl bg-secondary-200" />
       </div>
     );
   }
@@ -241,122 +240,71 @@ const AddInventoryItem = () => {
     selectedProduct,
     selectedVariant
   );
-  const pricingProduct = selectedVariant
-    ? {
-        ...selectedProduct,
-        pricing: selectedVariant.pricing || selectedProduct?.pricing,
-        unit: selectedVariant.unit || selectedProduct?.unit,
-      }
-    : selectedProduct;
-  const activeAdminPrice = pricingProduct?.pricing?.defaultPrice || 0;
+  const adminPrice =
+    selectedVariant?.pricing?.defaultPrice ??
+    selectedProduct?.pricing?.defaultPrice ??
+    0;
   const sellingPrice = form.useDefaultPrice
-    ? activeAdminPrice
+    ? adminPrice
     : Number(form.customPrice || 0);
-  const hasDiscountPrice = form.discountPrice !== '';
-  const finalPrice = hasDiscountPrice
-    ? Number(form.discountPrice)
-    : sellingPrice || activeAdminPrice;
-  const displayedSellingPrice = form.useDefaultPrice ? activeAdminPrice : sellingPrice;
-  const displayedFinalPrice = hasDiscountPrice
-    ? finalPrice
-    : displayedSellingPrice;
+  const finalPrice =
+    form.discountPrice !== '' ? Number(form.discountPrice) : sellingPrice;
 
   return (
-    <div className="space-y-8 pb-10">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between"
-      >
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-secondary-900">
-            Add Inventory From Catalog
-          </h1>
-          <p className="mt-2 text-sm text-secondary-500">
-            {shop?.name} now uses the admin-managed master catalog. Select a
-            product, then set shop-specific stock, pricing, and availability.
-          </p>
-        </div>
+    <div className="pb-28 lg:mx-auto lg:max-w-3xl lg:pb-0">
+      <div className="mb-5 flex items-center gap-2">
         <button
           type="button"
           onClick={() => navigate(`/dashboard/shop/${shopId}/inventory`)}
-          className="inline-flex items-center justify-center rounded-xl border border-secondary-200 bg-white px-4 py-2.5 text-sm font-semibold text-secondary-700 transition-colors hover:bg-secondary-50"
+          aria-label="Back to inventory"
+          className="-ml-2 rounded-full p-2 text-secondary-500 transition-colors hover:bg-secondary-100"
         >
-          Back to inventory
+          <ChevronLeftIcon className="h-5 w-5" />
         </button>
-      </motion.div>
+        <div className="min-w-0">
+          <h1 className="truncate text-xl font-bold text-secondary-900 sm:text-2xl">
+            Add Product
+          </h1>
+          {shop?.name && (
+            <p className="truncate text-xs text-secondary-500">{shop.name}</p>
+          )}
+        </div>
+      </div>
 
       {catalogEmpty && (
-        <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-800">
+        <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
           <ExclamationTriangleIcon className="mt-0.5 h-5 w-5 shrink-0" />
-          <div>
-            <p className="font-semibold">Master catalog is empty</p>
-            <p className="mt-1">
-              No categories or products have been added yet. An admin must first populate the master catalog at{' '}
-              <a href="/admin/catalog" className="font-semibold underline hover:text-amber-900">
-                /admin/catalog
-              </a>{' '}
-              before shop owners can add inventory.
-            </p>
-          </div>
+          <p>
+            The master catalog is empty. An admin has to add products at{' '}
+            <a href="/admin/catalog" className="font-semibold underline">
+              /admin/catalog
+            </a>{' '}
+            first.
+          </p>
         </div>
       )}
 
-      <div className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
-        <motion.form
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          onSubmit={handleSubmit}
-          className="space-y-6 rounded-3xl border border-secondary-200 bg-white p-6 shadow-sm"
-        >
-          <div>
-            <div className="inline-flex items-center rounded-full bg-primary-50 px-3 py-1 text-xs font-bold uppercase tracking-widest text-primary-700">
-              Step 1 to 4
-            </div>
-            <h2 className="mt-3 text-xl font-bold text-secondary-900">
-              Choose the catalog path
-            </h2>
-            <p className="mt-1 text-sm text-secondary-500">
-              Follow the same dependent flow customers see: category,
-              subcategory, product, and then product specification.
-            </p>
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-2">
-            <div>
-              <label className="mb-2 block text-sm font-medium text-secondary-700">
-                Category *
-              </label>
+      <form onSubmit={handleSubmit} className="space-y-7">
+        <FormSection title="Product">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Category" required error={errors.categoryId}>
               <CategorySelect
                 shopId={shopId}
                 value={categoryId}
                 onChange={handleCategoryChange}
               />
-              {errors.categoryId && (
-                <p className="mt-1 text-sm text-red-600">{errors.categoryId}</p>
-              )}
-            </div>
-
-            <div>
-              <label className="mb-2 block text-sm font-medium text-secondary-700">
-                Subcategory *
-              </label>
+            </Field>
+            <Field label="Subcategory" required error={errors.subcategoryId}>
               <SubcategorySelect
                 shopId={shopId}
                 categoryId={categoryId}
                 value={subcategoryId}
                 onChange={handleSubcategoryChange}
               />
-              {errors.subcategoryId && (
-                <p className="mt-1 text-sm text-red-600">{errors.subcategoryId}</p>
-              )}
-            </div>
+            </Field>
           </div>
 
-          <div>
-            <label className="mb-2 block text-sm font-medium text-secondary-700">
-              Product search *
-            </label>
+          <Field label="Product" required error={errors.product}>
             <ProductAutocomplete
               shopId={shopId}
               categoryId={categoryId}
@@ -381,18 +329,14 @@ const AddInventoryItem = () => {
                 setSelectedVariantId('');
               }}
             />
-            {errors.product && (
-              <p className="mt-1 text-sm text-red-600">{errors.product}</p>
-            )}
-          </div>
+          </Field>
 
-          <ProductPreviewCard product={selectedProduct} variant={selectedVariant} />
+          {selectedProduct && (
+            <ProductPreviewCard product={selectedProduct} variant={selectedVariant} />
+          )}
 
           {selectedProduct?.variants?.length > 0 && (
-            <div>
-              <label className="mb-2 block text-sm font-medium text-secondary-700">
-                Product specification *
-              </label>
+            <Field label="Variant" required error={errors.productVariantId}>
               <select
                 value={selectedVariantId}
                 onChange={(event) => {
@@ -401,7 +345,7 @@ const AddInventoryItem = () => {
                 }}
                 className={`input-field ${errors.productVariantId ? 'border-red-500' : ''}`}
               >
-                <option value="">Select specification</option>
+                <option value="">Select variant</option>
                 {selectedProduct.variants.map((variant) => (
                   <option key={variant._id} value={variant._id}>
                     {variant.variantName}
@@ -411,27 +355,20 @@ const AddInventoryItem = () => {
                   </option>
                 ))}
               </select>
-              {errors.productVariantId && (
-                <p className="mt-1 text-sm text-red-600">{errors.productVariantId}</p>
-              )}
-            </div>
+            </Field>
           )}
+        </FormSection>
 
-          <div className="border-t border-secondary-100 pt-6">
-            <div className="inline-flex items-center rounded-full bg-amber-50 px-3 py-1 text-xs font-bold uppercase tracking-widest text-amber-700">
-              Step 5 to 7
-            </div>
-            <h2 className="mt-3 text-xl font-bold text-secondary-900">
-              Set shop-specific inventory
-            </h2>
-            <p className="mt-1 text-sm text-secondary-500">
-              Pricing can inherit the admin default or be overridden locally for
-              this shop.
-            </p>
-          </div>
-
+        <FormSection title="Price">
           <PricingModeToggle
-            product={pricingProduct}
+            product={
+              selectedVariant
+                ? {
+                    ...selectedProduct,
+                    pricing: selectedVariant.pricing || selectedProduct?.pricing,
+                  }
+                : selectedProduct
+            }
             useDefaultPrice={form.useDefaultPrice}
             customPrice={form.customPrice}
             onUseDefaultPriceChange={(value) =>
@@ -447,28 +384,21 @@ const AddInventoryItem = () => {
             customPriceError={errors.customPrice}
             discountPriceError={errors.discountPrice}
           />
+        </FormSection>
 
-          <div className="grid gap-4 md:grid-cols-2">
-            <div>
-              <label className="mb-2 block text-sm font-medium text-secondary-700">
-                Opening stock *
-              </label>
+        <FormSection title="Stock">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Opening stock" required error={errors.stockQuantity}>
               <input
                 type="number"
+                inputMode="numeric"
                 min="0"
                 value={form.stockQuantity}
                 onChange={(event) => updateForm('stockQuantity', event.target.value)}
                 className={`input-field ${errors.stockQuantity ? 'border-red-500' : ''}`}
               />
-              {errors.stockQuantity && (
-                <p className="mt-1 text-sm text-red-600">{errors.stockQuantity}</p>
-              )}
-            </div>
-
-            <div>
-              <label className="mb-2 block text-sm font-medium text-secondary-700">
-                Availability
-              </label>
+            </Field>
+            <Field label="Availability">
               <select
                 value={form.availabilityStatus}
                 onChange={(event) =>
@@ -480,98 +410,76 @@ const AddInventoryItem = () => {
                 <option value="unavailable">Unavailable</option>
                 <option value="discontinued">Discontinued</option>
               </select>
-            </div>
+            </Field>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2">
-            <div>
-              <label className="mb-2 block text-sm font-medium text-secondary-700">
-                Minimum stock alert
-              </label>
-              <input
-                type="number"
-                min="0"
-                value={form.minimumStockAlert}
-                onChange={(event) =>
-                  updateForm('minimumStockAlert', event.target.value)
-                }
-                className={`input-field ${errors.minimumStockAlert ? 'border-red-500' : ''}`}
-              />
-              {errors.minimumStockAlert && (
-                <p className="mt-1 text-sm text-red-600">
-                  {errors.minimumStockAlert}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label className="mb-2 block text-sm font-medium text-secondary-700">
-                Reorder point
-              </label>
-              <input
-                type="number"
-                min="0"
-                value={form.reorderPoint}
-                onChange={(event) => updateForm('reorderPoint', event.target.value)}
-                className={`input-field ${errors.reorderPoint ? 'border-red-500' : ''}`}
-              />
-              {errors.reorderPoint && (
-                <p className="mt-1 text-sm text-red-600">{errors.reorderPoint}</p>
-              )}
-            </div>
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-2">
-            <div>
-              <label className="mb-2 block text-sm font-medium text-secondary-700">
-                Shelf or location
-              </label>
-              <input
-                type="text"
-                value={form.locationInShop}
-                onChange={(event) =>
-                  updateForm('locationInShop', event.target.value)
-                }
-                className="input-field"
-                placeholder="Aisle 2 / Rack B"
-              />
-            </div>
-
-            <div>
-              <label className="mb-2 block text-sm font-medium text-secondary-700">
-                Batch number
-              </label>
-              <input
-                type="text"
-                value={form.batchNumber}
-                onChange={(event) => updateForm('batchNumber', event.target.value)}
-                className="input-field"
-                placeholder="Optional batch identifier"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="mb-2 block text-sm font-medium text-secondary-700">
-              Expiry date
-            </label>
-            <input
-              type="date"
-              value={form.expiryDate}
-              onChange={(event) => updateForm('expiryDate', event.target.value)}
-              className="input-field"
+          <button
+            type="button"
+            onClick={() => setShowMore((prev) => !prev)}
+            className="flex w-full items-center justify-between rounded-xl border border-secondary-200 px-4 py-3 text-sm font-semibold text-secondary-700 transition-colors hover:bg-secondary-50"
+          >
+            More options
+            <ChevronDownIcon
+              className={`h-4 w-4 transition-transform ${showMore ? 'rotate-180' : ''}`}
             />
-          </div>
+          </button>
 
-          <div className="border-t border-secondary-100 pt-6">
-            <div className="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold uppercase tracking-widest text-emerald-700">
-              Step 8
+          {showMore && (
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="Low stock alert at" error={errors.minimumStockAlert}>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min="0"
+                  value={form.minimumStockAlert}
+                  onChange={(event) =>
+                    updateForm('minimumStockAlert', event.target.value)
+                  }
+                  className={`input-field ${errors.minimumStockAlert ? 'border-red-500' : ''}`}
+                />
+              </Field>
+              <Field label="Reorder point" error={errors.reorderPoint}>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min="0"
+                  value={form.reorderPoint}
+                  onChange={(event) => updateForm('reorderPoint', event.target.value)}
+                  className={`input-field ${errors.reorderPoint ? 'border-red-500' : ''}`}
+                />
+              </Field>
+              <Field label="Shelf or location">
+                <input
+                  type="text"
+                  value={form.locationInShop}
+                  onChange={(event) =>
+                    updateForm('locationInShop', event.target.value)
+                  }
+                  className="input-field"
+                  placeholder="Aisle 2 / Rack B"
+                />
+              </Field>
+              <Field label="Batch number">
+                <input
+                  type="text"
+                  value={form.batchNumber}
+                  onChange={(event) => updateForm('batchNumber', event.target.value)}
+                  className="input-field"
+                />
+              </Field>
+              <Field label="Expiry date">
+                <input
+                  type="date"
+                  value={form.expiryDate}
+                  onChange={(event) => updateForm('expiryDate', event.target.value)}
+                  className="input-field"
+                />
+              </Field>
             </div>
-            <h2 className="mt-3 text-xl font-bold text-secondary-900">
-              Specifications shown to customers
-            </h2>
-          </div>
+          )}
+        </FormSection>
 
+        <FormSection title="Specifications">
           <SpecificationEditor
             specifications={specifications}
             onChange={(next) => {
@@ -584,92 +492,31 @@ const AddInventoryItem = () => {
           {errors.specifications && (
             <p className="text-sm text-red-600">{errors.specifications}</p>
           )}
+        </FormSection>
 
-          <div className="flex gap-3 pt-4">
-            <button
-              type="button"
-              onClick={() => navigate(`/dashboard/shop/${shopId}/inventory`)}
-              className="flex-1 rounded-xl border border-secondary-200 bg-white px-4 py-3 font-semibold text-secondary-700 transition-colors hover:bg-secondary-50"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="flex-1 rounded-xl bg-primary-600 px-4 py-3 font-semibold text-white transition-colors hover:bg-primary-700 disabled:cursor-not-allowed disabled:bg-primary-300"
-            >
-              {submitting ? 'Saving inventory...' : 'Save inventory'}
-            </button>
+        <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-secondary-200 bg-white/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:static lg:rounded-2xl lg:border lg:px-5 lg:pb-3 lg:backdrop-blur-none">
+          <div className="min-w-0 flex-1">
+            <p className="text-[11px] font-medium text-secondary-500">Customer pays</p>
+            <p className="truncate text-lg font-bold text-primary-700">
+              {formatCurrency(finalPrice || 0)}
+            </p>
           </div>
-        </motion.form>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.05 }}
-          className="space-y-6"
-        >
-          <div className="rounded-3xl border border-primary-100 bg-gradient-to-br from-primary-50 via-white to-amber-50 p-6 shadow-sm">
-            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-600 text-white">
-              <ShoppingBagIcon className="h-6 w-6" />
-            </div>
-            <h3 className="text-lg font-bold text-secondary-900">
-              Structured inventory flow
-            </h3>
-            <ul className="mt-4 space-y-3 text-sm text-secondary-600">
-              <li className="flex items-start gap-2">
-                <CheckCircleIcon className="mt-0.5 h-4 w-4 text-emerald-600" />
-                Admin controls categories, subcategories, products, specifications, and base pricing.
-              </li>
-              <li className="flex items-start gap-2">
-                <CheckCircleIcon className="mt-0.5 h-4 w-4 text-emerald-600" />
-                Shop owners only manage stock, availability, and local pricing.
-              </li>
-              <li className="flex items-start gap-2">
-                <CheckCircleIcon className="mt-0.5 h-4 w-4 text-emerald-600" />
-                Default pricing falls back automatically when custom pricing is not used.
-              </li>
-            </ul>
-          </div>
-
-          <div className="rounded-3xl border border-secondary-200 bg-white p-6 shadow-sm">
-            <div className="mb-4 flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-secondary-100">
-                <CubeTransparentIcon className="h-5 w-5 text-secondary-700" />
-              </div>
-              <div>
-                <h3 className="font-bold text-secondary-900">Pricing preview</h3>
-                <p className="text-sm text-secondary-500">
-                  Final values for this inventory item
-                </p>
-              </div>
-            </div>
-
-            <div className="space-y-3 rounded-2xl bg-secondary-50 p-4 text-sm">
-              <div className="flex items-center justify-between">
-                <span className="text-secondary-500">Admin default price</span>
-                <span className="font-semibold text-secondary-900">
-                  {formatCurrency(activeAdminPrice)}
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-secondary-500">Selected selling price</span>
-                <span className="font-semibold text-secondary-900">
-                  {formatCurrency(displayedSellingPrice)}
-                </span>
-              </div>
-              <div className="flex items-center justify-between border-t border-secondary-200 pt-3">
-                <span className="font-semibold text-secondary-700">
-                  Final customer price
-                </span>
-                <span className="text-lg font-extrabold text-primary-700">
-                  {formatCurrency(displayedFinalPrice)}
-                </span>
-              </div>
-            </div>
-          </div>
-        </motion.div>
-      </div>
+          <button
+            type="button"
+            onClick={() => navigate(`/dashboard/shop/${shopId}/inventory`)}
+            className="hidden rounded-xl border border-secondary-200 px-5 py-3 text-sm font-semibold text-secondary-700 transition-colors hover:bg-secondary-50 sm:block"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={submitting}
+            className="rounded-xl bg-primary-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-700 disabled:bg-primary-300"
+          >
+            {submitting ? 'Saving...' : 'Save product'}
+          </button>
+        </div>
+      </form>
     </div>
   );
 };

@@ -64,7 +64,7 @@ const Cart = () => {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="text-3xl font-extrabold text-secondary-900 mb-3"
+            className="text-2xl sm:text-3xl font-extrabold text-secondary-900 mb-3"
           >
             Your cart is empty
           </motion.h1>
@@ -222,7 +222,7 @@ const Cart = () => {
         {/* Header */}
         <div className="mb-6 flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-extrabold text-secondary-900 flex items-center gap-3">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-secondary-900 flex items-center gap-3">
               {isListOrder ? (
                 <ClipboardDocumentListIcon className="h-8 w-8 text-primary-600" />
               ) : (

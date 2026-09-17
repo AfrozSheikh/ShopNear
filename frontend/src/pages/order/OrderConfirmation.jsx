@@ -66,7 +66,7 @@ const OrderConfirmation = () => {
           <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-emerald-100">
             <CheckCircleIcon className="h-10 w-10 text-emerald-600" />
           </div>
-          <h1 className="mt-5 text-3xl font-bold text-secondary-900">{heading}</h1>
+          <h1 className="mt-5 text-xl sm:text-2xl lg:text-3xl font-bold text-secondary-900">{heading}</h1>
           <p className="mt-2 text-secondary-600">{subheading}</p>
         </motion.div>
 

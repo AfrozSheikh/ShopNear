@@ -175,7 +175,7 @@ const AllProducts = () => {
         <div className="container-custom py-8">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-2xl md:text-3xl font-extrabold text-secondary-900">All Products</h1>
+              <h1 className="text-2xl md:text-2xl sm:text-3xl font-extrabold text-secondary-900">All Products</h1>
               <p className="text-secondary-500 text-sm mt-1">
                 {location
                   ? `Products from shops within ${searchRadius} km of your location`

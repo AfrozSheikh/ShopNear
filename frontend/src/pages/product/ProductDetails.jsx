@@ -500,7 +500,7 @@ const ProductDetails = () => {
                   </span>
                 ))}
               </div>
-              <h1 className="text-2xl md:text-3xl font-extrabold text-secondary-900 leading-tight">{product.name}</h1>
+              <h1 className="text-2xl md:text-2xl sm:text-3xl font-extrabold text-secondary-900 leading-tight">{product.name}</h1>
               {catalogLabels.length > 1 && (
                 <p className="text-sm text-secondary-500 mt-1">
                   {catalogLabels.slice(1).join(' / ')}
@@ -524,7 +524,7 @@ const ProductDetails = () => {
             {/* Price card */}
             <div className="bg-gradient-to-br from-primary-50 to-primary-50 rounded-2xl p-5 border border-primary-100">
               <div className="flex items-baseline gap-3 mb-1">
-                <span className="text-3xl font-extrabold text-primary-600">{formatCurrency(product.price)}</span>
+                <span className="text-2xl sm:text-3xl font-extrabold text-primary-600">{formatCurrency(product.price)}</span>
                 {product.mrp > product.price && (
                   <>
                     <span className="text-lg text-secondary-400 line-through">{formatCurrency(product.mrp)}</span>

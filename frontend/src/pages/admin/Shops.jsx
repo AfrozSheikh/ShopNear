@@ -89,7 +89,7 @@ function AdminShops() {
          initial={{ opacity: 0, y: 20 }}
          animate={{ opacity: 1, y: 0 }}
       >
-        <h1 className="text-3xl font-bold tracking-tight text-secondary-900 mb-2">Shop Management</h1>
+        <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-secondary-900 mb-2">Shop Management</h1>
         <p className="text-secondary-500 text-sm">
           Overview, verify, and filter registered shops across the platform.
         </p>

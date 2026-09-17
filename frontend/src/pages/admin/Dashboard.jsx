@@ -193,7 +193,7 @@ const Dashboard = () => {
               <div className="flex items-start justify-between relative z-10">
                 <div>
                   <p className="text-xs font-bold text-secondary-400 uppercase tracking-wider mb-1">{stat.title}</p>
-                  <p className="text-3xl font-extrabold text-secondary-900 group-hover:text-primary-600 transition-colors">{stat.value}</p>
+                  <p className="text-2xl sm:text-3xl font-extrabold text-secondary-900 group-hover:text-primary-600 transition-colors">{stat.value}</p>
                   <div className={`text-xs font-bold mt-3 flex items-center ${stat.textColor}`}>
                      <stat.subtitleIcon className="h-3.5 w-3.5 mr-1" />
                      {stat.subtitle}

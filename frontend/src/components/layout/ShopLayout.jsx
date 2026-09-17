@@ -226,26 +226,28 @@ const ShopLayout = () => {
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Top Header */}
         <header className="h-16 bg-white border-b border-secondary-200 flex items-center justify-between px-4 sm:px-6 lg:px-8 z-10 shrink-0 shadow-sm">
-          <div className="flex items-center">
+          <div className="flex min-w-0 flex-1 items-center">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-2 -ml-2 mr-3 text-secondary-500 hover:bg-secondary-100 rounded-xl transition-colors"
+              className="lg:hidden p-2 -ml-2 mr-2 text-secondary-500 hover:bg-secondary-100 rounded-xl transition-colors shrink-0"
             >
               <Bars3Icon className="h-6 w-6" />
             </button>
-            <div>
-              <h1 className="text-lg font-bold text-secondary-900">Shop Owner Portal</h1>
+            <div className="min-w-0">
+              <h1 className="truncate text-base font-bold text-secondary-900 sm:text-lg">
+                Shop Owner Portal
+              </h1>
               <p className="text-xs text-secondary-400 -mt-0.5 hidden sm:block">
                 Manage your shops, services and bookings
               </p>
             </div>
           </div>
 
-          <div className="flex items-center space-x-3">
+          <div className="flex shrink-0 items-center space-x-2 sm:space-x-3">
             <NotificationBell />
             <Link
               to="/dashboard/create-shop"
-              className="inline-flex items-center space-x-2 px-5 py-2.5 bg-gradient-to-r from-primary-500 to-primary-700 rounded-xl text-white text-sm font-semibold shadow-lg shadow-primary-500/25 hover:shadow-primary-500/40 transition-all duration-300"
+              className="inline-flex shrink-0 items-center space-x-1.5 px-3 py-2 sm:px-5 sm:py-2.5 bg-gradient-to-r from-primary-500 to-primary-700 rounded-xl text-white text-sm font-semibold shadow-lg shadow-primary-500/25 hover:shadow-primary-500/40 transition-all duration-300"
             >
               <PlusCircleIcon className="h-4.5 w-4.5" style={{ width: '18px', height: '18px' }} />
               <span className="hidden sm:inline">Add New Shop</span>
@@ -256,7 +258,7 @@ const ShopLayout = () => {
 
         {/* Page Content */}
         <main className="flex-1 overflow-y-auto">
-          <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+          <div className="px-4 py-5 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
             <Outlet />
           </div>
         </main>

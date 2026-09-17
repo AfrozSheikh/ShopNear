@@ -76,7 +76,7 @@ const Favorites = () => {
             <HeartSolid className="h-4 w-4 text-rose-300" />
             <span>Your saved shops</span>
           </div>
-          <h1 className="mt-5 text-3xl font-extrabold text-white md:text-4xl">Favorite Shops</h1>
+          <h1 className="mt-5 text-2xl sm:text-3xl font-extrabold text-white md:text-4xl">Favorite Shops</h1>
           <p className="mt-2 max-w-2xl text-sm text-white/65 md:text-base">
             Keep your go-to stores in one place so you can return quickly when you want to browse or order again.
           </p>

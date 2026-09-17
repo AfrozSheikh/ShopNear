@@ -60,7 +60,7 @@ const ForgotPassword = () => {
             <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary-500 to-primary-500 flex items-center justify-center mx-auto mb-5 shadow-xl shadow-primary-500/25">
               <KeyIcon className="h-10 w-10 text-white" />
             </div>
-            <h1 className="text-3xl font-bold text-secondary-900 mb-2">Forgot Password?</h1>
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-secondary-900 mb-2">Forgot Password?</h1>
             <p className="text-secondary-500">Enter your email address. We will send you an OTP to verify before resetting your password.</p>
           </div>
 

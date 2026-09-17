@@ -259,7 +259,7 @@ const SearchResults = () => {
             <div className="w-20 h-20 mx-auto mb-6 rounded-2xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-lg">
               <MapPinIcon className="h-10 w-10 text-white" />
             </div>
-            <h1 className="text-3xl font-extrabold text-secondary-900 mb-3">Enable Location</h1>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-secondary-900 mb-3">Enable Location</h1>
             <p className="text-secondary-500 mb-8 leading-relaxed">
               Allow location access to discover amazing shops and products right in your neighbourhood.
             </p>

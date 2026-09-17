@@ -204,7 +204,7 @@ const BulkUpdateInventory = () => {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <div className="max-w-xl rounded-3xl border border-secondary-200 bg-white p-10 text-center shadow-sm">
-          <h1 className="text-3xl font-bold text-secondary-900">
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-secondary-900">
             Bulk stock updates need existing inventory
           </h1>
           <p className="mt-3 text-sm text-secondary-600">
@@ -226,7 +226,7 @@ const BulkUpdateInventory = () => {
   return (
     <div className="space-y-8 pb-10">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight text-secondary-900">
+        <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-secondary-900">
           Bulk Inventory Update
         </h1>
         <p className="mt-2 text-sm text-secondary-500">
@@ -389,7 +389,7 @@ const BulkUpdateInventory = () => {
 
             <div className="mt-8 grid gap-4 md:grid-cols-3">
               <div className="rounded-2xl bg-emerald-50 p-5">
-                <p className="text-3xl font-extrabold text-emerald-700">
+                <p className="text-2xl sm:text-3xl font-extrabold text-emerald-700">
                   {results.updated.length}
                 </p>
                 <p className="mt-1 text-sm font-semibold text-emerald-800">
@@ -397,7 +397,7 @@ const BulkUpdateInventory = () => {
                 </p>
               </div>
               <div className="rounded-2xl bg-primary-50 p-5">
-                <p className="text-3xl font-extrabold text-primary-700">
+                <p className="text-2xl sm:text-3xl font-extrabold text-primary-700">
                   {results.created.length}
                 </p>
                 <p className="mt-1 text-sm font-semibold text-primary-800">
@@ -405,7 +405,7 @@ const BulkUpdateInventory = () => {
                 </p>
               </div>
               <div className="rounded-2xl bg-red-50 p-5">
-                <p className="text-3xl font-extrabold text-red-700">
+                <p className="text-2xl sm:text-3xl font-extrabold text-red-700">
                   {results.failed.length}
                 </p>
                 <p className="mt-1 text-sm font-semibold text-red-800">

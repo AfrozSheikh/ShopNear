@@ -235,7 +235,7 @@ const ShopList = () => {
           <motion.h1
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-2xl md:text-3xl font-extrabold text-white mb-1"
+            className="text-2xl md:text-2xl sm:text-3xl font-extrabold text-white mb-1"
           >
             Shops Near You
           </motion.h1>

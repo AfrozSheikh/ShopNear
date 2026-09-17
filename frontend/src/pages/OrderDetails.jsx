@@ -124,7 +124,7 @@ function OrderDetails() {
                 <SparklesIcon className="h-4 w-4 text-amber-400" />
                 <span>Order #{order.orderNumber}</span>
               </div>
-              <h1 className="text-2xl md:text-3xl font-extrabold text-white">Order Details</h1>
+              <h1 className="text-2xl md:text-2xl sm:text-3xl font-extrabold text-white">Order Details</h1>
               <p className="text-white/50 text-sm mt-1">
                 Placed on {format(new Date(order.createdAt), 'MMMM dd, yyyy · h:mm a')}
               </p>

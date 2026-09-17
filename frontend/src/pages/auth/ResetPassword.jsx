@@ -78,7 +78,7 @@ const ResetPassword = () => {
                 <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary-500 to-primary-500 flex items-center justify-center mx-auto mb-5 shadow-xl shadow-primary-500/25">
                   <ShieldCheckIcon className="h-10 w-10 text-white" />
                 </div>
-                <h1 className="text-3xl font-bold text-secondary-900 mb-2">Reset Password</h1>
+                <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-secondary-900 mb-2">Reset Password</h1>
                 <p className="text-secondary-500">Enter your new password below</p>
               </div>
 
@@ -166,7 +166,7 @@ const ResetPassword = () => {
               <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center mx-auto mb-5 shadow-xl shadow-emerald-500/25">
                 <CheckCircleIcon className="h-10 w-10 text-white" />
               </div>
-              <h1 className="text-3xl font-bold text-secondary-900 mb-2">Password Reset!</h1>
+              <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-secondary-900 mb-2">Password Reset!</h1>
               <p className="text-secondary-500 mb-6">Your password has been successfully reset.</p>
               <div className="inline-flex items-center space-x-2 px-4 py-2 bg-primary-50 rounded-full">
                 <svg className="animate-spin h-4 w-4 text-primary-600" viewBox="0 0 24 24">

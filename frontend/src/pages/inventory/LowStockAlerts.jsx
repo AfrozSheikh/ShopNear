@@ -90,7 +90,7 @@ const LowStockAlerts = () => {
     <div className="space-y-8 pb-10">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-secondary-900">
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-secondary-900">
             Low Stock Alerts
           </h1>
           <p className="mt-2 text-sm text-secondary-500">
@@ -112,7 +112,7 @@ const LowStockAlerts = () => {
           <p className="text-xs font-bold uppercase tracking-wider text-secondary-500">
             Total Alerts
           </p>
-          <p className="mt-3 text-3xl font-extrabold text-secondary-900">
+          <p className="mt-3 text-2xl sm:text-3xl font-extrabold text-secondary-900">
             {stats.total}
           </p>
         </div>
@@ -120,7 +120,7 @@ const LowStockAlerts = () => {
           <p className="text-xs font-bold uppercase tracking-wider text-amber-600">
             Low Stock
           </p>
-          <p className="mt-3 text-3xl font-extrabold text-amber-800">
+          <p className="mt-3 text-2xl sm:text-3xl font-extrabold text-amber-800">
             {stats.lowStock}
           </p>
         </div>
@@ -128,7 +128,7 @@ const LowStockAlerts = () => {
           <p className="text-xs font-bold uppercase tracking-wider text-red-600">
             Out of Stock
           </p>
-          <p className="mt-3 text-3xl font-extrabold text-red-800">
+          <p className="mt-3 text-2xl sm:text-3xl font-extrabold text-red-800">
             {stats.outOfStock}
           </p>
         </div>
@@ -206,7 +206,7 @@ const LowStockAlerts = () => {
                       Available
                     </p>
                     <p
-                      className={`mt-2 text-3xl font-extrabold ${
+                      className={`mt-2 text-2xl sm:text-3xl font-extrabold ${
                         isOutOfStock ? 'text-red-700' : 'text-amber-700'
                       }`}
                     >
@@ -218,7 +218,7 @@ const LowStockAlerts = () => {
                     <p className="text-xs font-bold uppercase tracking-wider text-secondary-500">
                       Alert Threshold
                     </p>
-                    <p className="mt-2 text-3xl font-extrabold text-secondary-900">
+                    <p className="mt-2 text-2xl sm:text-3xl font-extrabold text-secondary-900">
                       {item.stock?.minimumStockAlert ?? 5}
                     </p>
                     <p className="mt-1 text-sm text-secondary-500">

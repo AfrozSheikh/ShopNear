@@ -152,7 +152,7 @@ const Register = () => {
         >
           {/* Header */}
           <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-secondary-900 mb-2">Create an Account</h1>
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-secondary-900 mb-2">Create an Account</h1>
             <p className="text-secondary-500">
               Join Buyntra and start exploring shops
             </p>

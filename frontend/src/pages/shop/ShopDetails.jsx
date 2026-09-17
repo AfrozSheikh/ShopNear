@@ -362,7 +362,7 @@ const ShopDetails = () => {
               </div>
 
               {/* Name */}
-              <h1 className="text-2xl md:text-3xl font-extrabold text-secondary-900 leading-tight mb-3">
+              <h1 className="text-2xl md:text-2xl sm:text-3xl font-extrabold text-secondary-900 leading-tight mb-3">
                 {shop.name}
               </h1>
 

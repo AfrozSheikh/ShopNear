@@ -139,14 +139,14 @@ function ShopPublicProfile() {
           <div className="p-6 md:p-8">
             <div className="flex flex-col sm:flex-row sm:items-center gap-5">
               {/* Avatar */}
-              <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center text-white text-3xl font-extrabold shadow-xl ring-4 ring-white flex-shrink-0">
+              <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center text-white text-2xl sm:text-3xl font-extrabold shadow-xl ring-4 ring-white flex-shrink-0">
                 {shop.name[0]}
               </div>
 
               {/* Info */}
               <div className="flex-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-3">
-                  <h1 className="text-2xl md:text-3xl font-extrabold text-secondary-900">{shop.name}</h1>
+                  <h1 className="text-2xl md:text-2xl sm:text-3xl font-extrabold text-secondary-900">{shop.name}</h1>
                   {shop.isVerified && (
                     <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 uppercase tracking-wider">
                       <CheckBadgeIcon className="h-3 w-3 mr-0.5" /> Verified

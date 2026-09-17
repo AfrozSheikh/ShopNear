@@ -241,7 +241,7 @@ const ServiceDetails = () => {
                     </span>
                   )}
                 </div>
-                <h1 className="text-3xl font-bold text-secondary-900">{service.name}</h1>
+                <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-secondary-900">{service.name}</h1>
               </div>
 
               {/* Rating */}

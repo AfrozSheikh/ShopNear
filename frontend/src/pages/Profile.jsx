@@ -164,7 +164,7 @@ function Profile() {
         >
           <div className="px-8 py-7">
             <div className="flex items-center space-x-5 mb-8">
-              <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center text-white text-3xl font-extrabold shadow-xl shadow-primary-500/30 flex-shrink-0 ring-4 ring-white">
+              <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center text-white text-2xl sm:text-3xl font-extrabold shadow-xl shadow-primary-500/30 flex-shrink-0 ring-4 ring-white">
                 {user?.fullName?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase()}
               </div>
               <div>

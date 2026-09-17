@@ -97,7 +97,7 @@ const Login = () => {
               <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
                 <ShoppingBagIcon className="h-7 w-7 text-white" />
               </div>
-              <span className="text-3xl font-extrabold text-white tracking-tight">Buyntra</span>
+              <span className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Buyntra</span>
             </div>
             <h1 className="text-4xl xl:text-5xl font-bold text-white mb-6 leading-tight">
               Welcome back to <br />your nearby<br />marketplace
@@ -144,7 +144,7 @@ const Login = () => {
 
           {/* Header */}
           <div className="mb-8">
-            <h2 className="text-3xl font-bold text-secondary-900 mb-2">Sign in</h2>
+            <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-secondary-900 mb-2">Sign in</h2>
             <p className="text-secondary-500">
               Enter your credentials to access your account
             </p>
