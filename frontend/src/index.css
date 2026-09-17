@@ -60,25 +60,49 @@
     @apply border-secondary-200;
   }
 
+  /*
+   * Phone-first type scale.
+   *
+   * Almost every Tailwind size is in rem, so stepping the root down on small
+   * screens shrinks text, padding and gaps together and the app reads at
+   * native-app density instead of like a desktop page squeezed to fit.
+   * Breakpoint rems resolve against the browser default, not this value, so
+   * sm/md/lg still land where they always did.
+   */
+  html {
+    font-size: 15px;
+  }
+
+  @media (min-width: 640px) {
+    html {
+      font-size: 16px;
+    }
+  }
+
   body {
     @apply bg-white text-secondary-900 antialiased;
     font-family: 'Inter', sans-serif;
   }
 
+  /*
+   * These apply to every heading that does not carry its own size class, so
+   * they have to start small: at the old values a bare h1 rendered at 36px on
+   * a 360px screen.
+   */
   h1 {
-    @apply text-4xl font-bold md:text-5xl lg:text-6xl;
+    @apply text-2xl font-bold sm:text-3xl md:text-4xl lg:text-5xl;
   }
 
   h2 {
-    @apply text-3xl font-bold md:text-4xl;
+    @apply text-xl font-bold sm:text-2xl md:text-3xl;
   }
 
   h3 {
-    @apply text-2xl font-bold md:text-3xl;
+    @apply text-lg font-bold sm:text-xl md:text-2xl;
   }
 
   h4 {
-    @apply text-xl font-bold md:text-2xl;
+    @apply text-base font-bold sm:text-lg md:text-xl;
   }
 
   /* Global interactive element styles */
@@ -124,7 +148,7 @@
   }
 
   .input-field {
-    @apply w-full px-3.5 py-2.5 text-[15px] border border-secondary-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent disabled:bg-secondary-100 disabled:cursor-not-allowed sm:px-4 sm:py-3 sm:text-base;
+    @apply w-full px-3 py-2.5 text-[15px] leading-tight border border-secondary-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent disabled:bg-secondary-100 disabled:cursor-not-allowed sm:px-4 sm:py-3 sm:text-base;
   }
 
   .card {
