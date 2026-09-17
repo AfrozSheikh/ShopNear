@@ -89,6 +89,32 @@ const shopInventorySchema = new mongoose.Schema(
       default: true,
       index: true,
     },
+    // Shop-authored specification overrides. Each entry wins over the master
+    // product / variant attribute carrying the same normalized label, so an
+    // owner can correct or extend what the admin catalog says about the item
+    // they actually stock.
+    specifications: [
+      {
+        _id: false,
+        key: {
+          type: String,
+          required: true,
+          trim: true,
+        },
+        label: {
+          type: String,
+          required: true,
+          trim: true,
+          maxlength: [60, 'Specification label cannot exceed 60 characters'],
+        },
+        value: {
+          type: String,
+          required: true,
+          trim: true,
+          maxlength: [200, 'Specification value cannot exceed 200 characters'],
+        },
+      },
+    ],
     merchandising: {
       featuredRank: Number,
       shelfLabel: String,

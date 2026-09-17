@@ -4,6 +4,7 @@ import {
   INVENTORY_AVAILABILITY_STATUSES,
   INVENTORY_MOVEMENT_TYPES,
 } from '../config/catalogConstants.js';
+import { MAX_SHOP_SPECIFICATIONS } from '../utils/catalog.js';
 
 const optionalIdField = (field) =>
   body(field)
@@ -635,6 +636,29 @@ export const shopCatalogBrowseValidation = [
     .withMessage('brandId must be a valid ID'),
 ];
 
+const shopSpecificationsValidation = [
+  body('specifications')
+    .optional({ nullable: true })
+    .isArray({ max: MAX_SHOP_SPECIFICATIONS })
+    .withMessage(
+      `specifications must be an array of at most ${MAX_SHOP_SPECIFICATIONS} entries`
+    ),
+  body('specifications.*.label')
+    .if(body('specifications').exists({ checkNull: true }))
+    .trim()
+    .notEmpty()
+    .withMessage('Every specification needs a label')
+    .isLength({ max: 60 })
+    .withMessage('Specification label cannot exceed 60 characters'),
+  body('specifications.*.value')
+    .if(body('specifications').exists({ checkNull: true }))
+    .trim()
+    .notEmpty()
+    .withMessage('Every specification needs a value')
+    .isLength({ max: 200 })
+    .withMessage('Specification value cannot exceed 200 characters'),
+];
+
 export const shopInventoryCreateValidation = [
   body('masterProductId')
     .isMongoId()
@@ -684,6 +708,7 @@ export const shopInventoryCreateValidation = [
     .isInt({ min: 0 })
     .withMessage('featuredRank must be a non-negative integer'),
   body('featuredRank').optional({ nullable: true, checkFalsy: true }).toInt(),
+  ...shopSpecificationsValidation,
 ];
 
 export const shopInventoryUpdateValidation = [
@@ -736,6 +761,7 @@ export const shopInventoryUpdateValidation = [
     .isInt({ min: 0 })
     .withMessage('featuredRank must be a non-negative integer'),
   body('featuredRank').optional({ nullable: true, checkFalsy: true }).toInt(),
+  ...shopSpecificationsValidation,
 ];
 
 export const shopInventoryStockValidation = [

@@ -8,12 +8,15 @@ import {
 import toast from 'react-hot-toast';
 import ProductPreviewCard from '../../components/catalog/ProductPreviewCard';
 import PricingModeToggle from '../../components/inventory/PricingModeToggle';
+import SpecificationEditor from '../../components/inventory/SpecificationEditor';
 import { shopInventoryV2Api } from '../../api/shopInventoryV2';
 import { formatCurrency, parseError } from '../../utils/helpers';
 import {
   getCatalogItemDefaultPrice,
+  getCatalogSpecifications,
   getInventoryDisplayPrice,
   getInventoryStockStatus,
+  specificationKey,
 } from '../../utils/catalogInventory';
 
 const defaultSettings = {
@@ -41,6 +44,7 @@ const UpdateInventory = () => {
   const [adjustmentQuantity, setAdjustmentQuantity] = useState('');
   const [adjustmentReason, setAdjustmentReason] = useState('');
   const [settings, setSettings] = useState(defaultSettings);
+  const [specifications, setSpecifications] = useState([]);
   const [errors, setErrors] = useState({});
 
   const loadInventoryItem = async () => {
@@ -50,6 +54,12 @@ const UpdateInventory = () => {
       const item = response.data.inventory;
       setInventory(item);
       setAdjustmentQuantity(String(item.stock?.stockQuantity || 0));
+      setSpecifications(
+        (item.specifications || []).map((spec) => ({
+          label: spec.label || '',
+          value: spec.value || '',
+        }))
+      );
       setSettings({
         useDefaultPrice: item.pricing?.useDefaultPrice !== false,
         customPrice:
@@ -126,6 +136,18 @@ const UpdateInventory = () => {
       nextErrors.reorderPoint = 'Reorder point must be 0 or more';
     }
 
+    const filledSpecifications = specifications.filter(
+      (spec) => spec.label?.trim() || spec.value?.trim()
+    );
+    if (
+      filledSpecifications.some(
+        (spec) => !spec.label?.trim() || !spec.value?.trim()
+      )
+    ) {
+      nextErrors.specifications =
+        'Every specification needs both a label and a value';
+    }
+
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
   };
@@ -169,6 +191,13 @@ const UpdateInventory = () => {
         discountPrice:
           settings.discountPrice === '' ? null : Number(settings.discountPrice),
         availabilityStatus: settings.availabilityStatus,
+        specifications: specifications
+          .filter((spec) => spec.label?.trim() && spec.value?.trim())
+          .map((spec) => ({
+            key: specificationKey(spec.label),
+            label: spec.label.trim(),
+            value: spec.value.trim(),
+          })),
         minimumStockAlert: Number(settings.minimumStockAlert),
         reorderPoint: Number(settings.reorderPoint),
         locationInShop: settings.locationInShop || undefined,
@@ -386,7 +415,7 @@ const UpdateInventory = () => {
         >
           <div>
             <h2 className="text-xl font-bold text-secondary-900">
-              Pricing and availability
+              Pricing, availability and specifications
             </h2>
             <p className="mt-1 text-sm text-secondary-500">
               Adjust shop-level selling rules while keeping the catalog product unchanged.
@@ -518,12 +547,27 @@ const UpdateInventory = () => {
             </div>
           </div>
 
+          <SpecificationEditor
+            specifications={specifications}
+            onChange={(next) => {
+              setSpecifications(next);
+              setErrors((prev) => ({ ...prev, specifications: '' }));
+            }}
+            catalogSpecifications={getCatalogSpecifications(
+              inventory.masterProduct,
+              inventory.productVariant
+            )}
+          />
+          {errors.specifications && (
+            <p className="text-sm text-red-600">{errors.specifications}</p>
+          )}
+
           <button
             type="submit"
             disabled={savingDetails}
             className="w-full rounded-xl bg-secondary-900 px-4 py-3 font-semibold text-white transition-colors hover:bg-secondary-800 disabled:cursor-not-allowed disabled:bg-secondary-500"
           >
-            {savingDetails ? 'Saving details...' : 'Save pricing and availability'}
+            {savingDetails ? 'Saving details...' : 'Save details and specifications'}
           </button>
         </motion.form>
       </div>

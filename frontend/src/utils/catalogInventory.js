@@ -109,3 +109,65 @@ export const mapInventoryItemToSnapshotProduct = (item) => ({
     : item.masterProduct?.productImage?.gallery || [],
   isInStock: (item.stock?.availableQuantity || 0) > 0,
 });
+
+export const MAX_SHOP_SPECIFICATIONS = 25;
+
+// Mirrors the backend key rule so "Screen Size", "screen size" and
+// "screen-size" all collapse onto one spec row.
+export const specificationKey = (label) =>
+  (label ?? '')
+    .toString()
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '');
+
+export const humanizeSpecificationKey = (key = '') =>
+  key
+    .toString()
+    .replace(/[_-]+/g, ' ')
+    .trim()
+    .replace(/\b\w/g, (character) => character.toUpperCase());
+
+// The admin-managed spec sheet a shop override starts from: master product
+// attributes with the selected variant's attributes layered on top.
+export const getCatalogSpecifications = (product, variant = null) => {
+  const merged = {
+    ...(product?.attributes || {}),
+    ...(variant?.attributes || {}),
+  };
+
+  return Object.entries(merged)
+    .filter(([, value]) => value !== undefined && value !== null && value !== '')
+    .map(([key, value]) => ({
+      key: specificationKey(key) || key,
+      label: humanizeSpecificationKey(key),
+      value: String(value),
+    }));
+};
+
+// What the storefront renders. Newer listings carry a ready-made ordered list
+// on meta.specifications; older projections only have the flat attribute map.
+export const getProductSpecifications = (product) => {
+  const specifications = product?.meta?.specifications;
+
+  if (Array.isArray(specifications) && specifications.length > 0) {
+    return specifications
+      .filter((spec) => spec?.label && spec?.value !== undefined && spec?.value !== null && spec?.value !== '')
+      .map((spec) => ({
+        key: spec.key || specificationKey(spec.label),
+        label: spec.label,
+        value: String(spec.value),
+        source: spec.source || 'catalog',
+      }));
+  }
+
+  return Object.entries(product?.meta?.catalogAttributes || {})
+    .filter(([, value]) => value !== undefined && value !== null && value !== '')
+    .map(([key, value]) => ({
+      key: specificationKey(key) || key,
+      label: humanizeSpecificationKey(key),
+      value: String(value),
+      source: 'catalog',
+    }));
+};

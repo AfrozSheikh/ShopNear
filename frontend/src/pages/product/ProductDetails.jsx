@@ -23,6 +23,7 @@ import { useCustomerAction } from '../../hooks/useCustomerAction';
 import { useCart } from '../../context/CartContext';
 import { useLocation } from '../../context/LocationContext';
 import { formatCurrency, calculateDistance } from '../../utils/helpers';
+import { getProductSpecifications } from '../../utils/catalogInventory';
 import toast from 'react-hot-toast';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
@@ -151,8 +152,9 @@ const ProductDetails = () => {
     product.meta?.catalogSubcategoryName,
   ].filter(Boolean);
   const specificationName = product.meta?.productVariantName;
-  const catalogAttributes = Object.entries(product.meta?.catalogAttributes || {})
-    .filter(([, value]) => value !== undefined && value !== null && value !== '');
+  // Catalog attributes with the shop's own overrides already merged in by the
+  // product projection.
+  const specifications = getProductSpecifications(product);
   const discountPct = product.mrp > product.price
     ? Math.round(((product.mrp - product.price) / product.mrp) * 100)
     : 0;
@@ -314,6 +316,40 @@ const ProductDetails = () => {
         <div className="px-4 mt-5">
           <h3 className="text-sm font-extrabold text-secondary-900 mb-1.5">About this product</h3>
           <p className="text-xs text-secondary-600 leading-relaxed">{product.description}</p>
+        </div>
+      )}
+
+      {/* Specifications */}
+      {(specifications.length > 0 || specificationName) && (
+        <div className="px-4 mt-5">
+          <h3 className="text-sm font-extrabold text-secondary-900 mb-2">Specifications</h3>
+          <dl className="overflow-hidden rounded-2xl border border-secondary-100">
+            {specificationName && (
+              <div className="flex items-start gap-3 bg-secondary-50 px-3 py-2.5">
+                <dt className="w-2/5 shrink-0 break-words text-[11px] font-bold uppercase tracking-wide text-secondary-500">
+                  Variant
+                </dt>
+                <dd className="min-w-0 flex-1 break-words text-xs font-semibold text-secondary-900">
+                  {specificationName}
+                </dd>
+              </div>
+            )}
+            {specifications.map((spec, idx) => (
+              <div
+                key={spec.key}
+                className={`flex items-start gap-3 px-3 py-2.5 ${
+                  (idx + (specificationName ? 1 : 0)) % 2 === 0 ? 'bg-secondary-50' : 'bg-white'
+                }`}
+              >
+                <dt className="w-2/5 shrink-0 break-words text-[11px] font-bold uppercase tracking-wide text-secondary-500">
+                  {spec.label}
+                </dt>
+                <dd className="min-w-0 flex-1 break-words text-xs font-semibold text-secondary-900">
+                  {spec.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
       )}
 
@@ -523,8 +559,8 @@ const ProductDetails = () => {
             )}
 
             {/* Product details grid */}
-            {(product.quantity || product.sku || product.hsnCode || catalogAttributes.length > 0) && (
-              <div className="grid grid-cols-2 gap-3">
+            {(product.quantity || product.sku || product.hsnCode || specifications.length > 0) && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {product.quantity && (
                   <div className="bg-secondary-50 rounded-xl p-3">
                     <p className="text-xs text-secondary-400 font-medium">Unit Size</p>
@@ -551,13 +587,13 @@ const ProductDetails = () => {
                     </p>
                   </div>
                 )}
-                {catalogAttributes.map(([key, value]) => (
-                  <div key={key} className="bg-secondary-50 rounded-xl p-3">
-                    <p className="text-xs text-secondary-400 font-medium capitalize">
-                      {key.replace(/_/g, ' ')}
+                {specifications.map((spec) => (
+                  <div key={spec.key} className="min-w-0 bg-secondary-50 rounded-xl p-3">
+                    <p className="text-xs text-secondary-400 font-medium">
+                      {spec.label}
                     </p>
-                    <p className="text-sm font-semibold text-secondary-900 mt-0.5">
-                      {String(value)}
+                    <p className="text-sm font-semibold text-secondary-900 mt-0.5 break-words">
+                      {spec.value}
                     </p>
                   </div>
                 ))}

@@ -10,9 +10,13 @@ import Product from '../../models/Product.js';
 import Shop from '../../models/Shop.js';
 import ShopInventory from '../../models/inventory/ShopInventory.js';
 import { INVENTORY_AVAILABILITY_STATUSES } from '../../config/catalogConstants.js';
+import {
+  humanizeSpecificationKey,
+  specificationKey,
+} from '../../utils/catalog.js';
 
 export const PROJECTION_SOURCE = 'shop_inventory_v2';
-const PROJECTION_SCHEMA_VERSION = 2;
+const PROJECTION_SCHEMA_VERSION = 3;
 
 const BACKFILL_TTL_MS = 60 * 1000;
 const VISIBILITY_TTL_MS = 30 * 1000;
@@ -107,6 +111,60 @@ const buildPriceFields = (inventory, masterProduct, productVariant = null) => {
   };
 };
 
+// Catalog attributes (master, then variant) form the baseline spec sheet; the
+// shop's own specification rows override any entry whose label normalizes to
+// the same key and append the rest. `catalogAttributes` stays a flat map so the
+// public attribute filters keep working, while `specifications` carries the
+// ordered, display-ready list the storefront renders.
+export const buildSpecificationState = ({ inventory, masterProduct, productVariant }) => {
+  const baseAttributes = {
+    ...(masterProduct.attributes || {}),
+    ...(productVariant?.attributes || {}),
+  };
+
+  const specifications = new Map();
+  const catalogAttributes = {};
+
+  Object.entries(baseAttributes).forEach(([key, value]) => {
+    if (value === undefined || value === null || value === '') {
+      return;
+    }
+
+    catalogAttributes[key] = value;
+    specifications.set(specificationKey(key) || key, {
+      key,
+      label: humanizeSpecificationKey(key),
+      value,
+      source: 'catalog',
+    });
+  });
+
+  (inventory.specifications || []).forEach((spec) => {
+    const normalizedKey = spec?.key || specificationKey(spec?.label);
+    const value = spec?.value;
+
+    if (!normalizedKey || !spec?.label || value === undefined || value === null || value === '') {
+      return;
+    }
+
+    // Reuse the catalog's own attribute key when overriding, so existing
+    // attribute filters still match the overridden listing.
+    const attributeKey = specifications.get(normalizedKey)?.key || normalizedKey;
+    catalogAttributes[attributeKey] = value;
+    specifications.set(normalizedKey, {
+      key: attributeKey,
+      label: spec.label,
+      value,
+      source: 'shop',
+    });
+  });
+
+  return {
+    catalogAttributes,
+    specifications: Array.from(specifications.values()),
+  };
+};
+
 const buildProjectionMeta = ({
   inventory,
   masterProduct,
@@ -133,10 +191,7 @@ const buildProjectionMeta = ({
   catalogSubcategoryName: subcategory?.name,
   catalogProductTypeId: productType?._id || masterProduct.productTypeId,
   catalogProductTypeName: productType?.name,
-  catalogAttributes: {
-    ...(masterProduct.attributes || {}),
-    ...(productVariant?.attributes || {}),
-  },
+  ...buildSpecificationState({ inventory, masterProduct, productVariant }),
   shopBusinessCategory: shop.businessCategory,
 });
 

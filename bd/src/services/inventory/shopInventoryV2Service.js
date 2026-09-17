@@ -8,6 +8,7 @@ import AppError from '../../utils/AppError.js';
 import {
   escapeRegex,
   normalizeName,
+  normalizeSpecifications,
   parsePagination,
   toObjectId,
 } from '../../utils/catalog.js';
@@ -197,6 +198,7 @@ const buildInventoryProjection = () => ({
   stock: 1,
   availabilityStatus: 1,
   isActive: 1,
+  specifications: 1,
   merchandising: 1,
   operational: 1,
   createdAt: 1,
@@ -207,6 +209,7 @@ const buildInventoryProjection = () => ({
     productName: '$masterProduct.productName',
     slug: '$masterProduct.slug',
     description: '$masterProduct.description',
+    attributes: '$masterProduct.attributes',
     unit: '$masterProduct.unit',
     pricing: '$masterProduct.pricing',
     identifiers: '$masterProduct.identifiers',
@@ -460,6 +463,7 @@ class ShopInventoryV2Service {
       availabilityStatus:
         payload.availabilityStatus ||
         INVENTORY_AVAILABILITY_STATUSES.AVAILABLE,
+      specifications: normalizeSpecifications(payload.specifications),
       merchandising: {
         featuredRank: payload.featuredRank,
         shelfLabel: payload.shelfLabel,
@@ -567,6 +571,12 @@ class ShopInventoryV2Service {
 
     if (payload.isActive !== undefined) {
       inventory.isActive = payload.isActive;
+    }
+
+    // Absent means "leave the existing overrides alone"; an empty array is how
+    // the dashboard clears every override the owner had added.
+    if (hasOwn(payload, 'specifications')) {
+      inventory.specifications = normalizeSpecifications(payload.specifications);
     }
 
     inventory.merchandising = {

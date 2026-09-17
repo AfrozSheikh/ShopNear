@@ -6,6 +6,7 @@ import api from '../../services/api';
 import toast from 'react-hot-toast';
 import {
   PencilIcon,
+  ListBulletIcon,
   TrashIcon,
   MagnifyingGlassIcon,
   XMarkIcon,
@@ -219,6 +220,14 @@ function ShopProducts() {
                     >
                       <PencilIcon className="h-5 w-5" />
                     </button>
+                    <Link
+                      to={`/dashboard/shop/${shopId}/inventory/${product._id}`}
+                      title="Edit specifications"
+                      aria-label={`Edit specifications for ${product.name}`}
+                      className="w-10 h-10 bg-white text-secondary-700 rounded-full flex items-center justify-center hover:bg-secondary-50 transition-colors shadow-lg hover:scale-110"
+                    >
+                      <ListBulletIcon className="h-5 w-5" />
+                    </Link>
                     <button
                       onClick={() => setDeletingProduct(product)}
                       title="Remove from shop"

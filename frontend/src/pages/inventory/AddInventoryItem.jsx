@@ -14,10 +14,15 @@ import SubcategorySelect from '../../components/catalog/SubcategorySelect';
 import ProductAutocomplete from '../../components/catalog/ProductAutocomplete';
 import ProductPreviewCard from '../../components/catalog/ProductPreviewCard';
 import PricingModeToggle from '../../components/inventory/PricingModeToggle';
+import SpecificationEditor from '../../components/inventory/SpecificationEditor';
 import { shopInventoryV2Api } from '../../api/shopInventoryV2';
 import { shopCatalogApi } from '../../api/shopCatalog';
 import { shopsApi } from '../../api/shops';
 import { formatCurrency, parseError } from '../../utils/helpers';
+import {
+  getCatalogSpecifications,
+  specificationKey,
+} from '../../utils/catalogInventory';
 
 const defaultFormState = {
   useDefaultPrice: true,
@@ -51,6 +56,7 @@ const AddInventoryItem = () => {
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [selectedVariantId, setSelectedVariantId] = useState('');
   const [form, setForm] = useState(defaultFormState);
+  const [specifications, setSpecifications] = useState([]);
   const [errors, setErrors] = useState({});
 
   useEffect(() => {
@@ -80,6 +86,7 @@ const AddInventoryItem = () => {
     setSubcategoryId('');
     setSelectedProduct(null);
     setSelectedVariantId('');
+    setSpecifications([]);
     setErrors((prev) => ({
       ...prev,
       categoryId: '',
@@ -93,6 +100,7 @@ const AddInventoryItem = () => {
     setSubcategoryId(value);
     setSelectedProduct(null);
     setSelectedVariantId('');
+    setSpecifications([]);
     setErrors((prev) => ({
       ...prev,
       subcategoryId: '',
@@ -153,6 +161,18 @@ const AddInventoryItem = () => {
       }
     }
 
+    const filledSpecifications = specifications.filter(
+      (spec) => spec.label?.trim() || spec.value?.trim()
+    );
+    if (
+      filledSpecifications.some(
+        (spec) => !spec.label?.trim() || !spec.value?.trim()
+      )
+    ) {
+      nextErrors.specifications =
+        'Every specification needs both a label and a value';
+    }
+
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
   };
@@ -164,6 +184,14 @@ const AddInventoryItem = () => {
     try {
       setSubmitting(true);
 
+      const cleanedSpecifications = specifications
+        .filter((spec) => spec.label?.trim() && spec.value?.trim())
+        .map((spec) => ({
+          key: specificationKey(spec.label),
+          label: spec.label.trim(),
+          value: spec.value.trim(),
+        }));
+
       const payload = {
         masterProductId: selectedProduct._id,
         productVariantId: selectedVariantId || undefined,
@@ -174,6 +202,7 @@ const AddInventoryItem = () => {
         minimumStockAlert: Number(form.minimumStockAlert),
         reorderPoint: Number(form.reorderPoint),
         availabilityStatus: form.availabilityStatus,
+        specifications: cleanedSpecifications,
         locationInShop: form.locationInShop || undefined,
         batchNumber: form.batchNumber || undefined,
         expiryDate: form.expiryDate || undefined,
@@ -207,6 +236,10 @@ const AddInventoryItem = () => {
 
   const selectedVariant = selectedProduct?.variants?.find(
     (variant) => variant._id === selectedVariantId
+  );
+  const catalogSpecifications = getCatalogSpecifications(
+    selectedProduct,
+    selectedVariant
   );
   const pricingProduct = selectedVariant
     ? {
@@ -529,6 +562,28 @@ const AddInventoryItem = () => {
               className="input-field"
             />
           </div>
+
+          <div className="border-t border-secondary-100 pt-6">
+            <div className="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold uppercase tracking-widest text-emerald-700">
+              Step 8
+            </div>
+            <h2 className="mt-3 text-xl font-bold text-secondary-900">
+              Specifications shown to customers
+            </h2>
+          </div>
+
+          <SpecificationEditor
+            specifications={specifications}
+            onChange={(next) => {
+              setSpecifications(next);
+              setErrors((prev) => ({ ...prev, specifications: '' }));
+            }}
+            catalogSpecifications={catalogSpecifications}
+            disabled={!selectedProduct}
+          />
+          {errors.specifications && (
+            <p className="text-sm text-red-600">{errors.specifications}</p>
+          )}
 
           <div className="flex gap-3 pt-4">
             <button
