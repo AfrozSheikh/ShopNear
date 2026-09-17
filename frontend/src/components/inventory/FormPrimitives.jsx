@@ -13,7 +13,7 @@ export const FormSection = ({ title, action = null, children }) => (
     {(title || action) && (
       <div className="flex items-center justify-between gap-3">
         {title && (
-          <h2 className="text-xs font-bold uppercase tracking-widest text-secondary-400">
+          <h2 className="text-[11px] font-bold uppercase tracking-widest text-secondary-400">
             {title}
           </h2>
         )}
@@ -27,7 +27,7 @@ export const FormSection = ({ title, action = null, children }) => (
 export const Field = ({ label, required = false, error = '', children }) => (
   <div>
     {label && (
-      <label className="mb-1.5 block text-sm font-medium text-secondary-700">
+      <label className="mb-1.5 block text-[13px] font-medium text-secondary-700">
         {label}
         {required && <span className="text-red-500"> *</span>}
       </label>
