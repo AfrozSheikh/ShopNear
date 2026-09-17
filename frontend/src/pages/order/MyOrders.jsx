@@ -177,12 +177,7 @@ const MyOrders = () => {
       </div>
 
       <div className="container-custom py-8 sm:py-12 max-w-5xl space-y-5 sm:space-y-8">
-        <div>
-          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-secondary-900">My Purchase Records</h1>
-          <p className="mt-2 text-secondary-600">
-            Track what you have bought, how much you have paid, and what is still pending.
-          </p>
-        </div>
+        <h1 className="text-xl font-bold text-secondary-900 sm:text-2xl">My Orders</h1>
 
         <div className="grid gap-4 md:grid-cols-4">
           {summaryCards.map((card) => (

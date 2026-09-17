@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { motion, AnimatePresence } from 'framer-motion';
+import { PageHeader } from '../../components/ui/Page';
 import {
   BuildingStorefrontIcon,
   MapPinIcon,
@@ -231,38 +232,21 @@ const CreateShop = () => {
   };
 
   return (
-    <div className="min-h-screen hero-gradient relative py-8 sm:py-12 lg:py-20 overflow-hidden">
-      {/* Background Decor */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-primary-500/30 rounded-full blur-[100px] animate-float" />
-        <div className="absolute bottom-0 left-0 w-80 h-80 bg-emerald-500/30 rounded-full blur-[100px] animate-float-slow" />
-        <div className="absolute inset-0 opacity-[0.05]" style={{ backgroundImage: 'radial-gradient(circle, white 1.5px, transparent 1.5px)', backgroundSize: '32px 32px' }} />
-      </div>
+    <div className="pb-8">
 
-      <div className="container-custom relative z-10">
-        <div className="max-w-4xl mx-auto">
+      <div>
+        <div className="mx-auto max-w-3xl">
           
-          {/* Header text outside the main form card for contrast */}
-          <div className="text-center mb-10">
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-              <div className="inline-flex justify-center items-center w-20 h-20 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl shadow-xl mb-6">
-                <BuildingStorefrontIcon className="h-10 w-10 text-white" />
-              </div>
-              <h1 className="text-4xl lg:text-5xl font-extrabold text-white tracking-tight mb-4 drop-shadow-lg">Establish Your Brand</h1>
-              <p className="text-white/80 text-lg font-medium max-w-2xl mx-auto">
-                Join Buyntra as a registered merchant. Provide your operating credentials to construct your local digital storefront.
-              </p>
-            </motion.div>
-          </div>
+          <PageHeader title="Create Shop" backTo="/dashboard/my-shops" />
 
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="bg-white/95 backdrop-blur-2xl p-4 sm:p-6 sm:p-10 lg:p-14 rounded-[2.5rem] shadow-2xl border border-white/50"
+            className="rounded-2xl border border-secondary-200 bg-white p-4 sm:p-6"
           >
             {/* Form */}
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-12">
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 sm:space-y-10">
               
               {/* 1. Basic Information */}
               <div className="relative pl-6">

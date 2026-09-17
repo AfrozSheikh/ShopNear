@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { PageHeader } from '../../components/ui/Page';
 import { QRCodeSVG } from 'qrcode.react';
 import ShopBusinessCardModal from '../../components/shop/ShopBusinessCardModal';
 import {
@@ -222,7 +223,7 @@ const MyShopDetails = () => {
   // ── Loading ────────────────────────────────────────────────────
   if (loading) {
     return (
-      <div className="min-h-screen bg-secondary-50">
+      <div>
         <div className="h-8 w-40 rounded bg-secondary-200" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 pb-12 space-y-4 sm:space-y-6">
           <div className="animate-pulse space-y-4 sm:space-y-6">
@@ -260,49 +261,21 @@ const MyShopDetails = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-secondary-50 pb-10">
+    <div className="pb-8">
 
-      <div className="hero-gradient relative border-b border-white/10 pb-32 pt-8">
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-10 right-[10%] w-64 h-64 bg-primary-500/20 rounded-full blur-3xl animate-float" />
-          <div className="absolute bottom-[-10%] left-[15%] w-72 h-72 bg-primary-500/20 rounded-full blur-3xl animate-float-slow" />
-          <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '32px 32px' }} />
-        </div>
+      <PageHeader
+        title={shop.name}
+        subtitle={`${categoryLabel} · Registered ${formatDate(shop.createdAt, 'MMM dd, yyyy')}`}
+        backTo="/dashboard/my-shops"
+        actions={
+          <span className={`inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider ${statusConfig.bg} ${statusConfig.text} ${statusConfig.border}`}>
+            <StatusIcon className="mr-1 h-3 w-3" />
+            {statusConfig.label}
+          </span>
+        }
+      />
 
-        <div className="relative z-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-          {/* Breadcrumb */}
-          <motion.button
-            onClick={() => navigate('/dashboard/my-shops')}
-            initial={{ opacity: 0, x: -10 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="inline-flex items-center text-white/60 hover:text-white text-sm font-medium mb-6 transition-colors"
-          >
-            <ArrowLeftIcon className="h-4 w-4 mr-1.5" /> Back to My Shops
-          </motion.button>
-
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-6">
-            <div>
-              <div className="inline-flex items-center space-x-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-white/90 text-xs font-bold uppercase tracking-wider mb-4">
-                <BuildingStorefrontIcon className="h-4 w-4 text-primary-300" />
-                <span>Shop Management</span>
-              </div>
-              <h1 className="text-3xl md:text-5xl font-extrabold text-white tracking-tight mb-2">{shop.name}</h1>
-              <p className="text-white/70 text-sm font-medium">
-                {categoryLabel} · Registered {formatDate(shop.createdAt, 'MMM dd, yyyy')}
-              </p>
-            </div>
-
-            <div className="flex items-center gap-3 shrink-0">
-              <span className={`inline-flex items-center px-3 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider ${statusConfig.bg} ${statusConfig.text} ${statusConfig.border} border`}>
-                <StatusIcon className="h-3.5 w-3.5 mr-1.5" />
-                {statusConfig.label}
-              </span>
-            </div>
-          </motion.div>
-        </div>
-      </div>
-
-      <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto -mt-20 relative z-20 space-y-4 sm:space-y-6">
+      <div className="space-y-4 sm:space-y-6">
 
         <motion.div
           initial={{ opacity: 0, y: 20 }}

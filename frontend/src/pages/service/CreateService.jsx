@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { motion, AnimatePresence } from 'framer-motion';
+import { PageHeader } from '../../components/ui/Page';
 import {
   CalendarDaysIcon,
   MapPinIcon,
@@ -141,39 +142,19 @@ const CreateService = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-primary-900 via-violet-800 to-primary-900 relative py-8 sm:py-12 lg:py-20 overflow-hidden">
       {/* Background */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-pink-500/20 rounded-full blur-[100px] animate-float" />
-        <div className="absolute bottom-0 left-0 w-80 h-80 bg-emerald-500/20 rounded-full blur-[100px] animate-float-slow" />
-        <div className="absolute inset-0 opacity-[0.04]" style={{ backgroundImage: 'radial-gradient(circle, white 1.5px, transparent 1.5px)', backgroundSize: '32px 32px' }} />
-      </div>
 
-      <div className="container-custom relative z-10">
-        <div className="max-w-4xl mx-auto">
+      <div>
+        <div className="mx-auto max-w-3xl">
 
-          {/* Header */}
-          <div className="text-center mb-10">
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-              <div className="inline-flex justify-center items-center w-20 h-20 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl shadow-xl mb-6">
-                <WrenchScrewdriverIcon className="h-10 w-10 text-white" />
-              </div>
-              <h1 className="text-4xl lg:text-5xl font-extrabold text-white tracking-tight mb-4 drop-shadow-lg">
-                {shopId ? 'Add Service to Shop' : 'List Your Service'}
-              </h1>
-              <p className="text-white/80 text-lg font-medium max-w-2xl mx-auto">
-                {shopId
-                  ? 'Add a new bookable service to your shop.'
-                  : 'Offer your skills directly to customers — no shop needed.'}
-              </p>
-            </motion.div>
-          </div>
+          <PageHeader title={shopId ? 'Add Service' : 'List Your Service'} />
 
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="bg-white/95 backdrop-blur-2xl p-4 sm:p-6 sm:p-10 lg:p-14 rounded-[2.5rem] shadow-2xl border border-white/50"
+            className="rounded-2xl border border-secondary-200 bg-white p-4 sm:p-6"
           >
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-12">
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 sm:space-y-10">
 
               {/* 1 — Service Details */}
               <Section color="from-primary-400 to-primary-500" icon={<InformationCircleIcon className="h-6 w-6 text-primary-600" />} iconBg="bg-primary-100" title="Service Details">

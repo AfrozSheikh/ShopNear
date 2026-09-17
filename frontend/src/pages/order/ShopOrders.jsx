@@ -247,11 +247,9 @@ const ShopOrders = () => {
   return (
     <div className="space-y-5 sm:space-y-8">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-secondary-900">Order Records</h1>
-          <p className="mt-2 text-secondary-600">
-            {shopName}: track purchases, collected payments, and outstanding balances.
-          </p>
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate text-xl font-bold text-secondary-900 sm:text-2xl">Orders</h1>
+          {shopName && <p className="truncate text-xs text-secondary-500">{shopName}</p>}
         </div>
 
         <div className="relative w-full max-w-md">

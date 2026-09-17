@@ -101,17 +101,7 @@ const Reports = () => {
     <div className="space-y-4 sm:space-y-6">
       <section className="overflow-hidden rounded-2xl border border-secondary-100 bg-gradient-to-br from-secondary-950 via-secondary-900 to-primary-900 p-4 sm:p-6 text-white shadow-xl">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-white/75">
-              <ChartBarIcon className="h-4 w-4 text-cyan-300" />
-              Admin Analytics
-            </div>
-            <h1 className="mt-4 text-2xl sm:text-3xl font-extrabold md:text-4xl">Platform performance snapshot</h1>
-            <p className="mt-2 max-w-3xl text-sm text-white/65 md:text-base">
-              This view highlights what customers buy most, which shops convert best, how demand is distributed by
-              category, and which users are returning most often.
-            </p>
-          </div>
+          <h1 className="text-xl font-extrabold sm:text-2xl md:text-3xl">Reports</h1>
           <div className="grid gap-3 sm:grid-cols-3">
             <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
               <p className="text-xs uppercase tracking-[0.18em] text-white/55">Avg Order</p>

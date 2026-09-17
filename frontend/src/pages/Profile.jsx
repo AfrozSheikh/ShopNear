@@ -136,15 +136,9 @@ function Profile() {
           <div className="absolute bottom-5 right-[15%] w-80 h-80 bg-primary-500/12 rounded-full blur-3xl animate-float-slow" />
           <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '32px 32px' }} />
         </div>
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-24 relative z-10">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-            className="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-white/80 text-sm font-medium mb-4"
-          >
-            <SparklesIcon className="h-4 w-4 text-amber-400" />
-            <span>My Account</span>
-          </motion.div>
-          <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}
-            className="text-3xl md:text-4xl font-extrabold text-white"
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16 sm:pt-10 sm:pb-24 relative z-10">
+          <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
+            className="text-xl sm:text-2xl md:text-3xl font-extrabold text-white"
           >
             Welcome back, {user?.fullName?.split(' ')[0] || 'there'}!
           </motion.h1>

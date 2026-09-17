@@ -89,13 +89,13 @@ const LowStockAlerts = () => {
   return (
     <div className="space-y-5 sm:space-y-8 pb-10">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div>
-          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-secondary-900">
-            Low Stock Alerts
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate text-xl font-bold text-secondary-900 sm:text-2xl">
+            Low Stock
           </h1>
-          <p className="mt-2 text-sm text-secondary-500">
-            {shop?.name} items that are at or below the configured stock alert threshold.
-          </p>
+          {shop?.name && (
+            <p className="truncate text-xs text-secondary-500">{shop.name}</p>
+          )}
         </div>
         <button
           type="button"

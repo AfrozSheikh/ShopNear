@@ -226,12 +226,10 @@ const BulkUpdateInventory = () => {
   return (
     <div className="space-y-5 sm:space-y-8 pb-10">
       <div>
-        <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-secondary-900">
-          Bulk Inventory Update
+        <h1 className="text-xl font-bold text-secondary-900 sm:text-2xl">
+          Bulk Stock Update
         </h1>
-        <p className="mt-2 text-sm text-secondary-500">
-          Upload a CSV to update stock quantities for existing `v2` inventory items.
-        </p>
+        <p className="text-xs text-secondary-500">Upload a CSV to update stock quantities</p>
       </div>
 
       <motion.div
