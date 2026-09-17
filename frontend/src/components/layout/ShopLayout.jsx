@@ -5,6 +5,7 @@ import {
   BuildingStorefrontIcon,
   ClipboardDocumentListIcon,
   CreditCardIcon,
+  CubeTransparentIcon,
   ArrowRightOnRectangleIcon,
   Bars3Icon,
   XMarkIcon,
@@ -38,6 +39,7 @@ const ShopLayout = () => {
   // Per-shop nav: always retail (inventory, orders, credit)
   const shopNavItems = shopId ? [
     { href: `/dashboard/shop/${shopId}/inventory`, icon: ClipboardDocumentListIcon, label: 'Inventory', color: 'from-amber-500 to-orange-500' },
+    { href: `/dashboard/shop/${shopId}/products`, icon: CubeTransparentIcon, label: 'My Listings', color: 'from-sky-500 to-blue-500' },
     { href: `/dashboard/shop/${shopId}/orders`, icon: ShoppingBagIcon, label: 'Orders', color: 'from-emerald-500 to-teal-500', badgeCount: summary.orders },
     { href: `/dashboard/shop/${shopId}/credit-accounts`, icon: CreditCardIcon, label: 'Customer Credit', color: 'from-primary-500 to-primary-700', badgeCount: summary.customerCredit },
   ] : [];
@@ -49,7 +51,6 @@ const ShopLayout = () => {
       `/dashboard/shop/${shopId}/add-inventory`,
       `/dashboard/shop/${shopId}/update-inventory`,
       `/dashboard/shop/${shopId}/low-stock`,
-      `/dashboard/shop/${shopId}/products`,
       `/dashboard/shop/${shopId}/edit-product`,
       `/dashboard/shop/${shopId}/bulk-upload`,
     ] : [];

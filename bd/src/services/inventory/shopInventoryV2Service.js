@@ -3,6 +3,7 @@ import MasterProduct from '../../models/catalog/MasterProduct.js';
 import ProductVariant from '../../models/catalog/ProductVariant.js';
 import InventoryMovement from '../../models/inventory/InventoryMovement.js';
 import ShopInventory from '../../models/inventory/ShopInventory.js';
+import ProductTrendScore from '../../models/ProductTrendScore.js';
 import AppError from '../../utils/AppError.js';
 import {
   escapeRegex,
@@ -808,6 +809,50 @@ class ShopInventoryV2Service {
     });
 
     return this.getInventoryById(shopId, inventory._id);
+  }
+
+  // Takes a listing off the shop entirely. This is a hard delete rather than an
+  // isActive flip because the (shopId, masterProductId, productVariantId) index
+  // is unique and createInventory rejects duplicates regardless of isActive —
+  // a soft delete would leave the owner unable to ever re-add the product.
+  // Safe to do: order items snapshot name/price/unit at checkout, so past
+  // orders keep rendering after the listing is gone.
+  async removeInventory(shopId, inventoryId, user) {
+    const inventory = await ShopInventory.findOne({
+      _id: inventoryId,
+      shopId,
+    });
+
+    if (!inventory) {
+      throw new AppError('Inventory item not found', 404);
+    }
+
+    const masterProduct = await MasterProduct.findById(inventory.masterProductId);
+    const before = inventory.toObject();
+
+    await ShopInventory.deleteOne({ _id: inventory._id });
+
+    // The public Product/Inventory projections and the trend score are all
+    // keyed off this inventory id; leaving them behind keeps a dead listing
+    // visible to customers.
+    await productProjectionService.removeProjectionForInventory(inventory._id, {
+      shopId: inventory.shopId,
+    });
+    await ProductTrendScore.deleteMany({ product: inventory._id });
+    await InventoryMovement.deleteMany({ shopInventoryId: inventory._id });
+
+    await AuditLog.log({
+      user,
+      action: AUDIT_ACTIONS.DELETE,
+      entityType: 'ShopInventory',
+      entityId: inventory._id,
+      changes: { before, after: null },
+      metadata: { method: 'deleteShopInventoryV2' },
+      shop: shopId,
+      description: `Removed ${masterProduct?.productName || 'product'} from shop inventory`,
+    });
+
+    return { _id: inventory._id };
   }
 
   async getLowStockAlerts(shopId) {

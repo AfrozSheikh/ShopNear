@@ -66,6 +66,12 @@ export const shopInventoryV2Api = {
     );
     return response.data;
   },
+  deleteInventoryItem: async (shopId, inventoryId) => {
+    const response = await axios.delete(
+      `${v2BaseUrl}/shops/${shopId}/inventory/${inventoryId}`
+    );
+    return response.data;
+  },
   getLowStockAlerts: async (shopId) => {
     const response = await axios.get(
       `${v2BaseUrl}/shops/${shopId}/inventory/alerts/low-stock`

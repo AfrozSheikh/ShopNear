@@ -94,6 +94,19 @@ export const updateShopInventoryStatusV2 = catchAsync(async (req, res) => {
   });
 });
 
+export const deleteShopInventoryV2 = catchAsync(async (req, res) => {
+  await shopInventoryV2Service.removeInventory(
+    req.params.shopId,
+    req.params.inventoryId,
+    req.user
+  );
+
+  res.status(200).json({
+    status: 'success',
+    data: null,
+  });
+});
+
 export const getLowStockAlertsV2 = catchAsync(async (req, res) => {
   const alerts = await shopInventoryV2Service.getLowStockAlerts(req.params.shopId);
   res.status(200).json({

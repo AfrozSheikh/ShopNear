@@ -330,6 +330,26 @@ class ProductProjectionService {
     return inventory._id;
   }
 
+  // Counterpart to syncProjectionForInventory: a shop inventory row that no
+  // longer exists must not leave a public Product behind, or the listing keeps
+  // showing on the storefront with nothing backing it. The projected Product
+  // shares the inventory's _id, which is what ties these three together.
+  async removeProjectionForInventory(inventoryId, { shopId = null, session = null } = {}) {
+    const options = session ? { session } : {};
+
+    await Product.deleteOne({ _id: inventoryId }, options);
+    await Inventory.deleteMany(
+      {
+        product: inventoryId,
+        ...(shopId ? { shop: shopId } : {}),
+      },
+      options
+    );
+
+    this.clearVisibilityCache();
+    return inventoryId;
+  }
+
   async syncProjectionsForMasterProduct(masterProductId) {
     const inventories = await ShopInventory.find({ masterProductId })
       .select('_id')

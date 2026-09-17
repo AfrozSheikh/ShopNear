@@ -23,6 +23,7 @@ import { adminApi } from '../../api/admin';
 import { SHOP_STATUS } from '../../utils/constants';
 import { formatDate } from '../../utils/helpers';
 import toast from 'react-hot-toast';
+import { getShopImage, handleImageError, PLACEHOLDERS, resolveImageUrl } from '../../utils/imageUrl';
 
 const ShopsVerification = () => {
   const [shops, setShops] = useState([]);
@@ -251,7 +252,7 @@ const ShopsVerification = () => {
                     <div className="flex items-start sm:items-center space-x-6 flex-1">
                       <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-secondary-100 group-hover:border-primary-200 transition-colors flex-shrink-0 shadow-sm relative group/img">
                         <img
-                          src={shop.images?.[0]?.url || '/images/shop-placeholder.jpg'}
+                          src={getShopImage(shop)}
                           alt={shop.name}
                           className="w-full h-full object-cover"
                         />
@@ -540,10 +541,10 @@ const ShopsVerification = () => {
                            </h3>
                            <div className="rounded-xl overflow-hidden border-2 border-secondary-100 hover:border-rose-300 transition-colors shadow-sm">
                              <img
-                               src={typeof selectedShop.governmentId === 'string' ? selectedShop.governmentId : (selectedShop.governmentId?.url || selectedShop.governmentId?.fileUrl || '/images/placeholder.jpg')}
+                               src={resolveImageUrl(typeof selectedShop.governmentId === 'string' ? selectedShop.governmentId : (selectedShop.governmentId?.url || selectedShop.governmentId?.fileUrl), PLACEHOLDERS.product)}
                                alt="Government ID"
                                className="w-full h-48 object-contain bg-secondary-50"
-                               onError={(e) => { e.target.src = '/images/placeholder.jpg'; }}
+                               onError={handleImageError()}
                              />
                            </div>
                          </div>

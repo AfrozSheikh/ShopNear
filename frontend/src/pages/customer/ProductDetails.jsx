@@ -22,6 +22,7 @@ import {
   BoltIcon,
 } from '@heroicons/react/24/outline';
 import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
+import { resolveImageUrl } from '../../utils/imageUrl';
 
 function ProductDetails() {
   const { id } = useParams();
@@ -155,7 +156,7 @@ function ProductDetails() {
             <div className="p-6 bg-secondary-50">
               <div className="aspect-square rounded-2xl overflow-hidden bg-white border border-secondary-100 relative">
                 <img
-                  src={currentImage?.url || '/images/product-placeholder.jpg'}
+                  src={resolveImageUrl(currentImage?.url)}
                   alt={product.name}
                   className="w-full h-full object-contain"
                 />

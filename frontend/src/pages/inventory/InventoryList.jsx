@@ -7,6 +7,7 @@ import {
   MagnifyingGlassIcon,
   PencilIcon,
   PlusIcon,
+  TrashIcon,
 } from '@heroicons/react/24/outline';
 import toast from 'react-hot-toast';
 import { shopInventoryV2Api } from '../../api/shopInventoryV2';
@@ -36,6 +37,10 @@ const InventoryList = () => {
   const [shop, setShop] = useState(null);
   const [shopLoading, setShopLoading] = useState(true);
   const [inventory, setInventory] = useState([]);
+  // Bumped after a removal so the list effect refetches the current page.
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [removingItem, setRemovingItem] = useState(null);
+  const [isRemoving, setIsRemoving] = useState(false);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [filters, setFilters] = useState({
@@ -120,7 +125,29 @@ const InventoryList = () => {
     return () => {
       cancelled = true;
     };
-  }, [debouncedSearch, filters, shopId, page]);
+  }, [debouncedSearch, filters, shopId, page, refreshKey]);
+
+  const handleRemoveItem = async () => {
+    if (!removingItem) return;
+    try {
+      setIsRemoving(true);
+      await shopInventoryV2Api.deleteInventoryItem(shopId, removingItem._id);
+      toast.success('Removed from your shop');
+      setRemovingItem(null);
+      // Removing the last item on a page would otherwise leave it empty.
+      if (inventory.length === 1 && page > 1) {
+        setPage((current) => current - 1);
+      } else {
+        setRefreshKey((key) => key + 1);
+      }
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || 'Could not remove this item'
+      );
+    } finally {
+      setIsRemoving(false);
+    }
+  };
 
   const goToPage = (nextPage) => {
     setPage(nextPage);
@@ -482,7 +509,7 @@ const InventoryList = () => {
                     </span>
                   </div>
 
-                  <div className="flex justify-start xl:justify-end">
+                  <div className="flex justify-start gap-2 xl:justify-end">
                     <button
                       type="button"
                       onClick={() =>
@@ -492,6 +519,15 @@ const InventoryList = () => {
                     >
                       <PencilIcon className="mr-2 h-4 w-4" />
                       Update
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setRemovingItem(item)}
+                      aria-label={`Remove ${getCatalogItemName(item.masterProduct, item.productVariant)} from shop`}
+                      className="inline-flex items-center justify-center rounded-xl bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-700 transition-colors hover:bg-red-100"
+                    >
+                      <TrashIcon className="mr-2 h-4 w-4" />
+                      Remove
                     </button>
                   </div>
                 </div>
@@ -536,6 +572,55 @@ const InventoryList = () => {
               </div>
             </div>
           )}
+        </div>
+      )}
+
+      {removingItem && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            className="absolute inset-0 bg-secondary-900/60 backdrop-blur-sm"
+            onClick={() => !isRemoving && setRemovingItem(null)}
+          />
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            className="relative z-10 w-full max-w-md rounded-3xl border border-secondary-200 bg-white p-7 shadow-2xl"
+          >
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-red-100">
+              <ExclamationTriangleIcon className="h-7 w-7 text-red-600" />
+            </div>
+            <h3 className="mb-2 text-center text-xl font-extrabold text-secondary-900">
+              Remove this item?
+            </h3>
+            <p className="mb-6 text-center text-sm leading-relaxed text-secondary-600">
+              <strong className="text-secondary-800">
+                {getCatalogItemName(
+                  removingItem.masterProduct,
+                  removingItem.productVariant
+                )}
+              </strong>{' '}
+              will stop showing to customers. You can add it again from the
+              catalog later, and past orders are not affected.
+            </p>
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={() => setRemovingItem(null)}
+                disabled={isRemoving}
+                className="flex-1 rounded-xl bg-secondary-100 px-4 py-2.5 text-sm font-bold text-secondary-700 transition-colors hover:bg-secondary-200 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleRemoveItem}
+                disabled={isRemoving}
+                className="flex-1 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-extrabold text-white transition-colors hover:bg-red-700 disabled:opacity-50"
+              >
+                {isRemoving ? 'Removing...' : 'Remove'}
+              </button>
+            </div>
+          </motion.div>
         </div>
       )}
     </div>

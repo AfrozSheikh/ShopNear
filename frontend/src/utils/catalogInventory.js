@@ -1,10 +1,11 @@
-export const getMasterProductImage = (product) => {
-  if (!product) return '/images/product-placeholder.jpg';
+import { PLACEHOLDERS, resolveImageUrl } from './imageUrl';
 
-  return (
-    product.productImage?.primaryUrl ||
-    product.productImage?.gallery?.[0]?.url ||
-    '/images/product-placeholder.jpg'
+export const getMasterProductImage = (product) => {
+  if (!product) return PLACEHOLDERS.product;
+
+  return resolveImageUrl(
+    product.productImage?.primaryUrl || product.productImage?.gallery?.[0]?.url,
+    PLACEHOLDERS.product
   );
 };
 

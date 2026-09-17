@@ -33,6 +33,7 @@ import {
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import toast from 'react-hot-toast';
+import { getShopImage } from '../../utils/imageUrl';
 
 const Checkout = () => {
   const navigate = useNavigate();
@@ -858,7 +859,7 @@ const Checkout = () => {
               {shop && (
                 <div className="flex items-center space-x-3 pb-4 border-b">
                   <img
-                    src={shop.images?.[0]?.url || '/images/shop-placeholder.jpg'}
+                    src={getShopImage(shop)}
                     alt={shop.name}
                     className="w-12 h-12 object-cover rounded-lg"
                   />
