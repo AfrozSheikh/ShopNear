@@ -70,7 +70,7 @@
    * sm/md/lg still land where they always did.
    */
   html {
-    font-size: 14px;
+    font-size: 13px;
   }
 
   @media (min-width: 640px) {
@@ -148,7 +148,7 @@
   }
 
   .input-field {
-    @apply w-full px-3.5 py-3 text-[14px] leading-tight border border-secondary-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent disabled:bg-secondary-100 disabled:cursor-not-allowed sm:px-4 sm:text-base;
+    @apply w-full px-3.5 py-3 text-[13px] leading-tight border border-secondary-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent disabled:bg-secondary-100 disabled:cursor-not-allowed sm:px-4 sm:text-base;
   }
 
   .card {
