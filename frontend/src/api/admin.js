@@ -98,4 +98,36 @@ export const adminApi = {
     const response = await axios.delete(`/services/categories/${id}`);
     return response.data;
   },
+
+  // ── Read-only Observatory ──────────────────────────────────────────────────
+
+  // Get full shop detail with stats
+  getShopById: async (shopId) => {
+    const response = await axios.get(`/admin/shops/${shopId}`);
+    return response.data;
+  },
+
+  // Get orders for a specific shop
+  getShopOrders: async (shopId, params = {}) => {
+    const response = await axios.get(`/admin/shops/${shopId}/orders`, { params });
+    return response.data;
+  },
+
+  // Get single order full detail
+  getOrderById: async (orderId) => {
+    const response = await axios.get(`/admin/orders/${orderId}`);
+    return response.data;
+  },
+
+  // Get services for a specific shop
+  getShopServices: async (shopId, params = {}) => {
+    const response = await axios.get(`/admin/shops/${shopId}/services`, { params });
+    return response.data;
+  },
+
+  // Get platform-wide orders
+  getAllOrdersAdmin: async (params = {}) => {
+    const response = await axios.get('/admin/orders', { params });
+    return response.data;
+  },
 };

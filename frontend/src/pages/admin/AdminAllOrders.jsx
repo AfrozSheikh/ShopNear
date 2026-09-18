@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Link } from 'react-router-dom';
-import api from '../../services/api';
+import { Link, useNavigate } from 'react-router-dom';
+import { adminApi } from '../../api/admin';
 import { format } from 'date-fns';
 import {
   ShoppingBagIcon,
@@ -54,8 +54,8 @@ function OrderDetailDrawer({ orderId, onClose }) {
   const { data, isLoading } = useQuery({
     queryKey: ['admin-order-detail', orderId],
     queryFn: async () => {
-      const res = await api.get(`/admin/orders/${orderId}`);
-      return res.data.data;
+      const res = await adminApi.getOrderById(orderId);
+      return res.data;
     },
     enabled: !!orderId,
   });
@@ -348,6 +348,7 @@ const ALL_STATUSES = ['all', 'requested', 'accepted', 'preparing', 'ready_for_pi
 const FULFILLMENT_OPTS = ['all', 'delivery', 'pickup'];
 
 export default function AdminAllOrders() {
+  const navigate = useNavigate();
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState('all');
   const [fulfillmentType, setFulfillmentType] = useState('all');
@@ -359,12 +360,12 @@ export default function AdminAllOrders() {
   const { data, isLoading, isFetching } = useQuery({
     queryKey: ['admin-all-orders', page, status, fulfillmentType, search],
     queryFn: async () => {
-      const params = new URLSearchParams({ page, limit: 20 });
-      if (status !== 'all') params.set('status', status);
-      if (fulfillmentType !== 'all') params.set('fulfillmentType', fulfillmentType);
-      if (search) params.set('search', search);
-      const res = await api.get(`/admin/orders?${params}`);
-      return res.data.data;
+      const params = { page, limit: 20 };
+      if (status !== 'all') params.status = status;
+      if (fulfillmentType !== 'all') params.fulfillmentType = fulfillmentType;
+      if (search) params.search = search;
+      const res = await adminApi.getAllOrdersAdmin(params);
+      return res.data;
     },
     keepPreviousData: true,
   });
@@ -394,12 +395,21 @@ export default function AdminAllOrders() {
             <h1 className="text-2xl font-bold text-gray-900">All Orders</h1>
             <p className="text-gray-500 text-sm mt-0.5">Platform-wide order visibility — read only</p>
           </div>
-          {/* Revenue pill */}
-          <div className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-xl text-white shadow-lg shadow-emerald-200">
-            <CurrencyRupeeIcon className="h-5 w-5" />
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider opacity-80">Total Revenue</p>
-              <p className="text-lg font-black leading-none">₹{totalRevenue.toLocaleString('en-IN')}</p>
+          <div className="flex items-center gap-3">
+            <Link
+              to="/admin/shops"
+              className="flex items-center gap-2 px-4 py-2 bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-xl font-semibold text-xs shadow-sm hover:shadow transition-all"
+            >
+              <BuildingStorefrontIcon className="h-4 w-4 text-emerald-600" />
+              <span>Browse by Shop</span>
+            </Link>
+            {/* Revenue pill */}
+            <div className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-xl text-white shadow-lg shadow-emerald-200">
+              <CurrencyRupeeIcon className="h-5 w-5" />
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-wider opacity-80">Total Revenue</p>
+                <p className="text-lg font-black leading-none">₹{totalRevenue.toLocaleString('en-IN')}</p>
+              </div>
             </div>
           </div>
         </div>
@@ -551,9 +561,24 @@ export default function AdminAllOrders() {
                           <p className="text-sm font-semibold text-gray-900">{order.customer?.fullName || 'N/A'}</p>
                           <p className="text-xs text-gray-400">{order.customer?.email}</p>
                         </td>
-                        <td className="px-4 py-3">
-                          <p className="text-sm font-semibold text-gray-900">{order.shop?.name || '—'}</p>
-                          <p className="text-xs text-gray-400 capitalize">{order.shop?.businessCategory?.replace(/_/g, ' ')}</p>
+                        <td
+                          className="px-4 py-3"
+                          onClick={(e) => {
+                            if (order.shop?._id) {
+                              e.stopPropagation();
+                              navigate(`/admin/shops/${order.shop._id}?tab=orders`);
+                            }
+                          }}
+                        >
+                          <div className="group/shop flex items-center gap-1.5 hover:text-primary-600">
+                            <div>
+                              <p className="text-sm font-semibold text-gray-900 group-hover/shop:text-primary-600 transition-colors flex items-center gap-1">
+                                {order.shop?.name || '—'}
+                                {order.shop?._id && <ArrowTopRightOnSquareIcon className="h-3 w-3 opacity-0 group-hover/shop:opacity-100 transition-opacity text-primary-500" />}
+                              </p>
+                              <p className="text-xs text-gray-400 capitalize">{order.shop?.businessCategory?.replace(/_/g, ' ')}</p>
+                            </div>
+                          </div>
                         </td>
                         <td className="px-4 py-3 text-sm text-gray-600 text-center">{order.items?.length}</td>
                         <td className="px-4 py-3 text-sm font-bold text-gray-900 whitespace-nowrap">₹{order.totalAmount?.toLocaleString('en-IN')}</td>

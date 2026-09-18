@@ -106,6 +106,7 @@ import CatalogControlCenter from './pages/admin/catalog/CatalogControlCenter';
 import CategoriesManagement from './pages/admin/CategoriesManagement';
 import AdminAllOrders from './pages/admin/AdminAllOrders';
 import AdminShopDetail from './pages/admin/AdminShopDetail';
+import AdminShopsList from './pages/admin/AdminShopsList';
 
 // Protected Route Component
 import ProtectedRoute from './components/layout/ProtectedRoute';
@@ -310,6 +311,11 @@ function App() {
           <Route path="orders" element={
             <ProtectedRoute requiredRole="admin">
               <AdminAllOrders />
+            </ProtectedRoute>
+          } />
+          <Route path="shops" element={
+            <ProtectedRoute requiredRole="admin">
+              <AdminShopsList />
             </ProtectedRoute>
           } />
           <Route path="shops/:shopId" element={

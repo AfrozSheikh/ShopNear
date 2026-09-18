@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useParams, Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
-import api from '../../services/api';
+import { adminApi } from '../../api/admin';
 import { format } from 'date-fns';
 import {
   BuildingStorefrontIcon,
@@ -67,8 +67,8 @@ function OrderDetailDrawer({ orderId, onClose }) {
   const { data, isLoading } = useQuery({
     queryKey: ['admin-order-detail', orderId],
     queryFn: async () => {
-      const res = await api.get(`/admin/orders/${orderId}`);
-      return res.data.data;
+      const res = await adminApi.getOrderById(orderId);
+      return res.data;
     },
     enabled: !!orderId,
   });
@@ -394,10 +394,10 @@ function ShopOrdersTab({ shopId }) {
   const { data, isLoading } = useQuery({
     queryKey: ['admin-shop-orders', shopId, page, status],
     queryFn: async () => {
-      const params = new URLSearchParams({ page, limit: 15 });
-      if (status !== 'all') params.set('status', status);
-      const res = await api.get(`/admin/shops/${shopId}/orders?${params}`);
-      return res.data.data;
+      const params = { page, limit: 15 };
+      if (status !== 'all') params.status = status;
+      const res = await adminApi.getShopOrders(shopId, params);
+      return res.data;
     },
     keepPreviousData: true,
   });
@@ -511,10 +511,10 @@ function ShopServicesTab({ shopId }) {
   const { data, isLoading } = useQuery({
     queryKey: ['admin-shop-services', shopId, page, statusFilter],
     queryFn: async () => {
-      const params = new URLSearchParams({ page, limit: 12 });
-      if (statusFilter !== 'all') params.set('status', statusFilter);
-      const res = await api.get(`/admin/shops/${shopId}/services?${params}`);
-      return res.data.data;
+      const params = { page, limit: 12 };
+      if (statusFilter !== 'all') params.status = statusFilter;
+      const res = await adminApi.getShopServices(shopId, params);
+      return res.data;
     },
     keepPreviousData: true,
   });
@@ -621,13 +621,28 @@ const TABS = [
 export default function AdminShopDetail() {
   const { shopId } = useParams();
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState('info');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tabFromUrl = searchParams.get('tab');
+  const [activeTab, setActiveTab] = useState(
+    tabFromUrl && ['info', 'orders', 'services'].includes(tabFromUrl) ? tabFromUrl : 'info'
+  );
+
+  useEffect(() => {
+    if (tabFromUrl && ['info', 'orders', 'services'].includes(tabFromUrl)) {
+      setActiveTab(tabFromUrl);
+    }
+  }, [tabFromUrl]);
+
+  const handleTabChange = (tabId) => {
+    setActiveTab(tabId);
+    setSearchParams({ tab: tabId }, { replace: true });
+  };
 
   const { data, isLoading } = useQuery({
     queryKey: ['admin-shop-detail', shopId],
     queryFn: async () => {
-      const res = await api.get(`/admin/shops/${shopId}`);
-      return res.data.data;
+      const res = await adminApi.getShopById(shopId);
+      return res.data;
     },
   });
 
@@ -737,7 +752,7 @@ export default function AdminShopDetail() {
           {TABS.map((tab) => (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
+              onClick={() => handleTabChange(tab.id)}
               className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
                 activeTab === tab.id
                   ? 'bg-white text-gray-900 shadow-sm'
