@@ -77,17 +77,32 @@ export const parseStringArray = (value) => {
 
 export const toObjectId = (value) => new mongoose.Types.ObjectId(value);
 
+export const normalizeUnitValue = (value) => {
+  const numeric = Number(value);
+
+  return Number.isFinite(numeric)
+    ? String(numeric)
+    : String(value ?? '').trim();
+};
+
+// Identity fingerprint of a catalog record. Subcategory and SKU are part of it
+// so that two genuinely different records - the same shirt in another
+// subcategory, or the next size with its own SKU - do not collide.
 export const buildDuplicateKey = ({
   brandName = '',
   productName = '',
   unitType = '',
   unitValue = '',
+  subcategoryId = '',
+  sku = '',
 }) =>
   [
     normalizeName(brandName || 'unbranded'),
     normalizeName(productName),
     normalizeName(unitType),
-    String(unitValue).trim(),
+    normalizeUnitValue(unitValue),
+    String(subcategoryId ?? '').trim() || 'any-subcategory',
+    normalizeName(sku) || 'no-sku',
   ].join('::');
 
 export const generateUniqueSlug = async (

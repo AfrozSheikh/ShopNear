@@ -343,7 +343,15 @@ const MasterProductManager = () => {
       closeModal();
       await loadProducts(editingProduct ? pagination.page : 1);
     } catch (error) {
-      toast.error(parseError(error));
+      const message = parseError(error);
+
+      // A 409 means this record clashes with an existing catalog entry. Keep the
+      // modal open and pin the reason next to the fields that resolve it.
+      if (error?.response?.status === 409) {
+        setErrors((prev) => ({ ...prev, productName: message, sku: message }));
+      }
+
+      toast.error(message, { duration: 6000 });
     } finally {
       setSaving(false);
     }
@@ -964,7 +972,16 @@ const MasterProductManager = () => {
                     value={form.sku}
                     onChange={(event) => handleFieldChange('sku', event.target.value)}
                     className="mt-2 block w-full rounded-2xl border border-secondary-200 bg-white px-4 py-3 text-sm text-secondary-900 shadow-sm outline-none transition focus:border-primary-500"
+                    placeholder="One unique SKU per catalog record, e.g. KRS-WHT-FS-XL-001"
                   />
+                  {errors.sku ? (
+                    <p className="mt-2 text-xs font-semibold text-red-600">{errors.sku}</p>
+                  ) : (
+                    <p className="mt-2 text-xs text-secondary-500">
+                      Same product in another size or colour? Create it as its own
+                      record with its own SKU.
+                    </p>
+                  )}
                 </div>
 
                 <div>

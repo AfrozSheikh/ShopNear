@@ -22,6 +22,73 @@ import productProjectionService from '../projections/productProjectionService.js
 
 const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
 
+// Two master products are the same catalog record only when brand, name, unit,
+// subcategory and SKU all match. Matching on the fields (instead of the stored
+// duplicateKey string) keeps the check working for records saved before the key
+// format included subcategory and SKU.
+const buildMasterProductDuplicateFilter = ({
+  brandId,
+  productName,
+  unitType,
+  unitValue,
+  subcategoryId,
+  sku,
+}) => {
+  const normalizedSku = String(sku ?? '').trim();
+  const numericUnitValue = Number(unitValue);
+
+  return {
+    normalizedName: normalizeName(productName),
+    'unit.type': unitType,
+    'unit.value': Number.isFinite(numericUnitValue) ? numericUnitValue : unitValue,
+    subcategoryId,
+    brandId: brandId || null,
+    'identifiers.sku': normalizedSku || { $in: [null, ''] },
+  };
+};
+
+const duplicateMasterProductError = (duplicate) => {
+  const sku = duplicate.identifiers?.sku;
+  const qualifier = sku ? `SKU "${sku}"` : 'no SKU';
+
+  return new AppError(
+    `"${duplicate.productName}" already exists in this subcategory with the same unit and ${qualifier}. ` +
+      'Edit that product, or give this one its own SKU (or a different unit) to keep it as a separate catalog record.',
+    409
+  );
+};
+
+const rethrowMasterProductWriteError = (error) => {
+  if (error?.code !== 11000) {
+    throw error;
+  }
+
+  const field = Object.keys(error.keyValue || {})[0];
+
+  if (field === 'identifiers.sku') {
+    throw new AppError(
+      `SKU "${error.keyValue[field]}" is already used by another master product. Every master product needs its own SKU.`,
+      409
+    );
+  }
+
+  if (field === 'identifiers.barcode') {
+    throw new AppError(
+      `Barcode "${error.keyValue[field]}" is already used by another master product.`,
+      409
+    );
+  }
+
+  if (field === 'duplicateKey') {
+    throw new AppError(
+      'A matching master product already exists. Edit that product, or give this one its own SKU (or a different unit) to keep it as a separate catalog record.',
+      409
+    );
+  }
+
+  throw error;
+};
+
 const buildImageField = (url, alt) => {
   if (!url) {
     return undefined;
@@ -1254,16 +1321,31 @@ class CatalogAdminService {
       }
     }
 
+    const sku = String(payload.sku ?? '').trim();
     const duplicateKey = buildDuplicateKey({
       brandName: brand?.name,
       productName: payload.productName,
       unitType: payload.unitType,
       unitValue: payload.unitValue,
+      subcategoryId: payload.subcategoryId,
+      sku,
     });
 
-    const duplicate = await MasterProduct.findOne({ duplicateKey });
+    const duplicate = await MasterProduct.findOne(
+      buildMasterProductDuplicateFilter({
+        brandId: payload.brandId,
+        productName: payload.productName,
+        unitType: payload.unitType,
+        unitValue: payload.unitValue,
+        subcategoryId: payload.subcategoryId,
+        sku,
+      })
+    )
+      .select('productName identifiers')
+      .lean();
+
     if (duplicate) {
-      throw new AppError('A matching master product already exists', 409);
+      throw duplicateMasterProductError(duplicate);
     }
 
     const slug = await generateUniqueSlug(
@@ -1291,51 +1373,56 @@ class CatalogAdminService {
     assertPriceRange(payload.defaultPrice, payload.mrp);
     const attributes = parseJsonObject(payload.attributes, 'attributes');
 
-    const product = await MasterProduct.create({
-      productName: payload.productName.trim(),
-      normalizedName: normalizeName(payload.productName),
-      slug,
-      categoryId: payload.categoryId,
-      subcategoryId: payload.subcategoryId,
-      brandId: payload.brandId || undefined,
-      categoryPath: [
-        ...(category.ancestors || []),
-        category._id,
-      ],
-      attributes,
-      productImage: {
-        primaryUrl: payload.primaryImageUrl || gallery[0]?.url,
-        gallery,
-      },
-      description: payload.description?.trim(),
-      unit: {
-        type: payload.unitType,
-        value: payload.unitValue,
-        label: payload.unitLabel || `${payload.unitValue} ${payload.unitType}`,
-      },
-      pricing: {
-        defaultPrice: payload.defaultPrice,
-        currency: payload.currency || 'INR',
-        taxInclusive: payload.taxInclusive ?? true,
-        mrp: payload.mrp ?? payload.defaultPrice,
-      },
-      identifiers: {
-        barcode: payload.barcode?.trim(),
-        sku: payload.sku?.trim(),
-      },
-      tags,
-      aliases,
-      searchKeywords,
-      duplicateKey,
-      catalogQuality: {
-        status: payload.catalogStatus || 'approved',
-        notes: payload.qualityNotes,
-        reviewedBy: payload.catalogStatus ? user._id : undefined,
-        reviewedAt: payload.catalogStatus ? new Date() : undefined,
-      },
-      createdBy: user._id,
-      updatedBy: user._id,
-    });
+    let product;
+    try {
+      product = await MasterProduct.create({
+        productName: payload.productName.trim(),
+        normalizedName: normalizeName(payload.productName),
+        slug,
+        categoryId: payload.categoryId,
+        subcategoryId: payload.subcategoryId,
+        brandId: payload.brandId || undefined,
+        categoryPath: [
+          ...(category.ancestors || []),
+          category._id,
+        ],
+        attributes,
+        productImage: {
+          primaryUrl: payload.primaryImageUrl || gallery[0]?.url,
+          gallery,
+        },
+        description: payload.description?.trim(),
+        unit: {
+          type: payload.unitType,
+          value: payload.unitValue,
+          label: payload.unitLabel || `${payload.unitValue} ${payload.unitType}`,
+        },
+        pricing: {
+          defaultPrice: payload.defaultPrice,
+          currency: payload.currency || 'INR',
+          taxInclusive: payload.taxInclusive ?? true,
+          mrp: payload.mrp ?? payload.defaultPrice,
+        },
+        identifiers: {
+          barcode: payload.barcode?.trim() || undefined,
+          sku: sku || undefined,
+        },
+        tags,
+        aliases,
+        searchKeywords,
+        duplicateKey,
+        catalogQuality: {
+          status: payload.catalogStatus || 'approved',
+          notes: payload.qualityNotes,
+          reviewedBy: payload.catalogStatus ? user._id : undefined,
+          reviewedAt: payload.catalogStatus ? new Date() : undefined,
+        },
+        createdBy: user._id,
+        updatedBy: user._id,
+      });
+    } catch (error) {
+      rethrowMasterProductWriteError(error);
+    }
 
     await AuditLog.log({
       user,
@@ -1408,21 +1495,35 @@ class CatalogAdminService {
     const nextProductName = payload.productName || product.productName;
     const nextUnitType = payload.unitType || product.unit.type;
     const nextUnitValue = payload.unitValue ?? product.unit.value;
+    const nextSku = String(
+      (hasOwn(payload, 'sku') ? payload.sku : product.identifiers?.sku) ?? ''
+    ).trim();
 
     const duplicateKey = buildDuplicateKey({
       brandName: brand?.name,
       productName: nextProductName,
       unitType: nextUnitType,
       unitValue: nextUnitValue,
+      subcategoryId: nextSubcategoryId,
+      sku: nextSku,
     });
 
     const duplicate = await MasterProduct.findOne({
-      duplicateKey,
+      ...buildMasterProductDuplicateFilter({
+        brandId: nextBrandId,
+        productName: nextProductName,
+        unitType: nextUnitType,
+        unitValue: nextUnitValue,
+        subcategoryId: nextSubcategoryId,
+        sku: nextSku,
+      }),
       _id: { $ne: productId },
-    });
+    })
+      .select('productName identifiers')
+      .lean();
 
     if (duplicate) {
-      throw new AppError('A matching master product already exists', 409);
+      throw duplicateMasterProductError(duplicate);
     }
 
     product.productName = nextProductName.trim();
@@ -1530,7 +1631,12 @@ class CatalogAdminService {
     }
 
     product.updatedBy = user._id;
-    await product.save();
+
+    try {
+      await product.save();
+    } catch (error) {
+      rethrowMasterProductWriteError(error);
+    }
 
     if (
       payload.defaultPrice !== undefined &&
@@ -2042,20 +2148,16 @@ class CatalogAdminService {
       return null;
     }
 
-    let brandName = row.brandName;
-    if (!brandName && row.brandId) {
-      const brand = await Brand.findById(row.brandId).select('name').lean();
-      brandName = brand?.name;
-    }
-
-    const duplicateKey = buildDuplicateKey({
-      brandName,
-      productName: row.productName,
-      unitType: row.unitType,
-      unitValue: row.unitValue,
-    });
-
-    return MasterProduct.findOne({ duplicateKey });
+    return MasterProduct.findOne(
+      buildMasterProductDuplicateFilter({
+        brandId: row.brandId,
+        productName: row.productName,
+        unitType: row.unitType,
+        unitValue: row.unitValue,
+        subcategoryId: row.subcategoryId,
+        sku: row.sku,
+      })
+    );
   }
 
   async importMasterProducts(payload = {}, user) {
