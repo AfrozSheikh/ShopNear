@@ -22,6 +22,7 @@ import {
   validate,
   objectIdValidation,
   shopIdValidation,
+  orderIdValidation,
 } from '../../middleware/validation.js';
 
 const router = express.Router();
@@ -52,28 +53,28 @@ router.get(
 
 router.patch(
   '/:orderId/shop/:shopId/accept',
-  validate(shopIdValidation),
+  validate([...shopIdValidation, ...orderIdValidation]),
   checkShopOwnership,
   acceptOrder
 );
 
 router.patch(
   '/:orderId/shop/:shopId/reject',
-  validate(shopIdValidation),
+  validate([...shopIdValidation, ...orderIdValidation]),
   checkShopOwnership,
   rejectOrder
 );
 
 router.patch(
   '/:orderId/shop/:shopId/complete',
-  validate(shopIdValidation),
+  validate([...shopIdValidation, ...orderIdValidation]),
   checkShopOwnership,
   completeOrder
 );
 
 router.post(
   '/:orderId/shop/:shopId/payments',
-  validate([...shopIdValidation, ...recordOrderPaymentValidation]),
+  validate([...shopIdValidation, ...orderIdValidation, ...recordOrderPaymentValidation]),
   checkShopOwnership,
   recordOrderPayment
 );
@@ -81,7 +82,7 @@ router.post(
 // Fulfillment lifecycle — advancing order through stages (shop owner)
 router.patch(
   '/:orderId/shop/:shopId/fulfillment-status',
-  validate(shopIdValidation),
+  validate([...shopIdValidation, ...orderIdValidation]),
   checkShopOwnership,
   updateFulfillmentStatus
 );

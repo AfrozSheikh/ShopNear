@@ -17,7 +17,8 @@
     "test-notification": "node scripts/sendTestNotification.js",
     "test-email": "node scripts/testEmail.js",
     "preview-emails": "node scripts/previewEmails.js",
-    "create-delivery-user": "node scripts/createDeliveryUser.js"
+    "create-delivery-user": "node scripts/createDeliveryUser.js",
+    "reconcile-razorpay": "node scripts/reconcile-razorpay-orders.js"
   },
   "dependencies": {
     "axios": "^1.6.0",

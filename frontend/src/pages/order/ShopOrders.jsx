@@ -408,7 +408,13 @@ const ShopOrders = () => {
 
                 <div className="flex flex-col gap-4 px-5 py-4">
                   <div className="flex flex-wrap gap-3">
-                    {order.status === ORDER_STATUS.REQUESTED && (
+                    {order.status === ORDER_STATUS.REQUESTED && order.checkoutStage === 'awaiting_payment' && (
+                      <span className="inline-flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-700">
+                        Awaiting online payment
+                      </span>
+                    )}
+
+                    {order.status === ORDER_STATUS.REQUESTED && order.checkoutStage !== 'awaiting_payment' && (
                       <>
                         <button
                           type="button"

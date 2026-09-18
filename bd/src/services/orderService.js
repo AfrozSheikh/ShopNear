@@ -19,6 +19,11 @@ import {
   PAYMENT_STATUS,
 } from '../config/constants.js';
 
+// Money is stored in rupees but charged in paise. Percentage tax leaves float error
+// behind (199 * 0.05 is not exactly 9.95), and Razorpay rejects a non-integer paise
+// amount outright — so every rupee figure that feeds a total gets rounded here first.
+const toMoney = (value) => Math.round((Number(value) || 0) * 100) / 100;
+
 class OrderService {
   async backfillLegacyOrderLedgers(match) {
     const legacyOrders = await Order.find({
@@ -92,6 +97,24 @@ class OrderService {
     });
   }
 
+  // Manual compensation for a half-built online order. Used when the payment gateway
+  // rejects the order after the Order document and its stock reservation already
+  // exist, and no transaction is available to roll them back for us. Best-effort:
+  // the caller is already throwing, so a cleanup failure must not mask the real cause.
+  async discardFailedOnlineOrder(order, shopId, items) {
+    try {
+      await InventoryService.releaseReservation(shopId, items);
+    } catch (releaseError) {
+      console.error('[OrderService] Failed to release reservation for discarded order:', releaseError);
+    }
+
+    try {
+      await Order.deleteOne({ _id: order._id });
+    } catch (deleteError) {
+      console.error('[OrderService] Failed to delete discarded order:', deleteError);
+    }
+  }
+
   // Create order
   async createOrder(userId, orderData) {
     const useTransaction = process.env.ENABLE_TRANSACTIONS === 'true';
@@ -147,8 +170,8 @@ class OrderService {
           throw new AppError(`Product ${item.productId} not found`, 404);
         }
 
-        const totalPrice = product.price * item.quantity;
-        const taxAmount = totalPrice * (product.taxRate / 100);
+        const totalPrice = toMoney(product.price * item.quantity);
+        const taxAmount = toMoney(totalPrice * (product.taxRate / 100));
 
         orderItems.push({
           product: product._id,
@@ -165,7 +188,8 @@ class OrderService {
         subtotal += totalPrice;
       }
 
-      const taxTotal = orderItems.reduce((sum, item) => sum + item.taxAmount, 0);
+      subtotal = toMoney(subtotal);
+      const taxTotal = toMoney(orderItems.reduce((sum, item) => sum + item.taxAmount, 0));
 
       // Enforce the shop's minimum order value on delivery orders. Pickups are
       // exempt because there is no delivery leg.
@@ -179,8 +203,8 @@ class OrderService {
 
       // Delivery charge is authoritative from the shop, never trusted from the
       // client, so a caller cannot tamper with the amount they owe.
-      const effectiveDeliveryCharge = isPickup ? 0 : Number(shop.deliveryCharge || 0);
-      const totalAmount = subtotal + taxTotal + effectiveDeliveryCharge;
+      const effectiveDeliveryCharge = isPickup ? 0 : toMoney(shop.deliveryCharge);
+      const totalAmount = toMoney(subtotal + taxTotal + effectiveDeliveryCharge);
       let creditAccount = null;
 
       if (paymentMethod === PAYMENT_METHODS.PAY_LATER) {
@@ -218,8 +242,19 @@ class OrderService {
       }], { session });
 
       let payment = null;
-      if (paymentMethod === 'razorpay') {
-        payment = await PaymentService.createPayment(order, session);
+      if (paymentMethod === PAYMENT_METHODS.RAZORPAY) {
+        try {
+          payment = await PaymentService.createPayment(order, session);
+        } catch (paymentError) {
+          // Without transactions (ENABLE_TRANSACTIONS unset) the abort in the outer
+          // catch is a no-op, so a gateway failure here would leave the order and its
+          // stock reservation behind forever: it can never be accepted (no successful
+          // payment) and never abandoned (no Payment row to look up). Undo by hand.
+          if (!session) {
+            await this.discardFailedOnlineOrder(order, shopId, items);
+          }
+          throw paymentError;
+        }
       }
 
       if (paymentMethod === PAYMENT_METHODS.PAY_LATER && creditAccount) {
@@ -314,7 +349,12 @@ class OrderService {
     const limitNumber = parseInt(limit, 10);
     const skip = (pageNumber - 1) * limitNumber;
 
-    const filter = { shop: shopId };
+    // An order still sitting in the Razorpay modal — or stranded there by a gateway
+    // failure — is not yet a real order for the shop: it cannot be accepted until the
+    // money lands. Hide it in every tab rather than render an Accept button that is
+    // guaranteed to 400. Abandoned attempts move to 'payment_failed' and reappear
+    // under Cancelled; legacy orders have no checkoutStage and are unaffected by $ne.
+    const filter = { shop: shopId, checkoutStage: { $ne: 'awaiting_payment' } };
 
     if (status) {
       filter.status = status.includes(',') ? { $in: status.split(',') } : status;
@@ -353,7 +393,10 @@ class OrderService {
         .limit(limitNumber)
         .lean(),
       Order.countDocuments(filter),
-      this.getOrderSummary({ shop: new mongoose.Types.ObjectId(shopId) }),
+      this.getOrderSummary({
+        shop: new mongoose.Types.ObjectId(shopId),
+        checkoutStage: { $ne: 'awaiting_payment' },
+      }),
     ]);
 
     return {
@@ -414,7 +457,7 @@ class OrderService {
     if (session) session.startTransaction();
 
     try {
-      const order = await Order.findOne({
+      let order = await Order.findOne({
         _id: orderId,
         shop: shopId,
         status: ORDER_STATUS.REQUESTED,
@@ -425,7 +468,25 @@ class OrderService {
       }
 
       if (order.paymentMethod === PAYMENT_METHODS.RAZORPAY && order.paymentStatus !== PAYMENT_STATUS.SUCCESS) {
-        throw new AppError('This online order cannot be accepted until payment is verified', 400);
+        // Our record can lag the gateway whenever the customer's browser never
+        // completed the verify call. Ask Razorpay directly before refusing, so a
+        // genuinely paid order heals itself on the shop owner's first accept.
+        const settled = await PaymentService.reconcileRazorpayOrder(order, session);
+
+        if (!settled) {
+          throw new AppError(
+            'This online order cannot be accepted — Razorpay reports no captured payment for it yet',
+            400
+          );
+        }
+
+        // Reconciliation rewrote the order through its own document; re-read so we
+        // do not save a stale copy over it.
+        order = await Order.findById(orderId).session(session);
+
+        if (!order || order.status !== ORDER_STATUS.REQUESTED) {
+          throw new AppError('Order not found or cannot be accepted', 404);
+        }
       }
 
       const items = order.items.map((item) => ({

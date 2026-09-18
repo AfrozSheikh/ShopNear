@@ -276,7 +276,9 @@ const Checkout = () => {
 
     const options = {
       key: import.meta.env.VITE_RAZORPAY_KEY_ID,
-      amount: orderData.payment.amount * 100,
+      // No `amount` here on purpose: with an order_id, Razorpay bills the amount
+      // recorded on the order. Sending a client-side rupees * 100 only risks a
+      // float mismatch against what the backend already registered.
       currency: 'INR',
       name: 'Buyntra',
       description: `Order for ${shop.name}`,

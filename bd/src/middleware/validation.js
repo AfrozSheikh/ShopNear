@@ -374,6 +374,16 @@ export const shopIdValidation = [
   param('shopId').isMongoId().withMessage('Invalid shop ID format'),
 ];
 
+export const orderIdValidation = [
+  param('orderId').isMongoId().withMessage('Invalid order ID format'),
+];
+
+export const verifyPaymentValidation = [
+  body('razorpay_order_id').isString().notEmpty().withMessage('razorpay_order_id is required').trim(),
+  body('razorpay_payment_id').isString().notEmpty().withMessage('razorpay_payment_id is required').trim(),
+  body('razorpay_signature').isString().notEmpty().withMessage('razorpay_signature is required').trim(),
+];
+
 export const accountIdValidation = [
   param('accountId').isMongoId().withMessage('Invalid account ID format'),
 ];
