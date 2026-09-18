@@ -13,6 +13,7 @@ import {
   GlobeAltIcon,
   Squares2X2Icon,
   WrenchScrewdriverIcon,
+  ShoppingBagIcon,
 } from '@heroicons/react/24/outline';
 import { useAuth } from '../../context/AuthContext';
 import ThemeToggleButton from './ThemeToggleButton';
@@ -27,8 +28,9 @@ const AdminLayout = () => {
     { name: 'Dashboard', href: '/admin/dashboard', icon: HomeIcon, color: 'from-primary-500 to-primary-700', matchPaths: ['/admin/dashboard'] },
     { name: 'Catalog', href: '/admin/catalog', icon: Squares2X2Icon, color: 'from-primary-400 to-primary-600', matchPaths: ['/admin/catalog'] },
     { name: 'Analytics', href: '/admin/analytics', icon: ChartBarIcon, color: 'from-primary-600 to-primary-800', matchPaths: ['/admin/analytics'] },
+    { name: 'All Orders', href: '/admin/orders', icon: ShoppingBagIcon, color: 'from-violet-500 to-purple-600', matchPaths: ['/admin/orders'] },
     { name: 'Users', href: '/admin/users', icon: UsersIcon, color: 'from-primary-300 to-primary-500', matchPaths: ['/admin/users'] },
-    { name: 'Shop Verification', href: '/admin/shops-verification', icon: BuildingStorefrontIcon, color: 'from-emerald-500 to-teal-500', matchPaths: ['/admin/shops-verification'] },
+    { name: 'Shop Verification', href: '/admin/shops-verification', icon: BuildingStorefrontIcon, color: 'from-emerald-500 to-teal-500', matchPaths: ['/admin/shops-verification', '/admin/shops'] },
     { name: 'Service Verification', href: '/admin/services-verification', icon: WrenchScrewdriverIcon, color: 'from-blue-500 to-indigo-500', matchPaths: ['/admin/services-verification'] },
     { name: 'Service Categories', href: '/admin/categories', icon: Squares2X2Icon, color: 'from-fuchsia-500 to-purple-500', matchPaths: ['/admin/categories'] },
     { name: 'Audit Logs', href: '/admin/audit-logs', icon: ClipboardDocumentListIcon, color: 'from-amber-500 to-orange-500', matchPaths: ['/admin/audit-logs'] },

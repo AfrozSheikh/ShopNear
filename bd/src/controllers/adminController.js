@@ -727,3 +727,268 @@ export const deleteService = catchAsync(async (req, res, next) => {
   });
 });
 
+// ─── Read-only Admin Observatory ──────────────────────────────────────────────
+
+/**
+ * GET /admin/shops/:shopId
+ * Full shop detail including owner info, order/revenue stats, service count.
+ */
+export const getShopById = catchAsync(async (req, res, next) => {
+  const { shopId } = req.params;
+
+  if (!mongoose.Types.ObjectId.isValid(shopId)) {
+    return next(new AppError('Invalid shop ID', 400));
+  }
+
+  const shop = await Shop.findById(shopId)
+    .populate('owner', 'fullName email phone role isActive createdAt')
+    .lean();
+
+  if (!shop) {
+    return next(new AppError('Shop not found', 404));
+  }
+
+  // Aggregate order stats for this shop
+  const [orderStats, serviceCount] = await Promise.all([
+    Order.aggregate([
+      { $match: { shop: shop._id } },
+      {
+        $group: {
+          _id: '$status',
+          count: { $sum: 1 },
+          revenue: {
+            $sum: { $cond: [{ $eq: ['$status', 'completed'] }, '$totalAmount', 0] },
+          },
+        },
+      },
+    ]),
+    Service.countDocuments({ shop: shopId }),
+  ]);
+
+  const totalOrders = orderStats.reduce((sum, s) => sum + s.count, 0);
+  const totalRevenue = orderStats.reduce((sum, s) => sum + s.revenue, 0);
+  const statusBreakdown = {};
+  orderStats.forEach((s) => { statusBreakdown[s._id] = s.count; });
+
+  res.status(200).json({
+    status: 'success',
+    data: {
+      shop,
+      stats: {
+        totalOrders,
+        totalRevenue,
+        statusBreakdown,
+        serviceCount,
+      },
+    },
+  });
+});
+
+/**
+ * GET /admin/shops/:shopId/orders
+ * Paginated orders for a specific shop with status/date filters.
+ */
+export const getShopOrders = catchAsync(async (req, res, next) => {
+  const { shopId } = req.params;
+  const { page = 1, limit = 20, status, search, from, to } = req.query;
+
+  if (!mongoose.Types.ObjectId.isValid(shopId)) {
+    return next(new AppError('Invalid shop ID', 400));
+  }
+
+  const skip = (page - 1) * limit;
+  const filter = { shop: new mongoose.Types.ObjectId(shopId) };
+
+  if (status && status !== 'all') {
+    filter.status = status;
+  }
+
+  if (from || to) {
+    filter.createdAt = {};
+    if (from) filter.createdAt.$gte = new Date(from);
+    if (to) filter.createdAt.$lte = new Date(to);
+  }
+
+  if (search) {
+    filter.$or = [
+      { orderNumber: { $regex: search, $options: 'i' } },
+    ];
+  }
+
+  const [orders, total, statusCounts] = await Promise.all([
+    Order.find(filter)
+      .populate('customer', 'fullName email phone')
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(parseInt(limit))
+      .lean(),
+    Order.countDocuments(filter),
+    Order.aggregate([
+      { $match: { shop: new mongoose.Types.ObjectId(shopId) } },
+      { $group: { _id: '$status', count: { $sum: 1 } } },
+    ]),
+  ]);
+
+  const counts = {};
+  statusCounts.forEach((s) => { counts[s._id] = s.count; });
+
+  res.status(200).json({
+    status: 'success',
+    data: {
+      orders,
+      statusCounts: counts,
+      pagination: {
+        page: parseInt(page),
+        limit: parseInt(limit),
+        total,
+        pages: Math.ceil(total / limit),
+      },
+    },
+  });
+});
+
+/**
+ * GET /admin/orders/:orderId  (or /admin/shops/:shopId/orders/:orderId)
+ * Full order detail: items, customer, shop, delivery, payment, status history.
+ */
+export const getOrderById = catchAsync(async (req, res, next) => {
+  const { orderId } = req.params;
+
+  if (!mongoose.Types.ObjectId.isValid(orderId)) {
+    return next(new AppError('Invalid order ID', 400));
+  }
+
+  const order = await Order.findById(orderId)
+    .populate('customer', 'fullName email phone')
+    .populate('shop', 'name address contactNumber email businessCategory businessType rating isDeliveryAvailable deliveryCharge')
+    .populate('acceptedBy', 'fullName email')
+    .populate('rejectedBy', 'fullName email')
+    .populate('cancelledBy', 'fullName email')
+    .populate('statusHistory.updatedBy', 'fullName email role')
+    .lean();
+
+  if (!order) {
+    return next(new AppError('Order not found', 404));
+  }
+
+  // Fetch related payments (Payment model is already statically imported)
+  const payments = await Payment.find({ order: orderId })
+    .select('amount status method gatewayDetails referenceNumber createdAt')
+    .sort({ createdAt: -1 })
+    .lean();
+
+  res.status(200).json({
+    status: 'success',
+    data: { order, payments },
+  });
+});
+
+/**
+ * GET /admin/shops/:shopId/services
+ * All services of a specific shop.
+ */
+export const getShopServices = catchAsync(async (req, res, next) => {
+  const { shopId } = req.params;
+  const { page = 1, limit = 20, status } = req.query;
+
+  if (!mongoose.Types.ObjectId.isValid(shopId)) {
+    return next(new AppError('Invalid shop ID', 400));
+  }
+
+  const skip = (page - 1) * limit;
+  const filter = { shop: shopId };
+
+  if (status && status !== 'all') {
+    filter.status = status;
+  }
+
+  const [services, total] = await Promise.all([
+    Service.find(filter)
+      .populate('owner', 'fullName email')
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(parseInt(limit))
+      .lean(),
+    Service.countDocuments(filter),
+  ]);
+
+  res.status(200).json({
+    status: 'success',
+    data: {
+      services,
+      pagination: {
+        page: parseInt(page),
+        limit: parseInt(limit),
+        total,
+        pages: Math.ceil(total / limit),
+      },
+    },
+  });
+});
+
+/**
+ * GET /admin/orders
+ * Platform-wide paginated orders with shop/status/date/search filters.
+ */
+export const getAllOrdersAdmin = catchAsync(async (req, res, next) => {
+  const { page = 1, limit = 20, status, shopId, search, from, to, fulfillmentType } = req.query;
+  const skip = (page - 1) * limit;
+
+  const filter = {};
+
+  if (status && status !== 'all') filter.status = status;
+  if (fulfillmentType && fulfillmentType !== 'all') filter.fulfillmentType = fulfillmentType;
+
+  if (shopId && mongoose.Types.ObjectId.isValid(shopId)) {
+    filter.shop = new mongoose.Types.ObjectId(shopId);
+  }
+
+  if (from || to) {
+    filter.createdAt = {};
+    if (from) filter.createdAt.$gte = new Date(from);
+    if (to) filter.createdAt.$lte = new Date(to);
+  }
+
+  if (search) {
+    filter.$or = [
+      { orderNumber: { $regex: search, $options: 'i' } },
+    ];
+  }
+
+  const [orders, total, statusCounts, revenueStats] = await Promise.all([
+    Order.find(filter)
+      .populate('customer', 'fullName email phone')
+      .populate('shop', 'name address.city businessCategory')
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(parseInt(limit))
+      .lean(),
+    Order.countDocuments(filter),
+    Order.aggregate([
+      { $group: { _id: '$status', count: { $sum: 1 } } },
+    ]),
+    Order.aggregate([
+      { $match: { status: 'completed' } },
+      { $group: { _id: null, total: { $sum: '$totalAmount' } } },
+    ]),
+  ]);
+
+  const counts = {};
+  statusCounts.forEach((s) => { counts[s._id] = s.count; });
+
+  res.status(200).json({
+    status: 'success',
+    data: {
+      orders,
+      statusCounts: counts,
+      totalRevenue: revenueStats[0]?.total || 0,
+      pagination: {
+        page: parseInt(page),
+        limit: parseInt(limit),
+        total,
+        pages: Math.ceil(total / limit),
+      },
+    },
+  });
+});
+

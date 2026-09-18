@@ -61,6 +61,8 @@ import AuditLogs from './pages/admin/AuditLogs';
 import SystemHealth from './pages/admin/SystemHealth';
 import CatalogControlCenter from './pages/admin/catalog/CatalogControlCenter';
 import CategoriesManagement from './pages/admin/CategoriesManagement';
+import AdminAllOrders from './pages/admin/AdminAllOrders';
+import AdminShopDetail from './pages/admin/AdminShopDetail';
 
 // Route categories for organization
 export const publicRoutes = [
@@ -120,8 +122,10 @@ export const adminRoutes = [
   { path: '/admin/dashboard', component: AdminDashboard, name: 'Admin Dashboard' },
   { path: '/admin/catalog', component: CatalogControlCenter, name: 'Catalog Control Center' },
   { path: '/admin/analytics', component: Reports, name: 'Analytics' },
+  { path: '/admin/orders', component: AdminAllOrders, name: 'All Orders' },
   { path: '/admin/users', component: UsersList, name: 'User Management' },
   { path: '/admin/shops-verification', component: ShopsVerification, name: 'Shop Verification' },
+  { path: '/admin/shops/:shopId', component: AdminShopDetail, name: 'Shop Detail' },
   { path: '/admin/services-verification', component: ServicesVerification, name: 'Service Verification' },
   { path: '/admin/categories', component: CategoriesManagement, name: 'Service Categories' },
   { path: '/admin/audit-logs', component: AuditLogs, name: 'Audit Logs' },

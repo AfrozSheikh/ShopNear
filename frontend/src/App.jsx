@@ -104,6 +104,8 @@ import SystemHealth from './pages/admin/SystemHealth';
 import AdminReports from './pages/admin/Reports';
 import CatalogControlCenter from './pages/admin/catalog/CatalogControlCenter';
 import CategoriesManagement from './pages/admin/CategoriesManagement';
+import AdminAllOrders from './pages/admin/AdminAllOrders';
+import AdminShopDetail from './pages/admin/AdminShopDetail';
 
 // Protected Route Component
 import ProtectedRoute from './components/layout/ProtectedRoute';
@@ -303,6 +305,16 @@ function App() {
           <Route path="analytics" element={
             <ProtectedRoute requiredRole="admin">
               <AdminReports />
+            </ProtectedRoute>
+          } />
+          <Route path="orders" element={
+            <ProtectedRoute requiredRole="admin">
+              <AdminAllOrders />
+            </ProtectedRoute>
+          } />
+          <Route path="shops/:shopId" element={
+            <ProtectedRoute requiredRole="admin">
+              <AdminShopDetail />
             </ProtectedRoute>
           } />
           <Route path="*" element={<Navigate to="dashboard" replace />} />

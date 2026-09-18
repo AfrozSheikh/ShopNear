@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import { PageHeader } from '../../components/ui/Page';
 import {
   BuildingStorefrontIcon,
@@ -251,7 +252,7 @@ const ShopsVerification = () => {
                     </div>
 
                     {/* Actions */}
-                    <div className="flex items-center space-x-4 shrink-0 lg:pl-6 lg:border-l border-secondary-100">
+                    <div className="flex items-center space-x-3 shrink-0 lg:pl-6 lg:border-l border-secondary-100">
                       <button
                         onClick={() => {
                           setSelectedShop(shop);
@@ -262,6 +263,13 @@ const ShopsVerification = () => {
                         <EyeIcon className="h-5 w-5 mr-2" />
                         Explore Application
                       </button>
+                      <Link
+                        to={`/admin/shops/${shop._id}`}
+                        className="px-4 py-3 bg-violet-50 hover:bg-violet-600 text-violet-700 hover:text-white font-bold rounded-xl transition-all flex items-center gap-2 shadow-sm text-sm whitespace-nowrap"
+                      >
+                        <WrenchScrewdriverIcon className="h-4 w-4" />
+                        Orders &amp; Services
+                      </Link>
                     </div>
                   </div>
 
