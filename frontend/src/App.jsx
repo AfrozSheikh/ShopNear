@@ -111,8 +111,18 @@ import AdminShopsList from './pages/admin/AdminShopsList';
 // Protected Route Component
 import ProtectedRoute from './components/layout/ProtectedRoute';
 import ScrollToTop from './components/layout/ScrollToTop';
+import Maintenance from './pages/Maintenance';
+
+// MAINTENANCE MODE TOGGLE
+// When true, locks the entire frontend down so only "Buyntra Under Maintenance" is shown.
+// To turn off maintenance mode later, set this to false (or set VITE_MAINTENANCE_MODE=false in .env).
+const IS_MAINTENANCE_MODE = import.meta.env.VITE_MAINTENANCE_MODE === 'false' ? false : true;
 
 function App() {
+  if (IS_MAINTENANCE_MODE) {
+    return <Maintenance />;
+  }
+
   return (
     <>
       <Helmet>
