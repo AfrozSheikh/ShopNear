@@ -114,9 +114,11 @@ import ScrollToTop from './components/layout/ScrollToTop';
 import Maintenance from './pages/Maintenance';
 
 // MAINTENANCE MODE TOGGLE
-// When true, locks the entire frontend down so only "Buyntra Under Maintenance" is shown.
-// To turn off maintenance mode later, set this to false (or set VITE_MAINTENANCE_MODE=false in .env).
-const IS_MAINTENANCE_MODE = import.meta.env.VITE_MAINTENANCE_MODE === 'false' ? false : true;
+// Off by default — the site is live. Set VITE_MAINTENANCE_MODE=true (in Vercel's
+// environment variables, or frontend/.env locally) and redeploy to show only the
+// "Buyntra Under Maintenance" page. Defaulting the other way once left the whole
+// site locked on a build where nobody had set the variable at all.
+const IS_MAINTENANCE_MODE = import.meta.env.VITE_MAINTENANCE_MODE === 'true';
 
 function App() {
   if (IS_MAINTENANCE_MODE) {
