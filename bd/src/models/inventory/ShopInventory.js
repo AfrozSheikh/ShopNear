@@ -144,14 +144,19 @@ shopInventorySchema.index(
   { shopId: 1, masterProductId: 1 },
   {
     unique: true,
-    partialFilterExpression: { productVariantId: { $exists: false } },
+    // MongoDB rejects $exists:false in a partial index ("Expression not supported
+    // in partial index: $not"), so this index never built. Equality against null
+    // is supported and matches both a missing field and an explicit null — the
+    // two ways a variant-less stock row is written.
+    partialFilterExpression: { productVariantId: null },
   }
 );
 shopInventorySchema.index(
   { shopId: 1, masterProductId: 1, productVariantId: 1 },
   {
     unique: true,
-    partialFilterExpression: { productVariantId: { $exists: true } },
+    // $type keeps explicit nulls out of this index; they belong to the one above.
+    partialFilterExpression: { productVariantId: { $type: 'objectId' } },
   }
 );
 shopInventorySchema.index({ shopId: 1, isActive: 1, availabilityStatus: 1 });
