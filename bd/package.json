@@ -19,6 +19,7 @@
     "test-email": "node scripts/testEmail.js",
     "preview-emails": "node scripts/previewEmails.js",
     "create-delivery-user": "node scripts/createDeliveryUser.js",
+    "create-shop-owners": "node scripts/createShopOwners.js",
     "reconcile-razorpay": "node scripts/reconcile-razorpay-orders.js"
   },
   "dependencies": {

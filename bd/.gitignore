@@ -25,3 +25,7 @@ dist-ssr
 
 # Local scratch output (email previews, etc.)
 tmp/
+
+# Plaintext credentials handed to scripts/createShopOwners.js — never commit these
+scripts/shop-owners.local.json
+*.local.json
