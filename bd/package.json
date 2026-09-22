@@ -20,6 +20,7 @@
     "preview-emails": "node scripts/previewEmails.js",
     "create-delivery-user": "node scripts/createDeliveryUser.js",
     "create-shop-owners": "node scripts/createShopOwners.js",
+    "seed-electronics-catalog": "node scripts/seedElectronicsCatalog.js",
     "reconcile-razorpay": "node scripts/reconcile-razorpay-orders.js"
   },
   "dependencies": {
