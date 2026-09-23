@@ -1,4 +1,7 @@
 import axios from './axios';
+import {
+  getDemoProducts, getDemoShopProducts, getDemoProductById, isDemoId, mergeList, withFallback,
+} from '../demo/demoData';
 
 export const productsApi = {
   // Create product
@@ -11,12 +14,17 @@ export const productsApi = {
 
   // Get shop products
   getShopProducts: async (shopId, params = {}) => {
+    if (isDemoId(shopId)) {
+      const products = getDemoShopProducts(shopId);
+      return { success: true, data: { products, pagination: { page: 1, pages: 1, total: products.length } } };
+    }
     const response = await axios.get(`/products/shop/${shopId}`, { params });
     return response.data;
   },
 
   // Get product by ID
   getProductById: async (id) => {
+    if (isDemoId(id)) return { success: true, data: { product: getDemoProductById(id) } };
     const response = await axios.get(`/products/${id}`);
     return response.data;
   },
@@ -43,19 +51,37 @@ export const productsApi = {
 
   // Search products
   searchProducts: async (params) => {
-    const response = await axios.get('/products/search', { params });
-    return response.data;
+    const res = await withFallback(
+      async () => (await axios.get('/products/search', { params })).data,
+      { data: { products: [] } }
+    );
+    return mergeList(res, 'products', getDemoProducts(params), params);
   },
 
   // Browse all products (no location required)
   getAllProducts: async (params = {}) => {
-    const response = await axios.get('/products', { params });
-    return response.data;
+    const res = await withFallback(
+      async () => (await axios.get('/products', { params })).data,
+      { data: { products: [] } }
+    );
+    return mergeList(res, 'products', getDemoProducts(params), params);
   },
 
   // Get trending items — area-wise + platform-wide in one call
   getTrending: async (params = {}) => {
-    const response = await axios.get('/trending', { params });
-    return response.data;
+    const res = await withFallback(
+      async () => (await axios.get('/trending', { params })).data,
+      { data: { area: [], platform: [] } }
+    );
+    const demo = getDemoProducts(params).filter((p) => p.isInStock).slice(0, 8);
+    const data = res.data || {};
+    return {
+      ...res,
+      data: {
+        ...data,
+        area: data.area?.length ? [...demo, ...data.area] : data.area || [],
+        platform: [...demo, ...(data.platform || [])],
+      },
+    };
   },
 };

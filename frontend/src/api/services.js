@@ -1,4 +1,7 @@
 import axios from './axios';
+import {
+  getDemoServices, getDemoShopServices, getDemoServiceById, getDemoSlots, isDemoId, mergeList, withFallback,
+} from '../demo/demoData';
 
 export const servicesApi = {
   // Get all services for the logged-in owner (standalone + shop-linked)
@@ -15,18 +18,24 @@ export const servicesApi = {
 
   // Get services for a shop (public)
   getShopServices: async (shopId, params = {}) => {
+    if (isDemoId(shopId)) {
+      const services = getDemoShopServices(shopId);
+      return { success: true, data: { services, pagination: { page: 1, pages: 1, total: services.length } } };
+    }
     const response = await axios.get(`/services/shop/${shopId}`, { params });
     return response.data;
   },
 
   // Get a single service (public)
   getService: async (id) => {
+    if (isDemoId(id)) return { success: true, data: { service: getDemoServiceById(id) } };
     const response = await axios.get(`/services/${id}`);
     return response.data;
   },
 
   // Get available time slots for a service on a date
   getAvailableSlots: async (shopId, serviceId, date) => {
+    if (isDemoId(serviceId)) return { success: true, data: { slots: getDemoSlots() } };
     const url = shopId
       ? `/services/shop/${shopId}/available-slots/${serviceId}`
       : `/services/available-slots/${serviceId}`;
@@ -54,8 +63,11 @@ export const servicesApi = {
 
   // Browse all services (public)
   getAllServices: async (params = {}) => {
-    const response = await axios.get('/services', { params });
-    return response.data;
+    const res = await withFallback(
+      async () => (await axios.get('/services', { params })).data,
+      { data: { services: [] } }
+    );
+    return mergeList(res, 'services', getDemoServices(params), params);
   },
 
   // Verify service (admin)

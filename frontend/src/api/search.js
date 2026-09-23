@@ -1,22 +1,44 @@
 import axios from './axios';
+import { getDemoShops, getDemoProducts, mergeList, withFallback } from '../demo/demoData';
 
 export const searchApi = {
   // Search shops
   searchShops: async (params) => {
-    const response = await axios.get('/search/shops', { params });
-    return response.data;
+    const res = await withFallback(
+      async () => (await axios.get('/search/shops', { params })).data,
+      { data: { shops: [] } }
+    );
+    return mergeList(res, 'shops', getDemoShops(params), params);
   },
 
   // Search products
   searchProducts: async (params) => {
-    const response = await axios.get('/search/products', { params });
-    return response.data;
+    const res = await withFallback(
+      async () => (await axios.get('/search/products', { params })).data,
+      { data: { products: [] } }
+    );
+    return mergeList(res, 'products', getDemoProducts(params), params);
   },
 
   // Combined search
   combinedSearch: async (params) => {
-    const response = await axios.get('/search/combined', { params });
-    return response.data;
+    const res = await withFallback(
+      async () => (await axios.get('/search/combined', { params })).data,
+      { data: {} }
+    );
+    const data = res.data || {};
+    const shops = getDemoShops(params);
+    const products = getDemoProducts(params);
+    return {
+      ...res,
+      data: {
+        ...data,
+        shops: [...shops, ...(data.shops || [])],
+        products: [...products, ...(data.products || [])],
+        totalShops: (data.totalShops || 0) + shops.length,
+        totalProducts: (data.totalProducts || 0) + products.length,
+      },
+    };
   },
 
   // Get suggestions

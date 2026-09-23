@@ -1,4 +1,5 @@
 import axios from './axios';
+import { getDemoShops, getDemoShopById, isDemoId, mergeList, withFallback } from '../demo/demoData';
 
 export const shopsApi = {
   // Create shop
@@ -15,6 +16,7 @@ export const shopsApi = {
 
   // Get shop by ID
   getShopById: async (id) => {
+    if (isDemoId(id)) return { success: true, data: { shop: getDemoShopById(id) } };
     const response = await axios.get(`/shops/${id}`);
     return response.data;
   },
@@ -33,8 +35,11 @@ export const shopsApi = {
 
   // Search nearby shops
   searchNearbyShops: async (params) => {
-    const response = await axios.get('/shops/search', { params });
-    return response.data;
+    const res = await withFallback(
+      async () => (await axios.get('/shops/search', { params })).data,
+      { data: { shops: [] } }
+    );
+    return mergeList(res, 'shops', getDemoShops(params), params);
   },
 
   // Get shop statistics
