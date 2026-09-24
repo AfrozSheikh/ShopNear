@@ -22,6 +22,7 @@ import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 import dotenv from 'dotenv';
 import { USER_ROLES } from '../src/config/constants.js';
+import { DEFAULT_SERVICE_CATEGORIES } from '../src/config/serviceCategories.js';
 
 dotenv.config();
 
@@ -42,19 +43,7 @@ const ADMIN_PHONE = process.env.ADMIN_PHONE || '9000000000';
 const generatePassword = () =>
   'Byn' + crypto.randomBytes(12).toString('base64url').replace(/[-_]/g, 'x') + '@1';
 
-const SERVICE_CATEGORIES = [
-  { name: 'Salon', slug: 'salon', icon: 'salon', description: 'Hair cut, shaving, facial, and grooming services' },
-  { name: 'Repair', slug: 'repair', icon: 'repair', description: 'Appliance, gadget, and general repair services' },
-  { name: 'Tailoring', slug: 'tailoring', icon: 'tailoring', description: 'Stitching, altering, and dressmaking services' },
-  { name: 'Electrical', slug: 'electrical', icon: 'electrical', description: 'Electrical installations, repairs, and wiring' },
-  { name: 'Plumbing', slug: 'plumbing', icon: 'plumbing', description: 'Pipe leak repairs, cleaning, and fittings' },
-  { name: 'Cleaning', slug: 'cleaning', icon: 'cleaning', description: 'Home, office, sofa, and kitchen deep cleaning' },
-  { name: 'Tutoring', slug: 'tutoring', icon: 'tutoring', description: 'Academic coaching, programming, languages, and skills' },
-  { name: 'Healthcare', slug: 'healthcare', icon: 'healthcare', description: 'Physiotherapy, home nursing, and health checkups' },
-  { name: 'Fitness', slug: 'fitness', icon: 'fitness', description: 'Personal trainer, yoga, and gymnastics coaching' },
-  { name: 'Photography', slug: 'photography', icon: 'photography', description: 'Event, wedding, outdoor, and product photography' },
-  { name: 'Other', slug: 'other', icon: 'other', description: 'Miscellaneous local professional services' },
-];
+const SERVICE_CATEGORIES = DEFAULT_SERVICE_CATEGORIES;
 
 const step = (msg) => console.log(`\n> ${msg}`);
 const ok = (msg) => console.log(`  [ok] ${msg}`);

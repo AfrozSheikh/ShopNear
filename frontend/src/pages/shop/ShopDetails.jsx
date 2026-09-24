@@ -118,13 +118,14 @@ const ShopDetails = () => {
       setProductPage(1);
       setProductPages(productsRes.data.pagination?.pages || 1);
 
-      if (shopData.businessType === 'service_center' || shopData.businessType === 'hybrid') {
-        try {
-          const svcRes = await servicesApi.getShopServices(id, { limit: 50 });
-          setServices(svcRes.data.services || []);
-          if (shopData.businessType === 'service_center') setActiveTab('services');
-        } catch {}
-      }
+      // Load services for every shop: owners can add services to any shop
+      // (shops are created as retail_store), so the business type alone can't
+      // tell us whether there is anything to show.
+      try {
+        const svcRes = await servicesApi.getShopServices(id, { limit: 50 });
+        setServices(svcRes.data.services || []);
+        if (shopData.businessType === 'service_center') setActiveTab('services');
+      } catch {}
     } catch {
       toast.error('Failed to load shop details');
       navigate('/');
@@ -260,7 +261,7 @@ const ShopDetails = () => {
 
   const visibleTabs = TABS.filter(t => {
     if (t.id === 'products' && shop.businessType === 'service_center') return false;
-    if (t.id === 'services' && shop.businessType === 'retail_store') return false;
+    if (t.id === 'services' && shop.businessType === 'retail_store' && services.length === 0) return false;
     return true;
   });
   const isFavorited = isShopFavorited(id);

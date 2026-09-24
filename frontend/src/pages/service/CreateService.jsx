@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -22,18 +22,30 @@ import 'react-phone-input-2/lib/style.css';
 import toast from 'react-hot-toast';
 
 const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+const MAX_IMAGES = 5;
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const MAX_TOTAL_IMAGE_BYTES = 12 * 1024 * 1024;
 
 const CreateService = () => {
   const navigate = useNavigate();
   const { shopId } = useParams(); // set when creating a shop-linked service
-  const { location: userLocation, getCurrentLocation } = useLocation();
+  const { location: userLocation, loading: gpsLoading, getCurrentLocation } = useLocation();
 
   const [loading, setLoading] = useState(false);
   const [categories, setCategories] = useState([]);
-  const [images, setImages] = useState([]);
-  const [imagePreviews, setImagePreviews] = useState([]);
+  const [categoriesLoaded, setCategoriesLoaded] = useState(false);
+  // Each image keeps its file and preview together so removing one can never
+  // remove the wrong file or leave previews out of step.
+  const [images, setImages] = useState([]); // [{ id, file, preview }]
+  const imagesRef = useRef(images);
+  imagesRef.current = images;
   const [phone, setPhone] = useState('');
-  const [phoneTouched, setPhoneTouched] = useState(false);
+  const [phoneDialCode, setPhoneDialCode] = useState('91');
+  const [phoneError, setPhoneError] = useState('');
+  // Only attach a location the owner explicitly detected on this page, never a
+  // stale one left in LocationContext from browsing as a customer.
+  const [gpsRequestedAt, setGpsRequestedAt] = useState(null);
+  const [pinnedLocation, setPinnedLocation] = useState(null);
   const [availabilityHours, setAvailabilityHours] = useState({
     monday:    { open: '09:00', close: '18:00', closed: false },
     tuesday:   { open: '09:00', close: '18:00', closed: false },
@@ -49,14 +61,44 @@ const CreateService = () => {
       try {
         const res = await servicesApi.getCategories();
         setCategories(res.data.categories || []);
-      } catch (error) {
+      } catch {
         toast.error('Failed to load service categories');
+      } finally {
+        setCategoriesLoaded(true);
       }
     };
     loadCategories();
   }, []);
 
-  const { register, handleSubmit, watch, formState: { errors } } = useForm({
+  // Revoke preview URLs when leaving the page.
+  useEffect(() => () => imagesRef.current.forEach(img => URL.revokeObjectURL(img.preview)), []);
+
+  useEffect(() => {
+    if (gpsRequestedAt && userLocation?.timestamp && userLocation.timestamp >= gpsRequestedAt) {
+      setPinnedLocation({ lat: userLocation.lat, lng: userLocation.lng });
+    }
+  }, [userLocation, gpsRequestedAt]);
+
+  const detectLocation = () => {
+    setGpsRequestedAt(Date.now());
+    getCurrentLocation();
+  };
+
+  const clearPinnedLocation = () => {
+    setGpsRequestedAt(null);
+    setPinnedLocation(null);
+  };
+
+  const validatePhone = (value, dialCode = phoneDialCode) => {
+    const digits = (value || '').replace(/\D/g, '');
+    const national = dialCode && digits.startsWith(dialCode) ? digits.slice(dialCode.length) : digits;
+    if (!national) return ''; // optional
+    if (national.length < 10) return 'Enter a complete phone number (at least 10 digits)';
+    if (digits.length > 15) return 'Phone number is too long';
+    return '';
+  };
+
+  const { register, handleSubmit, watch, getValues, formState: { errors } } = useForm({
     defaultValues: { serviceType: 'visit_shop', isActive: true },
   });
 
@@ -65,29 +107,35 @@ const CreateService = () => {
   };
 
   const handleImageChange = (e) => {
-    const files = Array.from(e.target.files);
-    if (files.length + images.length > 5) { toast.error('Maximum 5 images allowed'); return; }
-    const valid = [];
-    const validPreviews = [];
-    files.forEach(file => {
-      if (file.size > 5 * 1024 * 1024) { toast.error(`"${file.name}" exceeds 5 MB`); return; }
-      valid.push(file);
-      const reader = new FileReader();
-      reader.onloadend = () => validPreviews.push(reader.result);
-      reader.readAsDataURL(file);
-    });
-    setTimeout(() => {
-      setImages(prev => [...prev, ...valid]);
-      setImagePreviews(prev => [...prev, ...validPreviews]);
-    }, 100);
+    const files = Array.from(e.target.files || []);
+    e.target.value = ''; // allow re-selecting the same file after removing it
+    if (files.length + images.length > MAX_IMAGES) { toast.error(`Maximum ${MAX_IMAGES} images allowed`); return; }
+    let total = images.reduce((sum, img) => sum + img.file.size, 0);
+    const added = [];
+    for (const file of files) {
+      if (file.size > MAX_IMAGE_BYTES) { toast.error(`"${file.name}" exceeds 5 MB`); continue; }
+      if (total + file.size > MAX_TOTAL_IMAGE_BYTES) { toast.error('Images are too large in total (max 12 MB)'); break; }
+      total += file.size;
+      added.push({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        file,
+        preview: URL.createObjectURL(file),
+      });
+    }
+    if (added.length) setImages(prev => [...prev, ...added]);
   };
 
-  const removeImage = (index) => {
-    setImages(prev => prev.filter((_, i) => i !== index));
-    setImagePreviews(prev => prev.filter((_, i) => i !== index));
+  const removeImage = (id) => {
+    setImages(prev => {
+      const target = prev.find(img => img.id === id);
+      if (target) URL.revokeObjectURL(target.preview);
+      return prev.filter(img => img.id !== id);
+    });
   };
 
   const onSubmit = async (data) => {
+    const phoneErr = validatePhone(phone);
+    if (phoneErr) { setPhoneError(phoneErr); toast.error(phoneErr); return; }
     try {
       setLoading(true);
 
@@ -105,14 +153,14 @@ const CreateService = () => {
         if (addr[k]?.trim()) formData.append(`address[${k}]`, addr[k].trim());
       });
 
-      // Contact phone
+      // Contact phone (only when more than just the country code was typed)
       const cleanPhone = phone.replace(/\D/g, '');
-      if (phone && cleanPhone.length >= 10) formData.append('contactNumber', phone);
+      if (cleanPhone.length > phoneDialCode.length) formData.append('contactNumber', cleanPhone);
 
-      // Location
-      if (userLocation) {
-        formData.append('location[lat]', userLocation.lat);
-        formData.append('location[lng]', userLocation.lng);
+      // Location — only one the owner detected on this page
+      if (pinnedLocation) {
+        formData.append('location[lat]', pinnedLocation.lat);
+        formData.append('location[lng]', pinnedLocation.lng);
       }
 
       // Availability hours
@@ -123,7 +171,7 @@ const CreateService = () => {
       });
 
       // Images
-      images.forEach(img => formData.append('images', img));
+      images.forEach(img => formData.append('images', img.file));
 
       if (shopId) {
         await servicesApi.createService(shopId, formData);
@@ -161,7 +209,12 @@ const CreateService = () => {
                 <div>
                   <Label>Service Name <Req /></Label>
                   <input
-                    {...register('name', { required: 'Service name is required', minLength: { value: 3, message: 'At least 3 characters' } })}
+                    {...register('name', {
+                      required: 'Service name is required',
+                      minLength: { value: 3, message: 'At least 3 characters' },
+                      maxLength: { value: 100, message: 'At most 100 characters' },
+                    })}
+                    maxLength={100}
                     className={`input-field bg-secondary-50 border-secondary-200 focus:bg-white ${errors.name ? 'border-red-500' : ''}`}
                     placeholder="e.g. Men's Haircut, AC Repair, Math Tutoring"
                   />
@@ -171,11 +224,14 @@ const CreateService = () => {
                 <div>
                   <Label>Description</Label>
                   <textarea
-                    {...register('description')}
+                    {...register('description', { maxLength: { value: 500, message: 'At most 500 characters' } })}
                     rows="3"
-                    className="input-field bg-secondary-50 border-secondary-200 focus:bg-white resize-none"
+                    maxLength={500}
+                    className={`input-field bg-secondary-50 border-secondary-200 focus:bg-white resize-none ${errors.description ? 'border-red-500' : ''}`}
                     placeholder="What does this service include? Any special notes..."
                   />
+                  <p className="mt-1 text-right text-xs text-secondary-400">{(watch('description') || '').length}/500</p>
+                  {errors.description && <Err>{errors.description.message}</Err>}
                 </div>
 
                 <div className="grid md:grid-cols-2 gap-3 sm:gap-6">
@@ -189,12 +245,19 @@ const CreateService = () => {
                       {categories.map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}
                     </select>
                     {errors.category && <Err>{errors.category.message}</Err>}
+                    {categoriesLoaded && categories.length === 0 && (
+                      <Err>No categories available right now — please contact support.</Err>
+                    )}
                   </div>
                   <div>
                     <Label>Duration (minutes) <Req /></Label>
                     <input
                       type="number"
-                      {...register('durationMinutes', { required: 'Duration is required', min: { value: 5, message: 'Min 5 minutes' } })}
+                      {...register('durationMinutes', {
+                        required: 'Duration is required',
+                        min: { value: 5, message: 'Min 5 minutes' },
+                        max: { value: 480, message: 'Max 480 minutes (8 hours)' },
+                      })}
                       className={`input-field bg-secondary-50 border-secondary-200 focus:bg-white ${errors.durationMinutes ? 'border-red-500' : ''}`}
                       placeholder="e.g. 30"
                       min="5" max="480"
@@ -242,10 +305,18 @@ const CreateService = () => {
                     <Label>Discount Price (₹) <span className="text-secondary-400 font-normal normal-case">optional</span></Label>
                     <input
                       type="number"
-                      {...register('discountPrice')}
-                      className="input-field bg-secondary-50 border-secondary-200 focus:bg-white"
+                      {...register('discountPrice', {
+                        min: { value: 0, message: 'Cannot be negative' },
+                        validate: (v) => {
+                          if (v === '' || v === undefined) return true;
+                          const base = Number(getValues('basePrice'));
+                          return Number.isNaN(base) || Number(v) < base || 'Must be less than the base price';
+                        },
+                      })}
+                      className={`input-field bg-secondary-50 border-secondary-200 focus:bg-white ${errors.discountPrice ? 'border-red-500' : ''}`}
                       placeholder="Leave blank if no discount" min="0"
                     />
+                    {errors.discountPrice && <Err>{errors.discountPrice.message}</Err>}
                   </div>
                 </div>
               </Section>
@@ -258,11 +329,17 @@ const CreateService = () => {
                     <PhoneInput
                       country={'in'}
                       value={phone}
-                      onChange={(val) => { setPhone(val); setPhoneTouched(true); }}
+                      onChange={(val, country) => {
+                        setPhone(val);
+                        if (country?.dialCode) setPhoneDialCode(country.dialCode);
+                        if (phoneError) setPhoneError(validatePhone(val, country?.dialCode));
+                      }}
+                      onBlur={() => setPhoneError(validatePhone(phone))}
                       containerClass="w-full"
                       inputClass="!w-full !h-12 !pl-12 !bg-secondary-50 !border-secondary-200 !rounded-xl !font-bold !text-secondary-900 focus:!bg-white focus:!border-primary-500"
                       buttonClass="!border-secondary-200 !rounded-l-xl !bg-secondary-50"
                     />
+                    {phoneError && <Err>{phoneError}</Err>}
                   </div>
                   <div>
                     <Label>Email <span className="text-secondary-400 font-normal normal-case">optional</span></Label>
@@ -270,11 +347,14 @@ const CreateService = () => {
                       <EnvelopeIcon className="absolute left-4 top-3.5 h-5 w-5 text-secondary-400" />
                       <input
                         type="email"
-                        {...register('email')}
-                        className="input-field bg-secondary-50 border-secondary-200 pl-11 focus:bg-white"
+                        {...register('email', {
+                          pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Enter a valid email' },
+                        })}
+                        className={`input-field bg-secondary-50 border-secondary-200 pl-11 focus:bg-white ${errors.email ? 'border-red-500' : ''}`}
                         placeholder="you@example.com"
                       />
                     </div>
+                    {errors.email && <Err>{errors.email.message}</Err>}
                   </div>
                 </div>
               </Section>
@@ -288,17 +368,21 @@ const CreateService = () => {
                   </div>
                   <button
                     type="button"
-                    onClick={getCurrentLocation}
-                    className="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl text-sm flex items-center gap-2 transition-colors shrink-0"
+                    onClick={detectLocation}
+                    disabled={gpsLoading && !!gpsRequestedAt}
+                    className="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl text-sm flex items-center gap-2 transition-colors shrink-0 disabled:opacity-60"
                   >
-                    <MapPinIcon className="h-4 w-4" /> Detect GPS
+                    <MapPinIcon className="h-4 w-4" /> {gpsLoading && gpsRequestedAt ? 'Detecting...' : 'Detect GPS'}
                   </button>
                 </div>
 
-                {userLocation && (
+                {pinnedLocation && (
                   <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs font-bold text-emerald-700 flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                    Location pinned: {userLocation.lat.toFixed(5)}, {userLocation.lng.toFixed(5)}
+                    Location pinned: {pinnedLocation.lat.toFixed(5)}, {pinnedLocation.lng.toFixed(5)}
+                    <button type="button" onClick={clearPinnedLocation} className="ml-auto text-emerald-800 underline">
+                      Clear
+                    </button>
                   </motion.div>
                 )}
 
@@ -382,27 +466,27 @@ const CreateService = () => {
                         <PhotoIcon className="h-7 w-7 text-rose-600" />
                       </div>
                       <p className="text-sm font-bold text-secondary-700">Add Service Photos</p>
-                      <p className="text-xs text-secondary-400">Any image format · Max 5 MB each</p>
+                      <p className="text-xs text-secondary-400">JPG, PNG or WEBP · Max 5 MB each</p>
                     </div>
                     <input type="file" accept="image/*" multiple className="hidden" onChange={handleImageChange} />
                   </label>
 
-                  {imagePreviews.length > 0 && (
+                  {images.length > 0 && (
                     <div className="grid grid-cols-3 sm:grid-cols-5 gap-3">
                       <AnimatePresence>
-                        {imagePreviews.map((src, i) => (
+                        {images.map((img, i) => (
                           <motion.div
-                            key={src}
+                            key={img.id}
                             initial={{ opacity: 0, scale: 0.9 }}
                             animate={{ opacity: 1, scale: 1 }}
                             exit={{ opacity: 0, scale: 0.9 }}
                             className="relative group aspect-square rounded-xl overflow-hidden border border-secondary-200"
                           >
-                            <img src={src} alt="" className="w-full h-full object-cover" />
+                            <img src={img.preview} alt="" className="w-full h-full object-cover" />
                             {i === 0 && <span className="absolute top-1 left-1 bg-primary-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">Cover</span>}
                             <button
                               type="button"
-                              onClick={() => removeImage(i)}
+                              onClick={() => removeImage(img.id)}
                               className="absolute top-1 right-1 bg-black/60 text-white rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
                             >
                               <XMarkIcon className="h-3 w-3" />
@@ -418,8 +502,8 @@ const CreateService = () => {
               {/* 7 — Active toggle */}
               <div className="flex items-center justify-between bg-white rounded-2xl border border-secondary-100 p-3.5 sm:p-5 shadow-sm">
                 <div>
-                  <p className="font-bold text-secondary-800">Make Active Immediately</p>
-                  <p className="text-xs text-secondary-500 mt-0.5">Customers can discover and book this service right away</p>
+                  <p className="font-bold text-secondary-800">Make Active</p>
+                  <p className="text-xs text-secondary-500 mt-0.5">Visible to customers once approved by admin</p>
                 </div>
                 <label className="relative inline-flex items-center cursor-pointer">
                   <input type="checkbox" {...register('isActive')} defaultChecked className="sr-only peer" />
@@ -438,7 +522,7 @@ const CreateService = () => {
                 </button>
                 <button
                   type="submit"
-                  disabled={loading}
+                  disabled={loading || (categoriesLoaded && categories.length === 0)}
                   className="w-full sm:w-auto px-10 py-4 bg-gradient-to-r from-primary-600 to-primary-600 text-white font-extrabold rounded-2xl hover:shadow-xl hover:shadow-primary-500/30 hover:-translate-y-0.5 transition-all text-sm disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {loading ? (

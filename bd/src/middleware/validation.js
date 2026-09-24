@@ -198,6 +198,50 @@ export const createServiceValidation = [
     .withMessage('Invalid longitude'),
 ];
 
+// Same rules as create, but every field is optional (PATCH sends only what the
+// form has). Empty strings are allowed through — they mean "clear this field".
+export const updateServiceValidation = [
+  body('name')
+    .optional()
+    .isLength({ min: 3, max: 100 })
+    .withMessage('Service name must be between 3 and 100 characters')
+    .trim(),
+  body('category')
+    .optional()
+    .notEmpty()
+    .withMessage('Service category is required')
+    .trim(),
+  body('serviceType')
+    .optional({ checkFalsy: true })
+    .isIn(['visit_shop', 'home_service', 'both'])
+    .withMessage('Service type must be visit_shop, home_service, or both'),
+  body('durationMinutes')
+    .optional()
+    .isFloat({ min: 5, max: 480 })
+    .withMessage('Duration must be between 5 and 480 minutes'),
+  body('basePrice')
+    .optional()
+    .isFloat({ min: 0 })
+    .withMessage('Base price must be a non-negative number'),
+  body('discountPrice')
+    .optional({ checkFalsy: true })
+    .isFloat({ min: 0 })
+    .withMessage('Discount price must be a non-negative number'),
+  body('description')
+    .optional({ checkFalsy: true })
+    .isLength({ max: 500 })
+    .withMessage('Description cannot exceed 500 characters')
+    .trim(),
+  body('contactNumber')
+    .optional({ checkFalsy: true })
+    .matches(/^\+?[0-9]{10,15}$/)
+    .withMessage('Please provide a valid phone number'),
+  body('email')
+    .optional({ checkFalsy: true })
+    .isEmail()
+    .withMessage('Please provide a valid email'),
+];
+
 // Product validations
 export const createProductValidation = [
   body('name')

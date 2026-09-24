@@ -18,7 +18,13 @@ import {
 } from '../../controllers/serviceController.js';
 import { protect, restrictTo, optionalAuth } from '../../middleware/auth.js';
 import { USER_ROLES } from '../../config/constants.js';
-import { validate, objectIdValidation, createServiceValidation } from '../../middleware/validation.js';
+import {
+  validate,
+  objectIdValidation,
+  shopIdValidation,
+  createServiceValidation,
+  updateServiceValidation,
+} from '../../middleware/validation.js';
 import { uploadMultiple } from '../../middleware/upload.js';
 
 const router = express.Router();
@@ -50,8 +56,8 @@ router.use(protect);
 router.patch('/:id/verify', restrictTo(USER_ROLES.ADMIN), validate(objectIdValidation), verifyService);
 
 router.post('/', restrictTo(USER_ROLES.SHOP_OWNER), uploadMultiple, validate(createServiceValidation), createStandaloneService);
-router.post('/shop/:shopId', restrictTo(USER_ROLES.SHOP_OWNER), uploadMultiple, validate(createServiceValidation), createService);
-router.patch('/:id', restrictTo(USER_ROLES.SHOP_OWNER), uploadMultiple, updateService);
+router.post('/shop/:shopId', restrictTo(USER_ROLES.SHOP_OWNER), validate(shopIdValidation), uploadMultiple, validate(createServiceValidation), createService);
+router.patch('/:id', restrictTo(USER_ROLES.SHOP_OWNER), validate(objectIdValidation), uploadMultiple, validate(updateServiceValidation), updateService);
 router.delete('/:id', restrictTo(USER_ROLES.SHOP_OWNER), deleteService);
 
 export default router;

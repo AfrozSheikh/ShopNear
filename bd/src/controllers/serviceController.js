@@ -1,21 +1,47 @@
+import sharp from 'sharp';
 import catchAsync from '../utils/catchAsync.js';
 import AppError from '../utils/AppError.js';
 import ServiceService from '../services/serviceService.js';
 import { processImage, imageToBase64 } from '../middleware/upload.js';
 import { sanitizeObject } from '../utils/validators.js';
 import Service from '../models/Service.js';
+import Shop from '../models/Shop.js';
 import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, SERVICE_STATUS } from '../config/constants.js';
 
-async function processUploadedImages(files) {
-  const processedImages = [];
-  for (const file of files) {
-    const processed = await processImage(file, { width: 800, height: 600, format: 'jpeg', quality: 80 });
-    processedImages.push(processed);
+// Services store images inline (base64) in the document, so every image is
+// forced to a resized JPEG and the total is capped well under MongoDB's 16 MB
+// document limit. processImage passes SVG/animated/undecodable files through
+// untouched; those get one more attempt as a flat JPEG, else a clear 400.
+const MAX_TOTAL_IMAGE_BASE64 = 12 * 1024 * 1024;
+
+async function toServiceJpeg(file) {
+  const processed = await processImage(file, { width: 800, height: 600, format: 'jpeg', quality: 80 });
+  if (processed.mimetype === 'image/jpeg') return processed;
+  try {
+    const buffer = await sharp(file.buffer, { failOn: 'none', animated: false })
+      .resize(800, 600, { fit: 'inside', withoutEnlargement: true })
+      .flatten({ background: '#ffffff' })
+      .jpeg({ quality: 80, mozjpeg: true })
+      .toBuffer();
+    return { buffer, mimetype: 'image/jpeg' };
+  } catch {
+    throw new AppError(`Unsupported image format for "${file.originalname}". Please upload JPG, PNG or WEBP.`, 400);
   }
-  return processedImages.map((img) => ({
-    url: imageToBase64(img.buffer, img.mimetype),
-    contentType: img.mimetype,
-  }));
+}
+
+async function processUploadedImages(files) {
+  const images = [];
+  let totalSize = 0;
+  for (const file of files) {
+    const img = await toServiceJpeg(file);
+    const url = imageToBase64(img.buffer, img.mimetype);
+    totalSize += url.length;
+    if (totalSize > MAX_TOTAL_IMAGE_BASE64) {
+      throw new AppError('Images are too large in total. Please upload fewer or smaller photos.', 400);
+    }
+    images.push({ url, contentType: img.mimetype });
+  }
+  return images;
 }
 
 export const getAllServices = catchAsync(async (req, res) => {
@@ -43,6 +69,14 @@ export const getAllServices = catchAsync(async (req, res) => {
   }
   if (search) filter.$text = { $search: search };
 
+  // Shop-linked services are only public while their shop is active and
+  // approved. Exclude the others in the query itself (not after paginating) so
+  // the page contents and total/pages agree. $nin still matches shop: null.
+  const hiddenShopIds = await Shop.find({
+    $or: [{ isActive: false }, { status: { $ne: 'approved' } }],
+  }).distinct('_id');
+  if (hiddenShopIds.length) filter.shop = { $nin: hiddenShopIds };
+
   const sort = { [sortBy]: parseInt(sortOrder) };
 
   const [services, total] = await Promise.all([
@@ -57,15 +91,10 @@ export const getAllServices = catchAsync(async (req, res) => {
     Service.countDocuments(filter),
   ]);
 
-  // For shop-linked services: only show if shop is active and approved
-  const filtered = services.filter(
-    (s) => !s.shop || (s.shop.isActive && s.shop.status === 'approved')
-  );
-
   res.status(200).json({
     status: 'success',
     data: {
-      services: filtered,
+      services,
       pagination: {
         page: parseInt(page),
         limit: Math.min(parseInt(limit), MAX_PAGE_SIZE),

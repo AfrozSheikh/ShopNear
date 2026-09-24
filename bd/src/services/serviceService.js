@@ -5,6 +5,7 @@ import { DEFAULT_PAGE_SIZE, SERVICE_STATUS } from '../config/constants.js';
 import AuditLog from '../models/AuditLog.js';
 import mongoose from 'mongoose';
 import ServiceCategory from '../models/ServiceCategory.js';
+import { DEFAULT_SERVICE_CATEGORIES } from '../config/serviceCategories.js';
 
 // Fields a shop owner is allowed to set/change on a service. Verification state
 // (status, verifiedBy), aggregates (rating, totalRatings, totalBookings) and
@@ -35,6 +36,75 @@ const pickFields = (source, allowed) => {
   return out;
 };
 
+const DAY_NAMES = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+const OPTIONAL_NUMBER_FIELDS = ['discountPrice', 'basePrice', 'durationMinutes'];
+const OPTIONAL_STRING_FIELDS = ['contactNumber', 'email'];
+
+// Normalise a multipart/form body into the shapes the Service schema expects.
+// FormData sends everything as strings, so numbers, booleans and the lat/lng
+// pair are converted here. On update, an empty optional field means "clear it"
+// and becomes undefined (Mongoose unsets it); on create it is simply dropped.
+const normalizeServiceInput = (data, { isUpdate = false } = {}) => {
+  const cleaned = { ...data };
+  const isEmpty = (v) => v === '' || v === null || v === undefined;
+
+  OPTIONAL_NUMBER_FIELDS.forEach((field) => {
+    if (!Object.prototype.hasOwnProperty.call(cleaned, field)) return;
+    if (isEmpty(cleaned[field])) {
+      // basePrice/durationMinutes are required — never clear them on update.
+      if (isUpdate && field === 'discountPrice') cleaned[field] = undefined;
+      else delete cleaned[field];
+    } else {
+      const n = Number(cleaned[field]);
+      if (!isNaN(n)) cleaned[field] = n;
+    }
+  });
+
+  if (cleaned.isActive === 'true') cleaned.isActive = true;
+  if (cleaned.isActive === 'false') cleaned.isActive = false;
+
+  // location[lat]/location[lng] → GeoJSON Point
+  if (cleaned.location?.lat && cleaned.location?.lng) {
+    cleaned.location = {
+      type: 'Point',
+      coordinates: [parseFloat(cleaned.location.lng), parseFloat(cleaned.location.lat)],
+    };
+  } else {
+    delete cleaned.location;
+  }
+
+  if (cleaned.availabilityHours && typeof cleaned.availabilityHours === 'object') {
+    Object.keys(cleaned.availabilityHours).forEach((day) => {
+      const h = cleaned.availabilityHours[day];
+      if (!h || typeof h !== 'object') return;
+      if (h.closed === 'true') h.closed = true;
+      else if (h.closed === 'false') h.closed = false;
+    });
+  }
+
+  OPTIONAL_STRING_FIELDS.forEach((field) => {
+    if (!Object.prototype.hasOwnProperty.call(cleaned, field)) return;
+    if (isEmpty(cleaned[field])) {
+      if (isUpdate) cleaned[field] = undefined;
+      else delete cleaned[field];
+    }
+  });
+
+  return cleaned;
+};
+
+const assertDiscountBelowBase = (discountPrice, basePrice) => {
+  if (discountPrice !== undefined && discountPrice !== null && basePrice !== undefined &&
+      discountPrice >= basePrice) {
+    throw new AppError('Discount price must be less than base price', 400);
+  }
+};
+
+const assertActiveCategory = async (slug) => {
+  const exists = await ServiceCategory.exists({ slug, isActive: true });
+  if (!exists) throw new AppError('Please select a valid category', 400);
+};
+
 class ServiceService {
   // Create a service. shopId is optional — null means standalone (no shop).
   async createService(ownerId, serviceData, shopId = null) {
@@ -46,43 +116,9 @@ class ServiceService {
       }
     }
 
-    // FormData sends empty strings for optional number fields — strip them so
-    // Mongoose doesn't try to cast "" to Number and throw a CastError.
-    const cleaned = { ...serviceData };
-    ['discountPrice', 'basePrice', 'durationMinutes'].forEach((field) => {
-      if (cleaned[field] === '' || cleaned[field] === null || cleaned[field] === undefined) {
-        delete cleaned[field];
-      } else {
-        const n = Number(cleaned[field]);
-        if (!isNaN(n)) cleaned[field] = n;
-      }
-    });
-    if (cleaned.isActive === 'true') cleaned.isActive = true;
-    if (cleaned.isActive === 'false') cleaned.isActive = false;
-
-    // Convert location[lat]/location[lng] → GeoJSON Point
-    if (cleaned.location?.lat && cleaned.location?.lng) {
-      cleaned.location = {
-        type: 'Point',
-        coordinates: [parseFloat(cleaned.location.lng), parseFloat(cleaned.location.lat)],
-      };
-    } else {
-      delete cleaned.location;
-    }
-
-    // Convert availabilityHours closed string → boolean
-    if (cleaned.availabilityHours) {
-      Object.keys(cleaned.availabilityHours).forEach((day) => {
-        const h = cleaned.availabilityHours[day];
-        if (h.closed === 'true') h.closed = true;
-        else if (h.closed === 'false') h.closed = false;
-      });
-    }
-
-    // Strip empty optional string fields
-    ['contactNumber', 'email'].forEach((f) => {
-      if (cleaned[f] === '' || cleaned[f] === null) delete cleaned[f];
-    });
+    const cleaned = normalizeServiceInput(serviceData);
+    assertDiscountBelowBase(cleaned.discountPrice, cleaned.basePrice);
+    await assertActiveCategory(cleaned.category);
 
     const service = await Service.create({
       ...pickFields(cleaned, OWNER_EDITABLE_SERVICE_FIELDS),
@@ -197,23 +233,18 @@ class ServiceService {
     // ratings/booking aggregates, ownership or the service code.
     updateData = pickFields(updateData, OWNER_EDITABLE_SERVICE_FIELDS);
 
-    // Handle location update
-    if (updateData.location?.lat && updateData.location?.lng) {
-      updateData.location = {
-        type: 'Point',
-        coordinates: [parseFloat(updateData.location.lng), parseFloat(updateData.location.lat)],
-      };
-    } else if (updateData.location && !updateData.location.coordinates?.length) {
-      delete updateData.location;
-    }
+    updateData = normalizeServiceInput(updateData, { isUpdate: true });
 
-    // Handle availabilityHours boolean conversion
-    if (updateData.availabilityHours) {
-      Object.keys(updateData.availabilityHours).forEach((day) => {
-        const h = updateData.availabilityHours[day];
-        if (h.closed === 'true') h.closed = true;
-        else if (h.closed === 'false') h.closed = false;
-      });
+    const nextBase = updateData.basePrice ?? service.basePrice;
+    const nextDiscount = Object.prototype.hasOwnProperty.call(updateData, 'discountPrice')
+      ? updateData.discountPrice
+      : service.discountPrice;
+    assertDiscountBelowBase(nextDiscount, nextBase);
+
+    // Only check the category when it changes, so services whose category was
+    // later deactivated can still be edited.
+    if (updateData.category !== undefined && updateData.category !== service.category) {
+      await assertActiveCategory(updateData.category);
     }
 
     Object.assign(service, updateData);
@@ -316,19 +347,26 @@ class ServiceService {
       throw new AppError('Service is not currently available or approved', 400);
     }
 
-    const dayName = new Date(date).toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase();
+    if (shopId && !shop) throw new AppError('Shop not found', 404);
 
-    // Use shop hours if linked, otherwise fall back to standard 9am-6pm hours
+    // `date` is a calendar day (YYYY-MM-DD). Read the weekday in UTC so the
+    // server's timezone can't shift it to the previous/next day.
+    const parsed = new Date(`${date}T00:00:00Z`);
+    if (isNaN(parsed.getTime())) throw new AppError('Invalid date. Use YYYY-MM-DD', 400);
+    const dayName = DAY_NAMES[parsed.getUTCDay()];
+
+    // The service's own hours (set by the owner on the service form) win; a
+    // shop-linked service falls back to the shop's hours, a standalone one to
+    // Mon-Sat 9am-6pm.
     let dayHours;
     let bookingSettings = {};
+    const custom = service.availabilityHours?.[dayName];
+    const hasCustom = custom && (custom.closed === true || (custom.open && custom.close));
     if (shop) {
-      if (!shop) throw new AppError('Shop not found', 404);
-      dayHours = shop.businessHours?.[dayName];
+      dayHours = hasCustom ? custom : shop.businessHours?.[dayName];
       bookingSettings = shop.bookingSettings || {};
     } else {
-      // Standalone service: use custom availability hours if set, else Mon-Sat 9am-6pm
-      const custom = service.availabilityHours?.[dayName];
-      if (custom?.open && custom?.close) {
+      if (hasCustom) {
         dayHours = custom;
       } else {
         dayHours = dayName === 'sunday'
@@ -367,6 +405,14 @@ class ServiceService {
 
   // Category management
   async getCategories() {
+    // First run on a fresh database (bootstrap not run yet): seed the defaults
+    // once so owners can create services. After that, admin edits are respected.
+    if ((await ServiceCategory.estimatedDocumentCount()) === 0) {
+      await ServiceCategory.insertMany(
+        DEFAULT_SERVICE_CATEGORIES.map((c) => ({ ...c, isActive: true })),
+        { ordered: false }
+      ).catch(() => {}); // concurrent first requests may race on the unique slug
+    }
     return await ServiceCategory.find({ isActive: true }).sort({ name: 1 }).lean();
   }
 
