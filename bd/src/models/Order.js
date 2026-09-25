@@ -196,6 +196,13 @@ const orderSchema = new mongoose.Schema(
       default: 'confirmed',
       index: true,
     },
+    // Where this order's stock stands: held at placement, sold when the shop
+    // accepts, handed back on reject/cancel. Moved only by InventoryService, which
+    // claims each transition atomically. Unset on orders placed before it existed.
+    inventoryState: {
+      type: String,
+      enum: ['reserved', 'committed', 'released', 'restocked'],
+    },
     confirmedAt: Date,
     confirmationNotifiedAt: Date,
     paymentFailedAt: Date,

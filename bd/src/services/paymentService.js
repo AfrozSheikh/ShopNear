@@ -115,13 +115,8 @@ class PaymentService {
       return order;
     }
 
-    const items = order.items.map((item) => ({
-      productId: item.product,
-      quantity: item.quantity,
-    }));
-
     // If a captured payment arrives after the checkout was auto-closed, try to restore the order.
-    await InventoryService.reserveInventory(order.shop, items, session);
+    await InventoryService.reReserveOrderStock(order, order.customer, session);
     order.status = ORDER_STATUS.REQUESTED;
     order.cancellationReason = undefined;
     order.cancelledBy = undefined;
@@ -187,12 +182,7 @@ class PaymentService {
     order.paymentFailureReason = reason;
 
     if (![ORDER_STATUS.CANCELLED, ORDER_STATUS.REJECTED].includes(order.status)) {
-      const items = order.items.map((item) => ({
-        productId: item.product,
-        quantity: item.quantity,
-      }));
-
-      await InventoryService.releaseReservation(order.shop, items, session);
+      await InventoryService.releaseOrderStock(order, actorId || payment.user, session);
       order.status = ORDER_STATUS.CANCELLED;
       order.cancellationReason = reason;
       order.cancelledAt = failedAt;
@@ -581,17 +571,10 @@ class PaymentService {
     order.paymentFailureReason = reason;
 
     if (![ORDER_STATUS.CANCELLED, ORDER_STATUS.REJECTED].includes(order.status)) {
-      const items = order.items.map((item) => ({
-        productId: item.product,
-        quantity: item.quantity,
-      }));
-
-      // Best-effort: Inventory.release throws when reservedQuantity is already below
-      // the order's quantity, which happens for orders whose reservation never took
-      // or was released elsewhere. Freeing stock must not block closing the order —
-      // a stuck order is worse than a stock count that needs a manual recount.
+      // Best-effort: freeing stock must not block closing the order — a stuck order
+      // is worse than a stock count that needs a manual recount.
       try {
-        await InventoryService.releaseReservation(order.shop, items, session);
+        await InventoryService.releaseOrderStock(order, actorId || order.customer, session);
       } catch (releaseError) {
         console.error(
           `[PaymentService] Could not release reservation for order ${order.orderNumber}:`,

@@ -4,7 +4,7 @@ import Product from '../models/Product.js';
 import Shop from '../models/Shop.js';
 import User from '../models/User.js';
 import Payment from '../models/Payment.js';
-import InventoryService from './inventoryService.js';
+import InventoryService, { ORDER_INVENTORY_STATE } from './inventoryService.js';
 import PaymentService from './paymentService.js';
 import CreditAccountService from './creditAccountService.js';
 import InvoiceService from './invoiceService.js';
@@ -101,9 +101,9 @@ class OrderService {
   // rejects the order after the Order document and its stock reservation already
   // exist, and no transaction is available to roll them back for us. Best-effort:
   // the caller is already throwing, so a cleanup failure must not mask the real cause.
-  async discardFailedOnlineOrder(order, shopId, items) {
+  async discardFailedOnlineOrder(order, userId) {
     try {
-      await InventoryService.releaseReservation(shopId, items);
+      await InventoryService.releaseOrderStock(order, userId);
     } catch (releaseError) {
       console.error('[OrderService] Failed to release reservation for discarded order:', releaseError);
     }
@@ -216,30 +216,45 @@ class OrderService {
         );
       }
 
-      await InventoryService.reserveInventory(shopId, items, session);
+      // The id is minted up front so the stock reservation can be tagged with it.
+      const orderId = new mongoose.Types.ObjectId();
+      await InventoryService.reserveForNewOrder(orderId, shopId, items, userId, session);
 
-      const [order] = await Order.create([{
-        customer: userId,
-        shop: shopId,
-        creditAccount: creditAccount?._id,
-        items: orderItems,
-        subtotal,
-        taxTotal,
-        deliveryCharge: effectiveDeliveryCharge,
-        totalAmount,
-        paymentMethod,
-        paymentStatus: PAYMENT_STATUS.PENDING,
-        amountPaid: 0,
-        amountRefunded: 0,
-        amountDue: totalAmount,
-        fulfillmentType: fulfillmentType || FULFILLMENT_TYPE.DELIVERY,
-        orderType: orderType || ORDER_TYPE.SINGLE,
-        deliveryDetails: fulfillmentType === FULFILLMENT_TYPE.PICKUP ? { contactNumber: deliveryDetails?.contactNumber } : deliveryDetails,
-        status: ORDER_STATUS.REQUESTED,
-        checkoutStage: isOnlinePayment ? 'awaiting_payment' : 'confirmed',
-        confirmedAt: isOnlinePayment ? null : new Date(),
-        confirmationNotifiedAt: isOnlinePayment ? null : new Date(),
-      }], { session });
+      let order;
+      try {
+        [order] = await Order.create([{
+          _id: orderId,
+          inventoryState: ORDER_INVENTORY_STATE.RESERVED,
+          customer: userId,
+          shop: shopId,
+          creditAccount: creditAccount?._id,
+          items: orderItems,
+          subtotal,
+          taxTotal,
+          deliveryCharge: effectiveDeliveryCharge,
+          totalAmount,
+          paymentMethod,
+          paymentStatus: PAYMENT_STATUS.PENDING,
+          amountPaid: 0,
+          amountRefunded: 0,
+          amountDue: totalAmount,
+          fulfillmentType: fulfillmentType || FULFILLMENT_TYPE.DELIVERY,
+          orderType: orderType || ORDER_TYPE.SINGLE,
+          deliveryDetails: fulfillmentType === FULFILLMENT_TYPE.PICKUP ? { contactNumber: deliveryDetails?.contactNumber } : deliveryDetails,
+          status: ORDER_STATUS.REQUESTED,
+          checkoutStage: isOnlinePayment ? 'awaiting_payment' : 'confirmed',
+          confirmedAt: isOnlinePayment ? null : new Date(),
+          confirmationNotifiedAt: isOnlinePayment ? null : new Date(),
+        }], { session });
+      } catch (createError) {
+        // Without a transaction the reservation above would outlive the failed insert.
+        if (!session) {
+          await InventoryService.releaseForNewOrder(orderId, shopId, items, userId).catch((releaseError) =>
+            console.error('[OrderService] Failed to release reservation for unsaved order:', releaseError)
+          );
+        }
+        throw createError;
+      }
 
       let payment = null;
       if (paymentMethod === PAYMENT_METHODS.RAZORPAY) {
@@ -251,7 +266,7 @@ class OrderService {
           // stock reservation behind forever: it can never be accepted (no successful
           // payment) and never abandoned (no Payment row to look up). Undo by hand.
           if (!session) {
-            await this.discardFailedOnlineOrder(order, shopId, items);
+            await this.discardFailedOnlineOrder(order, userId);
           }
           throw paymentError;
         }
@@ -489,12 +504,7 @@ class OrderService {
         }
       }
 
-      const items = order.items.map((item) => ({
-        productId: item.product,
-        quantity: item.quantity,
-      }));
-
-      await InventoryService.confirmReservation(shopId, items, session);
+      await InventoryService.commitOrderStock(order, userId, session);
       await order.accept(userId);
 
       await AuditLog.log({
@@ -534,12 +544,7 @@ class OrderService {
         throw new AppError('Order not found or cannot be rejected', 404);
       }
 
-      const items = order.items.map((item) => ({
-        productId: item.product,
-        quantity: item.quantity,
-      }));
-
-      await InventoryService.releaseReservation(shopId, items, session);
+      await InventoryService.releaseOrderStock(order, userId, session);
       await order.reject(userId, reason);
 
       const successfulPayments = await Payment.find({
@@ -667,13 +672,15 @@ class OrderService {
         throw new AppError('Order not found or cannot be cancelled', 404);
       }
 
-      const items = order.items.map((item) => ({
-        productId: item.product,
-        quantity: item.quantity,
-      }));
-
       const previousStatus = order.status;
-      await InventoryService.releaseReservation(order.shop, items, session);
+      if (previousStatus === ORDER_STATUS.REQUESTED) {
+        await InventoryService.releaseOrderStock(order, userId, session);
+      } else if (order.inventoryState === ORDER_INVENTORY_STATE.COMMITTED) {
+        // Already accepted, so the units were taken off the shelf — put them back.
+        await InventoryService.restockOrderStock(order, userId, session);
+      }
+      // An accepted order from before inventoryState existed took its stock on the
+      // legacy path; there is no reliable record of it to return, so it is left as is.
       await order.cancel(userId, reason);
 
       const successfulPayments = await Payment.find({

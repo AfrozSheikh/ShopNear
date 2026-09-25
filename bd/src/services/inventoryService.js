@@ -1,9 +1,94 @@
 import Inventory from '../models/Inventory.js';
 import Product from '../models/Product.js';
 import Shop from '../models/Shop.js';
+import Order from '../models/Order.js';
+import ShopInventory from '../models/inventory/ShopInventory.js';
+import InventoryMovement from '../models/inventory/InventoryMovement.js';
+import productProjectionService from './projections/productProjectionService.js';
 import AppError from '../utils/AppError.js';
 import AuditLog from '../models/AuditLog.js';
+import { INVENTORY_MOVEMENT_TYPES } from '../config/catalogConstants.js';
 import mongoose from 'mongoose';
+
+export const ORDER_INVENTORY_STATE = {
+  RESERVED: 'reserved',
+  COMMITTED: 'committed',
+  RELEASED: 'released',
+  RESTOCKED: 'restocked',
+};
+
+// An order line's stock lives in one of two places. Listings built from the admin
+// catalog are owned by ShopInventory — the collection the owner's dashboard reads
+// and edits — and their legacy Inventory row is only a projection that
+// productProjectionService rewrites from it on every sync, so writing stock there
+// alone is invisible to the owner and gets overwritten. Older hand-made listings
+// have no ShopInventory row and are owned by Inventory directly.
+const STOCK_PATHS = {
+  shopInventory: {
+    stock: 'stock.stockQuantity',
+    reserved: 'stock.reservedQuantity',
+    available: 'stock.availableQuantity',
+  },
+  legacy: {
+    stock: 'quantity',
+    reserved: 'reservedQuantity',
+    available: 'availableQuantity',
+  },
+};
+
+// Pipeline update so the arithmetic happens atomically on the server and each
+// counter floors at zero. Floors matter for release/sale on reservations that
+// drifted (e.g. orders placed before stock moved to ShopInventory): the order must
+// still close even if the held count is lower than expected.
+const buildStockPipeline = (paths, { stockDelta = 0, reservedDelta = 0 }) => [
+  {
+    $set: {
+      [paths.stock]: { $max: [0, { $add: [{ $ifNull: [`$${paths.stock}`, 0] }, stockDelta] }] },
+      [paths.reserved]: { $max: [0, { $add: [{ $ifNull: [`$${paths.reserved}`, 0] }, reservedDelta] }] },
+    },
+  },
+  {
+    $set: {
+      [paths.available]: { $max: [0, { $subtract: [`$${paths.stock}`, `$${paths.reserved}`] }] },
+    },
+  },
+];
+
+const hasAvailable = (paths, quantity) => ({
+  $expr: {
+    $gte: [
+      { $subtract: [{ $ifNull: [`$${paths.stock}`, 0] }, { $ifNull: [`$${paths.reserved}`, 0] }] },
+      quantity,
+    ],
+  },
+});
+
+const toOrderLines = (items = []) =>
+  items.map((item) => {
+    const quantity = Number(item.quantity);
+    if (!Number.isInteger(quantity) || quantity < 1) {
+      throw new AppError(`Invalid quantity for product ${item.productId}`, 400);
+    }
+    return { productId: item.productId, quantity };
+  });
+
+const orderItemsToLines = (items = []) =>
+  items.map((item) => ({ productId: item.product, quantity: item.quantity }));
+
+// How each lifecycle step moves the on-hand and held counters for `q` units.
+const STOCK_CHANGES = {
+  reserve: { movementType: INVENTORY_MOVEMENT_TYPES.RESERVE, deltas: (q) => ({ reservedDelta: q }) },
+  release: { movementType: INVENTORY_MOVEMENT_TYPES.RELEASE, deltas: (q) => ({ reservedDelta: -q }) },
+  sale: { movementType: INVENTORY_MOVEMENT_TYPES.SALE, deltas: (q) => ({ stockDelta: -q, reservedDelta: -q }) },
+  restock: { movementType: INVENTORY_MOVEMENT_TYPES.RETURN, deltas: (q) => ({ stockDelta: q }) },
+};
+
+const MOVEMENT_REASONS = {
+  [INVENTORY_MOVEMENT_TYPES.RESERVE]: 'Reserved for order',
+  [INVENTORY_MOVEMENT_TYPES.RELEASE]: 'Reservation released',
+  [INVENTORY_MOVEMENT_TYPES.SALE]: 'Sold',
+  [INVENTORY_MOVEMENT_TYPES.RETURN]: 'Returned to stock after cancellation',
+};
 
 class InventoryService {
   // Get inventory by shop and product
@@ -242,62 +327,237 @@ class InventoryService {
     }
   }
 
-  // Reserve inventory for order
-  async reserveInventory(shopId, items, session) {
-    const reservedItems = [];
+  // ── Order stock lifecycle ──────────────────────────────────────────────────
+  // Placing an order reserves its stock (available drops, on-hand stays), the
+  // shop accepting it commits the sale (on-hand drops), and rejection,
+  // cancellation or a failed payment hands it back. Each order records where it
+  // stands in `inventoryState`, and every transition is claimed on the Order with
+  // a conditional update first, so a double-clicked accept, a retried webhook or
+  // a cancel racing an accept can never move the same stock twice.
 
-    for (const item of items) {
-      const inventory = await Inventory.findOne({
-        shop: shopId,
-        product: item.productId,
-      }).session(session);
+  // Apply one stock change to a single order line. Returns false when the line has
+  // no stock row (the owner removed the listing since the order was placed).
+  async applyLineChange(shopId, line, change, { orderId, actorId, session, requireAvailable = false }) {
+    const options = { new: true, ...(session ? { session } : {}) };
+    const shopInventoryFilter = { _id: line.productId, shopId };
+    const managedByShopInventory = await ShopInventory.exists(shopInventoryFilter).session(session);
 
-      if (!inventory) {
-        throw new AppError(`Product ${item.productId} not found in inventory`, 400);
+    if (managedByShopInventory) {
+      const paths = STOCK_PATHS.shopInventory;
+      const updated = await ShopInventory.findOneAndUpdate(
+        { ...shopInventoryFilter, ...(requireAvailable ? hasAvailable(paths, line.quantity) : {}) },
+        buildStockPipeline(paths, change.deltas(line.quantity)),
+        options
+      ).lean();
+
+      if (!updated) {
+        throw new AppError(`Insufficient stock for product ${line.productId}`, 400);
       }
 
-      if (!inventory.isAvailable(item.quantity)) {
-        throw new AppError(`Insufficient stock for product ${item.productId}`, 400);
-      }
-
-      await inventory.reserve(item.quantity, session);
-      reservedItems.push({
-        inventory,
-        quantity: item.quantity,
+      await productProjectionService.syncProjectionForInventory(updated._id, {
+        inventoryDoc: updated,
+        session,
       });
+      await this.recordOrderMovement(updated, change, line.quantity, { orderId, actorId, session });
+      return true;
     }
 
-    return reservedItems;
+    const paths = STOCK_PATHS.legacy;
+    const legacyFilter = { shop: shopId, product: line.productId };
+    const updated = await Inventory.findOneAndUpdate(
+      { ...legacyFilter, ...(requireAvailable ? hasAvailable(paths, line.quantity) : {}) },
+      buildStockPipeline(paths, change.deltas(line.quantity)),
+      options
+    ).lean();
+
+    if (updated) {
+      return true;
+    }
+
+    if (requireAvailable) {
+      const exists = await Inventory.exists(legacyFilter).session(session);
+      throw new AppError(
+        exists
+          ? `Insufficient stock for product ${line.productId}`
+          : `Product ${line.productId} not found in inventory`,
+        400
+      );
+    }
+
+    return false;
   }
 
-  // Confirm reserved inventory (after order acceptance)
-  async confirmReservation(shopId, items, session) {
-    for (const item of items) {
-      const inventory = await Inventory.findOne({
-        shop: shopId,
-        product: item.productId,
-      }).session(session);
+  // Movement rows are the owner's stock history; a failed write must not undo a
+  // stock change that already happened.
+  async recordOrderMovement(shopInventory, change, quantity, { orderId, actorId, session }) {
+    if (!actorId) {
+      return;
+    }
 
-      if (!inventory) {
-        throw new AppError(`Inventory not found for product ${item.productId}`, 400);
-      }
+    const afterQuantity = shopInventory.stock?.stockQuantity || 0;
+    const { stockDelta = 0, reservedDelta = 0 } = change.deltas(quantity);
 
-      await inventory.confirmReservation(item.quantity, session);
+    try {
+      await InventoryMovement.create([{
+        shopInventoryId: shopInventory._id,
+        shopId: shopInventory.shopId,
+        masterProductId: shopInventory.masterProductId,
+        type: change.movementType,
+        // Sales and returns move on-hand stock; reserve/release move what is
+        // available to sell, so their delta is the change in availability.
+        quantityDelta: stockDelta || -reservedDelta,
+        beforeQuantity: Math.max(0, afterQuantity - stockDelta),
+        afterQuantity,
+        reason: MOVEMENT_REASONS[change.movementType],
+        orderId,
+        source: 'order',
+        createdBy: actorId,
+      }], session ? { session } : {});
+    } catch (error) {
+      console.error('[InventoryService] Failed to record inventory movement:', error.message);
     }
   }
 
-  // Release reserved inventory (on order rejection/cancellation)
-  async releaseReservation(shopId, items, session) {
-    for (const item of items) {
-      const inventory = await Inventory.findOne({
-        shop: shopId,
-        product: item.productId,
-      }).session(session);
+  // Apply a change to every line. With requireAvailable (reservations) this is
+  // all-or-nothing: lines already reserved are handed back if a later one fails,
+  // because without a transaction nothing else would roll them back.
+  async applyOrderChange(shopId, items, change, context) {
+    const lines = toOrderLines(items);
+    const applied = [];
 
-      if (inventory) {
-        await inventory.release(item.quantity, session);
+    try {
+      for (const line of lines) {
+        const touched = await this.applyLineChange(shopId, line, change, context);
+        if (touched) {
+          applied.push(line);
+        } else {
+          console.warn(
+            `[InventoryService] No stock row for product ${line.productId} in shop ${shopId}; skipped ${change.movementType}`
+          );
+        }
       }
+    } catch (error) {
+      if (context.requireAvailable && applied.length && !context.session) {
+        for (const line of applied) {
+          await this.applyLineChange(shopId, line, STOCK_CHANGES.release, {
+            ...context,
+            requireAvailable: false,
+          }).catch((rollbackError) =>
+            console.error('[InventoryService] Failed to roll back partial reservation:', rollbackError.message)
+          );
+        }
+      }
+      throw error;
     }
+  }
+
+  // Claim `from → to` on the order, run the stock change, and give the claim back
+  // if the change fails. Returns false when a duplicate request already made this
+  // exact transition; throws 409 when the order moved somewhere else meanwhile.
+  async transitionOrder(order, fromStates, toState, change, { actorId, session, requireAvailable = false }) {
+    const sessionOptions = session ? { session } : {};
+    const previousState = order.inventoryState ?? null;
+    const claim = await Order.updateOne(
+      { _id: order._id, inventoryState: { $in: fromStates } },
+      { $set: { inventoryState: toState } },
+      sessionOptions
+    );
+
+    if (claim.modifiedCount !== 1) {
+      const current = await Order.findById(order._id).select('inventoryState').session(session).lean();
+      if (current?.inventoryState === toState) {
+        order.inventoryState = toState;
+        return false;
+      }
+      throw new AppError('This order was updated by another request — refresh and try again', 409);
+    }
+
+    try {
+      await this.applyOrderChange(order.shop, orderItemsToLines(order.items), change, {
+        orderId: order._id,
+        actorId,
+        session,
+        requireAvailable,
+      });
+    } catch (error) {
+      if (!session) {
+        await Order.updateOne(
+          { _id: order._id, inventoryState: toState },
+          previousState ? { $set: { inventoryState: previousState } } : { $unset: { inventoryState: 1 } }
+        ).catch((revertError) =>
+          console.error('[InventoryService] Failed to revert inventory claim:', revertError.message)
+        );
+      }
+      throw error;
+    }
+
+    // Keep the caller's document in step without marking the path dirty, so its
+    // next save does not write a stale value over a concurrent transition.
+    order.inventoryState = toState;
+    order.unmarkModified?.('inventoryState');
+    return true;
+  }
+
+  // Hold stock for a new order. The Order does not exist yet, so the caller
+  // creates it with inventoryState 'reserved' once this succeeds.
+  async reserveForNewOrder(orderId, shopId, items, actorId, session = null) {
+    await this.applyOrderChange(shopId, items, STOCK_CHANGES.reserve, {
+      orderId,
+      actorId,
+      session,
+      requireAvailable: true,
+    });
+  }
+
+  // Hand back stock held for an order that was never created or was discarded.
+  async releaseForNewOrder(orderId, shopId, items, actorId, session = null) {
+    await this.applyOrderChange(shopId, items, STOCK_CHANGES.release, { orderId, actorId, session });
+  }
+
+  // Shop accepted: the held units leave the shelf. Orders placed before
+  // inventoryState existed (null) were reserved at placement too.
+  async commitOrderStock(order, actorId, session = null) {
+    return this.transitionOrder(
+      order,
+      [ORDER_INVENTORY_STATE.RESERVED, null],
+      ORDER_INVENTORY_STATE.COMMITTED,
+      STOCK_CHANGES.sale,
+      { actorId, session }
+    );
+  }
+
+  // Order closed before the shop accepted (rejected, cancelled, payment failed).
+  async releaseOrderStock(order, actorId, session = null) {
+    return this.transitionOrder(
+      order,
+      [ORDER_INVENTORY_STATE.RESERVED, null],
+      ORDER_INVENTORY_STATE.RELEASED,
+      STOCK_CHANGES.release,
+      { actorId, session }
+    );
+  }
+
+  // Order cancelled after the shop accepted: the sold units go back on the shelf.
+  async restockOrderStock(order, actorId, session = null) {
+    return this.transitionOrder(
+      order,
+      [ORDER_INVENTORY_STATE.COMMITTED],
+      ORDER_INVENTORY_STATE.RESTOCKED,
+      STOCK_CHANGES.restock,
+      { actorId, session }
+    );
+  }
+
+  // A captured payment revived an order that had been closed as unpaid. Stock must
+  // be genuinely available again, or the order cannot be restored.
+  async reReserveOrderStock(order, actorId, session = null) {
+    return this.transitionOrder(
+      order,
+      [ORDER_INVENTORY_STATE.RELEASED, null],
+      ORDER_INVENTORY_STATE.RESERVED,
+      STOCK_CHANGES.reserve,
+      { actorId, session, requireAvailable: true }
+    );
   }
 
   // Get low stock alerts
