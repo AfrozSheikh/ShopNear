@@ -1,8 +1,7 @@
-import sharp from 'sharp';
 import catchAsync from '../utils/catchAsync.js';
 import AppError from '../utils/AppError.js';
 import ServiceService from '../services/serviceService.js';
-import { processImage, imageToBase64 } from '../middleware/upload.js';
+import { processImageAsJpeg, imageToBase64 } from '../middleware/upload.js';
 import { sanitizeObject } from '../utils/validators.js';
 import Service from '../models/Service.js';
 import Shop from '../models/Shop.js';
@@ -10,30 +9,14 @@ import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, SERVICE_STATUS } from '../config/cons
 
 // Services store images inline (base64) in the document, so every image is
 // forced to a resized JPEG and the total is capped well under MongoDB's 16 MB
-// document limit. processImage passes SVG/animated/undecodable files through
-// untouched; those get one more attempt as a flat JPEG, else a clear 400.
+// document limit.
 const MAX_TOTAL_IMAGE_BASE64 = 12 * 1024 * 1024;
-
-async function toServiceJpeg(file) {
-  const processed = await processImage(file, { width: 800, height: 600, format: 'jpeg', quality: 80 });
-  if (processed.mimetype === 'image/jpeg') return processed;
-  try {
-    const buffer = await sharp(file.buffer, { failOn: 'none', animated: false })
-      .resize(800, 600, { fit: 'inside', withoutEnlargement: true })
-      .flatten({ background: '#ffffff' })
-      .jpeg({ quality: 80, mozjpeg: true })
-      .toBuffer();
-    return { buffer, mimetype: 'image/jpeg' };
-  } catch {
-    throw new AppError(`Unsupported image format for "${file.originalname}". Please upload JPG, PNG or WEBP.`, 400);
-  }
-}
 
 async function processUploadedImages(files) {
   const images = [];
   let totalSize = 0;
   for (const file of files) {
-    const img = await toServiceJpeg(file);
+    const img = await processImageAsJpeg(file, { width: 800, height: 600, quality: 80 });
     const url = imageToBase64(img.buffer, img.mimetype);
     totalSize += url.length;
     if (totalSize > MAX_TOTAL_IMAGE_BASE64) {

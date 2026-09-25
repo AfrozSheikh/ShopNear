@@ -48,6 +48,9 @@ const emptyForm = {
   galleryFiles: [],
 };
 
+// Matches the server's upload limit for the gallery field.
+const MAX_GALLERY_FILES = 5;
+
 const appendIfDefined = (formData, key, value) => {
   if (value === undefined || value === null) {
     return;
@@ -254,8 +257,13 @@ const MasterProductManager = () => {
     if (Number.isNaN(unitValue) || unitValue <= 0) {
       nextErrors.unitValue = 'Unit value must be greater than 0';
     }
-    if (Number.isNaN(defaultPrice) || defaultPrice < 0) {
+    if (String(form.defaultPrice).trim() === '') {
+      nextErrors.defaultPrice = 'Default price is required';
+    } else if (Number.isNaN(defaultPrice) || defaultPrice < 0) {
       nextErrors.defaultPrice = 'Default price must be 0 or more';
+    }
+    if (form.galleryFiles.length > MAX_GALLERY_FILES) {
+      nextErrors.galleryFiles = `Upload at most ${MAX_GALLERY_FILES} gallery images`;
     }
     if (mrp !== null && (Number.isNaN(mrp) || mrp < defaultPrice)) {
       nextErrors.mrp = 'MRP cannot be less than default price';
@@ -272,7 +280,13 @@ const MasterProductManager = () => {
     }
 
     setErrors(nextErrors);
-    return Object.keys(nextErrors).length === 0;
+    const firstError = Object.values(nextErrors)[0];
+    if (firstError) {
+      // The form scrolls inside the modal, so an inline error can be out of
+      // view — always say why nothing was saved.
+      toast.error(firstError);
+    }
+    return !firstError;
   };
 
   const buildPayload = () => {
@@ -801,6 +815,11 @@ const MasterProductManager = () => {
                     ))}
                   </select>
                   {errors.categoryId && <p className="mt-2 text-xs font-semibold text-red-600">{errors.categoryId}</p>}
+                  {!lookupsLoading && categoryOptions.length === 0 && (
+                    <p className="mt-2 text-xs font-semibold text-amber-700">
+                      No active categories yet. Create one in the Categories tab first.
+                    </p>
+                  )}
                 </div>
 
                 <div>
@@ -819,6 +838,11 @@ const MasterProductManager = () => {
                     ))}
                   </select>
                   {errors.subcategoryId && <p className="mt-2 text-xs font-semibold text-red-600">{errors.subcategoryId}</p>}
+                  {!lookupsLoading && form.categoryId && filteredFormSubcategories.length === 0 && (
+                    <p className="mt-2 text-xs font-semibold text-amber-700">
+                      This category has no active subcategories. Add one in the Subcategories tab.
+                    </p>
+                  )}
                 </div>
 
                 {/* <div>
@@ -1075,9 +1099,22 @@ const MasterProductManager = () => {
                     type="file"
                     accept="image/*"
                     multiple
-                    onChange={(event) => handleFieldChange('galleryFiles', Array.from(event.target.files || []))}
+                    onChange={(event) => {
+                      const files = Array.from(event.target.files || []);
+                      if (files.length > MAX_GALLERY_FILES) {
+                        toast.error(`Upload at most ${MAX_GALLERY_FILES} gallery images`);
+                        event.target.value = '';
+                        handleFieldChange('galleryFiles', []);
+                        return;
+                      }
+                      handleFieldChange('galleryFiles', files);
+                    }}
                     className="mt-2 block w-full cursor-pointer rounded-2xl border border-secondary-200 bg-white px-4 py-3 text-sm text-secondary-900 shadow-sm outline-none transition file:mr-4 file:rounded-xl file:border-0 file:bg-primary-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-primary-700"
                   />
+                  <p className="mt-2 text-xs text-secondary-500">
+                    Up to {MAX_GALLERY_FILES} images · JPG, PNG or WEBP · max 5 MB each
+                  </p>
+                  {errors.galleryFiles && <p className="mt-2 text-xs font-semibold text-red-600">{errors.galleryFiles}</p>}
                 </div>
               </div>
 

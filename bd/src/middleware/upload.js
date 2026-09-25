@@ -129,6 +129,28 @@ export const processImage = async (file, options = {}) => {
   }
 };
 
+// Like processImage, but always returns a JPEG. Used where images are stored
+// inline (base64) in a document, so SVG/animated/undecodable files can't be
+// stored raw. Formats sharp can't read at all (e.g. HEIC without HEIF support)
+// get a clear 400 instead of being saved in a form browsers can't display.
+export const processImageAsJpeg = async (file, { width = 800, height = 800, quality = 80 } = {}) => {
+  const processed = await processImage(file, { width, height, format: 'jpeg', quality });
+  if (processed.mimetype === 'image/jpeg') return processed;
+  try {
+    const buffer = await sharp(file.buffer, { failOn: 'none', animated: false })
+      .resize(width, height, { fit: 'inside', withoutEnlargement: true })
+      .flatten({ background: '#ffffff' })
+      .jpeg({ quality, mozjpeg: true })
+      .toBuffer();
+    return { buffer, size: buffer.length, mimetype: 'image/jpeg', width: null, height: null };
+  } catch {
+    throw new AppError(
+      `Unsupported image format for "${file.originalname}". Please upload JPG, PNG or WEBP.`,
+      400
+    );
+  }
+};
+
 // Upload multiple images
 export const uploadMultiple = upload.array('images', 5); // Max 5 images
 

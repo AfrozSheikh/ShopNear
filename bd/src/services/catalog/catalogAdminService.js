@@ -121,6 +121,39 @@ const buildPaginationResult = (page, limit, total) => ({
   pages: Math.ceil(total / limit) || 1,
 });
 
+const isBlankNumber = (value) =>
+  value === undefined ||
+  value === null ||
+  value === '' ||
+  value === 'null' ||
+  (typeof value === 'number' && Number.isNaN(value));
+
+// Form/multipart bodies send numbers as strings, and a left-blank optional
+// field arrives as '' (or NaN after express-validator's toFloat). Convert the
+// numeric master-product fields once so '' never reaches a price comparison or
+// gets saved as NaN. A blank field is dropped; `blankNumericFields` reports
+// which ones were sent blank so update can treat a cleared MRP as "same as
+// default price", exactly like create does.
+const MASTER_PRODUCT_NUMERIC_FIELDS = ['defaultPrice', 'mrp', 'unitValue'];
+const normalizeMasterProductNumbers = (payload = {}) => {
+  const normalized = { ...payload };
+  const blankNumericFields = new Set();
+  for (const field of MASTER_PRODUCT_NUMERIC_FIELDS) {
+    if (!hasOwn(normalized, field)) continue;
+    if (isBlankNumber(normalized[field])) {
+      blankNumericFields.add(field);
+      delete normalized[field];
+      continue;
+    }
+    const numeric = Number(normalized[field]);
+    if (Number.isNaN(numeric)) {
+      throw new AppError(`${field} must be a number`, 400);
+    }
+    normalized[field] = numeric;
+  }
+  return { normalized, blankNumericFields };
+};
+
 const assertPriceRange = (defaultPrice, mrp) => {
   if (mrp !== undefined && mrp !== null && mrp < defaultPrice) {
     throw new AppError('MRP cannot be less than default price', 400);
@@ -1292,7 +1325,15 @@ class CatalogAdminService {
     };
   }
 
-  async createMasterProduct(payload, user) {
+  async createMasterProduct(rawPayload, user) {
+    const { normalized: payload } = normalizeMasterProductNumbers(rawPayload);
+    if (payload.defaultPrice === undefined) {
+      throw new AppError('Default price is required', 400);
+    }
+    if (payload.unitValue === undefined) {
+      throw new AppError('Unit value is required', 400);
+    }
+
     const category = await CatalogCategory.findOne({
       _id: payload.categoryId,
       isActive: true,
@@ -1451,7 +1492,9 @@ class CatalogAdminService {
     return product;
   }
 
-  async updateMasterProduct(productId, payload, user) {
+  async updateMasterProduct(productId, rawPayload, user) {
+    const { normalized: payload, blankNumericFields } =
+      normalizeMasterProductNumbers(rawPayload);
     const product = await MasterProduct.findById(productId);
     if (!product) {
       throw new AppError('Master product not found', 404);
@@ -1559,15 +1602,20 @@ class CatalogAdminService {
       };
     }
 
+    const mrpCleared = blankNumericFields.has('mrp');
     if (
       payload.defaultPrice !== undefined ||
       payload.currency ||
       payload.taxInclusive !== undefined ||
-      payload.mrp !== undefined
+      payload.mrp !== undefined ||
+      mrpCleared
     ) {
       const nextDefaultPrice =
         payload.defaultPrice ?? product.pricing.defaultPrice;
-      const nextMrp = payload.mrp ?? product.pricing.mrp;
+      // A cleared MRP means "same as the default price" (as on create).
+      const nextMrp = mrpCleared
+        ? nextDefaultPrice
+        : payload.mrp ?? product.pricing.mrp;
       assertPriceRange(nextDefaultPrice, nextMrp);
 
       product.pricing = {

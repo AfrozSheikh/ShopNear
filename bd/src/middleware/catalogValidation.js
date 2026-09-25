@@ -376,8 +376,11 @@ export const masterProductCreateValidation = [
     .withMessage('unitValue must be greater than 0'),
   body('unitValue').toFloat(),
   body('defaultPrice')
+    .notEmpty()
+    .withMessage('Default price is required')
+    .bail()
     .isFloat({ min: 0 })
-    .withMessage('defaultPrice cannot be negative'),
+    .withMessage('Default price must be 0 or more'),
   body('defaultPrice').toFloat(),
   body('currency')
     .optional({ checkFalsy: true })
@@ -393,7 +396,7 @@ export const masterProductCreateValidation = [
     .optional({ nullable: true, checkFalsy: true })
     .isFloat({ min: 0 })
     .withMessage('MRP cannot be negative'),
-  body('mrp').optional().toFloat(),
+  body('mrp').optional({ nullable: true, checkFalsy: true }).toFloat(),
   body('barcode')
     .optional({ checkFalsy: true })
     .trim()
