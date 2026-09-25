@@ -54,7 +54,7 @@ function ProductDetails() {
       toast.error('This product is out of stock');
       return;
     }
-    addToCart(product, product.shop, shop?.name, quantity);
+    if (addToCart(product, product.shop, shop?.name, quantity) === false) return;
     toast.success(`${product.name} added to cart`);
   };
 
@@ -72,7 +72,7 @@ function ProductDetails() {
       toast.error('This product is out of stock');
       return;
     }
-    addToCart(product, product.shop, shop?.name, quantity);
+    if (addToCart(product, product.shop, shop?.name, quantity) === false) return;
     navigate('/cart');
   };
 

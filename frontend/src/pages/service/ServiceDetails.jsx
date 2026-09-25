@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
+import { DemoNoticeBanner } from '../../components/demo/DemoBadge';
+import { isDemoItem, showDemoNotice } from '../../demo/demoNotice';
 import { motion } from 'framer-motion';
 import {
   ChevronLeftIcon,
@@ -112,6 +114,7 @@ const ServiceDetails = () => {
   };
 
   const handleBook = () => {
+    if (isDemoItem(service)) { showDemoNotice(); return; }
     if (!requireCustomer('Please login to book')) return;
     if (service.shop?._id) {
       navigate(`/book/${service.shop._id}/${service._id}`);
@@ -171,7 +174,7 @@ const ServiceDetails = () => {
   // Address — service's own address takes priority
   const displayAddress = service.address || shop?.address || null;
   const isPublicService = service.isActive !== false && service.status === 'approved'
-    && (!shop || (shop.status === 'approved' && shop.isActive !== false));
+    && (!shop || (shop.status === 'approved' && shop.isActive !== false)) && !isDemoItem(service);
   const serviceCity = displayAddress?.city;
 
   return (
@@ -194,6 +197,7 @@ const ServiceDetails = () => {
           ]),
         ] : undefined}
       />
+      <DemoNoticeBanner item={service} />
       <div className="container-custom py-8">
 
         {/* Back */}

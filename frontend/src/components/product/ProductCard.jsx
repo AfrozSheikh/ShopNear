@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ShoppingCartIcon } from '@heroicons/react/24/outline';
 import Rating from '../ui/Rating';
+import DemoBadge from '../demo/DemoBadge';
 import { formatCurrency } from '../../utils/helpers';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
@@ -65,6 +66,7 @@ const ProductCard = ({ product, badge, deliveryText, onAddToCart, size = 'defaul
             {badge}
           </span>
         )}
+        <DemoBadge item={product} />
         {!p.isInStock && (
           <div className="absolute inset-0 bg-white/70 flex items-center justify-center">
             <span className="bg-secondary-900 text-white text-[10px] font-bold px-2.5 py-1 rounded-full">Out of Stock</span>

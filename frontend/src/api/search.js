@@ -33,8 +33,8 @@ export const searchApi = {
       ...res,
       data: {
         ...data,
-        shops: [...shops, ...(data.shops || [])],
-        products: [...products, ...(data.products || [])],
+        shops: [...(data.shops || []), ...shops],
+        products: [...(data.products || []), ...products],
         totalShops: (data.totalShops || 0) + shops.length,
         totalProducts: (data.totalProducts || 0) + products.length,
       },

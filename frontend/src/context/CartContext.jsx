@@ -1,6 +1,7 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { ORDER_TYPE } from '../utils/constants';
+import { isDemoItem, showDemoNotice } from '../demo/demoNotice';
 
 const CartContext = createContext();
 
@@ -14,17 +15,25 @@ export const useCart = () => {
 
 export const CartProvider = ({ children }) => {
   const [cart, setCart] = useState(() => {
+    const empty = { items: [], shopId: null, shopName: null, orderType: ORDER_TYPE.SINGLE, total: 0 };
     const savedCart = localStorage.getItem('cart');
-    return savedCart
-      ? JSON.parse(savedCart)
-      : { items: [], shopId: null, shopName: null, orderType: ORDER_TYPE.SINGLE, total: 0 };
+    if (!savedCart) return empty;
+    const parsed = JSON.parse(savedCart);
+    // Sample listings can't be ordered; drop any saved before that was enforced.
+    return isDemoItem(parsed?.shopId) ? empty : parsed;
   });
 
   useEffect(() => {
     localStorage.setItem('cart', JSON.stringify(cart));
   }, [cart]);
 
+  // Returns false when the item can't be added (currently: sample listings),
+  // so callers can skip their success message or redirect.
   const addToCart = (product, shopId, shopName = null, quantity = 1) => {
+    if (isDemoItem(product) || isDemoItem(shopId)) {
+      showDemoNotice();
+      return false;
+    }
     setCart(prev => {
       // Prevent mixing shops or mixing list/single orders
       if (prev.shopId && prev.shopId !== shopId) {
@@ -65,6 +74,7 @@ export const CartProvider = ({ children }) => {
         total: calculateTotal(newItems),
       };
     });
+    return true;
   };
 
   /**
@@ -72,6 +82,10 @@ export const CartProvider = ({ children }) => {
    * selectedItems = [{ product, quantity }]
    */
   const addListToCart = (shopId, shopName, selectedItems) => {
+    if (isDemoItem(shopId)) {
+      showDemoNotice();
+      return false;
+    }
     if (!selectedItems || selectedItems.length === 0) {
       toast.error('Please select at least one item');
       return false;

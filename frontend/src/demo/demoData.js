@@ -529,19 +529,22 @@ export const getDemoProductById = (id) => {
   return raw ? buildProduct(raw) : null;
 };
 
-// Merge demo items into a paginated list response (only on page 1).
+// Merge demo items into a paginated list response. They go after the real ones,
+// and only on the last page of real results, so that under "load more" every
+// genuine shop, product and service is listed before any sample.
 export const mergeList = (res, key, demoItems, params = {}) => {
   const data = res?.data || {};
   const real = data[key] || [];
-  const firstPage = !params.page || Number(params.page) === 1;
-  const extra = firstPage ? demoItems : [];
   const pagination = data.pagination || { page: 1, pages: 1, total: real.length };
+  const currentPage = Number(params.page) || 1;
+  const isLastRealPage = currentPage >= (Number(pagination.pages) || 1);
+  const extra = isLastRealPage ? demoItems : [];
   return {
     ...res,
     success: true,
     data: {
       ...data,
-      [key]: [...extra, ...real],
+      [key]: [...real, ...extra], // real listings first; samples always trail
       pagination: { ...pagination, total: (pagination.total || 0) + demoItems.length },
     },
   };

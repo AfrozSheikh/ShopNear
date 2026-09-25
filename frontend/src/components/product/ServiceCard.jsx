@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ClockIcon } from '@heroicons/react/24/outline';
 import Rating from '../ui/Rating';
+import DemoBadge from '../demo/DemoBadge';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
 
@@ -35,6 +36,7 @@ const ServiceCard = ({ service, meta, size = 'default' }) => {
             {meta?.Icon && <meta.Icon size={40} />}
           </div>
         )}
+        <DemoBadge item={service} />
       </div>
 
       <div className="p-3 flex flex-col flex-1 gap-1">

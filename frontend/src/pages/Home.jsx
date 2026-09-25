@@ -1,5 +1,7 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import DemoBadge from '../components/demo/DemoBadge';
+import { isDemoItem, showDemoNotice } from '../demo/demoNotice';
 import { motion, useInView } from 'framer-motion';
 import {
   MapPinIcon, ArrowRightIcon, BuildingStorefrontIcon,
@@ -288,7 +290,7 @@ export default function Home() {
         id: `shop_${shop._id}`,
         title: shop.name,
         subtitle: shop.description || `Explore quality products and check live stock nearby.`,
-        tag: catLabel || 'Partner Shop',
+        tag: isDemoItem(shop) ? `Sample · ${catLabel || 'Shop'}` : (catLabel || 'Partner Shop'),
         cta: 'Visit Shop',
         link: `/shops/${shop._id}`,
         image: shop.images?.[0]?.url || '',
@@ -303,7 +305,7 @@ export default function Home() {
         id: `service_${service._id}`,
         title: service.name,
         subtitle: service.description || `Book a slot for ${service.name}. Base price at only ₹${service.basePrice}.`,
-        tag: meta.label || 'Professional Service',
+        tag: isDemoItem(service) ? `Sample · ${meta.label || 'Service'}` : (meta.label || 'Professional Service'),
         cta: 'Book Now',
         link: `/services/${service._id}`,
         image: service.images?.[0]?.url || '',
@@ -347,8 +349,9 @@ export default function Home() {
   }, [allShops]);
 
   const handleAddToCart = (product) => {
+    if (isDemoItem(product)) { showDemoNotice(); return; }
     if (!requireCustomer('Please login to add items to your cart')) return;
-    addToCart(product, product.shop?._id || product.shop);
+    if (addToCart(product, product.shop?._id || product.shop) === false) return;
     toast.success(`${product.name} added to cart!`);
   };
 
@@ -569,6 +572,7 @@ export default function Home() {
                       </div>
                     )}
 
+                    <DemoBadge item={shop} />
                     {/* Rating Badge */}
                     {shop.rating > 0 && (
                       <span className={`absolute bottom-2 left-2.5 px-2 py-0.5 rounded-lg flex items-center gap-0.5 border text-[10px] font-black ${

@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useRef, useMemo, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import DemoBadge from '../../components/demo/DemoBadge';
 import { StaticPageSeo } from '../../components/seo/Seo';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
 import {
@@ -219,6 +220,7 @@ const BannerSlider = ({ shops, navigate }) => {
                         <span className="inline-block bg-white/15 backdrop-blur-md text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full mb-2 border border-white/20 uppercase tracking-wide">
                           {getCategoryLabel(shop.businessCategory)}
                         </span>
+                        <DemoBadge item={shop} className="inline-block ml-2 mb-2 align-middle" />
                         <h2 className="text-white font-extrabold text-lg md:text-2xl leading-tight drop-shadow-sm">{shop.name}</h2>
                         <p className="text-white/70 text-xs flex items-center gap-1 mt-1.5">
                           <MapPinIcon className="h-3 w-3 flex-shrink-0" />
@@ -293,6 +295,7 @@ const CompactShopCard = ({ shop }) => (
         onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+      <DemoBadge item={shop} />
       {shop.distance != null && (
         <span className="absolute top-2 right-2 bg-white/90 backdrop-blur-sm text-secondary-700 text-[10px] font-bold px-1.5 py-0.5 rounded-full flex items-center gap-0.5 shadow-sm">
           <MapPinIcon className="h-2.5 w-2.5 text-primary-500" />{shop.distance} km

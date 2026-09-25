@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { isDemoItem, showDemoNotice } from '../../demo/demoNotice';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   CalendarDaysIcon,
@@ -113,6 +114,8 @@ const BookingFlow = () => {
   const pincodeValid = !address.pincode.trim() || /^[1-9][0-9]{5}$/.test(address.pincode.trim());
 
   const handleBook = async () => {
+    // Reached directly by URL: sample services can't be booked.
+    if (isDemoItem(serviceId) || isDemoItem(shopId)) { showDemoNotice(); return; }
     if (!phoneValid) { toast.error('Please enter a valid phone number'); return; }
     if (!addressValid) { toast.error('Please enter the street and city where the service is needed'); return; }
     if (!pincodeValid) { toast.error('Please enter a valid 6-digit pincode'); return; }

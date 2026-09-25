@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, Link, useNavigate } from 'react-router-dom';
+import DemoBadge from '../../components/demo/DemoBadge';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   MagnifyingGlassIcon,
@@ -660,6 +661,7 @@ const SearchResults = () => {
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                           onError={(e) => { e.target.onerror = null; e.target.src = SHOP_PLACEHOLDER; }}
                         />
+                        <DemoBadge item={shop} className="absolute bottom-3 right-3" />
                         {fmtDistance(shop.distance) && (
                           <span className="absolute top-3 right-3 bg-white/95 px-2.5 py-1 rounded-full text-xs font-semibold text-secondary-700 shadow-sm flex items-center gap-1">
                             <MapPinIcon className="h-3 w-3 text-primary-500" /> {fmtDistance(shop.distance)}
@@ -972,7 +974,7 @@ const MobileSearchResults = ({
                     onError={(e) => { e.target.onerror = null; e.target.src = SHOP_PLACEHOLDER; }}
                   />
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-extrabold text-secondary-900 truncate">{shop.name}</p>
+                    <p className="text-sm font-extrabold text-secondary-900 truncate">{shop.name} <DemoBadge item={shop} className="inline-block align-middle" /></p>
                     <div className="flex items-center gap-1.5 mt-0.5">
                       {shop.rating > 0 && (
                         <span className="text-[11px] text-amber-600 font-bold flex items-center gap-0.5">
@@ -1035,7 +1037,7 @@ const MobileSearchResults = ({
                     onError={(e) => { e.target.onerror = null; e.target.src = PRODUCT_PLACEHOLDER; }}
                   />
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-extrabold text-secondary-900 truncate">{product.name}</p>
+                    <p className="text-sm font-extrabold text-secondary-900 truncate">{product.name} <DemoBadge item={product} className="inline-block align-middle" /></p>
                     <p className="text-[11px] text-secondary-500 truncate">{product.shopName || product.shop?.name}</p>
                     <div className="flex items-baseline gap-2 mt-1">
                       <span className="text-sm font-extrabold text-primary-600">

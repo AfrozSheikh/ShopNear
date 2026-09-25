@@ -79,8 +79,8 @@ export const productsApi = {
       ...res,
       data: {
         ...data,
-        area: data.area?.length ? [...demo, ...data.area] : data.area || [],
-        platform: [...demo, ...(data.platform || [])],
+        area: data.area?.length ? [...data.area, ...demo] : data.area || [],
+        platform: [...(data.platform || []), ...demo],
       },
     };
   },

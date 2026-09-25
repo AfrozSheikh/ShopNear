@@ -1,5 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
+import { DemoNoticeBanner } from '../../components/demo/DemoBadge';
+import DemoBadge from '../../components/demo/DemoBadge';
+import { isDemoItem, showDemoNotice } from '../../demo/demoNotice';
 import Seo from '../../components/seo/Seo';
 import { breadcrumbSchema, localBusinessSchema, ogImage } from '../../seo/schema';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -171,18 +174,21 @@ const ShopDetails = () => {
   };
 
   const handleAddToCart = (product) => {
+    if (isDemoItem(id)) { showDemoNotice(); return; }
     if (!requireCustomer('Please login to add items to cart')) return;
-    addToCart(product, id, shop?.name);
+    if (addToCart(product, id, shop?.name) === false) return;
     toast.success('Added to cart!');
   };
 
   const handleBuyNow = (product) => {
+    if (isDemoItem(id)) { showDemoNotice(); return; }
     if (!requireCustomer('Please login to buy')) return;
-    addToCart(product, id, shop?.name);
+    if (addToCart(product, id, shop?.name) === false) return;
     navigate('/cart');
   };
 
   const handleOpenListModal = () => {
+    if (isDemoItem(id)) { showDemoNotice(); return; }
     if (!requireCustomer('Please login to create a list order')) return;
     if (products.filter(p => p.isInStock !== false).length === 0) {
       toast.error('No products available in this shop');
@@ -200,6 +206,7 @@ const ShopDetails = () => {
   };
 
   const handleBookService = (serviceId) => {
+    if (isDemoItem(id)) { showDemoNotice(); return; }
     if (!requireCustomer('Please login to book a service')) return;
     navigate(`/book/${shop._id}/${serviceId}`);
   };
@@ -270,7 +277,7 @@ const ShopDetails = () => {
   const categoryLabel = BUSINESS_CATEGORIES.find(c => c.value === shop.businessCategory)?.label || shop.businessCategory;
   const city = shop.address?.city;
   // Only verified, live shops belong in search results.
-  const isPublicShop = shop.status === 'approved' && shop.isActive !== false;
+  const isPublicShop = shop.status === 'approved' && shop.isActive !== false && !isDemoItem(shop);
 
   return (
     <div className="min-h-screen bg-secondary-50">
@@ -292,6 +299,7 @@ const ShopDetails = () => {
           ]),
         ] : undefined}
       />
+      <DemoNoticeBanner item={shop} />
 
       {/* ── Sticky Back Bar ── */}
       <div className="bg-white/95 backdrop-blur-md border-b sticky top-16 z-30 shadow-sm w-full">
@@ -600,6 +608,7 @@ const ShopDetails = () => {
                               className="w-full h-32 sm:h-36 object-cover group-hover:scale-105 transition-transform duration-500"
                               onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
                             />
+                            <DemoBadge item={product} />
                             {!product.isInStock && (
                               <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
                                 <span className="text-white text-xs font-bold px-3 py-1 bg-black/60 rounded-full">Out of Stock</span>

@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
+import { DemoNoticeBanner } from '../../components/demo/DemoBadge';
+import { isDemoItem, showDemoNotice } from '../../demo/demoNotice';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ChevronLeftIcon,
@@ -93,22 +95,24 @@ const ProductDetails = () => {
   };
 
   const handleAddToCart = () => {
+    if (isDemoItem(product)) { showDemoNotice(); return; }
     if (!requireCustomer('Please login to add items to cart')) return;
     if (!product.isInStock) {
       toast.error('Product is out of stock');
       return;
     }
-    addToCart({ ...product, price: product.price }, product.shop, quantity);
+    if (addToCart({ ...product, price: product.price }, product.shop, quantity) === false) return;
     toast.success(`${quantity} item${quantity > 1 ? 's' : ''} added to cart!`);
   };
 
   const handleBuyNow = () => {
+    if (isDemoItem(product)) { showDemoNotice(); return; }
     if (!requireCustomer('Please login to buy')) return;
     if (!product.isInStock) {
       toast.error('Product is out of stock');
       return;
     }
-    addToCart({ ...product, price: product.price }, product.shop, quantity);
+    if (addToCart({ ...product, price: product.price }, product.shop, quantity) === false) return;
     navigate('/cart');
   };
 
@@ -161,7 +165,8 @@ const ProductDetails = () => {
     ? Math.round(((product.mrp - product.price) / product.mrp) * 100)
     : 0;
   const isLowStock = product.isInStock && product.availableQuantity <= (product.lowStockThreshold || 5);
-  const isPublicProduct = product.isActive !== false && shop.status === 'approved' && shop.isActive !== false;
+  const isPublicProduct = product.isActive !== false && shop.status === 'approved' && shop.isActive !== false
+    && !isDemoItem(product);
 
   return (
     <>
@@ -184,6 +189,7 @@ const ProductDetails = () => {
         ]),
       ] : undefined}
     />
+    <DemoNoticeBanner item={product} />
     {/* ═══════════════════════════════════════════════════════════
         MOBILE PRODUCT DETAILS — clean layout
         ═══════════════════════════════════════════════════════════ */}
