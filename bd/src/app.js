@@ -15,6 +15,9 @@ import errorHandler from './middleware/errorHandler.js';
 import AppError from './utils/AppError.js';
 import logger from './utils/logger.js';
 import rateLimiters from './middleware/rateLimiter.js';
+import inlineMedia from './middleware/inlineMedia.js';
+import { getMediaFile } from './controllers/mediaController.js';
+import { MEDIA_PATH } from './services/mediaService.js';
 
 dotenv.config();
 
@@ -79,6 +82,12 @@ app.use(
   })
 );
 
+// Uploaded images by content hash (see services/mediaService.js). Registered
+// before the noindex header below so product and shop photos stay eligible for
+// image search and rich results, and outside /api so the API rate limiter does
+// not throttle a page that loads dozens of thumbnails.
+app.get(`${MEDIA_PATH}/:file`, getMediaFile);
+
 // This host serves the API, not the website: keep its responses out of search
 // results. Sitemaps are proxied to www.buyntra.in, where crawlers read them.
 app.use((req, res, next) => {
@@ -104,6 +113,9 @@ app.use('/api/v1/orders', rateLimiters.order);
 app.use('/api/v1/admin', rateLimiters.admin);
 app.use('/api/v1', rateLimiters.api);
 app.use('/api/v2', rateLimiters.api);
+
+// Send inline base64 images as cacheable /media URLs instead of inside the JSON.
+app.use('/api', inlineMedia);
 
 // API routes
 app.use('/api/v1', routes);
