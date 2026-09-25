@@ -1,8 +1,24 @@
 {
   "rewrites": [
     {
+      "source": "/sitemap.xml",
+      "destination": "https://shopnear-bd.kodeneurons.in/api/v1/seo/sitemap.xml"
+    },
+    {
+      "source": "/sitemaps/:file",
+      "destination": "https://shopnear-bd.kodeneurons.in/api/v1/seo/sitemaps/:file"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
     }
   ]
 }

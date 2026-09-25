@@ -26,6 +26,12 @@ import toast from 'react-hot-toast';
 import { BUSINESS_CATEGORIES, HOMEPAGE_CATEGORY_GROUPS } from '../utils/constants';
 import ProductCard from '../components/product/ProductCard';
 import ServiceCard from '../components/product/ServiceCard';
+import Seo from '../components/seo/Seo';
+import { STATIC_PAGES } from '../seo/config';
+import { organizationSchema, websiteSchema } from '../seo/schema';
+
+// A real <a href> so crawlers can follow cards to shop pages.
+const MotionLink = motion.create(Link);
 
 /* ─── Helpers ───────────────────────────────────────────────────── */
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
@@ -396,8 +402,13 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-slate-50/50 pb-12">
-      {/* ─── HOME PAGE MAIN SECTIONS ───────────────────────────────── */}
-      <main className="container-custom mt-6 space-y-5 sm:space-y-8">
+      <Seo
+        title={STATIC_PAGES['/'].title}
+        description={STATIC_PAGES['/'].description}
+        jsonLd={[organizationSchema(), websiteSchema()]}
+      />
+      {/* ─── HOME PAGE MAIN SECTIONS (Layout already provides <main>) ── */}
+      <div className="container-custom mt-6 space-y-5 sm:space-y-8">
 
         {/* ─── SECTION 1: CATEGORIES ROW ───────────────────────────── */}
         <section>
@@ -450,25 +461,29 @@ export default function Home() {
 
           {/* Left Text Content */}
           <div className="relative z-10 p-4 sm:p-6 sm:p-8 md:p-12 text-left flex-1">
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white leading-tight">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white leading-tight">
               Everything<br />Near You.
-            </h2>
+              <span className="sr-only"> Shops, products and services from stores around you on Buyntra</span>
+            </h1>
             <p className="text-white/90 font-semibold mt-3 text-sm sm:text-base md:text-lg tracking-wide">
               Find. Compare. Buy.
             </p>
-            <button
-              onClick={() => navigate('/search')}
+            <Link
+              to="/search"
               className="mt-6 px-7 py-3 bg-white text-black font-extrabold rounded-xl text-sm sm:text-base hover:bg-neutral-100 active:scale-95 transition-all shadow-md inline-flex items-center"
             >
               Shop Now
-            </button>
+            </Link>
           </div>
 
           {/* Right Image Content */}
           <div className="relative z-10 w-full md:w-1/2 flex justify-center md:justify-end items-center px-6 md:px-12 pb-5 md:pb-0">
             <img
               src="/everything-near-you.png"
-              alt="Everything Near You illustration"
+              alt="Illustration of local shops and products near you"
+              width="320"
+              height="320"
+              decoding="async"
               className="w-36 h-36 sm:w-64 sm:h-64 md:w-80 md:h-80 object-contain hover:scale-105 transition-transform duration-500"
             />
           </div>
@@ -529,11 +544,11 @@ export default function Home() {
             {allShops.map((shop) => {
               const hasImage = Boolean(shop.images?.[0]?.url);
               return (
-                <motion.div
+                <MotionLink
                   key={shop._id}
+                  to={`/shops/${shop._id}`}
                   whileHover={{ y: -6 }}
                   transition={{ duration: 0.2 }}
-                  onClick={() => navigate(`/shops/${shop._id}`)}
                   className="flex-shrink-0 w-40 sm:w-48 bg-white rounded-2xl overflow-hidden border border-secondary-150 shadow-sm hover:shadow-[0_12px_32px_rgba(249,115,22,0.08)] hover:border-primary-100 transition-all duration-300 cursor-pointer group flex flex-col select-none"
                 >
                   {/* Shop Image Banner */}
@@ -596,7 +611,7 @@ export default function Home() {
                       })()}
                     </div>
                   </div>
-                </motion.div>
+                </MotionLink>
               );
             })}
           </HScroll>
@@ -681,7 +696,7 @@ export default function Home() {
           </section>
         )}
 
-      </main>
+      </div>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { StaticPageSeo } from '../components/seo/Seo';
 import {
   TruckIcon,
   ArrowPathIcon,
@@ -24,6 +25,8 @@ const Reveal = ({ children, delay = 0, className = '' }) => (
 
 const ShippingReturns = () => {
   return (
+    <>
+    <StaticPageSeo path="/shipping-returns" />
     <div className="min-h-screen">
       {/* ══ NAV BACK ══ */}
       <div className="bg-white border-b border-secondary-100">
@@ -180,6 +183,7 @@ const ShippingReturns = () => {
         </div>
       </section>
     </div>
+    </>
   );
 };
 

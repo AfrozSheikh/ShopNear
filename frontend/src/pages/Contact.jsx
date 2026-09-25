@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { StaticPageSeo } from '../components/seo/Seo';
 import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import {
@@ -98,6 +99,8 @@ const Contact = () => {
   };
 
   return (
+    <>
+    <StaticPageSeo path="/contact" />
     <div className="min-h-screen overflow-hidden">
       {/* ══ NAV BACK ══ */}
       <div className="bg-white border-b border-secondary-100">
@@ -350,6 +353,7 @@ const Contact = () => {
         </div>
       </section>
     </div>
+    </>
   );
 };
 

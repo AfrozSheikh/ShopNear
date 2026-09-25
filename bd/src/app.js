@@ -79,6 +79,13 @@ app.use(
   })
 );
 
+// This host serves the API, not the website: keep its responses out of search
+// results. Sitemaps are proxied to www.buyntra.in, where crawlers read them.
+app.use((req, res, next) => {
+  res.set('X-Robots-Tag', 'noindex');
+  next();
+});
+
 // Request logging
 app.use((req, res, next) => {
   logger.info(`${req.method} ${req.url}`, {

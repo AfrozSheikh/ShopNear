@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, Suspense } from 'react';
 import { Link, useLocation, useNavigate, Outlet } from 'react-router-dom';
+import RouteFallback from './RouteFallback';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   BuildingStorefrontIcon,
@@ -261,7 +262,9 @@ const ShopLayout = () => {
         {/* Page Content */}
         <main className="flex-1 overflow-y-auto">
           <div className="px-4 py-5 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
-            <Outlet />
+            <Suspense fallback={<RouteFallback />}>
+              <Outlet />
+            </Suspense>
           </div>
         </main>
       </div>

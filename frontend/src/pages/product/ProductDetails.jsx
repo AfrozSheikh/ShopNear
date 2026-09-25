@@ -18,6 +18,8 @@ import {
 } from '@heroicons/react/24/outline';
 import { StarIcon as StarSolid } from '@heroicons/react/24/solid';
 import { productsApi } from '../../api/products';
+import Seo from '../../components/seo/Seo';
+import { breadcrumbSchema, productSchema, ogImage } from '../../seo/schema';
 import { shopsApi } from '../../api/shops';
 import { useCustomerAction } from '../../hooks/useCustomerAction';
 import { useCart } from '../../context/CartContext';
@@ -159,9 +161,29 @@ const ProductDetails = () => {
     ? Math.round(((product.mrp - product.price) / product.mrp) * 100)
     : 0;
   const isLowStock = product.isInStock && product.availableQuantity <= (product.lowStockThreshold || 5);
+  const isPublicProduct = product.isActive !== false && shop.status === 'approved' && shop.isActive !== false;
 
   return (
     <>
+    <Seo
+      title={shop.name ? `${product.name} at ${shop.name}` : product.name}
+      description={
+        product.description ||
+        `Buy ${product.name}${product.brand ? ` by ${product.brand}` : ''} from ${shop.name}${shop.address?.city ? `, ${shop.address.city}` : ''} on Buyntra.`
+      }
+      path={`/products/${product._id}`}
+      type="product"
+      image={ogImage(product, product.name)}
+      noindex={!isPublicProduct}
+      jsonLd={isPublicProduct ? [
+        productSchema(product, shop),
+        breadcrumbSchema([
+          { name: 'Home', path: '/' },
+          { name: 'Products', path: '/products' },
+          { name: product.name, path: `/products/${product._id}` },
+        ]),
+      ] : undefined}
+    />
     {/* ═══════════════════════════════════════════════════════════
         MOBILE PRODUCT DETAILS — clean layout
         ═══════════════════════════════════════════════════════════ */}

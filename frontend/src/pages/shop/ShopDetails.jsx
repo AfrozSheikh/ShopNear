@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
+import Seo from '../../components/seo/Seo';
+import { breadcrumbSchema, localBusinessSchema, ogImage } from '../../seo/schema';
 import { motion, AnimatePresence } from 'framer-motion';
 import ShopBusinessCardModal from '../../components/shop/ShopBusinessCardModal';
 import {
@@ -266,9 +268,30 @@ const ShopDetails = () => {
   });
   const isFavorited = isShopFavorited(id);
   const categoryLabel = BUSINESS_CATEGORIES.find(c => c.value === shop.businessCategory)?.label || shop.businessCategory;
+  const city = shop.address?.city;
+  // Only verified, live shops belong in search results.
+  const isPublicShop = shop.status === 'approved' && shop.isActive !== false;
 
   return (
     <div className="min-h-screen bg-secondary-50">
+      <Seo
+        title={city ? `${shop.name} in ${city}` : shop.name}
+        description={
+          shop.description ||
+          `${shop.name}${categoryLabel ? ` — ${categoryLabel}` : ''}${city ? ` in ${city}` : ''}. See products, opening hours and contact details on Buyntra.`
+        }
+        path={`/shops/${shop._id}`}
+        image={ogImage(shop, shop.name)}
+        noindex={!isPublicShop}
+        jsonLd={isPublicShop ? [
+          localBusinessSchema(shop),
+          breadcrumbSchema([
+            { name: 'Home', path: '/' },
+            { name: 'Shops', path: '/shops' },
+            { name: shop.name, path: `/shops/${shop._id}` },
+          ]),
+        ] : undefined}
+      />
 
       {/* ── Sticky Back Bar ── */}
       <div className="bg-white/95 backdrop-blur-md border-b sticky top-16 z-30 shadow-sm w-full">

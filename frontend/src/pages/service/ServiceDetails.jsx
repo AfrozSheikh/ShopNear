@@ -16,6 +16,8 @@ import {
 } from '@heroicons/react/24/outline';
 import { StarIcon as StarIconSolid, HeartIcon as HeartSolid } from '@heroicons/react/24/solid';
 import { servicesApi } from '../../api/services';
+import Seo from '../../components/seo/Seo';
+import { breadcrumbSchema, serviceSchema, ogImage } from '../../seo/schema';
 import { useCustomerAction } from '../../hooks/useCustomerAction';
 import { useLocation } from '../../context/LocationContext';
 import { calculateDistance } from '../../utils/helpers';
@@ -168,9 +170,30 @@ const ServiceDetails = () => {
 
   // Address — service's own address takes priority
   const displayAddress = service.address || shop?.address || null;
+  const isPublicService = service.isActive !== false && service.status === 'approved'
+    && (!shop || (shop.status === 'approved' && shop.isActive !== false));
+  const serviceCity = displayAddress?.city;
 
   return (
     <div className="min-h-screen bg-secondary-50">
+      <Seo
+        title={shop?.name ? `${service.name} at ${shop.name}` : service.name}
+        description={
+          service.description ||
+          `Book ${service.name}${shop?.name ? ` at ${shop.name}` : ''}${serviceCity ? ` in ${serviceCity}` : ''} on Buyntra.`
+        }
+        path={`/services/${service._id}`}
+        image={ogImage(service, service.name)}
+        noindex={!isPublicService}
+        jsonLd={isPublicService ? [
+          serviceSchema(service, { price: effectivePrice, providerName: contactName !== 'Provider' ? contactName : null }),
+          breadcrumbSchema([
+            { name: 'Home', path: '/' },
+            { name: 'Services', path: '/services' },
+            { name: service.name, path: `/services/${service._id}` },
+          ]),
+        ] : undefined}
+      />
       <div className="container-custom py-8">
 
         {/* Back */}

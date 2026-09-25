@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { StaticPageSeo } from '../../components/seo/Seo';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   MagnifyingGlassIcon,
@@ -155,6 +156,8 @@ const AllProducts = () => {
   const hasActiveFilters = search || hasCatalogFilters || inStock || priceRange.min || priceRange.max;
 
   return (
+    <>
+    <StaticPageSeo path="/products" />
     <div className="min-h-screen bg-secondary-50">
       {/* ══ NAV BACK ══ */}
       <div className="bg-white border-b border-secondary-100">
@@ -406,6 +409,7 @@ const AllProducts = () => {
         )}
       </div>
     </div>
+    </>
   );
 };
 

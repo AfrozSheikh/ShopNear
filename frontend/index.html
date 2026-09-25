@@ -12,36 +12,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#2563eb" />
 
-    <!-- Canonical -->
-    <link rel="canonical" href="https://www.buyntra.in/" />
+    <!-- Fonts: linked here rather than @import-ed from CSS, so the browser
+         discovers them without first downloading and parsing the stylesheet. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" />
 
-    <!-- Primary Meta -->
-    <title>Buyntra — Discover Local Shops & Products Near You</title>
-    <meta name="description" content="Buyntra connects you with local shops, real-time stock, and same-day delivery from stores around you. Find nearby groceries, electronics, fashion, services & more." />
-    <meta name="keywords" content="local shops, nearby stores, local delivery, shop near me, local commerce, groceries delivery, local products" />
-    <meta name="author" content="Buyntra" />
-    <meta name="robots" content="index, follow" />
-
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://www.buyntra.in/" />
-    <meta property="og:site_name" content="Buyntra" />
-    <meta property="og:title" content="Buyntra — Discover Local Shops & Products Near You" />
-    <meta property="og:description" content="Buyntra connects you with local shops, real-time stock, and same-day delivery from stores around you." />
-    <meta property="og:image" content="/buyntra-logo.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Buyntra — Discover local shops and products near you" />
-
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Buyntra — Discover Local Shops & Products Near You" />
-    <meta name="twitter:description" content="Buyntra connects you with local shops, real-time stock, and same-day delivery from stores around you." />
-    <meta name="twitter:image" content="/buyntra-logo.png" />
-    <meta name="twitter:image:alt" content="Buyntra — Discover local shops and products near you" />
+    <!-- Title, description, canonical, Open Graph and Twitter tags. Filled at
+         build time from src/seo/config.js (see scripts/vite-plugin-seo.js), then
+         kept up to date per route by the <Seo> component. -->
+    <!--seo-head-->
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <h1>Buyntra — local shops, products and services near you</h1>
+      <p>Buyntra needs JavaScript to show shops near you. You can still browse:
+        <a href="/shops">Shops</a>, <a href="/products">Products</a>,
+        <a href="/services">Services</a>, <a href="/about">About</a>,
+        <a href="/contact">Contact</a>.</p>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

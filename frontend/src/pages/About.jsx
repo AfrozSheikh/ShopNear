@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { StaticPageSeo } from '../components/seo/Seo';
 import { useAuth } from '../context/AuthContext';
 import {
   CubeIcon,
@@ -59,6 +60,8 @@ const teamGradients = [
 const About = () => {
   const { isAuthenticated } = useAuth();
   return (
+    <>
+    <StaticPageSeo path="/about" />
     <div className="min-h-screen overflow-hidden">
       {/* ══ NAV BACK ══ */}
       <div className="bg-white border-b border-secondary-100">
@@ -357,6 +360,7 @@ const About = () => {
         </div>
       </section>}
     </div>
+    </>
   );
 };
 

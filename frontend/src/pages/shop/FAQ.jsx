@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDownIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import { Link } from 'react-router-dom';
+import { StaticPageSeo } from '../../components/seo/Seo';
 import { FaCircleQuestion, FaBagShopping, FaStore, FaCreditCard, FaTruck, FaLock } from 'react-icons/fa6';
 
 const CATEGORIES = [
@@ -96,6 +97,8 @@ const FAQ = () => {
   const isSearching = searchQuery.trim().length > 0;
 
   return (
+    <>
+    <StaticPageSeo path="/faq" />
     <div className="min-h-screen">
       {/* ══ NAV BACK ══ */}
       <div className="bg-white border-b border-secondary-100">
@@ -211,6 +214,7 @@ const FAQ = () => {
         </div>
       </section>
     </div>
+    </>
   );
 };
 

@@ -1,117 +1,120 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import Seo from './components/seo/Seo';
 import Layout from './components/layout/Layout';
 import AdminLayout from './components/layout/AdminLayout';
 import ShopLayout from './components/layout/ShopLayout';
-
-// Auth Pages
-import Login from './pages/auth/Login';
-import Register from './pages/auth/Register';
-import VerifyOTP from './pages/auth/VerifyOTP';
-import ForgotPassword from './pages/auth/ForgotPassword';
-import ResetPassword from './pages/auth/ResetPassword';
-
-// Public Pages
-import Home from './pages/Home';
-import About from './pages/About';
-import Contact from './pages/Contact';
-import FAQ from './pages/shop/FAQ';
-import PrivacyPolicy from './pages/Privacy';
-import TermsOfService from './pages/TermsOfService';
-import ShippingReturns from './pages/ShippingReturns';
-import SellOnBuyntra from './pages/SellOnBuyntra';
-
-// Error Pages
-import NotFound from './pages/NotFound';
-import Unauthorized from './pages/Unauthorized';
-
-// Shop Pages
-import ShopDetails from './pages/shop/ShopDetails';
-import CreateShop from './pages/shop/CreateShop';
-import EditShop from './pages/shop/EditShop';
-import MyShops from './pages/shop/MyShops';
-import Notifications from './pages/Notifications';
-import MyShopDetails from './pages/shop/MyShopDetails';
-
-// Product Pages
-import ProductList from './pages/product/ProductList';
-import ProductDetails from './pages/product/ProductDetails';
-import CreateProduct from './pages/product/CreateProduct';
-import EditProduct from './pages/product/EditProduct';
-import BulkUpload from './pages/product/BulkUpload';
-
-// Inventory Pages
-import InventoryList from './pages/inventory/InventoryList';
-import AddInventoryItem from './pages/inventory/AddInventoryItem';
-import UpdateInventory from './pages/inventory/UpdateInventory';
-import BulkUpdateInventory from './pages/inventory/BulkUpdateInventory';
-import LowStockAlerts from './pages/inventory/LowStockAlerts';
-
-// Search Pages
-import SearchResults from './pages/search/SearchResults';
-
-// Order Pages
-import Cart from './pages/order/Cart';
-import Checkout from './pages/order/Checkout';
-import OrderConfirmation from './pages/order/OrderConfirmation';
-import MyOrders from './pages/order/MyOrders';
-import OrderDetails from './pages/order/OrderDetails';
-import ShopOrders from './pages/order/ShopOrders';
-import MyCreditAccounts from './pages/credit/MyCreditAccounts';
-import ShopCreditAccounts from './pages/credit/ShopCreditAccounts';
-
-// Payment Pages
-import PaymentCallback from './pages/payment/PaymentCallback';
-
-// Profile Pages
-import Profile from './pages/profile/Profile';
-import ChangePassword from './pages/profile/ChangePassword';
-import Favorites from './pages/Favorites';
-
-// Service Pages (Shop Owner)
-import MyServices from './pages/service/MyServices';
-import ServiceList from './pages/service/ServiceList';
-import CreateService from './pages/service/CreateService';
-import EditService from './pages/service/EditService';
-
-// Service Public Pages
-import ServiceDetails from './pages/service/ServiceDetails';
-import AllServices from './pages/service/AllServices';
-import AllShops from './pages/shop/AllShops';
-
-// Product Public Pages
-import AllProducts from './pages/product/AllProducts';
-
-// Appointment Pages (Shop Owner)
-import ShopAppointments from './pages/appointment/ShopAppointments';
-
-// Booking Pages (Customer)
-import BookingFlow from './pages/booking/BookingFlow';
-import StandaloneBookingFlow from './pages/booking/StandaloneBookingFlow';
-import MyBookings from './pages/booking/MyBookings';
-
-// Delivery Operations (standalone console, its own chrome)
-import DeliveryDashboard from './pages/delivery/DeliveryDashboard';
-
-// Admin Pages
-import AdminDashboard from './pages/admin/Dashboard';
-import UsersList from './pages/admin/UsersList';
-import ShopsVerification from './pages/admin/ShopsVerification';
-import ServicesVerification from './pages/admin/ServicesVerification';
-import AuditLogs from './pages/admin/AuditLogs';
-import SystemHealth from './pages/admin/SystemHealth';
-import AdminReports from './pages/admin/Reports';
-import CatalogControlCenter from './pages/admin/catalog/CatalogControlCenter';
-import CategoriesManagement from './pages/admin/CategoriesManagement';
-import AdminAllOrders from './pages/admin/AdminAllOrders';
-import AdminShopDetail from './pages/admin/AdminShopDetail';
-import AdminShopsList from './pages/admin/AdminShopsList';
-
-// Protected Route Component
 import ProtectedRoute from './components/layout/ProtectedRoute';
 import ScrollToTop from './components/layout/ScrollToTop';
+import RouteFallback from './components/layout/RouteFallback';
 import Maintenance from './pages/Maintenance';
+import Home from './pages/Home';
+
+// Every page except Home is loaded on demand, so a visitor downloads only the
+// code for the screens they open — the admin console, seller dashboard and
+// charting libraries no longer ship to someone landing on the home page.
+
+// Auth Pages
+const Login = lazy(() => import('./pages/auth/Login'));
+const Register = lazy(() => import('./pages/auth/Register'));
+const VerifyOTP = lazy(() => import('./pages/auth/VerifyOTP'));
+const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword'));
+const ResetPassword = lazy(() => import('./pages/auth/ResetPassword'));
+
+// Public Pages
+const About = lazy(() => import('./pages/About'));
+const Contact = lazy(() => import('./pages/Contact'));
+const FAQ = lazy(() => import('./pages/shop/FAQ'));
+const PrivacyPolicy = lazy(() => import('./pages/Privacy'));
+const TermsOfService = lazy(() => import('./pages/TermsOfService'));
+const ShippingReturns = lazy(() => import('./pages/ShippingReturns'));
+const SellOnBuyntra = lazy(() => import('./pages/SellOnBuyntra'));
+
+// Error Pages
+const NotFound = lazy(() => import('./pages/NotFound'));
+const Unauthorized = lazy(() => import('./pages/Unauthorized'));
+
+// Shop Pages
+const ShopDetails = lazy(() => import('./pages/shop/ShopDetails'));
+const CreateShop = lazy(() => import('./pages/shop/CreateShop'));
+const EditShop = lazy(() => import('./pages/shop/EditShop'));
+const MyShops = lazy(() => import('./pages/shop/MyShops'));
+const Notifications = lazy(() => import('./pages/Notifications'));
+const MyShopDetails = lazy(() => import('./pages/shop/MyShopDetails'));
+
+// Product Pages
+const ProductList = lazy(() => import('./pages/product/ProductList'));
+const ProductDetails = lazy(() => import('./pages/product/ProductDetails'));
+const CreateProduct = lazy(() => import('./pages/product/CreateProduct'));
+const EditProduct = lazy(() => import('./pages/product/EditProduct'));
+const BulkUpload = lazy(() => import('./pages/product/BulkUpload'));
+
+// Inventory Pages
+const InventoryList = lazy(() => import('./pages/inventory/InventoryList'));
+const AddInventoryItem = lazy(() => import('./pages/inventory/AddInventoryItem'));
+const UpdateInventory = lazy(() => import('./pages/inventory/UpdateInventory'));
+const BulkUpdateInventory = lazy(() => import('./pages/inventory/BulkUpdateInventory'));
+const LowStockAlerts = lazy(() => import('./pages/inventory/LowStockAlerts'));
+
+// Search Pages
+const SearchResults = lazy(() => import('./pages/search/SearchResults'));
+
+// Order Pages
+const Cart = lazy(() => import('./pages/order/Cart'));
+const Checkout = lazy(() => import('./pages/order/Checkout'));
+const OrderConfirmation = lazy(() => import('./pages/order/OrderConfirmation'));
+const MyOrders = lazy(() => import('./pages/order/MyOrders'));
+const OrderDetails = lazy(() => import('./pages/order/OrderDetails'));
+const ShopOrders = lazy(() => import('./pages/order/ShopOrders'));
+const MyCreditAccounts = lazy(() => import('./pages/credit/MyCreditAccounts'));
+const ShopCreditAccounts = lazy(() => import('./pages/credit/ShopCreditAccounts'));
+
+// Payment Pages
+const PaymentCallback = lazy(() => import('./pages/payment/PaymentCallback'));
+
+// Profile Pages
+const Profile = lazy(() => import('./pages/profile/Profile'));
+const ChangePassword = lazy(() => import('./pages/profile/ChangePassword'));
+const Favorites = lazy(() => import('./pages/Favorites'));
+
+// Service Pages (Shop Owner)
+const MyServices = lazy(() => import('./pages/service/MyServices'));
+const ServiceList = lazy(() => import('./pages/service/ServiceList'));
+const CreateService = lazy(() => import('./pages/service/CreateService'));
+const EditService = lazy(() => import('./pages/service/EditService'));
+
+// Service Public Pages
+const ServiceDetails = lazy(() => import('./pages/service/ServiceDetails'));
+const AllServices = lazy(() => import('./pages/service/AllServices'));
+const AllShops = lazy(() => import('./pages/shop/AllShops'));
+
+// Product Public Pages
+const AllProducts = lazy(() => import('./pages/product/AllProducts'));
+
+// Appointment Pages (Shop Owner)
+const ShopAppointments = lazy(() => import('./pages/appointment/ShopAppointments'));
+
+// Booking Pages (Customer)
+const BookingFlow = lazy(() => import('./pages/booking/BookingFlow'));
+const StandaloneBookingFlow = lazy(() => import('./pages/booking/StandaloneBookingFlow'));
+const MyBookings = lazy(() => import('./pages/booking/MyBookings'));
+
+// Delivery Operations (standalone console, its own chrome)
+const DeliveryDashboard = lazy(() => import('./pages/delivery/DeliveryDashboard'));
+
+// Admin Pages
+const AdminDashboard = lazy(() => import('./pages/admin/Dashboard'));
+const UsersList = lazy(() => import('./pages/admin/UsersList'));
+const ShopsVerification = lazy(() => import('./pages/admin/ShopsVerification'));
+const ServicesVerification = lazy(() => import('./pages/admin/ServicesVerification'));
+const AuditLogs = lazy(() => import('./pages/admin/AuditLogs'));
+const SystemHealth = lazy(() => import('./pages/admin/SystemHealth'));
+const AdminReports = lazy(() => import('./pages/admin/Reports'));
+const CatalogControlCenter = lazy(() => import('./pages/admin/catalog/CatalogControlCenter'));
+const CategoriesManagement = lazy(() => import('./pages/admin/CategoriesManagement'));
+const AdminAllOrders = lazy(() => import('./pages/admin/AdminAllOrders'));
+const AdminShopDetail = lazy(() => import('./pages/admin/AdminShopDetail'));
+const AdminShopsList = lazy(() => import('./pages/admin/AdminShopsList'));
 
 // MAINTENANCE MODE TOGGLE
 // Off by default — the site is live. Set VITE_MAINTENANCE_MODE=true (in Vercel's
@@ -127,13 +130,13 @@ function App() {
 
   return (
     <>
-      <Helmet>
-        <title>Buyntra — Discover Shops & Products Near You</title>
-        <meta name="description" content="Buyntra connects you with shops, real-time stock, and same-day delivery from stores around you. Find nearby groceries, electronics, fashion, services & more." />
-      </Helmet>
+      {/* Route-level defaults (noindex outside the public allowlist); pages
+          with their own <Seo> override these. */}
+      <Seo />
 
       <ScrollToTop />
 
+      <Suspense fallback={<RouteFallback fullScreen />}>
       <Routes>
         {/* SHOP OWNER ROUTES (uses ShopLayout) */}
         <Route path="/dashboard" element={<ShopLayout />}>
@@ -447,6 +450,7 @@ function App() {
         {/* Global Catch-all */}
         <Route path="*" element={<Navigate to="/404" replace />} />
       </Routes>
+      </Suspense>
     </>
   );
 }

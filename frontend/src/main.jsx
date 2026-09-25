@@ -11,6 +11,20 @@ import { LocationProvider } from './context/LocationContext.jsx'
 import { ThemeProvider } from './context/ThemeContext.jsx'
 import './index.css'
 
+// Pages are code-split, so a tab left open across a deploy can ask for a chunk
+// that no longer exists. Reload once to pick up the new build instead of
+// leaving a blank screen; the timestamp guard stops a reload loop if the
+// failure is something a reload cannot fix.
+window.addEventListener('vite:preloadError', (event) => {
+  const KEY = 'buyntra:chunk-reload-at';
+  let last = 0;
+  try { last = Number(sessionStorage.getItem(KEY)) || 0; } catch { /* storage blocked */ }
+  if (Date.now() - last < 10_000) return;
+  event.preventDefault();
+  try { sessionStorage.setItem(KEY, String(Date.now())); } catch { /* storage blocked */ }
+  window.location.reload();
+});
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {

@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useRef, useMemo, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { StaticPageSeo } from '../../components/seo/Seo';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
 import {
   MapPinIcon,
@@ -48,6 +49,9 @@ const CATEGORY_COLORS = {
   home_hardware:      'bg-amber-50 text-amber-600 border-amber-100',
   speciality:         'bg-teal-50 text-teal-600 border-teal-100',
 };
+
+// A real <a href> so crawlers (and middle-click) can follow cards.
+const MotionLink = motion.create(Link);
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
 const PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(
@@ -273,12 +277,12 @@ const BannerSlider = ({ shops, navigate }) => {
 };
 
 /* ─── Compact Shop Card ─────────────────────────────────────── */
-const CompactShopCard = ({ shop, onClick }) => (
-  <motion.div
+const CompactShopCard = ({ shop }) => (
+  <MotionLink
     whileHover={{ y: -5 }}
     transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-    className="bg-white rounded-2xl overflow-hidden border border-secondary-100 shadow-[0_2px_12px_rgba(0,0,0,0.06)] hover:shadow-[0_10px_30px_rgba(0,0,0,0.12)] transition-shadow duration-300 cursor-pointer group"
-    onClick={onClick}
+    className="block bg-white rounded-2xl overflow-hidden border border-secondary-100 shadow-[0_2px_12px_rgba(0,0,0,0.06)] hover:shadow-[0_10px_30px_rgba(0,0,0,0.12)] transition-shadow duration-300 cursor-pointer group"
+    to={`/shops/${shop._id}`}
     style={{ width: 200 }}
   >
     <div className="relative h-36 overflow-hidden bg-secondary-100">
@@ -315,7 +319,7 @@ const CompactShopCard = ({ shop, onClick }) => (
         </p>
       )}
     </div>
-  </motion.div>
+  </MotionLink>
 );
 
 /* ─── Skeleton ───────────────────────────────────────────────── */
@@ -361,7 +365,7 @@ const HorizontalShopRow = ({ shops, loading = false, navigate }) => {
       <div ref={scrollRef} className="flex gap-3 overflow-x-auto pb-2" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
         {shops.map((shop) => (
           <div key={shop._id} className="flex-shrink-0">
-            <CompactShopCard shop={shop} onClick={() => navigate(`/shops/${shop._id}`)} />
+            <CompactShopCard shop={shop} />
           </div>
         ))}
       </div>
@@ -461,6 +465,9 @@ const AllShops = () => {
   );
 
   return (
+    <>
+    <StaticPageSeo path="/shops" />
+    <h1 className="sr-only">Shops near you on Buyntra</h1>
     <div className="min-h-screen bg-white">
 
       {/* ══ NAV BACK ══ */}
@@ -636,6 +643,7 @@ const AllShops = () => {
       )}
 
     </div>
+    </>
   );
 };
 

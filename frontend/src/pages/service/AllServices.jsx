@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useRef, useMemo, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { StaticPageSeo } from '../../components/seo/Seo';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
 import {
   MapPinIcon,
@@ -24,6 +25,9 @@ import RadiusSelector from '../../components/RadiusSelector';
 import toast from 'react-hot-toast';
 
 /* ─── Constants ─────────────────────────────────────────────── */
+// A real <a href> so crawlers (and middle-click) can follow cards.
+const MotionLink = motion.create(Link);
+
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
 const PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" fill="#e2e8f0"><rect width="800" height="600"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="28" fill="#94a3b8">No Image</text></svg>'
@@ -296,7 +300,7 @@ const BannerSlider = ({ services, navigate }) => {
 };
 
 /* ─── Compact Service Card ──────────────────────────────────── */
-const CompactServiceCard = ({ service, onClick }) => {
+const CompactServiceCard = ({ service }) => {
   const meta = SVC_META[service.categoryDetails?.icon || service.category] || SVC_META.other;
   const ep = service.discountPrice && service.discountPrice < service.basePrice
     ? service.discountPrice : service.basePrice;
@@ -304,11 +308,11 @@ const CompactServiceCard = ({ service, onClick }) => {
     ? Math.round(((service.basePrice - service.discountPrice) / service.basePrice) * 100) : 0;
 
   return (
-    <motion.div
+    <MotionLink
       whileHover={{ y: -5 }}
       transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
       className="bg-white rounded-2xl overflow-hidden border border-secondary-100 shadow-[0_2px_12px_rgba(0,0,0,0.06)] hover:shadow-[0_10px_30px_rgba(0,0,0,0.12)] transition-shadow duration-300 cursor-pointer group flex flex-col"
-      onClick={onClick}
+      to={`/services/${service._id}`}
       style={{ width: 200 }}
     >
       <div className="relative h-36 overflow-hidden bg-secondary-50 flex-shrink-0" style={{ backgroundColor: meta.bg }}>
@@ -372,7 +376,7 @@ const CompactServiceCard = ({ service, onClick }) => {
           )}
         </div>
       </div>
-    </motion.div>
+    </MotionLink>
   );
 };
 
@@ -419,7 +423,7 @@ const HorizontalServiceRow = ({ services, loading = false, navigate }) => {
       <div ref={scrollRef} className="flex gap-3 overflow-x-auto pb-2" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
         {services.map((service) => (
           <div key={service._id} className="flex-shrink-0">
-            <CompactServiceCard service={service} onClick={() => navigate(`/services/${service._id}`)} />
+            <CompactServiceCard service={service} />
           </div>
         ))}
       </div>
@@ -609,6 +613,9 @@ const AllServices = () => {
   }, [filteredServices]);
 
   return (
+    <>
+    <StaticPageSeo path="/services" />
+    <h1 className="sr-only">Local services near you on Buyntra</h1>
     <div className="min-h-screen bg-white">
       
       {/* ══ NAV BACK ══ */}
@@ -809,6 +816,7 @@ const AllServices = () => {
       )}
 
     </div>
+    </>
   );
 };
 

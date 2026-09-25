@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { StaticPageSeo } from '../components/seo/Seo';
 import { ScaleIcon } from '@heroicons/react/24/outline';
 import { FaHandshake, FaMoneyBill, FaArrowsRotate } from 'react-icons/fa6';
 
@@ -31,6 +32,8 @@ const TermsOfService = () => {
   };
 
   return (
+    <>
+    <StaticPageSeo path="/terms" />
     <div className="min-h-screen bg-secondary-50">
       {/* ══ NAV BACK ══ */}
       <div className="bg-white border-b border-secondary-100">
@@ -168,6 +171,7 @@ const TermsOfService = () => {
         </div>
       </div>
     </div>
+    </>
   );
 };
 

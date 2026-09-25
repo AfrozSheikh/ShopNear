@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import Navbar from './Navbar';
+import RouteFallback from './RouteFallback';
 import Footer from './Footer';
 import MobileHeader from './MobileHeader';
 import MobileBottomNav from './MobileBottomNav';
@@ -37,7 +38,10 @@ const Layout = () => {
       {!hideMobileHeader && <MobileHeader />}
 
       <main className={`flex-grow ${!hideMobileBottomNav ? 'pb-20 md:pb-0' : ''}`}>
-        <Outlet />
+        {/* Pages load on demand; keep the header and footer on screen meanwhile. */}
+        <Suspense fallback={<RouteFallback />}>
+          <Outlet />
+        </Suspense>
       </main>
 
       {/* Mobile Floating Cart Bar */}
