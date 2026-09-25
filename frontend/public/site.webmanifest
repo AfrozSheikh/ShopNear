@@ -8,8 +8,14 @@
   "theme_color": "#2563eb",
   "icons": [
     {
+      "src": "/buyntra-logo-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
       "src": "/buyntra-logo.png",
-      "sizes": "any",
+      "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
     }

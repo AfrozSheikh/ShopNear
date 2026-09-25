@@ -46,6 +46,44 @@ export const resolveImageUrl = (url, fallback = PLACEHOLDERS.product) => {
   return `${API_BASE}${url.startsWith('/') ? '' : '/'}${url}`;
 };
 
+/**
+ * Ask for an image no wider than `width` CSS pixels (doubled for sharp screens).
+ * Uploads are served from /media by content hash and resized on request; demo
+ * photos come from Unsplash, which resizes via its own `w` parameter. Any other
+ * URL is returned unchanged.
+ */
+export const sizedImageUrl = (url, width) => {
+  if (!url || typeof url !== 'string' || !width) return url;
+  const target = Math.round(width * 2);
+  try {
+    if (url.includes('/media/')) {
+      const parsed = new URL(url, window.location.origin);
+      parsed.searchParams.set('w', String(target));
+      return parsed.toString();
+    }
+    if (url.startsWith('https://images.unsplash.com/')) {
+      const parsed = new URL(url);
+      parsed.searchParams.set('w', String(target));
+      parsed.searchParams.set('q', '70');
+      parsed.searchParams.set('auto', 'format');
+      return parsed.toString();
+    }
+  } catch {
+    // Malformed URL: fall through and use it as is.
+  }
+  return url;
+};
+
+/**
+ * A srcset for resizable images (see sizedImageUrl), e.g. [480, 800, 1200];
+ * undefined for URLs that cannot be resized, so the plain src is used.
+ */
+export const imageSrcSet = (url, widths) => {
+  if (!url || typeof url !== 'string') return undefined;
+  if (!url.includes('/media/') && !url.startsWith('https://images.unsplash.com/')) return undefined;
+  return widths.map((w) => `${sizedImageUrl(url, w / 2)} ${w}w`).join(', ');
+};
+
 /** Pulls the primary image off an entity that carries an `images[]` array. */
 const primaryImage = (entity) => {
   if (!entity) return null;

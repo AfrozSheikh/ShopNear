@@ -31,6 +31,8 @@ import ServiceCard from '../components/product/ServiceCard';
 import Seo from '../components/seo/Seo';
 import { STATIC_PAGES } from '../seo/config';
 import { organizationSchema, websiteSchema } from '../seo/schema';
+import { imageSrcSet, sizedImageUrl } from '../utils/imageUrl';
+import { takeEarlyHomeShops } from '../utils/earlyData';
 
 // A real <a href> so crawlers can follow cards to shop pages.
 const MotionLink = motion.create(Link);
@@ -153,33 +155,48 @@ const PosterSlider = ({ slides, navigate }) => {
             }`}
             aria-hidden={i !== active}
           >
-            {/* Background Image */}
-            <div className="absolute inset-0 bg-cover bg-center transition-transform duration-[4500ms]" style={{ backgroundImage: `url(${getImgUrl(slide.image)})`, transform: i === active ? 'scale(1.05)' : 'scale(1.0)' }}>
+            {/* Background Image. Only the images cross-fade; the text below is
+                rendered for the active slide alone, so a half-faded slide never
+                exposes an unreadable or focusable button. */}
+            <div className="absolute inset-0 overflow-hidden">
+              <img
+                src={sizedImageUrl(getImgUrl(slide.image), 400)}
+                srcSet={imageSrcSet(getImgUrl(slide.image), [480, 800, 1200])}
+                sizes="(min-width: 1280px) 1200px, 100vw"
+                alt=""
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-[4500ms]"
+                style={{ transform: i === active ? 'scale(1.05)' : 'scale(1.0)' }}
+                loading={i === 0 ? 'eager' : 'lazy'}
+                fetchpriority={i === 0 ? 'high' : 'auto'}
+                decoding={i === 0 ? 'sync' : 'async'}
+              />
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/50 to-black/25" />
             </div>
 
             {/* Poster Details */}
-            <div className="relative z-20 max-w-xl text-white">
-              <span
-                className="inline-block px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider mb-2.5 shadow-sm"
-                style={{ backgroundColor: `${slide.color}25`, border: `1px solid ${slide.color}`, color: slide.color }}
-              >
-                {slide.tag}
-              </span>
-              <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-white tracking-tight leading-tight mb-2 truncate">
-                {slide.title}
-              </h2>
-              <p className="text-secondary-200 text-xs sm:text-sm leading-relaxed mb-4 font-medium max-w-lg line-clamp-2">
-                {slide.subtitle}
-              </p>
-              <button
-                onClick={() => navigate(slide.link)}
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-bold text-white shadow-md hover:scale-105 transition-all duration-200"
-                style={{ backgroundColor: slide.ctaColor }}
-              >
-                {slide.cta} <ArrowRightIcon className="h-4 w-4" />
-              </button>
-            </div>
+            {i === active && (
+              <div className="relative z-20 max-w-xl text-white">
+                <span
+                  className="inline-block px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider mb-2.5 shadow-sm"
+                  style={{ backgroundColor: `${slide.color}25`, border: `1px solid ${slide.color}`, color: slide.color }}
+                >
+                  {slide.tag}
+                </span>
+                <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-white tracking-tight leading-tight mb-2 truncate">
+                  {slide.title}
+                </h2>
+                <p className="text-secondary-200 text-xs sm:text-sm leading-relaxed mb-4 font-medium max-w-lg line-clamp-2">
+                  {slide.subtitle}
+                </p>
+                <button
+                  onClick={() => navigate(slide.link)}
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-bold text-white shadow-md hover:scale-105 transition-all duration-200"
+                  style={{ backgroundColor: slide.ctaColor }}
+                >
+                  {slide.cta} <ArrowRightIcon className="h-4 w-4" />
+                </button>
+              </div>
+            )}
           </div>
         ))}
 
@@ -396,7 +413,10 @@ export default function Home() {
 
     setAllShopsL(true);
     setShopsError(null);
-    shopsApi.searchNearbyShops({ ...params, sortBy: 'rating', limit: 12 })
+    // First visit without a location: index.html has already started this
+    // exact request (same default parameters), so use its response.
+    const prefetched = !location && reloadKey === 0 ? takeEarlyHomeShops() : null;
+    shopsApi.searchNearbyShops({ ...params, sortBy: 'rating', limit: 12 }, { prefetched })
       .then((r) => setAllShops(r.data?.shops || []))
       .catch(() => {
         setAllShops([]);
@@ -574,8 +594,10 @@ export default function Home() {
                     {hasImage ? (
                       <>
                         <img
-                          src={getImgUrl(shop.images[0].url)}
+                          src={sizedImageUrl(getImgUrl(shop.images[0].url), 240)}
                           alt={shop.name}
+                          loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                           onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
                         />

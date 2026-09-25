@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ClockIcon } from '@heroicons/react/24/outline';
 import Rating from '../ui/Rating';
 import DemoBadge from '../demo/DemoBadge';
+import { sizedImageUrl } from '../../utils/imageUrl';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
 
@@ -14,7 +15,7 @@ const resolveImg = (url) => {
 
 const ServiceCard = ({ service, meta, size = 'default' }) => {
   const compact = size === 'compact';
-  const image = resolveImg(service.images?.[0]?.url);
+  const image = sizedImageUrl(resolveImg(service.images?.[0]?.url), 240);
 
   return (
     <Link
@@ -29,6 +30,8 @@ const ServiceCard = ({ service, meta, size = 'default' }) => {
           <img
             src={image}
             alt={service.name}
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           />
         ) : (

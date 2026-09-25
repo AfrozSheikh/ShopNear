@@ -4,6 +4,7 @@ import { ShoppingCartIcon } from '@heroicons/react/24/outline';
 import Rating from '../ui/Rating';
 import DemoBadge from '../demo/DemoBadge';
 import { formatCurrency } from '../../utils/helpers';
+import { sizedImageUrl } from '../../utils/imageUrl';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
 const PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(
@@ -18,7 +19,7 @@ const resolveImg = (url) => {
 
 // Absorbs the differing product shapes coming from AllProducts / SearchResults / Home.
 const normalizeProduct = (product) => {
-  const image = resolveImg(product.images?.[0]?.url || product.image);
+  const image = sizedImageUrl(resolveImg(product.images?.[0]?.url || product.image), 240);
   const shopName = product.shop?.name || product.shopDetails?.name || product.shopName || null;
   const discount = product.mrp > product.price
     ? Math.round(((product.mrp - product.price) / product.mrp) * 100)
@@ -53,6 +54,8 @@ const ProductCard = ({ product, badge, deliveryText, onAddToCart, size = 'defaul
         <img
           src={p.image}
           alt={p.name}
+          loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
         />

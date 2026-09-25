@@ -33,10 +33,15 @@ export const shopsApi = {
     return response.data;
   },
 
-  // Search nearby shops
-  searchNearbyShops: async (params) => {
+  // Search nearby shops. `prefetched` is a promise for the raw API body fetched
+  // early by index.html; it is used when it resolved, otherwise the API is asked.
+  searchNearbyShops: async (params, { prefetched } = {}) => {
     const res = await withFallback(
-      async () => (await axios.get('/shops/search', { params })).data,
+      async () => {
+        const early = prefetched ? await prefetched : null;
+        if (early?.data?.shops) return early;
+        return (await axios.get('/shops/search', { params })).data;
+      },
       { data: { shops: [] } }
     );
     return mergeList(res, 'shops', getDemoShops(params), params);

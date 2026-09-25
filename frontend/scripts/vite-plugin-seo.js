@@ -72,7 +72,10 @@ const renderHead = ({ title, description, pathname }) => {
 const apiPreconnect = (apiUrl) => {
   try {
     const { origin } = new URL(apiUrl);
-    return `<link rel="preconnect" href="${origin}" crossorigin />\n    `;
+    // Two connections: API calls are CORS requests, while <img> loads of the
+    // uploaded photos (/media on the same host) are not, and browsers keep the
+    // two in separate pools.
+    return `<link rel="preconnect" href="${origin}" crossorigin />\n    <link rel="preconnect" href="${origin}" />\n    `;
   } catch {
     return ''; // relative or unset (local dev through the Vite proxy)
   }
