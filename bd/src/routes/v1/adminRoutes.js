@@ -19,6 +19,8 @@ import {
   getOrderById,
   getShopServices,
   getAllOrdersAdmin,
+  getAllAppointmentsAdmin,
+  getAppointmentByIdAdmin,
 } from '../../controllers/adminController.js';
 import { protect, restrictTo } from '../../middleware/auth.js';
 import { USER_ROLES } from '../../config/constants.js';
@@ -34,6 +36,10 @@ const userIdValidation = [
 
 const shopIdValidation = [
   param('shopId').isMongoId().withMessage('Invalid shop ID format'),
+];
+
+const appointmentIdValidation = [
+  param('appointmentId').isMongoId().withMessage('Invalid appointment ID format'),
 ];
 
 const orderIdValidation = [
@@ -65,6 +71,10 @@ router.delete('/shops/:shopId', deleteShop);
 // Platform-wide orders
 router.get('/orders', getAllOrdersAdmin);
 router.get('/orders/:orderId', validate(orderIdValidation), getOrderById);
+
+// Platform-wide service orders (appointment bookings), kept apart from product orders
+router.get('/appointments', getAllAppointmentsAdmin);
+router.get('/appointments/:appointmentId', validate(appointmentIdValidation), getAppointmentByIdAdmin);
 
 // Service management
 router.get('/services', getAllServices);

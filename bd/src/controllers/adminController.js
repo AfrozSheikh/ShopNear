@@ -12,7 +12,8 @@ import AuditService from '../services/auditService.js';
 import shopService from '../services/shopService.js';
 import serviceService from '../services/serviceService.js';
 import AppError from '../utils/AppError.js';
-import { ORDER_STATUS, SHOP_STATUS, SERVICE_STATUS } from '../config/constants.js';
+import { ORDER_STATUS, SHOP_STATUS, SERVICE_STATUS, APPOINTMENT_STATUS } from '../config/constants.js';
+import { escapeRegex } from '../utils/catalog.js';
 
 export const getDashboardStats = catchAsync(async (req, res, next) => {
   // Last 6 months range
@@ -992,3 +993,123 @@ export const getAllOrdersAdmin = catchAsync(async (req, res, next) => {
   });
 });
 
+
+// ─── Service Orders (appointments) ────────────────────────────────────────────
+
+/**
+ * GET /admin/appointments
+ * Platform-wide paginated service orders (bookings) with shop/status/date/search
+ * filters. Kept apart from /admin/orders, which only ever covers product orders.
+ */
+export const getAllAppointmentsAdmin = catchAsync(async (req, res, next) => {
+  const { status, shopId, search, from, to } = req.query;
+  const pageNumber = Math.max(parseInt(req.query.page, 10) || 1, 1);
+  const limitNumber = Math.min(Math.max(parseInt(req.query.limit, 10) || 20, 1), 100);
+  const skip = (pageNumber - 1) * limitNumber;
+
+  // Scope (shop) applies to the counts too; status/search/date narrow only the list.
+  const scope = {};
+  if (shopId && mongoose.Types.ObjectId.isValid(shopId)) {
+    scope.shop = new mongoose.Types.ObjectId(shopId);
+  }
+
+  const filter = { ...scope };
+  if (status && status !== 'all') filter.status = status;
+
+  // scheduledDate is stored as YYYY-MM-DD, so string comparison orders correctly.
+  if (from || to) {
+    filter.scheduledDate = {};
+    if (from) filter.scheduledDate.$gte = String(from).slice(0, 10);
+    if (to) filter.scheduledDate.$lte = String(to).slice(0, 10);
+  }
+
+  if (search && String(search).trim()) {
+    const regex = new RegExp(escapeRegex(String(search).trim()), 'i');
+    const matchedCustomers = await User.find({
+      $or: [{ fullName: regex }, { email: regex }, { phone: regex }],
+    }).select('_id').limit(200).lean();
+
+    filter.$or = [
+      { appointmentNumber: regex },
+      { 'serviceSnapshot.name': regex },
+    ];
+    if (matchedCustomers.length) {
+      filter.$or.push({ customer: { $in: matchedCustomers.map((customer) => customer._id) } });
+    }
+  }
+
+  const [appointments, total, statusCounts, revenueStats] = await Promise.all([
+    Appointment.find(filter)
+      .populate('customer', 'fullName email phone')
+      .populate('shop', 'name address.city businessCategory')
+      .populate({
+        path: 'service',
+        select: 'name category serviceType owner',
+        populate: { path: 'owner', select: 'fullName email phone' },
+      })
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limitNumber)
+      .lean(),
+    Appointment.countDocuments(filter),
+    Appointment.aggregate([
+      { $match: scope },
+      { $group: { _id: '$status', count: { $sum: 1 } } },
+    ]),
+    Appointment.aggregate([
+      { $match: { ...scope, status: APPOINTMENT_STATUS.COMPLETED } },
+      { $group: { _id: null, total: { $sum: '$totalAmount' } } },
+    ]),
+  ]);
+
+  const counts = {};
+  statusCounts.forEach((s) => { counts[s._id] = s.count; });
+
+  res.status(200).json({
+    status: 'success',
+    data: {
+      appointments,
+      statusCounts: counts,
+      totalRevenue: revenueStats[0]?.total || 0,
+      pagination: {
+        page: pageNumber,
+        limit: limitNumber,
+        total,
+        pages: Math.ceil(total / limitNumber),
+      },
+    },
+  });
+});
+
+/**
+ * GET /admin/appointments/:appointmentId
+ * Full service order detail: customer, provider, service, schedule, status history.
+ */
+export const getAppointmentByIdAdmin = catchAsync(async (req, res, next) => {
+  const { appointmentId } = req.params;
+
+  if (!mongoose.Types.ObjectId.isValid(appointmentId)) {
+    return next(new AppError('Invalid appointment ID', 400));
+  }
+
+  const appointment = await Appointment.findById(appointmentId)
+    .populate('customer', 'fullName email phone')
+    .populate('shop', 'name address contactNumber email businessCategory businessType')
+    .populate({
+      path: 'service',
+      select: 'name category serviceType durationMinutes basePrice discountPrice owner',
+      populate: { path: 'owner', select: 'fullName email phone' },
+    })
+    .populate('confirmedBy', 'fullName email')
+    .populate('statusHistory.updatedBy', 'fullName email role')
+    .lean();
+
+  if (!appointment) {
+    return next(new AppError('Service order not found', 404));
+  }
+
+  res.status(200).json({
+    status: 'success',
+    data: { appointment },
+  });
+});

@@ -114,6 +114,7 @@ const AdminReports = lazy(() => import('./pages/admin/Reports'));
 const CatalogControlCenter = lazy(() => import('./pages/admin/catalog/CatalogControlCenter'));
 const CategoriesManagement = lazy(() => import('./pages/admin/CategoriesManagement'));
 const AdminAllOrders = lazy(() => import('./pages/admin/AdminAllOrders'));
+const AdminServiceOrders = lazy(() => import('./pages/admin/AdminServiceOrders'));
 const AdminShopDetail = lazy(() => import('./pages/admin/AdminShopDetail'));
 const AdminShopsList = lazy(() => import('./pages/admin/AdminShopsList'));
 
@@ -330,6 +331,11 @@ function App() {
           <Route path="orders" element={
             <ProtectedRoute requiredRole="admin">
               <AdminAllOrders />
+            </ProtectedRoute>
+          } />
+          <Route path="service-orders" element={
+            <ProtectedRoute requiredRole="admin">
+              <AdminServiceOrders />
             </ProtectedRoute>
           } />
           <Route path="shops" element={

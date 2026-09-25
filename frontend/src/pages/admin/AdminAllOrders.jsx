@@ -21,6 +21,7 @@ import {
   CurrencyRupeeIcon,
   EyeIcon,
   ArrowTopRightOnSquareIcon,
+  CalendarDaysIcon,
 } from '@heroicons/react/24/outline';
 
 const STATUS_CONFIG = {
@@ -392,10 +393,17 @@ export default function AdminAllOrders() {
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
         <div className="flex items-start justify-between flex-wrap gap-3">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">All Orders</h1>
-            <p className="text-gray-500 text-sm mt-0.5">Platform-wide order visibility — read only</p>
+            <h1 className="text-2xl font-bold text-gray-900">Shop Orders</h1>
+            <p className="text-gray-500 text-sm mt-0.5">Platform-wide product orders — read only</p>
           </div>
           <div className="flex items-center gap-3">
+            <Link
+              to="/admin/service-orders"
+              className="flex items-center gap-2 px-4 py-2 bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 rounded-xl font-semibold text-xs shadow-sm hover:shadow transition-all"
+            >
+              <CalendarDaysIcon className="h-4 w-4 text-blue-600" />
+              <span>Service Orders</span>
+            </Link>
             <Link
               to="/admin/shops"
               className="flex items-center gap-2 px-4 py-2 bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-xl font-semibold text-xs shadow-sm hover:shadow transition-all"

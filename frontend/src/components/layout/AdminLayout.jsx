@@ -15,6 +15,7 @@ import {
   Squares2X2Icon,
   WrenchScrewdriverIcon,
   ShoppingBagIcon,
+  CalendarDaysIcon,
 } from '@heroicons/react/24/outline';
 import { useAuth } from '../../context/AuthContext';
 import ThemeToggleButton from './ThemeToggleButton';
@@ -28,7 +29,8 @@ const AdminLayout = () => {
   const navigation = [
     { name: 'Dashboard', href: '/admin/dashboard', icon: HomeIcon, color: 'from-primary-500 to-primary-700', matchPaths: ['/admin/dashboard'] },
     { name: 'All Shops', href: '/admin/shops', icon: BuildingStorefrontIcon, color: 'from-emerald-400 to-teal-500', matchPaths: ['/admin/shops'] },
-    { name: 'All Orders', href: '/admin/orders', icon: ShoppingBagIcon, color: 'from-violet-500 to-purple-600', matchPaths: ['/admin/orders'] },
+    { name: 'Shop Orders', href: '/admin/orders', icon: ShoppingBagIcon, color: 'from-violet-500 to-purple-600', matchPaths: ['/admin/orders'] },
+    { name: 'Service Orders', href: '/admin/service-orders', icon: CalendarDaysIcon, color: 'from-blue-500 to-indigo-600', matchPaths: ['/admin/service-orders'] },
     { name: 'Catalog', href: '/admin/catalog', icon: Squares2X2Icon, color: 'from-primary-400 to-primary-600', matchPaths: ['/admin/catalog'] },
     { name: 'Analytics', href: '/admin/analytics', icon: ChartBarIcon, color: 'from-primary-600 to-primary-800', matchPaths: ['/admin/analytics'] },
     { name: 'Users', href: '/admin/users', icon: UsersIcon, color: 'from-primary-300 to-primary-500', matchPaths: ['/admin/users'] },

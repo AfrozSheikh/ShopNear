@@ -25,7 +25,13 @@ import {
   EyeIcon,
   XMarkIcon,
   ShieldCheckIcon,
+  CalendarDaysIcon,
 } from '@heroicons/react/24/outline';
+import {
+  APPOINTMENT_STATUS_CONFIG,
+  APPOINTMENT_STATUSES,
+  ServiceOrdersTable,
+} from '../../components/admin/ServiceOrders';
 
 // ─── Shared Status Config ───────────────────────────────────────────────────
 const ORDER_STATUS_CONFIG = {
@@ -503,6 +509,70 @@ function ShopOrdersTab({ shopId }) {
   );
 }
 
+// ─── Tab: Service Orders ─────────────────────────────────────────────────────
+function ShopServiceOrdersTab({ shopId }) {
+  const [page, setPage] = useState(1);
+  const [status, setStatus] = useState('all');
+
+  const { data, isLoading } = useQuery({
+    queryKey: ['admin-shop-appointments', shopId, page, status],
+    queryFn: async () => {
+      const params = { shopId, page, limit: 15 };
+      if (status !== 'all') params.status = status;
+      const res = await adminApi.getAllAppointmentsAdmin(params);
+      return res.data;
+    },
+    keepPreviousData: true,
+  });
+
+  const appointments = data?.appointments || [];
+  const pagination = data?.pagination;
+  const statusCounts = data?.statusCounts || {};
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap gap-2">
+        {['all', ...APPOINTMENT_STATUSES].map((s) => {
+          const cfg = APPOINTMENT_STATUS_CONFIG[s];
+          const count = statusCounts[s] || 0;
+          return (
+            <button
+              key={s}
+              onClick={() => { setStatus(s); setPage(1); }}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-full capitalize transition-all border ${
+                status === s
+                  ? (cfg?.color || 'bg-primary-600 text-white border-primary-600')
+                  : 'bg-white text-gray-500 border-gray-200 hover:border-gray-300'
+              }`}
+            >
+              {s === 'all' ? `All (${Object.values(statusCounts).reduce((a, b) => a + b, 0)})` : `${cfg.label} ${count > 0 ? `(${count})` : ''}`}
+            </button>
+          );
+        })}
+      </div>
+
+      {isLoading ? (
+        <div className="flex justify-center py-12"><ArrowPathIcon className="h-7 w-7 animate-spin text-primary-400" /></div>
+      ) : appointments.length === 0 ? (
+        <div className="text-center py-16 bg-gray-50 rounded-2xl border border-gray-100">
+          <CalendarDaysIcon className="h-12 w-12 text-gray-200 mx-auto mb-3" />
+          <p className="text-gray-500 font-medium">No service orders for this filter</p>
+        </div>
+      ) : (
+        <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+          <ServiceOrdersTable
+            appointments={appointments}
+            pagination={pagination}
+            page={page}
+            onPageChange={setPage}
+            showProvider={false}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ─── Tab: Services ───────────────────────────────────────────────────────────
 function ShopServicesTab({ shopId }) {
   const [page, setPage] = useState(1);
@@ -614,9 +684,11 @@ function ShopServicesTab({ shopId }) {
 // ─── Main Page ───────────────────────────────────────────────────────────────
 const TABS = [
   { id: 'info',     label: 'Shop Info',  icon: BuildingStorefrontIcon },
-  { id: 'orders',   label: 'Orders',     icon: ShoppingBagIcon        },
+  { id: 'orders',   label: 'Shop Orders', icon: ShoppingBagIcon       },
+  { id: 'service-orders', label: 'Service Orders', icon: CalendarDaysIcon },
   { id: 'services', label: 'Services',   icon: WrenchScrewdriverIcon  },
 ];
+const TAB_IDS = TABS.map((tab) => tab.id);
 
 export default function AdminShopDetail() {
   const { shopId } = useParams();
@@ -624,11 +696,11 @@ export default function AdminShopDetail() {
   const [searchParams, setSearchParams] = useSearchParams();
   const tabFromUrl = searchParams.get('tab');
   const [activeTab, setActiveTab] = useState(
-    tabFromUrl && ['info', 'orders', 'services'].includes(tabFromUrl) ? tabFromUrl : 'info'
+    tabFromUrl && TAB_IDS.includes(tabFromUrl) ? tabFromUrl : 'info'
   );
 
   useEffect(() => {
-    if (tabFromUrl && ['info', 'orders', 'services'].includes(tabFromUrl)) {
+    if (tabFromUrl && TAB_IDS.includes(tabFromUrl)) {
       setActiveTab(tabFromUrl);
     }
   }, [tabFromUrl]);
@@ -770,6 +842,7 @@ export default function AdminShopDetail() {
       <motion.div key={activeTab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
         {activeTab === 'info' && <ShopInfoTab shop={shop} stats={stats} />}
         {activeTab === 'orders' && <ShopOrdersTab shopId={shopId} />}
+        {activeTab === 'service-orders' && <ShopServiceOrdersTab shopId={shopId} />}
         {activeTab === 'services' && <ShopServicesTab shopId={shopId} />}
       </motion.div>
     </div>

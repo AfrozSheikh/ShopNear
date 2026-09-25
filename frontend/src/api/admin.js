@@ -130,4 +130,16 @@ export const adminApi = {
     const response = await axios.get('/admin/orders', { params });
     return response.data;
   },
+
+  // Get platform-wide service orders (appointment bookings); pass shopId to scope to one shop
+  getAllAppointmentsAdmin: async (params = {}) => {
+    const response = await axios.get('/admin/appointments', { params });
+    return response.data;
+  },
+
+  // Get single service order full detail
+  getAppointmentByIdAdmin: async (appointmentId) => {
+    const response = await axios.get(`/admin/appointments/${appointmentId}`);
+    return response.data;
+  },
 };
