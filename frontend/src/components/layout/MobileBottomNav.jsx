@@ -66,7 +66,7 @@ const MobileBottomNav = () => {
                     </span>
                   )}
                 </span>
-                <span className={`text-[10px] font-semibold ${active ? 'text-primary-500' : 'text-secondary-500'}`}>
+                <span className={`text-[10px] font-semibold ${active ? 'text-primary-700' : 'text-secondary-500'}`}>
                   {item.label}
                 </span>
               </Link>

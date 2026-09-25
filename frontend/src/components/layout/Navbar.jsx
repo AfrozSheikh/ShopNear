@@ -121,10 +121,10 @@ const Navbar = () => {
           <div className="flex items-center gap-4 h-16">
             <Link to="/" className="flex items-center gap-2.5 shrink-0">
               <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.97 }}>
-                <img src="/buyntra-logo.png" alt="Buyntra" className="h-10 w-10 object-contain" />
+                <img src="/buyntra-logo-96.webp" alt="" width="40" height="40" className="h-10 w-10 object-contain" />
               </motion.div>
               <span className="text-xl font-extrabold text-secondary-900 tracking-tight whitespace-nowrap">
-                Buy<span className="text-primary-500">ntra</span>
+                Buy<span className="text-primary-600">ntra</span>
               </span>
             </Link>
 
@@ -162,7 +162,7 @@ const Navbar = () => {
             <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}>
               <Link
                 to="/services"
-                className="flex items-center gap-1.5 shrink-0 bg-primary-50 border border-primary-200 text-primary-600 rounded-full pl-3 pr-3.5 py-2 text-xs font-extrabold uppercase tracking-wide hover:bg-primary-100 transition-colors"
+                className="flex items-center gap-1.5 shrink-0 bg-primary-50 border border-primary-200 text-primary-700 rounded-full pl-3 pr-3.5 py-2 text-xs font-extrabold uppercase tracking-wide hover:bg-primary-100 transition-colors"
               >
                 <ScissorsIcon className="h-4 w-4" />
                 Services

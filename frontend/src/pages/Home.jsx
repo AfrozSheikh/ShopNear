@@ -74,7 +74,7 @@ const SVC_META = {
   repair:      { Icon: FaWrench,           bg: '#fffbeb', text: '#b45309', label: 'Repair' },
   tailoring:   { Icon: FaShirt,            bg: '#faf5ff', text: '#7e22ce', label: 'Tailoring' },
   electrical:  { Icon: FaBolt,             bg: '#fefce8', text: '#854d0e', label: 'Electrical' },
-  plumbing:    { Icon: FaDroplet,          bg: '#fff7ed', text: '#ea580c', label: 'Plumbing' },
+  plumbing:    { Icon: FaDroplet,          bg: '#fff7ed', text: '#c2410c', label: 'Plumbing' },
   cleaning:    { Icon: FaBroom,            bg: '#f0fdfa', text: '#0f766e', label: 'Cleaning' },
   tutoring:    { Icon: FaBook,             bg: '#fff7ed', text: '#c2410c', label: 'Tutoring' },
   healthcare:  { Icon: FaHeartPulse,       bg: '#fff1f2', text: '#be123c', label: 'Healthcare' },
@@ -125,10 +125,15 @@ const PosterSlider = ({ slides, navigate }) => {
     }
   };
 
+  // The placeholder matches the loaded slider's height (slide area + dots bar),
+  // so the page below does not jump when the banners arrive.
   if (!slides || slides.length === 0) {
     return (
-      <div className="w-full h-48 sm:h-56 md:h-64 rounded-2xl animate-pulse bg-secondary-100 border border-secondary-100 flex items-center justify-center">
-        <span className="text-secondary-400 text-xs font-semibold">Loading featured banners...</span>
+      <div className="w-full rounded-2xl overflow-hidden border border-secondary-100 animate-pulse" aria-busy="true">
+        <div className="h-64 sm:h-72 md:h-80 bg-secondary-100 flex items-center justify-center">
+          <span className="text-secondary-500 text-xs font-semibold">Loading featured banners...</span>
+        </div>
+        <div className="h-10 bg-white border-t border-secondary-50" />
       </div>
     );
   }
@@ -143,9 +148,10 @@ const PosterSlider = ({ slides, navigate }) => {
         {slides.map((slide, i) => (
           <div
             key={slide.id}
-            className={`absolute inset-0 transition-opacity duration-700 ease-in-out flex flex-col justify-end p-4 sm:p-6 md:p-8 ${
-              i === active ? 'opacity-100 z-10' : 'opacity-0 z-0'
+            className={`absolute inset-0 transition-[opacity,visibility] duration-700 ease-in-out flex flex-col justify-end p-4 sm:p-6 md:p-8 ${
+              i === active ? 'opacity-100 visible z-10' : 'opacity-0 invisible z-0'
             }`}
+            aria-hidden={i !== active}
           >
             {/* Background Image */}
             <div className="absolute inset-0 bg-cover bg-center transition-transform duration-[4500ms]" style={{ backgroundImage: `url(${getImgUrl(slide.image)})`, transform: i === active ? 'scale(1.05)' : 'scale(1.0)' }}>
@@ -160,16 +166,16 @@ const PosterSlider = ({ slides, navigate }) => {
               >
                 {slide.tag}
               </span>
-              <h3 className="text-xl sm:text-2xl md:text-3xl font-black text-white tracking-tight leading-tight mb-2 truncate">
+              <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-white tracking-tight leading-tight mb-2 truncate">
                 {slide.title}
-              </h3>
+              </h2>
               <p className="text-secondary-200 text-xs sm:text-sm leading-relaxed mb-4 font-medium max-w-lg line-clamp-2">
                 {slide.subtitle}
               </p>
               <button
                 onClick={() => navigate(slide.link)}
                 className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-bold text-white shadow-md hover:scale-105 transition-all duration-200"
-                style={{ backgroundColor: slide.color }}
+                style={{ backgroundColor: slide.ctaColor }}
               >
                 {slide.cta} <ArrowRightIcon className="h-4 w-4" />
               </button>
@@ -182,12 +188,14 @@ const PosterSlider = ({ slides, navigate }) => {
           <>
             <button
               onClick={() => setActive((prev) => (prev - 1 + slides.length) % slides.length)}
+              aria-label="Previous slide"
               className="absolute left-3 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md text-white opacity-70 md:opacity-0 md:group-hover:opacity-100 transition-opacity"
             >
               <ChevronLeftIcon className="h-5 w-5" />
             </button>
             <button
               onClick={() => setActive((prev) => (prev + 1) % slides.length)}
+              aria-label="Next slide"
               className="absolute right-3 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md text-white opacity-70 md:opacity-0 md:group-hover:opacity-100 transition-opacity"
             >
               <ChevronRightIcon className="h-5 w-5" />
@@ -196,21 +204,26 @@ const PosterSlider = ({ slides, navigate }) => {
         )}
       </div>
 
-      {/* Slide Indicators: dots below */}
-      {slides.length > 1 && (
-        <div className="flex justify-center items-center gap-2 py-3.5 bg-white border-t border-secondary-50">
-          {slides.map((_, i) => (
-            <button
-              key={i}
-              onClick={() => setActive(i)}
-              className={`h-2.5 rounded-full transition-all duration-300 ${
-                i === active ? 'w-6 bg-primary-500' : 'w-2.5 bg-secondary-200 hover:bg-secondary-300'
+      {/* Slide Indicators: dots below. The bar is always rendered so the slider
+          keeps the placeholder's height even with a single slide. */}
+      <div className="flex justify-center items-center h-10 bg-white border-t border-secondary-50">
+        {/* Each dot sits in a 24px hit area so it is easy to tap. */}
+        {slides.length > 1 && slides.map((_, i) => (
+          <button
+            key={i}
+            onClick={() => setActive(i)}
+            className="group/dot h-[24px] min-w-[24px] px-[2px] flex items-center justify-center"
+            aria-label={`Go to slide ${i + 1}`}
+            aria-current={i === active ? 'true' : undefined}
+          >
+            <span
+              className={`block h-2.5 rounded-full transition-all duration-300 ${
+                i === active ? 'w-6 bg-primary-500' : 'w-2.5 bg-secondary-200 group-hover/dot:bg-secondary-300'
               }`}
-              aria-label={`Go to slide ${i + 1}`}
             />
-          ))}
-        </div>
-      )}
+          </button>
+        ))}
+      </div>
     </div>
   );
 };
@@ -239,7 +252,7 @@ const HScroll = ({ children, loading, skeletonCount = 6, emptyMsg, error, onRetr
   const items = React.Children.toArray(children).filter(Boolean);
   if (!items.length) return (
     <div className="py-10 text-center rounded-2xl bg-secondary-50 border border-secondary-100">
-      <p className="text-secondary-400 text-sm font-medium">{emptyMsg || 'Nothing here yet'}</p>
+      <p className="text-secondary-500 text-sm font-medium">{emptyMsg || 'Nothing here yet'}</p>
     </div>
   );
   return (
@@ -295,6 +308,7 @@ export default function Home() {
         link: `/shops/${shop._id}`,
         image: shop.images?.[0]?.url || '',
         color: '#f97316', // Buyntra branding orange color
+        ctaColor: '#c2410c', // darker orange so white button text stays readable
       });
     });
 
@@ -310,6 +324,7 @@ export default function Home() {
         link: `/services/${service._id}`,
         image: service.images?.[0]?.url || '',
         color: '#3b82f6', // Service blue color
+        ctaColor: '#1d4ed8', // darker blue so white button text stays readable
       });
     });
 
@@ -482,7 +497,7 @@ export default function Home() {
           {/* Right Image Content */}
           <div className="relative z-10 w-full md:w-1/2 flex justify-center md:justify-end items-center px-6 md:px-12 pb-5 md:pb-0">
             <img
-              src="/everything-near-you.png"
+              src="/everything-near-you.webp"
               alt="Illustration of local shops and products near you"
               width="320"
               height="320"
@@ -509,7 +524,7 @@ export default function Home() {
               </h2>
               <p className="text-secondary-500 text-xs mt-1 font-medium">Trending items and top products near you</p>
             </div>
-            <Link to="/products" className="inline-flex items-center gap-0.5 text-xs font-extrabold text-primary-600 hover:text-primary-700 transition-colors uppercase tracking-wider">
+            <Link to="/products" aria-label="See all products" className="inline-flex items-center gap-0.5 text-xs font-extrabold text-primary-700 hover:text-primary-800 transition-colors uppercase tracking-wider">
               See All <ChevronRightIcon className="h-3 w-3" />
             </Link>
           </div>
@@ -538,7 +553,7 @@ export default function Home() {
               </h2>
               <p className="text-secondary-500 text-xs mt-1 font-medium">Explore top-rated neighborhood stores</p>
             </div>
-            <Link to="/shops" className="inline-flex items-center gap-0.5 text-xs font-extrabold text-primary-600 hover:text-primary-700 transition-colors uppercase tracking-wider">
+            <Link to="/shops" aria-label="See all shops" className="inline-flex items-center gap-0.5 text-xs font-extrabold text-primary-700 hover:text-primary-800 transition-colors uppercase tracking-wider">
               See All <ChevronRightIcon className="h-3 w-3" />
             </Link>
           </div>
@@ -593,7 +608,7 @@ export default function Home() {
 
                   {/* Card Details */}
                   <div className="p-3 flex flex-col flex-1 gap-1">
-                    <span className="text-[9px] font-black text-primary-600 uppercase tracking-wider truncate">
+                    <span className="text-[9px] font-black text-primary-700 uppercase tracking-wider truncate">
                       {getCategoryLabel(shop.businessCategory)}
                     </span>
                     <h3 className="font-extrabold text-secondary-900 text-xs truncate group-hover:text-primary-600 transition-colors flex items-center gap-1">
@@ -601,14 +616,14 @@ export default function Home() {
                       <CheckBadgeIcon className="h-3.5 w-3.5 text-emerald-500 flex-shrink-0" />
                     </h3>
                     <div className="flex items-center justify-between pt-1 mt-auto">
-                      <span className="text-[9px] font-bold text-secondary-400">
+                      <span className="text-[9px] font-bold text-secondary-500">
                         {shop.isDeliveryAvailable ? 'Delivery' : 'Pickup'}
                       </span>
                       {(() => {
                         const open = getOpenStatus(shop.businessHours);
                         if (open === null) return null;
                         return (
-                          <span className={`text-[9px] font-black px-1.5 py-0.5 rounded-md ${open ? "text-emerald-600 bg-emerald-50" : "text-secondary-500 bg-secondary-100"}`}>
+                          <span className={`text-[9px] font-black px-1.5 py-0.5 rounded-md ${open ? "text-emerald-700 bg-emerald-50" : "text-secondary-600 bg-secondary-100"}`}>
                             {open ? "Open" : "Closed"}
                           </span>
                         );
@@ -631,7 +646,7 @@ export default function Home() {
               </h2>
               <p className="text-secondary-500 text-xs mt-1 font-medium">Book top-rated home and local services instantly</p>
             </div>
-            <Link to="/services" className="inline-flex items-center gap-0.5 text-xs font-extrabold text-primary-600 hover:text-primary-700 transition-colors uppercase tracking-wider">
+            <Link to="/services" aria-label="See all services" className="inline-flex items-center gap-0.5 text-xs font-extrabold text-primary-700 hover:text-primary-800 transition-colors uppercase tracking-wider">
               See All <ChevronRightIcon className="h-3 w-3" />
             </Link>
           </div>
@@ -652,7 +667,7 @@ export default function Home() {
         <section>
           <div className="text-center max-w-md mx-auto mb-6">
             <h2 className="text-base font-black text-secondary-900 tracking-tight uppercase">How Buyntra Works</h2>
-            <p className="text-secondary-400 text-[10px] mt-1 font-medium">From neighborhood discovery to your doorstep in three steps</p>
+            <p className="text-secondary-500 text-[10px] mt-1 font-medium">From neighborhood discovery to your doorstep in three steps</p>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-5 max-w-3xl mx-auto">
@@ -662,12 +677,12 @@ export default function Home() {
               { n: '03', bg: '#ecfdf5', ic: '#059669', Icon: CheckBadgeIcon, title: 'Order or Book', desc: 'Securely buy product items or schedule service appointments.' },
             ].map(({ n, bg, ic, Icon, title, desc }, i) => (
               <div key={n} className="relative flex flex-col items-center text-center p-3.5 sm:p-5 rounded-2xl border border-secondary-100 bg-white hover:shadow-md transition-shadow group">
-                <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-white px-2.5 text-[10px] font-black text-secondary-300">{n}</span>
+                <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-white px-2.5 text-[10px] font-black text-secondary-500">{n}</span>
                 <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-3 group-hover:scale-105 transition-transform" style={{ backgroundColor: bg }}>
                   <Icon className="h-6 w-6" style={{ color: ic }} />
                 </div>
                 <h3 className="font-extrabold text-secondary-900 text-xs mb-1">{title}</h3>
-                <p className="text-secondary-400 text-[11px] leading-relaxed font-medium">{desc}</p>
+                <p className="text-secondary-500 text-[11px] leading-relaxed font-medium">{desc}</p>
               </div>
             ))}
           </div>
@@ -685,7 +700,7 @@ export default function Home() {
               <div className="flex flex-wrap gap-3">
                 <Link
                   to={user?.role === 'shop_owner' ? '/dashboard/my-shops' : '/register?role=shop_owner'}
-                  className="px-5 py-2.5 bg-primary-600 hover:bg-primary-700 text-white rounded-xl text-xs font-bold shadow-md shadow-primary-500/10 active:scale-98 transition-all"
+                  className="px-5 py-2.5 bg-primary-700 hover:bg-primary-800 text-white rounded-xl text-xs font-bold shadow-md shadow-primary-500/10 active:scale-98 transition-all"
                 >
                   List Your Shop
                 </Link>

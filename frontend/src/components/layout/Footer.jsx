@@ -115,7 +115,7 @@ const Footer = () => {
           <div className="lg:col-span-1">
             {/* Logo */}
             <Link to="/" className="inline-flex items-center gap-2.5 mb-4">
-              <img src="/buyntra-logo.png" alt="Buyntra" className="h-11 w-11 object-contain" />
+              <img src="/buyntra-logo-96.webp" alt="" width="44" height="44" className="h-11 w-11 object-contain" />
               <span className="text-xl font-extrabold text-white tracking-tight">Buyntra</span>
             </Link>
 

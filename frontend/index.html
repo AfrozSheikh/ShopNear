@@ -4,7 +4,8 @@
     <meta charset="UTF-8" />
 
     <!-- Favicon & App Icons -->
-    <link rel="icon" type="image/png" href="/buyntra-logo.png" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" href="/buyntra-logo.png" sizes="512x512" />
     <link rel="apple-touch-icon" href="/buyntra-logo.png" />
     <link rel="manifest" href="/site.webmanifest" />
 
@@ -13,10 +14,14 @@
     <meta name="theme-color" content="#2563eb" />
 
     <!-- Fonts: linked here rather than @import-ed from CSS, so the browser
-         discovers them without first downloading and parsing the stylesheet. -->
+         discovers them without first downloading and parsing the stylesheet.
+         Loaded as a non-blocking preload that becomes a stylesheet when it
+         arrives: with display=swap, text paints in the fallback font first
+         either way, so blocking the first paint on this request bought nothing. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" /></noscript>
 
     <!-- Title, description, canonical, Open Graph and Twitter tags. Filled at
          build time from src/seo/config.js (see scripts/vite-plugin-seo.js), then

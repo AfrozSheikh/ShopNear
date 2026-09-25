@@ -77,7 +77,7 @@ const ProductCard = ({ product, badge, deliveryText, onAddToCart, size = 'defaul
       {/* Info zone */}
       <div className="p-3 flex flex-col flex-1 gap-1">
         {p.shopName && (
-          <span className="text-[10px] text-secondary-400 truncate">{p.shopName}</span>
+          <span className="text-[10px] text-secondary-500 truncate">{p.shopName}</span>
         )}
 
         <span className="text-sm text-secondary-800 group-hover:text-primary-600 transition-colors leading-snug line-clamp-2 min-h-[2.5rem]">
@@ -90,7 +90,7 @@ const ProductCard = ({ product, badge, deliveryText, onAddToCart, size = 'defaul
           <span className="text-secondary-900 font-extrabold text-lg">{formatCurrency(p.price)}</span>
           {p.discount > 0 && (
             <>
-              <span className="text-secondary-400 text-xs line-through">{formatCurrency(p.mrp)}</span>
+              <span className="text-secondary-500 text-xs line-through">{formatCurrency(p.mrp)}</span>
               <span className="text-red-600 font-bold text-xs">{p.discount}% off</span>
             </>
           )}
@@ -108,8 +108,8 @@ const ProductCard = ({ product, badge, deliveryText, onAddToCart, size = 'defaul
             disabled={!p.isInStock}
             className={`w-full mt-2 flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold transition-all ${
               p.isInStock
-                ? 'bg-primary-600 text-white hover:bg-primary-700 shadow-sm shadow-primary-600/20'
-                : 'bg-secondary-100 text-secondary-400 cursor-not-allowed'
+                ? 'bg-primary-700 text-white hover:bg-primary-800 shadow-sm shadow-primary-700/20'
+                : 'bg-secondary-100 text-secondary-500 cursor-not-allowed'
             }`}
           >
             <ShoppingCartIcon className="h-4 w-4" />

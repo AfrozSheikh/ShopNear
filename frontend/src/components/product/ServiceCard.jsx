@@ -53,10 +53,10 @@ const ServiceCard = ({ service, meta, size = 'default' }) => {
         {service.rating > 0 && <Rating value={service.rating} />}
 
         <div className="flex items-center justify-between mt-auto pt-1">
-          <span className="text-secondary-400 text-[11px] font-bold flex items-center gap-0.5">
+          <span className="text-secondary-500 text-[11px] font-bold flex items-center gap-0.5">
             <ClockIcon className="h-3 w-3" />{service.durationMinutes}m
           </span>
-          <span className="text-primary-600 font-extrabold text-sm">
+          <span className="text-primary-700 font-extrabold text-sm">
             ₹{service.basePrice?.toLocaleString('en-IN')}
           </span>
         </div>

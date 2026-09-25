@@ -1,0 +1,31 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "Buyntra",
+    "documentationUrl": "https://www.buyntra.in/llms.txt",
+    "logoUrl": "https://www.buyntra.in/buyntra-logo.png"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:buyntra.in:skills:local-search",
+      "displayName": "Buyntra local search",
+      "type": "text/markdown; profile=\"urn:air:agent-skills\"",
+      "url": "https://www.buyntra.in/skills/buyntra-local-search/SKILL.md",
+      "description": "Find shops, in-stock products and bookable services near a location in India through Buyntra's public read-only API, then link the user to the Buyntra page to order or book.",
+      "representativeQueries": [
+        "grocery shops near me that deliver",
+        "where can I buy basmati rice nearby",
+        "book a salon appointment close to my location",
+        "electronics repair shops within 5 km"
+      ],
+      "capabilities": [
+        "SearchNearbyShops",
+        "SearchNearbyProducts",
+        "SearchLocalServices"
+      ],
+      "tags": ["local-commerce", "shopping", "services", "india", "geolocation"],
+      "version": "1.0.0",
+      "updatedAt": "2026-09-25T00:00:00Z"
+    }
+  ]
+}

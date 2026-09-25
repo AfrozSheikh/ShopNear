@@ -1,0 +1,25 @@
+# Buyntra
+
+> Buyntra is a local commerce discovery platform for India. It shows shops, products and services near a location, with live stock from each shop, so people can find something nearby, compare prices, then order for pickup or delivery or book a service appointment.
+
+Every listing belongs to a real neighbourhood shop or an independent service provider. Search is location based: results are ranked by distance from a latitude and longitude within a radius. Ordering, checkout, bookings and accounts require a signed-in user and are not available to anonymous agents.
+
+## Browse
+
+- [Home](https://www.buyntra.in/): popular products, partner shops and services near the visitor
+- [Shops](https://www.buyntra.in/shops): all partner shops, filterable by category and distance
+- [Products](https://www.buyntra.in/products): products in stock at nearby shops
+- [Services](https://www.buyntra.in/services): bookable local services such as salons, repairs, cleaning and tutoring
+- [Search](https://www.buyntra.in/search): combined search across shops, products and services
+
+## For agents
+
+- [Buyntra local search skill](https://www.buyntra.in/skills/buyntra-local-search/SKILL.md): how to find nearby shops, products and services through the public read-only API
+- [Agent resource catalog](https://www.buyntra.in/.well-known/ai-catalog.json): machine-readable ARD catalog of the resources above
+- [Sitemap](https://www.buyntra.in/sitemap.xml): every public shop, product and service page
+
+## About
+
+- [About Buyntra](https://www.buyntra.in/about)
+- [Contact](https://www.buyntra.in/contact)
+- [Sell on Buyntra](https://www.buyntra.in/register?role=shop_owner): list a shop or offer a service

@@ -39,7 +39,7 @@ const SVC_META = {
   repair:      { Icon: FaWrench,           bg: '#fffbeb', text: '#b45309', label: 'Repair', bgBadge: 'bg-amber-50 text-amber-600 border-amber-100' },
   tailoring:   { Icon: FaShirt,            bg: '#faf5ff', text: '#7e22ce', label: 'Tailoring', bgBadge: 'bg-purple-50 text-purple-600 border-purple-100' },
   electrical:  { Icon: FaBolt,             bg: '#fefce8', text: '#854d0e', label: 'Electrical', bgBadge: 'bg-yellow-50 text-yellow-600 border-yellow-100' },
-  plumbing:    { Icon: FaDroplet,          bg: '#fff7ed', text: '#ea580c', label: 'Plumbing', bgBadge: 'bg-orange-50 text-orange-600 border-orange-100' },
+  plumbing:    { Icon: FaDroplet,          bg: '#fff7ed', text: '#c2410c', label: 'Plumbing', bgBadge: 'bg-orange-50 text-orange-600 border-orange-100' },
   cleaning:    { Icon: FaBroom,            bg: '#f0fdfa', text: '#0f766e', label: 'Cleaning', bgBadge: 'bg-teal-50 text-teal-600 border-teal-100' },
   tutoring:    { Icon: FaBook,             bg: '#fff7ed', text: '#c2410c', label: 'Tutoring', bgBadge: 'bg-indigo-50 text-indigo-600 border-indigo-100' },
   healthcare:  { Icon: FaHeartPulse,       bg: '#fff1f2', text: '#be123c', label: 'Healthcare', bgBadge: 'bg-rose-50 text-rose-600 border-rose-100' },

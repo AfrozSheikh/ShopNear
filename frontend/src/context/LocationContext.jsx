@@ -143,11 +143,42 @@ export const LocationProvider = ({ children }) => {
   // Auto-refresh on app load: fetch quietly if we have no cached fix, or the
   // cached one is stale — otherwise the home screen keeps using an old GPS fix
   // indefinitely, which reads as "location never updates".
+  //
+  // A permission prompt must not appear before the visitor has done anything
+  // (browsers and Lighthouse treat that as hostile). If permission is already
+  // granted the refresh is silent and happens right away; otherwise it waits for
+  // the visitor's first tap or key press.
   useEffect(() => {
     const isStale = !location?.timestamp || Date.now() - location.timestamp > STALE_LOCATION_MS;
-    if (isStale && navigator.geolocation) {
-      getCurrentLocation(true);
+    if (!isStale || !navigator.geolocation) return undefined;
+
+    let cancelled = false;
+    const events = ['pointerdown', 'keydown'];
+    const onFirstInteraction = () => {
+      events.forEach((type) => window.removeEventListener(type, onFirstInteraction));
+      if (!cancelled) getCurrentLocation(true);
+    };
+    const waitForInteraction = () => {
+      events.forEach((type) => window.addEventListener(type, onFirstInteraction, { once: true, passive: true }));
+    };
+
+    if (navigator.permissions?.query) {
+      navigator.permissions
+        .query({ name: 'geolocation' })
+        .then((status) => {
+          if (cancelled || status.state === 'denied') return;
+          if (status.state === 'granted') getCurrentLocation(true);
+          else waitForInteraction();
+        })
+        .catch(waitForInteraction);
+    } else {
+      waitForInteraction();
     }
+
+    return () => {
+      cancelled = true;
+      events.forEach((type) => window.removeEventListener(type, onFirstInteraction));
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

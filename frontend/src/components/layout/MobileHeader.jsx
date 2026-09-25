@@ -77,9 +77,9 @@ const MobileHeader = () => {
         {/* ── Row 1: logo · location · services ── */}
         <div className="flex items-center gap-2">
           <Link to="/" className="flex items-center gap-1.5 shrink-0">
-            <img src="/buyntra-logo.png" alt="Buyntra" className="h-7 w-7 sm:h-8 sm:w-8 object-contain" />
+            <img src="/buyntra-logo-96.webp" alt="" width="32" height="32" className="h-7 w-7 sm:h-8 sm:w-8 object-contain" />
             <span className="text-base sm:text-lg font-extrabold text-secondary-900 tracking-tight whitespace-nowrap">
-              Buy<span className="text-primary-500">ntra</span>
+              Buy<span className="text-primary-700">ntra</span>
             </span>
           </Link>
 
@@ -95,7 +95,7 @@ const MobileHeader = () => {
 
           <Link
             to="/services"
-            className="flex items-center gap-1 shrink-0 bg-primary-50 border border-primary-200 text-primary-600 rounded-full pl-2 pr-2.5 py-1.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-wide hover:bg-primary-100 transition-colors"
+            className="flex items-center gap-1 shrink-0 bg-primary-50 border border-primary-200 text-primary-700 rounded-full pl-2 pr-2.5 py-1.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-wide hover:bg-primary-100 transition-colors"
           >
             <ScissorsIcon className="h-3.5 w-3.5" />
             Services
