@@ -51,6 +51,12 @@ const notificationSchema = new mongoose.Schema(
       previousStatus: String,
       newStatus: String,
       source: String,
+      // Service bookings (appointments)
+      appointmentId: { type: mongoose.Schema.Types.ObjectId, ref: 'Appointment' },
+      appointmentNumber: String,
+      serviceName: String,
+      scheduledDate: String,
+      scheduledTime: String,
     },
     read: {
       type: Boolean,

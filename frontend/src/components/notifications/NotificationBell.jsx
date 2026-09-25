@@ -159,7 +159,7 @@ const NotificationBell = () => {
               {showEnablePrompt && (
                 <div className="px-4 py-3 bg-primary-50 border-b border-primary-100 shrink-0">
                   <p className="text-xs text-secondary-600 mb-2">
-                    Get a pop-up alert on this device the moment an order comes in.
+                    Get a pop-up alert on this device the moment an order or booking comes in.
                   </p>
                   <button
                     type="button"
@@ -183,7 +183,7 @@ const NotificationBell = () => {
                       No notifications
                     </p>
                     <p className="mt-1 text-xs text-secondary-500">
-                      New orders will show up here.
+                      New orders and bookings will show up here.
                     </p>
                   </div>
                 ) : (

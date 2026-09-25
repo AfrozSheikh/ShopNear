@@ -138,6 +138,10 @@ export const NOTIFICATION_TYPES = {
   PAYMENT_FAILED: 'payment_failed',
   SHOP_VERIFIED: 'shop_verified',
   SHOP_REJECTED: 'shop_rejected',
+  APPOINTMENT_BOOKED: 'appointment_booked',
+  APPOINTMENT_CONFIRMED: 'appointment_confirmed',
+  APPOINTMENT_CANCELLED: 'appointment_cancelled',
+  APPOINTMENT_COMPLETED: 'appointment_completed',
 };
 
 // Drives the filter tabs on the notifications page (?type=all|order|payment|shop)

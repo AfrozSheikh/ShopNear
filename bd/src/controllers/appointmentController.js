@@ -26,6 +26,13 @@ export const getOwnerAppointments = catchAsync(async (req, res, next) => {
   res.status(200).json({ status: 'success', data: result });
 });
 
+// GET /appointments/owner-pending-count — bookings waiting for the provider to
+// accept or decline, across all their shops and services (sidebar badge).
+export const getOwnerPendingCount = catchAsync(async (req, res) => {
+  const pending = await AppointmentService.getOwnerPendingCount(req.user.id);
+  res.status(200).json({ status: 'success', data: { pending } });
+});
+
 export const getShopAppointments = catchAsync(async (req, res, next) => {
   const result = await AppointmentService.getShopAppointments(
     req.params.shopId,

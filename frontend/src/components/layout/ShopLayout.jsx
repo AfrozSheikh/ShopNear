@@ -17,6 +17,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { useAuth } from '../../context/AuthContext';
 import { useShopPendingSummary } from '../../hooks/useShopPendingSummary';
+import { useOwnerPendingBookings } from '../../hooks/useOwnerPendingBookings';
 import ThemeToggleButton from './ThemeToggleButton';
 import NotificationBell from '../notifications/NotificationBell';
 
@@ -35,6 +36,7 @@ const ShopLayout = () => {
   const shopId = shopMatch ? shopMatch[1] : null;
 
   const { summary } = useShopPendingSummary(shopId);
+  const { pending: pendingBookings } = useOwnerPendingBookings();
 
   // Per-shop nav: always retail (inventory, orders, credit)
   const shopNavItems = shopId ? [
@@ -139,7 +141,7 @@ const ShopLayout = () => {
               icon={CalendarDaysIcon}
               label="Bookings"
               color="from-rose-500 to-red-500"
-              badgeCount={summary.appointments}
+              badgeCount={pendingBookings}
               onClick={() => setSidebarOpen(false)}
             />
           </div>

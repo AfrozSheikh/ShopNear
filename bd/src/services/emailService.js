@@ -728,6 +728,127 @@ class EmailService {
       ],
     });
   }
+
+  /**
+   * One template for every appointment (service booking) email.
+   *   audience: 'owner'  → the service provider (links to the bookings dashboard)
+   *             'customer' → the person who booked (links to My Bookings)
+   *   event:    'booked' | 'confirmed' | 'cancelled' | 'completed'
+   * `appointment` must have customer/shop/service populated
+   * (AppointmentNotificationService.getAppointmentForNotifications).
+   */
+  async sendAppointmentEmail(email, appointment, { audience, event, cancelledBy } = {}) {
+    const serviceName = appointment.serviceSnapshot?.name || appointment.service?.name || 'Service';
+    const customerName = appointment.customer?.fullName || 'A customer';
+    const providerName =
+      appointment.shop?.name || appointment.service?.owner?.fullName || 'your service provider';
+    const ref = appointment.appointmentNumber || String(appointment._id);
+    const when = `${formatAppointmentDate(appointment.scheduledDate)}, ${esc(appointment.scheduledTime)}${
+      appointment.endTime ? ` – ${esc(appointment.endTime)}` : ''
+    }`;
+    const whenPlain = `${formatAppointmentDate(appointment.scheduledDate)} ${appointment.scheduledTime}`;
+    const isOwner = audience === 'owner';
+    const cancelledByCustomer = cancelledBy === 'customer';
+
+    const copy = {
+      booked: isOwner
+        ? {
+            subject: `New booking request — ${serviceName} on ${whenPlain}`,
+            heading: 'New booking request',
+            intro: `${esc(customerName)} wants to book <strong>${esc(serviceName)}</strong>. Accept or decline it from your dashboard.`,
+            accent: ACCENT.teal,
+            cta: 'Review this booking',
+          }
+        : {
+            subject: `Booking request sent — ${serviceName}`,
+            heading: 'Booking request sent',
+            intro: `Your request for <strong>${esc(serviceName)}</strong> has been sent to ${esc(providerName)}. We&rsquo;ll email you as soon as they confirm it.`,
+            accent: ACCENT.blue,
+            cta: 'View my bookings',
+          },
+      confirmed: {
+        subject: `Booking confirmed — ${serviceName} on ${whenPlain}`,
+        heading: 'Your booking is confirmed',
+        intro: `${esc(providerName)} has confirmed your booking for <strong>${esc(serviceName)}</strong>.`,
+        accent: ACCENT.green,
+        cta: 'View my bookings',
+      },
+      cancelled: isOwner
+        ? {
+            subject: `Booking cancelled — ${serviceName} on ${whenPlain}`,
+            heading: 'A booking was cancelled',
+            intro: `${esc(customerName)} cancelled their booking for <strong>${esc(serviceName)}</strong>.`,
+            accent: ACCENT.amber,
+            cta: 'Open bookings',
+          }
+        : {
+            subject: cancelledByCustomer
+              ? `Booking cancelled — ${serviceName}`
+              : `Booking declined — ${serviceName}`,
+            heading: cancelledByCustomer ? 'Your booking was cancelled' : 'Your booking could not be accepted',
+            intro: cancelledByCustomer
+              ? `Your booking for <strong>${esc(serviceName)}</strong> has been cancelled.`
+              : `${esc(providerName)} could not take your booking for <strong>${esc(serviceName)}</strong>. You can pick another time or another provider.`,
+            accent: ACCENT.amber,
+            cta: 'View my bookings',
+          },
+      completed: {
+        subject: `Thanks for booking — ${serviceName}`,
+        heading: 'Service completed',
+        intro: `${esc(providerName)} marked <strong>${esc(serviceName)}</strong> as completed. You can rate it from My Bookings.`,
+        accent: ACCENT.violet,
+        cta: 'Rate your experience',
+      },
+    }[event];
+
+    if (!copy) throw new Error(`Unknown appointment email event: ${event}`);
+
+    const address = formatAddress(appointment.serviceAddress);
+    const phone = appointment.customerPhone || appointment.customer?.phone;
+    const link = isOwner ? `${APP_URL}/dashboard/my-appointments` : `${APP_URL}/my-bookings`;
+
+    const html = layout({
+      title: copy.subject,
+      preheader: `${ref} · ${serviceName} · ${whenPlain}`,
+      accent: copy.accent,
+      heading: copy.heading,
+      body: `
+        ${paragraph(copy.intro)}
+        ${detailRows([
+          ['Booking', esc(ref)],
+          ['Service', esc(serviceName)],
+          ['When', when],
+          [isOwner ? 'Customer' : 'Provider', esc(isOwner ? customerName : providerName)],
+          ['Contact', isOwner && phone ? esc(phone) : ''],
+          ['Amount', typeof appointment.totalAmount === 'number' ? money(appointment.totalAmount) : ''],
+          ['Reason', event === 'cancelled' && appointment.cancellationReason ? esc(appointment.cancellationReason) : ''],
+        ])}
+        ${address ? sectionTitle('Service address') + paragraph(esc(address), { muted: true }) : ''}
+        ${appointment.notes ? sectionTitle('Customer note') + paragraph(esc(appointment.notes), { muted: true }) : ''}
+        ${button(link, copy.cta, copy.accent)}
+      `,
+      footerNote:
+        isOwner && event === 'booked'
+          ? 'A quick answer keeps customers coming back — unanswered requests are the most common reason they do not.'
+          : '',
+    });
+
+    return this.sendEmail({ to: email, subject: copy.subject, html });
+  }
 }
+
+// 'YYYY-MM-DD' → 'Mon, 28 Sep 2026'. Read in UTC so the server timezone can't
+// shift the calendar day.
+const formatAppointmentDate = (date) => {
+  const parsed = new Date(`${date}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime())) return esc(date || '');
+  return parsed.toLocaleDateString('en-IN', {
+    timeZone: 'UTC',
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+};
 
 export default new EmailService();

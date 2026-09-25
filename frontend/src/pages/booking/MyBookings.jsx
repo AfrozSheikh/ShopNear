@@ -45,7 +45,7 @@ const MyBookings = () => {
       const res = await appointmentsApi.getMyAppointments(params);
       setAppointments(res.data.appointments || []);
     } catch {
-      toast.error('Failed to load bookings');
+      // error toast handled by the axios interceptor
     } finally {
       setLoading(false);
     }
@@ -57,10 +57,10 @@ const MyBookings = () => {
     try {
       setCancellingId(id);
       await appointmentsApi.cancelAppointment(id, reason);
-      toast.success('Booking cancelled');
+      toast.success('Booking cancelled — the provider has been notified');
       fetchAppointments();
-    } catch (e) {
-      toast.error(e.response?.data?.message || 'Failed to cancel');
+    } catch {
+      // error toast handled by the axios interceptor
     } finally {
       setCancellingId(null);
     }
@@ -76,8 +76,8 @@ const MyBookings = () => {
       setRatingValue(0);
       setRatingReview('');
       fetchAppointments();
-    } catch (e) {
-      toast.error(e.response?.data?.message || 'Failed to submit rating');
+    } catch {
+      // error toast handled by the axios interceptor
     } finally {
       setSubmittingRating(false);
     }
@@ -148,6 +148,7 @@ const MyBookings = () => {
               const isCancelling = cancellingId === apt._id;
               const canCancel = ['pending', 'confirmed'].includes(apt.status);
               const canRate = apt.status === 'completed' && !apt.isRated;
+              const canRebook = ['completed', 'cancelled'].includes(apt.status) && Boolean(apt.service);
 
               return (
                 <motion.div
@@ -166,7 +167,7 @@ const MyBookings = () => {
                   <h3 className="font-bold text-secondary-900 mb-1">{apt.serviceSnapshot?.name || apt.service?.name}</h3>
                   <div className="flex items-center gap-1 text-sm text-secondary-500 mb-3">
                     <BuildingStorefrontIcon className="h-4 w-4" />
-                    {apt.shop?.name}
+                    {apt.shop?.name || 'Independent provider'}
                   </div>
 
                   {/* Date + Time + Price */}
@@ -184,8 +185,12 @@ const MyBookings = () => {
                     </span>
                   </div>
 
+                  {apt.status === 'cancelled' && apt.cancellationReason && (
+                    <p className="mt-3 text-xs text-red-600">Reason: {apt.cancellationReason}</p>
+                  )}
+
                   {/* Actions */}
-                  {(canCancel || canRate) && (
+                  {(canCancel || canRate || canRebook) && (
                     <div className="flex gap-2 mt-4">
                       {canRate && (
                         <button
@@ -196,9 +201,11 @@ const MyBookings = () => {
                         </button>
                       )}
                       {/* Re-book button */}
-                      {apt.status === 'completed' && apt.shop && apt.service && (
+                      {canRebook && (
                         <Link
-                          to={`/book/${apt.shop._id}/${apt.service._id || apt.service}`}
+                          to={apt.shop
+                            ? `/book/${apt.shop._id}/${apt.service._id || apt.service}`
+                            : `/book/service/${apt.service._id || apt.service}`}
                           className="flex items-center gap-1.5 px-4 py-2 bg-primary-50 border border-primary-300 text-primary-700 rounded-xl text-sm font-medium hover:bg-primary-100"
                         >
                           <ArrowPathIcon className="h-4 w-4" /> Rebook

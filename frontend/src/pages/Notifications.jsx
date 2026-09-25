@@ -8,6 +8,7 @@ import {
   CurrencyRupeeIcon,
   XCircleIcon,
   TruckIcon,
+  CalendarDaysIcon,
 } from '@heroicons/react/24/outline';
 import { useNotifications } from '../hooks/useNotifications';
 import { formatCurrency } from '../utils/helpers';
@@ -17,6 +18,7 @@ const FILTERS = [
   { id: 'order', label: 'Orders' },
   { id: 'payment', label: 'Payments' },
   { id: 'shop', label: 'Shop' },
+  { id: 'appointment', label: 'Bookings' },
 ];
 
 function Notifications() {
@@ -50,6 +52,12 @@ function Notifications() {
         return <XCircleIcon className="h-5 w-5 text-red-500" />;
       case 'order_out_for_delivery':
         return <TruckIcon className="h-5 w-5 text-primary-500" />;
+      case 'appointment_booked':
+      case 'appointment_confirmed':
+      case 'appointment_completed':
+        return <CalendarDaysIcon className="h-5 w-5 text-primary-500" />;
+      case 'appointment_cancelled':
+        return <CalendarDaysIcon className="h-5 w-5 text-red-500" />;
       default:
         return <BellIcon className="h-5 w-5 text-gray-500" />;
     }
@@ -62,10 +70,14 @@ function Notifications() {
       case 'payment_success':
       case 'shop_verified':
       case 'order_delivered':
+      case 'appointment_booked':
+      case 'appointment_confirmed':
+      case 'appointment_completed':
         return 'bg-green-50 border-green-200';
       case 'payment_failed':
       case 'shop_rejected':
       case 'order_cancelled':
+      case 'appointment_cancelled':
         return 'bg-red-50 border-red-200';
       case 'order_out_for_delivery':
         return 'bg-primary-50 border-primary-200';

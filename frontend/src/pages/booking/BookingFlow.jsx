@@ -13,13 +13,31 @@ import { servicesApi } from '../../api/services';
 import { shopsApi } from '../../api/shops';
 import { appointmentsApi } from '../../api/appointments';
 import { useAuth } from '../../context/AuthContext';
+import { localDateString } from '../../utils/bookingHelpers';
 import toast from 'react-hot-toast';
-import { FaScissors, FaWrench, FaBolt, FaScrewdriverWrench, FaCheck } from 'react-icons/fa6';
+import {
+  FaScissors, FaWrench, FaBolt, FaDroplet, FaBroom,
+  FaBook, FaHeartPulse, FaDumbbell, FaCamera, FaScrewdriverWrench, FaCheck,
+} from 'react-icons/fa6';
 
 const STEPS = ['Select Date', 'Pick Time', 'Confirm'];
 
+const CATEGORY_ICONS = {
+  salon: FaScissors, repair: FaWrench, electrical: FaBolt,
+  plumbing: FaDroplet, cleaning: FaBroom, tutoring: FaBook,
+  healthcare: FaHeartPulse, fitness: FaDumbbell, photography: FaCamera,
+};
+
+const formatDay = (date, opts = { weekday: 'long', day: 'numeric', month: 'long' }) =>
+  date ? new Date(`${date}T00:00:00`).toLocaleDateString('en-IN', opts) : '';
+
+const EMPTY_ADDRESS = { street: '', city: '', state: '', pincode: '' };
+
+// Handles both /book/:shopId/:serviceId (shop-linked) and /book/service/:serviceId
+// (standalone provider). A shop-linked service reached through the standalone
+// route still books against its shop.
 const BookingFlow = () => {
-  const { shopId, serviceId } = useParams();
+  const { shopId: routeShopId, serviceId } = useParams();
   const navigate = useNavigate();
   const { user, isAuthenticated } = useAuth();
 
@@ -36,24 +54,30 @@ const BookingFlow = () => {
   const [selectedSlot, setSelectedSlot] = useState(null);
   const [notes, setNotes] = useState('');
   const [customerPhone, setCustomerPhone] = useState(user?.phone || '');
+  const [address, setAddress] = useState(EMPTY_ADDRESS);
+
+  const shopId = routeShopId || service?.shop?._id || null;
+  const loginReturn = routeShopId ? `/book/${routeShopId}/${serviceId}` : `/book/service/${serviceId}`;
 
   useEffect(() => {
     if (!isAuthenticated) {
       toast.error('Please login to book a service');
-      navigate('/login', { state: { from: `/book/${shopId}/${serviceId}` } });
+      navigate('/login', { state: { from: loginReturn } });
       return;
     }
     fetchDetails();
-  }, [shopId, serviceId]);
+  }, [routeShopId, serviceId]);
 
   const fetchDetails = async () => {
     try {
-      const [shopRes, svcRes] = await Promise.all([
-        shopsApi.getShopById(shopId),
-        servicesApi.getService(serviceId),
-      ]);
-      setShop(shopRes.data.shop);
-      setService(svcRes.data.service);
+      const svcRes = await servicesApi.getService(serviceId);
+      const svc = svcRes.data.service;
+      setService(svc);
+      const linkedShopId = routeShopId || svc?.shop?._id;
+      if (linkedShopId) {
+        const shopRes = await shopsApi.getShopById(linkedShopId);
+        setShop(shopRes.data.shop);
+      }
     } catch {
       toast.error('Failed to load service details');
       navigate(-1);
@@ -70,7 +94,6 @@ const BookingFlow = () => {
       setSlots(res.data.slots || []);
     } catch {
       setSlots([]);
-      toast.error('Could not load available slots');
     } finally {
       setSlotsLoading(false);
     }
@@ -78,38 +101,63 @@ const BookingFlow = () => {
 
   const handleDateChange = (date) => {
     setSelectedDate(date);
-    fetchSlots(date);
+    if (date) fetchSlots(date);
   };
 
+  const needsAddress = service?.serviceType === 'home_service';
+  const offersHomeVisit = service?.serviceType === 'home_service' || service?.serviceType === 'both';
+  const phoneDigits = customerPhone.replace(/\D/g, '');
+  const phoneValid = phoneDigits.length >= 10 && phoneDigits.length <= 15;
+  const addressFilled = Object.values(address).some((v) => v.trim());
+  const addressValid = !needsAddress || (address.street.trim() && address.city.trim());
+  const pincodeValid = !address.pincode.trim() || /^[1-9][0-9]{5}$/.test(address.pincode.trim());
+
   const handleBook = async () => {
+    if (!phoneValid) { toast.error('Please enter a valid phone number'); return; }
+    if (!addressValid) { toast.error('Please enter the street and city where the service is needed'); return; }
+    if (!pincodeValid) { toast.error('Please enter a valid 6-digit pincode'); return; }
     try {
       setBooking(true);
-      const res = await appointmentsApi.createAppointment({
-        shopId,
+      const payload = {
         serviceId,
         scheduledDate: selectedDate,
         scheduledTime: selectedSlot.start,
-        notes,
-        customerPhone,
-      });
+        notes: notes.trim() || undefined,
+        customerPhone: phoneDigits,
+      };
+      if (shopId) payload.shopId = shopId;
+      if (offersHomeVisit && addressFilled) {
+        payload.serviceAddress = Object.fromEntries(
+          Object.entries(address).map(([k, v]) => [k, v.trim()])
+        );
+      }
+      const res = await appointmentsApi.createAppointment(payload);
       setConfirmed(res.data.appointment);
       setStep(3); // success screen
     } catch (e) {
-      toast.error(e.response?.data?.message || 'Booking failed. Please try again.');
+      // Error toast is shown by the axios interceptor. If the slot was taken
+      // meanwhile, send the customer back to pick another one.
+      if (e.response?.status === 409) {
+        await fetchSlots(selectedDate);
+        setStep(1);
+      }
     } finally {
       setBooking(false);
     }
   };
 
-  // Minimum date = today
-  const today = new Date().toISOString().split('T')[0];
+  const today = localDateString();
   const maxDate = new Date();
-  maxDate.setDate(maxDate.getDate() + (shop?.bookingSettings?.advanceBookingDays || 7));
-  const maxDateStr = maxDate.toISOString().split('T')[0];
+  maxDate.setDate(maxDate.getDate() + (shop?.bookingSettings?.advanceBookingDays || (shop ? 7 : 14)));
+  const maxDateStr = localDateString(maxDate);
 
   const effectivePrice = service
     ? (service.discountPrice && service.discountPrice < service.basePrice ? service.discountPrice : service.basePrice)
     : 0;
+
+  const CatIcon = service
+    ? (CATEGORY_ICONS[service.categoryDetails?.icon || service.category] || FaScrewdriverWrench)
+    : FaScrewdriverWrench;
 
   if (loading) {
     return (
@@ -131,41 +179,47 @@ const BookingFlow = () => {
           <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
             <CheckCircleIcon className="h-12 w-12 text-green-500" />
           </div>
-          <h2 className="text-2xl font-bold text-secondary-900 mb-2">Booking Confirmed!</h2>
+          <h2 className="text-2xl font-bold text-secondary-900 mb-2">Booking Request Sent!</h2>
           <p className="text-secondary-500 mb-6">
-            Your appointment has been booked. The provider will confirm shortly.
+            The provider has been notified. You&apos;ll get an email as soon as they accept it.
           </p>
           <div className="bg-secondary-50 rounded-2xl p-4 text-left space-y-2 mb-6 text-sm">
+            <div className="flex justify-between">
+              <span className="text-secondary-500">Booking</span>
+              <span className="font-medium">{confirmed.appointmentNumber}</span>
+            </div>
             <div className="flex justify-between">
               <span className="text-secondary-500">Service</span>
               <span className="font-medium">{service.name}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-secondary-500">Date</span>
-              <span className="font-medium">{selectedDate}</span>
+              <span className="font-medium">{formatDay(selectedDate)}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-secondary-500">Time</span>
               <span className="font-medium">{selectedSlot?.start} – {selectedSlot?.end}</span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-secondary-500">Amount</span>
+            <div className="flex justify-between border-t border-secondary-100 pt-2">
+              <span className="font-semibold text-secondary-800">Total</span>
               <span className="font-bold text-primary-600">₹{effectivePrice.toLocaleString('en-IN')}</span>
             </div>
           </div>
           <div className="flex gap-3">
             <button
               onClick={() => navigate('/my-bookings')}
-              className="flex-1 py-3 border border-secondary-300 rounded-xl text-secondary-700 font-medium hover:bg-secondary-50"
+              className={`${shopId ? 'flex-1 border border-secondary-300 text-secondary-700 hover:bg-secondary-50' : 'w-full bg-primary-600 text-white hover:bg-primary-700'} py-3 rounded-xl font-medium`}
             >
               My Bookings
             </button>
-            <button
-              onClick={() => navigate(`/shops/${shopId}`)}
-              className="flex-1 py-3 bg-primary-600 text-white rounded-xl font-medium hover:bg-primary-700"
-            >
-              Back to Shop
-            </button>
+            {shopId && (
+              <button
+                onClick={() => navigate(`/shops/${shopId}`)}
+                className="flex-1 py-3 bg-primary-600 text-white rounded-xl font-medium hover:bg-primary-700"
+              >
+                Back to Shop
+              </button>
+            )}
           </div>
         </motion.div>
       </div>
@@ -183,17 +237,11 @@ const BookingFlow = () => {
           <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-secondary-100 shadow-sm">
             <div className="flex items-start gap-4">
               <div className="w-14 h-14 bg-primary-100 rounded-2xl flex items-center justify-center text-primary-600 flex-shrink-0">
-                {React.createElement(
-                  (service?.categoryDetails?.icon === 'salon' || service?.category === 'salon') ? FaScissors :
-                  (service?.categoryDetails?.icon === 'repair' || service?.category === 'repair') ? FaWrench :
-                  (service?.categoryDetails?.icon === 'electrical' || service?.category === 'electrical') ? FaBolt :
-                  FaScrewdriverWrench,
-                  { size: 22 }
-                )}
+                <CatIcon size={22} />
               </div>
               <div className="flex-1">
                 <h1 className="font-bold text-secondary-900 text-lg">{service?.name}</h1>
-                <p className="text-sm text-secondary-500">{shop?.name}</p>
+                <p className="text-sm text-secondary-500">{shop?.name || 'Independent Provider'}</p>
                 <div className="flex items-center gap-3 mt-2 text-sm">
                   <span className="text-primary-600 font-bold">₹{effectivePrice.toLocaleString('en-IN')}</span>
                   <span className="text-secondary-400">•</span>
@@ -244,11 +292,11 @@ const BookingFlow = () => {
               />
               {selectedDate && (
                 <p className="text-xs text-secondary-400 mt-2">
-                  Selected: <strong>{new Date(selectedDate + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</strong>
+                  Selected: <strong>{formatDay(selectedDate)}</strong>
                 </p>
               )}
               <button
-                disabled={!selectedDate}
+                disabled={!selectedDate || selectedDate < today || selectedDate > maxDateStr}
                 onClick={() => setStep(1)}
                 className="mt-6 w-full py-3 bg-primary-600 text-white rounded-xl font-medium hover:bg-primary-700 disabled:opacity-40 flex items-center justify-center gap-2"
               >
@@ -264,7 +312,9 @@ const BookingFlow = () => {
               <h2 className="font-bold text-secondary-900 text-lg mb-1 flex items-center gap-2">
                 <ClockIcon className="h-5 w-5 text-primary-600" /> Pick a Time Slot
               </h2>
-              <p className="text-sm text-secondary-500 mb-5">Available slots for {selectedDate}</p>
+              <p className="text-sm text-secondary-500 mb-5">
+                Available slots for {formatDay(selectedDate, { weekday: 'long', day: 'numeric', month: 'short' })}
+              </p>
               {slotsLoading ? (
                 <div className="grid grid-cols-3 gap-2">
                   {[1, 2, 3, 4, 5, 6].map((i) => <div key={i} className="h-12 bg-secondary-100 rounded-xl animate-pulse" />)}
@@ -272,14 +322,15 @@ const BookingFlow = () => {
               ) : slots.length === 0 ? (
                 <div className="text-center py-8 text-secondary-400">
                   <ClockIcon className="h-12 w-12 mx-auto mb-2 opacity-40" />
-                  <p>No slots available for this date.</p>
+                  <p className="font-medium">No slots available for this date.</p>
+                  <p className="text-sm mt-1">The provider may be closed or fully booked.</p>
                   <button onClick={() => setStep(0)} className="mt-3 text-primary-600 text-sm hover:underline">Choose another date</button>
                 </div>
               ) : (
                 <div className="grid grid-cols-3 gap-2 max-h-64 overflow-y-auto pr-1">
-                  {slots.map((slot, i) => (
+                  {slots.map((slot) => (
                     <button
-                      key={i}
+                      key={slot.start}
                       onClick={() => setSelectedSlot(slot)}
                       className={`py-3 px-2 rounded-xl text-sm font-medium border-2 transition-all ${
                         selectedSlot?.start === slot.start
@@ -320,7 +371,7 @@ const BookingFlow = () => {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-secondary-500">Date</span>
-                  <span className="font-medium">{selectedDate}</span>
+                  <span className="font-medium">{formatDay(selectedDate, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-secondary-500">Time</span>
@@ -343,16 +394,57 @@ const BookingFlow = () => {
                     type="tel"
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
-                    className="input-field"
+                    className={`input-field ${customerPhone && !phoneValid ? 'border-red-500' : ''}`}
                     placeholder="Enter your contact number"
                   />
+                  {customerPhone && !phoneValid && (
+                    <p className="text-red-500 text-xs mt-1">Enter a valid phone number (10–15 digits)</p>
+                  )}
                 </div>
+
+                {offersHomeVisit && (
+                  <div className="rounded-2xl border border-secondary-200 p-4 space-y-3">
+                    <p className="text-sm font-medium text-secondary-700 flex items-center gap-1.5">
+                      <MapPinIcon className="h-4 w-4 text-primary-600" />
+                      {needsAddress ? 'Service address *' : 'Service address (for a home visit)'}
+                    </p>
+                    <input
+                      value={address.street}
+                      onChange={(e) => setAddress((a) => ({ ...a, street: e.target.value }))}
+                      className="input-field"
+                      placeholder="House / street / area"
+                    />
+                    <div className="grid grid-cols-2 gap-3">
+                      <input
+                        value={address.city}
+                        onChange={(e) => setAddress((a) => ({ ...a, city: e.target.value }))}
+                        className="input-field"
+                        placeholder="City"
+                      />
+                      <input
+                        value={address.state}
+                        onChange={(e) => setAddress((a) => ({ ...a, state: e.target.value }))}
+                        className="input-field"
+                        placeholder="State"
+                      />
+                    </div>
+                    <input
+                      value={address.pincode}
+                      onChange={(e) => setAddress((a) => ({ ...a, pincode: e.target.value }))}
+                      maxLength={6}
+                      className={`input-field ${!pincodeValid ? 'border-red-500' : ''}`}
+                      placeholder="Pincode"
+                    />
+                  </div>
+                )}
+
                 <div>
                   <label className="block text-sm font-medium text-secondary-700 mb-1.5">Notes <span className="text-secondary-400 font-normal">(optional)</span></label>
                   <textarea
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     rows="2"
+                    maxLength={500}
                     className="input-field"
                     placeholder="Any special requests or instructions..."
                   />
@@ -364,7 +456,7 @@ const BookingFlow = () => {
                   Back
                 </button>
                 <button
-                  disabled={booking || !customerPhone}
+                  disabled={booking || !phoneValid || !addressValid || !pincodeValid}
                   onClick={handleBook}
                   className="flex-1 py-3 bg-primary-600 text-white rounded-xl font-medium hover:bg-primary-700 disabled:opacity-40"
                 >

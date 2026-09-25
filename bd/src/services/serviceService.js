@@ -6,6 +6,7 @@ import AuditLog from '../models/AuditLog.js';
 import mongoose from 'mongoose';
 import ServiceCategory from '../models/ServiceCategory.js';
 import { DEFAULT_SERVICE_CATEGORIES } from '../config/serviceCategories.js';
+import { todayInAppTz, nowMinutesInAppTz } from '../utils/appTime.js';
 
 // Fields a shop owner is allowed to set/change on a service. Verification state
 // (status, verifiedBy), aggregates (rating, totalRatings, totalBookings) and
@@ -396,7 +397,13 @@ class ServiceService {
 
     const booked = await Appointment.find(bookedFilter).select('scheduledTime endTime');
 
+    // Hide times that have already passed today (local business time).
+    const today = todayInAppTz();
+    if (date < today) return { slots: [], message: 'This date has already passed' };
+    const nowMinutes = date === today ? nowMinutesInAppTz() : -1;
+
     const available = slots.filter((slot) => {
+      if (timeToMinutes(slot.start) <= nowMinutes) return false;
       return !booked.some((b) => overlaps(slot.start, slot.end, b.scheduledTime, b.endTime));
     });
 
