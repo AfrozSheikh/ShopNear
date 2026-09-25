@@ -18,6 +18,7 @@ import { useAuth } from '../../context/AuthContext';
 import { downloadBlob, formatCurrency, formatDate, getFilenameFromDisposition, parseError } from '../../utils/helpers';
 import { FULFILLMENT_TYPE, ORDER_STATUS, ORDER_STATUS_COLORS, PAYMENT_STATUS_COLORS } from '../../utils/constants';
 import { getOrderStatusLabel, getPaymentMethodLabel, getPaymentStatusLabel } from '../../utils/orderLedger';
+import DeliveryDestination from '../../components/order/DeliveryDestination';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
 
@@ -435,27 +436,14 @@ const OrderDetails = () => {
                 {isPickup ? 'Pickup Details' : 'Delivery Details'}
               </h2>
 
-              {isPickup ? (
+              {isPickup && isCustomer ? (
                 <div className="mt-5 rounded-2xl bg-primary-50 px-4 py-4 text-sm text-primary-800">
                   <p className="font-semibold">Pickup from the shop</p>
                   <p className="mt-2">{order.shop.address?.fullAddress}</p>
                 </div>
               ) : (
-                <div className="mt-5 space-y-4 text-sm text-secondary-600">
-                  <div className="rounded-2xl bg-secondary-50 px-4 py-4">
-                    <p className="font-semibold text-secondary-900">Address</p>
-                    <p className="mt-2">{order.deliveryDetails?.address?.fullAddress || order.deliveryDetails?.address?.street || 'Not provided'}</p>
-                  </div>
-                  <div className="rounded-2xl bg-secondary-50 px-4 py-4">
-                    <p className="font-semibold text-secondary-900">Contact</p>
-                    <p className="mt-2">{order.deliveryDetails?.contactNumber || 'Not provided'}</p>
-                  </div>
-                  {order.deliveryDetails?.instructions && (
-                    <div className="rounded-2xl bg-secondary-50 px-4 py-4">
-                      <p className="font-semibold text-secondary-900">Instructions</p>
-                      <p className="mt-2">{order.deliveryDetails.instructions}</p>
-                    </div>
-                  )}
+                <div className="mt-5 rounded-2xl bg-secondary-50 px-4 py-4">
+                  <DeliveryDestination order={order} showCustomer={!isCustomer} />
                 </div>
               )}
             </motion.div>
@@ -576,7 +564,7 @@ const MobileOrderTracking = ({
 
   const getStepTime = (stepKey) => {
     const entry = order.statusHistory?.find((s) => s.status === stepKey);
-    return entry ? formatDate(entry.createdAt, 'dd MMM, hh:mm a') : null;
+    return entry ? formatDate(entry.updatedAt || entry.createdAt, 'dd MMM, hh:mm a') : null;
   };
 
   const isDelivered = order.status === ORDER_STATUS.COMPLETED;
@@ -665,6 +653,11 @@ const MobileOrderTracking = ({
         </div>
       </div>
 
+      {/* Where the order goes — the shop owner needs this to deliver it */}
+      <div className="mx-4 mt-4 bg-white rounded-2xl border border-secondary-100 p-4">
+        <DeliveryDestination order={order} showCustomer={!isCustomer} compact />
+      </div>
+
       {/* Delivery partner / Shop card */}
       {!isPickup && order.deliveryPartner ? (
         <div className="mx-4 mt-4 bg-white rounded-2xl border border-secondary-100 p-3">
@@ -703,8 +696,8 @@ const MobileOrderTracking = ({
               <p className="text-[10px] uppercase tracking-wider text-secondary-400 font-bold">{isPickup ? 'Pickup From' : 'Sold By'}</p>
               <p className="text-sm font-extrabold text-secondary-900 truncate">{order.shop.name}</p>
             </div>
-            {order.shop.phone && (
-              <a href={`tel:${order.shop.phone}`} className="w-9 h-9 rounded-full bg-primary-500 text-white flex items-center justify-center">
+            {order.shop.contactNumber && (
+              <a href={`tel:${order.shop.contactNumber}`} className="w-9 h-9 rounded-full bg-primary-500 text-white flex items-center justify-center">
                 <PhoneIcon className="h-4 w-4" />
               </a>
             )}
@@ -764,10 +757,10 @@ const MobileOrderTracking = ({
           </button>
         )}
         <Link
-          to="/orders"
+          to={isCustomer ? '/orders' : `/dashboard/shop/${order.shop?._id}/orders`}
           className="block w-full py-3 rounded-xl border-2 border-secondary-200 text-secondary-800 font-bold text-sm text-center"
         >
-          View Order Details
+          {isCustomer ? 'View All Orders' : 'Back to Shop Orders'}
         </Link>
       </div>
     </div>

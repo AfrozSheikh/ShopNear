@@ -20,6 +20,7 @@ import { downloadBlob, formatCurrency, formatRelativeTime, getFilenameFromDispos
 import { FULFILLMENT_TYPE, ORDER_STATUS, ORDER_STATUS_COLORS, PAYMENT_METHODS, PAYMENT_STATUS_COLORS } from '../../utils/constants';
 import { getOrderStatusLabel, getPaymentMethodLabel, getPaymentStatusLabel } from '../../utils/orderLedger';
 import { useLiveOrderEvents } from '../../hooks/useLiveOrderEvents';
+import DeliveryDestination from '../../components/order/DeliveryDestination';
 
 const PAYMENT_OPTIONS = [
   { value: PAYMENT_METHODS.CASH, label: 'Cash' },
@@ -374,7 +375,7 @@ const ShopOrders = () => {
                   </div>
                 </div>
 
-                <div className="grid gap-4 border-b border-secondary-100 px-5 py-4 lg:grid-cols-[1.3fr,0.9fr]">
+                <div className="grid gap-4 border-b border-secondary-100 px-5 py-4 lg:grid-cols-[1.2fr,1.1fr,0.9fr]">
                   <div className="space-y-3">
                     {order.items.slice(0, 3).map((item) => (
                       <div key={`${order._id}-${item.product}`} className="flex items-center justify-between text-sm">
@@ -389,6 +390,10 @@ const ShopOrders = () => {
                     )}
                   </div>
 
+                  <div className="rounded-2xl border border-primary-100 bg-primary-50/40 px-4 py-4">
+                    <DeliveryDestination order={order} compact />
+                  </div>
+
                   <div className="space-y-3 rounded-2xl bg-secondary-50 px-4 py-4">
                     <div className="flex items-center gap-2 text-sm text-secondary-600">
                       {order.paymentMethod === 'razorpay' ? <CreditCardIcon className="h-4 w-4" /> : <BanknotesIcon className="h-4 w-4" />}
@@ -399,9 +404,6 @@ const ShopOrders = () => {
                         Last payment {formatRelativeTime(order.paymentSummary.lastPaymentAt)}
                         {order.paymentSummary?.lastPaymentMethod ? ` via ${getPaymentMethodLabel(order.paymentSummary.lastPaymentMethod)}` : ''}
                       </p>
-                    )}
-                    {order.deliveryDetails?.address?.fullAddress && (
-                      <p className="text-sm text-secondary-500">{order.deliveryDetails.address.fullAddress}</p>
                     )}
                   </div>
                 </div>

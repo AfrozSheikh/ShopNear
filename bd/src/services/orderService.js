@@ -136,24 +136,51 @@ class OrderService {
         throw new AppError('Shop not found or inactive', 404);
       }
 
-      if (!deliveryDetails?.address?.street) {
-        const customer = await User.findById(userId).select('addresses');
-        const defaultAddr = customer?.addresses?.find((address) => address.isDefault) || customer?.addresses?.[0];
-        if (defaultAddr) {
-          if (!orderData.deliveryDetails) {
-            orderData.deliveryDetails = { address: {} };
+      // Where a delivery order goes. The shop needs a complete address to deliver
+      // to, so fall back to the customer's saved default address and refuse the
+      // order when neither is complete. fulfillmentType defaults to delivery, so
+      // this must not depend on the client sending it.
+      const isPickupOrder = fulfillmentType === FULFILLMENT_TYPE.PICKUP;
+      let resolvedDeliveryDetails = { contactNumber: deliveryDetails?.contactNumber };
+
+      if (!isPickupOrder) {
+        const trimAddressField = (value) => (typeof value === 'string' ? value.trim() : '');
+        let address = {
+          street: trimAddressField(deliveryDetails?.address?.street),
+          city: trimAddressField(deliveryDetails?.address?.city),
+          state: trimAddressField(deliveryDetails?.address?.state),
+          pincode: trimAddressField(deliveryDetails?.address?.pincode),
+        };
+
+        if (!address.street) {
+          const customer = await User.findById(userId).select('addresses phone');
+          const defaultAddr = customer?.addresses?.find((saved) => saved.isDefault) || customer?.addresses?.[0];
+          if (defaultAddr) {
+            address = {
+              street: trimAddressField(defaultAddr.street),
+              city: trimAddressField(defaultAddr.city),
+              state: trimAddressField(defaultAddr.state),
+              pincode: trimAddressField(defaultAddr.pincode),
+            };
           }
-          orderData.deliveryDetails.address = {
-            street: defaultAddr.street,
-            city: defaultAddr.city,
-            state: defaultAddr.state,
-            pincode: defaultAddr.pincode,
-            fullAddress: `${defaultAddr.street}, ${defaultAddr.city}, ${defaultAddr.state} - ${defaultAddr.pincode}`,
-          };
+          if (!resolvedDeliveryDetails.contactNumber && customer?.phone) {
+            resolvedDeliveryDetails.contactNumber = customer.phone;
+          }
         }
-      } else if (deliveryDetails?.address && !deliveryDetails.address.fullAddress && deliveryDetails.address.street) {
-        deliveryDetails.address.fullAddress =
-          `${deliveryDetails.address.street}, ${deliveryDetails.address.city || ''}, ${deliveryDetails.address.state || ''} - ${deliveryDetails.address.pincode || ''}`;
+
+        if (!address.street || !address.city || !address.pincode) {
+          throw new AppError('Please provide a complete delivery address (street, city and pincode)', 400);
+        }
+
+        resolvedDeliveryDetails = {
+          ...resolvedDeliveryDetails,
+          address: {
+            ...address,
+            fullAddress: [address.street, address.city, address.state].filter(Boolean).join(', ') + ` - ${address.pincode}`,
+          },
+          instructions: typeof deliveryDetails?.instructions === 'string' ? deliveryDetails.instructions.trim() : undefined,
+          alternateNumber: deliveryDetails?.alternateNumber,
+        };
       }
 
       const orderItems = [];
@@ -240,7 +267,7 @@ class OrderService {
           amountDue: totalAmount,
           fulfillmentType: fulfillmentType || FULFILLMENT_TYPE.DELIVERY,
           orderType: orderType || ORDER_TYPE.SINGLE,
-          deliveryDetails: fulfillmentType === FULFILLMENT_TYPE.PICKUP ? { contactNumber: deliveryDetails?.contactNumber } : deliveryDetails,
+          deliveryDetails: resolvedDeliveryDetails,
           status: ORDER_STATUS.REQUESTED,
           checkoutStage: isOnlinePayment ? 'awaiting_payment' : 'confirmed',
           confirmedAt: isOnlinePayment ? null : new Date(),
