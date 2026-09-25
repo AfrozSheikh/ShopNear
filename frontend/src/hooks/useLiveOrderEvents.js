@@ -12,7 +12,7 @@ import { useNotificationFeed } from './useNotifications';
  */
 export function useLiveOrderEvents(shopId, onNewOrder) {
   const queryClient = useQueryClient();
-  const { notifications } = useNotificationFeed();
+  const { notifications, isSuccess } = useNotificationFeed();
   const callbackRef = useRef(onNewOrder);
   const seenIdsRef = useRef(null);
 
@@ -27,6 +27,10 @@ export function useLiveOrderEvents(shopId, onNewOrder) {
   }, [shopId]);
 
   useEffect(() => {
+    // The empty list shown while the first request is loading is not a
+    // baseline: treating it as one made every existing notification look new.
+    if (!isSuccess) return;
+
     const relevant = shopId
       ? notifications.filter((n) => String(n.data?.shopId) === String(shopId))
       : notifications;
@@ -47,7 +51,7 @@ export function useLiveOrderEvents(shopId, onNewOrder) {
 
     queryClient.invalidateQueries({ queryKey: ['shop-pending-summary'] });
     callbackRef.current?.(fresh);
-  }, [notifications, shopId, queryClient]);
+  }, [notifications, isSuccess, shopId, queryClient]);
 }
 
 export default useLiveOrderEvents;
