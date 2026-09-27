@@ -85,6 +85,40 @@ async function seedDatabase() {
     }
     console.log('✓ Customers created');
 
+    // Demo pictures, so shops and products don't render as blank boxes. Shop photos
+    // are the ones frontend/src/demo/demoData.js uses for the same categories.
+    const unsplash = (id) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=900&q=80`;
+    const shopImages = {
+      grocery: unsplash('photo-1542838132-92c53300491e'),
+      electronics: unsplash('photo-1498049794561-7780e7231661'),
+      fashion: unsplash('photo-1441986300917-64674bd600d8'),
+      pharmacy: unsplash('photo-1587854692152-cbe660dbde88'),
+      restaurant: unsplash('photo-1517248135467-4c7edcad34c4'),
+    };
+    const productImages = {
+      Rice: unsplash('photo-1586201375761-83865001e31c'),
+      Wheat: unsplash('photo-1574323347407-f5e1ad6d020b'),
+      // "Bowl of white sugar" by Douglas P Perkins, CC BY 3.0, via Wikimedia Commons.
+      Sugar: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Bowl_of_white_sugar.jpg/960px-Bowl_of_white_sugar.jpg',
+      Oil: unsplash('photo-1474979266404-7eaacbcd87c5'),
+      Dal: unsplash('photo-1546833999-b9f581a1996d'),
+      Spices: unsplash('photo-1596040033229-a9821ebd058d'),
+      Snacks: unsplash('photo-1621447504864-d8686e12698c'),
+      Shirt: unsplash('photo-1596755094514-f87e34085b2c'),
+      Jeans: unsplash('photo-1542272604-787c3835535d'),
+      'T-Shirt': unsplash('photo-1521572163474-6864f9cf17ab'),
+      Shoes: unsplash('photo-1549298916-b41d501d3772'),
+      Watch: unsplash('photo-1523275335684-37898b6baf30'),
+      Sunglasses: unsplash('photo-1511499767150-a48a237f0083'),
+      Biryani: unsplash('photo-1563379091339-03b21ab4a4f8'),
+      Pizza: unsplash('photo-1565299624946-b28f40a0ae38'),
+      Burger: unsplash('photo-1568901346375-23c9450c58cd'),
+      Pasta: unsplash('photo-1621996346565-e3dbc646d9a9'),
+      Sandwich: unsplash('photo-1528735602780-2552fd46c7af'),
+      Juice: unsplash('photo-1600271886742-f049cd451bba'),
+    };
+    const imageList = (url) => (url ? [{ url, contentType: 'image/jpeg', isPrimary: true }] : []);
+
     // Create shops
     const categories = ['grocery', 'electronics', 'fashion', 'pharmacy', 'restaurant'];
     const locations = [
@@ -118,6 +152,7 @@ async function seedDatabase() {
         contactNumber: `98765432${i}${i}`,
         gstNumber: `27AAPFU${String(i + 1).padStart(4, '0')}F1ZV`,
         businessCategory: categories[i % categories.length],
+        images: imageList(shopImages[categories[i % categories.length]]),
         governmentId: {
           url: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MDAiIGhlaWdodD0iMjUwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjI1MCIgZmlsbD0iI2YwZjBmMCIvPjx0ZXh0IHg9IjIwMCIgeT0iMTI1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjI0IiBmaWxsPSIjOTk5Ij5TZWVkIEdvdiBJRDwvdGV4dD48L3N2Zz4=',
           contentType: 'image/svg+xml',
@@ -178,6 +213,7 @@ async function seedDatabase() {
             mrp: price * 1.1,
             unit: categoryUnits[j % categoryUnits.length],
             quantity: 1,
+            images: imageList(productImages[productName]),
             isActive: true,
             createdBy: shop.owner,
           });

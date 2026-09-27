@@ -7,6 +7,10 @@ import { ordersApi } from '../../api/orders';
 import { formatCurrency, formatDate, parseError } from '../../utils/helpers';
 import { ORDER_STATUS_COLORS, PAYMENT_STATUS_COLORS } from '../../utils/constants';
 import { getOrderStatusLabel, getPaymentMethodLabel, getPaymentStatusLabel } from '../../utils/orderLedger';
+import { handleImageError, resolveImageUrl } from '../../utils/imageUrl';
+import ItemVariants from '../../components/order/ItemVariants';
+import DeliveryDestination from '../../components/order/DeliveryDestination';
+import DeliveryEstimate from '../../components/order/DeliveryEstimate';
 
 const OrderConfirmation = () => {
   const { id } = useParams();
@@ -118,10 +122,40 @@ const OrderConfirmation = () => {
               <span className="text-secondary-600">Payment Method</span>
               <span className="font-semibold text-secondary-900">{getPaymentMethodLabel(order.paymentMethod)}</span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-secondary-600">Items</span>
-              <span className="font-semibold text-secondary-900">{order.items.length}</span>
+          </div>
+
+          {/* Exactly what was ordered, from the order's own snapshot */}
+          <div className="border-t border-secondary-100 px-6 py-5">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-secondary-500">
+              {order.items.length} {order.items.length === 1 ? 'Item' : 'Items'}
+            </p>
+            <ul className="mt-3 divide-y divide-secondary-100">
+              {order.items.map((item, index) => (
+                <li key={`${order._id}-${index}`} className="flex gap-3 py-3 first:pt-0 last:pb-0">
+                  <img
+                    src={resolveImageUrl(item.image)}
+                    alt={item.name}
+                    className="h-14 w-14 shrink-0 rounded-xl border border-secondary-100 object-cover"
+                    onError={handleImageError()}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold text-secondary-900">{item.name}</p>
+                    <ItemVariants variants={item.variants} layout="rows" className="mt-1" />
+                    <p className="mt-1 text-sm text-secondary-500">
+                      {formatCurrency(item.price)} × {item.quantity}
+                    </p>
+                  </div>
+                  <p className="shrink-0 font-bold text-secondary-900">{formatCurrency(item.totalPrice)}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="grid gap-4 border-t border-secondary-100 px-6 py-5 md:grid-cols-2">
+            <div className="rounded-2xl bg-secondary-50 px-4 py-4">
+              <DeliveryDestination order={order} compact />
             </div>
+            <DeliveryEstimate order={order} />
           </div>
         </motion.div>
 
@@ -132,7 +166,7 @@ const OrderConfirmation = () => {
           className="flex flex-col gap-3 sm:flex-row"
         >
           <Link to={`/orders/${order._id}`} className="flex-1 rounded-xl bg-primary-600 px-5 py-3 text-center text-sm font-semibold text-white">
-            View Full Record
+            View Order Details
           </Link>
           <Link to="/" className="flex-1 rounded-xl border border-secondary-200 px-5 py-3 text-center text-sm font-semibold text-secondary-700">
             Continue Shopping

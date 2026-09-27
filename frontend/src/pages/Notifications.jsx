@@ -51,6 +51,8 @@ function Notifications() {
       case 'order_cancelled':
         return <XCircleIcon className="h-5 w-5 text-red-500" />;
       case 'order_out_for_delivery':
+      case 'order_estimate_updated':
+      case 'order_status_updated':
         return <TruckIcon className="h-5 w-5 text-primary-500" />;
       case 'appointment_booked':
       case 'appointment_confirmed':
@@ -80,6 +82,8 @@ function Notifications() {
       case 'appointment_cancelled':
         return 'bg-red-50 border-red-200';
       case 'order_out_for_delivery':
+      case 'order_estimate_updated':
+      case 'order_status_updated':
         return 'bg-primary-50 border-primary-200';
       default:
         return 'bg-gray-50 border-gray-200';

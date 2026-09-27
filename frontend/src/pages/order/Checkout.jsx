@@ -14,6 +14,7 @@ import {
   CheckBadgeIcon,
   PlusIcon,
   ClipboardDocumentListIcon,
+  ShoppingBagIcon,
 } from '@heroicons/react/24/outline';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
@@ -33,7 +34,9 @@ import {
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import toast from 'react-hot-toast';
-import { getShopImage } from '../../utils/imageUrl';
+import { getShopImage, handleImageError, resolveImageUrl } from '../../utils/imageUrl';
+import { formatVariants, variantsToSelection } from '../../utils/productOptions';
+import ItemVariants from '../../components/order/ItemVariants';
 
 const Checkout = () => {
   const navigate = useNavigate();
@@ -55,6 +58,7 @@ const Checkout = () => {
   const [saveNewAddress, setSaveNewAddress] = useState(false);
   const [deliveryAddress, setDeliveryAddress] = useState({
     street: '',
+    area: '',
     city: '',
     state: '',
     pincode: '',
@@ -142,6 +146,7 @@ const Checkout = () => {
         setSelectedAddressId(defaultAddr._id);
         setDeliveryAddress({
           street: defaultAddr.street,
+          area: defaultAddr.area || '',
           city: defaultAddr.city,
           state: defaultAddr.state,
           pincode: defaultAddr.pincode,
@@ -160,6 +165,7 @@ const Checkout = () => {
     setSelectedAddressId(address._id);
     setDeliveryAddress({
       street: address.street,
+      area: address.area || '',
       city: address.city,
       state: address.state,
       pincode: address.pincode,
@@ -170,7 +176,7 @@ const Checkout = () => {
   const handleUseNewAddress = () => {
     setSelectedAddressId(null);
     setUseNewAddress(true);
-    setDeliveryAddress({ street: '', city: '', state: '', pincode: '' });
+    setDeliveryAddress({ street: '', area: '', city: '', state: '', pincode: '' });
   };
 
   const checkDeliveryAvailability = () => {
@@ -359,18 +365,27 @@ const Checkout = () => {
         }
       }
 
+      // Only ids, quantities and the chosen options are sent — the server prices
+      // every line itself from the product.
       const orderData = {
         shopId: cart.shopId,
         items: cart.items.map(item => ({
           productId: item.productId,
           quantity: item.quantity,
+          ...(item.variants?.length ? { variants: variantsToSelection(item.variants) } : {}),
         })),
         paymentMethod,
         fulfillmentType,
         orderType: cart.orderType || ORDER_TYPE.SINGLE,
         deliveryCharge: fulfillmentType === FULFILLMENT_TYPE.PICKUP ? 0 : deliveryCharge,
         deliveryDetails: fulfillmentType === FULFILLMENT_TYPE.DELIVERY ? {
-          address: deliveryAddress,
+          address: {
+            ...deliveryAddress,
+            // The customer's current map pin, so the shop can navigate to them.
+            ...(userLocation?.lat && userLocation?.lng
+              ? { location: { lat: userLocation.lat, lng: userLocation.lng } }
+              : {}),
+          },
           contactNumber,
           instructions: data.instructions,
         } : { contactNumber },
@@ -440,6 +455,38 @@ const Checkout = () => {
                   </div>
                 </div>
               )}
+
+              {/* Items: product, chosen specialities, quantity and price */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="bg-white rounded-lg shadow-sm p-4 sm:p-6"
+              >
+                <h2 className="text-xl font-semibold mb-4 flex items-center">
+                  <ShoppingBagIcon className="h-5 w-5 mr-2 text-primary-600" />
+                  Your Items ({cart.items.length})
+                </h2>
+                <ul className="divide-y divide-secondary-100">
+                  {cart.items.map((item) => (
+                    <li key={item.lineId} className="flex gap-3 py-3 first:pt-0 last:pb-0">
+                      <img
+                        src={resolveImageUrl(item.image)}
+                        alt={item.name}
+                        className="h-16 w-16 shrink-0 rounded-xl border border-secondary-100 object-cover"
+                        onError={handleImageError()}
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="font-semibold text-secondary-900 line-clamp-2">{item.name}</p>
+                        <ItemVariants variants={item.variants} className="mt-1" />
+                        <p className="mt-1 text-sm text-secondary-500">
+                          Qty {item.quantity} × {formatCurrency(item.price)}
+                        </p>
+                      </div>
+                      <p className="shrink-0 font-bold text-secondary-900">{formatCurrency(item.price * item.quantity)}</p>
+                    </li>
+                  ))}
+                </ul>
+              </motion.div>
 
               {/* Fulfillment Type Selection */}
               {shop && (
@@ -567,7 +614,7 @@ const Checkout = () => {
                                 </span>
                               )}
                             </div>
-                            <p className="text-sm text-secondary-700">{addr.street}</p>
+                            <p className="text-sm text-secondary-700">{addr.street}{addr.area ? `, ${addr.area}` : ''}</p>
                             <p className="text-sm text-secondary-500">
                               {addr.city}, {addr.state} - {addr.pincode}
                             </p>
@@ -613,8 +660,22 @@ const Checkout = () => {
                           value={deliveryAddress.street}
                           onChange={(e) => setDeliveryAddress({ ...deliveryAddress, street: e.target.value })}
                           className="input-field"
-                          placeholder="House No., Building, Street, Area"
+                          placeholder="House No., Building, Street"
                           required
+                        />
+                      </div>
+
+                      <div className="sm:col-span-2">
+                        <label className="block text-sm font-medium text-secondary-700 mb-2">
+                          Area / Locality
+                        </label>
+                        <input
+                          type="text"
+                          value={deliveryAddress.area}
+                          onChange={(e) => setDeliveryAddress({ ...deliveryAddress, area: e.target.value })}
+                          className="input-field"
+                          placeholder="e.g. CIDCO"
+                          maxLength={200}
                         />
                       </div>
 
@@ -875,9 +936,12 @@ const Checkout = () => {
               {/* Items */}
               <div className="space-y-3">
                 {cart.items.map((item) => (
-                  <div key={item.productId} className="flex justify-between text-sm">
-                    <span className="text-secondary-600">
+                  <div key={item.lineId} className="flex justify-between gap-2 text-sm">
+                    <span className="min-w-0 text-secondary-600">
                       {item.name} x {item.quantity}
+                      {item.variants?.length > 0 && (
+                        <span className="block text-xs text-secondary-400">{formatVariants(item.variants)}</span>
+                      )}
                     </span>
                     <span className="font-medium">
                       {formatCurrency(item.price * item.quantity)}
@@ -903,8 +967,8 @@ const Checkout = () => {
                   </div>
                   {shop.isDeliveryAvailable && deliveryAvailable && (
                     <div className="flex items-center text-sm text-secondary-600">
-                      <ClockIcon className="h-4 w-4 mr-2" />
-                      Estimated delivery: 30-45 minutes
+                      <ClockIcon className="h-4 w-4 mr-2 shrink-0" />
+                      The shop confirms the delivery time after accepting
                     </div>
                   )}
                 </div>
@@ -1015,8 +1079,11 @@ const Checkout = () => {
 
               <div className="space-y-2 max-h-40 overflow-y-auto">
                 {cart.items.map((item) => (
-                  <div key={item.productId} className="flex justify-between text-xs sm:text-sm">
-                    <span className="text-secondary-700 font-medium truncate pr-2">{item.name} × {item.quantity}</span>
+                  <div key={item.lineId} className="flex justify-between text-xs sm:text-sm">
+                    <span className="text-secondary-700 font-medium truncate pr-2">
+                      {item.name} × {item.quantity}
+                      {item.variants?.length > 0 && ` (${item.variants.map((variant) => variant.value).join(', ')})`}
+                    </span>
                     <span className="font-bold text-secondary-900 shrink-0">{formatCurrency(item.price * item.quantity)}</span>
                   </div>
                 ))}

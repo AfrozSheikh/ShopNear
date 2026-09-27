@@ -143,6 +143,7 @@ const itemsTable = (items = []) => {
     <tr>
       <td style="${td}color:#111827;">
         ${esc(item.name)}${item.unit ? `<span style="color:#6b7280;font-size:12px;"> (${esc(item.unit)})</span>` : ''}
+        ${item.variants?.length ? `<div style="color:#6b7280;font-size:12px;margin-top:2px;">${item.variants.map((variant) => `${esc(variant.label)}: ${esc(variant.value)}`).join(' · ')}</div>` : ''}
       </td>
       <td align="center" style="${td}color:#374151;">${Number(item.quantity || 0)}</td>
       <td align="right" style="${td}color:#374151;">${money(item.price)}</td>

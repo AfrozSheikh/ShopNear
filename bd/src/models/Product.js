@@ -88,6 +88,16 @@ const productSchema = new mongoose.Schema(
       },
     },
     hsnCode: String,
+    // Choices the customer must make when ordering (see utils/productOptions.js).
+    // Projected from ShopInventory.options for catalog-managed listings.
+    options: [
+      {
+        _id: false,
+        key: { type: String, required: true, trim: true },
+        label: { type: String, required: true, trim: true, maxlength: 40 },
+        values: [{ type: String, trim: true, maxlength: 60 }],
+      },
+    ],
     meta: {
       type: Map,
       of: mongoose.Schema.Types.Mixed,

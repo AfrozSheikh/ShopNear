@@ -3,6 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { DemoNoticeBanner } from '../../components/demo/DemoBadge';
 import DemoBadge from '../../components/demo/DemoBadge';
 import { isDemoItem, showDemoNotice } from '../../demo/demoNotice';
+import { hasProductOptions } from '../../utils/productOptions';
 import Seo from '../../components/seo/Seo';
 import { breadcrumbSchema, localBusinessSchema, ogImage } from '../../seo/schema';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -176,13 +177,15 @@ const ShopDetails = () => {
   const handleAddToCart = (product) => {
     if (isDemoItem(id)) { showDemoNotice(); return; }
     if (!requireCustomer('Please login to add items to cart')) return;
-    if (addToCart(product, id, shop?.name) === false) return;
-    toast.success('Added to cart!');
+    // Size, colour etc. are chosen on the product page.
+    if (hasProductOptions(product)) { navigate(`/products/${product._id}`); return; }
+    addToCart(product, id, shop?.name);
   };
 
   const handleBuyNow = (product) => {
     if (isDemoItem(id)) { showDemoNotice(); return; }
     if (!requireCustomer('Please login to buy')) return;
+    if (hasProductOptions(product)) { navigate(`/products/${product._id}`); return; }
     if (addToCart(product, id, shop?.name) === false) return;
     navigate('/cart');
   };

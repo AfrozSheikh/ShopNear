@@ -14,6 +14,8 @@ import ProductPreviewCard from '../../components/catalog/ProductPreviewCard';
 import PricingModeToggle from '../../components/inventory/PricingModeToggle';
 import SpecificationEditor from '../../components/inventory/SpecificationEditor';
 import { Field, FormSection } from '../../components/inventory/FormPrimitives';
+import ProductOptionsEditor from '../../components/inventory/ProductOptionsEditor';
+import { rowsToOptions, validateOptionRows } from '../../utils/productOptions';
 import { shopInventoryV2Api } from '../../api/shopInventoryV2';
 import { shopCatalogApi } from '../../api/shopCatalog';
 import { shopsApi } from '../../api/shops';
@@ -57,6 +59,7 @@ const AddInventoryItem = () => {
   const [selectedVariantId, setSelectedVariantId] = useState('');
   const [form, setForm] = useState(defaultFormState);
   const [specifications, setSpecifications] = useState([]);
+  const [optionRows, setOptionRows] = useState([]);
   const [errors, setErrors] = useState({});
 
   useEffect(() => {
@@ -172,6 +175,11 @@ const AddInventoryItem = () => {
       nextErrors.specifications = 'Every specification needs a label and a value';
     }
 
+    const optionsError = validateOptionRows(optionRows);
+    if (optionsError) {
+      nextErrors.options = optionsError;
+    }
+
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
   };
@@ -205,6 +213,7 @@ const AddInventoryItem = () => {
         reorderPoint: Number(form.reorderPoint),
         availabilityStatus: form.availabilityStatus,
         specifications: cleanedSpecifications,
+        options: rowsToOptions(optionRows),
         locationInShop: form.locationInShop || undefined,
         batchNumber: form.batchNumber || undefined,
         expiryDate: form.expiryDate || undefined,
@@ -492,6 +501,21 @@ const AddInventoryItem = () => {
           {errors.specifications && (
             <p className="text-sm text-red-600">{errors.specifications}</p>
           )}
+        </FormSection>
+
+        <FormSection title="Customer options (Size, Color…)">
+          <p className="text-xs text-secondary-500">
+            Customers must pick one choice for each option when ordering. Leave empty if there is nothing to choose.
+          </p>
+          <ProductOptionsEditor
+            rows={optionRows}
+            onChange={(next) => {
+              setOptionRows(next);
+              setErrors((prev) => ({ ...prev, options: '' }));
+            }}
+            disabled={!selectedProduct}
+          />
+          {errors.options && <p className="text-sm text-red-600">{errors.options}</p>}
         </FormSection>
 
         <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-secondary-200 bg-white/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:static lg:rounded-2xl lg:border lg:px-5 lg:pb-3 lg:backdrop-blur-none">

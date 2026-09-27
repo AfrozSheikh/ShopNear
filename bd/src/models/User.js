@@ -84,6 +84,12 @@ const userSchema = new mongoose.Schema(
           required: true,
           trim: true,
         },
+        // Locality / neighbourhood, e.g. "CIDCO". Optional.
+        area: {
+          type: String,
+          trim: true,
+          maxlength: 200,
+        },
         city: {
           type: String,
           required: true,

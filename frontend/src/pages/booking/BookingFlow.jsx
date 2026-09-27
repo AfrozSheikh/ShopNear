@@ -32,7 +32,14 @@ const CATEGORY_ICONS = {
 const formatDay = (date, opts = { weekday: 'long', day: 'numeric', month: 'long' }) =>
   date ? new Date(`${date}T00:00:00`).toLocaleDateString('en-IN', opts) : '';
 
-const EMPTY_ADDRESS = { street: '', city: '', state: '', pincode: '' };
+const Spinner = () => (
+  <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
+    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+  </svg>
+);
+
+const EMPTY_ADDRESS ={ street: '', city: '', state: '', pincode: '' };
 
 // Handles both /book/:shopId/:serviceId (shop-linked) and /book/service/:serviceId
 // (standalone provider). A shop-linked service reached through the standalone
@@ -50,6 +57,7 @@ const BookingFlow = () => {
   const [slotsLoading, setSlotsLoading] = useState(false);
   const [booking, setBooking] = useState(false);
   const [confirmed, setConfirmed] = useState(null);
+  const [navigatingTo, setNavigatingTo] = useState(null);
 
   const [selectedDate, setSelectedDate] = useState('');
   const [selectedSlot, setSelectedSlot] = useState(null);
@@ -98,6 +106,18 @@ const BookingFlow = () => {
     } finally {
       setSlotsLoading(false);
     }
+  };
+
+  // Warm up the lazy My Bookings chunk while the customer reads the confirmation.
+  useEffect(() => {
+    if (confirmed) import('./MyBookings').catch(() => {});
+  }, [confirmed]);
+
+  // Show a spinner on the tapped button until the next route has rendered.
+  const goTo = (path) => {
+    if (navigatingTo) return;
+    setNavigatingTo(path);
+    navigate(path);
   };
 
   const handleDateChange = (date) => {
@@ -210,17 +230,23 @@ const BookingFlow = () => {
           </div>
           <div className="flex gap-3">
             <button
-              onClick={() => navigate('/my-bookings')}
-              className={`${shopId ? 'flex-1 border border-secondary-300 text-secondary-700 hover:bg-secondary-50' : 'w-full bg-primary-600 text-white hover:bg-primary-700'} py-3 rounded-xl font-medium`}
+              onClick={() => goTo('/my-bookings')}
+              disabled={!!navigatingTo}
+              aria-busy={navigatingTo === '/my-bookings'}
+              className={`${shopId ? 'flex-1 border border-secondary-300 text-secondary-700 hover:bg-secondary-50' : 'w-full bg-primary-600 text-white hover:bg-primary-700'} py-3 rounded-xl font-medium flex items-center justify-center gap-2 disabled:opacity-80 disabled:cursor-wait`}
             >
-              My Bookings
+              {navigatingTo === '/my-bookings' && <Spinner />}
+              {navigatingTo === '/my-bookings' ? 'Opening…' : 'My Bookings'}
             </button>
             {shopId && (
               <button
-                onClick={() => navigate(`/shops/${shopId}`)}
-                className="flex-1 py-3 bg-primary-600 text-white rounded-xl font-medium hover:bg-primary-700"
+                onClick={() => goTo(`/shops/${shopId}`)}
+                disabled={!!navigatingTo}
+                aria-busy={navigatingTo === `/shops/${shopId}`}
+                className="flex-1 py-3 bg-primary-600 text-white rounded-xl font-medium hover:bg-primary-700 flex items-center justify-center gap-2 disabled:opacity-80 disabled:cursor-wait"
               >
-                Back to Shop
+                {navigatingTo === `/shops/${shopId}` && <Spinner />}
+                {navigatingTo === `/shops/${shopId}` ? 'Opening…' : 'Back to Shop'}
               </button>
             )}
           </div>

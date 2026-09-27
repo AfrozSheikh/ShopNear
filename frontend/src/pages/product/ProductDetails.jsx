@@ -28,6 +28,8 @@ import { useCart } from '../../context/CartContext';
 import { useLocation } from '../../context/LocationContext';
 import { formatCurrency, calculateDistance } from '../../utils/helpers';
 import { getProductSpecifications } from '../../utils/catalogInventory';
+import { missingOptionLabels } from '../../utils/productOptions';
+import VariantSelector from '../../components/product/VariantSelector';
 import toast from 'react-hot-toast';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
@@ -53,11 +55,19 @@ const ProductDetails = () => {
   const [shop, setShop] = useState(null);
   const [loading, setLoading] = useState(true);
   const [quantity, setQuantity] = useState(1);
+  // Customer's picks for this product's options, e.g. { size: 'XL', color: 'White' }.
+  const [selection, setSelection] = useState({});
+  const [showOptionErrors, setShowOptionErrors] = useState(false);
   const [selectedImage, setSelectedImage] = useState(0);
   const [distance, setDistance] = useState(null);
   const [relatedProducts, setRelatedProducts] = useState([]);
 
-  useEffect(() => { fetchProductDetails(); }, [id]);
+  useEffect(() => {
+    setSelection({});
+    setShowOptionErrors(false);
+    setQuantity(1);
+    fetchProductDetails();
+  }, [id]);
 
   useEffect(() => {
     if (shop && userLocation) {
@@ -94,26 +104,27 @@ const ProductDetails = () => {
     }
   };
 
-  const handleAddToCart = () => {
-    if (isDemoItem(product)) { showDemoNotice(); return; }
-    if (!requireCustomer('Please login to add items to cart')) return;
+  // Shared checks for Add to Cart / Buy Now. Returns true once the line is in the cart.
+  const addSelectionToCart = (loginMessage) => {
+    if (isDemoItem(product)) { showDemoNotice(); return false; }
+    if (!requireCustomer(loginMessage)) return false;
     if (!product.isInStock) {
       toast.error('Product is out of stock');
-      return;
+      return false;
     }
-    if (addToCart({ ...product, price: product.price }, product.shop, quantity) === false) return;
-    toast.success(`${quantity} item${quantity > 1 ? 's' : ''} added to cart!`);
+    if (missingOptionLabels(product, selection).length) {
+      // The selector highlights what is missing; addToCart names it in a toast.
+      setShowOptionErrors(true);
+    }
+    return addToCart(product, product.shop, shop?.name, quantity, selection) !== false;
+  };
+
+  const handleAddToCart = () => {
+    addSelectionToCart('Please login to add items to cart');
   };
 
   const handleBuyNow = () => {
-    if (isDemoItem(product)) { showDemoNotice(); return; }
-    if (!requireCustomer('Please login to buy')) return;
-    if (!product.isInStock) {
-      toast.error('Product is out of stock');
-      return;
-    }
-    if (addToCart({ ...product, price: product.price }, product.shop, quantity) === false) return;
-    navigate('/cart');
+    if (addSelectionToCart('Please login to buy')) navigate('/cart');
   };
 
   const handleShare = async () => {
@@ -293,6 +304,43 @@ const ProductDetails = () => {
           )}
         </div>
       </div>
+
+      {/* Specialities + quantity */}
+      {product.isInStock && (
+        <div className="mx-4 mt-4 space-y-4 rounded-2xl border border-secondary-100 bg-white p-3">
+          <VariantSelector
+            product={product}
+            selection={selection}
+            onChange={(next) => { setSelection(next); setShowOptionErrors(false); }}
+            showErrors={showOptionErrors}
+            compact
+          />
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-secondary-700">Quantity</span>
+            <div className="flex items-center rounded-full bg-secondary-100">
+              <button
+                type="button"
+                onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                disabled={quantity <= 1}
+                aria-label="Decrease quantity"
+                className="flex h-8 w-8 items-center justify-center rounded-full text-secondary-700 disabled:opacity-40"
+              >
+                <MinusIcon className="h-4 w-4" />
+              </button>
+              <span className="min-w-8 text-center text-sm font-bold text-secondary-900">{quantity}</span>
+              <button
+                type="button"
+                onClick={() => setQuantity(Math.min(product.availableQuantity || 99, quantity + 1))}
+                disabled={quantity >= (product.availableQuantity || 99)}
+                aria-label="Increase quantity"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-500 text-white disabled:opacity-40"
+              >
+                <PlusIcon className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Sold by */}
       <Link to={`/shops/${shop._id}`} className="mx-4 mt-4 block bg-white border border-secondary-100 rounded-2xl p-3">
@@ -623,6 +671,16 @@ const ProductDetails = () => {
                   </div>
                 ))}
               </div>
+            )}
+
+            {/* Specialities */}
+            {product.isInStock && (
+              <VariantSelector
+                product={product}
+                selection={selection}
+                onChange={(next) => { setSelection(next); setShowOptionErrors(false); }}
+                showErrors={showOptionErrors}
+              />
             )}
 
             {/* Quantity selector */}

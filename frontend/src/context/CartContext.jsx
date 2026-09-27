@@ -2,8 +2,11 @@ import React, { createContext, useState, useContext, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { ORDER_TYPE } from '../utils/constants';
 import { isDemoItem, showDemoNotice } from '../demo/demoNotice';
+import { cartLineId, hasProductOptions, missingOptionLabels, selectionToVariants } from '../utils/productOptions';
 
 const CartContext = createContext();
+
+const EMPTY_CART = { items: [], shopId: null, shopName: null, orderType: ORDER_TYPE.SINGLE, total: 0 };
 
 export const useCart = () => {
   const context = useContext(CartContext);
@@ -13,59 +16,77 @@ export const useCart = () => {
   return context;
 };
 
+// Carts saved before options existed have no lineId; one per product was the rule then.
+const withLineIds = (items = []) =>
+  items.map((item) => (item.lineId ? item : { ...item, lineId: cartLineId(item.productId, item.variants) }));
+
+const calculateTotal = (items) =>
+  items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
 export const CartProvider = ({ children }) => {
   const [cart, setCart] = useState(() => {
-    const empty = { items: [], shopId: null, shopName: null, orderType: ORDER_TYPE.SINGLE, total: 0 };
-    const savedCart = localStorage.getItem('cart');
-    if (!savedCart) return empty;
-    const parsed = JSON.parse(savedCart);
-    // Sample listings can't be ordered; drop any saved before that was enforced.
-    return isDemoItem(parsed?.shopId) ? empty : parsed;
+    try {
+      const parsed = JSON.parse(localStorage.getItem('cart'));
+      // Sample listings can't be ordered; drop any saved before that was enforced.
+      if (!parsed || !Array.isArray(parsed.items) || isDemoItem(parsed.shopId)) return EMPTY_CART;
+      return { ...parsed, items: withLineIds(parsed.items) };
+    } catch {
+      return EMPTY_CART;
+    }
   });
 
   useEffect(() => {
     localStorage.setItem('cart', JSON.stringify(cart));
   }, [cart]);
 
-  // Returns false when the item can't be added (currently: sample listings),
-  // so callers can skip their success message or redirect.
-  const addToCart = (product, shopId, shopName = null, quantity = 1) => {
+  // Returns false when the item can't be added (sample listing, or options not
+  // yet chosen), so callers can skip their success message or redirect.
+  // `selection` is the customer's picks: { size: 'XL', color: 'White' }.
+  const addToCart = (product, shopId, shopName = null, quantity = 1, selection = {}) => {
     if (isDemoItem(product) || isDemoItem(shopId)) {
       showDemoNotice();
       return false;
     }
-    setCart(prev => {
-      // Prevent mixing shops or mixing list/single orders
-      if (prev.shopId && prev.shopId !== shopId) {
-        toast.error('Cannot add items from different shops. Clear cart first.');
-        return prev;
-      }
-      if (prev.orderType === ORDER_TYPE.LIST) {
-        toast.error('Your cart has a list order. Clear it first to add individual items.');
-        return prev;
-      }
 
-      const existingItem = prev.items.find(item => item.productId === product._id);
+    const missing = missingOptionLabels(product, selection);
+    if (missing.length) {
+      toast.error(`Please choose ${missing.join(', ')} first`);
+      return false;
+    }
+
+    if (cart.shopId && cart.shopId !== shopId) {
+      toast.error('Cannot add items from different shops. Clear cart first.');
+      return false;
+    }
+    if (cart.orderType === ORDER_TYPE.LIST) {
+      toast.error('Your cart has a list order. Clear it first to add individual items.');
+      return false;
+    }
+
+    const variants = selectionToVariants(product, selection);
+    const lineId = cartLineId(product._id, variants);
+    const existingItem = cart.items.find((item) => item.lineId === lineId);
+
+    setCart((prev) => {
       if (existingItem) {
-        const updatedItems = prev.items.map(item =>
-          item.productId === product._id
-            ? { ...item, quantity: item.quantity + quantity }
-            : item
+        const updatedItems = prev.items.map((item) =>
+          item.lineId === lineId ? { ...item, quantity: item.quantity + quantity } : item
         );
-        toast.success('Cart updated!');
         return { ...prev, items: updatedItems, total: calculateTotal(updatedItems) };
       }
 
       const newItem = {
+        lineId,
         productId: product._id,
         name: product.name,
         price: product.price,
+        mrp: product.mrp,
         quantity,
         image: product.images?.[0]?.url,
         unit: product.unit,
+        variants,
       };
       const newItems = [...prev.items, newItem];
-      toast.success('Added to cart!');
       return {
         items: newItems,
         shopId,
@@ -74,6 +95,8 @@ export const CartProvider = ({ children }) => {
         total: calculateTotal(newItems),
       };
     });
+
+    toast.success(existingItem ? 'Cart updated!' : 'Added to cart!');
     return true;
   };
 
@@ -91,13 +114,24 @@ export const CartProvider = ({ children }) => {
       return false;
     }
 
+    // A list order has nowhere to pick sizes or colours, so those items must be
+    // added from their product page instead.
+    const needingOptions = selectedItems.filter(({ product }) => hasProductOptions(product));
+    if (needingOptions.length) {
+      toast.error(`${needingOptions.map(({ product }) => product.name).join(', ')} need options chosen — add from the product page`);
+      return false;
+    }
+
     const items = selectedItems.map(({ product, quantity }) => ({
+      lineId: cartLineId(product._id),
       productId: product._id,
       name: product.name,
       price: product.price,
+      mrp: product.mrp,
       quantity,
       image: product.images?.[0]?.url,
       unit: product.unit,
+      variants: [],
     }));
 
     const total = calculateTotal(items);
@@ -114,34 +148,31 @@ export const CartProvider = ({ children }) => {
     return true;
   };
 
-  const removeFromCart = (productId) => {
-    setCart(prev => {
-      const newItems = prev.items.filter(item => item.productId !== productId);
+  const removeFromCart = (lineId) => {
+    setCart((prev) => {
+      const newItems = prev.items.filter((item) => item.lineId !== lineId);
       if (newItems.length === 0) {
-        return { items: [], shopId: null, shopName: null, orderType: ORDER_TYPE.SINGLE, total: 0 };
+        return EMPTY_CART;
       }
       return { ...prev, items: newItems, total: calculateTotal(newItems) };
     });
     toast.success('Item removed from cart');
   };
 
-  const updateQuantity = (productId, quantity) => {
-    if (quantity < 1) { removeFromCart(productId); return; }
-    setCart(prev => {
-      const updatedItems = prev.items.map(item =>
-        item.productId === productId ? { ...item, quantity } : item
+  const updateQuantity = (lineId, quantity) => {
+    if (quantity < 1) { removeFromCart(lineId); return; }
+    setCart((prev) => {
+      const updatedItems = prev.items.map((item) =>
+        item.lineId === lineId ? { ...item, quantity } : item
       );
       return { ...prev, items: updatedItems, total: calculateTotal(updatedItems) };
     });
   };
 
   const clearCart = () => {
-    setCart({ items: [], shopId: null, shopName: null, orderType: ORDER_TYPE.SINGLE, total: 0 });
+    setCart(EMPTY_CART);
     toast.success('Cart cleared');
   };
-
-  const calculateTotal = (items) =>
-    items.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
   const getCartCount = () =>
     (cart?.items || []).reduce((count, item) => count + item.quantity, 0);

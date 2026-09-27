@@ -12,6 +12,7 @@ import toast from 'react-hot-toast';
 import { adminCatalogApi } from '../../../api/adminCatalog';
 import { formatCurrency, formatDate, parseError } from '../../../utils/helpers';
 import { CATALOG_UNIT_TYPES } from '../../../utils/catalogConstants';
+import { resolveImageUrl } from '../../../utils/imageUrl';
 import { CatalogStatusPill } from './CatalogEntityManager';
 
 const defaultPagination = {
@@ -620,7 +621,7 @@ const MasterProductManager = () => {
                         <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl bg-secondary-100">
                           {product.productImage?.primaryUrl ? (
                             <img
-                              src={product.productImage.primaryUrl}
+                              src={resolveImageUrl(product.productImage.primaryUrl)}
                               alt={product.productName}
                               className="h-full w-full object-cover"
                             />

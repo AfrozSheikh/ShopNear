@@ -43,6 +43,7 @@ import ProductType from '../src/models/catalog/ProductType.js';
 import Brand from '../src/models/catalog/Brand.js';
 import MasterProduct from '../src/models/catalog/MasterProduct.js';
 import { USER_ROLES } from '../src/config/constants.js';
+import { imageToBase64, processImageAsJpeg } from '../src/middleware/upload.js';
 import {
   buildDuplicateKey,
   generateUniqueSlug,
@@ -227,6 +228,26 @@ const buildAttributes = (product) => {
   return attributes;
 };
 
+// Official product photo from scripts/data/electronics-images/<sourceId>.jpg when
+// one was collected, processed like an admin upload (primary 600px, gallery 900px).
+const buildProductImage = async (product) => {
+  const file = path.join(scriptDir, 'data', 'electronics-images', `${product.sourceId}.jpg`);
+  if (!fs.existsSync(file)) {
+    return { primaryUrl: product.primaryImageUrl || undefined, gallery: [] };
+  }
+  const render = async (size, quality) => {
+    const processed = await processImageAsJpeg(
+      { buffer: fs.readFileSync(file), mimetype: 'image/jpeg', originalname: path.basename(file) },
+      { width: size, height: size, quality }
+    );
+    return imageToBase64(processed.buffer, processed.mimetype);
+  };
+  return {
+    primaryUrl: await render(600, 82),
+    gallery: [{ url: await render(900, 84), alt: product.productName, sortOrder: 0 }],
+  };
+};
+
 const upsertProduct = async (product, refs, admin) => {
   const { category, subcategory, productType, brand } = refs;
 
@@ -272,10 +293,7 @@ const upsertProduct = async (product, refs, admin) => {
     brandId: brand._id,
     categoryPath: [...(category.ancestors || []), category._id],
     attributes: buildAttributes(product),
-    productImage: {
-      primaryUrl: product.primaryImageUrl || undefined,
-      gallery: [],
-    },
+    productImage: await buildProductImage(product),
     description,
     unit: { ...UNIT },
     pricing: {

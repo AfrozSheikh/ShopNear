@@ -1,0 +1,457 @@
+/**
+ * Seeds the master catalog with the products extracted from the brand catalogue
+ * PDFs (fans, wires, lighting ...) in scripts/data/catalogue-products/.
+ *
+ *   scripts/data/catalogue-products/
+ *     <CODE>.json            one file per source PDF: { source, brand, products: [...] }
+ *     images/<code>/*.jpg    product pictures cropped from the PDFs
+ *
+ *   CatalogCategory  "Electricals"
+ *     └── CatalogSubcategory   Ceiling Fans, Wires & Cables, LED Lighting, ...
+ *           └── ProductType    Ceiling Fan, House Wire, LED Bulb, ...
+ *   Brand                      Havells, Crompton, Atomberg, ...
+ *   MasterProduct              one per model / priced variant, with its image
+ *
+ * Like seedElectronicsCatalog.js this fills the catalog shop owners PICK FROM; it
+ * writes no ShopInventory rows. Images go through the same processImageAsJpeg()
+ * sizes the admin upload uses (primary 600px, gallery 900px) and are stored inline.
+ *
+ * PRICING — only printed MRPs were extracted. A product without one is seeded
+ * isActive: false / catalogQuality 'needs_fix' (same rule as the electronics seed),
+ * so it shows in the admin Catalog but not to shop owners until a price is set.
+ *
+ * Usage:
+ *   node scripts/seedCatalogueProducts.js --dry-run
+ *   node scripts/seedCatalogueProducts.js
+ *   node scripts/seedCatalogueProducts.js --update     # also refresh existing products
+ *   node scripts/seedCatalogueProducts.js --only HAV   # one source file
+ *
+ * Safe to re-run: products are matched on duplicateKey. Existing products are left
+ * untouched (an admin may have edited them) unless --update is passed.
+ */
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import mongoose from 'mongoose';
+import dotenv from 'dotenv';
+
+import User from '../src/models/User.js';
+import CatalogCategory from '../src/models/catalog/CatalogCategory.js';
+import CatalogSubcategory from '../src/models/catalog/CatalogSubcategory.js';
+import ProductType from '../src/models/catalog/ProductType.js';
+import Brand from '../src/models/catalog/Brand.js';
+import MasterProduct from '../src/models/catalog/MasterProduct.js';
+import { USER_ROLES } from '../src/config/constants.js';
+import { imageToBase64, processImageAsJpeg } from '../src/middleware/upload.js';
+import {
+  buildDuplicateKey,
+  generateUniqueSlug,
+  normalizeName,
+} from '../src/utils/catalog.js';
+
+dotenv.config();
+
+const scriptDir = path.dirname(fileURLToPath(import.meta.url));
+
+const argValue = (flag) => {
+  const index = process.argv.indexOf(flag);
+  return index !== -1 ? process.argv[index + 1] : undefined;
+};
+
+const dryRun = process.argv.includes('--dry-run');
+const updateExisting = process.argv.includes('--update');
+const onlyCode = argValue('--only');
+const dataDir = path.resolve(argValue('--dir') || path.join(scriptDir, 'data', 'catalogue-products'));
+
+const ROOT_CATEGORY = 'Electricals';
+const UNIT = { type: 'piece', value: 1, label: '1 piece' };
+const PRIMARY_IMAGE = { size: 600, quality: 82 };
+const GALLERY_IMAGE = { size: 900, quality: 84 };
+const MAX_GALLERY = 3;
+
+const stats = {
+  subcategories: { created: 0, unchanged: 0 },
+  productTypes: { created: 0, unchanged: 0 },
+  brands: { created: 0, unchanged: 0 },
+  products: { created: 0, updated: 0, skipped: 0, merged: 0, live: 0, held: 0, withImage: 0, sharedSku: 0 },
+};
+
+// SKUs assigned during this run (a dry run writes nothing, so the DB can't tell).
+const claimedSkus = new Set();
+
+const dedupe = (values) => [...new Set(values.filter(Boolean))];
+const text = (value) => String(value ?? '').trim();
+
+const loadSources = () => {
+  if (!fs.existsSync(dataDir)) throw new Error(`Data folder not found: ${dataDir}`);
+
+  const files = fs
+    .readdirSync(dataDir)
+    .filter((name) => name.endsWith('.json'))
+    .filter((name) => !onlyCode || path.basename(name, '.json') === onlyCode)
+    .sort();
+  if (!files.length) throw new Error(`No catalogue JSON files in ${dataDir}`);
+
+  const products = [];
+  for (const file of files) {
+    const data = JSON.parse(fs.readFileSync(path.join(dataDir, file), 'utf8'));
+    (data.products || []).forEach((product, index) => {
+      const where = product.sourceId || `${file} row ${index + 1}`;
+      for (const field of ['sourceId', 'productName', 'brand', 'subcategory', 'productType']) {
+        if (!text(product[field])) throw new Error(`${where}: missing required field "${field}".`);
+      }
+      for (const imagePath of [product.image, ...(product.gallery || [])].filter(Boolean)) {
+        if (!fs.existsSync(path.join(dataDir, imagePath))) {
+          throw new Error(`${where}: image not found: ${imagePath}`);
+        }
+      }
+      products.push({ ...product, sourceFile: data.source || file });
+    });
+  }
+  return { files, products };
+};
+
+// The same model can appear in a catalogue (picture, specs) and in a price list
+// (MRP). Fold such entries into one product, keeping the first value of each field
+// and filling gaps from the later ones.
+const mergeDuplicates = (products) => {
+  const byKey = new Map();
+  for (const product of products) {
+    const key = [
+      normalizeName(product.brand),
+      normalizeName(product.subcategory),
+      normalizeName(product.productName),
+      normalizeName(product.model || ''),
+    ].join('::');
+    const existing = byKey.get(key);
+    if (!existing) {
+      byKey.set(key, { ...product, attributes: { ...(product.attributes || {}) }, sourceIds: [product.sourceId] });
+      continue;
+    }
+    stats.products.merged += 1;
+    existing.sourceIds.push(product.sourceId);
+    for (const field of ['model', 'description', 'highlights', 'variant', 'mrp', 'sellingPrice', 'warranty', 'image']) {
+      if (existing[field] === null || existing[field] === undefined || existing[field] === '') {
+        existing[field] = product[field];
+      }
+    }
+    existing.gallery = dedupe([...(existing.gallery || []), ...(product.gallery || [])]);
+    existing.attributes = { ...(product.attributes || {}), ...existing.attributes };
+  }
+  return [...byKey.values()];
+};
+
+const ensureCategory = async (name, admin) => {
+  const existing = await CatalogCategory.findOne({ normalizedName: normalizeName(name), parentId: null });
+  if (existing) return existing;
+  if (dryRun) return { _id: null, name, ancestors: [] };
+
+  return CatalogCategory.create({
+    name,
+    parentId: null,
+    ancestors: [],
+    level: 0,
+    path: [],
+    isLeaf: false,
+    isActive: true,
+    createdBy: admin._id,
+    updatedBy: admin._id,
+  });
+};
+
+const ensureSubcategory = async (name, category, admin) => {
+  const existing = await CatalogSubcategory.findOne({
+    categoryId: category._id,
+    normalizedName: normalizeName(name),
+  });
+  if (existing) {
+    stats.subcategories.unchanged += 1;
+    return existing;
+  }
+  stats.subcategories.created += 1;
+  if (dryRun) return { _id: null, name };
+
+  return CatalogSubcategory.create({
+    categoryId: category._id,
+    name,
+    isActive: true,
+    createdBy: admin._id,
+    updatedBy: admin._id,
+  });
+};
+
+const ensureProductType = async (name, category, subcategory, admin) => {
+  const existing = await ProductType.findOne({
+    categoryId: category._id,
+    subcategoryId: subcategory._id,
+    normalizedName: normalizeName(name),
+  });
+  if (existing) {
+    stats.productTypes.unchanged += 1;
+    return existing;
+  }
+  stats.productTypes.created += 1;
+  if (dryRun) return { _id: null, name };
+
+  return ProductType.create({
+    name,
+    categoryId: category._id,
+    subcategoryId: subcategory._id,
+    isActive: true,
+    createdBy: admin._id,
+    updatedBy: admin._id,
+  });
+};
+
+const ensureBrand = async (name, admin) => {
+  const existing = await Brand.findOne({ normalizedName: normalizeName(name) });
+  if (existing) {
+    stats.brands.unchanged += 1;
+    return existing;
+  }
+  stats.brands.created += 1;
+  if (dryRun) return { _id: null, name };
+
+  return Brand.create({
+    name,
+    isActive: true,
+    createdBy: admin._id,
+    updatedBy: admin._id,
+  });
+};
+
+const loadImage = async (relativePath, { size, quality }) => {
+  const buffer = fs.readFileSync(path.join(dataDir, relativePath));
+  const processed = await processImageAsJpeg(
+    { buffer, mimetype: 'image/jpeg', originalname: path.basename(relativePath) },
+    { width: size, height: size, quality }
+  );
+  return imageToBase64(processed.buffer, processed.mimetype);
+};
+
+const buildImages = async (product) => {
+  if (!product.image) return { primaryUrl: undefined, gallery: [] };
+
+  const galleryPaths = dedupe([product.image, ...(product.gallery || [])]).slice(0, MAX_GALLERY);
+  const primaryUrl = await loadImage(product.image, PRIMARY_IMAGE);
+  const gallery = [];
+  for (const [index, galleryPath] of galleryPaths.entries()) {
+    gallery.push({
+      url: await loadImage(galleryPath, GALLERY_IMAGE),
+      alt: product.productName,
+      sortOrder: index,
+    });
+  }
+  return { primaryUrl, gallery };
+};
+
+// Printed specs plus provenance, so an admin can trace any product back to the
+// exact catalogue page it came from.
+// attributes is a Mongoose Map, whose keys may not contain "." or start with "$"
+// (printed labels like "Conductor (Nos./Nom. Dia of Wire)" do).
+const attributeKey = (key) => text(key).replace(/\./g, '').replace(/^\$+/, '').trim();
+
+const buildAttributes = (product) => {
+  const attributes = {};
+  for (const [key, value] of Object.entries(product.attributes || {})) {
+    if (attributeKey(key) && text(value)) attributes[attributeKey(key)] = text(value);
+  }
+  const extras = {
+    Model: product.model,
+    Colours: attributes.Colours ? undefined : product.variant,
+    Highlights: product.highlights,
+    Warranty: product.warranty,
+    'Source Catalogue': product.sourceFile,
+    'Source Page': product.sourcePage,
+  };
+  for (const [key, value] of Object.entries(extras)) {
+    if (text(value)) attributes[key] = text(value);
+  }
+  return attributes;
+};
+
+const upsertProduct = async (product, refs, admin) => {
+  const { category, subcategory, productType, brand } = refs;
+
+  const productName = text(product.productName);
+  const sku = text(product.model);
+  const duplicateKey = buildDuplicateKey({
+    brandName: brand.name,
+    productName,
+    unitType: UNIT.type,
+    unitValue: UNIT.value,
+    subcategoryId: subcategory._id,
+    sku,
+  });
+
+  const existing = dryRun && !subcategory._id ? null : await MasterProduct.findOne({ duplicateKey });
+  if (existing && !updateExisting) {
+    stats.products.skipped += 1;
+    return;
+  }
+
+  // identifiers.sku is unique, but price lists sometimes print one code on two rows
+  // (colour options at different prices, misprints). The first product keeps it as
+  // its SKU; later ones keep the code only in attributes.Model and aliases.
+  const skuTaken =
+    sku &&
+    (claimedSkus.has(normalizeName(sku)) ||
+      (await MasterProduct.exists({ 'identifiers.sku': sku, duplicateKey: { $ne: duplicateKey } })));
+  if (sku && !skuTaken) claimedSkus.add(normalizeName(sku));
+  if (skuTaken) stats.products.sharedSku += 1;
+
+  const mrp = Number.isFinite(product.mrp) && product.mrp > 0 ? product.mrp : null;
+  const sellingPrice =
+    Number.isFinite(product.sellingPrice) && product.sellingPrice > 0 ? product.sellingPrice : mrp;
+  const isPriced = Boolean(sellingPrice);
+
+  if (mrp && sellingPrice > mrp) {
+    throw new Error(`MRP (${mrp}) is below the selling price (${sellingPrice}).`);
+  }
+
+  const productImage = await buildImages(product);
+  const countOutcome = (outcome) => {
+    stats.products[outcome] += 1;
+    if (productImage.primaryUrl) stats.products.withImage += 1;
+    if (isPriced) stats.products.live += 1;
+    else stats.products.held += 1;
+  };
+
+  const description = text(product.description || product.highlights).slice(0, 1000);
+
+  const fields = {
+    productName,
+    normalizedName: normalizeName(productName),
+    categoryId: category._id,
+    subcategoryId: subcategory._id,
+    productTypeId: productType._id,
+    brandId: brand._id,
+    categoryPath: [...(category.ancestors || []), category._id],
+    attributes: buildAttributes(product),
+    productImage,
+    description,
+    unit: { ...UNIT },
+    pricing: {
+      defaultPrice: sellingPrice || 0,
+      currency: 'INR',
+      taxInclusive: true,
+      mrp: mrp || sellingPrice || 0,
+    },
+    identifiers: { sku: sku && !skuTaken ? sku : undefined },
+    tags: dedupe([brand.name, productType.name, subcategory.name]),
+    aliases: dedupe([sku, ...product.sourceIds]),
+    searchKeywords: dedupe([brand.name, productType.name, sku, ...productName.split(/\s+/)]),
+    duplicateKey,
+    catalogQuality: {
+      status: isPriced ? 'approved' : 'needs_fix',
+      notes: isPriced
+        ? `Imported from ${product.sourceFile}, page ${product.sourcePage}.`
+        : `No price printed in ${product.sourceFile} (page ${product.sourcePage}) — held back from the shop catalog until one is set.`,
+    },
+    isActive: isPriced,
+    updatedBy: admin._id,
+  };
+
+  if (existing) {
+    if (!dryRun) {
+      // The slug is already unique and may be referenced; leave it alone.
+      existing.set(fields);
+      await existing.save();
+    }
+    countOutcome('updated');
+    return;
+  }
+
+  if (!dryRun) {
+    const slug = await generateUniqueSlug(MasterProduct, `${brand.name} ${productName}`);
+    await MasterProduct.create({ ...fields, slug, createdBy: admin._id });
+  }
+  countOutcome('created');
+};
+
+const run = async () => {
+  if (!process.env.MONGODB_URI) {
+    console.error('MONGODB_URI is not set in .env');
+    process.exit(1);
+  }
+
+  const { files, products: rawProducts } = loadSources();
+  const products = mergeDuplicates(rawProducts);
+
+  await mongoose.connect(process.env.MONGODB_URI);
+  console.log(`Connected to ${mongoose.connection.name}`);
+  console.log(`Reading ${rawProducts.length} products from ${files.length} file(s) in ${dataDir}`);
+  if (dryRun) console.log('DRY RUN — nothing will be written.');
+
+  const admin = await User.findOne({ role: USER_ROLES.ADMIN, isActive: true });
+  if (!admin) {
+    throw new Error('No active admin user found. Run `npm run bootstrap` first — the catalog is admin-owned.');
+  }
+  console.log(`Attributing catalog records to admin ${admin.email}`);
+
+  const category = await ensureCategory(ROOT_CATEGORY, admin);
+  const subcategories = new Map();
+  const productTypes = new Map();
+  const brands = new Map();
+  const failures = [];
+
+  for (const product of products) {
+    try {
+      const subKey = normalizeName(product.subcategory);
+      if (!subcategories.has(subKey)) {
+        subcategories.set(subKey, await ensureSubcategory(text(product.subcategory), category, admin));
+      }
+      const subcategory = subcategories.get(subKey);
+
+      const typeKey = `${subKey}::${normalizeName(product.productType)}`;
+      if (!productTypes.has(typeKey)) {
+        productTypes.set(
+          typeKey,
+          await ensureProductType(text(product.productType), category, subcategory, admin)
+        );
+      }
+      const productType = productTypes.get(typeKey);
+
+      const brandKey = normalizeName(product.brand);
+      if (!brands.has(brandKey)) {
+        brands.set(brandKey, await ensureBrand(text(product.brand), admin));
+      }
+      const brand = brands.get(brandKey);
+
+      await upsertProduct(product, { category, subcategory, productType, brand }, admin);
+    } catch (error) {
+      failures.push({ sourceId: product.sourceId, message: error.message });
+    }
+  }
+
+  const p = stats.products;
+  console.log('');
+  console.log(`  category       ${category.name}`);
+  console.log(`  subcategories  ${stats.subcategories.created} created, ${stats.subcategories.unchanged} existing`);
+  console.log(`  product types  ${stats.productTypes.created} created, ${stats.productTypes.unchanged} existing`);
+  console.log(`  brands         ${stats.brands.created} created, ${stats.brands.unchanged} existing`);
+  console.log(`  products       ${p.created} created, ${p.updated} updated, ${p.skipped} already present (left untouched)`);
+  console.log(`                 ${p.merged} duplicate entries merged across catalogues`);
+  console.log(`                 ${p.live} live, ${p.held} held back (no printed price), ${p.withImage} with image`);
+  if (p.sharedSku) {
+    console.log(`                 ${p.sharedSku} share a printed code with another product (kept as Model, not SKU)`);
+  }
+
+  if (failures.length) {
+    console.log(`\n  ${failures.length} product(s) failed:`);
+    failures.forEach((f) => console.log(`    ${f.sourceId}: ${f.message}`));
+  }
+  if (p.skipped && !updateExisting) {
+    console.log('\nPass --update to refresh products that already exist (overwrites admin edits).');
+  }
+  console.log('\nNo shop inventory was written — shop owners stock these from their own dashboard.');
+
+  await mongoose.disconnect();
+  if (failures.length) process.exit(1);
+};
+
+run().catch(async (error) => {
+  console.error('Failed:', error.message);
+  await mongoose.disconnect().catch(() => {});
+  process.exit(1);
+});

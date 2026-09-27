@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import {
   ArrowDownTrayIcon,
   BanknotesIcon,
+  ClockIcon,
   CreditCardIcon,
   EyeIcon,
   ShoppingBagIcon,
@@ -15,6 +16,14 @@ import { paymentsApi } from '../../api/payments';
 import { downloadBlob, formatCurrency, formatRelativeTime, getFilenameFromDisposition, parseError } from '../../utils/helpers';
 import { FULFILLMENT_TYPE, ORDER_STATUS, ORDER_STATUS_COLORS, PAYMENT_STATUS_COLORS } from '../../utils/constants';
 import { getOrderStatusLabel, getPaymentMethodLabel, getPaymentStatusLabel } from '../../utils/orderLedger';
+import { variantsToSelection } from '../../utils/productOptions';
+import { handleImageError, resolveImageUrl } from '../../utils/imageUrl';
+import ItemVariants from '../../components/order/ItemVariants';
+import { getExpectedDeliveryText, getStatusMessage, hasOpenDelivery } from '../../utils/orderProgress';
+import { useCustomerOrderUpdates } from '../../hooks/useCustomerOrderUpdates';
+
+// Cards list this many lines; the details page shows every one.
+const VISIBLE_ITEMS = 5;
 
 const summaryCards = [
   { key: 'totalAmount', label: 'Total Purchased', tone: 'text-secondary-900 bg-white' },
@@ -40,9 +49,12 @@ const MyOrders = () => {
     fetchOrders();
   }, [activeTab]);
 
-  const fetchOrders = async () => {
+  // Any order update from a shop refreshes the list in place.
+  useCustomerOrderUpdates(() => fetchOrders({ silent: true }));
+
+  const fetchOrders = async ({ silent = false } = {}) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       const params = { page: 1, limit: 50 };
 
       if (activeTab === 'cancelled') {
@@ -69,9 +81,9 @@ const MyOrders = () => {
         openOrdersCount: 0,
       });
     } catch (error) {
-      toast.error(parseError(error) || 'Failed to load orders');
+      if (!silent) toast.error(parseError(error) || 'Failed to load orders');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
@@ -95,6 +107,7 @@ const MyOrders = () => {
         items: order.items.map((item) => ({
           productId: typeof item.product === 'object' ? item.product._id : item.product,
           quantity: item.quantity,
+          ...(item.variants?.length ? { variants: variantsToSelection(item.variants) } : {}),
         })),
         paymentMethod: order.paymentMethod,
         fulfillmentType: order.fulfillmentType,
@@ -287,17 +300,56 @@ const MyOrders = () => {
                   </div>
 
                   <div className="space-y-3 border-b border-secondary-100 px-5 py-4">
-                    {order.items.slice(0, 3).map((item) => (
-                      <div key={`${order._id}-${item.product}`} className="flex items-center justify-between text-sm">
-                        <span className="text-secondary-700">
-                          {item.quantity} x {item.name}
-                        </span>
-                        <span className="font-semibold text-secondary-900">{formatCurrency(item.totalPrice)}</span>
-                      </div>
-                    ))}
-                    {order.items.length > 3 && (
-                      <p className="text-xs font-medium text-secondary-500">+{order.items.length - 3} more items</p>
+                    {order.items.length > 1 && (
+                      <p className="text-xs font-bold uppercase tracking-[0.14em] text-secondary-500">{order.items.length} Items</p>
                     )}
+                    <ol className="space-y-3">
+                      {order.items.slice(0, VISIBLE_ITEMS).map((item, itemIndex) => (
+                        <li key={`${order._id}-${itemIndex}`} className="flex items-start gap-3 text-sm">
+                          <img
+                            src={resolveImageUrl(item.image)}
+                            alt={item.name}
+                            className="h-12 w-12 shrink-0 rounded-lg border border-secondary-100 object-cover"
+                            onError={handleImageError()}
+                          />
+                          <div className="min-w-0 flex-1">
+                            <p className="font-semibold text-secondary-900">
+                              {order.items.length > 1 && `${itemIndex + 1}. `}{item.name}
+                            </p>
+                            <ItemVariants variants={item.variants} layout="rows" className="mt-1" />
+                            <p className="mt-1 text-secondary-500">Qty: {item.quantity} × {formatCurrency(item.price)}</p>
+                          </div>
+                          <span className="shrink-0 font-semibold text-secondary-900">{formatCurrency(item.totalPrice)}</span>
+                        </li>
+                      ))}
+                    </ol>
+                    {order.items.length > VISIBLE_ITEMS && (
+                      <p className="text-xs font-medium text-secondary-500">
+                        +{order.items.length - VISIBLE_ITEMS} more items — view the order for all of them
+                      </p>
+                    )}
+
+                    <div className="grid gap-2 pt-1 sm:grid-cols-2">
+                      <div className="rounded-xl bg-secondary-50 px-3 py-2">
+                        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-secondary-500">Status</p>
+                        <p className={`mt-0.5 text-sm font-bold ${[ORDER_STATUS.CANCELLED, ORDER_STATUS.REJECTED].includes(order.status) ? 'text-red-700' : 'text-secondary-900'}`}>
+                          {getStatusMessage(order)}
+                        </p>
+                      </div>
+                      {hasOpenDelivery(order) && (
+                        <div className="flex items-start gap-2 rounded-xl bg-primary-50 px-3 py-2">
+                          <ClockIcon className="mt-0.5 h-4 w-4 shrink-0 text-primary-600" />
+                          <div>
+                            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-primary-700">
+                              {isPickup ? 'Ready for pickup by' : 'Expected Delivery'}
+                            </p>
+                            <p className={`mt-0.5 text-sm ${order.deliveryDetails?.estimatedTime ? 'font-bold text-secondary-900' : 'text-secondary-600'}`}>
+                              {getExpectedDeliveryText(order)}
+                            </p>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   </div>
 
                   <div className="flex flex-col gap-4 px-5 py-4 md:flex-row md:items-center md:justify-between">
@@ -347,7 +399,7 @@ const MyOrders = () => {
                         className="inline-flex items-center gap-2 rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white"
                       >
                         <EyeIcon className="h-4 w-4" />
-                        View Record
+                        View Order Details
                       </Link>
                     </div>
                   </div>

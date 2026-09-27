@@ -6,6 +6,15 @@ const LocationContext = createContext();
 // How long a cached fix is trusted before we silently ask the browser for a fresh one.
 const STALE_LOCATION_MS = 15 * 60 * 1000;
 
+// The GPS fix and the address the visitor typed are kept under separate keys so
+// neither overwrites the other; `locationMode` records which one is active.
+const STORAGE_KEYS = {
+  auto: 'autoLocation',
+  manual: 'manualLocation',
+  mode: 'locationMode',
+  legacy: 'userLocation',
+};
+
 export const useLocation = () => {
   const context = useContext(LocationContext);
   if (!context) {
@@ -27,40 +36,84 @@ const fetchAddressFromCoords = async (lat, lng) => {
   }
 };
 
-export const LocationProvider = ({ children }) => {
-  const [location, setLocation] = useState(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem('userLocation'));
-      // Only trust a saved value shaped like { lat, lng }; anything else (e.g. a
-      // plain address string from an older build) is discarded instead of crashing.
-      if (saved && typeof saved === 'object' && saved.lat != null && saved.lng != null) {
-        return saved;
-      }
-    } catch {
-      // Malformed JSON — fall through and clear it.
+// Forward geocoding for the manual location search box.
+export const searchAddress = async (query, signal) => {
+  const response = await fetch(
+    `https://nominatim.openstreetmap.org/search?format=json&addressdetails=0&limit=6&q=${encodeURIComponent(query)}`,
+    { signal }
+  );
+  const data = await response.json();
+  return (Array.isArray(data) ? data : []).map((place) => ({
+    id: place.place_id,
+    lat: parseFloat(place.lat),
+    lng: parseFloat(place.lon),
+    address: place.display_name,
+  }));
+};
+
+// Only trust a saved value shaped like { lat, lng }; anything else is discarded
+// instead of crashing.
+const readStoredLocation = (key) => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(key));
+    if (saved && typeof saved === 'object' && saved.lat != null && saved.lng != null) {
+      return saved;
     }
-    localStorage.removeItem('userLocation');
-    return null;
+  } catch {
+    // Malformed JSON — fall through and clear it.
+  }
+  localStorage.removeItem(key);
+  return null;
+};
+
+const writeStoredLocation = (key, value) => {
+  if (value) localStorage.setItem(key, JSON.stringify(value));
+  else localStorage.removeItem(key);
+};
+
+// Older builds kept a single `userLocation`; move it into the matching slot once.
+const migrateLegacyLocation = () => {
+  const legacy = readStoredLocation(STORAGE_KEYS.legacy);
+  if (!legacy) return;
+  const key = legacy.isManual ? STORAGE_KEYS.manual : STORAGE_KEYS.auto;
+  if (!localStorage.getItem(key)) writeStoredLocation(key, legacy);
+  if (legacy.isManual && !localStorage.getItem(STORAGE_KEYS.mode)) {
+    localStorage.setItem(STORAGE_KEYS.mode, 'manual');
+  }
+  localStorage.removeItem(STORAGE_KEYS.legacy);
+};
+
+export const LocationProvider = ({ children }) => {
+  const [autoLocation, setAutoLocation] = useState(() => {
+    migrateLegacyLocation();
+    return readStoredLocation(STORAGE_KEYS.auto);
   });
+  const [manualLocation, setManualLocationState] = useState(() => readStoredLocation(STORAGE_KEYS.manual));
+  const [mode, setMode] = useState(() =>
+    localStorage.getItem(STORAGE_KEYS.mode) === 'manual' ? 'manual' : 'auto'
+  );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [permissionDenied, setPermissionDenied] = useState(false);
 
-  useEffect(() => {
-    if (location) {
-      localStorage.setItem('userLocation', JSON.stringify(location));
-    }
-  }, [location]);
+  // The location the rest of the app uses: the typed address when the visitor
+  // picked one, otherwise the GPS fix (or the other one if the preferred is missing).
+  const location =
+    mode === 'manual' ? manualLocation || autoLocation : autoLocation || manualLocation;
 
-  // Resolve a human-readable address whenever we have coords but no address yet,
-  // so the header label actually changes instead of showing raw lat/lng forever.
+  useEffect(() => writeStoredLocation(STORAGE_KEYS.auto, autoLocation), [autoLocation]);
+  useEffect(() => writeStoredLocation(STORAGE_KEYS.manual, manualLocation), [manualLocation]);
+  useEffect(() => localStorage.setItem(STORAGE_KEYS.mode, mode), [mode]);
+
+  // Resolve a human-readable address for the GPS fix, so the header label
+  // actually changes instead of showing raw lat/lng forever.
   useEffect(() => {
-    if (location?.lat && location?.lng && !location.address) {
+    if (autoLocation?.lat && autoLocation?.lng && !autoLocation.address) {
       let cancelled = false;
-      fetchAddressFromCoords(location.lat, location.lng).then((address) => {
+      fetchAddressFromCoords(autoLocation.lat, autoLocation.lng).then((address) => {
         if (!cancelled && address) {
-          setLocation((prev) =>
-            prev && prev.lat === location.lat && prev.lng === location.lng
+          setAutoLocation((prev) =>
+            prev && prev.lat === autoLocation.lat && prev.lng === autoLocation.lng
               ? { ...prev, address }
               : prev
           );
@@ -70,8 +123,10 @@ export const LocationProvider = ({ children }) => {
         cancelled = true;
       };
     }
-  }, [location?.lat, location?.lng]);
+  }, [autoLocation?.lat, autoLocation?.lng]);
 
+  // `silent` refreshes only update the stored GPS fix; an explicit request also
+  // makes it the active location, replacing a manually entered one.
   const getCurrentLocation = (silent = false) => {
     if (!silent) {
       setLoading(true);
@@ -98,14 +153,19 @@ export const LocationProvider = ({ children }) => {
 
     navigator.geolocation.getCurrentPosition(
       (position) => {
-        const newLocation = {
-          lat: position.coords.latitude,
-          lng: position.coords.longitude,
+        const lat = position.coords.latitude;
+        const lng = position.coords.longitude;
+        setAutoLocation((prev) => ({
+          lat,
+          lng,
+          // Keep the resolved address if the device hasn't really moved.
+          address: prev && prev.lat === lat && prev.lng === lng ? prev.address : undefined,
           timestamp: Date.now(),
-        };
-        setLocation(newLocation);
+          isManual: false,
+        }));
         setPermissionDenied(false);
         if (!silent) {
+          setMode('auto');
           setLoading(false);
           toast.success('Location detected successfully');
         }
@@ -142,14 +202,15 @@ export const LocationProvider = ({ children }) => {
 
   // Auto-refresh on app load: fetch quietly if we have no cached fix, or the
   // cached one is stale — otherwise the home screen keeps using an old GPS fix
-  // indefinitely, which reads as "location never updates".
+  // indefinitely, which reads as "location never updates". A manually chosen
+  // location stays active; only the stored GPS fix is refreshed.
   //
   // A permission prompt must not appear before the visitor has done anything
   // (browsers and Lighthouse treat that as hostile). If permission is already
   // granted the refresh is silent and happens right away; otherwise it waits for
   // the visitor's first tap or key press.
   useEffect(() => {
-    const isStale = !location?.timestamp || Date.now() - location.timestamp > STALE_LOCATION_MS;
+    const isStale = !autoLocation?.timestamp || Date.now() - autoLocation.timestamp > STALE_LOCATION_MS;
     if (!isStale || !navigator.geolocation) return undefined;
 
     let cancelled = false;
@@ -183,29 +244,41 @@ export const LocationProvider = ({ children }) => {
   }, []);
 
   const setManualLocation = (lat, lng, address) => {
-    setLocation({
+    setManualLocationState({
       lat,
       lng,
       address,
       timestamp: Date.now(),
       isManual: true,
     });
-    toast.success('Location set manually');
+    setMode('manual');
+    toast.success('Location updated');
+  };
+
+  // Switch between the stored GPS fix and the stored manual address without re-fetching.
+  const selectSavedLocation = (which) => {
+    if (which === 'manual' && manualLocation) setMode('manual');
+    if (which === 'auto' && autoLocation) setMode('auto');
   };
 
   const clearLocation = () => {
-    setLocation(null);
-    localStorage.removeItem('userLocation');
+    setAutoLocation(null);
+    setManualLocationState(null);
+    setMode('auto');
     toast.success('Location cleared');
   };
 
   const value = {
     location,
+    autoLocation,
+    manualLocation,
+    locationMode: location?.isManual ? 'manual' : 'auto',
     loading,
     error,
     permissionDenied,
     getCurrentLocation,
     setManualLocation,
+    selectSavedLocation,
     clearLocation,
   };
 

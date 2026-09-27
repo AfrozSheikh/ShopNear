@@ -189,7 +189,7 @@ const valueOrFallback = (value, fallback) =>
     ? fallback
     : value;
 
-const buildVariantDuplicateKey = (masterProductId, variantName, attributes = {}) =>
+export const buildVariantDuplicateKey = (masterProductId, variantName, attributes = {}) =>
   [
     String(masterProductId),
     normalizeName(variantName),

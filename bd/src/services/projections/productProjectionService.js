@@ -234,6 +234,7 @@ const buildProjectedProduct = ({
     isActive: isPubliclyAvailable,
     isFeatured: Boolean(inventory.merchandising?.featuredRank),
     taxRate: 0,
+    options: inventory.options || [],
     meta: buildProjectionMeta({
       inventory,
       masterProduct,

@@ -13,6 +13,7 @@ import CatalogEntityManager, {
 } from '../../../components/admin/catalog/CatalogEntityManager';
 import MasterProductManager from '../../../components/admin/catalog/MasterProductManager';
 import { formatDate, parseError } from '../../../utils/helpers';
+import { resolveImageUrl } from '../../../utils/imageUrl';
 
 const renderImageCell = (asset) => {
   if (!asset?.url) {
@@ -22,7 +23,7 @@ const renderImageCell = (asset) => {
   return (
     <div className="flex items-center gap-3">
       <img
-        src={asset.url}
+        src={resolveImageUrl(asset.url)}
         alt={asset.alt || 'Catalog asset'}
         className="h-12 w-12 rounded-2xl object-cover"
       />

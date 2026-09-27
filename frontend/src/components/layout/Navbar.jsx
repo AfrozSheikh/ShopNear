@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useLocation as useRouterLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -21,15 +21,17 @@ import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useLocation } from '../../context/LocationContext';
 import { USER_ROLES, ROLE_HOME_PATH } from '../../utils/constants';
+import LocationPickerModal from '../location/LocationPickerModal';
 
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [locationPickerOpen, setLocationPickerOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [scrolled, setScrolled] = useState(false);
   const [searchFocused, setSearchFocused] = useState(false);
   const { user, isAuthenticated, isCustomer, logout } = useAuth();
   const { getCartCount } = useCart();
-  const { location, getCurrentLocation, loading: locationLoading } = useLocation();
+  const { location, loading: locationLoading } = useLocation();
   const navigate = useNavigate();
   const routerLocation = useRouterLocation();
   const menuRef = useRef(null);
@@ -67,9 +69,8 @@ const Navbar = () => {
     }
   };
 
-  const handleLocationClick = () => {
-    getCurrentLocation();
-  };
+  const handleLocationClick = () => setLocationPickerOpen(true);
+  const closeLocationPicker = useCallback(() => setLocationPickerOpen(false), []);
 
   const locationLabel = location?.address
     ? location.address.length > 40 ? location.address.slice(0, 40) + '…' : location.address
@@ -154,7 +155,7 @@ const Navbar = () => {
                   </span>
                 ) : locationLabel}
               </span>
-              {!location && <ChevronDownIcon className="h-3.5 w-3.5 text-secondary-400" />}
+              <ChevronDownIcon className={`h-3.5 w-3.5 ${location ? 'text-emerald-500' : 'text-secondary-400'}`} />
             </motion.button>
 
             <div className="flex-1" />
@@ -332,6 +333,7 @@ const Navbar = () => {
           </div>
         </div>
       </motion.nav>
+      <LocationPickerModal open={locationPickerOpen} onClose={closeLocationPicker} />
     </div>
   );
 };

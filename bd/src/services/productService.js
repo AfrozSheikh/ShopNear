@@ -7,6 +7,7 @@ import mongoose from 'mongoose';
 import { imageToBase64 } from '../middleware/upload.js';
 import productProjectionService from './projections/productProjectionService.js';
 import { buildCatalogProductMatch } from '../utils/publicProductFilters.js';
+import { normalizeProductOptions } from '../utils/productOptions.js';
 
 class ProductService {
   // Create product
@@ -36,6 +37,10 @@ class ProductService {
           contentType: img.mimetype,
           isPrimary: index === 0,
         }));
+      }
+
+      if (Object.prototype.hasOwnProperty.call(productData, 'options')) {
+        productData.options = normalizeProductOptions(productData.options);
       }
 
       // Create product
@@ -253,6 +258,10 @@ class ProductService {
           isPrimary: product.images.length === 0 && index === 0,
         }));
         updateData.images = [...product.images, ...newImages];
+      }
+
+      if (Object.prototype.hasOwnProperty.call(updateData, 'options')) {
+        updateData.options = normalizeProductOptions(updateData.options);
       }
 
       // Update product

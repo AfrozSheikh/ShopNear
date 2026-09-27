@@ -134,6 +134,8 @@ export const NOTIFICATION_TYPES = {
   ORDER_OUT_FOR_DELIVERY: 'order_out_for_delivery',
   ORDER_DELIVERED: 'order_delivered',
   ORDER_CANCELLED: 'order_cancelled',
+  ORDER_ESTIMATE_UPDATED: 'order_estimate_updated',
+  ORDER_STATUS_UPDATED: 'order_status_updated',
   PAYMENT_SUCCESS: 'payment_success',
   PAYMENT_FAILED: 'payment_failed',
   SHOP_VERIFIED: 'shop_verified',

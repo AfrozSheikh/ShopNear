@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { isDemoItem, showDemoNotice } from '../../demo/demoNotice';
+import { hasProductOptions } from '../../utils/productOptions';
 import { StaticPageSeo } from '../../components/seo/Seo';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -132,8 +133,9 @@ const AllProducts = () => {
   const handleAddToCart = (product) => {
     if (isDemoItem(product)) { showDemoNotice(); return; }
     if (!requireCustomer('Please login to add to cart')) return;
-    if (addToCart(product, product.shop?._id || product.shop) === false) return;
-    toast.success('Added to cart!');
+    // Size, colour etc. are chosen on the product page.
+    if (hasProductOptions(product)) { navigate(`/products/${product._id}`); return; }
+    addToCart(product, product.shop?._id || product.shop);
   };
 
   const clearFilters = () => {

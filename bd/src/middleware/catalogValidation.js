@@ -5,6 +5,7 @@ import {
   INVENTORY_MOVEMENT_TYPES,
 } from '../config/catalogConstants.js';
 import { MAX_SHOP_SPECIFICATIONS } from '../utils/catalog.js';
+import { MAX_OPTION_VALUES, MAX_PRODUCT_OPTIONS } from '../utils/productOptions.js';
 
 const optionalIdField = (field) =>
   body(field)
@@ -660,6 +661,27 @@ const shopSpecificationsValidation = [
     .withMessage('Every specification needs a value')
     .isLength({ max: 200 })
     .withMessage('Specification value cannot exceed 200 characters'),
+  body('options')
+    .optional({ nullable: true })
+    .isArray({ max: MAX_PRODUCT_OPTIONS })
+    .withMessage(`options must be an array of at most ${MAX_PRODUCT_OPTIONS} entries`),
+  body('options.*.label')
+    .if(body('options').exists({ checkNull: true }))
+    .trim()
+    .notEmpty()
+    .withMessage('Every option needs a name, e.g. Size or Color')
+    .isLength({ max: 40 })
+    .withMessage('Option name cannot exceed 40 characters'),
+  body('options.*.values')
+    .if(body('options').exists({ checkNull: true }))
+    .isArray({ min: 1, max: MAX_OPTION_VALUES })
+    .withMessage(`Every option needs between 1 and ${MAX_OPTION_VALUES} choices`),
+  body('options.*.values.*')
+    .if(body('options').exists({ checkNull: true }))
+    .isString()
+    .trim()
+    .isLength({ min: 1, max: 60 })
+    .withMessage('Option choices must be 1 to 60 characters'),
 ];
 
 export const shopInventoryCreateValidation = [

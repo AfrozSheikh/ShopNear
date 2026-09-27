@@ -118,6 +118,11 @@ function getInvoiceHTML({
           const itemName = safeText(item.name, 'Order Item');
           const itemUnit = item.unit ? ` (${safeText(item.unit)})` : '';
           const itemLabel = `${itemName}${itemUnit}`;
+          const itemVariants = Array.isArray(item.variants) && item.variants.length
+            ? `<div style="font-size: 11px; color: #64748b; margin-top: 2px;">${item.variants
+              .map((variant) => `${escapeHtml(safeText(variant.label))}: ${escapeHtml(safeText(variant.value))}`)
+              .join(' &middot; ')}</div>`
+            : '';
           const quantity = Number(item.quantity) || 1;
           const unitPrice = Number(item.price) || 0;
           const taxAmount = Number(item.taxAmount) || 0;
@@ -128,6 +133,7 @@ function getInvoiceHTML({
             <tr>
               <td>
                 <div class="item-name">${itemLabel}</div>
+                ${itemVariants}
               </td>
               <td class="text-center">${quantity}</td>
               <td class="text-right">${formatCurrency(unitPrice)}</td>
@@ -610,6 +616,16 @@ function getInvoiceHTML({
     </body>
     </html>
   `;
+}
+
+// Option labels and values are typed by shop owners, so they must not be able
+// to inject markup into the rendered invoice.
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
 
 function safeText(value, fallback = '-') {

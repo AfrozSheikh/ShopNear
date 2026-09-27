@@ -16,11 +16,22 @@ import {
 import { ordersApi } from '../../api/orders';
 import { paymentsApi } from '../../api/payments';
 import { shopsApi } from '../../api/shops';
-import { downloadBlob, formatCurrency, formatRelativeTime, getFilenameFromDisposition, parseError } from '../../utils/helpers';
+import { downloadBlob, formatCurrency, formatDate, formatRelativeTime, getFilenameFromDisposition, parseError } from '../../utils/helpers';
 import { FULFILLMENT_TYPE, ORDER_STATUS, ORDER_STATUS_COLORS, PAYMENT_METHODS, PAYMENT_STATUS_COLORS } from '../../utils/constants';
 import { getOrderStatusLabel, getPaymentMethodLabel, getPaymentStatusLabel } from '../../utils/orderLedger';
 import { useLiveOrderEvents } from '../../hooks/useLiveOrderEvents';
 import DeliveryDestination from '../../components/order/DeliveryDestination';
+import DeliveryEstimateEditor from '../../components/order/DeliveryEstimateEditor';
+import ItemVariants from '../../components/order/ItemVariants';
+import { handleImageError, resolveImageUrl } from '../../utils/imageUrl';
+
+// Statuses in which the shop can still quote or revise the expected time.
+const ESTIMATE_STATUSES = [
+  ORDER_STATUS.ACCEPTED,
+  ORDER_STATUS.PREPARING,
+  ORDER_STATUS.READY_FOR_PICKUP,
+  ORDER_STATUS.OUT_FOR_DELIVERY,
+];
 
 const PAYMENT_OPTIONS = [
   { value: PAYMENT_METHODS.CASH, label: 'Cash' },
@@ -352,9 +363,11 @@ const ShopOrders = () => {
                       <div>
                         <p className="text-lg font-bold text-secondary-900">{order.customer?.fullName}</p>
                         <p className="text-sm text-secondary-500">
-                          {order.customer?.email || 'No email'} • {order.customer?.phone || 'No phone'}
+                          {order.deliveryDetails?.contactNumber || order.customer?.phone || 'No phone'} • {order.customer?.email || 'No email'}
                         </p>
-                        <p className="mt-1 text-sm text-secondary-500">Placed {formatRelativeTime(order.createdAt)}</p>
+                        <p className="mt-1 text-sm text-secondary-500">
+                          Placed {formatRelativeTime(order.createdAt)} · {formatDate(order.createdAt, 'dd MMM yyyy, hh:mm a')}
+                        </p>
                       </div>
                     </div>
 
@@ -376,19 +389,27 @@ const ShopOrders = () => {
                 </div>
 
                 <div className="grid gap-4 border-b border-secondary-100 px-5 py-4 lg:grid-cols-[1.2fr,1.1fr,0.9fr]">
-                  <div className="space-y-3">
-                    {order.items.slice(0, 3).map((item) => (
-                      <div key={`${order._id}-${item.product}`} className="flex items-center justify-between text-sm">
-                        <span className="text-secondary-700">
-                          {item.quantity} x {item.name}
-                        </span>
-                        <span className="font-semibold text-secondary-900">{formatCurrency(item.totalPrice)}</span>
-                      </div>
+                  {/* Every line with its chosen specialities — this is what the shop packs. */}
+                  <ul className="space-y-3">
+                    {order.items.map((item, itemIndex) => (
+                      <li key={`${order._id}-${itemIndex}`} className="flex gap-3 text-sm">
+                        <img
+                          src={resolveImageUrl(item.image)}
+                          alt={item.name}
+                          className="h-12 w-12 shrink-0 rounded-lg border border-secondary-100 object-cover"
+                          onError={handleImageError()}
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="font-semibold text-secondary-900">{item.name}</p>
+                          <ItemVariants variants={item.variants} layout="rows" className="mt-1" />
+                          <p className="mt-1 text-secondary-500">
+                            Qty {item.quantity} × {formatCurrency(item.price)}
+                          </p>
+                        </div>
+                        <span className="shrink-0 font-semibold text-secondary-900">{formatCurrency(item.totalPrice)}</span>
+                      </li>
                     ))}
-                    {order.items.length > 3 && (
-                      <p className="text-xs font-medium text-secondary-500">+{order.items.length - 3} more items</p>
-                    )}
-                  </div>
+                  </ul>
 
                   <div className="rounded-2xl border border-primary-100 bg-primary-50/40 px-4 py-4">
                     <DeliveryDestination order={order} compact />
@@ -409,6 +430,15 @@ const ShopOrders = () => {
                 </div>
 
                 <div className="flex flex-col gap-4 px-5 py-4">
+                  {ESTIMATE_STATUSES.includes(order.status) && (
+                    <DeliveryEstimateEditor
+                      order={order}
+                      shopId={shopId}
+                      onUpdated={() => fetchOrders({ silent: true })}
+                      compact
+                    />
+                  )}
+
                   <div className="flex flex-wrap gap-3">
                     {order.status === ORDER_STATUS.REQUESTED && order.checkoutStage === 'awaiting_payment' && (
                       <span className="inline-flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-700">

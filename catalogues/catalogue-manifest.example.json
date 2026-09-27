@@ -1,0 +1,16 @@
+{
+  "defaults": {
+    "brand": "Brand name exactly as printed on the catalogue cover",
+    "category": "Existing or new top-level category, e.g. Home Appliances"
+  },
+  "files": {
+    "example-fans-2026.pdf": {
+      "subcategoryByHeading": {
+        "Ceiling Fans": "Ceiling Fans",
+        "Table Fans": "Table Fans"
+      },
+      "subcategory": "Fans",
+      "skipPages": [1, 2]
+    }
+  }
+}

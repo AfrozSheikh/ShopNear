@@ -1,0 +1,81 @@
+{
+  "source": "Philips_Launch Deck (002).pdf",
+  "code": "PHIL",
+  "brand": "Philips",
+  "extractedFrom": [
+    {
+      "part": 1,
+      "pages": [
+        1,
+        20
+      ],
+      "skippedPages": "1 cover, 3/13 colour-option slides (used for images), 4-9 and 14-17 lighting/lifestyle slides, 10/18 key-feature icon slides, 11/19 commercials (prices merged into products), 20 blank back cover"
+    }
+  ],
+  "products": [
+    {
+      "sourceId": "PHIL-p002-1",
+      "sourcePage": 2,
+      "brand": "Philips",
+      "productName": "LuminAir Beamer BLDC Ceiling Fan with Light 1225 mm",
+      "model": "915006700801, 915006700802, 915006700803",
+      "subcategory": "Ceiling Fans",
+      "productType": "Ceiling Fan",
+      "description": "Designer centrepiece BLDC ceiling fan with 3-in-1 lighting and dimmability, giving 1600 lumen output at 18 W CDL. ABS blades for quiet operation, 100% copper motor winding and a point anywhere RF remote.",
+      "highlights": "BLDC technology, 5 Star BEE rating | Runs 3x longer on inverter | Superior air delivery 240 CMM | Quiet operation (ABS blades, compared with metal blade fan) | ABS blades: easy to clean, durable, bend proof and rust proof | Point anywhere RF remote | Turbo mode, timer | Reverse rotation mode for summers and winters | Mood lighting: tunable and dimmable LED, 1600 lumen (18 W CDL) | Designer accessory that can be easily removed",
+      "variant": "Stone Brown, Ice White, Cloud Grey",
+      "mrp": 11200,
+      "sellingPrice": null,
+      "warranty": "3+2 years (extended 2 years upon registering on Digishield app)",
+      "attributes": {
+        "Power Input": "40 W + 18 W (light)",
+        "Sweep": "1225 mm",
+        "Air Delivery": "240 CMM",
+        "Speed": "300 RPM",
+        "Blade Material": "ABS",
+        "Motor Winding": "100% Copper",
+        "Star Rating": "5 Star",
+        "Lumens": "1600 lm @ 18 W CDL",
+        "Colour Temperature": "Tunable CW / NW / WW",
+        "Colours": "Stone Brown, Ice White, Cloud Grey"
+      },
+      "image": "images/phil/PHIL-p002-1.jpg",
+      "gallery": [
+        "images/phil/PHIL-p002-1-2.jpg",
+        "images/phil/PHIL-p002-1-3.jpg"
+      ],
+      "notes": "12NC 915006700801 Stone Brown, 915006700802 Ice White, 915006700803 Cloud Grey; MRP from Commercials slide p11. CW/NW/WW from tunable & dimmable slides p4-6."
+    },
+    {
+      "sourceId": "PHIL-p012-1",
+      "sourcePage": 12,
+      "brand": "Philips",
+      "productName": "LuminAir Twilight BLDC Ceiling Fan with Light 1200 mm",
+      "model": "915006700901, 915006700902, 915006700903",
+      "subcategory": "Ceiling Fans",
+      "productType": "Ceiling Fan",
+      "description": "High speed BLDC ceiling fan with superior air delivery and dual light operation with dimmability. Aluminium blades, 100% copper motor winding and a point anywhere RF remote.",
+      "highlights": "BLDC technology, 5 Star BEE rating | Runs 3x longer on inverter | High air delivery 230 CMM, high speed 370 RPM | BLDC motor with 100% copper winding | Point anywhere RF remote | Turbo mode, timer | Reverse rotation mode for summers and winters | Ceiling adjustable mounting | Unique dual light operation: illumination and ambient lighting",
+      "variant": "Granite Grey, Dual Silver, Dark Chocolate",
+      "mrp": 9300,
+      "sellingPrice": null,
+      "warranty": "3+2 years (extended 2 years upon registering on Digishield app)",
+      "attributes": {
+        "Power Input": "35 W + 10 W (light)",
+        "Sweep": "1200 mm",
+        "Air Delivery": "230 CMM",
+        "Speed": "370 RPM",
+        "Blade Material": "Aluminium",
+        "Motor Winding": "100% Copper",
+        "Star Rating": "5 Star",
+        "Colours": "Granite Grey, Dual Silver, Dark Chocolate"
+      },
+      "image": "images/phil/PHIL-p012-1.jpg",
+      "gallery": [
+        "images/phil/PHIL-p012-1-2.jpg",
+        "images/phil/PHIL-p012-1-3.jpg"
+      ],
+      "notes": "12NC 915006700901 Granite Grey, 915006700902 Dual Silver, 915006700903 Dark Chocolate (colour slide calls it Chocolate Brown); MRP from Commercials slide p19."
+    }
+  ]
+}

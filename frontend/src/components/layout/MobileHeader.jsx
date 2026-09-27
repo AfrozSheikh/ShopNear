@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useNavigate, useLocation as useRouterLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -19,14 +19,17 @@ import {
 import { useLocation } from '../../context/LocationContext';
 import { useAuth } from '../../context/AuthContext';
 import { USER_ROLES, ROLE_HOME_PATH } from '../../utils/constants';
+import LocationPickerModal from '../location/LocationPickerModal';
 
 const MobileHeader = () => {
   const navigate = useNavigate();
   const routerLocation = useRouterLocation();
   const { user, isAuthenticated, isCustomer, logout } = useAuth();
-  const { location, getCurrentLocation, loading: locationLoading } = useLocation();
+  const { location, loading: locationLoading } = useLocation();
   const [searchQuery, setSearchQuery] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
+  const [locationPickerOpen, setLocationPickerOpen] = useState(false);
+  const closeLocationPicker = useCallback(() => setLocationPickerOpen(false), []);
   const menuRef = useRef(null);
 
   const showCustomerActions = !isAuthenticated || isCustomer;
@@ -84,7 +87,7 @@ const MobileHeader = () => {
           </Link>
 
           <button
-            onClick={() => getCurrentLocation()}
+            onClick={() => setLocationPickerOpen(true)}
             disabled={locationLoading}
             className="flex items-center gap-1 min-w-0 flex-1 text-secondary-700 font-semibold"
           >
@@ -224,6 +227,7 @@ const MobileHeader = () => {
           </div>
         </div>
       </div>
+      <LocationPickerModal open={locationPickerOpen} onClose={closeLocationPicker} />
     </div>
   );
 };

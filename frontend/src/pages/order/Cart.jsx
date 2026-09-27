@@ -16,6 +16,7 @@ import { useCart } from '../../context/CartContext';
 import { useCustomerAction } from '../../hooks/useCustomerAction';
 import { formatCurrency } from '../../utils/helpers';
 import { ORDER_TYPE } from '../../utils/constants';
+import ItemVariants from '../../components/order/ItemVariants';
 import toast from 'react-hot-toast';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
@@ -40,11 +41,12 @@ const Cart = () => {
     navigate('/checkout');
   };
 
-  const handleQuantityChange = (productId, newQuantity) => {
+  // Keyed by cart line: the same product with different options is a separate line.
+  const handleQuantityChange = (lineId, newQuantity) => {
     if (newQuantity < 1) {
-      removeFromCart(productId);
+      removeFromCart(lineId);
     } else {
-      updateQuantity(productId, newQuantity);
+      updateQuantity(lineId, newQuantity);
     }
   };
 
@@ -132,7 +134,7 @@ const Cart = () => {
       {/* Items */}
       <div className="px-3 pt-3 space-y-3">
         {cart.items.map((item) => (
-          <div key={item.productId} className="bg-white rounded-2xl p-3 shadow-sm border border-secondary-100">
+          <div key={item.lineId} className="bg-white rounded-2xl p-3 shadow-sm border border-secondary-100">
             <div className="flex gap-3">
               <Link to={`/products/${item.productId}`} className="flex-shrink-0">
                 <img
@@ -149,6 +151,7 @@ const Cart = () => {
                 >
                   {item.name}
                 </Link>
+                <ItemVariants variants={item.variants} className="mt-1" />
                 {item.unit && (
                   <p className="text-[11px] text-secondary-500 mt-0.5">{item.unit}</p>
                 )}
@@ -159,14 +162,14 @@ const Cart = () => {
                   </span>
                   <div className="flex items-center gap-2">
                     <button
-                      onClick={() => removeFromCart(item.productId)}
+                      onClick={() => removeFromCart(item.lineId)}
                       className="p-1 text-secondary-400 hover:text-red-500"
                     >
                       <TrashIcon className="h-4 w-4" />
                     </button>
                     <div className="flex items-center bg-secondary-100 rounded-full">
                       <button
-                        onClick={() => handleQuantityChange(item.productId, item.quantity - 1)}
+                        onClick={() => handleQuantityChange(item.lineId,item.quantity - 1)}
                         className="w-7 h-7 flex items-center justify-center rounded-full text-secondary-700"
                       >
                         <MinusIcon className="h-3.5 w-3.5" />
@@ -175,7 +178,7 @@ const Cart = () => {
                         {item.quantity}
                       </span>
                       <button
-                        onClick={() => handleQuantityChange(item.productId, item.quantity + 1)}
+                        onClick={() => handleQuantityChange(item.lineId,item.quantity + 1)}
                         className="w-7 h-7 flex items-center justify-center rounded-full bg-primary-500 text-white"
                       >
                         <PlusIcon className="h-3.5 w-3.5" />
@@ -283,7 +286,7 @@ const Cart = () => {
               <AnimatePresence>
                 {cart.items.map((item) => (
                   <motion.div
-                    key={item.productId}
+                    key={item.lineId}
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: -10, height: 0 }}
@@ -308,6 +311,7 @@ const Cart = () => {
                         >
                           {item.name}
                         </Link>
+                        <ItemVariants variants={item.variants} className="mt-1" />
                         {item.unit && (
                           <p className="text-xs text-secondary-400 mt-0.5">{item.unit}</p>
                         )}
@@ -323,14 +327,14 @@ const Cart = () => {
                       {/* Controls */}
                       <div className="flex flex-col items-end gap-2 flex-shrink-0">
                         <button
-                          onClick={() => removeFromCart(item.productId)}
+                          onClick={() => removeFromCart(item.lineId)}
                           className="p-1.5 text-red-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
                         >
                           <TrashIcon className="h-4 w-4" />
                         </button>
                         <div className="flex items-center bg-secondary-50 rounded-xl border border-secondary-200 overflow-hidden">
                           <button
-                            onClick={() => handleQuantityChange(item.productId, item.quantity - 1)}
+                            onClick={() => handleQuantityChange(item.lineId,item.quantity - 1)}
                             disabled={item.quantity <= 1}
                             className="p-2 hover:bg-secondary-100 disabled:opacity-40 transition-colors"
                           >
@@ -340,7 +344,7 @@ const Cart = () => {
                             {item.quantity}
                           </span>
                           <button
-                            onClick={() => handleQuantityChange(item.productId, item.quantity + 1)}
+                            onClick={() => handleQuantityChange(item.lineId,item.quantity + 1)}
                             className="p-2 hover:bg-secondary-100 transition-colors"
                           >
                             <PlusIcon className="h-3.5 w-3.5 text-secondary-600" />

@@ -24,7 +24,7 @@ import { shopsApi } from '../api/shops';
 import { servicesApi } from '../api/services';
 import { productsApi } from '../api/products';
 import { useCart } from '../context/CartContext';
-import toast from 'react-hot-toast';
+import { hasProductOptions } from '../utils/productOptions';
 import { BUSINESS_CATEGORIES, HOMEPAGE_CATEGORY_GROUPS } from '../utils/constants';
 import ProductCard from '../components/product/ProductCard';
 import ServiceCard from '../components/product/ServiceCard';
@@ -383,8 +383,9 @@ export default function Home() {
   const handleAddToCart = (product) => {
     if (isDemoItem(product)) { showDemoNotice(); return; }
     if (!requireCustomer('Please login to add items to your cart')) return;
-    if (addToCart(product, product.shop?._id || product.shop) === false) return;
-    toast.success(`${product.name} added to cart!`);
+    // Size, colour etc. are chosen on the product page.
+    if (hasProductOptions(product)) { navigate(`/products/${product._id}`); return; }
+    addToCart(product, product.shop?._id || product.shop);
   };
 
   // Everything below comes from the backend only — no sample/fallback data.

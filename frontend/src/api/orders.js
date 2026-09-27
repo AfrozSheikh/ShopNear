@@ -67,6 +67,13 @@ export const ordersApi = {
     return response.data;
   },
 
+  // Quote or revise the expected delivery time (shop owner).
+  // payload: { estimatedMinutes } or { expectedAt: ISO string }
+  setDeliveryTime: async (orderId, shopId, payload) => {
+    const response = await axios.patch(`/orders/${orderId}/shop/${shopId}/delivery-time`, payload);
+    return response.data;
+  },
+
   // Record a collected payment against an order (shop owner)
   recordOrderPayment: async (orderId, shopId, paymentData) => {
     const response = await axios.post(`/orders/${orderId}/shop/${shopId}/payments`, paymentData);

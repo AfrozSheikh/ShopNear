@@ -12,6 +12,7 @@ import {
   rateOrder,
   updateFulfillmentStatus,
   recordOrderPayment,
+  setDeliveryEstimate,
 } from '../../controllers/orderController.js';
 import { downloadInvoice } from '../../controllers/invoiceController.js';
 import { protect, restrictTo, checkShopOwnership } from '../../middleware/auth.js';
@@ -19,6 +20,7 @@ import { USER_ROLES } from '../../config/constants.js';
 import {
   createOrderValidation,
   recordOrderPaymentValidation,
+  deliveryEstimateValidation,
   validate,
   objectIdValidation,
   shopIdValidation,
@@ -85,6 +87,14 @@ router.patch(
   validate([...shopIdValidation, ...orderIdValidation]),
   checkShopOwnership,
   updateFulfillmentStatus
+);
+
+// Expected delivery time quoted by the shop after accepting
+router.patch(
+  '/:orderId/shop/:shopId/delivery-time',
+  validate([...shopIdValidation, ...orderIdValidation, ...deliveryEstimateValidation]),
+  checkShopOwnership,
+  setDeliveryEstimate
 );
 
 // Common routes

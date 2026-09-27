@@ -12,6 +12,7 @@ import {
   parsePagination,
   toObjectId,
 } from '../../utils/catalog.js';
+import { normalizeProductOptions } from '../../utils/productOptions.js';
 import { AUDIT_ACTIONS } from '../../config/constants.js';
 import {
   INVENTORY_AVAILABILITY_STATUSES,
@@ -199,6 +200,7 @@ const buildInventoryProjection = () => ({
   availabilityStatus: 1,
   isActive: 1,
   specifications: 1,
+  options: 1,
   merchandising: 1,
   operational: 1,
   createdAt: 1,
@@ -464,6 +466,7 @@ class ShopInventoryV2Service {
         payload.availabilityStatus ||
         INVENTORY_AVAILABILITY_STATUSES.AVAILABLE,
       specifications: normalizeSpecifications(payload.specifications),
+      options: normalizeProductOptions(payload.options),
       merchandising: {
         featuredRank: payload.featuredRank,
         shelfLabel: payload.shelfLabel,
@@ -577,6 +580,11 @@ class ShopInventoryV2Service {
     // the dashboard clears every override the owner had added.
     if (hasOwn(payload, 'specifications')) {
       inventory.specifications = normalizeSpecifications(payload.specifications);
+    }
+
+    // Same contract for customer options: absent keeps them, [] removes them all.
+    if (hasOwn(payload, 'options')) {
+      inventory.options = normalizeProductOptions(payload.options);
     }
 
     inventory.merchandising = {

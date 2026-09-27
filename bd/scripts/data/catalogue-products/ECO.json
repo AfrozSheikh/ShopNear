@@ -1,0 +1,228 @@
+{
+  "source": "Ecolink_Launch Deck (002).pdf",
+  "code": "ECO",
+  "brand": "Ecolink",
+  "extractedFrom": [
+    {
+      "part": 1,
+      "pages": [
+        1,
+        18
+      ],
+      "skippedPages": "1 cover, 3/7/11/15 colour-option slides (used for images), 4/8/12/16 key-feature icon slides, 5/9/13/17 commercials (prices merged into products), 18 blank back cover"
+    }
+  ],
+  "products": [
+    {
+      "sourceId": "ECO-p002-1",
+      "sourcePage": 2,
+      "brand": "Ecolink",
+      "productName": "AiroElevate BLDC Ceiling Fan 1200 mm",
+      "model": "915006701101, 915006701102",
+      "subcategory": "Ceiling Fans",
+      "productType": "Ceiling Fan",
+      "description": "High speed BLDC ceiling fan with superior air delivery and a unique hollow hub design. Aluminium blades, 100% copper motor winding and a point anywhere RF remote.",
+      "highlights": "BLDC technology, 5 Star BEE rating | Runs 3x longer on inverter | High air delivery 230 CMM, high speed 370 RPM | BLDC motor with 100% copper winding | Point anywhere RF remote | Turbo mode, timer | Reverse rotation mode for summers and winters | Seamless blade design with no screws visible | Ceiling adjustable mounting",
+      "variant": "Espresso Brown - Copper, Silk White - Rose Gold",
+      "mrp": 8700,
+      "sellingPrice": null,
+      "warranty": "3+2 years (extended 2 years upon registering on Digishield app)",
+      "attributes": {
+        "Power Input": "35 W",
+        "Sweep": "1200 mm",
+        "Air Delivery": "230 CMM",
+        "Speed": "370 RPM",
+        "Blade Material": "Aluminium",
+        "Motor Winding": "100% Copper",
+        "Star Rating": "5 Star",
+        "Colours": "Espresso Brown - Copper, Silk White - Rose Gold"
+      },
+      "image": "images/eco/ECO-p002-1.jpg",
+      "gallery": [
+        "images/eco/ECO-p002-1-2.jpg"
+      ],
+      "notes": "12NC 915006701101 = Espresso Brown, 915006701102 = Silk White; MRP from Commercials slide p5."
+    },
+    {
+      "sourceId": "ECO-p006-1",
+      "sourcePage": 6,
+      "brand": "Ecolink",
+      "productName": "AiroQuad BLDC Ceiling Fan 1200 mm",
+      "model": "915006701001, 915006701002, 915006701003",
+      "subcategory": "Ceiling Fans",
+      "productType": "Ceiling Fan",
+      "description": "High speed BLDC ceiling fan with superior air delivery and a futuristic square hub design. Four aluminium blades, 100% copper motor winding and a point anywhere RF remote.",
+      "highlights": "BLDC technology, 5 Star BEE rating | Runs 3x longer on inverter | High air delivery 230 CMM, high speed 370 RPM | BLDC motor with 100% copper winding | Point anywhere RF remote | Turbo mode, timer | Reverse rotation mode for summers and winters | Ceiling adjustable mounting | Designer LED display with six speed indicators",
+      "variant": "Galactic Silver, Rusty Brown, Titanium Grey",
+      "mrp": 7400,
+      "sellingPrice": null,
+      "warranty": "3+2 years (extended 2 years upon registering on Digishield app)",
+      "attributes": {
+        "Power Input": "35 W",
+        "Sweep": "1200 mm",
+        "Air Delivery": "230 CMM",
+        "Speed": "370 RPM",
+        "Blade Material": "Aluminium",
+        "Motor Winding": "100% Copper",
+        "Star Rating": "5 Star",
+        "Colours": "Galactic Silver, Rusty Brown, Titanium Grey"
+      },
+      "image": "images/eco/ECO-p006-1.jpg",
+      "gallery": [
+        "images/eco/ECO-p006-1-2.jpg",
+        "images/eco/ECO-p006-1-3.jpg"
+      ],
+      "notes": "12NC 915006701001 Galactic Silver, 915006701002 Rusty Brown, 915006701003 Titanium Grey; MRP from Commercials slide p9."
+    },
+    {
+      "sourceId": "ECO-p010-1",
+      "sourcePage": 10,
+      "brand": "Ecolink",
+      "productName": "AiroGeometry BLDC Ceiling Fan 1200 mm",
+      "model": "929004626701, 929004626801, 929004626901",
+      "subcategory": "Ceiling Fans",
+      "productType": "Ceiling Fan",
+      "description": "High speed BLDC ceiling fan with superior air delivery and a unique triangular hub design. Aluminium blades, 100% copper motor winding and a point anywhere RF remote.",
+      "highlights": "BLDC technology, 5 Star BEE rating | Runs 3x longer on inverter | High air delivery 230 CMM, high speed 370 RPM | BLDC motor with 100% copper winding | Point anywhere RF remote | Turbo mode, timer | Reverse rotation mode for summers and winters | Designer LED display with six speed indicators",
+      "variant": "Dark Coffee Brown, Silver Mist, Titanium Grey",
+      "mrp": 5850,
+      "sellingPrice": null,
+      "warranty": "3+2 years (extended 2 years upon registering on Digishield app)",
+      "attributes": {
+        "Power Input": "35 W",
+        "Sweep": "1200 mm",
+        "Air Delivery": "230 CMM",
+        "Speed": "370 RPM",
+        "Blade Material": "Aluminium",
+        "Motor Winding": "100% Copper",
+        "Star Rating": "5 Star",
+        "Colours": "Dark Coffee Brown, Silver Mist, Titanium Grey"
+      },
+      "image": "images/eco/ECO-p010-1.jpg",
+      "gallery": [
+        "images/eco/ECO-p010-1-2.jpg",
+        "images/eco/ECO-p010-1-3.jpg"
+      ],
+      "notes": "Spec slide gives 28/35 W, 900/1200 mm, 150/230 CMM, 450/370 RPM; 1200 mm values used. 12NC 929004626701 D Coffee Brown, 929004626801 Silver Mist, 929004626901 Titanium Grey; MRP from p13."
+    },
+    {
+      "sourceId": "ECO-p010-2",
+      "sourcePage": 10,
+      "brand": "Ecolink",
+      "productName": "AiroGeometry BLDC Ceiling Fan 900 mm",
+      "model": "915006701301, 915006701302",
+      "subcategory": "Ceiling Fans",
+      "productType": "Ceiling Fan",
+      "description": "900 mm variant of the AiroGeometry high speed BLDC ceiling fan with a unique triangular hub design. Aluminium blades, 100% copper motor winding and a point anywhere RF remote.",
+      "highlights": "BLDC technology, 5 Star BEE rating | Runs 3x longer on inverter | BLDC motor with 100% copper winding | Point anywhere RF remote | Turbo mode, timer | Reverse rotation mode for summers and winters | Designer LED display with six speed indicators",
+      "variant": "Titanium Grey, Silver Mist",
+      "mrp": 5850,
+      "sellingPrice": null,
+      "warranty": "3+2 years (extended 2 years upon registering on Digishield app)",
+      "attributes": {
+        "Power Input": "28 W",
+        "Sweep": "900 mm",
+        "Air Delivery": "150 CMM",
+        "Speed": "450 RPM",
+        "Blade Material": "Aluminium",
+        "Motor Winding": "100% Copper",
+        "Star Rating": "5 Star",
+        "Colours": "Titanium Grey, Silver Mist"
+      },
+      "image": "images/eco/ECO-p010-2.jpg",
+      "gallery": [
+        "images/eco/ECO-p010-2-2.jpg"
+      ],
+      "notes": "900 mm values read from the combined 28/35 W, 900/1200 mm spec table (first value of each pair). 12NC 915006701301 Titanium Grey, 915006701302 Silver Mist; MRP from p13."
+    },
+    {
+      "sourceId": "ECO-p014-1",
+      "sourcePage": 14,
+      "brand": "Ecolink",
+      "productName": "AiroJewel BLDC Ceiling Fan 1200 mm",
+      "model": "929004627001, 929004627101, 929004627201",
+      "subcategory": "Ceiling Fans",
+      "productType": "Ceiling Fan",
+      "description": "High speed BLDC ceiling fan with superior air delivery and a unique diamond cut design on the motor. Aluminium blades, 100% copper motor winding and a point anywhere RF remote.",
+      "highlights": "BLDC technology, 5 Star BEE rating | Runs 3x longer on inverter | High air delivery 230 CMM, high speed 370 RPM | BLDC motor with 100% copper winding | Point anywhere RF remote | Turbo mode, timer | Reverse rotation mode for summers and winters | Designer LED display with six speed indicators",
+      "variant": "Aspen Gold, Pearl White, Smoke Mocha Brown",
+      "mrp": 5850,
+      "sellingPrice": null,
+      "warranty": "3+2 years (extended 2 years upon registering on Digishield app)",
+      "attributes": {
+        "Power Input": "35 W",
+        "Sweep": "1200 mm",
+        "Air Delivery": "230 CMM",
+        "Speed": "370 RPM",
+        "Blade Material": "Aluminium",
+        "Motor Winding": "100% Copper",
+        "Star Rating": "5 Star",
+        "Colours": "Aspen Gold, Pearl White, Smoke Mocha Brown"
+      },
+      "image": "images/eco/ECO-p014-1.jpg",
+      "gallery": [
+        "images/eco/ECO-p014-1-2.jpg",
+        "images/eco/ECO-p014-1-3.jpg"
+      ],
+      "notes": "Cherrywood colour is priced separately (see ECO-p014-2). 12NC 929004627001 Aspen Gold, 929004627101 Pearl White, 929004627201 Smoke Mocha Brown; MRP from p17."
+    },
+    {
+      "sourceId": "ECO-p014-2",
+      "sourcePage": 14,
+      "brand": "Ecolink",
+      "productName": "AiroJewel BLDC Ceiling Fan 1200 mm Cherrywood",
+      "model": "915006701201",
+      "subcategory": "Ceiling Fans",
+      "productType": "Ceiling Fan",
+      "description": "Cherrywood colour version of the AiroJewel high speed BLDC ceiling fan with a unique diamond cut design on the motor. Aluminium blades, 100% copper motor winding and a point anywhere RF remote.",
+      "highlights": "BLDC technology, 5 Star BEE rating | Runs 3x longer on inverter | High air delivery 230 CMM, high speed 370 RPM | BLDC motor with 100% copper winding | Point anywhere RF remote | Turbo mode, timer | Reverse rotation mode for summers and winters | Designer LED display with six speed indicators",
+      "variant": "Cherrywood",
+      "mrp": 6550,
+      "sellingPrice": null,
+      "warranty": "3+2 years (extended 2 years upon registering on Digishield app)",
+      "attributes": {
+        "Power Input": "35 W",
+        "Sweep": "1200 mm",
+        "Air Delivery": "230 CMM",
+        "Speed": "370 RPM",
+        "Blade Material": "Aluminium",
+        "Motor Winding": "100% Copper",
+        "Star Rating": "5 Star",
+        "Colours": "Cherrywood"
+      },
+      "image": "images/eco/ECO-p014-2.jpg",
+      "gallery": [],
+      "notes": "MRP from Commercials slide p17."
+    },
+    {
+      "sourceId": "ECO-p014-3",
+      "sourcePage": 14,
+      "brand": "Ecolink",
+      "productName": "AiroJewel BLDC Ceiling Fan 900 mm",
+      "model": "915006701401, 915006701402",
+      "subcategory": "Ceiling Fans",
+      "productType": "Ceiling Fan",
+      "description": "900 mm variant of the AiroJewel high speed BLDC ceiling fan with a unique diamond cut design on the motor. Aluminium blades, 100% copper motor winding and a point anywhere RF remote.",
+      "highlights": "BLDC technology, 5 Star BEE rating | Runs 3x longer on inverter | BLDC motor with 100% copper winding | Point anywhere RF remote | Turbo mode, timer | Reverse rotation mode for summers and winters | Designer LED display with six speed indicators",
+      "variant": "Aspen Gold, Pearl White",
+      "mrp": 5850,
+      "sellingPrice": null,
+      "warranty": "3+2 years (extended 2 years upon registering on Digishield app)",
+      "attributes": {
+        "Power Input": "28 W",
+        "Sweep": "900 mm",
+        "Air Delivery": "150 CMM",
+        "Speed": "450 RPM",
+        "Blade Material": "Aluminium",
+        "Motor Winding": "100% Copper",
+        "Star Rating": "5 Star",
+        "Colours": "Aspen Gold, Pearl White"
+      },
+      "image": "images/eco/ECO-p014-3.jpg",
+      "gallery": [
+        "images/eco/ECO-p014-3-2.jpg"
+      ],
+      "notes": "Spec slide p14 footnote says 900 mm comes in Titanium Grey/Silver Mist (apparent copy error from AiroGeometry); colour slide p15 and Commercials p17 say Aspen Gold/Pearl White, used here. 900 mm values from combined spec table. 12NC 915006701401 Aspen Gold, 915006701402 Pearl White."
+    }
+  ]
+}

@@ -13,7 +13,7 @@ import { FULFILLMENT_TYPE } from '../../utils/constants';
 const formatAddress = (address) => {
   if (!address) return '';
   if (address.fullAddress) return address.fullAddress;
-  const line = [address.street, address.city, address.state].filter(Boolean).join(', ');
+  const line = [address.street, address.area, address.city, address.state].filter(Boolean).join(', ');
   return address.pincode ? `${line}${line ? ' - ' : ''}${address.pincode}` : line;
 };
 
@@ -31,6 +31,11 @@ export default function DeliveryDestination({ order, showCustomer = false, compa
   const contact = details.contactNumber || order.customer?.phone;
   const mapsUrl = address
     ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`
+    : null;
+  // Where the customer's device was pinned when they ordered, if they shared it.
+  const pin = details.address?.location;
+  const pinUrl = pin?.lat != null && pin?.lng != null
+    ? `https://www.google.com/maps/search/?api=1&query=${pin.lat},${pin.lng}`
     : null;
 
   const rowText = compact ? 'text-sm' : 'text-sm sm:text-base';
@@ -60,16 +65,28 @@ export default function DeliveryDestination({ order, showCustomer = false, compa
           <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0 text-secondary-500" />
           <div className="min-w-0">
             <p className={`whitespace-pre-line break-words text-secondary-900 ${rowText}`}>{address}</p>
-            {mapsUrl && (
-              <a
-                href={mapsUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-1 inline-block text-xs font-semibold text-primary-700 hover:text-primary-800 hover:underline"
-              >
-                Open in Maps
-              </a>
-            )}
+            <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
+              {mapsUrl && (
+                <a
+                  href={mapsUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-xs font-semibold text-primary-700 hover:text-primary-800 hover:underline"
+                >
+                  Open in Maps
+                </a>
+              )}
+              {pinUrl && (
+                <a
+                  href={pinUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-xs font-semibold text-primary-700 hover:text-primary-800 hover:underline"
+                >
+                  Customer&apos;s pinned location
+                </a>
+              )}
+            </div>
           </div>
         </div>
       ) : (

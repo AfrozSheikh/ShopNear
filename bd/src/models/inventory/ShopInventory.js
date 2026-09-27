@@ -115,6 +115,16 @@ const shopInventorySchema = new mongoose.Schema(
         },
       },
     ],
+    // Choices the customer picks when ordering this listing ("Size: S / M / L").
+    // Normalized by utils/productOptions.js and projected onto Product.options.
+    options: [
+      {
+        _id: false,
+        key: { type: String, required: true, trim: true },
+        label: { type: String, required: true, trim: true, maxlength: 40 },
+        values: [{ type: String, trim: true, maxlength: 60 }],
+      },
+    ],
     merchandising: {
       featuredRank: Number,
       shelfLabel: String,

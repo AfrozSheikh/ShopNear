@@ -19,6 +19,12 @@ import { downloadBlob, formatCurrency, formatDate, getFilenameFromDisposition, p
 import { FULFILLMENT_TYPE, ORDER_STATUS, ORDER_STATUS_COLORS, PAYMENT_STATUS_COLORS } from '../../utils/constants';
 import { getOrderStatusLabel, getPaymentMethodLabel, getPaymentStatusLabel } from '../../utils/orderLedger';
 import DeliveryDestination from '../../components/order/DeliveryDestination';
+import DeliveryEstimate from '../../components/order/DeliveryEstimate';
+import DeliveryEstimateEditor from '../../components/order/DeliveryEstimateEditor';
+import ItemVariants from '../../components/order/ItemVariants';
+import OrderStatusTracker from '../../components/order/OrderStatusTracker';
+import { useCustomerOrderUpdates } from '../../hooks/useCustomerOrderUpdates';
+import { variantsToSelection } from '../../utils/productOptions';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
 
@@ -33,6 +39,18 @@ const getImageUrl = (url) => {
   return `${API_BASE}${url.startsWith('/') ? '' : '/'}${url}`;
 };
 
+// Statuses in which the shop can still quote or revise the expected time.
+const ESTIMATE_STATUSES = [
+  ORDER_STATUS.ACCEPTED,
+  ORDER_STATUS.PREPARING,
+  ORDER_STATUS.READY_FOR_PICKUP,
+  ORDER_STATUS.OUT_FOR_DELIVERY,
+];
+
+// Only the image snapshotted on the order is shown — never the product's current
+// one, which may have changed since. Orders from before snapshots show a placeholder.
+const getItemImage = (item) => item.image || null;
+
 const OrderDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -46,18 +64,23 @@ const OrderDetails = () => {
     fetchOrder();
   }, [id]);
 
-  const fetchOrder = async () => {
+  // `silent` refreshes in place (no skeleton, no redirect) when the shop updates the order.
+  const fetchOrder = async ({ silent = false } = {}) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       const response = await ordersApi.getOrderById(id);
       setOrder(response.data.order);
     } catch (error) {
+      if (silent) return;
       toast.error(parseError(error) || 'Failed to load order');
       navigate(-1);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
+
+  // Status or delivery-time changes by the shop reach this page via the polled notification feed.
+  useCustomerOrderUpdates(() => fetchOrder({ silent: true }), id);
 
   const handleCancel = async () => {
     const reason = window.prompt('Why do you want to cancel this order?');
@@ -82,6 +105,7 @@ const OrderDetails = () => {
         items: order.items.map((item) => ({
           productId: typeof item.product === 'object' ? item.product._id : item.product,
           quantity: item.quantity,
+          ...(item.variants?.length ? { variants: variantsToSelection(item.variants) } : {}),
         })),
         paymentMethod: order.paymentMethod,
         fulfillmentType: order.fulfillmentType,
@@ -151,6 +175,13 @@ const OrderDetails = () => {
   const canCancel = isCustomer && [ORDER_STATUS.REQUESTED, ORDER_STATUS.ACCEPTED, ORDER_STATUS.PREPARING].includes(order.status);
   const canDownloadInvoice = order.paymentStatus === 'success' || Boolean(order.invoice?.url);
   const isPickup = order.fulfillmentType === FULFILLMENT_TYPE.PICKUP;
+  const canSetEstimate = !isCustomer && ESTIMATE_STATUSES.includes(order.status);
+  // The estimate endpoint returns the bare order; keep the populated fields we already have.
+  const handleEstimateUpdated = (updated) => {
+    if (updated?.deliveryDetails) {
+      setOrder((current) => ({ ...current, deliveryDetails: updated.deliveryDetails }));
+    }
+  };
 
   return (
     <>
@@ -170,6 +201,8 @@ const OrderDetails = () => {
       isPickup={isPickup}
       cancelling={cancelling}
       downloadingInvoice={downloadingInvoice}
+      canSetEstimate={canSetEstimate}
+      onEstimateUpdated={handleEstimateUpdated}
     />
 
     <div className="hidden md:block min-h-screen bg-secondary-50 py-8 sm:py-12">
@@ -273,6 +306,11 @@ const OrderDetails = () => {
           </div>
         </motion.div>
 
+        {isCustomer && <DeliveryEstimate order={order} />}
+        {canSetEstimate && (
+          <DeliveryEstimateEditor order={order} shopId={order.shop._id} onUpdated={handleEstimateUpdated} />
+        )}
+
         <div className="grid gap-3 sm:gap-6 lg:grid-cols-[1.35fr,0.95fr]">
           <div className="space-y-4 sm:space-y-6">
             <motion.div
@@ -283,28 +321,28 @@ const OrderDetails = () => {
             >
               <h2 className="text-xl font-bold text-secondary-900">Items Purchased</h2>
               <div className="mt-5 space-y-4">
-                {order.items.map((item) => {
+                {order.items.map((item, index) => {
                   const productId = typeof item.product === 'object' ? item.product._id : item.product;
-                  const productImage = typeof item.product === 'object' ? item.product.images?.[0]?.url : null;
 
                   return (
-                    <div key={`${order._id}-${productId}`} className="flex items-center justify-between gap-4 rounded-2xl border border-secondary-100 px-4 py-4">
-                      <div className="flex items-center gap-4">
+                    <div key={`${order._id}-${index}`} className="flex items-start justify-between gap-4 rounded-2xl border border-secondary-100 px-4 py-4">
+                      <div className="flex min-w-0 items-start gap-4">
                         <img
-                          src={getImageUrl(productImage)}
+                          src={getImageUrl(getItemImage(item))}
                           alt={item.name}
-                          className="h-14 w-14 rounded-xl object-cover"
+                          className="h-16 w-16 shrink-0 rounded-xl object-cover"
                         />
-                        <div>
+                        <div className="min-w-0 space-y-1.5">
                           <Link to={`/products/${productId}`} className="font-semibold text-secondary-900 hover:text-primary-600">
                             {item.name}
                           </Link>
+                          <ItemVariants variants={item.variants} layout="rows" />
                           <p className="text-sm text-secondary-500">
-                            {item.quantity} x {formatCurrency(item.price)}{item.unit ? ` / ${item.unit}` : ''}
+                            Qty {item.quantity} × {formatCurrency(item.price)}{item.unit ? ` / ${item.unit}` : ''}
                           </p>
                         </div>
                       </div>
-                      <p className="text-base font-bold text-secondary-900">{formatCurrency(item.totalPrice)}</p>
+                      <p className="shrink-0 text-base font-bold text-secondary-900">{formatCurrency(item.totalPrice)}</p>
                     </div>
                   );
                 })}
@@ -456,26 +494,11 @@ const OrderDetails = () => {
             >
               <h2 className="flex items-center gap-2 text-xl font-bold text-secondary-900">
                 <TruckIcon className="h-5 w-5 text-primary-600" />
-                Order Timeline
+                Order Status
               </h2>
 
-              <div className="mt-5 space-y-4">
-                {order.statusHistory?.map((entry, index) => (
-                  <div key={`${entry.status}-${index}`} className="flex gap-3">
-                    <div className="mt-1 h-3 w-3 rounded-full bg-primary-600" />
-                    <div>
-                      <p className="font-semibold text-secondary-900">{getOrderStatusLabel(entry.status)}</p>
-                      <p className="text-sm text-secondary-500">{formatDate(entry.updatedAt, 'dd MMM yyyy, hh:mm a')}</p>
-                      {entry.reason && <p className="mt-1 text-sm text-secondary-600">{entry.reason}</p>}
-                    </div>
-                  </div>
-                ))}
-
-                {(!order.statusHistory || order.statusHistory.length === 0) && (
-                  <div className="rounded-2xl border border-dashed border-secondary-200 px-4 py-8 text-center text-sm text-secondary-500">
-                    Timeline updates will appear here.
-                  </div>
-                )}
+              <div className="mt-4">
+                <OrderStatusTracker order={order} />
               </div>
             </motion.div>
 
@@ -522,22 +545,6 @@ const OrderDetails = () => {
 /* ════════════════════════════════════════════════════════════════
    MOBILE ORDER TRACKING — clean timeline layout
    ════════════════════════════════════════════════════════════════ */
-const TIMELINE_STEPS = [
-  { key: ORDER_STATUS.ACCEPTED, label: 'Order Confirmed' },
-  { key: ORDER_STATUS.PREPARING, label: 'Preparing' },
-  { key: ORDER_STATUS.OUT_FOR_DELIVERY, label: 'Out for Delivery' },
-  { key: ORDER_STATUS.COMPLETED, label: 'Delivered' },
-];
-
-const STATUS_ORDER = [
-  ORDER_STATUS.REQUESTED,
-  ORDER_STATUS.ACCEPTED,
-  ORDER_STATUS.PREPARING,
-  ORDER_STATUS.READY_FOR_PICKUP,
-  ORDER_STATUS.OUT_FOR_DELIVERY,
-  ORDER_STATUS.COMPLETED,
-];
-
 const MobileOrderTracking = ({
   order,
   navigate,
@@ -551,22 +558,9 @@ const MobileOrderTracking = ({
   isPickup,
   cancelling,
   downloadingInvoice,
+  canSetEstimate,
+  onEstimateUpdated,
 }) => {
-  const currentIdx = STATUS_ORDER.indexOf(order.status);
-
-  const getStepStatus = (stepKey) => {
-    const stepIdx = STATUS_ORDER.indexOf(stepKey);
-    if (order.status === ORDER_STATUS.CANCELLED || order.status === ORDER_STATUS.REJECTED) return 'cancelled';
-    if (stepIdx < currentIdx) return 'done';
-    if (stepIdx === currentIdx) return 'active';
-    return 'pending';
-  };
-
-  const getStepTime = (stepKey) => {
-    const entry = order.statusHistory?.find((s) => s.status === stepKey);
-    return entry ? formatDate(entry.updatedAt || entry.createdAt, 'dd MMM, hh:mm a') : null;
-  };
-
   const isDelivered = order.status === ORDER_STATUS.COMPLETED;
 
   return (
@@ -590,72 +584,62 @@ const MobileOrderTracking = ({
         <p className="text-xs text-secondary-500 mt-0.5">
           Placed on {formatDate(order.createdAt, 'dd MMM yyyy, hh:mm a')}
         </p>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${ORDER_STATUS_COLORS[order.status] || 'bg-secondary-100 text-secondary-700'}`}>
+            {getOrderStatusLabel(order.status)}
+          </span>
+          <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${PAYMENT_STATUS_COLORS[order.paymentStatus] || 'bg-secondary-100 text-secondary-700'}`}>
+            Payment: {getPaymentStatusLabel(order.paymentStatus)}
+          </span>
+        </div>
       </div>
 
-      {/* Timeline */}
+      {/* Items with their chosen specialities */}
       <div className="mx-4 mt-4 bg-white rounded-2xl border border-secondary-100 p-4">
-        <div className="space-y-5">
-          {TIMELINE_STEPS.map((step, idx) => {
-            const status = getStepStatus(step.key);
-            const time = getStepTime(step.key);
-            const isLast = idx === TIMELINE_STEPS.length - 1;
-
-            return (
-              <div key={step.key} className="relative flex gap-3">
-                {!isLast && (
-                  <div
-                    className={`absolute left-3 top-7 w-0.5 h-12 ${
-                      status === 'done' ? 'bg-emerald-500' : 'bg-secondary-200'
-                    }`}
-                  />
-                )}
-                <div className="relative z-10 flex-shrink-0">
-                  {status === 'done' && (
-                    <div className="w-6 h-6 rounded-full bg-emerald-500 flex items-center justify-center">
-                      <svg className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                      </svg>
-                    </div>
-                  )}
-                  {status === 'active' && (
-                    <div className="w-6 h-6 rounded-full bg-primary-500 ring-4 ring-primary-100 flex items-center justify-center">
-                      <div className="w-2 h-2 rounded-full bg-white" />
-                    </div>
-                  )}
-                  {status === 'pending' && (
-                    <div className="w-6 h-6 rounded-full border-2 border-secondary-200 bg-white" />
-                  )}
-                  {status === 'cancelled' && (
-                    <div className="w-6 h-6 rounded-full bg-red-500 flex items-center justify-center">
-                      <svg className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                      </svg>
-                    </div>
-                  )}
-                </div>
-                <div className="flex-1 -mt-0.5">
-                  <p
-                    className={`text-sm font-bold ${
-                      status === 'pending' ? 'text-secondary-400' : 'text-secondary-900'
-                    }`}
-                  >
-                    {step.label}
-                  </p>
-                  {time ? (
-                    <p className="text-xs text-secondary-500 mt-0.5">{time}</p>
-                  ) : status === 'active' ? (
-                    <p className="text-xs text-primary-500 mt-0.5 font-semibold">In progress</p>
-                  ) : null}
-                </div>
+        <p className="text-sm font-extrabold text-secondary-900">Items ({order.items?.length || 0})</p>
+        <ul className="mt-3 divide-y divide-secondary-100">
+          {order.items?.map((item, index) => (
+            <li key={`${order._id}-m-${index}`} className="flex gap-3 py-3 first:pt-0 last:pb-0">
+              <img
+                src={getImageUrl(getItemImage(item))}
+                alt={item.name}
+                className="h-14 w-14 shrink-0 rounded-xl object-cover"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-bold text-secondary-900 line-clamp-2">{item.name}</p>
+                <ItemVariants variants={item.variants} className="mt-1" />
+                <p className="mt-1 text-xs text-secondary-500">
+                  Qty {item.quantity} × {formatCurrency(item.price)}
+                </p>
               </div>
-            );
-          })}
+              <p className="shrink-0 text-sm font-extrabold text-secondary-900">{formatCurrency(item.totalPrice)}</p>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-3 flex justify-between border-t border-secondary-100 pt-3">
+          <span className="text-sm font-bold text-secondary-900">Total</span>
+          <span className="text-base font-extrabold text-primary-600">{formatCurrency(order.totalAmount)}</span>
         </div>
       </div>
 
       {/* Where the order goes — the shop owner needs this to deliver it */}
       <div className="mx-4 mt-4 bg-white rounded-2xl border border-secondary-100 p-4">
         <DeliveryDestination order={order} showCustomer={!isCustomer} compact />
+      </div>
+
+      {isCustomer && <DeliveryEstimate order={order} className="mx-4 mt-4" />}
+      {canSetEstimate && (
+        <div className="mx-4 mt-4">
+          <DeliveryEstimateEditor order={order} shopId={order.shop._id} onUpdated={onEstimateUpdated} compact />
+        </div>
+      )}
+
+      {/* Order status */}
+      <div className="mx-4 mt-4 bg-white rounded-2xl border border-secondary-100 p-4">
+        <p className="text-sm font-extrabold text-secondary-900">Order Status</p>
+        <div className="mt-2">
+          <OrderStatusTracker order={order} compact />
+        </div>
       </div>
 
       {/* Delivery partner / Shop card */}

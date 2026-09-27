@@ -6,6 +6,8 @@ import ProductPreviewCard from '../../components/catalog/ProductPreviewCard';
 import PricingModeToggle from '../../components/inventory/PricingModeToggle';
 import SpecificationEditor from '../../components/inventory/SpecificationEditor';
 import { Field, FormSection } from '../../components/inventory/FormPrimitives';
+import ProductOptionsEditor from '../../components/inventory/ProductOptionsEditor';
+import { optionsToRows, rowsToOptions, validateOptionRows } from '../../utils/productOptions';
 import { shopInventoryV2Api } from '../../api/shopInventoryV2';
 import { formatCurrency, parseError } from '../../utils/helpers';
 import {
@@ -48,6 +50,7 @@ const UpdateInventory = () => {
   const [adjustmentReason, setAdjustmentReason] = useState('');
   const [settings, setSettings] = useState(defaultSettings);
   const [specifications, setSpecifications] = useState([]);
+  const [optionRows, setOptionRows] = useState([]);
   const [showMore, setShowMore] = useState(false);
   const [errors, setErrors] = useState({});
 
@@ -64,6 +67,7 @@ const UpdateInventory = () => {
           value: spec.value || '',
         }))
       );
+      setOptionRows(optionsToRows(item.options));
       setSettings({
         useDefaultPrice: item.pricing?.useDefaultPrice !== false,
         customPrice:
@@ -151,6 +155,11 @@ const UpdateInventory = () => {
       nextErrors.specifications = 'Every specification needs a label and a value';
     }
 
+    const optionsError = validateOptionRows(optionRows);
+    if (optionsError) {
+      nextErrors.options = optionsError;
+    }
+
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
   };
@@ -204,6 +213,7 @@ const UpdateInventory = () => {
             label: spec.label.trim(),
             value: spec.value.trim(),
           })),
+        options: rowsToOptions(optionRows),
         minimumStockAlert: Number(settings.minimumStockAlert),
         reorderPoint: Number(settings.reorderPoint),
         locationInShop: settings.locationInShop || undefined,
@@ -472,6 +482,20 @@ const UpdateInventory = () => {
             {errors.specifications && (
               <p className="text-sm text-red-600">{errors.specifications}</p>
             )}
+          </FormSection>
+
+          <FormSection title="Customer options (Size, Color…)">
+            <p className="text-xs text-secondary-500">
+              Customers must pick one choice for each option when ordering. Leave empty if there is nothing to choose.
+            </p>
+            <ProductOptionsEditor
+              rows={optionRows}
+              onChange={(next) => {
+                setOptionRows(next);
+                setErrors((prev) => ({ ...prev, options: '' }));
+              }}
+            />
+            {errors.options && <p className="text-sm text-red-600">{errors.options}</p>}
           </FormSection>
 
           <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-secondary-200 bg-white/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:static lg:rounded-2xl lg:border lg:px-5 lg:pb-3 lg:backdrop-blur-none">
