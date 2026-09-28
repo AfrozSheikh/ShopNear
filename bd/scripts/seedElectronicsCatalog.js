@@ -229,7 +229,7 @@ const buildAttributes = (product) => {
 };
 
 // Official product photo from scripts/data/electronics-images/<sourceId>.jpg when
-// one was collected, processed like an admin upload (primary 600px, gallery 900px).
+// one was collected, processed like an admin upload (one 1200px primary image).
 const buildProductImage = async (product) => {
   const file = path.join(scriptDir, 'data', 'electronics-images', `${product.sourceId}.jpg`);
   if (!fs.existsSync(file)) {
@@ -242,10 +242,7 @@ const buildProductImage = async (product) => {
     );
     return imageToBase64(processed.buffer, processed.mimetype);
   };
-  return {
-    primaryUrl: await render(600, 82),
-    gallery: [{ url: await render(900, 84), alt: product.productName, sortOrder: 0 }],
-  };
+  return { primaryUrl: await render(1200, 85), gallery: [] };
 };
 
 const upsertProduct = async (product, refs, admin) => {

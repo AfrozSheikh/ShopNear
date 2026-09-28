@@ -163,7 +163,7 @@ export const getMedia = async (hash, width) => {
     const data = await sharp(blob.data, { failOn: 'none' })
       .rotate()
       .resize({ width, withoutEnlargement: true })
-      .webp({ quality: 72 })
+      .webp({ quality: 82 })
       .toBuffer();
     // A "smaller" variant that came out bigger than the original is pointless.
     const variant = data.length < blob.data.length ? { mime: 'image/webp', data } : blob;

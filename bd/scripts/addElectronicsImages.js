@@ -32,9 +32,9 @@ const imageDir = path.join(scriptDir, 'data', 'electronics-images');
 const dryRun = process.argv.includes('--dry-run');
 const force = process.argv.includes('--force');
 
-// Same renditions the admin upload produces (adminCatalogController).
-const PRIMARY_IMAGE = { size: 600, quality: 82 };
-const GALLERY_IMAGE = { size: 900, quality: 84 };
+// Same rendition the admin upload produces (adminCatalogController): one large
+// primary image, sharp on high-density screens; no duplicate copy in the gallery.
+const PRIMARY_IMAGE = { size: 1200, quality: 85 };
 
 const loadImage = async (buffer, { size, quality }) => {
   const processed = await processImageAsJpeg(
@@ -98,10 +98,7 @@ const run = async () => {
     if (dryRun) continue;
 
     const buffer = fs.readFileSync(file);
-    doc.productImage = {
-      primaryUrl: await loadImage(buffer, PRIMARY_IMAGE),
-      gallery: [{ url: await loadImage(buffer, GALLERY_IMAGE), alt: doc.productName, sortOrder: 0 }],
-    };
+    doc.productImage = { primaryUrl: await loadImage(buffer, PRIMARY_IMAGE), gallery: [] };
     await doc.save();
   }
 

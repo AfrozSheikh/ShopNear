@@ -94,10 +94,10 @@ const buildMasterProductPayload = async (req) => {
   const primaryFile = extractSingleFile(req, ['productImage']);
 
   const galleryUploads = galleryFiles.length
-    ? await Promise.all(galleryFiles.map((file) => processMasterProductUpload(file, 900, 84)))
+    ? await Promise.all(galleryFiles.map((file) => processMasterProductUpload(file, 1200, 85)))
     : undefined;
   const primaryUpload = primaryFile
-    ? await processMasterProductUpload(primaryFile, 600, 82)
+    ? await processMasterProductUpload(primaryFile, 1200, 85)
     : undefined;
 
   const totalSize = [primaryUpload, ...(galleryUploads || [])]

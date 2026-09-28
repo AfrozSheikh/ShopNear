@@ -24,10 +24,12 @@
  *   node scripts/seedCatalogueProducts.js --dry-run
  *   node scripts/seedCatalogueProducts.js
  *   node scripts/seedCatalogueProducts.js --update     # also refresh existing products
+ *   node scripts/seedCatalogueProducts.js --refresh-images  # replace only the images of existing products
  *   node scripts/seedCatalogueProducts.js --only HAV   # one source file
  *
  * Safe to re-run: products are matched on duplicateKey. Existing products are left
- * untouched (an admin may have edited them) unless --update is passed.
+ * untouched (an admin may have edited them) unless --update is passed;
+ * --refresh-images rewrites productImage only and keeps every other field.
  */
 import fs from 'fs';
 import path from 'path';
@@ -60,20 +62,26 @@ const argValue = (flag) => {
 
 const dryRun = process.argv.includes('--dry-run');
 const updateExisting = process.argv.includes('--update');
+const refreshImages = process.argv.includes('--refresh-images');
 const onlyCode = argValue('--only');
 const dataDir = path.resolve(argValue('--dir') || path.join(scriptDir, 'data', 'catalogue-products'));
 
 const ROOT_CATEGORY = 'Electricals';
 const UNIT = { type: 'piece', value: 1, label: '1 piece' };
-const PRIMARY_IMAGE = { size: 600, quality: 82 };
-const GALLERY_IMAGE = { size: 900, quality: 84 };
-const MAX_GALLERY = 3;
+// Product pages show primaryUrl as the main photo, so it is stored large enough to
+// stay sharp on high-density screens. The gallery holds only the extra photos (other
+// colours); repeating the primary there showed it twice and doubled the storage.
+const PRIMARY_IMAGE = { size: 1200, quality: 85 };
+const GALLERY_IMAGE = { size: 1200, quality: 85 };
+const MAX_GALLERY = 2;
 
 const stats = {
   subcategories: { created: 0, unchanged: 0 },
   productTypes: { created: 0, unchanged: 0 },
   brands: { created: 0, unchanged: 0 },
-  products: { created: 0, updated: 0, skipped: 0, merged: 0, live: 0, held: 0, withImage: 0, sharedSku: 0 },
+  products: {
+    created: 0, updated: 0, skipped: 0, imagesRefreshed: 0, merged: 0, live: 0, held: 0, withImage: 0, sharedSku: 0,
+  },
 };
 
 // SKUs assigned during this run (a dry run writes nothing, so the DB can't tell).
@@ -232,7 +240,9 @@ const loadImage = async (relativePath, { size, quality }) => {
 const buildImages = async (product) => {
   if (!product.image) return { primaryUrl: undefined, gallery: [] };
 
-  const galleryPaths = dedupe([product.image, ...(product.gallery || [])]).slice(0, MAX_GALLERY);
+  const galleryPaths = dedupe(product.gallery || [])
+    .filter((galleryPath) => galleryPath !== product.image)
+    .slice(0, MAX_GALLERY);
   const primaryUrl = await loadImage(product.image, PRIMARY_IMAGE);
   const gallery = [];
   for (const [index, galleryPath] of galleryPaths.entries()) {
@@ -285,6 +295,14 @@ const upsertProduct = async (product, refs, admin) => {
   });
 
   const existing = dryRun && !subcategory._id ? null : await MasterProduct.findOne({ duplicateKey });
+  if (existing && refreshImages && !updateExisting) {
+    if (!dryRun) {
+      existing.productImage = await buildImages(product);
+      await existing.save();
+    }
+    stats.products.imagesRefreshed += 1;
+    return;
+  }
   if (existing && !updateExisting) {
     stats.products.skipped += 1;
     return;
@@ -431,6 +449,7 @@ const run = async () => {
   console.log(`  product types  ${stats.productTypes.created} created, ${stats.productTypes.unchanged} existing`);
   console.log(`  brands         ${stats.brands.created} created, ${stats.brands.unchanged} existing`);
   console.log(`  products       ${p.created} created, ${p.updated} updated, ${p.skipped} already present (left untouched)`);
+  if (refreshImages) console.log(`                 ${p.imagesRefreshed} existing products got refreshed images`);
   console.log(`                 ${p.merged} duplicate entries merged across catalogues`);
   console.log(`                 ${p.live} live, ${p.held} held back (no printed price), ${p.withImage} with image`);
   if (p.sharedSku) {
@@ -442,7 +461,8 @@ const run = async () => {
     failures.forEach((f) => console.log(`    ${f.sourceId}: ${f.message}`));
   }
   if (p.skipped && !updateExisting) {
-    console.log('\nPass --update to refresh products that already exist (overwrites admin edits).');
+    console.log('\nPass --update to refresh products that already exist (overwrites admin edits),');
+    console.log('or --refresh-images to replace only their images.');
   }
   console.log('\nNo shop inventory was written — shop owners stock these from their own dashboard.');
 
