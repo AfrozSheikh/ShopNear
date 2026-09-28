@@ -21,6 +21,19 @@ const STATUS_STYLES = {
   no_show:   { badge: 'bg-gray-100 text-gray-600',   label: 'No Show' },
 };
 
+// "Home service · Hair Care · 45 min" for one booking.
+const bookingDetails = (apt) => {
+  const snap = apt.serviceSnapshot || {};
+  const type = snap.serviceType || apt.service?.serviceType;
+  const category = snap.category || apt.service?.category;
+  const duration = snap.durationMinutes || apt.service?.durationMinutes;
+  return [
+    { home_service: 'Home service', visit_shop: 'At the shop', both: 'Home or at the shop' }[type] || '',
+    category ? String(category).replace(/[_-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) : '',
+    duration ? `${duration} min` : '',
+  ].filter(Boolean).join(' · ');
+};
+
 const MyBookings = () => {
   const navigate = useNavigate();
   const [appointments, setAppointments] = useState([]);
@@ -165,6 +178,9 @@ const MyBookings = () => {
 
                   {/* Service + Shop */}
                   <h3 className="font-bold text-secondary-900 mb-1">{apt.serviceSnapshot?.name || apt.service?.name}</h3>
+                  {bookingDetails(apt) && (
+                    <p className="text-xs font-medium text-secondary-500 mb-1">{bookingDetails(apt)}</p>
+                  )}
                   <div className="flex items-center gap-1 text-sm text-secondary-500 mb-3">
                     <BuildingStorefrontIcon className="h-4 w-4" />
                     {apt.shop?.name || 'Independent provider'}

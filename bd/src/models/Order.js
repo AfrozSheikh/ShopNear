@@ -27,6 +27,8 @@ const orderItemSchema = new mongoose.Schema({
   // Snapshot of the product at the time of ordering, so later edits to the
   // listing never change what this order says was bought.
   image: String,
+  brand: String,
+  description: String,
   variants: [
     {
       _id: false,

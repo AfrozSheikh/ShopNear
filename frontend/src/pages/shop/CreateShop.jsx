@@ -578,10 +578,11 @@ const CreateShop = () => {
                        <div className="grid md:grid-cols-3 gap-3 sm:gap-6">
                          <div>
                            <label className="block text-xs font-extrabold text-secondary-500 uppercase tracking-widest mb-2">
-                             Delivery Radius (km) <span className="text-red-500">*</span>
+                             Delivery Area Radius (km) <span className="text-red-500">*</span>
                            </label>
                            <input
                              type="number"
+                             step="0.5"
                              {...register('deliveryRadius', {
                                min: { value: 1, message: 'Radius must be at least 1 km' },
                                max: { value: 50, message: 'Radius cannot exceed 50 km' },
@@ -591,6 +592,7 @@ const CreateShop = () => {
                              placeholder="e.g. 10"
                            />
                            {errors.deliveryRadius && <p className="mt-1.5 text-xs font-bold text-red-600">{errors.deliveryRadius.message}</p>}
+                           <p className="mt-1.5 text-xs text-secondary-500">Customers farther than this from your shop can only choose pickup.</p>
                          </div>
                          <div>
                            <label className="block text-xs font-extrabold text-secondary-500 uppercase tracking-widest mb-2">

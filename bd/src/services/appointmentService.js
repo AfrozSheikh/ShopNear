@@ -5,7 +5,7 @@ import AppError from '../utils/AppError.js';
 import { APPOINTMENT_STATUS, DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, SERVICE_STATUS } from '../config/constants.js';
 import ServiceService from './serviceService.js';
 import AppointmentNotificationService from './appointmentNotificationService.js';
-import { isValidDateString, isValidTimeString, todayInAppTz } from '../utils/appTime.js';
+import { isValidDateString, isValidTimeString, timeToMinutes, todayInAppTz } from '../utils/appTime.js';
 
 const ACTIVE_STATUSES = [APPOINTMENT_STATUS.PENDING, APPOINTMENT_STATUS.CONFIRMED];
 
@@ -85,7 +85,7 @@ class AppointmentService {
         status: { $in: ACTIVE_STATUSES },
       });
       if (existingCount >= dailyCapacity) {
-        throw new AppError('No available slots for this date. Please choose another day.', 400);
+        throw new AppError('No available slots for this date. Please choose another day.', 409);
       }
     }
 
@@ -96,7 +96,7 @@ class AppointmentService {
     // The requested time must be one of the slots the booking screen offered:
     // inside opening hours, not already taken, not in the past.
     const { slots } = await ServiceService.getAvailableSlots(shopId, serviceId, scheduledDate);
-    const slot = (slots || []).find((s) => s.start === scheduledTime);
+    const slot = (slots || []).find((s) => s.start === scheduledTime && s.available !== false);
     if (!slot) {
       throw new AppError('This time slot is no longer available. Please choose another slot.', 409);
     }
@@ -130,6 +130,28 @@ class AppointmentService {
       customerPhone,
       totalAmount: effectivePrice,
     });
+
+    // The slot check above and the insert are not atomic, so two customers can
+    // both get this far for the same time. Whoever was saved first keeps it.
+    const rivals = await Appointment.find({
+      _id: { $ne: appointment._id },
+      service: serviceId,
+      shop: shopId || null,
+      scheduledDate,
+      status: { $in: ACTIVE_STATUSES },
+    }).select('_id scheduledTime endTime');
+    const start = timeToMinutes(scheduledTime);
+    const end = timeToMinutes(endTime);
+    const lostRace = rivals.some((rival) => {
+      if (rival._id.toString() >= appointment._id.toString()) return false;
+      const rivalStart = timeToMinutes(rival.scheduledTime);
+      const rivalEnd = rival.endTime ? timeToMinutes(rival.endTime) : rivalStart + service.durationMinutes;
+      return rivalStart < end && rivalEnd > start;
+    });
+    if (lostRace) {
+      await Appointment.deleteOne({ _id: appointment._id });
+      throw new AppError('This time slot was just booked by someone else. Please choose another slot.', 409);
+    }
 
     await Service.findByIdAndUpdate(serviceId, { $inc: { totalBookings: 1 } });
 

@@ -106,6 +106,11 @@ const userSchema = new mongoose.Schema(
           trim: true,
           match: [/^[0-9]{6}$/, 'Please provide a valid 6-digit pincode'],
         },
+        // Map pin for this address. Optional; used to check a shop's delivery radius.
+        location: {
+          lat: { type: Number, min: -90, max: 90 },
+          lng: { type: Number, min: -180, max: 180 },
+        },
         isDefault: {
           type: Boolean,
           default: false,

@@ -1,6 +1,18 @@
 // Hardcoded demo shops & products, merged into API responses so the app can be
 // demoed without backend data. Disable with VITE_DEMO_MODE=false.
+import { HOMEPAGE_CATEGORY_GROUPS } from '../utils/constants';
+
 export const DEMO_ENABLED = import.meta.env?.VITE_DEMO_MODE !== 'false';
+
+// Business categories a listing request is limited to, or null for any.
+const requestedShopCategories = (params) => {
+  const single = params.category || params.businessCategory;
+  if (single) return [single];
+  if (params.categoryGroup) {
+    return HOMEPAGE_CATEGORY_GROUPS.find((group) => group.value === params.categoryGroup)?.categories || [];
+  }
+  return null;
+};
 
 const img = (id) => ({ url: `https://images.unsplash.com/${id}?auto=format&fit=crop&w=900&q=80` });
 
@@ -498,8 +510,11 @@ export const getDemoShops = (params = {}) => {
   if (!DEMO_ENABLED) return [];
   setAnchor(params);
   const q = params.q || params.search;
+  const categories = requestedShopCategories(params);
+  // Demo shops carry no catalog categories, so a catalog filter excludes them all.
+  if (params.categoryId || params.subcategoryId) return [];
   return SHOPS_RAW
-    .filter((s) => !params.businessCategory || s.businessCategory === params.businessCategory)
+    .filter((s) => !categories || categories.includes(s.businessCategory))
     .filter((s) => matches(`${s.name} ${s.description} ${s.businessCategory}`, q))
     .map((s) => buildShop(s, params));
 };
@@ -513,6 +528,8 @@ export const getDemoProducts = (params = {}) => {
   if (!DEMO_ENABLED) return [];
   setAnchor(params);
   const q = params.q || params.search;
+  // Demo products have no category, so they never belong in a category view.
+  if (params.category || params.categoryGroup || params.categoryId || params.subcategoryId) return [];
   return PRODUCTS_RAW
     .filter((p) => !params.inStock || p.isInStock)
     .filter((p) => !params.minPrice || p.price >= Number(params.minPrice))

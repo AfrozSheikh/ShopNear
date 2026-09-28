@@ -15,6 +15,7 @@ import { protect, restrictTo, checkShopOwnership } from '../../middleware/auth.j
 import { USER_ROLES } from '../../config/constants.js';
 import {
   createShopValidation,
+  shopDeliveryValidation,
   validate,
   objectIdValidation,
 } from '../../middleware/validation.js';
@@ -97,6 +98,7 @@ router.post(
   uploadShopFields,
   parseNestedBody,
   validate(createShopValidation),
+  validate(shopDeliveryValidation),
   createShop
 );
 
@@ -113,6 +115,7 @@ router
     checkShopOwnership,
     uploadShopFields,
     parseNestedBody,
+    validate(shopDeliveryValidation),
     updateShop
   )
   .delete(

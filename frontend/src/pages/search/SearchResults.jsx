@@ -991,7 +991,7 @@ const MobileSearchResults = ({
                         Open
                       </span>
                       <span className="text-[11px] text-secondary-500 truncate">
-                        {getCategoryLabel(shop.category)}
+                        {getCategoryLabel(shop.businessCategory || shop.category)}
                       </span>
                     </div>
                   </div>

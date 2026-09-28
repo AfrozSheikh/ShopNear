@@ -358,6 +358,11 @@ const ShopOrders = () => {
                         <span className="rounded-full bg-secondary-100 px-3 py-1 text-xs font-semibold text-secondary-700">
                           {order.fulfillmentType === FULFILLMENT_TYPE.PICKUP ? 'Pickup' : 'Delivery'}
                         </span>
+                        {ESTIMATE_STATUSES.includes(order.status) && !order.deliveryDetails?.estimatedTime && (
+                          <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">
+                            {order.fulfillmentType === FULFILLMENT_TYPE.PICKUP ? 'Pickup time not set' : 'Delivery time not set'}
+                          </span>
+                        )}
                       </div>
 
                       <div>

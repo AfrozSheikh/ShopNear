@@ -395,19 +395,44 @@ class ServiceService {
     const bookedFilter = { service: serviceId, scheduledDate: date, status: { $in: ['pending', 'confirmed'] } };
     if (shopId) bookedFilter.shop = shopId;
 
-    const booked = await Appointment.find(bookedFilter).select('scheduledTime endTime');
+    const [booked, bookedToday] = await Promise.all([
+      Appointment.find(bookedFilter).select('scheduledTime endTime'),
+      // The shop-wide daily cap covers every service at the shop.
+      shop
+        ? Appointment.countDocuments({ shop: shopId, scheduledDate: date, status: { $in: ['pending', 'confirmed'] } })
+        : 0,
+    ]);
+    const dailyCapacity = bookingSettings.dailyCapacity ?? 20;
+    const isFull = Boolean(shop) && bookedToday >= dailyCapacity;
+
+    // Older bookings may lack an end time; derive it from the service length.
+    const bookedRanges = booked
+      .filter((b) => isValidTime(b.scheduledTime))
+      .map((b) => ({
+        start: b.scheduledTime,
+        end: isValidTime(b.endTime) ? b.endTime : minutesToTime(timeToMinutes(b.scheduledTime) + duration),
+      }));
 
     // Hide times that have already passed today (local business time).
     const today = todayInAppTz();
     if (date < today) return { slots: [], message: 'This date has already passed' };
     const nowMinutes = date === today ? nowMinutesInAppTz() : -1;
 
-    const available = slots.filter((slot) => {
-      if (timeToMinutes(slot.start) <= nowMinutes) return false;
-      return !booked.some((b) => overlaps(slot.start, slot.end, b.scheduledTime, b.endTime));
-    });
+    // Booked times are returned flagged, not dropped, so the booking screen can
+    // show them as taken.
+    const result = slots
+      .filter((slot) => timeToMinutes(slot.start) > nowMinutes)
+      .map((slot) => {
+        const isBooked = bookedRanges.some((b) => overlaps(slot.start, slot.end, b.start, b.end));
+        if (isBooked) return { ...slot, available: false, reason: 'booked' };
+        if (isFull) return { ...slot, available: false, reason: 'full' };
+        return { ...slot, available: true };
+      });
 
-    return { slots: available };
+    return {
+      slots: result,
+      ...(isFull ? { message: 'Fully booked for this date. Please choose another day.' } : {}),
+    };
   }
 
   // Category management
@@ -470,6 +495,10 @@ class ServiceService {
     await category.save();
     return category;
   }
+}
+
+function isValidTime(t) {
+  return typeof t === 'string' && /^\d{1,2}:\d{2}$/.test(t);
 }
 
 function timeToMinutes(t) {

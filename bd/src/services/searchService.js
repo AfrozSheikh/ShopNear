@@ -55,6 +55,8 @@ class SearchService {
       limit = 20,
       category,
       categoryGroup,
+      categoryId,
+      subcategoryId,
       radius = MAX_DISTANCE_KM,
       sortBy = 'distance',
       inStock,
@@ -101,6 +103,13 @@ class SearchService {
       pipeline.push({
         $match: { businessCategory: { $in: SEARCH_CATEGORY_GROUPS[categoryGroup] } },
       });
+    }
+
+    // A catalog category narrows shops to those that stock something in it.
+    const catalogMatch = buildCatalogProductMatch({ categoryId, subcategoryId });
+    if (Object.keys(catalogMatch).length > 0) {
+      const shopIds = await Product.distinct('shop', { isActive: true, ...catalogMatch });
+      pipeline.push({ $match: { _id: { $in: shopIds } } });
     }
 
     // Rating filter
@@ -236,10 +245,6 @@ class SearchService {
       matchStage.$text = { $search: query };
     }
 
-    if (category) {
-      matchStage.category = category;
-    }
-
     if (minPrice || maxPrice) {
       matchStage.price = {};
       if (minPrice) matchStage.price.$gte = parseFloat(minPrice);
@@ -278,6 +283,11 @@ class SearchService {
           'shopDetails.isActive': true,
           ...(categoryGroup && SEARCH_CATEGORY_GROUPS[categoryGroup]
             ? { 'shopDetails.businessCategory': { $in: SEARCH_CATEGORY_GROUPS[categoryGroup] } }
+            : {}),
+          // `category` is a shop business category (the same value filters
+          // shops), so match it on the shop as well as the product's own label.
+          ...(category
+            ? { $or: [{ category }, { 'shopDetails.businessCategory': category }] }
             : {}),
         },
       }
