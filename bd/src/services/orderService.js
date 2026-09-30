@@ -7,6 +7,7 @@ import Payment from '../models/Payment.js';
 import Inventory from '../models/Inventory.js';
 import InventoryService, { ORDER_INVENTORY_STATE } from './inventoryService.js';
 import PaymentService from './paymentService.js';
+import RouteService from './routeService.js';
 import CreditAccountService from './creditAccountService.js';
 import InvoiceService from './invoiceService.js';
 import OrderNotificationService from './orderNotificationService.js';
@@ -837,6 +838,16 @@ class OrderService {
 
       if (session) await session.commitTransaction();
       notifyCustomerOfStatus(order, ORDER_STATUS.REJECTED);
+
+      // Send the customer's money back through Razorpay. processRefund above only
+      // updated our ledger; this issues the real gateway refund (with reverse_all for
+      // a routed payment, recovering it from the shop's linked account first).
+      setImmediate(() => {
+        PaymentService.issueGatewayRefundsForOrder(order._id).catch((error) =>
+          console.error('[OrderService] Gateway refund error:', error.message)
+        );
+      });
+
       return order;
     } catch (error) {
       if (session) await session.abortTransaction();
@@ -903,6 +914,13 @@ class OrderService {
 
       if (session) await session.commitTransaction();
       notifyCustomerOfStatus(order, ORDER_STATUS.COMPLETED);
+
+      // Route: the shop's money was held on capture — release it now the order is done.
+      setImmediate(() => {
+        RouteService.releaseTransfersForOrder(order._id).catch((error) =>
+          console.error('[OrderService] Route release error:', error.message)
+        );
+      });
 
       if (shouldGenerateInvoice) {
         setImmediate(() => {
@@ -974,6 +992,14 @@ class OrderService {
       }, session);
 
       if (session) await session.commitTransaction();
+
+      // Send the customer's money back through Razorpay (see rejectOrder).
+      setImmediate(() => {
+        PaymentService.issueGatewayRefundsForOrder(order._id).catch((error) =>
+          console.error('[OrderService] Gateway refund error:', error.message)
+        );
+      });
+
       return order;
     } catch (error) {
       if (session) await session.abortTransaction();
@@ -1115,6 +1141,16 @@ class OrderService {
 
       if (session) await session.commitTransaction();
       notifyCustomerOfStatus(order, newStatus);
+
+      // Route: completing through the fulfilment lifecycle must release the shop's
+      // held money exactly like completeOrder does — otherwise it stays held forever.
+      if (newStatus === ORDER_STATUS.COMPLETED) {
+        setImmediate(() => {
+          RouteService.releaseTransfersForOrder(order._id).catch((error) =>
+            console.error('[OrderService] Route release error:', error.message)
+          );
+        });
+      }
 
       if (shouldGenerateInvoice) {
         setImmediate(() => {

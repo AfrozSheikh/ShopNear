@@ -51,9 +51,10 @@ export const handleWebhook = catchAsync(async (req, res, next) => {
     return next(new AppError('Webhook is not configured', 503));
   }
 
-  // Verify webhook signature
+  // Verify webhook signature over the raw bytes Razorpay signed (captured in app.js).
+  // Re-stringifying req.body is not equivalent: sanitizers rewrite it first.
   const shasum = crypto.createHmac('sha256', webhookSecret);
-  shasum.update(JSON.stringify(req.body));
+  shasum.update(req.rawBody || JSON.stringify(req.body));
   const digest = shasum.digest('hex');
 
   // Constant-time comparison to avoid leaking the signature via response timing.
@@ -68,9 +69,11 @@ export const handleWebhook = catchAsync(async (req, res, next) => {
     return next(new AppError('Invalid webhook signature', 400));
   }
 
-  const { event, payload } = req.body;
-  
-  await PaymentService.handleWebhook(event, payload);
+  // Hand over the whole event body: payment/refund entities sit at
+  // body.payload.<entity>.entity, and Route events carry account_id at the top level.
+  const { event } = req.body;
+
+  await PaymentService.handleWebhook(event, req.body);
 
   res.status(200).json({ status: 'ok' });
 });
@@ -121,6 +124,13 @@ export const processRefund = catchAsync(async (req, res, next) => {
     req.user.id,
     reason
   );
+
+  // processRefund only updates our ledger — send the money back through Razorpay.
+  setImmediate(() => {
+    PaymentService.issueGatewayRefund(payment._id).catch((error) =>
+      console.error('[PaymentController] Gateway refund error:', error.message)
+    );
+  });
 
   res.status(200).json({
     status: 'success',

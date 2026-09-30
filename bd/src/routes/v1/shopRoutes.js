@@ -11,6 +11,14 @@ import {
   verifyShop,
   getPendingShops,
 } from '../../controllers/shopController.js';
+import {
+  getAccount,
+  onboardAccount,
+  updateBankAccount,
+  uploadAccountDocument,
+  refreshAccount,
+  getAccountTransactions,
+} from '../../controllers/shopAccountController.js';
 import { protect, restrictTo, checkShopOwnership } from '../../middleware/auth.js';
 import { USER_ROLES } from '../../config/constants.js';
 import {
@@ -19,7 +27,7 @@ import {
   validate,
   objectIdValidation,
 } from '../../middleware/validation.js';
-import { uploadShopFields } from '../../middleware/upload.js';
+import { uploadShopFields, upload } from '../../middleware/upload.js';
 
 const router = express.Router();
 
@@ -136,6 +144,50 @@ router.get(
   validate(objectIdValidation),
   checkShopOwnership,
   getShopPendingSummary
+);
+
+/* ----------------------- Razorpay Route (shop payouts) ---------------------- */
+// The shopkeeper's "Account" area: onboard a linked account, submit bank/KYC, and
+// view routed settlements. Ownership is enforced on every route.
+router.get('/:id/account', validate(objectIdValidation), checkShopOwnership, getAccount);
+
+router.get(
+  '/:id/account/transactions',
+  validate(objectIdValidation),
+  checkShopOwnership,
+  getAccountTransactions
+);
+
+router.post(
+  '/:id/account/onboard',
+  restrictTo(USER_ROLES.SHOP_OWNER),
+  validate(objectIdValidation),
+  checkShopOwnership,
+  onboardAccount
+);
+
+router.patch(
+  '/:id/account/bank',
+  restrictTo(USER_ROLES.SHOP_OWNER),
+  validate(objectIdValidation),
+  checkShopOwnership,
+  updateBankAccount
+);
+
+router.post(
+  '/:id/account/documents',
+  restrictTo(USER_ROLES.SHOP_OWNER),
+  validate(objectIdValidation),
+  checkShopOwnership,
+  upload.single('document'),
+  uploadAccountDocument
+);
+
+router.post(
+  '/:id/account/refresh',
+  validate(objectIdValidation),
+  checkShopOwnership,
+  refreshAccount
 );
 
 export default router;
