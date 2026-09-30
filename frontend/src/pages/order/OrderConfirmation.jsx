@@ -135,13 +135,8 @@ const OrderConfirmation = () => {
             <ul className="mt-3 divide-y divide-secondary-100">
               {order.items.map((item, index) => (
                 <li key={`${order._id}-${index}`} className="flex gap-3 py-3 first:pt-0 last:pb-0">
-<<<<<<< HEAD
                   <SmartImage
                     src={resolveImageUrl(item.image)}
-=======
-                  <img
-                    src={resolveImageUrl(getOrderItemImage(item))}
->>>>>>> 53b7c42bc335231d2812b89e82f85cebb05f1d01
                     alt={item.name}
                     className="h-14 w-14 shrink-0 rounded-xl border border-secondary-100"
                     backdrop={false}
