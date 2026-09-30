@@ -112,6 +112,41 @@ export const CREDIT_ACCOUNT_STATUS = {
   SUSPENDED: 'suspended',
 };
 
+// Onboarding state of a shop's Razorpay Route linked account. Only when it reaches
+// ACTIVATED can customer payments be split directly to the shopkeeper's bank account.
+// NOT_ONBOARDED is our own value for a shop that has never started onboarding; the
+// rest mirror Razorpay's product `activation_status`.
+export const ROUTE_ACTIVATION_STATUS = {
+  NOT_ONBOARDED: 'not_onboarded',
+  CREATED: 'created',
+  REQUESTED: 'requested',
+  UNDER_REVIEW: 'under_review',
+  NEEDS_CLARIFICATION: 'needs_clarification',
+  ACTIVATED: 'activated',
+  SUSPENDED: 'suspended',
+  REJECTED: 'rejected',
+};
+
+// Document kinds a shopkeeper can upload for Route KYC, keyed by the exact
+// (case-sensitive) `document_type` Razorpay accepts, mapped to the endpoint that
+// takes it: 'account' → /v2/accounts/:id/documents, 'stakeholder' →
+// /v2/accounts/:id/stakeholders/:sid/documents. Anything else is rejected.
+export const ROUTE_DOCUMENT_TYPES = {
+  shop_establishment_certificate: 'account',
+  gst_certificate: 'account',
+  msme_certificate: 'account',
+  business_proof_url: 'account',
+  business_pan_url: 'account',
+  cancelled_cheque: 'account',
+  personal_pan: 'stakeholder',
+  aadhar_front: 'stakeholder',
+  aadhar_back: 'stakeholder',
+  voter_id_front: 'stakeholder',
+  voter_id_back: 'stakeholder',
+  passport_front: 'stakeholder',
+  passport_back: 'stakeholder',
+};
+
 export const AUDIT_ACTIONS = {
   CREATE: 'create',
   UPDATE: 'update',

@@ -15,6 +15,7 @@ import {
   PlusCircleIcon,
   GlobeAltIcon,
   ShoppingBagIcon,
+  BanknotesIcon,
 } from '@heroicons/react/24/outline';
 import { useAuth } from '../../context/AuthContext';
 import { useShopPendingSummary } from '../../hooks/useShopPendingSummary';
@@ -45,6 +46,7 @@ const ShopLayout = () => {
     { href: `/dashboard/shop/${shopId}/products`, icon: CubeTransparentIcon, label: 'My Listings', color: 'from-sky-500 to-blue-500' },
     { href: `/dashboard/shop/${shopId}/orders`, icon: ShoppingBagIcon, label: 'Orders', color: 'from-emerald-500 to-teal-500', badgeCount: summary.orders },
     { href: `/dashboard/shop/${shopId}/credit-accounts`, icon: CreditCardIcon, label: 'Customer Credit', color: 'from-primary-500 to-primary-700', badgeCount: summary.customerCredit },
+    { href: `/dashboard/shop/${shopId}/account`, icon: BanknotesIcon, label: 'Account', color: 'from-green-500 to-emerald-600' },
   ] : [];
 
   const NavLink = ({ href, icon: Icon, label, color, badgeCount, onClick }) => {
