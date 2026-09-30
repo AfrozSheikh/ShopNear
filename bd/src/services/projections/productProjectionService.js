@@ -60,7 +60,7 @@ const normalizeLegacyUnit = (unitType) => {
   return LEGACY_ALLOWED_UNITS.has(normalized) ? normalized : 'piece';
 };
 
-const buildProjectedImages = (masterProduct, productVariant = null) => {
+const buildProjectedImages = (masterProduct, productVariant = null, inventory = null) => {
   const images = [];
   const seen = new Set();
 
@@ -77,6 +77,11 @@ const buildProjectedImages = (masterProduct, productVariant = null) => {
     });
   };
 
+  // The shop's own photos lead, then the catalog's.
+  (inventory?.listing?.images || []).forEach((image) => {
+    addImage(image.url, image.alt || masterProduct.productName, false);
+  });
+
   addImage(productVariant?.image?.url, productVariant?.image?.alt, true);
 
   addImage(
@@ -91,9 +96,10 @@ const buildProjectedImages = (masterProduct, productVariant = null) => {
       addImage(image.url, image.alt || masterProduct.productName, false);
     });
 
-  if (images.length > 0) {
-    images[0].isPrimary = true;
-  }
+  // Exactly one primary: the first image, which is the shop's own when it has one.
+  images.forEach((image, index) => {
+    image.isPrimary = index === 0;
+  });
 
   return images;
 };
@@ -195,6 +201,21 @@ const buildProjectionMeta = ({
   shopBusinessCategory: shop.businessCategory,
 });
 
+// Public view of per-combination stock: what the customer page needs to grey
+// out sold-out picks and show each combination's price.
+const buildProjectedCombinations = (inventory, listingPrice) =>
+  inventory.trackVariantStock
+    ? (inventory.variantStock || []).map((row) => ({
+      signature: row.signature,
+      selection: row.selection,
+      availableQuantity: row.isActive === false
+        ? 0
+        : Math.max(0, (row.stockQuantity || 0) - (row.reservedQuantity || 0)),
+      price: row.price ?? listingPrice,
+      isActive: row.isActive !== false,
+    }))
+    : [];
+
 const buildProjectedProduct = ({
   inventory,
   masterProduct,
@@ -219,14 +240,14 @@ const buildProjectedProduct = ({
   return {
     shop: shop._id,
     name: displayName,
-    description: masterProduct.description,
+    description: inventory.listing?.description || masterProduct.description,
     category: shop.businessCategory,
     subCategory: subcategory?.name,
     price,
     mrp,
     unit: normalizeLegacyUnit(displayUnit?.type),
     quantity: displayUnit?.value || 1,
-    images: buildProjectedImages(masterProduct, productVariant),
+    images: buildProjectedImages(masterProduct, productVariant, inventory),
     sku: productVariant?.identifiers?.sku || masterProduct.identifiers?.sku,
     barcode: productVariant?.identifiers?.barcode || masterProduct.identifiers?.barcode,
     brand: brand?.name,
@@ -235,6 +256,7 @@ const buildProjectedProduct = ({
     isFeatured: Boolean(inventory.merchandising?.featuredRank),
     taxRate: 0,
     options: inventory.options || [],
+    variantCombinations: buildProjectedCombinations(inventory, price),
     meta: buildProjectionMeta({
       inventory,
       masterProduct,

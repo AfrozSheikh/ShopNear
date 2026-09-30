@@ -5,6 +5,7 @@ import {
   restrictToShopOwner,
 } from '../../middleware/auth.js';
 import { validate, shopIdValidation } from '../../middleware/validation.js';
+import { upload } from '../../middleware/upload.js';
 import {
   inventoryIdParamValidation,
   shopInventoryBulkValidation,
@@ -16,6 +17,7 @@ import {
   shopInventoryUpdateValidation,
 } from '../../middleware/catalogValidation.js';
 import {
+  addShopInventoryImagesV2,
   bulkUpsertInventoryV2,
   createShopInventoryV2,
   deleteShopInventoryV2,
@@ -51,6 +53,13 @@ router
     updateShopInventoryV2
   )
   .delete(validate(inventoryIdParamValidation), deleteShopInventoryV2);
+
+router.post(
+  '/:inventoryId/images',
+  validate(inventoryIdParamValidation),
+  upload.array('images', 6),
+  addShopInventoryImagesV2
+);
 
 router.patch(
   '/:inventoryId/stock',
