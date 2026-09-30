@@ -13,6 +13,8 @@ import OrderNotificationService from './orderNotificationService.js';
 import NotificationService from './notificationService.js';
 import AppError from '../utils/AppError.js';
 import AuditLog from '../models/AuditLog.js';
+import logger from '../utils/logger.js';
+import { calculateDistance, getCoordinatesFromAddress, parseLatLng } from '../utils/geocoding.js';
 import {
   computeDeliveryEstimate,
   resolveSelectedVariants,
@@ -29,7 +31,48 @@ import {
 } from '../config/constants.js';
 
 const MAX_ORDER_LINES = 50;
+const ORDER_ITEM_DESCRIPTION_LENGTH = 300;
 const MAX_LINE_QUANTITY = 999;
+
+// Delivery orders must land inside the shop's delivery radius. The point is the
+// customer's pin when they sent one, otherwise the address is geocoded. Returns
+// the point that was checked so the order records where it is going.
+const assertWithinDeliveryArea = async (shop, address, pin) => {
+  const [shopLng, shopLat] = shop.location?.coordinates || [];
+  if (!Number.isFinite(shopLat) || !Number.isFinite(shopLng) || (shopLat === 0 && shopLng === 0)) {
+    logger.warn(`[OrderService] Shop ${shop._id} has no coordinates; skipping delivery radius check`);
+    return pin;
+  }
+
+  let point = pin;
+  if (!point) {
+    const query = [address.street, address.area, address.city, address.state, address.pincode, 'India']
+      .filter(Boolean)
+      .join(', ');
+    try {
+      const geo = await getCoordinatesFromAddress(query);
+      point = { lat: geo.coordinates[1], lng: geo.coordinates[0] };
+    } catch {
+      // Fall back to the pincode alone, which Nominatim resolves far more often.
+      try {
+        const geo = await getCoordinatesFromAddress(`${address.pincode}, India`);
+        point = { lat: geo.coordinates[1], lng: geo.coordinates[0] };
+      } catch {
+        throw new AppError("We couldn't locate your delivery address. Please set a delivery pin on the map.", 400);
+      }
+    }
+  }
+
+  const radiusKm = Number(shop.deliveryRadius) || 0;
+  const distanceKm = calculateDistance(point.lat, point.lng, shopLat, shopLng);
+  if (distanceKm > radiusKm) {
+    throw new AppError(
+      `This address is outside ${shop.name}'s delivery area. The shop delivers within ${radiusKm} km and your address is ${distanceKm.toFixed(1)} km away. Choose store pickup or a different address.`,
+      400
+    );
+  }
+  return point;
+};
 
 // Statuses in which the shop can still quote or revise when the order arrives.
 const DELIVERY_ESTIMATE_STATUSES = [
@@ -214,6 +257,10 @@ class OrderService {
       let resolvedDeliveryDetails = { contactNumber: deliveryDetails?.contactNumber };
 
       if (!isPickupOrder) {
+        if (!shop.isDeliveryAvailable) {
+          throw new AppError("This shop doesn't deliver. Please choose store pickup instead.", 400);
+        }
+
         const trimAddressField = (value) => (typeof value === 'string' ? value.trim().slice(0, 300) : '');
         let address = {
           street: trimAddressField(deliveryDetails?.address?.street),
@@ -223,10 +270,14 @@ class OrderService {
           pincode: trimAddressField(deliveryDetails?.address?.pincode),
         };
 
+        // A map pin is optional; keep it only when it is a real coordinate pair.
+        let location = parseLatLng(deliveryDetails?.address?.location);
+
         if (!address.street) {
           const customer = await User.findById(userId).select('addresses phone');
           const defaultAddr = customer?.addresses?.find((saved) => saved.isDefault) || customer?.addresses?.[0];
           if (defaultAddr) {
+            location = parseLatLng(defaultAddr.location);
             address = {
               street: trimAddressField(defaultAddr.street),
               area: trimAddressField(defaultAddr.area),
@@ -244,14 +295,7 @@ class OrderService {
           throw new AppError('Please provide a complete delivery address (street, city and pincode)', 400);
         }
 
-        // A map pin is optional; keep it only when it is a real coordinate pair.
-        const pin = deliveryDetails?.address?.location;
-        const lat = Number(pin?.lat);
-        const lng = Number(pin?.lng);
-        const location = pin && Number.isFinite(lat) && Number.isFinite(lng)
-          && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && !(lat === 0 && lng === 0)
-          ? { lat, lng }
-          : undefined;
+        location = await assertWithinDeliveryArea(shop, address, location);
 
         resolvedDeliveryDetails = {
           ...resolvedDeliveryDetails,
@@ -355,6 +399,8 @@ class OrderService {
           name: product.name,
           // Inline base64 images would bloat every order; only URLs are copied.
           image: primaryImage?.url && !primaryImage.url.startsWith('data:') ? primaryImage.url : undefined,
+          brand: product.brand || undefined,
+          description: product.description ? product.description.slice(0, ORDER_ITEM_DESCRIPTION_LENGTH) : undefined,
           variants,
           quantity,
           price: product.price,
@@ -522,6 +568,8 @@ class OrderService {
     const [orders, total, summary] = await Promise.all([
       Order.find(filter)
         .populate('shop', 'name address images')
+        // One image per product, for items whose own snapshot has none.
+        .populate({ path: 'items.product', select: { name: 1, images: { $slice: 1 } } })
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limitNumber)
@@ -621,7 +669,7 @@ class OrderService {
     const order = await Order.findById(orderId)
       .populate('customer', 'fullName email phone')
       .populate('shop', 'name address contactNumber owner images')
-      .populate('items.product', 'name price unit category images')
+      .populate('items.product', 'name price unit category brand description images')
       .lean();
 
     if (!order) {

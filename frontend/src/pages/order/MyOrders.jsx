@@ -16,9 +16,15 @@ import { paymentsApi } from '../../api/payments';
 import { downloadBlob, formatCurrency, formatRelativeTime, getFilenameFromDisposition, parseError } from '../../utils/helpers';
 import { FULFILLMENT_TYPE, ORDER_STATUS, ORDER_STATUS_COLORS, PAYMENT_STATUS_COLORS } from '../../utils/constants';
 import { getOrderStatusLabel, getPaymentMethodLabel, getPaymentStatusLabel } from '../../utils/orderLedger';
+<<<<<<< HEAD
 import { variantsToSelection } from '../../utils/productOptions';
 import { resolveImageUrl } from '../../utils/imageUrl';
+=======
+import { getOrderItemImage, variantsToSelection } from '../../utils/productOptions';
+import { handleImageError, resolveImageUrl } from '../../utils/imageUrl';
+>>>>>>> 53b7c42bc335231d2812b89e82f85cebb05f1d01
 import ItemVariants from '../../components/order/ItemVariants';
+import OrderItemDetails from '../../components/order/OrderItemDetails';
 import { getExpectedDeliveryText, getStatusMessage, hasOpenDelivery } from '../../utils/orderProgress';
 import { useCustomerOrderUpdates } from '../../hooks/useCustomerOrderUpdates';
 import SmartImage from '../../components/ui/SmartImage';
@@ -307,8 +313,13 @@ const MyOrders = () => {
                     <ol className="space-y-3">
                       {order.items.slice(0, VISIBLE_ITEMS).map((item, itemIndex) => (
                         <li key={`${order._id}-${itemIndex}`} className="flex items-start gap-3 text-sm">
+<<<<<<< HEAD
                           <SmartImage
                             src={resolveImageUrl(item.image)}
+=======
+                          <img
+                            src={resolveImageUrl(getOrderItemImage(item))}
+>>>>>>> 53b7c42bc335231d2812b89e82f85cebb05f1d01
                             alt={item.name}
                             className="h-12 w-12 shrink-0 rounded-lg border border-secondary-100"
                             backdrop={false}
@@ -317,6 +328,7 @@ const MyOrders = () => {
                             <p className="font-semibold text-secondary-900">
                               {order.items.length > 1 && `${itemIndex + 1}. `}{item.name}
                             </p>
+                            <OrderItemDetails item={item} className="mt-0.5" />
                             <ItemVariants variants={item.variants} layout="rows" className="mt-1" />
                             <p className="mt-1 text-secondary-500">Qty: {item.quantity} × {formatCurrency(item.price)}</p>
                           </div>

@@ -23,7 +23,7 @@ export const useLocation = () => {
   return context;
 };
 
-const fetchAddressFromCoords = async (lat, lng) => {
+export const fetchAddressFromCoords = async (lat, lng) => {
   try {
     const response = await fetch(
       `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`

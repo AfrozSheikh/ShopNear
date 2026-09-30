@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { MapPinIcon, ViewfinderCircleIcon } from '@heroicons/react/24/outline';
-import { useLocation, searchAddress } from '../../context/LocationContext';
+import { useLocation, searchAddress, fetchAddressFromCoords } from '../../context/LocationContext';
 
 const MIN_QUERY_LENGTH = 3;
 const SEARCH_DEBOUNCE_MS = 400;
@@ -8,9 +8,14 @@ const SEARCH_DEBOUNCE_MS = 400;
 /**
  * "Set Location" popup: type a place (with suggestions) and press Set, or use
  * the device GPS. Both results are saved separately (see LocationContext).
+ *
+ * With `onSelect`, the picked place is handed back as `{ lat, lng, address }`
+ * instead of becoming the app-wide location (e.g. a checkout delivery pin).
  */
-const LocationPickerModal = ({ open, onClose }) => {
+const LocationPickerModal = ({ open, onClose, onSelect, initialPlace, title = 'Set Location' }) => {
   const { manualLocation, loading, getCurrentLocation, setManualLocation } = useLocation();
+  const [detecting, setDetecting] = useState(false);
+  const startPlace = onSelect ? initialPlace : manualLocation;
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState(null);
   const [suggestions, setSuggestions] = useState([]);
@@ -22,8 +27,8 @@ const LocationPickerModal = ({ open, onClose }) => {
   // Start from the last manually entered place so it can be tweaked or re-set.
   useEffect(() => {
     if (!open) return undefined;
-    setQuery(manualLocation?.address || '');
-    setSelected(manualLocation ? { ...manualLocation } : null);
+    setQuery(startPlace?.address || '');
+    setSelected(startPlace ? { ...startPlace } : null);
     setSuggestions([]);
     setShowSuggestions(false);
     setError(null);
@@ -73,8 +78,29 @@ const LocationPickerModal = ({ open, onClose }) => {
   };
 
   const handleDetect = () => {
-    getCurrentLocation();
-    onClose();
+    if (!onSelect) {
+      getCurrentLocation();
+      onClose();
+      return;
+    }
+    if (!navigator.geolocation) {
+      setError('Location is not supported on this device');
+      return;
+    }
+    setDetecting(true);
+    navigator.geolocation.getCurrentPosition(
+      async ({ coords }) => {
+        const address = await fetchAddressFromCoords(coords.latitude, coords.longitude);
+        setDetecting(false);
+        onSelect({ lat: coords.latitude, lng: coords.longitude, address: address || 'Current location' });
+        onClose();
+      },
+      () => {
+        setDetecting(false);
+        setError('Could not detect your location — search for it instead');
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
   };
 
   // Use the picked suggestion, otherwise geocode whatever was typed.
@@ -100,7 +126,8 @@ const LocationPickerModal = ({ open, onClose }) => {
       setError('Location not found — try a nearby area or city');
       return;
     }
-    setManualLocation(place.lat, place.lng, place.address);
+    if (onSelect) onSelect({ lat: place.lat, lng: place.lng, address: place.address });
+    else setManualLocation(place.lat, place.lng, place.address);
     onClose();
   };
 
@@ -115,7 +142,7 @@ const LocationPickerModal = ({ open, onClose }) => {
         className="relative w-full max-w-md bg-white rounded-xl shadow-2xl px-6 sm:px-8 pt-7 pb-7"
       >
         <h2 id="location-picker-title" className="text-2xl font-semibold text-primary-700 text-center">
-          Set Location
+          {title}
         </h2>
 
         <div className="relative mt-6">
@@ -160,11 +187,11 @@ const LocationPickerModal = ({ open, onClose }) => {
         <button
           type="button"
           onClick={handleDetect}
-          disabled={loading}
+          disabled={loading || detecting}
           className="w-full flex items-center justify-center gap-2 py-4 rounded-md border border-primary-300 text-primary-700 text-base font-medium hover:bg-primary-50 transition-colors disabled:opacity-60"
         >
           <ViewfinderCircleIcon className="h-5 w-5" />
-          {loading ? 'Detecting…' : 'Use Current Location'}
+          {loading || detecting ? 'Detecting…' : 'Use Current Location'}
         </button>
 
         <div className="grid grid-cols-2 gap-5 mt-7">

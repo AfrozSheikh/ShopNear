@@ -151,6 +151,26 @@ export const createShopValidation = [
     .withMessage('Invalid longitude'),
 ];
 
+// Delivery settings a shop owner can change. Used on create and update.
+export const shopDeliveryValidation = [
+  body('isDeliveryAvailable')
+    .optional({ checkFalsy: true })
+    .isBoolean()
+    .withMessage('Delivery availability must be true or false'),
+  body('deliveryRadius')
+    .optional({ checkFalsy: true })
+    .isFloat({ min: 0, max: 50 })
+    .withMessage('Delivery radius must be between 0 and 50 km'),
+  body('deliveryCharge')
+    .optional({ checkFalsy: true })
+    .isFloat({ min: 0 })
+    .withMessage('Delivery charge cannot be negative'),
+  body('minOrderAmount')
+    .optional({ checkFalsy: true })
+    .isFloat({ min: 0 })
+    .withMessage('Minimum order amount cannot be negative'),
+];
+
 // Service validations
 export const createServiceValidation = [
   body('name')

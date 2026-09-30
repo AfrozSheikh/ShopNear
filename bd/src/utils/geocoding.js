@@ -32,6 +32,16 @@ export const getCoordinatesFromAddress = async (address) => {
   }
 };
 
+// A `{lat, lng}` pin, or undefined unless it is a real coordinate pair.
+export const parseLatLng = (pin) => {
+  if (!pin) return undefined;
+  const lat = Number(pin.lat);
+  const lng = Number(pin.lng);
+  const valid = Number.isFinite(lat) && Number.isFinite(lng)
+    && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && !(lat === 0 && lng === 0);
+  return valid ? { lat, lng } : undefined;
+};
+
 export const calculateDistance = (lat1, lon1, lat2, lon2) => {
   const R = 6371; // Radius of the earth in km
   const dLat = deg2rad(lat2 - lat1);

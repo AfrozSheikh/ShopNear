@@ -91,3 +91,23 @@ export const formatExpectedDelivery = (value) => {
   if (dayDiff === 1) return `Tomorrow, ${time}`;
   return `${date.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}, ${time}`;
 };
+
+// The image snapshotted on the order line, or the product's own image when the
+// line has none (uploaded images aren't copied onto orders).
+export const getOrderItemImage = (item) => {
+  if (item?.image) return item.image;
+  const images = typeof item?.product === 'object' ? item.product?.images : null;
+  if (!images?.length) return null;
+  return (images.find((image) => image.isPrimary) || images[0])?.url || null;
+};
+
+// Brand, category and description for an order line: the order's snapshot
+// first, falling back to the populated product.
+export const getOrderItemDetails = (item) => {
+  const product = typeof item?.product === 'object' ? item.product : null;
+  return {
+    brand: item?.brand || product?.brand || '',
+    category: product?.category || '',
+    description: item?.description || product?.description || '',
+  };
+};

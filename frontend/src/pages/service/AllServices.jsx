@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef, useMemo, useCallback } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import DemoBadge from '../../components/demo/DemoBadge';
 import SmartImage from '../../components/ui/SmartImage';
 import { StaticPageSeo } from '../../components/seo/Seo';
@@ -443,7 +443,7 @@ const HorizontalServiceRow = ({ services, loading = false, navigate }) => {
 };
 
 /* ─── Category Section ──────────────────────────────────────── */
-const CategorySection = ({ group, services, navigate }) => {
+const CategorySection = ({ group, services, navigate, showViewAll = true }) => {
   const Icon   = group.Icon;
   const color  = group.bg;
   const ref    = useRef(null);
@@ -469,9 +469,11 @@ const CategorySection = ({ group, services, navigate }) => {
               <p className="text-[11px] text-secondary-400 mt-0.5">{services.length} {services.length === 1 ? 'service' : 'services'} nearby</p>
             </div>
           </div>
-          <Link to={`/search?q=${group.label}`} className="inline-flex items-center gap-1 text-sm text-primary-600 font-semibold hover:text-primary-700 group/link">
-            View All <ArrowRightIcon className="h-3.5 w-3.5 group-hover/link:translate-x-0.5 transition-transform" />
-          </Link>
+          {showViewAll && (
+            <Link to={`/services?category=${encodeURIComponent(group.value)}`} className="inline-flex items-center gap-1 text-sm text-primary-600 font-semibold hover:text-primary-700 group/link">
+              View All <ArrowRightIcon className="h-3.5 w-3.5 group-hover/link:translate-x-0.5 transition-transform" />
+            </Link>
+          )}
         </div>
         <HorizontalServiceRow services={services} navigate={navigate} />
       </div>
@@ -486,6 +488,16 @@ const AllServices = () => {
   const { location, getCurrentLocation } = useLocation();
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  // The chosen category lives in the URL (?category=salon) so it can be linked.
+  const activeCategory = searchParams.get('category') || '';
+
+  const selectCategory = (value) => {
+    const next = new URLSearchParams(searchParams);
+    if (value && value !== activeCategory) next.set('category', value);
+    else next.delete('category');
+    setSearchParams(next, { replace: true });
+  };
 
   const [allServices, setAllServices] = useState([]);
   const [nearbyShops, setNearbyShops] = useState([]);
@@ -593,16 +605,11 @@ const AllServices = () => {
     });
   }, [searchedServices, location, searchRadius]);
 
-  const bannerServices = useMemo(
-    () => filteredServices.filter((s) => s.images?.length > 0).slice(0, 8),
-    [filteredServices]
-  );
-
   const categoryGroups = useMemo(() => {
     const inPill = (s, value) => s.category === value || s.categoryDetails?.slug === value;
     const groups = CAT_PILLS.map((pill) => ({
       ...pill,
-      services: filteredServices.filter((s) => inPill(s, pill.value)).slice(0, 14),
+      services: filteredServices.filter((s) => inPill(s, pill.value)),
     }));
     // Real services whose category isn't one of the styled pills still get listed.
     const ungrouped = filteredServices.filter((s) => !CAT_PILLS.some((p) => inPill(s, p.value)));
@@ -614,11 +621,26 @@ const AllServices = () => {
         Icon: other.Icon,
         bg: other.bgBadge,
         text: other.text,
-        services: ungrouped.slice(0, 14),
+        services: ungrouped,
       });
     }
     return groups.filter((g) => g.services.length >= 1);
   }, [filteredServices]);
+
+  // With a category chosen, only that category is shown, in full.
+  const visibleGroups = useMemo(
+    () => (activeCategory
+      ? categoryGroups.filter((g) => g.value === activeCategory)
+      : categoryGroups.map((g) => ({ ...g, services: g.services.slice(0, 14) }))),
+    [categoryGroups, activeCategory]
+  );
+
+  const bannerServices = useMemo(
+    () => visibleGroups.flatMap((g) => g.services).filter((s) => s.images?.length > 0).slice(0, 8),
+    [visibleGroups]
+  );
+  const activeCategoryLabel = CAT_PILLS.find((p) => p.value === activeCategory)?.label
+    || (activeCategory === 'other' ? 'Other Services' : activeCategory.replace(/[_-]+/g, ' '));
 
   return (
     <>
@@ -686,7 +708,7 @@ const AllServices = () => {
                     <WrenchScrewdriverIcon className="h-3.5 w-3.5" /> Services
                   </span>
                   <h2 className="text-2xl font-extrabold text-secondary-900">Browse Services by Category</h2>
-                  <p className="text-secondary-400 text-sm mt-0.5">Click a category to jump or search for specific items</p>
+                  <p className="text-secondary-400 text-sm mt-0.5">Pick a category to see only its services, or search for specific items</p>
                 </div>
                 
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
@@ -717,16 +739,27 @@ const AllServices = () => {
             ) : categoryGroups.length > 0 ? (
               <Reveal delay={0.05}>
                 <div className="flex gap-2 overflow-x-auto pb-2" style={{ scrollbarWidth: 'none' }}>
+                  <button
+                    onClick={() => selectCategory('')}
+                    aria-pressed={!activeCategory}
+                    className={`flex-shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-full text-[13px] font-semibold border transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 ${
+                      !activeCategory ? 'bg-secondary-900 text-white border-secondary-900' : 'bg-white text-secondary-700 border-secondary-200'
+                    }`}
+                  >
+                    All
+                  </button>
                   {categoryGroups.map((group) => {
                     const Icon = group.Icon;
                     const color = group.bg;
+                    const isActive = group.value === activeCategory;
                     return (
                       <button
                         key={group.value}
-                        onClick={() => {
-                          document.getElementById(`cat-${group.value}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                        }}
-                        className={`flex-shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-full text-[13px] font-semibold border transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 ${color}`}
+                        onClick={() => selectCategory(group.value)}
+                        aria-pressed={isActive}
+                        className={`flex-shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-full text-[13px] font-semibold border transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 ${color} ${
+                          isActive ? 'ring-2 ring-offset-1 ring-primary-500' : ''
+                        }`}
                       >
                         <Icon size={13} />
                         {group.label}
@@ -777,9 +810,31 @@ const AllServices = () => {
       )}
 
       {/* ══ CATEGORY SECTIONS ══ */}
+      {!loading && activeCategory && filteredServices.length > 0 && visibleGroups.length === 0 && (
+        <section className="py-10 container-custom">
+          <div className="max-w-sm mx-auto text-center">
+            <h2 className="text-xl font-extrabold text-secondary-900 mb-2">No {activeCategoryLabel} services found</h2>
+            <p className="text-secondary-500 text-sm mb-6">
+              {location ? `Nothing in this category within ${searchRadius} km.` : 'Nothing in this category right now.'}
+            </p>
+            <button
+              onClick={() => selectCategory('')}
+              className="inline-flex items-center gap-2 px-6 py-2.5 bg-primary-600 text-white rounded-xl font-semibold text-sm hover:bg-primary-700 transition-colors"
+            >
+              Show all categories
+            </button>
+          </div>
+        </section>
+      )}
       <div className="pb-16">
-        {categoryGroups.map((group) => (
-          <CategorySection key={group.value} group={group} services={group.services} navigate={navigate} />
+        {visibleGroups.map((group) => (
+          <CategorySection
+            key={group.value}
+            group={group}
+            services={group.services}
+            navigate={navigate}
+            showViewAll={!activeCategory}
+          />
         ))}
       </div>
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { isDemoItem, showDemoNotice } from '../../demo/demoNotice';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -41,6 +41,11 @@ const Spinner = () => (
 
 const EMPTY_ADDRESS ={ street: '', city: '', state: '', pincode: '' };
 
+// How often an open time picker re-checks which slots other customers took.
+const SLOT_REFRESH_MS = 15000;
+
+const isSlotOpen = (slot) => slot.available !== false;
+
 // Handles both /book/:shopId/:serviceId (shop-linked) and /book/service/:serviceId
 // (standalone provider). A shop-linked service reached through the standalone
 // route still books against its shop.
@@ -66,6 +71,12 @@ const BookingFlow = () => {
   const [address, setAddress] = useState(EMPTY_ADDRESS);
 
   const shopId = routeShopId || service?.shop?._id || null;
+
+  // Read by the background slot refresh, which outlives any single render.
+  const selectedSlotRef = useRef(null);
+  selectedSlotRef.current = selectedSlot;
+  const stepRef = useRef(step);
+  stepRef.current = step;
   const loginReturn = routeShopId ? `/book/${routeShopId}/${serviceId}` : `/book/service/${serviceId}`;
 
   useEffect(() => {
@@ -107,6 +118,39 @@ const BookingFlow = () => {
       setSlotsLoading(false);
     }
   };
+
+  // Quiet re-check while the customer is choosing: slots others just booked
+  // turn red, and a chosen slot that was taken is dropped.
+  const refreshSlots = async (date) => {
+    try {
+      const res = await servicesApi.getAvailableSlots(shopId, serviceId, date);
+      const fresh = res.data.slots || [];
+      setSlots(fresh);
+      const chosen = selectedSlotRef.current;
+      if (chosen && !fresh.some((slot) => slot.start === chosen.start && isSlotOpen(slot))) {
+        setSelectedSlot(null);
+        toast.error(`${chosen.start} was just booked by someone else. Please pick another time.`);
+        if (stepRef.current === 2) setStep(1);
+      }
+    } catch {
+      // Keep what is on screen; the next refresh or the booking itself will catch up.
+    }
+  };
+
+  useEffect(() => {
+    if (!selectedDate || (step !== 1 && step !== 2)) return undefined;
+    if (step === 2) refreshSlots(selectedDate);
+    const timer = setInterval(() => refreshSlots(selectedDate), SLOT_REFRESH_MS);
+    const onVisible = () => { if (document.visibilityState === 'visible') refreshSlots(selectedDate); };
+    window.addEventListener('focus', onVisible);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('focus', onVisible);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, selectedDate, shopId, serviceId]);
 
   // Warm up the lazy My Bookings chunk while the customer reads the confirmation.
   useEffect(() => {
@@ -221,7 +265,9 @@ const BookingFlow = () => {
             </div>
             <div className="flex justify-between">
               <span className="text-secondary-500">Time</span>
-              <span className="font-medium">{selectedSlot?.start} – {selectedSlot?.end}</span>
+              <span className="font-medium">
+                {confirmed.scheduledTime || selectedSlot?.start} – {confirmed.endTime || selectedSlot?.end}
+              </span>
             </div>
             <div className="flex justify-between border-t border-secondary-100 pt-2">
               <span className="font-semibold text-secondary-800">Total</span>
@@ -356,21 +402,47 @@ const BookingFlow = () => {
                   <button onClick={() => setStep(0)} className="mt-3 text-primary-600 text-sm hover:underline">Choose another date</button>
                 </div>
               ) : (
-                <div className="grid grid-cols-3 gap-2 max-h-64 overflow-y-auto pr-1">
-                  {slots.map((slot) => (
-                    <button
-                      key={slot.start}
-                      onClick={() => setSelectedSlot(slot)}
-                      className={`py-3 px-2 rounded-xl text-sm font-medium border-2 transition-all ${
-                        selectedSlot?.start === slot.start
-                          ? 'border-primary-500 bg-primary-50 text-primary-700'
-                          : 'border-secondary-200 text-secondary-700 hover:border-primary-300'
-                      }`}
-                    >
-                      {slot.start}
-                    </button>
-                  ))}
-                </div>
+                <>
+                  <div className="flex flex-wrap items-center gap-4 mb-3 text-xs text-secondary-500">
+                    <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded border-2 border-secondary-200" /> Available</span>
+                    <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded border-2 border-primary-500 bg-primary-50" /> Selected</span>
+                    <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded border-2 border-red-300 bg-red-50" /> Booked</span>
+                  </div>
+                  {!slots.some(isSlotOpen) && (
+                    <p className="mb-3 rounded-xl bg-red-50 px-3 py-2 text-sm font-medium text-red-600">
+                      All slots are booked for this date.{' '}
+                      <button onClick={() => setStep(0)} className="underline">Choose another date</button>
+                    </p>
+                  )}
+                  <div className="grid grid-cols-3 gap-2 max-h-64 overflow-y-auto pr-1">
+                    {slots.map((slot) => {
+                      const open = isSlotOpen(slot);
+                      return (
+                        <button
+                          key={slot.start}
+                          type="button"
+                          disabled={!open}
+                          onClick={() => open && setSelectedSlot(slot)}
+                          aria-label={open ? `${slot.start} available` : `${slot.start} already booked`}
+                          className={`py-2 px-2 rounded-xl text-sm font-medium border-2 transition-all ${
+                            !open
+                              ? 'border-red-300 bg-red-50 text-red-600 cursor-not-allowed'
+                              : selectedSlot?.start === slot.start
+                                ? 'border-primary-500 bg-primary-50 text-primary-700'
+                                : 'border-secondary-200 text-secondary-700 hover:border-primary-300'
+                          }`}
+                        >
+                          <span className={!open ? 'line-through' : ''}>{slot.start}</span>
+                          {!open && (
+                            <span className="block text-[10px] font-semibold uppercase tracking-wide">
+                              {slot.reason === 'full' ? 'Full' : 'Booked'}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </>
               )}
               <div className="flex gap-3 mt-6">
                 <button onClick={() => setStep(0)} className="flex-1 py-3 border border-secondary-300 rounded-xl text-secondary-700 hover:bg-secondary-50 font-medium">

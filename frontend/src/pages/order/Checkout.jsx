@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -37,7 +37,11 @@ import toast from 'react-hot-toast';
 import { getShopImage, resolveImageUrl } from '../../utils/imageUrl';
 import { formatVariants, variantsToSelection } from '../../utils/productOptions';
 import ItemVariants from '../../components/order/ItemVariants';
+<<<<<<< HEAD
 import SmartImage from '../../components/ui/SmartImage';
+=======
+import LocationPickerModal from '../../components/location/LocationPickerModal';
+>>>>>>> 53b7c42bc335231d2812b89e82f85cebb05f1d01
 
 const Checkout = () => {
   const navigate = useNavigate();
@@ -70,6 +74,10 @@ const Checkout = () => {
   const [fulfillmentType, setFulfillmentType] = useState(FULFILLMENT_TYPE.DELIVERY);
   const [deliveryCharge, setDeliveryCharge] = useState(0);
   const [deliveryAvailable, setDeliveryAvailable] = useState(true);
+  const [deliveryDistance, setDeliveryDistance] = useState(null);
+  // A pin the customer placed for this address; cleared when the address changes.
+  const [pickedPin, setPickedPin] = useState(null);
+  const [pinPickerOpen, setPinPickerOpen] = useState(false);
   const payableTotal = cart.total + (fulfillmentType === FULFILLMENT_TYPE.PICKUP ? 0 : deliveryCharge);
   const canUsePayLater =
     creditAccount?.status === CREDIT_ACCOUNT_STATUS.APPROVED &&
@@ -98,15 +106,32 @@ const Checkout = () => {
     loadRazorpayScript();
   }, [cart.shopId]);
 
+  // Where the delivery radius is measured from: the pin the customer placed,
+  // else the saved address's own pin, else their current location.
+  const selectedSavedAddress = !useNewAddress
+    ? savedAddresses.find((addr) => addr._id === selectedAddressId)
+    : null;
+  const deliveryPin = useMemo(() => {
+    if (pickedPin) return { ...pickedPin, source: 'picked' };
+    const saved = selectedSavedAddress?.location;
+    if (saved?.lat != null && saved?.lng != null) {
+      return { lat: saved.lat, lng: saved.lng, address: 'Saved pin for this address', source: 'saved' };
+    }
+    if (userLocation?.lat && userLocation?.lng) {
+      return { lat: userLocation.lat, lng: userLocation.lng, address: userLocation.address, source: 'current' };
+    }
+    return null;
+  }, [pickedPin, selectedSavedAddress, userLocation]);
+
   useEffect(() => {
-    if (shop && userLocation && fulfillmentType === FULFILLMENT_TYPE.DELIVERY) {
+    if (shop && fulfillmentType === FULFILLMENT_TYPE.DELIVERY) {
       checkDeliveryAvailability();
     }
     if (fulfillmentType === FULFILLMENT_TYPE.PICKUP) {
       setDeliveryAvailable(true);
       setDeliveryCharge(0);
     }
-  }, [shop, userLocation, deliveryAddress, fulfillmentType]);
+  }, [shop, deliveryPin?.lat, deliveryPin?.lng, fulfillmentType]);
 
   useEffect(() => {
     if (paymentMethod === PAYMENT_METHODS.PAY_LATER && !canUsePayLater) {
@@ -163,6 +188,7 @@ const Checkout = () => {
   };
 
   const handleSelectAddress = (address) => {
+    setPickedPin(null);
     setSelectedAddressId(address._id);
     setDeliveryAddress({
       street: address.street,
@@ -175,6 +201,7 @@ const Checkout = () => {
   };
 
   const handleUseNewAddress = () => {
+    setPickedPin(null);
     setSelectedAddressId(null);
     setUseNewAddress(true);
     setDeliveryAddress({ street: '', area: '', city: '', state: '', pincode: '' });
@@ -183,20 +210,24 @@ const Checkout = () => {
   const checkDeliveryAvailability = () => {
     if (!shop.isDeliveryAvailable) {
       setDeliveryAvailable(false);
+      setDeliveryDistance(null);
       return;
     }
 
-    // Use user's current location vs shop's coordinates to calculate real distance
+    // Distance from the delivery pin to the shop. The server repeats this check
+    // (geocoding the address when there is no pin), so this is only a preview.
     const shopLat = shop.location?.coordinates?.[1];
     const shopLng = shop.location?.coordinates?.[0];
 
-    if (userLocation?.lat && userLocation?.lng && shopLat && shopLng) {
-      const distance = calculateDistance(userLocation.lat, userLocation.lng, shopLat, shopLng);
+    if (deliveryPin && shopLat && shopLng) {
+      const distance = calculateDistance(deliveryPin.lat, deliveryPin.lng, shopLat, shopLng);
       const withinRadius = distance <= shop.deliveryRadius;
+      setDeliveryDistance(distance);
       setDeliveryAvailable(withinRadius);
       setDeliveryCharge(withinRadius ? (shop.deliveryCharge || 0) : 0);
     } else {
-      // Location unavailable — assume delivery available, use shop's charge
+      // No pin yet — the server locates the address when the order is placed.
+      setDeliveryDistance(null);
       setDeliveryAvailable(true);
       setDeliveryCharge(shop.deliveryCharge || 0);
     }
@@ -359,6 +390,7 @@ const Checkout = () => {
           await authApi.addAddress({
             label: 'Home',
             ...deliveryAddress,
+            ...(deliveryPin ? { location: { lat: deliveryPin.lat, lng: deliveryPin.lng } } : {}),
             isDefault: savedAddresses.length === 0,
           });
         } catch (err) {
@@ -382,10 +414,9 @@ const Checkout = () => {
         deliveryDetails: fulfillmentType === FULFILLMENT_TYPE.DELIVERY ? {
           address: {
             ...deliveryAddress,
-            // The customer's current map pin, so the shop can navigate to them.
-            ...(userLocation?.lat && userLocation?.lng
-              ? { location: { lat: userLocation.lat, lng: userLocation.lng } }
-              : {}),
+            // The delivery pin: checked against the shop's delivery radius, and
+            // lets the shop navigate to the customer.
+            ...(deliveryPin ? { location: { lat: deliveryPin.lat, lng: deliveryPin.lng } } : {}),
           },
           contactNumber,
           instructions: data.instructions,
@@ -736,6 +767,52 @@ const Checkout = () => {
                     </label>
                   </div>
                 )}
+
+                {/* Delivery pin — what the shop's delivery radius is measured from */}
+                <div className={`mt-4 flex items-start gap-3 rounded-lg border p-3 sm:p-4 ${
+                  deliveryAvailable ? 'border-secondary-200 bg-secondary-50' : 'border-red-200 bg-red-50'
+                }`}>
+                  <MapPinIcon className={`mt-0.5 h-5 w-5 shrink-0 ${deliveryAvailable ? 'text-primary-600' : 'text-red-600'}`} />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-secondary-800">Delivery pin</p>
+                    {deliveryPin ? (
+                      <>
+                        <p className="text-sm text-secondary-600 line-clamp-2">
+                          {deliveryPin.source === 'current' ? 'Your current location' : deliveryPin.address || 'Pinned location'}
+                          {deliveryDistance != null && ` · ${deliveryDistance.toFixed(1)} km from ${shop?.name || 'the shop'}`}
+                        </p>
+                        {deliveryPin.source === 'current' && (
+                          <p className="mt-0.5 text-xs text-secondary-500">Delivering somewhere else? Set the pin at that address.</p>
+                        )}
+                      </>
+                    ) : (
+                      <p className="text-sm text-secondary-600">
+                        No pin set. We&apos;ll locate the address above when you place the order.
+                      </p>
+                    )}
+                    {shop?.isDeliveryAvailable && (
+                      <p className={`mt-1 text-xs font-medium ${deliveryAvailable ? 'text-secondary-500' : 'text-red-600'}`}>
+                        {deliveryAvailable
+                          ? `${shop.name} delivers within ${shop.deliveryRadius} km`
+                          : `Outside the delivery area. ${shop.name} delivers within ${shop.deliveryRadius} km. Choose pickup or a different address.`}
+                      </p>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setPinPickerOpen(true)}
+                    className="shrink-0 text-sm font-semibold text-primary-600 hover:text-primary-700"
+                  >
+                    {deliveryPin ? 'Change pin' : 'Set pin'}
+                  </button>
+                </div>
+                <LocationPickerModal
+                  open={pinPickerOpen}
+                  onClose={() => setPinPickerOpen(false)}
+                  onSelect={setPickedPin}
+                  initialPlace={pickedPin}
+                  title="Set Delivery Pin"
+                />
               </motion.div>
               )}
 
@@ -959,9 +1036,13 @@ const Checkout = () => {
                     <TruckIcon className="h-4 w-4 mr-2" />
                     {shop.isDeliveryAvailable ? (
                       deliveryAvailable ? (
-                        <span className="text-green-600">Delivery available to your location</span>
+                        <span className="text-green-600">
+                          Delivery available{deliveryDistance != null ? ` (${deliveryDistance.toFixed(1)} km away)` : ''}
+                        </span>
                       ) : (
-                        <span className="text-red-600">Delivery not available to your location</span>
+                        <span className="text-red-600">
+                          Outside delivery area (delivers within {shop.deliveryRadius} km)
+                        </span>
                       )
                     ) : (
                       <span>Pickup only</span>
@@ -1012,7 +1093,7 @@ const Checkout = () => {
 
               {!deliveryAvailable && (
                 <p className="text-xs text-center text-red-600">
-                  Delivery not available to your location. Try pickup or change address.
+                  Your delivery pin is outside this shop&apos;s {shop?.deliveryRadius} km delivery area. Choose pickup or change the address or pin.
                 </p>
               )}
             </div>

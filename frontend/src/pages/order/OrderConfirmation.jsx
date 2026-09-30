@@ -9,6 +9,8 @@ import { ORDER_STATUS_COLORS, PAYMENT_STATUS_COLORS } from '../../utils/constant
 import { getOrderStatusLabel, getPaymentMethodLabel, getPaymentStatusLabel } from '../../utils/orderLedger';
 import { resolveImageUrl } from '../../utils/imageUrl';
 import ItemVariants from '../../components/order/ItemVariants';
+import OrderItemDetails from '../../components/order/OrderItemDetails';
+import { getOrderItemImage } from '../../utils/productOptions';
 import DeliveryDestination from '../../components/order/DeliveryDestination';
 import DeliveryEstimate from '../../components/order/DeliveryEstimate';
 import SmartImage from '../../components/ui/SmartImage';
@@ -133,14 +135,20 @@ const OrderConfirmation = () => {
             <ul className="mt-3 divide-y divide-secondary-100">
               {order.items.map((item, index) => (
                 <li key={`${order._id}-${index}`} className="flex gap-3 py-3 first:pt-0 last:pb-0">
+<<<<<<< HEAD
                   <SmartImage
                     src={resolveImageUrl(item.image)}
+=======
+                  <img
+                    src={resolveImageUrl(getOrderItemImage(item))}
+>>>>>>> 53b7c42bc335231d2812b89e82f85cebb05f1d01
                     alt={item.name}
                     className="h-14 w-14 shrink-0 rounded-xl border border-secondary-100"
                     backdrop={false}
                   />
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold text-secondary-900">{item.name}</p>
+                    <OrderItemDetails item={item} className="mt-0.5" />
                     <ItemVariants variants={item.variants} layout="rows" className="mt-1" />
                     <p className="mt-1 text-sm text-secondary-500">
                       {formatCurrency(item.price)} × {item.quantity}
