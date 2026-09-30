@@ -37,11 +37,7 @@ import toast from 'react-hot-toast';
 import { getShopImage, resolveImageUrl } from '../../utils/imageUrl';
 import { formatVariants, variantsToSelection } from '../../utils/productOptions';
 import ItemVariants from '../../components/order/ItemVariants';
-<<<<<<< HEAD
 import SmartImage from '../../components/ui/SmartImage';
-=======
-import LocationPickerModal from '../../components/location/LocationPickerModal';
->>>>>>> 53b7c42bc335231d2812b89e82f85cebb05f1d01
 
 const Checkout = () => {
   const navigate = useNavigate();

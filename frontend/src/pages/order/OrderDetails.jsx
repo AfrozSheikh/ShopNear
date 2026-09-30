@@ -24,13 +24,8 @@ import DeliveryEstimateEditor from '../../components/order/DeliveryEstimateEdito
 import ItemVariants from '../../components/order/ItemVariants';
 import OrderStatusTracker from '../../components/order/OrderStatusTracker';
 import { useCustomerOrderUpdates } from '../../hooks/useCustomerOrderUpdates';
-<<<<<<< HEAD
 import { variantsToSelection } from '../../utils/productOptions';
 import SmartImage from '../../components/ui/SmartImage';
-=======
-import { getOrderItemImage, variantsToSelection } from '../../utils/productOptions';
-import OrderItemDetails from '../../components/order/OrderItemDetails';
->>>>>>> 53b7c42bc335231d2812b89e82f85cebb05f1d01
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
 
@@ -330,13 +325,8 @@ const OrderDetails = () => {
                   return (
                     <div key={`${order._id}-${index}`} className="flex items-start justify-between gap-4 rounded-2xl border border-secondary-100 px-4 py-4">
                       <div className="flex min-w-0 items-start gap-4">
-<<<<<<< HEAD
                         <SmartImage
                           src={getImageUrl(getItemImage(item))}
-=======
-                        <img
-                          src={getImageUrl(getOrderItemImage(item))}
->>>>>>> 53b7c42bc335231d2812b89e82f85cebb05f1d01
                           alt={item.name}
                           className="h-16 w-16 shrink-0 rounded-xl"
                           backdrop={false}
@@ -611,13 +601,8 @@ const MobileOrderTracking = ({
         <ul className="mt-3 divide-y divide-secondary-100">
           {order.items?.map((item, index) => (
             <li key={`${order._id}-m-${index}`} className="flex gap-3 py-3 first:pt-0 last:pb-0">
-<<<<<<< HEAD
               <SmartImage
                 src={getImageUrl(getItemImage(item))}
-=======
-              <img
-                src={getImageUrl(getOrderItemImage(item))}
->>>>>>> 53b7c42bc335231d2812b89e82f85cebb05f1d01
                 alt={item.name}
                 className="h-14 w-14 shrink-0 rounded-xl"
                 backdrop={false}
