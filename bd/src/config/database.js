@@ -48,6 +48,19 @@ const connectDB = async () => {
       console.warn('⚠️ Shop gstNumber migration skipped:', migrationError.message);
     }
 
+    // Adds the clothing catalog in scripts/data/clothing-products/ to the master
+    // catalog. Each product is seeded once (tracked in catalog_seed_history), so
+    // deploying a new product in that folder is enough to publish it. Never fatal.
+    // SEED_CLOTHING_CATALOG=false turns it off.
+    if (process.env.NODE_ENV !== 'test' && process.env.SEED_CLOTHING_CATALOG !== 'false') {
+      try {
+        const { seedClothingCatalog } = await import('../seeds/clothingCatalog.js');
+        await seedClothingCatalog();
+      } catch (seedError) {
+        console.warn('⚠️ Clothing catalog seed skipped:', seedError.message);
+      }
+    }
+
     // Handle connection events
     mongoose.connection.on('error', (err) => {
       console.error('MongoDB connection error:', err);

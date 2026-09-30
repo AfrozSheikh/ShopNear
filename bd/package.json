@@ -23,6 +23,7 @@
     "seed-electronics-catalog": "node scripts/seedElectronicsCatalog.js",
     "add-electronics-images": "node scripts/addElectronicsImages.js",
     "seed-catalogue-products": "node scripts/seedCatalogueProducts.js",
+    "seed-clothing-catalog": "node scripts/seedClothingCatalog.js",
     "audit-catalogue-images": "node scripts/auditCatalogueImages.js",
     "reconcile-razorpay": "node scripts/reconcile-razorpay-orders.js",
     "import:catalogues": "node scripts/catalogueImport/index.js"
