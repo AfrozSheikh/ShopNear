@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { motion, AnimatePresence } from 'framer-motion';
 import { PageHeader } from '../../components/ui/Page';
+import SmartImage from '../../components/ui/SmartImage';
+import { PLACEHOLDERS } from '../../utils/imageUrl';
 import {
   BuildingStorefrontIcon,
   MapPinIcon,
@@ -688,13 +690,13 @@ const CreateShop = () => {
                                  className="relative group bg-secondary-900 rounded-xl shadow-sm hover:shadow-md transition-all overflow-hidden border border-secondary-200"
                                >
                                  {/* 4:3 aspect ratio container — matches the shop slider */}
-                                 <div className="aspect-[4/3] w-full">
-                                   <img
-                                     src={preview}
-                                     alt={`Shop photo ${index + 1}`}
-                                     className="w-full h-full object-cover"
-                                   />
-                                 </div>
+                                 <SmartImage
+                                   src={preview}
+                                   alt={`Shop photo ${index + 1}`}
+                                   fallback={PLACEHOLDERS.shop}
+                                   background="bg-secondary-900"
+                                   className="aspect-[4/3] w-full"
+                                 />
                                  {index === 0 && (
                                    <span className="absolute top-2 left-2 bg-primary-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-lg shadow">
                                      Cover

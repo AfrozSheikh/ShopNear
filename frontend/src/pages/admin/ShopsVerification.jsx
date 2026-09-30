@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '../../components/ui/Page';
+import SmartImage from '../../components/ui/SmartImage';
 import {
   BuildingStorefrontIcon,
   CheckCircleIcon,
@@ -224,10 +225,12 @@ const ShopsVerification = () => {
                     {/* Shop Info Container */}
                     <div className="flex items-start sm:items-center space-x-6 flex-1">
                       <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-secondary-100 group-hover:border-primary-200 transition-colors flex-shrink-0 shadow-sm relative group/img">
-                        <img
+                        <SmartImage
                           src={getShopImage(shop)}
                           alt={shop.name}
-                          className="w-full h-full object-cover"
+                          fallback={PLACEHOLDERS.shop}
+                          backdrop={false}
+                          className="absolute inset-0"
                         />
                         <div className="absolute inset-0 bg-secondary-900/10 group-hover/img:bg-transparent transition-colors duration-300"></div>
                       </div>
@@ -356,10 +359,12 @@ const ShopsVerification = () => {
                       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                         {selectedShop.images.map((img, idx) => (
                           <div key={idx} className="relative aspect-video group rounded-xl overflow-hidden border-2 border-secondary-100 hover:border-primary-400 transition-colors shadow-sm">
-                             <img
-                               src={img.url}
+                             <SmartImage
+                               src={resolveImageUrl(img.url)}
                                alt={`Proof ${idx + 1}`}
-                               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                               fallback={PLACEHOLDERS.shop}
+                               className="absolute inset-0"
+                               imgClassName="group-hover:scale-105"
                              />
                              <div className="absolute inset-0 bg-gradient-to-t from-secondary-900/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-3 pointer-events-none">
                                <span className="text-xs text-white font-extrabold shadow-sm">Proof #{idx + 1}</span>

@@ -18,6 +18,8 @@ import {
   ClockIcon,
 } from '@heroicons/react/24/outline';
 import { shopsApi } from '../../api/shops';
+import SmartImage from '../../components/ui/SmartImage';
+import { PLACEHOLDERS, resolveImageUrl } from '../../utils/imageUrl';
 import { BUSINESS_CATEGORIES, SHOP_STATUS } from '../../utils/constants';
 import { useLocation } from '../../context/LocationContext';
 import { useAuth } from '../../context/AuthContext';
@@ -743,10 +745,12 @@ const EditShop = () => {
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                       {existingImages.map((image, index) => (
                         <div key={index} className="relative">
-                          <img
-                            src={image.url}
+                          <SmartImage
+                            src={resolveImageUrl(image.url)}
                             alt={`Shop ${index + 1}`}
-                            className="w-full h-24 object-cover rounded-lg"
+                            fallback={PLACEHOLDERS.shop}
+                            backdrop={false}
+                            className="w-full h-24 rounded-lg"
                           />
                           <button
                             type="button"
@@ -794,10 +798,12 @@ const EditShop = () => {
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mt-4">
                     {imagePreviews.map((preview, index) => (
                       <div key={index} className="relative">
-                        <img
+                        <SmartImage
                           src={preview}
                           alt={`Preview ${index + 1}`}
-                          className="w-full h-24 object-cover rounded-lg"
+                          fallback={PLACEHOLDERS.shop}
+                          backdrop={false}
+                          className="w-full h-24 rounded-lg"
                         />
                         <button
                           type="button"

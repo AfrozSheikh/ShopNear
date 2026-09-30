@@ -18,6 +18,7 @@ import { formatCurrency } from '../../utils/helpers';
 import { ORDER_TYPE } from '../../utils/constants';
 import ItemVariants from '../../components/order/ItemVariants';
 import toast from 'react-hot-toast';
+import SmartImage from '../../components/ui/SmartImage';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
 
@@ -137,11 +138,12 @@ const Cart = () => {
           <div key={item.lineId} className="bg-white rounded-2xl p-3 shadow-sm border border-secondary-100">
             <div className="flex gap-3">
               <Link to={`/products/${item.productId}`} className="flex-shrink-0">
-                <img
+                <SmartImage
                   src={getImgUrl(item.image) || `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" fill="#f1f5f9"><rect width="100" height="100"/></svg>')}`}
                   alt={item.name}
-                  className="w-20 h-20 rounded-xl object-cover bg-secondary-50"
-                  onError={(e) => { e.target.style.display = 'none'; }}
+                  className="w-20 h-20 rounded-xl"
+                  background="bg-secondary-50"
+                  backdrop={false}
                 />
               </Link>
               <div className="flex-1 min-w-0 flex flex-col">
@@ -295,11 +297,11 @@ const Cart = () => {
                     <div className="flex items-center gap-4">
                       {/* Image */}
                       <Link to={`/products/${item.productId}`} className="flex-shrink-0">
-                        <img
+                        <SmartImage
                           src={getImgUrl(item.image) || `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" fill="#f1f5f9"><rect width="100" height="100"/></svg>')}`}
                           alt={item.name}
-                          className="w-20 h-20 object-cover rounded-xl border border-secondary-100"
-                          onError={(e) => { e.target.style.display = 'none'; }}
+                          className="w-20 h-20 rounded-xl border border-secondary-100"
+                          backdrop={false}
                         />
                       </Link>
 

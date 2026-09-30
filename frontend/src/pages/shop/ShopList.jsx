@@ -17,6 +17,7 @@ import { useLocation } from '../../context/LocationContext';
 import { useAuth } from '../../context/AuthContext';
 import { BUSINESS_CATEGORIES } from '../../utils/constants';
 import toast from 'react-hot-toast';
+import SmartImage from '../../components/ui/SmartImage';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
 
@@ -401,11 +402,12 @@ const ShopList = () => {
                 >
                   {/* Image */}
                   <div className="relative h-48 overflow-hidden">
-                    <img
+                    <SmartImage
                       src={getImgUrl(shop.images?.[0]?.url)}
                       alt={shop.name}
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                      onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
+                      fallback={PLACEHOLDER}
+                      className="absolute inset-0"
+                      imgClassName="group-hover:scale-110"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
                     {shop.distance && (

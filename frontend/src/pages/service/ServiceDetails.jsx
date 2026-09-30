@@ -24,6 +24,8 @@ import { useCustomerAction } from '../../hooks/useCustomerAction';
 import { useLocation } from '../../context/LocationContext';
 import { calculateDistance } from '../../utils/helpers';
 import toast from 'react-hot-toast';
+import SmartImage from '../../components/ui/SmartImage';
+import { PLACEHOLDERS } from '../../utils/imageUrl';
 import {
   FaScissors, FaWrench, FaShirt, FaBolt, FaDroplet, FaBroom,
   FaBook, FaHeartPulse, FaDumbbell, FaCamera, FaScrewdriverWrench, FaWhatsapp,
@@ -218,11 +220,13 @@ const ServiceDetails = () => {
               animate={{ opacity: 1, x: 0 }}
               className="rounded-2xl overflow-hidden mb-4 shadow-lg bg-primary-50 aspect-[4/3] relative"
             >
-              <img
+              <SmartImage
                 src={img(images[selectedImage]?.url)}
                 alt={service.name}
-                className="w-full h-full object-cover"
-                onError={e => { e.target.src = PLACEHOLDER; }}
+                fallback={PLACEHOLDER}
+                fit="contain"
+                background="bg-primary-50"
+                className="absolute inset-0"
               />
               {!images[selectedImage]?.url && (
                 <div className="absolute inset-0 flex items-center justify-center text-primary-200">
@@ -239,7 +243,7 @@ const ServiceDetails = () => {
                     onClick={() => setSelectedImage(i)}
                     className={`border-2 rounded-xl overflow-hidden transition-all ${selectedImage === i ? 'border-primary-600 shadow-md' : 'border-transparent'}`}
                   >
-                    <img src={img(image.url)} alt="" className="w-full h-20 object-cover" onError={e => { e.target.src = PLACEHOLDER; }} />
+                    <SmartImage src={img(image.url)} alt="" fallback={PLACEHOLDER} backdrop={false} className="w-full h-20" />
                   </button>
                 ))}
               </div>
@@ -419,7 +423,7 @@ const ServiceDetails = () => {
                   <motion.div key={s._id} whileHover={{ y: -3 }} className="bg-white rounded-2xl border border-secondary-100 shadow-sm overflow-hidden hover:shadow-lg transition-all">
                     <div className="h-32 bg-primary-50 relative overflow-hidden flex items-center justify-center">
                       {s.images?.[0]?.url
-                        ? <img src={img(s.images[0].url)} alt={s.name} className="w-full h-full object-cover" onError={e => { e.target.src = PLACEHOLDER; }} />
+                        ? <SmartImage src={img(s.images[0].url)} alt={s.name} fallback={PLACEHOLDER} background="bg-primary-50" className="absolute inset-0" />
                         : <SIcon size={40} className="text-primary-200" />
                       }
                     </div>
@@ -461,11 +465,12 @@ const ProviderCard = ({ shop, owner, distance, contactNumber, contactEmail, disp
 
       {shop ? (
         <Link to={`/shops/${shop._id}`} className="flex items-center gap-4 hover:opacity-80 transition-opacity">
-          <img
+          <SmartImage
             src={shop.images?.[0]?.url ? img(shop.images[0].url) : 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="#e0e7ff"><rect width="64" height="64" rx="12"/><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" font-size="24">🏪</text></svg>')}
             alt={shop.name}
-            className="w-14 h-14 rounded-xl object-cover border border-secondary-100 shrink-0"
-            onError={e => { e.target.src = ''; }}
+            fallback={PLACEHOLDERS.shop}
+            backdrop={false}
+            className="w-14 h-14 rounded-xl border border-secondary-100 shrink-0"
           />
           <div className="flex-1 min-w-0">
             <p className="font-bold text-secondary-900 truncate">{shop.name}</p>

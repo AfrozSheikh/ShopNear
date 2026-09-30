@@ -3,6 +3,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import api from '../../services/api';
 import { PencilIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline';
+import SmartImage from '../../components/ui/SmartImage';
+import { resolveImageUrl } from '../../utils/imageUrl';
 
 function ShopInventory() {
   const [editingProduct, setEditingProduct] = useState(null);
@@ -153,10 +155,11 @@ function ShopInventory() {
                   <div className="flex items-center">
                     {item.images?.[0] && (
                       <div className="flex-shrink-0 h-10 w-10">
-                        <img
-                          className="h-10 w-10 rounded-full object-cover"
-                          src={item.images[0].url}
+                        <SmartImage
+                          className="h-10 w-10 rounded-full"
+                          src={resolveImageUrl(item.images[0].url)}
                           alt=""
+                          backdrop={false}
                         />
                       </div>
                     )}

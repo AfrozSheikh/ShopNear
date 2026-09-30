@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef, useMemo, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import DemoBadge from '../../components/demo/DemoBadge';
+import SmartImage from '../../components/ui/SmartImage';
 import { StaticPageSeo } from '../../components/seo/Seo';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
 import {
@@ -198,12 +199,13 @@ const BannerSlider = ({ shops, navigate }) => {
                 className="w-full h-full rounded-2xl md:rounded-3xl overflow-hidden"
                 style={{ boxShadow: isActive ? '0 32px 80px rgba(0,0,0,0.55), 0 8px 20px rgba(0,0,0,0.3)' : '0 8px 24px rgba(0,0,0,0.2)' }}
               >
-                <img
+                <SmartImage
                   src={getImgUrl(shop.images?.[0]?.url)}
                   alt={shop.name}
-                  className="w-full h-full object-cover"
+                  fallback={PLACEHOLDER}
+                  fit="cover"
+                  className="h-full w-full"
                   style={{ objectPosition: 'center 25%' }}
-                  onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
                 <AnimatePresence>
@@ -288,11 +290,13 @@ const CompactShopCard = ({ shop }) => (
     style={{ width: 200 }}
   >
     <div className="relative h-36 overflow-hidden bg-secondary-100">
-      <img
+      <SmartImage
         src={getImgUrl(shop.images?.[0]?.url)}
         alt={shop.name}
-        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-        onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
+        fallback={PLACEHOLDER}
+        background="bg-secondary-100"
+        className="absolute inset-0"
+        imgClassName="group-hover:scale-105"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
       <DemoBadge item={shop} />

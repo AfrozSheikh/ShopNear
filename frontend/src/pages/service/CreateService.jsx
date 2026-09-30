@@ -16,6 +16,8 @@ import {
   WrenchScrewdriverIcon,
 } from '@heroicons/react/24/outline';
 import { servicesApi } from '../../api/services';
+import SmartImage from '../../components/ui/SmartImage';
+import { PLACEHOLDERS } from '../../utils/imageUrl';
 import { useLocation } from '../../context/LocationContext';
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
@@ -482,7 +484,7 @@ const CreateService = () => {
                             exit={{ opacity: 0, scale: 0.9 }}
                             className="relative group aspect-square rounded-xl overflow-hidden border border-secondary-200"
                           >
-                            <img src={img.preview} alt="" className="w-full h-full object-cover" />
+                            <SmartImage src={img.preview} alt="" fallback={PLACEHOLDERS.service} backdrop={false} className="absolute inset-0" />
                             {i === 0 && <span className="absolute top-1 left-1 bg-primary-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">Cover</span>}
                             <button
                               type="button"

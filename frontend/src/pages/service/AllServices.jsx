@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef, useMemo, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import DemoBadge from '../../components/demo/DemoBadge';
+import SmartImage from '../../components/ui/SmartImage';
 import { StaticPageSeo } from '../../components/seo/Seo';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
 import {
@@ -216,12 +217,14 @@ const BannerSlider = ({ services, navigate }) => {
                 style={{ boxShadow: isActive ? '0 32px 80px rgba(0,0,0,0.55), 0 8px 20px rgba(0,0,0,0.3)' : '0 8px 24px rgba(0,0,0,0.2)' }}
               >
                 {service.images?.[0]?.url ? (
-                  <img
+                  <SmartImage
                     src={getImgUrl(service.images[0].url)}
                     alt={service.name}
-                    className="w-full h-full object-cover"
+                    fallback={PLACEHOLDER}
+                    background="bg-secondary-900"
+                    fit="cover"
+                    className="h-full w-full"
                     style={{ objectPosition: 'center 25%' }}
-                    onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center bg-secondary-950" style={{ color: sMeta.text }}>
@@ -319,11 +322,13 @@ const CompactServiceCard = ({ service }) => {
     >
       <div className="relative h-36 overflow-hidden bg-secondary-50 flex-shrink-0" style={{ backgroundColor: meta.bg }}>
         {service.images?.[0]?.url ? (
-          <img
+          <SmartImage
             src={getImgUrl(service.images[0].url)}
             alt={service.name}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-            onError={(e) => { e.target.onerror = null; }}
+            fallback={PLACEHOLDER}
+            background="bg-transparent"
+            className="absolute inset-0"
+            imgClassName="group-hover:scale-105"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center" style={{ color: meta.text, opacity: 0.35 }}>

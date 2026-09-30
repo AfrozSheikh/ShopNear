@@ -23,7 +23,8 @@ import { useLiveOrderEvents } from '../../hooks/useLiveOrderEvents';
 import DeliveryDestination from '../../components/order/DeliveryDestination';
 import DeliveryEstimateEditor from '../../components/order/DeliveryEstimateEditor';
 import ItemVariants from '../../components/order/ItemVariants';
-import { handleImageError, resolveImageUrl } from '../../utils/imageUrl';
+import { resolveImageUrl } from '../../utils/imageUrl';
+import SmartImage from '../../components/ui/SmartImage';
 
 // Statuses in which the shop can still quote or revise the expected time.
 const ESTIMATE_STATUSES = [
@@ -393,11 +394,11 @@ const ShopOrders = () => {
                   <ul className="space-y-3">
                     {order.items.map((item, itemIndex) => (
                       <li key={`${order._id}-${itemIndex}`} className="flex gap-3 text-sm">
-                        <img
+                        <SmartImage
                           src={resolveImageUrl(item.image)}
                           alt={item.name}
-                          className="h-12 w-12 shrink-0 rounded-lg border border-secondary-100 object-cover"
-                          onError={handleImageError()}
+                          className="h-12 w-12 shrink-0 rounded-lg border border-secondary-100"
+                          backdrop={false}
                         />
                         <div className="min-w-0 flex-1">
                           <p className="font-semibold text-secondary-900">{item.name}</p>

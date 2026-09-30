@@ -17,6 +17,7 @@ import SubcategorySelect from '../../components/catalog/SubcategorySelect';
 import { useAuth } from '../../context/AuthContext';
 import { useDebounce } from '../../hooks/useDebounce';
 import { formatCurrency } from '../../utils/helpers';
+import SmartImage from '../../components/ui/SmartImage';
 import {
   getInventoryBasePrice,
   getInventoryDisplayPrice,
@@ -402,10 +403,11 @@ const InventoryList = () => {
               >
                 <div className="grid gap-5 xl:grid-cols-[1.6fr_0.8fr_0.8fr_0.7fr_auto] xl:items-center">
                   <div className="flex gap-4">
-                    <img
+                    <SmartImage
                       src={getCatalogItemImage(item.masterProduct, item.productVariant)}
                       alt={getCatalogItemName(item.masterProduct, item.productVariant)}
-                      className="h-20 w-20 rounded-2xl border border-secondary-100 object-cover"
+                      className="h-20 w-20 rounded-2xl border border-secondary-100"
+                      backdrop={false}
                     />
                     <div className="min-w-0">
                       <h3 className="text-lg font-bold text-secondary-900">

@@ -40,6 +40,7 @@ import { SHOP_STATUS, BUSINESS_CATEGORIES } from '../../utils/constants';
 import { formatDate, formatCurrency } from '../../utils/helpers';
 import { mapInventoryItemToSnapshotProduct } from '../../utils/catalogInventory';
 import { useShopPendingSummary } from '../../hooks/useShopPendingSummary';
+import SmartImage from '../../components/ui/SmartImage';
 import toast from 'react-hot-toast';
 
 const FRONTEND_BASE_URL = window.location.origin;
@@ -356,22 +357,19 @@ const MyShopDetails = () => {
                 transition={{ delay: 0.15 }}
                 className="bg-white rounded-2xl border border-secondary-100 shadow-sm overflow-hidden"
               >
-                <div className="relative h-72 md:h-96 bg-black">
-                  <div
-                    className="absolute inset-0 bg-cover bg-center blur-2xl scale-125 opacity-50"
-                    style={{ backgroundImage: `url(${getImgUrl(images[selectedImage]?.url)})` }}
-                  />
-                  <div className="absolute inset-0 bg-black/30" />
-                  <img
-                    src={getImgUrl(images[selectedImage]?.url)}
-                    onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
-                    alt={`${shop.name} ${selectedImage + 1}`}
-                    className="relative w-full h-full object-contain z-10 drop-shadow-2xl"
-                  />
+                <SmartImage
+                  src={getImgUrl(images[selectedImage]?.url)}
+                  fallback={PLACEHOLDER}
+                  alt={`${shop.name} ${selectedImage + 1}`}
+                  fit="contain"
+                  background="bg-black"
+                  className="h-72 md:h-96"
+                  imgClassName="drop-shadow-2xl"
+                >
                   <div className="absolute bottom-4 right-4 bg-black/50 text-white px-3 py-1 rounded-full text-xs z-20">
                     {selectedImage + 1} / {images.length}
                   </div>
-                </div>
+                </SmartImage>
                 {images.length > 1 && (
                   <div className="p-4 flex gap-2 overflow-x-auto scrollbar-hide">
                     {images.map((img, idx) => (
@@ -382,11 +380,12 @@ const MyShopDetails = () => {
                           idx === selectedImage ? 'border-primary-500 ring-2 ring-primary-200' : 'border-secondary-200 hover:border-secondary-300'
                         }`}
                       >
-                        <img
+                        <SmartImage
                           src={getImgUrl(img.url)}
                           alt={`Thumbnail ${idx + 1}`}
-                          className="w-full h-full object-cover"
-                          onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
+                          fallback={PLACEHOLDER}
+                          backdrop={false}
+                          className="h-full w-full"
                         />
                       </button>
                     ))}
@@ -492,11 +491,12 @@ const MyShopDetails = () => {
                   {products.slice(0, 8).map((product) => (
                     <div key={product._id} className="group">
                       <div className="aspect-square rounded-xl overflow-hidden bg-secondary-50 border border-secondary-100 mb-2 relative">
-                        <img
+                        <SmartImage
                           src={getImgUrl(product.images?.[0]?.url)}
                           alt={product.name}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                          onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
+                          fallback={PLACEHOLDER}
+                          className="absolute inset-0"
+                          imgClassName="group-hover:scale-105"
                         />
                         {!product.isInStock && (
                           <div className="absolute inset-0 bg-black/50 flex items-center justify-center">

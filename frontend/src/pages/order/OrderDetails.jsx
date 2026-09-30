@@ -25,6 +25,7 @@ import ItemVariants from '../../components/order/ItemVariants';
 import OrderStatusTracker from '../../components/order/OrderStatusTracker';
 import { useCustomerOrderUpdates } from '../../hooks/useCustomerOrderUpdates';
 import { variantsToSelection } from '../../utils/productOptions';
+import SmartImage from '../../components/ui/SmartImage';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
 
@@ -327,10 +328,11 @@ const OrderDetails = () => {
                   return (
                     <div key={`${order._id}-${index}`} className="flex items-start justify-between gap-4 rounded-2xl border border-secondary-100 px-4 py-4">
                       <div className="flex min-w-0 items-start gap-4">
-                        <img
+                        <SmartImage
                           src={getImageUrl(getItemImage(item))}
                           alt={item.name}
-                          className="h-16 w-16 shrink-0 rounded-xl object-cover"
+                          className="h-16 w-16 shrink-0 rounded-xl"
+                          backdrop={false}
                         />
                         <div className="min-w-0 space-y-1.5">
                           <Link to={`/products/${productId}`} className="font-semibold text-secondary-900 hover:text-primary-600">
@@ -422,10 +424,11 @@ const OrderDetails = () => {
               </h2>
 
               <div className="mt-5 flex items-start gap-4">
-                <img
+                <SmartImage
                   src={getImageUrl(order.shop.images?.[0]?.url)}
                   alt={order.shop.name}
-                  className="h-16 w-16 rounded-2xl object-cover"
+                  className="h-16 w-16 rounded-2xl"
+                  backdrop={false}
                 />
                 <div>
                   <Link to={`/shops/${order.shop._id}`} className="text-lg font-bold text-secondary-900 hover:text-primary-600">
@@ -600,10 +603,11 @@ const MobileOrderTracking = ({
         <ul className="mt-3 divide-y divide-secondary-100">
           {order.items?.map((item, index) => (
             <li key={`${order._id}-m-${index}`} className="flex gap-3 py-3 first:pt-0 last:pb-0">
-              <img
+              <SmartImage
                 src={getImageUrl(getItemImage(item))}
                 alt={item.name}
-                className="h-14 w-14 shrink-0 rounded-xl object-cover"
+                className="h-14 w-14 shrink-0 rounded-xl"
+                backdrop={false}
               />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold text-secondary-900 line-clamp-2">{item.name}</p>

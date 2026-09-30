@@ -16,7 +16,8 @@ import {
   ArrowRightIcon,
   ExclamationTriangleIcon,
 } from '@heroicons/react/24/outline';
-import { getProductImage, handleImageError, PLACEHOLDERS } from '../../utils/imageUrl';
+import { getProductImage, PLACEHOLDERS } from '../../utils/imageUrl';
+import SmartImage from '../../components/ui/SmartImage';
 
 /**
  * Listings a shop already owns.
@@ -179,12 +180,14 @@ function ShopProducts() {
                 className="bg-white rounded-[2rem] border border-secondary-200 shadow-sm overflow-hidden hover:shadow-xl hover:border-primary-300 transition-all duration-300 group flex flex-col"
               >
                 <div className="aspect-[4/3] bg-secondary-100 relative overflow-hidden flex-shrink-0">
-                  <img
+                  <SmartImage
                     src={getProductImage(product)}
                     alt={product.name}
                     loading="lazy"
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                    onError={handleImageError(PLACEHOLDERS.product)}
+                    fallback={PLACEHOLDERS.product}
+                    background="bg-secondary-100"
+                    className="absolute inset-0"
+                    imgClassName="group-hover:scale-110"
                   />
                   {product.category && (
                     <div className="absolute top-3 left-3 px-2 py-1 bg-white/90 backdrop-blur border border-white/50 rounded-lg text-[10px] font-black text-secondary-900 uppercase tracking-widest shadow-sm">
@@ -367,11 +370,12 @@ function EditPricingModal({ product, shopId, onClose }) {
 
         <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-5">
           <div className="flex items-start gap-3 p-3 bg-secondary-50 border border-secondary-200 rounded-xl">
-            <img
+            <SmartImage
               src={getProductImage(product)}
               alt=""
-              className="w-14 h-14 rounded-lg object-cover flex-shrink-0 border border-secondary-200"
-              onError={handleImageError(PLACEHOLDERS.product)}
+              fallback={PLACEHOLDERS.product}
+              backdrop={false}
+              className="w-14 h-14 rounded-lg flex-shrink-0 border border-secondary-200"
             />
             <p className="text-xs text-secondary-600 font-medium leading-relaxed">
               {EDITABLE_HINT}

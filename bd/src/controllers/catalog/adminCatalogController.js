@@ -4,6 +4,7 @@ import {
   imageToBase64,
   processImage,
   processImageAsJpeg,
+  validateCatalogProductImage,
 } from '../../middleware/upload.js';
 import { parseStringArray } from '../../utils/catalog.js';
 import AppError from '../../utils/AppError.js';
@@ -93,6 +94,11 @@ const buildMasterProductPayload = async (req) => {
   const galleryFiles = extractFileList(req, ['images', 'gallery']);
   const primaryFile = extractSingleFile(req, ['productImage']);
 
+  // Check every file before processing any, so a bad gallery image fails fast.
+  for (const file of [primaryFile, ...galleryFiles].filter(Boolean)) {
+    await validateCatalogProductImage(file);
+  }
+
   const galleryUploads = galleryFiles.length
     ? await Promise.all(galleryFiles.map((file) => processMasterProductUpload(file, 1200, 85)))
     : undefined;
@@ -123,9 +129,19 @@ const buildMasterProductPayload = async (req) => {
   };
 };
 
+// A specification (variant) photo replaces the product photo on the product page
+// when that specification is stocked, so it gets the same quality rules and 1200px
+// rendition as master product photos (not the 600px category/brand asset path).
+const processVariantImage = async (req) => {
+  const file = extractSingleFile(req, ['image']);
+  if (!file) return undefined;
+  await validateCatalogProductImage(file);
+  return processMasterProductUpload(file, 1200, 85);
+};
+
 const buildVariantPayload = async (req) => ({
   ...req.body,
-  imageUrl: (await processSingleAsset(req, ['image'])) ?? req.body.imageUrl,
+  imageUrl: (await processVariantImage(req)) ?? req.body.imageUrl,
   masterProductId: toNullIfBlank(req.body.masterProductId),
   sku: toNullIfBlank(req.body.sku),
   barcode: toNullIfBlank(req.body.barcode),

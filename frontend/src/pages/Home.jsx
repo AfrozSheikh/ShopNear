@@ -32,6 +32,7 @@ import Seo from '../components/seo/Seo';
 import { STATIC_PAGES } from '../seo/config';
 import { organizationSchema, websiteSchema } from '../seo/schema';
 import { imageSrcSet, sizedImageUrl } from '../utils/imageUrl';
+import SmartImage from '../components/ui/SmartImage';
 import { takeEarlyHomeShops } from '../utils/earlyData';
 
 // A real <a href> so crawlers can follow cards to shop pages.
@@ -132,7 +133,7 @@ const PosterSlider = ({ slides, navigate }) => {
   if (!slides || slides.length === 0) {
     return (
       <div className="w-full rounded-2xl overflow-hidden border border-secondary-100 animate-pulse" aria-busy="true">
-        <div className="h-64 sm:h-72 md:h-80 bg-secondary-100 flex items-center justify-center">
+        <div className="h-80 sm:h-96 md:h-[28rem] lg:h-[32rem] bg-secondary-100 flex items-center justify-center">
           <span className="text-secondary-500 text-xs font-semibold">Loading featured banners...</span>
         </div>
         <div className="h-10 bg-white border-t border-secondary-50" />
@@ -143,7 +144,7 @@ const PosterSlider = ({ slides, navigate }) => {
   return (
     <div className="relative w-full rounded-2xl overflow-hidden shadow-lg border border-secondary-100 bg-secondary-900 group">
       <div
-        className="relative h-64 sm:h-72 md:h-80 w-full overflow-hidden"
+        className="relative h-80 sm:h-96 md:h-[28rem] lg:h-[32rem] w-full overflow-hidden"
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
@@ -159,16 +160,24 @@ const PosterSlider = ({ slides, navigate }) => {
                 rendered for the active slide alone, so a half-faded slide never
                 exposes an unreadable or focusable button. */}
             <div className="absolute inset-0 overflow-hidden">
-              <img
+              {/* A full-width poster: always fill it edge to edge (cropping
+                  if needed), favouring the upper part where faces/shopfronts are. */}
+              <SmartImage
                 src={sizedImageUrl(getImgUrl(slide.image), 400)}
-                srcSet={imageSrcSet(getImgUrl(slide.image), [480, 800, 1200])}
+                srcSet={imageSrcSet(getImgUrl(slide.image), [480, 800, 1200, 1600, 2400])}
                 sizes="(min-width: 1280px) 1200px, 100vw"
                 alt=""
-                className="absolute inset-0 w-full h-full object-cover transition-transform duration-[4500ms]"
-                style={{ transform: i === active ? 'scale(1.05)' : 'scale(1.0)' }}
+                fallback={PLACEHOLDER}
+                fit="cover"
+                background="bg-secondary-900"
+                className="absolute inset-0"
+                style={{
+                  objectPosition: 'center 30%',
+                  transform: i === active ? 'scale(1.05)' : 'scale(1.0)',
+                  transition: 'opacity 500ms, transform 4500ms',
+                }}
                 loading={i === 0 ? 'eager' : 'lazy'}
                 fetchpriority={i === 0 ? 'high' : 'auto'}
-                decoding={i === 0 ? 'sync' : 'async'}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/50 to-black/25" />
             </div>
@@ -493,37 +502,37 @@ export default function Home() {
 
         {/* ─── STATIC BANNER: EVERYTHING NEAR YOU ───────────────────── */}
         <section
-          className="relative overflow-hidden rounded-2xl text-white shadow-lg hover:shadow-xl transition-all duration-300 flex flex-col md:flex-row items-center justify-between min-h-[220px] sm:min-h-[260px] md:min-h-[320px] bg-gradient-to-br from-primary-500 to-primary-700"
+          className="relative overflow-hidden rounded-2xl text-white shadow-lg hover:shadow-xl transition-all duration-300 flex items-center justify-between gap-3 bg-gradient-to-br from-primary-500 to-primary-700"
         >
           {/* Subtle light glow effect */}
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-white/20 via-transparent to-transparent pointer-events-none" />
 
           {/* Left Text Content */}
-          <div className="relative z-10 p-4 sm:p-6 sm:p-8 md:p-12 text-left flex-1">
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white leading-tight">
+          <div className="relative z-10 p-4 sm:p-5 md:p-6 md:pl-8 text-left flex-1 min-w-0">
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-black tracking-tight text-white leading-tight">
               Everything<br />Near You.
               <span className="sr-only"> Shops, products and services from stores around you on Buyntra</span>
             </h1>
-            <p className="text-white/90 font-semibold mt-3 text-sm sm:text-base md:text-lg tracking-wide">
+            <p className="text-white/90 font-semibold mt-1 text-xs sm:text-sm md:text-base tracking-wide">
               Find. Compare. Buy.
             </p>
             <Link
               to="/search"
-              className="mt-6 px-7 py-3 bg-white text-black font-extrabold rounded-xl text-sm sm:text-base hover:bg-neutral-100 active:scale-95 transition-all shadow-md inline-flex items-center"
+              className="mt-3 px-4 py-2 sm:px-5 bg-white text-black font-extrabold rounded-lg text-xs sm:text-sm hover:bg-neutral-100 active:scale-95 transition-all shadow-md inline-flex items-center"
             >
               Shop Now
             </Link>
           </div>
 
           {/* Right Image Content */}
-          <div className="relative z-10 w-full md:w-1/2 flex justify-center md:justify-end items-center px-6 md:px-12 pb-5 md:pb-0">
+          <div className="relative z-10 shrink-0 flex items-center pr-4 sm:pr-5 md:pr-8 py-3">
             <img
               src="/everything-near-you.webp"
               alt="Illustration of local shops and products near you"
-              width="320"
-              height="320"
+              width="144"
+              height="144"
               decoding="async"
-              className="w-36 h-36 sm:w-64 sm:h-64 md:w-80 md:h-80 object-contain hover:scale-105 transition-transform duration-500"
+              className="w-20 h-20 sm:w-28 sm:h-28 md:w-36 md:h-36 rounded-xl object-contain hover:scale-105 transition-transform duration-500"
             />
           </div>
         </section>
@@ -594,13 +603,13 @@ export default function Home() {
                   <div className="relative aspect-square sm:aspect-[4/3] overflow-hidden bg-secondary-50 flex-shrink-0">
                     {hasImage ? (
                       <>
-                        <img
+                        <SmartImage
                           src={sizedImageUrl(getImgUrl(shop.images[0].url), 240)}
                           alt={shop.name}
                           loading="lazy"
-                          decoding="async"
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                          onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
+                          fallback={PLACEHOLDER}
+                          className="absolute inset-0"
+                          imgClassName="group-hover:scale-105"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
                       </>

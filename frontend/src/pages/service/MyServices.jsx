@@ -4,6 +4,8 @@ import { motion } from 'framer-motion';
 import { PlusIcon, PencilIcon, TrashIcon } from '@heroicons/react/24/outline';
 import { servicesApi } from '../../api/services';
 import toast from 'react-hot-toast';
+import SmartImage from '../../components/ui/SmartImage';
+import { PLACEHOLDERS, resolveImageUrl } from '../../utils/imageUrl';
 import {
   FaScissors, FaWrench, FaShirt, FaBolt, FaDroplet, FaBroom,
   FaBook, FaHeartPulse, FaDumbbell, FaCamera, FaScrewdriverWrench,
@@ -116,14 +118,13 @@ const MyServices = () => {
               >
                 {/* Image banner */}
                 {service.images?.[0]?.url && (
-                  <div className="w-full h-36 bg-secondary-100 overflow-hidden">
-                    <img
-                      src={service.images[0].url}
-                      alt={service.name}
-                      className="w-full h-full object-cover"
-                      onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                    />
-                  </div>
+                  <SmartImage
+                    src={resolveImageUrl(service.images[0].url)}
+                    alt={service.name}
+                    fallback={PLACEHOLDERS.service}
+                    background="bg-secondary-100"
+                    className="w-full h-36"
+                  />
                 )}
                 <div className="p-3.5 sm:p-5">
                 <div className="flex justify-between items-start mb-3">

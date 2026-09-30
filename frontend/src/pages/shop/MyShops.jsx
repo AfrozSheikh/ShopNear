@@ -21,6 +21,8 @@ import { shopsApi } from '../../api/shops';
 import { SHOP_STATUS } from '../../utils/constants';
 import { formatDate } from '../../utils/helpers';
 import toast from 'react-hot-toast';
+import SmartImage from '../../components/ui/SmartImage';
+import { PLACEHOLDERS, resolveImageUrl } from '../../utils/imageUrl';
 
 const MyShops = () => {
   const [shops, setShops] = useState([]);
@@ -244,10 +246,12 @@ const MyShops = () => {
                     <div className="flex items-start sm:items-center space-x-6 flex-1">
                       <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-2xl overflow-hidden border-2 border-secondary-100 group-hover:border-primary-200 transition-colors flex-shrink-0 shadow-sm relative group/img bg-secondary-50 flex items-center justify-center">
                         {shop.images?.[0] ? (
-                          <img
-                            src={shop.images[0].url}
+                          <SmartImage
+                            src={resolveImageUrl(shop.images[0].url)}
                             alt={shop.name}
-                            className="w-full h-full object-cover group-hover/img:scale-110 transition-transform duration-500"
+                            fallback={PLACEHOLDERS.shop}
+                            className="absolute inset-0"
+                            imgClassName="group-hover/img:scale-110"
                           />
                         ) : (
                           <BuildingStorefrontIcon className="h-12 w-12 text-secondary-300 opacity-50" />

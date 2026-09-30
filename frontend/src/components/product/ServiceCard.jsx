@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { ClockIcon } from '@heroicons/react/24/outline';
 import Rating from '../ui/Rating';
 import DemoBadge from '../demo/DemoBadge';
-import { sizedImageUrl } from '../../utils/imageUrl';
+import { sizedImageUrl, PLACEHOLDERS } from '../../utils/imageUrl';
+import SmartImage from '../ui/SmartImage';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
 
@@ -27,12 +28,15 @@ const ServiceCard = ({ service, meta, size = 'default' }) => {
         style={{ backgroundColor: meta?.bg || '#f1f5f9' }}
       >
         {image ? (
-          <img
+          <SmartImage
             src={image}
             alt={service.name}
+            fallback={PLACEHOLDERS.service}
             loading="lazy"
             decoding="async"
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            background="bg-transparent"
+            className="h-full w-full"
+            imgClassName="group-hover:scale-105"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center" style={{ color: meta?.text, opacity: 0.35 }}>

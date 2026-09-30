@@ -100,9 +100,19 @@ const renderField = (field, value, onChange, error) => {
       <input
         type="file"
         accept={field.accept || 'image/*'}
-        onChange={(event) =>
-          onChange(field.name, event.target.files?.[0] || null)
-        }
+        onChange={async (event) => {
+          const input = event.target;
+          const file = input.files?.[0] || null;
+          // Optional per-field check (e.g. image resolution); the server re-checks.
+          const problem = file && field.validateFile ? await field.validateFile(file) : null;
+          if (problem) {
+            toast.error(problem, { duration: 8000 });
+            input.value = '';
+            onChange(field.name, null);
+            return;
+          }
+          onChange(field.name, file);
+        }}
         disabled={field.disabled}
         className={`${baseClass} cursor-pointer file:mr-4 file:rounded-xl file:border-0 file:bg-primary-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-primary-700`}
       />

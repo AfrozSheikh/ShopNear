@@ -1,5 +1,6 @@
 import React from 'react';
 import { formatCurrency } from '../../utils/helpers';
+import SmartImage from '../ui/SmartImage';
 import {
   getCatalogItemDefaultPrice,
   getCatalogItemImage,
@@ -17,10 +18,12 @@ const ProductPreviewCard = ({ product, variant = null }) => {
 
   return (
     <div className="flex items-center gap-3 rounded-xl border border-secondary-200 bg-secondary-50 p-3">
-      <img
+      <SmartImage
         src={getCatalogItemImage(product, variant)}
         alt={getCatalogItemName(product, variant)}
-        className="h-14 w-14 shrink-0 rounded-lg border border-secondary-200 bg-white object-cover"
+        className="h-14 w-14 shrink-0 rounded-lg border border-secondary-200"
+        background="bg-white"
+        backdrop={false}
       />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-bold text-secondary-900">

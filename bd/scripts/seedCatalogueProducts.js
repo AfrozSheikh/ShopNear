@@ -14,7 +14,7 @@
  *
  * Like seedElectronicsCatalog.js this fills the catalog shop owners PICK FROM; it
  * writes no ShopInventory rows. Images go through the same processImageAsJpeg()
- * sizes the admin upload uses (primary 600px, gallery 900px) and are stored inline.
+ * sizes the admin upload uses (1200px) and are stored inline.
  *
  * PRICING — only printed MRPs were extracted. A product without one is seeded
  * isActive: false / catalogQuality 'needs_fix' (same rule as the electronics seed),
@@ -25,17 +25,22 @@
  *   node scripts/seedCatalogueProducts.js
  *   node scripts/seedCatalogueProducts.js --update     # also refresh existing products
  *   node scripts/seedCatalogueProducts.js --refresh-images  # replace only the images of existing products
+ *   node scripts/seedCatalogueProducts.js --refresh-images --force-images  # even if the stored image is larger
  *   node scripts/seedCatalogueProducts.js --only HAV   # one source file
  *
  * Safe to re-run: products are matched on duplicateKey. Existing products are left
  * untouched (an admin may have edited them) unless --update is passed;
- * --refresh-images rewrites productImage only and keeps every other field.
+ * --refresh-images rewrites productImage only and keeps every other field. It never
+ * creates products and only replaces images whose local file now has a larger pixel
+ * area than what is stored (so an admin's larger upload is never overwritten), unless
+ * --force-images is passed. See scripts/auditCatalogueImages.js for the workflow.
  */
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
+import sharp from 'sharp';
 
 import User from '../src/models/User.js';
 import CatalogCategory from '../src/models/catalog/CatalogCategory.js';
@@ -63,6 +68,9 @@ const argValue = (flag) => {
 const dryRun = process.argv.includes('--dry-run');
 const updateExisting = process.argv.includes('--update');
 const refreshImages = process.argv.includes('--refresh-images');
+const forceImages = process.argv.includes('--force-images');
+// --refresh-images only touches images, so it must not create taxonomy records either.
+const noTaxonomyWrites = dryRun || (refreshImages && !updateExisting);
 const onlyCode = argValue('--only');
 const dataDir = path.resolve(argValue('--dir') || path.join(scriptDir, 'data', 'catalogue-products'));
 
@@ -80,7 +88,8 @@ const stats = {
   productTypes: { created: 0, unchanged: 0 },
   brands: { created: 0, unchanged: 0 },
   products: {
-    created: 0, updated: 0, skipped: 0, imagesRefreshed: 0, merged: 0, live: 0, held: 0, withImage: 0, sharedSku: 0,
+    created: 0, updated: 0, skipped: 0, merged: 0, live: 0, held: 0, withImage: 0, sharedSku: 0,
+    imagesRefreshed: 0, imagesUnchanged: 0, imagesKeptLarger: 0, notInDatabase: 0,
   },
 };
 
@@ -89,6 +98,18 @@ const claimedSkus = new Set();
 
 const dedupe = (values) => [...new Set(values.filter(Boolean))];
 const text = (value) => String(value ?? '').trim();
+
+// Image paths come from the catalogue JSON; never let one point outside the
+// catalogue images folder (e.g. "../../.env" or an absolute path).
+const imagesDir = path.join(dataDir, 'images');
+const resolveImagePath = (relativePath) => {
+  const value = String(relativePath);
+  const resolved = path.resolve(dataDir, value);
+  if (path.isAbsolute(value) || !resolved.startsWith(imagesDir + path.sep)) {
+    throw new Error(`image path is outside the catalogue images folder: ${value}`);
+  }
+  return resolved;
+};
 
 const loadSources = () => {
   if (!fs.existsSync(dataDir)) throw new Error(`Data folder not found: ${dataDir}`);
@@ -109,6 +130,7 @@ const loadSources = () => {
         if (!text(product[field])) throw new Error(`${where}: missing required field "${field}".`);
       }
       for (const imagePath of [product.image, ...(product.gallery || [])].filter(Boolean)) {
+        resolveImagePath(imagePath);
         if (!fs.existsSync(path.join(dataDir, imagePath))) {
           throw new Error(`${where}: image not found: ${imagePath}`);
         }
@@ -152,7 +174,7 @@ const mergeDuplicates = (products) => {
 const ensureCategory = async (name, admin) => {
   const existing = await CatalogCategory.findOne({ normalizedName: normalizeName(name), parentId: null });
   if (existing) return existing;
-  if (dryRun) return { _id: null, name, ancestors: [] };
+  if (noTaxonomyWrites) return { _id: null, name, ancestors: [] };
 
   return CatalogCategory.create({
     name,
@@ -177,7 +199,7 @@ const ensureSubcategory = async (name, category, admin) => {
     return existing;
   }
   stats.subcategories.created += 1;
-  if (dryRun) return { _id: null, name };
+  if (noTaxonomyWrites) return { _id: null, name };
 
   return CatalogSubcategory.create({
     categoryId: category._id,
@@ -199,7 +221,7 @@ const ensureProductType = async (name, category, subcategory, admin) => {
     return existing;
   }
   stats.productTypes.created += 1;
-  if (dryRun) return { _id: null, name };
+  if (noTaxonomyWrites) return { _id: null, name };
 
   return ProductType.create({
     name,
@@ -218,7 +240,7 @@ const ensureBrand = async (name, admin) => {
     return existing;
   }
   stats.brands.created += 1;
-  if (dryRun) return { _id: null, name };
+  if (noTaxonomyWrites) return { _id: null, name };
 
   return Brand.create({
     name,
@@ -229,7 +251,7 @@ const ensureBrand = async (name, admin) => {
 };
 
 const loadImage = async (relativePath, { size, quality }) => {
-  const buffer = fs.readFileSync(path.join(dataDir, relativePath));
+  const buffer = fs.readFileSync(resolveImagePath(relativePath));
   const processed = await processImageAsJpeg(
     { buffer, mimetype: 'image/jpeg', originalname: path.basename(relativePath) },
     { width: size, height: size, quality }
@@ -253,6 +275,87 @@ const buildImages = async (product) => {
     });
   }
   return { primaryUrl, gallery };
+};
+
+// Size of a stored image: an inline data URI, or a /media/<hash> URL an admin edit
+// form saved back (its bytes live in media_blobs). null when it cannot be read.
+const storedImageSize = async (url) => {
+  if (typeof url !== 'string' || !url) return null;
+  let buffer = null;
+  const inline = url.match(/^data:image\/[a-z0-9.+-]+;base64,(.+)$/i);
+  if (inline) buffer = Buffer.from(inline[1], 'base64');
+  const media = url.match(/\/media\/([a-f0-9]{32})\.[a-z]+/);
+  if (media) {
+    const blob = await mongoose.connection.db.collection('media_blobs').findOne({ _id: media[1] });
+    if (blob?.data) buffer = Buffer.from(blob.data.buffer ?? blob.data);
+  }
+  if (!buffer) return null;
+  const meta = await sharp(buffer, { failOn: 'none' }).metadata().catch(() => null);
+  return meta?.width && meta?.height ? { width: meta.width, height: meta.height } : null;
+};
+
+// Image quality is compared by PIXEL AREA (width × height), which treats landscape
+// and portrait photos alike: 600 × 1200 (720,000 px) vs 800 × 900 (720,000 px) is a
+// tie, and 700 × 1400 beats 1000 × 600. Width alone would wrongly call a tall photo
+// worse. For a list of images the largest one counts. An unreadable image counts as 0.
+const largestArea = async (urls) => {
+  const sizes = await Promise.all(urls.filter(Boolean).map(storedImageSize));
+  return Math.max(0, ...sizes.map((size) => (size ? size.width * size.height : 0)));
+};
+
+const sameImages = (current, next) =>
+  (current?.primaryUrl || null) === (next.primaryUrl || null) &&
+  JSON.stringify((current?.gallery || []).map((image) => image.url)) ===
+    JSON.stringify(next.gallery.map((image) => image.url));
+
+// --refresh-images: replace productImage of an EXISTING product and nothing else,
+// and only when a local file now gives a sharper picture (larger pixel area for the
+// primary image or the best gallery image). Re-encoding an unchanged low-res file
+// (older seeds used other sizes, so the bytes never match) is not a reason to
+// rewrite a product; nor is replacing a larger photo an admin uploaded.
+const refreshProductImages = async (existing, product) => {
+  if (!existing) {
+    // Refreshing must never create products (an admin may have deleted it on purpose).
+    stats.products.notInDatabase += 1;
+    return;
+  }
+  const productImage = await buildImages(product);
+  if (sameImages(existing.productImage, productImage)) {
+    stats.products.imagesUnchanged += 1;
+    return;
+  }
+  if (!forceImages) {
+    const [storedPrimary, newPrimary, storedGallery, newGallery] = await Promise.all([
+      largestArea([existing.productImage?.primaryUrl]),
+      largestArea([productImage.primaryUrl]),
+      largestArea((existing.productImage?.gallery || []).map((image) => image.url)),
+      largestArea(productImage.gallery.map((image) => image.url)),
+    ]);
+    const newBest = Math.max(newPrimary, newGallery);
+    const sharper = newPrimary > storedPrimary || newGallery > storedGallery;
+    // Worse = the new primary is smaller, or a stored gallery photo is larger than
+    // anything the local files provide (e.g. an admin upload) and would be lost.
+    // Smaller stored gallery images (older seeds copied the primary there) are
+    // simply superseded.
+    const worse = newPrimary < storedPrimary || storedGallery > newBest;
+    if (!sharper || worse) {
+      if (worse) {
+        stats.products.imagesKeptLarger += 1;
+        console.log(
+          `  kept ${product.sourceId}: stored images are larger (primary ${storedPrimary.toLocaleString('en-US')} px, ` +
+            `best gallery ${storedGallery.toLocaleString('en-US')} px) than the local files (${newBest.toLocaleString('en-US')} px)`
+        );
+      } else {
+        stats.products.imagesUnchanged += 1;
+      }
+      return;
+    }
+  }
+  if (!dryRun) {
+    // updateOne touches only productImage, so no other field (or save hook) is involved.
+    await MasterProduct.updateOne({ _id: existing._id }, { $set: { productImage } });
+  }
+  stats.products.imagesRefreshed += 1;
 };
 
 // Printed specs plus provenance, so an admin can trace any product back to the
@@ -294,13 +397,9 @@ const upsertProduct = async (product, refs, admin) => {
     sku,
   });
 
-  const existing = dryRun && !subcategory._id ? null : await MasterProduct.findOne({ duplicateKey });
-  if (existing && refreshImages && !updateExisting) {
-    if (!dryRun) {
-      existing.productImage = await buildImages(product);
-      await existing.save();
-    }
-    stats.products.imagesRefreshed += 1;
+  const existing = !subcategory._id ? null : await MasterProduct.findOne({ duplicateKey });
+  if (refreshImages && !updateExisting) {
+    await refreshProductImages(existing, product);
     return;
   }
   if (existing && !updateExisting) {
@@ -449,7 +548,14 @@ const run = async () => {
   console.log(`  product types  ${stats.productTypes.created} created, ${stats.productTypes.unchanged} existing`);
   console.log(`  brands         ${stats.brands.created} created, ${stats.brands.unchanged} existing`);
   console.log(`  products       ${p.created} created, ${p.updated} updated, ${p.skipped} already present (left untouched)`);
-  if (refreshImages) console.log(`                 ${p.imagesRefreshed} existing products got refreshed images`);
+  if (refreshImages) {
+    const how = forceImages ? 'replaced (--force-images)' : 'replaced with sharper files';
+    console.log(`  images         ${p.imagesRefreshed} ${how}, ${p.imagesUnchanged} unchanged (no higher-resolution file)`);
+    if (p.imagesKeptLarger) {
+      console.log(`                 ${p.imagesKeptLarger} kept (stored image is larger than the local file; --force-images overrides)`);
+    }
+    if (p.notInDatabase) console.log(`                 ${p.notInDatabase} not in the database (refresh never creates products)`);
+  }
   console.log(`                 ${p.merged} duplicate entries merged across catalogues`);
   console.log(`                 ${p.live} live, ${p.held} held back (no printed price), ${p.withImage} with image`);
   if (p.sharedSku) {
@@ -460,7 +566,7 @@ const run = async () => {
     console.log(`\n  ${failures.length} product(s) failed:`);
     failures.forEach((f) => console.log(`    ${f.sourceId}: ${f.message}`));
   }
-  if (p.skipped && !updateExisting) {
+  if (p.skipped && !updateExisting && !refreshImages) {
     console.log('\nPass --update to refresh products that already exist (overwrites admin edits),');
     console.log('or --refresh-images to replace only their images.');
   }

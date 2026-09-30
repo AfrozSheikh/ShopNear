@@ -11,6 +11,7 @@ import { HeartIcon as HeartSolid, StarIcon as StarSolid } from '@heroicons/react
 import { authApi } from '../api/auth';
 import { useAuth } from '../context/AuthContext';
 import { BUSINESS_CATEGORIES } from '../utils/constants';
+import SmartImage from '../components/ui/SmartImage';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
 
@@ -124,14 +125,11 @@ const Favorites = () => {
                   className="overflow-hidden rounded-2xl border border-secondary-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
                 >
                   <div className="relative h-52 overflow-hidden">
-                    <img
+                    <SmartImage
                       src={getImgUrl(shop.images?.[0]?.url)}
                       alt={shop.name}
-                      className="h-full w-full object-cover"
-                      onError={(event) => {
-                        event.target.onerror = null;
-                        event.target.src = PLACEHOLDER;
-                      }}
+                      fallback={PLACEHOLDER}
+                      className="absolute inset-0"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-secondary-950/70 via-secondary-950/10 to-transparent" />
                     <button

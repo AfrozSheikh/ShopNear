@@ -5,6 +5,7 @@ import Rating from '../ui/Rating';
 import DemoBadge from '../demo/DemoBadge';
 import { formatCurrency } from '../../utils/helpers';
 import { sizedImageUrl } from '../../utils/imageUrl';
+import SmartImage from '../ui/SmartImage';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
 const PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(
@@ -50,15 +51,14 @@ const ProductCard = ({ product, badge, deliveryText, onAddToCart, size = 'defaul
       className={`bg-white rounded-2xl border border-secondary-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden group flex flex-col h-full select-none ${compact ? 'w-40 sm:w-48 flex-shrink-0' : ''}`}
     >
       {/* Image zone */}
-      <div className="relative aspect-square sm:aspect-[4/3] bg-secondary-50 overflow-hidden">
-        <img
-          src={p.image}
-          alt={p.name}
-          loading="lazy"
-          decoding="async"
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-          onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
-        />
+      <SmartImage
+        src={p.image}
+        alt={p.name}
+        fallback={PLACEHOLDER}
+        className="aspect-square"
+        coverTolerance={1.5}
+        imgClassName="group-hover:scale-105"
+      >
         {p.discount > 0 && (
           <span className="absolute top-2 left-2 bg-red-600 text-white text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full shadow-sm">
             {p.discount}% OFF
@@ -75,7 +75,7 @@ const ProductCard = ({ product, badge, deliveryText, onAddToCart, size = 'defaul
             <span className="bg-secondary-900 text-white text-[10px] font-bold px-2.5 py-1 rounded-full">Out of Stock</span>
           </div>
         )}
-      </div>
+      </SmartImage>
 
       {/* Info zone */}
       <div className="p-3 flex flex-col flex-1 gap-1">
@@ -89,13 +89,12 @@ const ProductCard = ({ product, badge, deliveryText, onAddToCart, size = 'defaul
 
         {p.rating != null && <Rating value={p.rating} reviewCount={p.reviewCount} />}
 
-        <div className="flex items-baseline gap-1.5 mt-0.5 flex-wrap">
-          <span className="text-secondary-900 font-extrabold text-lg">{formatCurrency(p.price)}</span>
+        {/* One line only: a wrapped price made that card taller and stretched
+            every card in the row. The discount % is already on the image badge. */}
+        <div className="flex items-baseline gap-1.5 mt-0.5 min-w-0">
+          <span className="text-secondary-900 font-extrabold text-lg whitespace-nowrap">{formatCurrency(p.price)}</span>
           {p.discount > 0 && (
-            <>
-              <span className="text-secondary-500 text-xs line-through">{formatCurrency(p.mrp)}</span>
-              <span className="text-red-600 font-bold text-xs">{p.discount}% off</span>
-            </>
+            <span className="text-secondary-500 text-xs line-through truncate">{formatCurrency(p.mrp)}</span>
           )}
         </div>
 
@@ -105,19 +104,23 @@ const ProductCard = ({ product, badge, deliveryText, onAddToCart, size = 'defaul
           </p>
         )}
 
+        {/* mt-auto pins the button to the card bottom so buttons line up across
+            a row even when one card has a taller name or a rating. */}
         {onAddToCart && (
-          <button
-            onClick={(e) => { e.preventDefault(); e.stopPropagation(); onAddToCart(product); }}
-            disabled={!p.isInStock}
-            className={`w-full mt-2 flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold transition-all ${
-              p.isInStock
-                ? 'bg-primary-700 text-white hover:bg-primary-800 shadow-sm shadow-primary-700/20'
-                : 'bg-secondary-100 text-secondary-500 cursor-not-allowed'
-            }`}
-          >
-            <ShoppingCartIcon className="h-4 w-4" />
-            {p.isInStock ? 'Add to Cart' : 'Out of Stock'}
-          </button>
+          <div className="mt-auto pt-2">
+            <button
+              onClick={(e) => { e.preventDefault(); e.stopPropagation(); onAddToCart(product); }}
+              disabled={!p.isInStock}
+              className={`w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold transition-all ${
+                p.isInStock
+                  ? 'bg-primary-700 text-white hover:bg-primary-800 shadow-sm shadow-primary-700/20'
+                  : 'bg-secondary-100 text-secondary-500 cursor-not-allowed'
+              }`}
+            >
+              <ShoppingCartIcon className="h-4 w-4" />
+              {p.isInStock ? 'Add to Cart' : 'Out of Stock'}
+            </button>
+          </div>
         )}
       </div>
     </Link>

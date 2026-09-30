@@ -4,6 +4,7 @@ import { MagnifyingGlassIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { shopCatalogApi } from '../../api/shopCatalog';
 import { useDebounce } from '../../hooks/useDebounce';
 import { formatCurrency } from '../../utils/helpers';
+import SmartImage from '../ui/SmartImage';
 import {
   formatAttributes,
   getMasterProductImage,
@@ -128,10 +129,11 @@ const ProductAutocomplete = ({
                   onClick={() => handleSelect(product)}
                   className="flex w-full items-start gap-3 rounded-xl px-3 py-3 text-left transition-colors hover:bg-primary-50"
                 >
-                  <img
+                  <SmartImage
                     src={getMasterProductImage(product)}
                     alt={product.productName}
-                    className="h-12 w-12 rounded-lg border border-secondary-100 object-cover"
+                    className="h-12 w-12 rounded-lg border border-secondary-100"
+                    backdrop={false}
                   />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-secondary-900">

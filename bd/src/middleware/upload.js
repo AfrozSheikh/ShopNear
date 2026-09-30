@@ -225,6 +225,79 @@ export const validateImageDimensions = async (buffer, options = {}) => {
 
 
 
+// Master catalog photos (and specification/variant photos) are reused by every
+// shop that stocks the product, so they must be genuinely high resolution. The
+// rule is on the LONGEST side, so landscape (1200 × 600) and portrait (700 × 1400)
+// product shots are both accepted without being square. Images larger than 1200px
+// are still shrunk by processImage(), and nothing is ever enlarged — a
+// low-resolution upload is rejected instead.
+export const CATALOG_IMAGE_RULES = Object.freeze({
+  minLongestSide: 800,
+  recommended: '1000–1200px',
+  formats: ['jpeg', 'png', 'webp'],
+  extensions: /\.(jpe?g|jfif|png|webp)$/i,
+  maxBytes: 5 * 1024 * 1024,
+  // Guards against decompression bombs: a 5 MB file can declare a huge canvas.
+  maxInputPixels: 60_000_000,
+});
+
+// Rejects a catalog product photo that is the wrong type, malformed or too small.
+// The format is read from the file's own bytes; the filename and client MIME type
+// are only used to reject obvious mismatches, never to accept a file.
+export const validateCatalogProductImage = async (file, rules = CATALOG_IMAGE_RULES) => {
+  if (!file?.buffer?.length) {
+    throw new AppError('No image file provided', 400);
+  }
+  const label = String(file.originalname || 'image').replace(/[^\w .()-]/g, '').slice(0, 80) || 'image';
+  const unsupported = () =>
+    new AppError(`"${label}" is not a supported image. Please upload JPG, PNG or WEBP.`, 400);
+
+  if (file.buffer.length > rules.maxBytes) {
+    throw new AppError(`"${label}" is too large. Maximum allowed size is 5 MB per image.`, 400);
+  }
+  const hasExtension = /\.[^./\\]+$/.test(file.originalname || '');
+  if (hasExtension && !rules.extensions.test(file.originalname)) throw unsupported();
+  if (file.mimetype && !file.mimetype.toLowerCase().startsWith('image/')) throw unsupported();
+
+  let metadata;
+  try {
+    metadata = await sharp(file.buffer, { failOn: 'error', limitInputPixels: rules.maxInputPixels }).metadata();
+  } catch {
+    metadata = null;
+  }
+  if (!metadata?.format || !metadata.width || !metadata.height) {
+    throw new AppError(`"${label}" is not a valid JPG, PNG or WEBP image.`, 400);
+  }
+  if (!rules.formats.includes(metadata.format)) throw unsupported();
+  if (metadata.width * metadata.height > rules.maxInputPixels) {
+    throw new AppError(`"${label}" is too large in pixel dimensions. Please upload an image under 60 megapixels.`, 400);
+  }
+
+  // metadata() only reads the header; stats() streams through every pixel so a
+  // truncated or corrupt file is rejected instead of being stored half grey. (A
+  // resize would not do: JPEG shrink-on-load skips the damaged data.)
+  try {
+    await sharp(file.buffer, { failOn: 'error', limitInputPixels: rules.maxInputPixels }).stats();
+  } catch {
+    throw new AppError(`"${label}" is damaged or incomplete. Please upload the image again.`, 400);
+  }
+
+  // EXIF-rotated phone photos are stored upright, so report the upright size.
+  const rotated = metadata.orientation >= 5;
+  const width = rotated ? metadata.height : metadata.width;
+  const height = rotated ? metadata.width : metadata.height;
+  if (Math.max(width, height) < rules.minLongestSide) {
+    throw new AppError(
+      `Image resolution is too low for "${label}" (${width} × ${height} px). ` +
+        `Please upload an image with at least ${rules.minLongestSide}px on its longest side. ` +
+        `Recommended resolution: ${rules.recommended} for better product quality.`,
+      400
+    );
+  }
+
+  return { width, height, format: metadata.format };
+};
+
 // Generate image variants (thumbnail, medium, large)
 export const generateImageVariants = async (file, options = {}) => {
   try {

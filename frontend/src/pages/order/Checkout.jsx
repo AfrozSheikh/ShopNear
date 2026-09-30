@@ -34,9 +34,10 @@ import {
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import toast from 'react-hot-toast';
-import { getShopImage, handleImageError, resolveImageUrl } from '../../utils/imageUrl';
+import { getShopImage, resolveImageUrl } from '../../utils/imageUrl';
 import { formatVariants, variantsToSelection } from '../../utils/productOptions';
 import ItemVariants from '../../components/order/ItemVariants';
+import SmartImage from '../../components/ui/SmartImage';
 
 const Checkout = () => {
   const navigate = useNavigate();
@@ -469,11 +470,11 @@ const Checkout = () => {
                 <ul className="divide-y divide-secondary-100">
                   {cart.items.map((item) => (
                     <li key={item.lineId} className="flex gap-3 py-3 first:pt-0 last:pb-0">
-                      <img
+                      <SmartImage
                         src={resolveImageUrl(item.image)}
                         alt={item.name}
-                        className="h-16 w-16 shrink-0 rounded-xl border border-secondary-100 object-cover"
-                        onError={handleImageError()}
+                        className="h-16 w-16 shrink-0 rounded-xl border border-secondary-100"
+                        backdrop={false}
                       />
                       <div className="min-w-0 flex-1">
                         <p className="font-semibold text-secondary-900 line-clamp-2">{item.name}</p>
@@ -921,10 +922,11 @@ const Checkout = () => {
               {/* Shop Info */}
               {shop && (
                 <div className="flex items-center space-x-3 pb-4 border-b">
-                  <img
+                  <SmartImage
                     src={getShopImage(shop)}
                     alt={shop.name}
-                    className="w-12 h-12 object-cover rounded-lg"
+                    className="w-12 h-12 rounded-lg"
+                    backdrop={false}
                   />
                   <div>
                     <p className="font-semibold">{shop.name}</p>

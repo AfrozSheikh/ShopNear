@@ -14,6 +14,8 @@ import CatalogEntityManager, {
 import MasterProductManager from '../../../components/admin/catalog/MasterProductManager';
 import { formatDate, parseError } from '../../../utils/helpers';
 import { resolveImageUrl } from '../../../utils/imageUrl';
+import SmartImage from '../../../components/ui/SmartImage';
+import { CATALOG_IMAGE_ACCEPT, CATALOG_IMAGE_HINT, checkCatalogImages } from '../../../utils/catalogImageRules';
 
 const renderImageCell = (asset) => {
   if (!asset?.url) {
@@ -22,10 +24,11 @@ const renderImageCell = (asset) => {
 
   return (
     <div className="flex items-center gap-3">
-      <img
+      <SmartImage
         src={resolveImageUrl(asset.url)}
         alt={asset.alt || 'Catalog asset'}
-        className="h-12 w-12 rounded-2xl object-cover"
+        backdrop={false}
+        className="h-12 w-12 shrink-0 rounded-2xl"
       />
       <span className="max-w-[180px] truncate text-sm text-secondary-500">
         {asset.alt || 'Uploaded asset'}
@@ -548,6 +551,9 @@ const CatalogControlCenter = () => {
           label: 'Upload image',
           type: 'file',
           fileFieldName: 'image',
+          accept: CATALOG_IMAGE_ACCEPT,
+          helpText: CATALOG_IMAGE_HINT,
+          validateFile: (file) => checkCatalogImages([file]),
           disabled: ({ formValues }) => !formValues.masterProductId,
         },
       ]}

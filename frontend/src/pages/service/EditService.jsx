@@ -6,6 +6,8 @@ import { PhotoIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import { servicesApi } from '../../api/services';
+import SmartImage from '../../components/ui/SmartImage';
+import { PLACEHOLDERS } from '../../utils/imageUrl';
 import toast from 'react-hot-toast';
 
 const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
@@ -398,7 +400,7 @@ const EditService = () => {
           <div className="flex flex-wrap gap-3">
             {newImages.map((img) => (
               <div key={img.id} className="relative w-24 h-24 rounded-xl overflow-hidden border">
-                <img src={img.preview} alt="" className="w-full h-full object-cover" />
+                <SmartImage src={img.preview} alt="" fallback={PLACEHOLDERS.service} backdrop={false} className="absolute inset-0" />
                 <button type="button" onClick={() => removeImage(img.id)} className="absolute top-1 right-1 bg-black/60 text-white rounded-full p-0.5">
                   <XMarkIcon className="h-3 w-3" />
                 </button>

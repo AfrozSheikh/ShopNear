@@ -41,6 +41,7 @@ import { useLocation } from '../../context/LocationContext';
 import { formatCurrency, calculateDistance } from '../../utils/helpers';
 import { BUSINESS_CATEGORIES } from '../../utils/constants';
 import ListOrderModal from '../../components/shop/ListOrderModal';
+import SmartImage from '../../components/ui/SmartImage';
 import toast from 'react-hot-toast';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
@@ -352,16 +353,13 @@ const ShopDetails = () => {
               >
                 {(shop.images?.length > 0 ? shop.images : [{ url: null }]).map((image, idx) => (
                   <SwiperSlide key={idx} className="relative overflow-hidden w-full h-full bg-gray-900">
-                    <div
-                      className="absolute inset-0 bg-cover bg-center blur-2xl scale-125 opacity-40"
-                      style={{ backgroundImage: `url(${getImgUrl(image.url)})` }}
-                    />
-                    <div className="absolute inset-0 bg-black/20" />
-                    <img
+                    <SmartImage
                       src={getImgUrl(image.url)}
-                      onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
+                      fallback={PLACEHOLDER}
                       alt={`${shop.name} ${idx + 1}`}
-                      className="relative w-full h-full object-contain z-10"
+                      fit="contain"
+                      background="bg-gray-900"
+                      className="absolute inset-0"
                     />
                   </SwiperSlide>
                 ))}
@@ -605,11 +603,12 @@ const ShopDetails = () => {
                           className="flex flex-col rounded-xl border border-secondary-100 hover:border-primary-200 hover:shadow-md transition-all duration-200 bg-white overflow-hidden group"
                         >
                           <Link to={`/products/${product._id}`} className="relative block">
-                            <img
+                            <SmartImage
                               src={getImgUrl(product.images?.[0]?.url)}
                               alt={product.name}
-                              className="w-full h-32 sm:h-36 object-cover group-hover:scale-105 transition-transform duration-500"
-                              onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
+                              fallback={PLACEHOLDER}
+                              className="w-full h-32 sm:h-36"
+                              imgClassName="group-hover:scale-105"
                             />
                             <DemoBadge item={product} />
                             {!product.isInStock && (

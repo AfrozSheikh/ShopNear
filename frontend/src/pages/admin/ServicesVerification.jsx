@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { PageHeader } from '../../components/ui/Page';
+import SmartImage from '../../components/ui/SmartImage';
 import {
   WrenchScrewdriverIcon,
   CheckCircleIcon,
@@ -23,7 +24,7 @@ import { adminApi } from '../../api/admin';
 import { servicesApi } from '../../api/services';
 import { formatDate } from '../../utils/helpers';
 import toast from 'react-hot-toast';
-import { getServiceImage, handleImageError, PLACEHOLDERS } from '../../utils/imageUrl';
+import { getServiceImage, PLACEHOLDERS, resolveImageUrl } from '../../utils/imageUrl';
 
 const ServicesVerification = () => {
   const [services, setServices] = useState([]);
@@ -221,11 +222,12 @@ const ServicesVerification = () => {
                     {/* Service Info Container */}
                     <div className="flex items-start sm:items-center space-x-6 flex-1">
                       <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-secondary-100 group-hover:border-primary-200 transition-colors flex-shrink-0 shadow-sm relative group/img bg-secondary-55">
-                        <img
+                        <SmartImage
                           src={getServiceImage(service)}
                           alt={service.name}
-                          className="w-full h-full object-cover"
-                          onError={handleImageError(PLACEHOLDERS.service)}
+                          fallback={PLACEHOLDERS.service}
+                          backdrop={false}
+                          className="absolute inset-0"
                         />
                         <div className="absolute inset-0 bg-secondary-900/10 group-hover/img:bg-transparent transition-colors duration-300"></div>
                       </div>
@@ -353,11 +355,13 @@ const ServicesVerification = () => {
                       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                         {selectedService.images.map((img, idx) => (
                           <div key={idx} className="relative aspect-video group rounded-xl overflow-hidden border-2 border-secondary-100 hover:border-primary-400 transition-colors shadow-sm bg-secondary-100">
-                             <img
-                               src={img.url}
+                             <SmartImage
+                               src={resolveImageUrl(img.url)}
                                alt={`Proof ${idx + 1}`}
-                               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                               onError={handleImageError(PLACEHOLDERS.service)}
+                               fallback={PLACEHOLDERS.service}
+                               background="bg-secondary-100"
+                               className="absolute inset-0"
+                               imgClassName="group-hover:scale-105"
                              />
                              <div className="absolute inset-0 bg-gradient-to-t from-secondary-900/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-3 pointer-events-none">
                                <span className="text-xs text-white font-extrabold shadow-sm">Image #{idx + 1}</span>

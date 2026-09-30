@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, Link, useNavigate } from 'react-router-dom';
 import DemoBadge from '../../components/demo/DemoBadge';
+import SmartImage from '../../components/ui/SmartImage';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   MagnifyingGlassIcon,
@@ -655,11 +656,13 @@ const SearchResults = () => {
                       onClick={() => navigate(`/shops/${shop._id}`)}
                     >
                       <div className="relative h-48 overflow-hidden bg-secondary-100">
-                        <img
-                          src={shop.images?.[0]?.url || SHOP_PLACEHOLDER}
+                        <SmartImage
+                          src={shop.images?.[0]?.url ? getImgUrl(shop.images[0].url) : SHOP_PLACEHOLDER}
                           alt={shop.name}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                          onError={(e) => { e.target.onerror = null; e.target.src = SHOP_PLACEHOLDER; }}
+                          fallback={SHOP_PLACEHOLDER}
+                          background="bg-secondary-100"
+                          className="absolute inset-0"
+                          imgClassName="group-hover:scale-105"
                         />
                         <DemoBadge item={shop} className="absolute bottom-3 right-3" />
                         {fmtDistance(shop.distance) && (
@@ -967,11 +970,13 @@ const MobileSearchResults = ({
                 className="block bg-white rounded-2xl p-3 shadow-sm border border-secondary-100"
               >
                 <div className="flex items-center gap-3">
-                  <img
+                  <SmartImage
                     src={getImgUrl(shop.images?.[0]?.url)}
                     alt={shop.name}
-                    className="w-16 h-16 rounded-xl object-cover bg-secondary-100"
-                    onError={(e) => { e.target.onerror = null; e.target.src = SHOP_PLACEHOLDER; }}
+                    fallback={SHOP_PLACEHOLDER}
+                    background="bg-secondary-100"
+                    backdrop={false}
+                    className="w-16 h-16 rounded-xl shrink-0"
                   />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-extrabold text-secondary-900 truncate">{shop.name} <DemoBadge item={shop} className="inline-block align-middle" /></p>
@@ -1030,11 +1035,13 @@ const MobileSearchResults = ({
                 className="block bg-white rounded-2xl p-3 shadow-sm border border-secondary-100"
               >
                 <div className="flex items-center gap-3">
-                  <img
+                  <SmartImage
                     src={getImgUrl(product.images?.[0]?.url) || PRODUCT_PLACEHOLDER}
                     alt={product.name}
-                    className="w-16 h-16 rounded-xl object-cover bg-secondary-100"
-                    onError={(e) => { e.target.onerror = null; e.target.src = PRODUCT_PLACEHOLDER; }}
+                    fallback={PRODUCT_PLACEHOLDER}
+                    background="bg-secondary-100"
+                    backdrop={false}
+                    className="w-16 h-16 rounded-xl shrink-0"
                   />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-extrabold text-secondary-900 truncate">{product.name} <DemoBadge item={product} className="inline-block align-middle" /></p>

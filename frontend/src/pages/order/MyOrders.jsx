@@ -17,10 +17,11 @@ import { downloadBlob, formatCurrency, formatRelativeTime, getFilenameFromDispos
 import { FULFILLMENT_TYPE, ORDER_STATUS, ORDER_STATUS_COLORS, PAYMENT_STATUS_COLORS } from '../../utils/constants';
 import { getOrderStatusLabel, getPaymentMethodLabel, getPaymentStatusLabel } from '../../utils/orderLedger';
 import { variantsToSelection } from '../../utils/productOptions';
-import { handleImageError, resolveImageUrl } from '../../utils/imageUrl';
+import { resolveImageUrl } from '../../utils/imageUrl';
 import ItemVariants from '../../components/order/ItemVariants';
 import { getExpectedDeliveryText, getStatusMessage, hasOpenDelivery } from '../../utils/orderProgress';
 import { useCustomerOrderUpdates } from '../../hooks/useCustomerOrderUpdates';
+import SmartImage from '../../components/ui/SmartImage';
 
 // Cards list this many lines; the details page shows every one.
 const VISIBLE_ITEMS = 5;
@@ -306,11 +307,11 @@ const MyOrders = () => {
                     <ol className="space-y-3">
                       {order.items.slice(0, VISIBLE_ITEMS).map((item, itemIndex) => (
                         <li key={`${order._id}-${itemIndex}`} className="flex items-start gap-3 text-sm">
-                          <img
+                          <SmartImage
                             src={resolveImageUrl(item.image)}
                             alt={item.name}
-                            className="h-12 w-12 shrink-0 rounded-lg border border-secondary-100 object-cover"
-                            onError={handleImageError()}
+                            className="h-12 w-12 shrink-0 rounded-lg border border-secondary-100"
+                            backdrop={false}
                           />
                           <div className="min-w-0 flex-1">
                             <p className="font-semibold text-secondary-900">

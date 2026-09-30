@@ -30,6 +30,7 @@ import { formatCurrency, calculateDistance } from '../../utils/helpers';
 import { getProductSpecifications } from '../../utils/catalogInventory';
 import { missingOptionLabels } from '../../utils/productOptions';
 import VariantSelector from '../../components/product/VariantSelector';
+import SmartImage from '../../components/ui/SmartImage';
 import toast from 'react-hot-toast';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
@@ -230,14 +231,16 @@ const ProductDetails = () => {
             style={{ transform: `translateX(-${selectedImage * 100}%)` }}
           >
             {images.map((image, idx) => (
-              <div key={idx} className="w-full flex-shrink-0 h-80 flex items-center justify-center bg-white">
-                <img
-                  src={getImgUrl(image.url)}
-                  alt={`${product.name} ${idx + 1}`}
-                  className="max-h-full max-w-full object-contain p-4"
-                  onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
-                />
-              </div>
+              <SmartImage
+                key={idx}
+                src={getImgUrl(image.url)}
+                alt={`${product.name} ${idx + 1}`}
+                fallback={PLACEHOLDER}
+                fit="contain"
+                background="bg-white"
+                className="w-full flex-shrink-0 h-80"
+                padding="p-4"
+              />
             ))}
           </div>
           {discountPct > 0 && (
@@ -345,11 +348,12 @@ const ProductDetails = () => {
       {/* Sold by */}
       <Link to={`/shops/${shop._id}`} className="mx-4 mt-4 block bg-white border border-secondary-100 rounded-2xl p-3">
         <div className="flex items-center gap-3">
-          <img
+          <SmartImage
             src={getImgUrl(shop.images?.[0]?.url)}
             alt={shop.name}
-            className="w-12 h-12 rounded-xl object-cover"
-            onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
+            fallback={PLACEHOLDER}
+            backdrop={false}
+            className="w-12 h-12 rounded-xl"
           />
           <div className="flex-1 min-w-0">
             <p className="text-[10px] uppercase tracking-wider text-secondary-400 font-bold">Sold by</p>
@@ -439,14 +443,12 @@ const ProductDetails = () => {
           <div className="flex gap-3 overflow-x-auto px-4 pb-2 scrollbar-hide">
             {relatedProducts.map((r) => (
               <Link key={r._id} to={`/products/${r._id}`} className="w-32 flex-shrink-0">
-                <div className="h-32 w-32 rounded-2xl bg-secondary-50 border border-secondary-100 overflow-hidden">
-                  <img
-                    src={getImgUrl(r.images?.[0]?.url)}
-                    alt={r.name}
-                    className="w-full h-full object-cover"
-                    onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
-                  />
-                </div>
+                <SmartImage
+                  src={getImgUrl(r.images?.[0]?.url)}
+                  alt={r.name}
+                  fallback={PLACEHOLDER}
+                  className="h-32 w-32 rounded-2xl border border-secondary-100"
+                />
                 <p className="text-xs font-bold text-secondary-900 mt-2 truncate">{r.name}</p>
                 <p className="text-[11px] font-bold text-primary-600">{formatCurrency(r.price)}</p>
               </Link>
@@ -504,12 +506,15 @@ const ProductDetails = () => {
               animate={{ opacity: 1, x: 0 }}
               className="relative bg-white rounded-2xl overflow-hidden shadow-sm border border-secondary-100 group"
             >
-              <img
+              <SmartImage
                 key={selectedImage}
                 src={getImgUrl(images[selectedImage]?.url)}
                 alt={product.name}
-                className="w-full h-80 md:h-96 object-contain p-4"
-                onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
+                fallback={PLACEHOLDER}
+                fit="contain"
+                background="bg-white"
+                className="w-full h-80 md:h-96"
+                padding="p-4"
               />
               {discountPct > 0 && (
                 <div className="absolute top-4 left-4 bg-red-500 text-white text-sm font-bold px-3 py-1 rounded-full shadow-lg">
@@ -538,11 +543,12 @@ const ProductDetails = () => {
                         : 'border-secondary-100 hover:border-secondary-300'
                     }`}
                   >
-                    <img
+                    <SmartImage
                       src={getImgUrl(image.url)}
                       alt={`${product.name} ${idx + 1}`}
-                      className="w-full h-20 object-cover"
-                      onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
+                      fallback={PLACEHOLDER}
+                      backdrop={false}
+                      className="w-full h-20"
                     />
                   </button>
                 ))}
@@ -732,11 +738,12 @@ const ProductDetails = () => {
             >
               <div className="flex items-center gap-4">
                 <div className="relative flex-shrink-0">
-                  <img
+                  <SmartImage
                     src={getImgUrl(shop.images?.[0]?.url)}
                     alt={shop.name}
-                    className="w-16 h-16 object-cover rounded-xl"
-                    onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
+                    fallback={PLACEHOLDER}
+                    backdrop={false}
+                    className="w-16 h-16 rounded-xl"
                   />
                   {shop.status === 'approved' && (
                     <CheckBadgeIcon className="absolute -bottom-1 -right-1 h-5 w-5 text-emerald-500 bg-white rounded-full" />
@@ -810,11 +817,12 @@ const ProductDetails = () => {
                   onClick={() => navigate(`/products/${related._id}`)}
                 >
                   <div className="relative h-40 overflow-hidden">
-                    <img
+                    <SmartImage
                       src={getImgUrl(related.images?.[0]?.url)}
                       alt={related.name}
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                      onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
+                      fallback={PLACEHOLDER}
+                      className="absolute inset-0"
+                      imgClassName="group-hover:scale-110"
                     />
                     {!related.isInStock && (
                       <div className="absolute inset-0 bg-black/40 flex items-center justify-center">

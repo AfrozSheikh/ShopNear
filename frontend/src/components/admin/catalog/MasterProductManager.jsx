@@ -13,6 +13,8 @@ import { adminCatalogApi } from '../../../api/adminCatalog';
 import { formatCurrency, formatDate, parseError } from '../../../utils/helpers';
 import { CATALOG_UNIT_TYPES } from '../../../utils/catalogConstants';
 import { resolveImageUrl } from '../../../utils/imageUrl';
+import SmartImage from '../../ui/SmartImage';
+import { CATALOG_IMAGE_ACCEPT, CATALOG_IMAGE_HINT, checkCatalogImages } from '../../../utils/catalogImageRules';
 import { CatalogStatusPill } from './CatalogEntityManager';
 
 const defaultPagination = {
@@ -620,10 +622,12 @@ const MasterProductManager = () => {
                       <div className="flex items-start gap-4">
                         <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl bg-secondary-100">
                           {product.productImage?.primaryUrl ? (
-                            <img
+                            <SmartImage
                               src={resolveImageUrl(product.productImage.primaryUrl)}
                               alt={product.productName}
-                              className="h-full w-full object-cover"
+                              background="bg-secondary-100"
+                              backdrop={false}
+                              className="h-full w-full"
                             />
                           ) : (
                             <PhotoIcon className="h-6 w-6 text-secondary-400" />
@@ -1077,10 +1081,24 @@ const MasterProductManager = () => {
                   <label className="text-sm font-bold text-secondary-800">Upload primary image</label>
                   <input
                     type="file"
-                    accept="image/*"
-                    onChange={(event) => handleFieldChange('productImageFile', event.target.files?.[0] || null)}
+                    accept={CATALOG_IMAGE_ACCEPT}
+                    onChange={async (event) => {
+                      const input = event.target;
+                      const file = input.files?.[0] || null;
+                      const problem = file && (await checkCatalogImages([file]));
+                      if (problem) {
+                        toast.error(problem, { duration: 8000 });
+                        input.value = '';
+                        handleFieldChange('productImageFile', null);
+                        return;
+                      }
+                      handleFieldChange('productImageFile', file);
+                    }}
                     className="mt-2 block w-full cursor-pointer rounded-2xl border border-secondary-200 bg-white px-4 py-3 text-sm text-secondary-900 shadow-sm outline-none transition file:mr-4 file:rounded-xl file:border-0 file:bg-primary-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-primary-700"
                   />
+                  <p className="mt-2 text-xs text-secondary-500">
+                    {CATALOG_IMAGE_HINT}
+                  </p>
                 </div>
 
                 <div className="lg:col-span-2">
@@ -1098,13 +1116,21 @@ const MasterProductManager = () => {
                   <label className="text-sm font-bold text-secondary-800">Upload gallery images</label>
                   <input
                     type="file"
-                    accept="image/*"
+                    accept={CATALOG_IMAGE_ACCEPT}
                     multiple
-                    onChange={(event) => {
-                      const files = Array.from(event.target.files || []);
+                    onChange={async (event) => {
+                      const input = event.target;
+                      const files = Array.from(input.files || []);
                       if (files.length > MAX_GALLERY_FILES) {
                         toast.error(`Upload at most ${MAX_GALLERY_FILES} gallery images`);
-                        event.target.value = '';
+                        input.value = '';
+                        handleFieldChange('galleryFiles', []);
+                        return;
+                      }
+                      const problem = await checkCatalogImages(files);
+                      if (problem) {
+                        toast.error(problem, { duration: 8000 });
+                        input.value = '';
                         handleFieldChange('galleryFiles', []);
                         return;
                       }
@@ -1113,7 +1139,7 @@ const MasterProductManager = () => {
                     className="mt-2 block w-full cursor-pointer rounded-2xl border border-secondary-200 bg-white px-4 py-3 text-sm text-secondary-900 shadow-sm outline-none transition file:mr-4 file:rounded-xl file:border-0 file:bg-primary-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-primary-700"
                   />
                   <p className="mt-2 text-xs text-secondary-500">
-                    Up to {MAX_GALLERY_FILES} images · JPG, PNG or WEBP · max 5 MB each
+                    Up to {MAX_GALLERY_FILES} images · {CATALOG_IMAGE_HINT}
                   </p>
                   {errors.galleryFiles && <p className="mt-2 text-xs font-semibold text-red-600">{errors.galleryFiles}</p>}
                 </div>

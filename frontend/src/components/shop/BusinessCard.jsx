@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { QRCodeSVG } from 'qrcode.react';
 import { BUSINESS_CATEGORIES } from '../../utils/constants';
+import { PLACEHOLDERS, resolveImageUrl } from '../../utils/imageUrl';
+import SmartImage from '../ui/SmartImage';
 import {
   SparklesIcon,
   CheckBadgeIcon,
@@ -203,7 +205,10 @@ export default function BusinessCard({ shop, themeKey = 'midnightGold', onFlip, 
   const shopId = shop?._id || shop?.id || '';
   const profileUrl = `${window.location.origin}/shops/${shopId}`;
 
-  const logoUrl = shop?.logo || shop?.images?.[0] || shop?.coverImage;
+  // images[] holds { url } objects; passing the object itself as src rendered
+  // "[object Object]" (a broken image).
+  const rawLogo = shop?.logo || shop?.images?.[0] || shop?.coverImage;
+  const logoUrl = rawLogo ? resolveImageUrl(typeof rawLogo === 'string' ? rawLogo : rawLogo.url, '') : '';
 
   return (
     <div className={`relative w-full max-w-md mx-auto perspective-1000 ${className}`}>
@@ -267,7 +272,14 @@ export default function BusinessCard({ shop, themeKey = 'midnightGold', onFlip, 
               >
                 <div className="w-full h-full rounded-[14px] bg-slate-900 flex items-center justify-center overflow-hidden">
                   {logoUrl ? (
-                    <img src={logoUrl} alt={shopName} className="w-full h-full object-cover" />
+                    <SmartImage
+                      src={logoUrl}
+                      alt={shopName}
+                      fallback={PLACEHOLDERS.shop}
+                      background="bg-slate-900"
+                      backdrop={false}
+                      className="h-full w-full"
+                    />
                   ) : (
                     <BuildingStorefrontIcon className="w-10 h-10" style={{ color: currentTheme.accentColor }} />
                   )}

@@ -14,6 +14,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { CheckCircleIcon } from '@heroicons/react/24/solid';
 import { formatCurrency } from '../../utils/helpers';
+import SmartImage from '../ui/SmartImage';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
 
@@ -205,11 +206,12 @@ const ListOrderModal = ({ isOpen, onClose, products, shop, onConfirm }) => {
                           onClick={() => toggleSelect(product._id)}
                           className="flex-shrink-0"
                         >
-                          <img
+                          <SmartImage
                             src={getImgUrl(product.images?.[0]?.url) || PLACEHOLDER}
                             alt={product.name}
-                            onError={e => { e.target.src = PLACEHOLDER; }}
-                            className="w-14 h-14 object-cover rounded-xl border border-secondary-100"
+                            fallback={PLACEHOLDER}
+                            className="w-14 h-14 rounded-xl border border-secondary-100"
+                            backdrop={false}
                           />
                         </div>
 
