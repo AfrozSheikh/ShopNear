@@ -8,6 +8,12 @@ import PricingModeToggle from '../../components/inventory/PricingModeToggle';
 import SpecificationEditor from '../../components/inventory/SpecificationEditor';
 import { Field, FormSection } from '../../components/inventory/FormPrimitives';
 import ProductOptionsEditor from '../../components/inventory/ProductOptionsEditor';
+import VariantStockTable, {
+  tableToVariantStock,
+  validateVariantTable,
+  variantStockToTable,
+} from '../../components/inventory/VariantStockTable';
+import ListingDetailsEditor from '../../components/inventory/ListingDetailsEditor';
 import { optionsToRows, rowsToOptions, validateOptionRows } from '../../utils/productOptions';
 import { shopInventoryV2Api } from '../../api/shopInventoryV2';
 import { formatCurrency, parseError } from '../../utils/helpers';
@@ -52,6 +58,11 @@ const UpdateInventory = () => {
   const [settings, setSettings] = useState(defaultSettings);
   const [specifications, setSpecifications] = useState([]);
   const [optionRows, setOptionRows] = useState([]);
+  const [trackVariantStock, setTrackVariantStock] = useState(false);
+  const [variantTable, setVariantTable] = useState({});
+  const [listingDescription, setListingDescription] = useState('');
+  const [listingImages, setListingImages] = useState([]);
+  const [listingFiles, setListingFiles] = useState([]);
   const [showMore, setShowMore] = useState(false);
   const [errors, setErrors] = useState({});
 
@@ -69,6 +80,11 @@ const UpdateInventory = () => {
         }))
       );
       setOptionRows(optionsToRows(item.options));
+      setTrackVariantStock(Boolean(item.trackVariantStock));
+      setVariantTable(variantStockToTable(item.variantStock));
+      setListingDescription(item.listing?.description || '');
+      setListingImages(item.listing?.images || []);
+      setListingFiles([]);
       setSettings({
         useDefaultPrice: item.pricing?.useDefaultPrice !== false,
         customPrice:
@@ -159,6 +175,9 @@ const UpdateInventory = () => {
     const optionsError = validateOptionRows(optionRows);
     if (optionsError) {
       nextErrors.options = optionsError;
+    } else if (trackVariantStock) {
+      const variantError = validateVariantTable(optionRows, variantTable);
+      if (variantError) nextErrors.options = variantError;
     }
 
     setErrors(nextErrors);
@@ -215,12 +234,28 @@ const UpdateInventory = () => {
             value: spec.value.trim(),
           })),
         options: rowsToOptions(optionRows),
+        trackVariantStock,
+        ...(trackVariantStock
+          ? { variantStock: tableToVariantStock(optionRows, variantTable) }
+          : {}),
+        listingDescription,
+        listingImageIds: listingImages.map((image) => image._id),
         minimumStockAlert: Number(settings.minimumStockAlert),
         reorderPoint: Number(settings.reorderPoint),
         locationInShop: settings.locationInShop || undefined,
         batchNumber: settings.batchNumber || undefined,
         expiryDate: settings.expiryDate || undefined,
       });
+
+      if (listingFiles.length) {
+        try {
+          await shopInventoryV2Api.uploadInventoryImages(shopId, itemId, listingFiles);
+        } catch (uploadError) {
+          toast.error(`Changes saved, but the new photos failed to upload: ${parseError(uploadError)}`);
+          await loadInventoryItem();
+          return;
+        }
+      }
 
       toast.success('Product updated');
       await loadInventoryItem();
@@ -285,6 +320,24 @@ const UpdateInventory = () => {
           variant={inventory.productVariant}
         />
 
+        {inventory.trackVariantStock ? (
+          <FormSection
+            title="Stock"
+            action={
+              <span
+                className={`rounded-full px-2.5 py-1 text-xs font-bold ${stockStatus.bg} ${stockStatus.color}`}
+              >
+                {inventory.stock?.availableQuantity || 0} available
+              </span>
+            }
+          >
+            <p className="rounded-xl bg-secondary-50 px-4 py-3 text-sm text-secondary-600">
+              {currentStock} units across {inventory.variantStock?.length || 0} combinations
+              {inventory.stock?.reservedQuantity ? ` · ${inventory.stock.reservedQuantity} reserved for open orders` : ''}.
+              Stock is set per combination under Product attributes below.
+            </p>
+          </FormSection>
+        ) : (
         <form onSubmit={handleStockSubmit}>
           <FormSection
             title="Stock"
@@ -353,6 +406,7 @@ const UpdateInventory = () => {
             </div>
           </FormSection>
         </form>
+        )}
 
         <form onSubmit={handleDetailsSubmit} className="space-y-7">
           <FormSection title="Price">
@@ -485,18 +539,63 @@ const UpdateInventory = () => {
             )}
           </FormSection>
 
-          <FormSection title="Customer options (Size, Color…)">
+          <FormSection title="Product attributes / variants (optional)">
             <p className="text-xs text-secondary-500">
-              Customers must pick one choice for each option when ordering. Leave empty if there is nothing to choose.
+              The choices a customer makes when buying this product — e.g. Size, Color, Storage or Flavour — with their values.
+              Leave empty if there is nothing to choose.
             </p>
             <ProductOptionsEditor
               rows={optionRows}
               onChange={(next) => {
                 setOptionRows(next);
+                if (!next.length) setTrackVariantStock(false);
                 setErrors((prev) => ({ ...prev, options: '' }));
               }}
+              lockRequired={trackVariantStock}
             />
+            {optionRows.length > 0 && (
+              <label className="flex items-start gap-2.5 rounded-xl border border-secondary-200 p-3 text-sm">
+                <input
+                  type="checkbox"
+                  checked={trackVariantStock}
+                  onChange={(event) => {
+                    setTrackVariantStock(event.target.checked);
+                    setErrors((prev) => ({ ...prev, options: '' }));
+                  }}
+                  className="mt-0.5 h-4 w-4 rounded border-secondary-300 text-primary-600 focus:ring-primary-500"
+                />
+                <span>
+                  <span className="font-semibold text-secondary-800">Track stock &amp; price per combination</span>
+                  <span className="block text-xs text-secondary-500">
+                    {inventory.trackVariantStock
+                      ? 'Turning this off keeps the current total as the product stock.'
+                      : `e.g. Black / L has its own stock and can cost more. The current ${currentStock} units are not split automatically — enter each combination's stock below.`}
+                  </span>
+                </span>
+              </label>
+            )}
+            {trackVariantStock && (
+              <VariantStockTable
+                optionRows={optionRows}
+                value={variantTable}
+                onChange={setVariantTable}
+                listingPrice={finalPrice || undefined}
+              />
+            )}
             {errors.options && <p className="text-sm text-red-600">{errors.options}</p>}
+          </FormSection>
+
+          <FormSection title="Your listing details (optional)">
+            <ListingDetailsEditor
+              description={listingDescription}
+              onDescriptionChange={setListingDescription}
+              catalogDescription={inventory.masterProduct?.description || ''}
+              existingImages={listingImages}
+              onExistingImagesChange={setListingImages}
+              newFiles={listingFiles}
+              onNewFilesChange={setListingFiles}
+              onError={(message) => toast.error(message)}
+            />
           </FormSection>
 
           <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-secondary-200 bg-white/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:static lg:rounded-2xl lg:border lg:px-5 lg:pb-3 lg:backdrop-blur-none">

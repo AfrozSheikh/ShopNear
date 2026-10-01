@@ -7,6 +7,9 @@ import { humanizeSpecificationKey, specificationKey } from './catalog.js';
 // the order line.
 export const MAX_PRODUCT_OPTIONS = 5;
 export const MAX_OPTION_VALUES = 30;
+// Upper bound on per-combination stock rows (e.g. 10 sizes x 20 colors). Keeps
+// the stock document small and the owner's combination table usable.
+export const MAX_VARIANT_COMBINATIONS = 200;
 const MAX_OPTION_LABEL_LENGTH = 40;
 const MAX_OPTION_VALUE_LENGTH = 60;
 
@@ -16,10 +19,12 @@ const toValueList = (values) => {
   return [];
 };
 
-// Normalizes whatever the dashboard posted into storable {key, label, values}
-// rows: blank labels and values dropped, duplicate values (case-insensitive)
-// collapsed, later duplicates of a key overwrite earlier ones, and everything
-// capped. Multipart forms send the list as a JSON string, so that is accepted too.
+// Normalizes whatever the dashboard posted into storable {key, label, values,
+// required} rows: blank labels and values dropped, duplicate values
+// (case-insensitive) collapsed, later duplicates of a key overwrite earlier ones,
+// and everything capped. Options are required unless explicitly marked
+// otherwise, which is how every option behaved before the flag existed.
+// Multipart forms send the list as a JSON string, so that is accepted too.
 export const normalizeProductOptions = (input) => {
   let rows = input;
   if (typeof rows === 'string') {
@@ -51,7 +56,8 @@ export const normalizeProductOptions = (input) => {
     });
 
     if (!values.length) return;
-    byKey.set(key, { key, label, values: values.slice(0, MAX_OPTION_VALUES) });
+    const required = !(row.required === false || row.required === 'false');
+    byKey.set(key, { key, label, values: values.slice(0, MAX_OPTION_VALUES), required });
   });
 
   return Array.from(byKey.values()).slice(0, MAX_PRODUCT_OPTIONS);
@@ -79,12 +85,14 @@ export const resolveSelectedVariants = (productOptions = [], requested, productN
     if (key && value) picks.set(key, value);
   });
 
-  const selected = options.map((option) => {
+  const selected = [];
+  options.forEach((option) => {
     const optionKey = option.key || specificationKey(option.label);
     const label = option.label || humanizeSpecificationKey(optionKey);
     const picked = picks.get(optionKey);
 
     if (!picked) {
+      if (option.required === false) return;
       throw new AppError(`Please choose ${label} for ${productName}`, 400);
     }
 
@@ -96,7 +104,7 @@ export const resolveSelectedVariants = (productOptions = [], requested, productN
     }
 
     picks.delete(optionKey);
-    return { key: optionKey, label, value: match };
+    selected.push({ key: optionKey, label, value: match });
   });
 
   if (picks.size > 0) {
@@ -109,6 +117,72 @@ export const resolveSelectedVariants = (productOptions = [], requested, productN
 // Stable identity for "same product, same picks" — used to merge duplicate cart lines.
 export const variantSignature = (variants = []) =>
   variants.map((variant) => `${variant.key}=${variant.value.toLowerCase()}`).join('|');
+
+// Every combination of the listing's option values, as per-combination stock
+// rows. A row whose signature already exists keeps its counts, price and
+// on/off state, so renaming the listing or adding a value never wipes stock
+// the owner already entered; new combinations start at zero.
+export const buildCombinationMatrix = (options = [], existing = []) => {
+  const list = Array.isArray(options) ? options : [];
+  if (!list.length) return [];
+
+  const total = list.reduce((count, option) => count * (option.values?.length || 0), 1);
+  if (total > MAX_VARIANT_COMBINATIONS) {
+    throw new AppError(
+      `These attributes make ${total} combinations; stock can be tracked for at most ${MAX_VARIANT_COMBINATIONS}. Remove some values or turn off per-combination stock.`,
+      400
+    );
+  }
+
+  let selections = [[]];
+  list.forEach((option) => {
+    const next = [];
+    selections.forEach((partial) => {
+      (option.values || []).forEach((value) => {
+        next.push([...partial, { key: option.key, label: option.label, value }]);
+      });
+    });
+    selections = next;
+  });
+
+  const bySignature = new Map((existing || []).map((row) => [row.signature, row]));
+
+  return selections.map((selection) => {
+    const signature = variantSignature(selection);
+    const previous = bySignature.get(signature);
+    const stockQuantity = previous?.stockQuantity || 0;
+    const reservedQuantity = previous?.reservedQuantity || 0;
+    return {
+      signature,
+      selection,
+      stockQuantity,
+      reservedQuantity,
+      availableQuantity: Math.max(0, stockQuantity - reservedQuantity),
+      price: previous?.price ?? undefined,
+      isActive: previous ? previous.isActive !== false : true,
+    };
+  });
+};
+
+// The stock row for the customer's resolved picks, or null.
+export const findCombination = (variantStock = [], variants = []) => {
+  const signature = variantSignature(variants);
+  return (variantStock || []).find((row) => row.signature === signature) || null;
+};
+
+// Parent totals for a listing tracked per combination. Switched-off
+// combinations still hold their counts but are not sellable.
+export const sumCombinationStock = (variantStock = []) =>
+  (variantStock || []).reduce(
+    (totals, row) => ({
+      stockQuantity: totals.stockQuantity + (row.stockQuantity || 0),
+      reservedQuantity: totals.reservedQuantity + (row.reservedQuantity || 0),
+      availableQuantity: totals.availableQuantity + (row.isActive === false
+        ? 0
+        : Math.max(0, (row.stockQuantity || 0) - (row.reservedQuantity || 0))),
+    }),
+    { stockQuantity: 0, reservedQuantity: 0, availableQuantity: 0 }
+  );
 
 export const MIN_DELIVERY_MINUTES = 5;
 export const MAX_DELIVERY_MINUTES = 7 * 24 * 60;

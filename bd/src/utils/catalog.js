@@ -140,7 +140,8 @@ export const specificationKey = (label) =>
     .toString()
     .trim()
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '_')
+    // Letters and digits of any script, so "रंग" or "Größe" keep a key.
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, '_')
     .replace(/^_+|_+$/g, '');
 
 export const humanizeSpecificationKey = (key = '') =>

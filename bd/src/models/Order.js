@@ -37,6 +37,10 @@ const orderItemSchema = new mongoose.Schema({
       value: { type: String, required: true },
     },
   ],
+  // variantSignature of `variants` when the listing tracks stock per
+  // combination, so the lifecycle moves that combination's stock. Absent on
+  // lines whose stock is held for the product as a whole (and on old orders).
+  variantKey: String,
   totalPrice: {
     type: Number,
     required: true,

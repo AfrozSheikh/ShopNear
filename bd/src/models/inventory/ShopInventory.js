@@ -3,6 +3,31 @@ import {
   INVENTORY_AVAILABILITY_STATUSES,
   PRICE_MODES,
 } from '../../config/catalogConstants.js';
+import { sumCombinationStock } from '../../utils/productOptions.js';
+
+// One sellable combination of the listing's options ("Black / L"). Only used
+// when the owner tracks stock per combination; `signature` is the same key
+// order lines carry (utils/productOptions.js variantSignature).
+const variantStockSchema = new mongoose.Schema(
+  {
+    signature: { type: String, required: true },
+    selection: [
+      {
+        _id: false,
+        key: { type: String, required: true },
+        label: { type: String, required: true },
+        value: { type: String, required: true },
+      },
+    ],
+    stockQuantity: { type: Number, default: 0, min: [0, 'Stock quantity cannot be negative'] },
+    reservedQuantity: { type: Number, default: 0, min: [0, 'Reserved quantity cannot be negative'] },
+    availableQuantity: { type: Number, default: 0, min: 0 },
+    // Selling price for this combination; the listing price applies when unset.
+    price: { type: Number, min: [0, 'Combination price cannot be negative'] },
+    isActive: { type: Boolean, default: true },
+  },
+  { _id: false }
+);
 
 const shopInventorySchema = new mongoose.Schema(
   {
@@ -123,8 +148,29 @@ const shopInventorySchema = new mongoose.Schema(
         key: { type: String, required: true, trim: true },
         label: { type: String, required: true, trim: true, maxlength: 40 },
         values: [{ type: String, trim: true, maxlength: 60 }],
+        required: { type: Boolean, default: true },
       },
     ],
+    // When on, stock (and optionally price) is held per option combination in
+    // variantStock, and the `stock` totals above are derived from those rows.
+    trackVariantStock: {
+      type: Boolean,
+      default: false,
+    },
+    variantStock: [variantStockSchema],
+    // The shop's own presentation of the item. The master product's name stays
+    // admin-controlled; the description and photos here take precedence over
+    // the catalog's on this shop's listing.
+    listing: {
+      description: { type: String, trim: true, maxlength: 1000 },
+      images: [
+        {
+          url: { type: String, required: true },
+          alt: String,
+          uploadedAt: { type: Date, default: Date.now },
+        },
+      ],
+    },
     merchandising: {
       featuredRank: Number,
       shelfLabel: String,
@@ -178,12 +224,19 @@ shopInventorySchema.index({
 
 shopInventorySchema.pre('validate', function (next) {
   const stock = this.stock || {};
-  stock.stockQuantity = stock.stockQuantity || 0;
-  stock.reservedQuantity = stock.reservedQuantity || 0;
-  stock.availableQuantity = Math.max(
-    0,
-    stock.stockQuantity - stock.reservedQuantity
-  );
+  if (this.trackVariantStock) {
+    (this.variantStock || []).forEach((row) => {
+      row.availableQuantity = Math.max(0, (row.stockQuantity || 0) - (row.reservedQuantity || 0));
+    });
+    Object.assign(stock, sumCombinationStock(this.variantStock));
+  } else {
+    stock.stockQuantity = stock.stockQuantity || 0;
+    stock.reservedQuantity = stock.reservedQuantity || 0;
+    stock.availableQuantity = Math.max(
+      0,
+      stock.stockQuantity - stock.reservedQuantity
+    );
+  }
   this.stock = stock;
 
   const pricing = this.pricing || {};

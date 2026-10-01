@@ -32,7 +32,19 @@ app.set('trust proxy', 1);
 // Body parser, reading data from body into req.body. A small default keeps most
 // routes cheap; the routes that legitimately accept base64 images (shop/catalog
 // image uploads) go through multipart/multer with its own limits, not JSON.
-app.use(express.json({ limit: '1mb' }));
+app.use(
+  express.json({
+    limit: '1mb',
+    // Razorpay signs the exact bytes it sends. Keep them for the webhook route so the
+    // signature is checked against the raw body — mongoSanitize/xss-clean below rewrite
+    // req.body, so re-stringifying it would not reproduce what was signed.
+    verify: (req, res, buf) => {
+      if (req.originalUrl?.includes('/payments/webhook')) {
+        req.rawBody = buf;
+      }
+    },
+  })
+);
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
 // Data sanitization against NoSQL query injection

@@ -52,6 +52,16 @@ export const shopInventoryV2Api = {
     );
     return response.data;
   },
+  // The shop's own listing photos (File objects), appended after any saved ones.
+  uploadInventoryImages: async (shopId, inventoryId, files = []) => {
+    const formData = new FormData();
+    files.forEach((file) => formData.append('images', file));
+    const response = await axios.post(
+      `${v2BaseUrl}/shops/${shopId}/inventory/${inventoryId}/images`,
+      formData
+    );
+    return response.data;
+  },
   updateInventoryStock: async (shopId, inventoryId, payload) => {
     const response = await axios.patch(
       `${v2BaseUrl}/shops/${shopId}/inventory/${inventoryId}/stock`,

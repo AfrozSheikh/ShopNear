@@ -1,17 +1,20 @@
 import Payment from '../models/Payment.js';
 import Order from '../models/Order.js';
+import Shop from '../models/Shop.js';
 import AppError from '../utils/AppError.js';
 import {
   createRazorpayOrder,
   verifyRazorpayPayment,
   fetchRazorpayOrderPayments,
   isRazorpayConfigured,
+  refundRazorpayPayment,
 } from '../config/razorpay.js';
 import { ORDER_STATUS, PAYMENT_METHODS, PAYMENT_STATUS } from '../config/constants.js';
 import mongoose from 'mongoose';
 import InvoiceService from './invoiceService.js';
 import InventoryService from './inventoryService.js';
 import OrderNotificationService from './orderNotificationService.js';
+import RouteService from './routeService.js';
 
 class PaymentService {
   calculateOrderPaymentSnapshot(order, payments = []) {
@@ -199,7 +202,49 @@ class PaymentService {
   // Create payment for order
   async createPayment(order, session = null) {
     try {
-      const razorpayOrder = await createRazorpayOrder(order.totalAmount);
+      // Razorpay Route: if this order's shop has an activated linked account, attach
+      // a held transfer so the captured money is routed straight to the shopkeeper's
+      // bank account. A shop that hasn't onboarded gets the legacy single-account flow.
+      let routeTransfers = null;
+      let routeAccountId = null;
+      let shop = null;
+      try {
+        shop = await Shop.findById(order.shop).session(session);
+        // A shop Razorpay approved since we last looked should start receiving
+        // routed payments now, not after someone presses Refresh.
+        await RouteService.refreshStatusIfStale(shop);
+        const transfers = RouteService.buildOrderTransfers(shop, order.totalAmount, order);
+        if (transfers) {
+          routeTransfers = transfers;
+          routeAccountId = shop.razorpayRoute.accountId;
+        }
+      } catch (routeErr) {
+        // Never let a routing lookup block checkout — fall back to platform settlement.
+        console.error('Route transfer setup skipped:', routeErr.message);
+      }
+
+      let razorpayOrder;
+      try {
+        razorpayOrder = await createRazorpayOrder(
+          order.totalAmount,
+          'INR',
+          routeTransfers ? { transfers: routeTransfers } : {}
+        );
+      } catch (orderErr) {
+        if (!routeTransfers) throw orderErr;
+        // Razorpay refused the transfer (e.g. the linked account was suspended or
+        // deactivated on their side). Don't lose the sale: take the payment into the
+        // platform account the old way, and re-sync the shop so the next checkout
+        // reflects its real status.
+        console.error(
+          `Route transfer rejected for shop ${order.shop}; retrying without transfers:`,
+          orderErr.message
+        );
+        routeTransfers = null;
+        routeAccountId = null;
+        if (shop) RouteService.refreshStatus(shop).catch(() => {});
+        razorpayOrder = await createRazorpayOrder(order.totalAmount, 'INR');
+      }
 
       const paymentData = {
         order: order._id,
@@ -213,6 +258,7 @@ class PaymentService {
         recordedBy: order.customer,
         gatewayDetails: {
           razorpayOrderId: razorpayOrder.id,
+          ...(routeAccountId ? { routeAccountId, routeTransferStatus: 'pending' } : {}),
         },
         metadata: {
           customerPhone: order.deliveryDetails?.contactNumber,
@@ -354,6 +400,16 @@ class PaymentService {
 
       this.queueSuccessfulOrderTasks(payment.order.toString(), shouldNotify);
 
+      // Record the Route transfer (if any) that Razorpay created on capture, so it can
+      // later be released on completion or reversed on cancellation. Best-effort.
+      if (payment.gatewayDetails?.routeAccountId) {
+        setImmediate(() => {
+          RouteService.captureTransferForPayment(payment).catch((err) =>
+            console.error('captureTransferForPayment error:', err.message)
+          );
+        });
+      }
+
       return payment;
     } catch (error) {
       if (session && !committed) await session.abortTransaction();
@@ -457,6 +513,15 @@ class PaymentService {
 
     this.queueSuccessfulOrderTasks(order._id.toString(), shouldNotify);
 
+    // A routed payment recovered here still needs its transfer recorded.
+    if (payment.gatewayDetails?.routeAccountId) {
+      setImmediate(() => {
+        RouteService.captureTransferForPayment(payment).catch((err) =>
+          console.error('captureTransferForPayment (reconcile) error:', err.message)
+        );
+      });
+    }
+
     return confirmedOrder.paymentStatus === PAYMENT_STATUS.SUCCESS;
   }
 
@@ -478,6 +543,22 @@ class PaymentService {
         case 'refund.processed':
           await this.handleRefundProcessed(payload, session);
           break;
+        // Razorpay Route — transfer lifecycle and linked-account activation.
+        case 'transfer.processed':
+        case 'transfer.failed':
+          postCommitTask = () =>
+            RouteService.handleTransferWebhook(event, payload).catch((err) =>
+              console.error(`[PaymentService] ${event} webhook error:`, err.message)
+            );
+          break;
+        case 'product.route.under_review':
+        case 'product.route.needs_clarification':
+        case 'product.route.activated':
+          postCommitTask = () =>
+            RouteService.handleProductWebhook(payload).catch((err) =>
+              console.error(`[PaymentService] ${event} webhook error:`, err.message)
+            );
+          break;
         default:
           console.log('Unhandled webhook event:', event);
       }
@@ -495,7 +576,9 @@ class PaymentService {
   }
 
   async handlePaymentCaptured(payload, session) {
-    const { payload: { payment } } = payload;
+    // `payload` is the full webhook body; the payment sits at payload.payment.entity.
+    const payment = payload?.payload?.payment?.entity;
+    if (!payment) return null;
 
     const paymentRecord = await Payment.findOne({
       'gatewayDetails.razorpayOrderId': payment.order_id,
@@ -515,14 +598,23 @@ class PaymentService {
       await paymentRecord.save({ session });
 
       const { shouldNotify } = await this.markOrderConfirmed(paymentRecord.order, session);
-      return () => this.queueSuccessfulOrderTasks(paymentRecord.order.toString(), shouldNotify);
+      return () => {
+        this.queueSuccessfulOrderTasks(paymentRecord.order.toString(), shouldNotify);
+        // Record the routed transfer (if this order was split to a linked account).
+        if (paymentRecord.gatewayDetails?.routeAccountId) {
+          RouteService.captureTransferForPayment(paymentRecord).catch((err) =>
+            console.error('captureTransferForPayment (webhook) error:', err.message)
+          );
+        }
+      };
     }
 
     return null;
   }
 
   async handlePaymentFailed(payload, session) {
-    const { payload: { payment } } = payload;
+    const payment = payload?.payload?.payment?.entity;
+    if (!payment) return;
 
     const paymentRecord = await Payment.findOne({
       'gatewayDetails.razorpayOrderId': payment.order_id,
@@ -539,7 +631,8 @@ class PaymentService {
   }
 
   async handleRefundProcessed(payload, session) {
-    const { payload: { refund } } = payload;
+    const refund = payload?.payload?.refund?.entity;
+    if (!refund) return;
 
     const paymentRecord = await Payment.findOne({
       'gatewayDetails.razorpayPaymentId': refund.payment_id,
@@ -663,6 +756,12 @@ class PaymentService {
       throw new AppError('Only successful payments can be refunded', 400);
     }
 
+    // An online payment is only truly refunded once Razorpay has sent the money back
+    // — that happens in issueGatewayRefund, after the caller's transaction commits.
+    // Offline payments (cash/UPI recorded by the shop) have no gateway leg.
+    const needsGateway =
+      payment.method === PAYMENT_METHODS.RAZORPAY && Boolean(payment.gatewayDetails?.razorpayPaymentId);
+
     payment.status = PAYMENT_STATUS.REFUNDED;
     payment.source = 'refund';
     payment.refundDetails = {
@@ -670,14 +769,107 @@ class PaymentService {
       reason,
       initiatedBy: userId,
       initiatedAt: new Date(),
-      completedAt: new Date(),
-      status: 'processed',
+      ...(needsGateway ? {} : { completedAt: new Date() }),
+      status: needsGateway ? 'pending' : 'processed',
     };
 
     await payment.save({ session });
     await this.syncOrderPaymentLedger(payment.order, session);
 
     return payment;
+  }
+
+  /**
+   * Send an online payment's refund back to the customer through Razorpay.
+   *
+   * Call AFTER the transaction that ran processRefund has committed — a gateway
+   * refund can't be rolled back. For a payment routed to a shop's linked account,
+   * `reverse_all` makes Razorpay recover the money from the shop before refunding,
+   * so the platform doesn't fund it. Idempotent: a payment that already has a
+   * Razorpay refund id is skipped. Failures are recorded as refundDetails.status
+   * 'failed' (and logged) so they can be retried or handled by hand.
+   */
+  async issueGatewayRefund(paymentId) {
+    const payment = await Payment.findById(paymentId);
+    if (!payment) return null;
+
+    const gd = payment.gatewayDetails || {};
+    if (
+      payment.method !== PAYMENT_METHODS.RAZORPAY ||
+      !gd.razorpayPaymentId ||
+      payment.refundDetails?.razorpayRefundId
+    ) {
+      return payment;
+    }
+
+    const amountPaise = Math.round((payment.refundDetails?.amount || payment.amount) * 100);
+    const routed = Boolean(gd.routeAccountId);
+    const notes = { orderId: String(payment.order), reason: String(payment.refundDetails?.reason || '').slice(0, 250) };
+
+    const markRefunded = async (refund, reversed) => {
+      payment.refundDetails.razorpayRefundId = refund.id;
+      payment.refundDetails.status = refund.status === 'processed' ? 'processed' : 'pending';
+      if (refund.status === 'processed') payment.refundDetails.completedAt = new Date();
+      if (reversed) payment.gatewayDetails.routeTransferStatus = 'reversed';
+      await payment.save();
+      console.log(`[PaymentService] Refund ${refund.id} issued for payment ${payment._id} (${refund.status})`);
+    };
+
+    try {
+      if (routed) {
+        // Make sure the transfer is known so Razorpay has something to reverse.
+        await RouteService.resolveTransferForPayment(payment).catch(() => null);
+      }
+      const refund = await refundRazorpayPayment(gd.razorpayPaymentId, amountPaise, {
+        reverseAll: routed,
+        notes,
+      });
+      await markRefunded(refund, routed);
+      return payment;
+    } catch (firstErr) {
+      const firstReason = firstErr?.error?.description || firstErr?.message || 'Unknown error';
+
+      // A routed refund can fail if reverse_all can't be applied. Fall back to
+      // reversing the transfer ourselves, then refunding plainly.
+      if (routed) {
+        try {
+          const reversed = await RouteService.reverseTransferForPayment(payment);
+          if (reversed) {
+            const refund = await refundRazorpayPayment(gd.razorpayPaymentId, amountPaise, { notes });
+            await markRefunded(refund, true);
+            return payment;
+          }
+        } catch (fallbackErr) {
+          console.error(
+            `[PaymentService] Refund fallback failed for payment ${payment._id}:`,
+            fallbackErr?.error?.description || fallbackErr?.message
+          );
+        }
+      }
+
+      payment.refundDetails.status = 'failed';
+      await payment.save();
+      console.error(
+        `[PaymentService] REFUND FAILED for payment ${payment._id} — customer NOT refunded: ${firstReason}`
+      );
+      return payment;
+    }
+  }
+
+  // Issue the gateway refund for every refunded-but-not-yet-sent online payment of
+  // an order. Called after an order is rejected or cancelled.
+  async issueGatewayRefundsForOrder(orderId) {
+    const payments = await Payment.find({
+      order: orderId,
+      method: PAYMENT_METHODS.RAZORPAY,
+      status: PAYMENT_STATUS.REFUNDED,
+      'gatewayDetails.razorpayPaymentId': { $exists: true, $ne: null },
+      'refundDetails.razorpayRefundId': { $exists: false },
+    }).select('_id');
+
+    for (const { _id } of payments) {
+      await this.issueGatewayRefund(_id);
+    }
   }
 
   // Get payment by ID. `requester` ({ userId, role }) is required so we can

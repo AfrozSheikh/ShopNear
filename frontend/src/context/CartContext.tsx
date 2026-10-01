@@ -4,7 +4,13 @@ import React, { createContext, useState, useContext, useEffect, ReactNode } from
 import toast from 'react-hot-toast';
 import { ORDER_TYPE } from '../utils/constants';
 import { isDemoItem, showDemoNotice } from '../demo/demoNotice';
-import { cartLineId, hasProductOptions, missingOptionLabels, selectionToVariants } from '../utils/productOptions';
+import {
+  cartLineId,
+  findSelectedCombination,
+  hasProductOptions,
+  missingOptionLabels,
+  selectionToVariants,
+} from '../utils/productOptions';
 
 export interface CartItem {
   lineId: string;
@@ -99,6 +105,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
 
     const variants = selectionToVariants(product, selection);
     const lineId = cartLineId(product._id, variants);
+    const combinationPrice = findSelectedCombination(product, selection)?.price;
     const existingItem = cart.items.find((item) => item.lineId === lineId);
 
     setCart((prev) => {
@@ -113,8 +120,10 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
         lineId,
         productId: product._id,
         name: product.name,
-        price: product.price,
-        mrp: product.mrp,
+        // A combination with its own price is shown at that price; the server
+        // prices the order itself either way.
+        price: combinationPrice ?? product.price,
+        mrp: Math.max(product.mrp || 0, combinationPrice ?? product.price),
         quantity,
         image: product.images?.[0]?.url,
         unit: product.unit,

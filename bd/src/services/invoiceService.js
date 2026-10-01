@@ -12,7 +12,7 @@ class InvoiceService {
     try {
       const order = await Order.findById(orderId)
         .populate('customer', 'fullName email phone')
-        .populate('shop', 'name address contactNumber')
+        .populate('shop', 'name address contactNumber alternateNumber email gstNumber images')
         .populate('items.product', 'name price unit');
 
       if (!order) {
