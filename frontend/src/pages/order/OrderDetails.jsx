@@ -24,7 +24,8 @@ import DeliveryEstimateEditor from '../../components/order/DeliveryEstimateEdito
 import ItemVariants from '../../components/order/ItemVariants';
 import OrderStatusTracker from '../../components/order/OrderStatusTracker';
 import { useCustomerOrderUpdates } from '../../hooks/useCustomerOrderUpdates';
-import { variantsToSelection } from '../../utils/productOptions';
+import { getOrderItemImage, variantsToSelection } from '../../utils/productOptions';
+import OrderItemDetails from '../../components/order/OrderItemDetails';
 import SmartImage from '../../components/ui/SmartImage';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
@@ -326,7 +327,7 @@ const OrderDetails = () => {
                     <div key={`${order._id}-${index}`} className="flex items-start justify-between gap-4 rounded-2xl border border-secondary-100 px-4 py-4">
                       <div className="flex min-w-0 items-start gap-4">
                         <SmartImage
-                          src={getImageUrl(getItemImage(item))}
+                          src={getImageUrl(getOrderItemImage(item))}
                           alt={item.name}
                           className="h-16 w-16 shrink-0 rounded-xl"
                           backdrop={false}
@@ -602,7 +603,7 @@ const MobileOrderTracking = ({
           {order.items?.map((item, index) => (
             <li key={`${order._id}-m-${index}`} className="flex gap-3 py-3 first:pt-0 last:pb-0">
               <SmartImage
-                src={getImageUrl(getItemImage(item))}
+                src={getImageUrl(getOrderItemImage(item))}
                 alt={item.name}
                 className="h-14 w-14 shrink-0 rounded-xl"
                 backdrop={false}
