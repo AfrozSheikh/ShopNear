@@ -131,41 +131,29 @@ function Profile() {
   return (
     <div className="min-h-screen bg-secondary-50">
 
-      {/* ═══════════════════════════════════════════════════════════
-           PROFILE HERO BANNER
-         ═══════════════════════════════════════════════════════════ */}
       <div className="hero-gradient relative overflow-hidden">
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-10 left-[10%] w-60 h-60 bg-primary-500/15 rounded-full blur-3xl animate-float" />
           <div className="absolute bottom-5 right-[15%] w-80 h-80 bg-primary-500/12 rounded-full blur-3xl animate-float-slow" />
           <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '32px 32px' }} />
         </div>
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-24 relative z-10">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-            className="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-white/80 text-sm font-medium mb-4"
-          >
-            <SparklesIcon className="h-4 w-4 text-amber-400" />
-            <span>My Account</span>
-          </motion.div>
-          <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}
-            className="text-3xl md:text-4xl font-extrabold text-white"
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16 sm:pt-10 sm:pb-24 relative z-10">
+          <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
+            className="text-xl sm:text-2xl md:text-3xl font-extrabold text-white"
           >
             Welcome back, {user?.fullName?.split(' ')[0] || 'there'}!
           </motion.h1>
         </div>
       </div>
 
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 -mt-16 relative z-20 space-y-6 pb-12">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 -mt-16 relative z-20 space-y-4 sm:space-y-6 pb-12">
 
-        {/* ═══════════════════════════════════════════════════════════
-             PROFILE CARD
-           ═══════════════════════════════════════════════════════════ */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
           className="bg-white rounded-2xl border border-secondary-100 shadow-sm overflow-hidden"
         >
           <div className="px-8 py-7">
-            <div className="flex items-center space-x-5 mb-8">
-              <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center text-white text-3xl font-extrabold shadow-xl shadow-primary-500/30 flex-shrink-0 ring-4 ring-white">
+            <div className="flex items-center space-x-5 mb-5 sm:mb-8">
+              <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center text-white text-2xl sm:text-3xl font-extrabold shadow-xl shadow-primary-500/30 flex-shrink-0 ring-4 ring-white">
                 {user?.fullName?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase()}
               </div>
               <div>
@@ -242,9 +230,6 @@ function Profile() {
           </div>
         </motion.div>
 
-        {/* ═══════════════════════════════════════════════════════════
-             QUICK LINKS
-           ═══════════════════════════════════════════════════════════ */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
           className="grid grid-cols-2 gap-4"
         >
@@ -253,7 +238,7 @@ function Profile() {
             { icon: BuildingStorefrontIcon, title: 'Explore Shops', desc: 'Discover nearby stores', href: '/search?type=shops', gradient: 'from-emerald-500 to-teal-600' },
           ].map((link, i) => (
             <motion.a key={i} href={link.href} whileHover={{ y: -4 }}
-              className="bg-white rounded-2xl p-5 border border-secondary-100 shadow-sm hover:shadow-lg transition-all duration-300 group flex items-center space-x-4"
+              className="bg-white rounded-2xl p-3.5 sm:p-5 border border-secondary-100 shadow-sm hover:shadow-lg transition-all duration-300 group flex items-center space-x-4"
             >
               <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${link.gradient} flex items-center justify-center shadow-md group-hover:scale-110 transition-transform flex-shrink-0`}>
                 <link.icon className="h-6 w-6 text-white" />
@@ -267,9 +252,6 @@ function Profile() {
           ))}
         </motion.div>
 
-        {/* ═══════════════════════════════════════════════════════════
-             SAVED ADDRESSES
-           ═══════════════════════════════════════════════════════════ */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
           className="bg-white rounded-2xl border border-secondary-100 shadow-sm overflow-hidden"
         >
@@ -298,7 +280,7 @@ function Profile() {
                 </div>
               ))}</div>
             ) : addresses.length === 0 ? (
-              <div className="text-center py-12">
+              <div className="text-center py-8 sm:py-12">
                 <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-secondary-100 to-secondary-200 flex items-center justify-center mx-auto mb-4">
                   <MapPinIcon className="h-8 w-8 text-secondary-300" />
                 </div>
@@ -319,7 +301,7 @@ function Profile() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: i * 0.05 }}
                     whileHover={{ y: -2 }}
-                    className={`border-2 rounded-2xl p-5 transition-all duration-200 ${
+                    className={`border-2 rounded-2xl p-3.5 sm:p-5 transition-all duration-200 ${
                       address.isDefault ? 'border-primary-400 bg-primary-50/50 shadow-sm' : 'border-secondary-200 hover:border-secondary-300 hover:shadow-sm'
                     }`}
                   >
@@ -364,13 +346,10 @@ function Profile() {
         </motion.div>
       </div>
 
-      {/* ═══════════════════════════════════════════════════════════
-           ADDRESS MODAL
-         ═══════════════════════════════════════════════════════════ */}
       <AnimatePresence>
         {showAddressModal && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-            <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 20 }} className="bg-white rounded-2xl max-w-md w-full p-8 relative shadow-2xl">
+            <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 20 }} className="bg-white rounded-2xl max-w-md w-full p-3.5 sm:p-5 sm:p-8 relative shadow-2xl">
               <button onClick={() => setShowAddressModal(false)} className="absolute top-4 right-4 p-1.5 text-secondary-400 hover:text-secondary-600 hover:bg-secondary-100 rounded-lg transition-colors">
                 <XMarkIcon className="h-5 w-5" />
               </button>

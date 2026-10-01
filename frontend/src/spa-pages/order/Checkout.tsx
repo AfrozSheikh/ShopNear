@@ -1,8 +1,8 @@
 // @ts-nocheck
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   MapPinIcon,
   PhoneIcon,
@@ -15,6 +15,7 @@ import {
   CheckBadgeIcon,
   PlusIcon,
   ClipboardDocumentListIcon,
+  ShoppingBagIcon,
 } from '@heroicons/react/24/outline';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
@@ -35,6 +36,10 @@ import PhoneInputPkg from 'react-phone-input-2';
 const PhoneInput = PhoneInputPkg.default || PhoneInputPkg;
 import 'react-phone-input-2/lib/style.css';
 import toast from 'react-hot-toast';
+import { getShopImage, resolveImageUrl } from '../../utils/imageUrl';
+import { formatVariants, variantsToSelection } from '../../utils/productOptions';
+import ItemVariants from '../../components/order/ItemVariants';
+import SmartImage from '../../components/ui/SmartImage';
 
 const Checkout = () => {
   const navigate = useNavigate();
@@ -47,6 +52,7 @@ const Checkout = () => {
   const [creditAccount, setCreditAccount] = useState(null);
   const [creditLoading, setCreditLoading] = useState(false);
   const [requestingCredit, setRequestingCredit] = useState(false);
+  const [showMobileSummary, setShowMobileSummary] = useState(false);
 
   // Address state
   const [savedAddresses, setSavedAddresses] = useState([]);
@@ -55,6 +61,7 @@ const Checkout = () => {
   const [saveNewAddress, setSaveNewAddress] = useState(false);
   const [deliveryAddress, setDeliveryAddress] = useState({
     street: '',
+    area: '',
     city: '',
     state: '',
     pincode: '',
@@ -65,6 +72,10 @@ const Checkout = () => {
   const [fulfillmentType, setFulfillmentType] = useState(FULFILLMENT_TYPE.DELIVERY);
   const [deliveryCharge, setDeliveryCharge] = useState(0);
   const [deliveryAvailable, setDeliveryAvailable] = useState(true);
+  const [deliveryDistance, setDeliveryDistance] = useState(null);
+  // A pin the customer placed for this address; cleared when the address changes.
+  const [pickedPin, setPickedPin] = useState(null);
+  const [pinPickerOpen, setPinPickerOpen] = useState(false);
   const payableTotal = cart.total + (fulfillmentType === FULFILLMENT_TYPE.PICKUP ? 0 : deliveryCharge);
   const canUsePayLater =
     creditAccount?.status === CREDIT_ACCOUNT_STATUS.APPROVED &&
@@ -85,17 +96,40 @@ const Checkout = () => {
     fetchShopDetails();
     fetchCreditAccount();
     fetchSavedAddresses();
+    // Preload the Razorpay SDK ahead of checkout so the "Place Order" tap can
+    // open the gateway immediately — on Android, awaiting a CDN script load
+    // inside the click handler can push razorpay.open() past the point the
+    // browser still treats it as user-gesture-initiated, causing the gateway
+    // to silently fail to open.
+    loadRazorpayScript();
   }, [cart.shopId]);
 
+  // Where the delivery radius is measured from: the pin the customer placed,
+  // else the saved address's own pin, else their current location.
+  const selectedSavedAddress = !useNewAddress
+    ? savedAddresses.find((addr) => addr._id === selectedAddressId)
+    : null;
+  const deliveryPin = useMemo(() => {
+    if (pickedPin) return { ...pickedPin, source: 'picked' };
+    const saved = selectedSavedAddress?.location;
+    if (saved?.lat != null && saved?.lng != null) {
+      return { lat: saved.lat, lng: saved.lng, address: 'Saved pin for this address', source: 'saved' };
+    }
+    if (userLocation?.lat && userLocation?.lng) {
+      return { lat: userLocation.lat, lng: userLocation.lng, address: userLocation.address, source: 'current' };
+    }
+    return null;
+  }, [pickedPin, selectedSavedAddress, userLocation]);
+
   useEffect(() => {
-    if (shop && userLocation && fulfillmentType === FULFILLMENT_TYPE.DELIVERY) {
+    if (shop && fulfillmentType === FULFILLMENT_TYPE.DELIVERY) {
       checkDeliveryAvailability();
     }
     if (fulfillmentType === FULFILLMENT_TYPE.PICKUP) {
       setDeliveryAvailable(true);
       setDeliveryCharge(0);
     }
-  }, [shop, userLocation, deliveryAddress, fulfillmentType]);
+  }, [shop, deliveryPin?.lat, deliveryPin?.lng, fulfillmentType]);
 
   useEffect(() => {
     if (paymentMethod === PAYMENT_METHODS.PAY_LATER && !canUsePayLater) {
@@ -136,6 +170,7 @@ const Checkout = () => {
         setSelectedAddressId(defaultAddr._id);
         setDeliveryAddress({
           street: defaultAddr.street,
+          area: defaultAddr.area || '',
           city: defaultAddr.city,
           state: defaultAddr.state,
           pincode: defaultAddr.pincode,
@@ -151,9 +186,11 @@ const Checkout = () => {
   };
 
   const handleSelectAddress = (address) => {
+    setPickedPin(null);
     setSelectedAddressId(address._id);
     setDeliveryAddress({
       street: address.street,
+      area: address.area || '',
       city: address.city,
       state: address.state,
       pincode: address.pincode,
@@ -162,36 +199,54 @@ const Checkout = () => {
   };
 
   const handleUseNewAddress = () => {
+    setPickedPin(null);
     setSelectedAddressId(null);
     setUseNewAddress(true);
-    setDeliveryAddress({ street: '', city: '', state: '', pincode: '' });
+    setDeliveryAddress({ street: '', area: '', city: '', state: '', pincode: '' });
   };
 
   const checkDeliveryAvailability = () => {
     if (!shop.isDeliveryAvailable) {
       setDeliveryAvailable(false);
+      setDeliveryDistance(null);
       return;
     }
 
-    // Use user's current location vs shop's coordinates to calculate real distance
+    // Distance from the delivery pin to the shop. The server repeats this check
+    // (geocoding the address when there is no pin), so this is only a preview.
     const shopLat = shop.location?.coordinates?.[1];
     const shopLng = shop.location?.coordinates?.[0];
 
-    if (userLocation?.lat && userLocation?.lng && shopLat && shopLng) {
-      const distance = calculateDistance(userLocation.lat, userLocation.lng, shopLat, shopLng);
+    if (deliveryPin && shopLat && shopLng) {
+      const distance = calculateDistance(deliveryPin.lat, deliveryPin.lng, shopLat, shopLng);
       const withinRadius = distance <= shop.deliveryRadius;
+      setDeliveryDistance(distance);
       setDeliveryAvailable(withinRadius);
       setDeliveryCharge(withinRadius ? (shop.deliveryCharge || 0) : 0);
     } else {
-      // Location unavailable — assume delivery available, use shop's charge
+      // No pin yet — the server locates the address when the order is placed.
+      setDeliveryDistance(null);
       setDeliveryAvailable(true);
       setDeliveryCharge(shop.deliveryCharge || 0);
     }
   };
 
   const loadRazorpayScript = () => {
+    if (window.Razorpay) {
+      return Promise.resolve(true);
+    }
+
+    const existing = document.getElementById('razorpay-checkout-js');
+    if (existing) {
+      return new Promise((resolve) => {
+        existing.addEventListener('load', () => resolve(true), { once: true });
+        existing.addEventListener('error', () => resolve(false), { once: true });
+      });
+    }
+
     return new Promise((resolve) => {
       const script = document.createElement('script');
+      script.id = 'razorpay-checkout-js';
       script.src = 'https://checkout.razorpay.com/v1/checkout.js';
       script.onload = () => resolve(true);
       script.onerror = () => resolve(false);
@@ -257,9 +312,11 @@ const Checkout = () => {
 
     const options = {
       key: (process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || process.env.VITE_RAZORPAY_KEY_ID || ""),
-      amount: orderData.payment.amount * 100,
+      // No `amount` here on purpose: with an order_id, Razorpay bills the amount
+      // recorded on the order. Sending a client-side rupees * 100 only risks a
+      // float mismatch against what the backend already registered.
       currency: 'INR',
-      name: 'ShopNear',
+      name: 'Buyntra',
       description: `Order for ${shop.name}`,
       order_id: orderData.payment.razorpayOrderId,
       handler: async (response) => {
@@ -331,6 +388,7 @@ const Checkout = () => {
           await authApi.addAddress({
             label: 'Home',
             ...deliveryAddress,
+            ...(deliveryPin ? { location: { lat: deliveryPin.lat, lng: deliveryPin.lng } } : {}),
             isDefault: savedAddresses.length === 0,
           });
         } catch (err) {
@@ -338,18 +396,26 @@ const Checkout = () => {
         }
       }
 
+      // Only ids, quantities and the chosen options are sent — the server prices
+      // every line itself from the product.
       const orderData = {
         shopId: cart.shopId,
         items: cart.items.map(item => ({
           productId: item.productId,
           quantity: item.quantity,
+          ...(item.variants?.length ? { variants: variantsToSelection(item.variants) } : {}),
         })),
         paymentMethod,
         fulfillmentType,
         orderType: cart.orderType || ORDER_TYPE.SINGLE,
         deliveryCharge: fulfillmentType === FULFILLMENT_TYPE.PICKUP ? 0 : deliveryCharge,
         deliveryDetails: fulfillmentType === FULFILLMENT_TYPE.DELIVERY ? {
-          address: deliveryAddress,
+          address: {
+            ...deliveryAddress,
+            // The delivery pin: checked against the shop's delivery radius, and
+            // lets the shop navigate to the customer.
+            ...(deliveryPin ? { location: { lat: deliveryPin.lat, lng: deliveryPin.lng } } : {}),
+          },
           contactNumber,
           instructions: data.instructions,
         } : { contactNumber },
@@ -386,14 +452,25 @@ const Checkout = () => {
   }
 
   return (
-    <div className="min-h-screen bg-secondary-50 py-12">
-      <div className="container-custom">
-        <h1 className="text-3xl font-bold mb-8">Checkout</h1>
+    <div className="min-h-screen bg-secondary-50 pt-0 pb-12 md:py-12">
+      {/* Mobile header */}
+      <div className="md:hidden sticky top-0 z-30 bg-white border-b border-secondary-100">
+        <div className="flex items-center px-3 py-3">
+          <button onClick={() => navigate(-1)} className="p-1.5 rounded-full hover:bg-secondary-100">
+            <svg className="h-6 w-6 text-secondary-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <h1 className="flex-1 text-center text-base font-bold text-secondary-900">Checkout</h1>
+          <div className="w-9" />
+        </div>
+      </div>
 
-        <div className="grid lg:grid-cols-3 gap-8">
+      <div className="container-custom md:pt-0 pt-4 pb-28 md:pb-0">
+        <h1 className="hidden md:block text-3xl font-bold mb-5 sm:mb-8">Checkout</h1>
+
+        <div className="grid lg:grid-cols-3 gap-4 sm:gap-8">
           {/* Checkout Form */}
           <div className="lg:col-span-2">
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 sm:space-y-6">
 
               {/* List Order notice */}
               {cart.orderType === ORDER_TYPE.LIST && (
@@ -409,20 +486,52 @@ const Checkout = () => {
                 </div>
               )}
 
+              {/* Items: product, chosen specialities, quantity and price */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="bg-white rounded-lg shadow-sm p-4 sm:p-6"
+              >
+                <h2 className="text-xl font-semibold mb-4 flex items-center">
+                  <ShoppingBagIcon className="h-5 w-5 mr-2 text-primary-600" />
+                  Your Items ({cart.items.length})
+                </h2>
+                <ul className="divide-y divide-secondary-100">
+                  {cart.items.map((item) => (
+                    <li key={item.lineId} className="flex gap-3 py-3 first:pt-0 last:pb-0">
+                      <SmartImage
+                        src={resolveImageUrl(item.image)}
+                        alt={item.name}
+                        className="h-16 w-16 shrink-0 rounded-xl border border-secondary-100"
+                        backdrop={false}
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="font-semibold text-secondary-900 line-clamp-2">{item.name}</p>
+                        <ItemVariants variants={item.variants} className="mt-1" />
+                        <p className="mt-1 text-sm text-secondary-500">
+                          Qty {item.quantity} × {formatCurrency(item.price)}
+                        </p>
+                      </div>
+                      <p className="shrink-0 font-bold text-secondary-900">{formatCurrency(item.price * item.quantity)}</p>
+                    </li>
+                  ))}
+                </ul>
+              </motion.div>
+
               {/* Fulfillment Type Selection */}
               {shop && (
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="bg-white rounded-lg shadow-sm p-6"
+                  className="bg-white rounded-lg shadow-sm p-4 sm:p-6"
                 >
                   <h2 className="text-xl font-semibold mb-4 flex items-center">
                     <TruckIcon className="h-5 w-5 mr-2 text-primary-600" />
                     How would you like to receive your order?
                   </h2>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-2 gap-3 sm:gap-4">
                     <label
-                      className={`flex flex-col items-center justify-center p-5 border-2 rounded-xl cursor-pointer transition-all ${
+                      className={`flex flex-col items-center justify-center p-3 sm:p-5 border-2 rounded-2xl cursor-pointer transition-all text-center ${
                         fulfillmentType === FULFILLMENT_TYPE.DELIVERY
                           ? 'border-primary-500 bg-primary-50 ring-2 ring-primary-200'
                           : 'border-secondary-200 hover:border-secondary-300'
@@ -439,23 +548,23 @@ const Checkout = () => {
                         className="sr-only"
                         disabled={!shop.isDeliveryAvailable}
                       />
-                      <TruckIcon className={`h-8 w-8 mb-2 ${fulfillmentType === FULFILLMENT_TYPE.DELIVERY ? 'text-primary-600' : 'text-secondary-400'}`} />
-                      <span className={`font-bold text-sm ${fulfillmentType === FULFILLMENT_TYPE.DELIVERY ? 'text-primary-700' : 'text-secondary-600'}`}>
+                      <TruckIcon className={`h-6 w-6 sm:h-8 sm:w-8 mb-1.5 ${fulfillmentType === FULFILLMENT_TYPE.DELIVERY ? 'text-primary-600' : 'text-secondary-400'}`} />
+                      <span className={`font-bold text-xs sm:text-sm ${fulfillmentType === FULFILLMENT_TYPE.DELIVERY ? 'text-primary-700' : 'text-secondary-600'}`}>
                         Home Delivery
                       </span>
                       {!shop.isDeliveryAvailable && (
-                        <span className="text-xs text-secondary-400 mt-1">Not available</span>
+                        <span className="text-[11px] text-secondary-400 mt-0.5">Not available</span>
                       )}
                       {shop.isDeliveryAvailable && shop.deliveryCharge > 0 && (
-                        <span className="text-xs text-secondary-500 mt-1">+{formatCurrency(shop.deliveryCharge)}</span>
+                        <span className="text-[11px] text-secondary-500 mt-0.5">+{formatCurrency(shop.deliveryCharge)}</span>
                       )}
                       {shop.isDeliveryAvailable && shop.deliveryCharge === 0 && (
-                        <span className="text-xs text-emerald-600 font-medium mt-1">Free delivery</span>
+                        <span className="text-[11px] text-emerald-600 font-medium mt-0.5">Free delivery</span>
                       )}
                     </label>
 
                     <label
-                      className={`flex flex-col items-center justify-center p-5 border-2 rounded-xl cursor-pointer transition-all ${
+                      className={`flex flex-col items-center justify-center p-3 sm:p-5 border-2 rounded-2xl cursor-pointer transition-all text-center ${
                         fulfillmentType === FULFILLMENT_TYPE.PICKUP
                           ? 'border-primary-500 bg-primary-50 ring-2 ring-primary-200'
                           : 'border-secondary-200 hover:border-secondary-300'
@@ -469,11 +578,11 @@ const Checkout = () => {
                         onChange={() => setFulfillmentType(FULFILLMENT_TYPE.PICKUP)}
                         className="sr-only"
                       />
-                      <BuildingStorefrontIcon className={`h-8 w-8 mb-2 ${fulfillmentType === FULFILLMENT_TYPE.PICKUP ? 'text-primary-600' : 'text-secondary-400'}`} />
-                      <span className={`font-bold text-sm ${fulfillmentType === FULFILLMENT_TYPE.PICKUP ? 'text-primary-700' : 'text-secondary-600'}`}>
+                      <BuildingStorefrontIcon className={`h-6 w-6 sm:h-8 sm:w-8 mb-1.5 ${fulfillmentType === FULFILLMENT_TYPE.PICKUP ? 'text-primary-600' : 'text-secondary-400'}`} />
+                      <span className={`font-bold text-xs sm:text-sm ${fulfillmentType === FULFILLMENT_TYPE.PICKUP ? 'text-primary-700' : 'text-secondary-600'}`}>
                         Store Pickup
                       </span>
-                      <span className="text-xs text-emerald-600 font-medium mt-1">Free · No delivery charge</span>
+                      <span className="text-[11px] text-emerald-600 font-medium mt-0.5">Free · No charge</span>
                     </label>
                   </div>
 
@@ -495,7 +604,7 @@ const Checkout = () => {
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-white rounded-lg shadow-sm p-6"
+                className="bg-white rounded-lg shadow-sm p-4 sm:p-6"
               >
                 <h2 className="text-xl font-semibold mb-4 flex items-center">
                   <MapPinIcon className="h-5 w-5 mr-2 text-primary-600" />
@@ -535,7 +644,7 @@ const Checkout = () => {
                                 </span>
                               )}
                             </div>
-                            <p className="text-sm text-secondary-700">{addr.street}</p>
+                            <p className="text-sm text-secondary-700">{addr.street}{addr.area ? `, ${addr.area}` : ''}</p>
                             <p className="text-sm text-secondary-500">
                               {addr.city}, {addr.state} - {addr.pincode}
                             </p>
@@ -571,8 +680,8 @@ const Checkout = () => {
                     {savedAddresses.length > 0 && (
                       <p className="text-sm font-medium text-secondary-600">Enter new address</p>
                     )}
-                    <div className="grid md:grid-cols-2 gap-4">
-                      <div className="md:col-span-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                      <div className="sm:col-span-2">
                         <label className="block text-sm font-medium text-secondary-700 mb-2">
                           Street Address *
                         </label>
@@ -581,8 +690,22 @@ const Checkout = () => {
                           value={deliveryAddress.street}
                           onChange={(e) => setDeliveryAddress({ ...deliveryAddress, street: e.target.value })}
                           className="input-field"
-                          placeholder="House No., Building, Street, Area"
+                          placeholder="House No., Building, Street"
                           required
+                        />
+                      </div>
+
+                      <div className="sm:col-span-2">
+                        <label className="block text-sm font-medium text-secondary-700 mb-2">
+                          Area / Locality
+                        </label>
+                        <input
+                          type="text"
+                          value={deliveryAddress.area}
+                          onChange={(e) => setDeliveryAddress({ ...deliveryAddress, area: e.target.value })}
+                          className="input-field"
+                          placeholder="e.g. CIDCO"
+                          maxLength={200}
                         />
                       </div>
 
@@ -642,6 +765,52 @@ const Checkout = () => {
                     </label>
                   </div>
                 )}
+
+                {/* Delivery pin — what the shop's delivery radius is measured from */}
+                <div className={`mt-4 flex items-start gap-3 rounded-lg border p-3 sm:p-4 ${
+                  deliveryAvailable ? 'border-secondary-200 bg-secondary-50' : 'border-red-200 bg-red-50'
+                }`}>
+                  <MapPinIcon className={`mt-0.5 h-5 w-5 shrink-0 ${deliveryAvailable ? 'text-primary-600' : 'text-red-600'}`} />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-secondary-800">Delivery pin</p>
+                    {deliveryPin ? (
+                      <>
+                        <p className="text-sm text-secondary-600 line-clamp-2">
+                          {deliveryPin.source === 'current' ? 'Your current location' : deliveryPin.address || 'Pinned location'}
+                          {deliveryDistance != null && ` · ${deliveryDistance.toFixed(1)} km from ${shop?.name || 'the shop'}`}
+                        </p>
+                        {deliveryPin.source === 'current' && (
+                          <p className="mt-0.5 text-xs text-secondary-500">Delivering somewhere else? Set the pin at that address.</p>
+                        )}
+                      </>
+                    ) : (
+                      <p className="text-sm text-secondary-600">
+                        No pin set. We&apos;ll locate the address above when you place the order.
+                      </p>
+                    )}
+                    {shop?.isDeliveryAvailable && (
+                      <p className={`mt-1 text-xs font-medium ${deliveryAvailable ? 'text-secondary-500' : 'text-red-600'}`}>
+                        {deliveryAvailable
+                          ? `${shop.name} delivers within ${shop.deliveryRadius} km`
+                          : `Outside the delivery area. ${shop.name} delivers within ${shop.deliveryRadius} km. Choose pickup or a different address.`}
+                      </p>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setPinPickerOpen(true)}
+                    className="shrink-0 text-sm font-semibold text-primary-600 hover:text-primary-700"
+                  >
+                    {deliveryPin ? 'Change pin' : 'Set pin'}
+                  </button>
+                </div>
+                <LocationPickerModal
+                  open={pinPickerOpen}
+                  onClose={() => setPinPickerOpen(false)}
+                  onSelect={setPickedPin}
+                  initialPlace={pickedPin}
+                  title="Set Delivery Pin"
+                />
               </motion.div>
               )}
 
@@ -650,7 +819,7 @@ const Checkout = () => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1 }}
-                className="bg-white rounded-lg shadow-sm p-6"
+                className="bg-white rounded-lg shadow-sm p-4 sm:p-6"
               >
                 <h2 className="text-xl font-semibold mb-4 flex items-center">
                   <PhoneIcon className="h-5 w-5 mr-2 text-primary-600" />
@@ -695,7 +864,7 @@ const Checkout = () => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2 }}
-                className="bg-white rounded-lg shadow-sm p-6"
+                className="bg-white rounded-lg shadow-sm p-4 sm:p-6"
               >
                 <h2 className="text-xl font-semibold mb-4 flex items-center">
                   <CreditCardIcon className="h-5 w-5 mr-2 text-primary-600" />
@@ -703,25 +872,27 @@ const Checkout = () => {
                 </h2>
 
                 <div className="space-y-3">
-                  <label className="flex items-center p-4 border rounded-lg cursor-pointer hover:bg-secondary-50">
-                    <input
-                      type="radio"
-                      name="paymentMethod"
-                      value={PAYMENT_METHODS.RAZORPAY}
-                      checked={paymentMethod === PAYMENT_METHODS.RAZORPAY}
-                      onChange={(e) => setPaymentMethod(e.target.value)}
-                      className="mr-3"
-                    />
-                    <div className="flex-1">
-                      <span className="font-medium">Online Payment</span>
-                      <p className="text-sm text-secondary-500">
-                        Pay via Credit/Debit Card, UPI, Net Banking
-                      </p>
+                  <label className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 sm:p-4 border rounded-2xl cursor-pointer hover:bg-secondary-50 transition-all">
+                    <div className="flex items-center space-x-3">
+                      <input
+                        type="radio"
+                        name="paymentMethod"
+                        value={PAYMENT_METHODS.RAZORPAY}
+                        checked={paymentMethod === PAYMENT_METHODS.RAZORPAY}
+                        onChange={(e) => setPaymentMethod(e.target.value)}
+                        className="h-4 w-4 text-primary-600 focus:ring-primary-500"
+                      />
+                      <div>
+                        <span className="font-bold text-secondary-900 text-sm sm:text-base">Online Payment</span>
+                        <p className="text-xs text-secondary-500">
+                          Pay via Credit/Debit Card, UPI, Net Banking
+                        </p>
+                      </div>
                     </div>
-                    <div className="flex gap-2">
-                      <span className="px-2 py-1 bg-secondary-100 text-secondary-700 text-[10px] font-bold rounded-md tracking-wide">CARDS</span>
-                      <span className="px-2 py-1 bg-secondary-100 text-secondary-700 text-[10px] font-bold rounded-md tracking-wide">UPI</span>
-                      <span className="px-2 py-1 bg-secondary-100 text-secondary-700 text-[10px] font-bold rounded-md tracking-wide">NETBANKING</span>
+                    <div className="flex items-center gap-1.5 pl-7 sm:pl-0 flex-wrap">
+                      <span className="px-2 py-0.5 bg-secondary-100 text-secondary-700 text-[10px] font-bold rounded-md tracking-wide">CARDS</span>
+                      <span className="px-2 py-0.5 bg-secondary-100 text-secondary-700 text-[10px] font-bold rounded-md tracking-wide">UPI</span>
+                      <span className="px-2 py-0.5 bg-secondary-100 text-secondary-700 text-[10px] font-bold rounded-md tracking-wide">NETBANKING</span>
                     </div>
                   </label>
 
@@ -820,16 +991,17 @@ const Checkout = () => {
 
           {/* Order Summary */}
           <div className="lg:col-span-1">
-            <div className="bg-white rounded-lg shadow-sm p-6 sticky top-24 space-y-6">
-              <h2 className="text-xl font-semibold">Order Summary</h2>
+            <div className="bg-white rounded-2xl md:rounded-lg shadow-sm p-4 md:p-6 lg:sticky lg:top-24 space-y-4 md:space-y-6">
+              <h2 className="text-base md:text-xl font-extrabold md:font-semibold">Order Summary</h2>
 
               {/* Shop Info */}
               {shop && (
                 <div className="flex items-center space-x-3 pb-4 border-b">
-                  <img
-                    src={shop.images?.[0]?.url || '/images/shop-placeholder.jpg'}
+                  <SmartImage
+                    src={getShopImage(shop)}
                     alt={shop.name}
-                    className="w-12 h-12 object-cover rounded-lg"
+                    className="w-12 h-12 rounded-lg"
+                    backdrop={false}
                   />
                   <div>
                     <p className="font-semibold">{shop.name}</p>
@@ -841,9 +1013,12 @@ const Checkout = () => {
               {/* Items */}
               <div className="space-y-3">
                 {cart.items.map((item) => (
-                  <div key={item.productId} className="flex justify-between text-sm">
-                    <span className="text-secondary-600">
+                  <div key={item.lineId} className="flex justify-between gap-2 text-sm">
+                    <span className="min-w-0 text-secondary-600">
                       {item.name} x {item.quantity}
+                      {item.variants?.length > 0 && (
+                        <span className="block text-xs text-secondary-400">{formatVariants(item.variants)}</span>
+                      )}
                     </span>
                     <span className="font-medium">
                       {formatCurrency(item.price * item.quantity)}
@@ -859,9 +1034,13 @@ const Checkout = () => {
                     <TruckIcon className="h-4 w-4 mr-2" />
                     {shop.isDeliveryAvailable ? (
                       deliveryAvailable ? (
-                        <span className="text-green-600">Delivery available to your location</span>
+                        <span className="text-green-600">
+                          Delivery available{deliveryDistance != null ? ` (${deliveryDistance.toFixed(1)} km away)` : ''}
+                        </span>
                       ) : (
-                        <span className="text-red-600">Delivery not available to your location</span>
+                        <span className="text-red-600">
+                          Outside delivery area (delivers within {shop.deliveryRadius} km)
+                        </span>
                       )
                     ) : (
                       <span>Pickup only</span>
@@ -869,8 +1048,8 @@ const Checkout = () => {
                   </div>
                   {shop.isDeliveryAvailable && deliveryAvailable && (
                     <div className="flex items-center text-sm text-secondary-600">
-                      <ClockIcon className="h-4 w-4 mr-2" />
-                      Estimated delivery: 30-45 minutes
+                      <ClockIcon className="h-4 w-4 mr-2 shrink-0" />
+                      The shop confirms the delivery time after accepting
                     </div>
                   )}
                 </div>
@@ -894,11 +1073,11 @@ const Checkout = () => {
                 </div>
               </div>
 
-              {/* Place Order Button */}
+              {/* Place Order Button — desktop only */}
               <button
                 onClick={handleSubmit(onSubmit)}
                 disabled={loading || (fulfillmentType === FULFILLMENT_TYPE.DELIVERY && !deliveryAvailable)}
-                className="w-full btn-primary py-3"
+                className="hidden md:block w-full btn-primary py-3"
               >
                 {loading ? (
                   <div className="flex items-center justify-center">
@@ -912,13 +1091,103 @@ const Checkout = () => {
 
               {!deliveryAvailable && (
                 <p className="text-xs text-center text-red-600">
-                  Delivery not available to your location. Try pickup or change address.
+                  Your delivery pin is outside this shop&apos;s {shop?.deliveryRadius} km delivery area. Choose pickup or change the address or pin.
                 </p>
               )}
             </div>
           </div>
         </div>
       </div>
+
+      {/* Mobile sticky place-order bar */}
+      <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-secondary-200 shadow-[0_-4px_25px_-4px_rgba(0,0,0,0.12)] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="flex items-center justify-between mb-2.5">
+          <div>
+            <p className="text-[10px] font-semibold text-secondary-500 uppercase tracking-wider">Total Amount</p>
+            <p className="text-xl font-extrabold text-secondary-900 leading-none">{formatCurrency(payableTotal)}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowMobileSummary(!showMobileSummary)}
+            className="text-xs font-bold text-primary-600 hover:text-primary-700 underline"
+          >
+            {showMobileSummary ? 'Hide Details ▲' : 'View Details ▼'}
+          </button>
+        </div>
+        <button
+          onClick={handleSubmit(onSubmit)}
+          disabled={loading || (fulfillmentType === FULFILLMENT_TYPE.DELIVERY && !deliveryAvailable)}
+          className="w-full py-3.5 rounded-xl bg-primary-600 hover:bg-primary-700 active:scale-[0.98] text-white font-extrabold text-base shadow-lg shadow-primary-600/30 disabled:opacity-60 transition-all flex items-center justify-center gap-2"
+        >
+          {loading ? 'Processing…' : `Place Order • ${formatCurrency(payableTotal)}`}
+        </button>
+      </div>
+
+      {/* Mobile Order Summary Sheet */}
+      <AnimatePresence>
+        {showMobileSummary && (
+          <div
+            className="md:hidden fixed inset-0 z-50 flex items-end bg-black/50 backdrop-blur-xs"
+            onClick={() => setShowMobileSummary(false)}
+          >
+            <motion.div
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+              className="w-full bg-white rounded-t-3xl p-3.5 sm:p-5 space-y-4 max-h-[80vh] overflow-y-auto"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between border-b border-secondary-100 pb-3">
+                <h3 className="font-extrabold text-base text-secondary-900">Order Summary ({cart.items.length} items)</h3>
+                <button
+                  onClick={() => setShowMobileSummary(false)}
+                  className="w-7 h-7 rounded-full bg-secondary-100 text-secondary-600 font-bold flex items-center justify-center text-xs"
+                >
+                  ✕
+                </button>
+              </div>
+
+              {shop && (
+                <div className="flex items-center gap-3 p-3 bg-secondary-50 rounded-xl">
+                  <BuildingStorefrontIcon className="h-5 w-5 text-primary-600 shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-secondary-900 truncate">{shop.name}</p>
+                    <p className="text-[11px] text-secondary-500 truncate">{shop.address?.street}, {shop.address?.city}</p>
+                  </div>
+                </div>
+              )}
+
+              <div className="space-y-2 max-h-40 overflow-y-auto">
+                {cart.items.map((item) => (
+                  <div key={item.lineId} className="flex justify-between text-xs sm:text-sm">
+                    <span className="text-secondary-700 font-medium truncate pr-2">
+                      {item.name} × {item.quantity}
+                      {item.variants?.length > 0 && ` (${item.variants.map((variant) => variant.value).join(', ')})`}
+                    </span>
+                    <span className="font-bold text-secondary-900 shrink-0">{formatCurrency(item.price * item.quantity)}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="border-t border-secondary-100 pt-3 space-y-2 text-xs sm:text-sm">
+                <div className="flex justify-between text-secondary-600">
+                  <span>Subtotal</span>
+                  <span>{formatCurrency(cart.total)}</span>
+                </div>
+                <div className="flex justify-between text-secondary-600">
+                  <span>Fulfillment</span>
+                  <span>{fulfillmentType === FULFILLMENT_TYPE.PICKUP ? 'Store Pickup (Free)' : deliveryCharge > 0 ? formatCurrency(deliveryCharge) : 'Free'}</span>
+                </div>
+                <div className="flex justify-between font-extrabold text-sm sm:text-base pt-2 border-t text-secondary-900">
+                  <span>Total Payable</span>
+                  <span className="text-primary-600">{formatCurrency(payableTotal)}</span>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

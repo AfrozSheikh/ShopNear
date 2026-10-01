@@ -14,6 +14,9 @@ import CatalogEntityManager, {
 } from '../../../components/admin/catalog/CatalogEntityManager';
 import MasterProductManager from '../../../components/admin/catalog/MasterProductManager';
 import { formatDate, parseError } from '../../../utils/helpers';
+import { resolveImageUrl } from '../../../utils/imageUrl';
+import SmartImage from '../../../components/ui/SmartImage';
+import { CATALOG_IMAGE_ACCEPT, CATALOG_IMAGE_HINT, checkCatalogImages } from '../../../utils/catalogImageRules';
 
 const renderImageCell = (asset) => {
   if (!asset?.url) {
@@ -22,10 +25,11 @@ const renderImageCell = (asset) => {
 
   return (
     <div className="flex items-center gap-3">
-      <img
-        src={asset.url}
+      <SmartImage
+        src={resolveImageUrl(asset.url)}
         alt={asset.alt || 'Catalog asset'}
-        className="h-12 w-12 rounded-2xl object-cover"
+        backdrop={false}
+        className="h-12 w-12 shrink-0 rounded-2xl"
       />
       <span className="max-w-[180px] truncate text-sm text-secondary-500">
         {asset.alt || 'Uploaded asset'}
@@ -548,6 +552,9 @@ const CatalogControlCenter = () => {
           label: 'Upload image',
           type: 'file',
           fileFieldName: 'image',
+          accept: CATALOG_IMAGE_ACCEPT,
+          helpText: CATALOG_IMAGE_HINT,
+          validateFile: (file) => checkCatalogImages([file]),
           disabled: ({ formValues }) => !formValues.masterProductId,
         },
       ]}
@@ -598,8 +605,8 @@ const CatalogControlCenter = () => {
   }[activeTab] || categoryManager;
 
   return (
-    <div className="space-y-8 pb-10">
-      <div className="rounded-[32px] border border-secondary-200 bg-gradient-to-br from-secondary-900 via-secondary-800 to-primary-900 p-8 text-white shadow-xl">
+    <div className="space-y-5 sm:space-y-8 pb-10">
+      <div className="rounded-[32px] border border-secondary-200 bg-gradient-to-br from-secondary-900 via-secondary-800 to-primary-900 p-3.5 sm:p-5 sm:p-8 text-white shadow-xl">
         <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}>
           <div className="inline-flex items-center rounded-full bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.24em] text-white/80">
             Admin Catalog Control Center
@@ -626,7 +633,7 @@ const CatalogControlCenter = () => {
               key={tab.id}
               type="button"
               onClick={() => setSearchParams({ tab: tab.id })}
-              className={`rounded-3xl border p-5 text-left transition ${
+              className={`rounded-2xl border p-3.5 sm:p-5 text-left transition ${
                 isActive
                   ? 'border-primary-300 bg-primary-50 shadow-sm'
                   : 'border-secondary-200 bg-white hover:border-secondary-300 hover:bg-secondary-50'

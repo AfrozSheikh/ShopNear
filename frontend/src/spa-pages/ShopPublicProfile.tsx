@@ -1,10 +1,11 @@
 // @ts-nocheck
-import React from 'react';
+import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import api from '../services/api';
 import { format } from 'date-fns';
+import ShopBusinessCardModal from '../components/shop/ShopBusinessCardModal';
 import {
   MapPinIcon,
   PhoneIcon,
@@ -18,6 +19,7 @@ import {
   ArrowLeftIcon,
   CheckBadgeIcon,
   CurrencyRupeeIcon,
+  QrCodeIcon,
 } from '@heroicons/react/24/outline';
 import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
 import { StarIcon } from '@heroicons/react/24/outline';
@@ -40,6 +42,7 @@ const RatingStars = ({ rating }) => (
 function ShopPublicProfile() {
   const { shopId } = useParams();
   const navigate = useNavigate();
+  const [isCardModalOpen, setIsCardModalOpen] = useState(false);
 
   const { data: shop, isLoading } = useQuery({
     queryKey: ['public-shop', shopId],
@@ -54,8 +57,8 @@ function ShopPublicProfile() {
     return (
       <div className="min-h-screen bg-secondary-50">
         <div className="hero-gradient h-60" />
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-16 relative z-10 pb-12 space-y-6">
-          <div className="bg-white rounded-2xl border border-secondary-100 p-8 animate-pulse">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-16 relative z-10 pb-12 space-y-4 sm:space-y-6">
+          <div className="bg-white rounded-2xl border border-secondary-100 p-3.5 sm:p-5 sm:p-8 animate-pulse">
             <div className="flex items-center space-x-5">
               <div className="w-20 h-20 rounded-2xl bg-secondary-200" />
               <div className="space-y-3 flex-1">
@@ -64,8 +67,8 @@ function ShopPublicProfile() {
               </div>
             </div>
           </div>
-          <div className="grid lg:grid-cols-3 gap-6">
-            <div className="space-y-6">
+          <div className="grid lg:grid-cols-3 gap-3 sm:gap-6">
+            <div className="space-y-4 sm:space-y-6">
               {[1, 2].map(i => <div key={i} className="bg-white rounded-2xl h-48 animate-pulse border border-secondary-100" />)}
             </div>
             <div className="lg:col-span-2 bg-white rounded-2xl h-64 animate-pulse border border-secondary-100" />
@@ -78,7 +81,7 @@ function ShopPublicProfile() {
   /* ── Not found ── */
   if (!shop) {
     return (
-      <div className="min-h-screen bg-secondary-50 flex items-center justify-center py-12">
+      <div className="min-h-screen bg-secondary-50 flex items-center justify-center py-8 sm:py-12">
         <div className="text-center">
           <div className="w-20 h-20 mx-auto mb-5 rounded-2xl bg-gradient-to-br from-secondary-100 to-secondary-200 flex items-center justify-center">
             <BuildingStorefrontIcon className="h-10 w-10 text-secondary-300" />
@@ -104,9 +107,6 @@ function ShopPublicProfile() {
   return (
     <div className="min-h-screen bg-secondary-50">
 
-      {/* ═══════════════════════════════════════════════════════════
-           HERO
-         ═══════════════════════════════════════════════════════════ */}
       <div className="hero-gradient relative overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute top-10 left-[10%] w-60 h-60 bg-primary-500/15 rounded-full blur-3xl animate-float" />
@@ -126,25 +126,22 @@ function ShopPublicProfile() {
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-20 relative z-20 pb-12 space-y-6">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-20 relative z-20 pb-12 space-y-4 sm:space-y-6">
 
-        {/* ═══════════════════════════════════════════════════════════
-             SHOP HEADER CARD
-           ═══════════════════════════════════════════════════════════ */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
           className="bg-white rounded-2xl border border-secondary-100 shadow-sm overflow-hidden"
         >
-          <div className="p-6 md:p-8">
+          <div className="p-4 sm:p-6 md:p-8">
             <div className="flex flex-col sm:flex-row sm:items-center gap-5">
               {/* Avatar */}
-              <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center text-white text-3xl font-extrabold shadow-xl ring-4 ring-white flex-shrink-0">
+              <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center text-white text-2xl sm:text-3xl font-extrabold shadow-xl ring-4 ring-white flex-shrink-0">
                 {shop.name[0]}
               </div>
 
               {/* Info */}
               <div className="flex-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-3">
-                  <h1 className="text-2xl md:text-3xl font-extrabold text-secondary-900">{shop.name}</h1>
+                  <h1 className="text-2xl md:text-2xl sm:text-3xl font-extrabold text-secondary-900">{shop.name}</h1>
                   {shop.isVerified && (
                     <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 uppercase tracking-wider">
                       <CheckBadgeIcon className="h-3 w-3 mr-0.5" /> Verified
@@ -181,14 +178,33 @@ function ShopPublicProfile() {
                 </div>
               </div>
 
-              {/* Rating badge */}
-              {shop.rating?.average > 0 && (
-                <div className="flex flex-col items-center bg-amber-50 rounded-2xl px-5 py-4 border border-amber-100 self-start flex-shrink-0">
-                  <span className="text-2xl font-extrabold text-amber-700">{shop.rating.average.toFixed(1)}</span>
-                  <RatingStars rating={Math.round(shop.rating.average)} />
-                  <span className="text-[10px] text-secondary-400 mt-1 font-medium">{shop.rating.count} reviews</span>
-                </div>
-              )}
+              {/* Actions & Rating badge */}
+              <div className="flex flex-col sm:flex-row items-center gap-3 self-start flex-shrink-0">
+                <motion.button
+                  type="button"
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => setIsCardModalOpen(true)}
+                  className="flex items-center space-x-2 px-4 py-3 rounded-2xl bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-amber-300 font-bold text-xs shadow-lg shadow-slate-900/20 border border-amber-400/30 hover:border-amber-400 transition-all cursor-pointer group"
+                >
+                  <QrCodeIcon className="w-5 h-5 text-amber-400 group-hover:rotate-12 transition-transform" />
+                  <div className="text-left">
+                    <div className="text-[9px] uppercase tracking-wider text-slate-400 font-bold">DIGITAL CARD</div>
+                    <div className="text-xs text-amber-300 font-extrabold flex items-center">
+                      <span>View Premium Card</span>
+                      <SparklesIcon className="w-3 h-3 ml-1 text-amber-400 animate-pulse" />
+                    </div>
+                  </div>
+                </motion.button>
+
+                {shop.rating?.average > 0 && (
+                  <div className="flex flex-col items-center bg-amber-50 rounded-2xl px-5 py-3 border border-amber-100 flex-shrink-0">
+                    <span className="text-xl font-extrabold text-amber-700">{shop.rating.average.toFixed(1)}</span>
+                    <RatingStars rating={Math.round(shop.rating.average)} />
+                    <span className="text-[10px] text-secondary-400 mt-0.5 font-medium">{shop.rating.count} reviews</span>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 
@@ -207,17 +223,14 @@ function ShopPublicProfile() {
           </div>
         </motion.div>
 
-        {/* ═══════════════════════════════════════════════════════════
-             CONTENT GRID
-           ═══════════════════════════════════════════════════════════ */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-6">
 
           {/* ── LEFT COLUMN ── */}
-          <div className="space-y-6">
+          <div className="space-y-4 sm:space-y-6">
 
             {/* Business Hours */}
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
-              className="bg-white rounded-2xl border border-secondary-100 shadow-sm p-6"
+              className="bg-white rounded-2xl border border-secondary-100 shadow-sm p-4 sm:p-6"
             >
               <div className="flex items-center space-x-2 mb-5">
                 <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-md">
@@ -248,7 +261,7 @@ function ShopPublicProfile() {
             {/* Delivery Info */}
             {shop.deliveryConfig?.offersDelivery && (
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
-                className="bg-white rounded-2xl border border-secondary-100 shadow-sm p-6"
+                className="bg-white rounded-2xl border border-secondary-100 shadow-sm p-4 sm:p-6"
               >
                 <div className="flex items-center space-x-2 mb-5">
                   <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-md">
@@ -274,7 +287,7 @@ function ShopPublicProfile() {
 
             {/* Business Details */}
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-              className="bg-white rounded-2xl border border-secondary-100 shadow-sm p-6"
+              className="bg-white rounded-2xl border border-secondary-100 shadow-sm p-4 sm:p-6"
             >
               <div className="flex items-center space-x-2 mb-5">
                 <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-primary-500 to-pink-600 flex items-center justify-center shadow-md">
@@ -306,7 +319,7 @@ function ShopPublicProfile() {
           </div>
 
           {/* ── RIGHT COLUMN ── */}
-          <div className="lg:col-span-2 space-y-6">
+          <div className="lg:col-span-2 space-y-4 sm:space-y-6">
 
             {/* Product Categories */}
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
@@ -325,7 +338,7 @@ function ShopPublicProfile() {
                   <ChevronRightIcon className="h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
                 </button>
               </div>
-              <div className="p-6">
+              <div className="p-4 sm:p-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {shop.categories?.map((category, i) => (
                     <motion.button
@@ -335,7 +348,7 @@ function ShopPublicProfile() {
                       transition={{ delay: 0.15 + i * 0.05 }}
                       whileHover={{ y: -3 }}
                       onClick={() => navigate(`/search?shop=${shopId}&category=${category}`)}
-                      className="p-5 border border-secondary-200 rounded-xl hover:border-primary-300 hover:shadow-md transition-all duration-300 text-left group flex items-center space-x-4"
+                      className="p-3.5 sm:p-5 border border-secondary-200 rounded-xl hover:border-primary-300 hover:shadow-md transition-all duration-300 text-left group flex items-center space-x-4"
                     >
                       <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-50 to-primary-50 border border-secondary-100 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
                         <ShoppingBagIcon className="h-5 w-5 text-primary-400" />
@@ -366,7 +379,7 @@ function ShopPublicProfile() {
                 <StarIconSolid className="h-5 w-5 text-amber-400" />
                 <h2 className="font-bold text-secondary-900">Customer Reviews</h2>
               </div>
-              <div className="p-6">
+              <div className="p-4 sm:p-6">
                 {shop.recentReviews?.length > 0 ? (
                   <div className="space-y-4">
                     {shop.recentReviews.map((review, i) => (
@@ -411,6 +424,13 @@ function ShopPublicProfile() {
           </div>
         </div>
       </div>
+
+      {/* Digital Business Card Modal */}
+      <ShopBusinessCardModal
+        isOpen={isCardModalOpen}
+        onClose={() => setIsCardModalOpen(false)}
+        shop={shop}
+      />
     </div>
   );
 }

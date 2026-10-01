@@ -152,6 +152,23 @@ export const updateFulfillmentStatus = catchAsync(async (req, res, next) => {
   });
 });
 
+export const setDeliveryEstimate = catchAsync(async (req, res) => {
+  const { orderId, shopId } = req.params;
+  // Only these two fields are read; anything else in the body is ignored.
+  const { estimatedMinutes, expectedAt } = req.body;
+
+  const order = await OrderService.setDeliveryEstimate(orderId, shopId, req.user.id, {
+    estimatedMinutes,
+    expectedAt,
+  });
+
+  res.status(200).json({
+    status: 'success',
+    message: 'Delivery time updated',
+    data: { order },
+  });
+});
+
 export const recordOrderPayment = catchAsync(async (req, res, next) => {
   const { orderId, shopId } = req.params;
   const result = await OrderService.recordManualPayment(orderId, shopId, req.user.id, req.body);

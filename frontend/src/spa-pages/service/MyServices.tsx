@@ -5,6 +5,8 @@ import { motion } from 'framer-motion';
 import { PlusIcon, PencilIcon, TrashIcon } from '@heroicons/react/24/outline';
 import { servicesApi } from '../../api/services';
 import toast from 'react-hot-toast';
+import SmartImage from '../../components/ui/SmartImage';
+import { PLACEHOLDERS, resolveImageUrl } from '../../utils/imageUrl';
 import {
   FaScissors, FaWrench, FaShirt, FaBolt, FaDroplet, FaBroom,
   FaBook, FaHeartPulse, FaDumbbell, FaCamera, FaScrewdriverWrench,
@@ -64,7 +66,7 @@ const MyServices = () => {
   return (
     <div>
       {/* Header */}
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex items-center justify-between mb-5 sm:mb-8">
         <div>
           <h1 className="text-2xl font-bold text-secondary-900">My Services</h1>
           <p className="text-secondary-500 text-sm mt-1">
@@ -105,7 +107,7 @@ const MyServices = () => {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
           {services.map((service) => {
-            const Icon = CATEGORY_ICONS[service.category] || FaScrewdriverWrench;
+            const Icon = CATEGORY_ICONS[service.categoryDetails?.icon || service.category] || FaScrewdriverWrench;
             const price = service.discountPrice && service.discountPrice < service.basePrice
               ? service.discountPrice
               : service.basePrice;
@@ -117,16 +119,15 @@ const MyServices = () => {
               >
                 {/* Image banner */}
                 {service.images?.[0]?.url && (
-                  <div className="w-full h-36 bg-secondary-100 overflow-hidden">
-                    <img
-                      src={service.images[0].url}
-                      alt={service.name}
-                      className="w-full h-full object-cover"
-                      onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                    />
-                  </div>
+                  <SmartImage
+                    src={resolveImageUrl(service.images[0].url)}
+                    alt={service.name}
+                    fallback={PLACEHOLDERS.service}
+                    background="bg-secondary-100"
+                    className="w-full h-36"
+                  />
                 )}
-                <div className="p-5">
+                <div className="p-3.5 sm:p-5">
                 <div className="flex justify-between items-start mb-3">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-primary-50 flex items-center justify-center text-primary-500 shrink-0">
@@ -134,18 +135,42 @@ const MyServices = () => {
                     </div>
                     <div>
                       <h3 className="font-semibold text-secondary-900">{service.name}</h3>
-                      <span className="text-xs text-secondary-500 capitalize">
-                        {service.category} • {service.durationMinutes} min
+                      <span className="text-xs text-secondary-500">
+                        {service.categoryDetails?.name || service.category} • {service.durationMinutes} min
                       </span>
                     </div>
                   </div>
-                  <span className={`text-xs px-2 py-1 rounded-full font-medium ${service.isActive ? 'bg-green-100 text-green-700' : 'bg-secondary-100 text-secondary-500'}`}>
-                    {service.isActive ? 'Active' : 'Inactive'}
-                  </span>
+                  <div className="flex flex-col items-end gap-1 shrink-0">
+                    <span className={`text-xs px-2 py-1 rounded-full font-medium ${service.isActive ? 'bg-green-100 text-green-700' : 'bg-secondary-100 text-secondary-500'}`}>
+                      {service.isActive ? 'Active' : 'Inactive'}
+                    </span>
+                    {service.status === 'unverified' && (
+                      <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold bg-amber-100 text-amber-700 whitespace-nowrap">
+                        Pending Review
+                      </span>
+                    )}
+                    {service.status === 'rejected' && (
+                      <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold bg-red-100 text-red-700 whitespace-nowrap">
+                        Rejected
+                      </span>
+                    )}
+                    {service.status === 'suspended' && (
+                      <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold bg-red-100 text-red-700 whitespace-nowrap">
+                        Suspended
+                      </span>
+                    )}
+                  </div>
                 </div>
 
                 {service.description && (
                   <p className="text-sm text-secondary-500 mb-3 line-clamp-2">{service.description}</p>
+                )}
+
+                {service.status === 'rejected' && service.statusReason && (
+                  <div className="bg-red-50 p-2.5 rounded-xl border border-red-100 mb-3">
+                    <span className="text-[9px] font-extrabold text-red-500 uppercase tracking-widest block mb-0.5">Rejection Reason</span>
+                    <p className="text-xs font-semibold text-red-800 leading-tight">{service.statusReason}</p>
+                  </div>
                 )}
 
                 {/* Shop tag or Standalone badge */}

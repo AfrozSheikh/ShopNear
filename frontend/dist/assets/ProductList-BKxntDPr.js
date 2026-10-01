@@ -1,0 +1,1 @@
+import{j as o}from"./ui-Im9waG98.js";import{c as s,N as r}from"./vendor-LLKdo-Q5.js";const t=()=>{const{shopId:t}=s();return o.jsx(r,{to:`/dashboard/shop/${t}/inventory`,replace:!0})};export{t as default};

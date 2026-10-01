@@ -15,6 +15,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { CheckCircleIcon } from '@heroicons/react/24/solid';
 import { formatCurrency } from '../../utils/helpers';
+import SmartImage from '../ui/SmartImage';
 
 const API_BASE = (typeof window !== 'undefined' ? process.env.NEXT_PUBLIC_VITE_API_URL : '')?.replace('/api/v1', '') || 'http://localhost:3000';
 
@@ -25,7 +26,7 @@ const getImgUrl = (url: string | null | undefined) => {
 };
 
 const PLACEHOLDER = `data:image/svg+xml,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" fill="%23e2e8f0"><rect width="100" height="100"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-size="12" fill="%2394a3b8">IMG</text></svg>'
+  '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" fill="#e2e8f0"><rect width="100" height="100"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-size="12" fill="#94a3b8">IMG</text></svg>'
 )}`;
 
 interface ListOrderModalProps {
@@ -166,7 +167,7 @@ const ListOrderModal = ({ isOpen, onClose, products, shop, onConfirm }: ListOrde
             {/* Product List */}
             <div className="flex-1 overflow-y-auto px-4 py-3">
               {filtered.length === 0 ? (
-                <div className="text-center py-16 text-secondary-400">
+                <div className="text-center py-10 sm:py-16 text-secondary-400">
                   <ShoppingCartIcon className="h-12 w-12 mx-auto mb-3 opacity-40" />
                   <p className="font-medium">No products found</p>
                   <p className="text-xs mt-1">Try a different search term</p>
@@ -203,11 +204,12 @@ const ListOrderModal = ({ isOpen, onClose, products, shop, onConfirm }: ListOrde
                           onClick={() => toggleSelect(product._id)}
                           className="flex-shrink-0"
                         >
-                          <img
+                          <SmartImage
                             src={getImgUrl(product.images?.[0]?.url) || PLACEHOLDER}
                             alt={product.name}
-                            onError={(e: any) => { e.target.src = PLACEHOLDER; }}
-                            className="w-14 h-14 object-cover rounded-xl border border-secondary-100"
+                            fallback={PLACEHOLDER}
+                            className="w-14 h-14 rounded-xl border border-secondary-100"
+                            backdrop={false}
                           />
                         </div>
 

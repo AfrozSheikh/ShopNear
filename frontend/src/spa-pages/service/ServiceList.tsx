@@ -58,7 +58,7 @@ const ServiceList = () => {
 
   if (loading) {
     return (
-      <div className="p-8">
+      <div className="p-3.5 sm:p-5 sm:p-8">
         <div className="animate-pulse space-y-4">
           {[1, 2, 3].map((i) => (
             <div key={i} className="h-24 bg-secondary-200 rounded-xl" />
@@ -69,9 +69,9 @@ const ServiceList = () => {
   }
 
   return (
-    <div className="p-6 md:p-8">
+    <div className="p-4 sm:p-6 md:p-8">
       {/* Header */}
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex items-center justify-between mb-5 sm:mb-8">
         <div>
           <h1 className="text-2xl font-bold text-secondary-900">Services</h1>
           <p className="text-secondary-500 text-sm mt-1">{shop?.name} • {services.length} service{services.length !== 1 ? 's' : ''}</p>
@@ -108,23 +108,47 @@ const ServiceList = () => {
             <motion.div
               key={service._id}
               whileHover={{ y: -2 }}
-              className="bg-white border border-secondary-100 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all"
+              className="bg-white border border-secondary-100 rounded-2xl p-3.5 sm:p-5 shadow-sm hover:shadow-md transition-all"
             >
               <div className="flex justify-between items-start mb-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-primary-50 flex items-center justify-center text-primary-500">{React.createElement(SERVICE_CATEGORY_ICONS[service.category] || FaScrewdriverWrench, { size: 18 })}</div>
+                  <div className="w-10 h-10 rounded-xl bg-primary-50 flex items-center justify-center text-primary-500">{React.createElement(SERVICE_CATEGORY_ICONS[service.categoryDetails?.icon || service.category] || FaScrewdriverWrench, { size: 18 })}</div>
                   <div>
                     <h3 className="font-semibold text-secondary-900">{service.name}</h3>
-                    <span className="text-xs text-secondary-500 capitalize">{service.category} • {service.durationMinutes} min</span>
+                    <span className="text-xs text-secondary-500">{service.categoryDetails?.name || service.category} • {service.durationMinutes} min</span>
                   </div>
                 </div>
-                <span className={`text-xs px-2 py-1 rounded-full font-medium ${service.isActive ? 'bg-green-100 text-green-700' : 'bg-secondary-100 text-secondary-500'}`}>
-                  {service.isActive ? 'Active' : 'Inactive'}
-                </span>
+                <div className="flex flex-col items-end gap-1 shrink-0">
+                  <span className={`text-xs px-2 py-1 rounded-full font-medium ${service.isActive ? 'bg-green-100 text-green-700' : 'bg-secondary-100 text-secondary-500'}`}>
+                    {service.isActive ? 'Active' : 'Inactive'}
+                  </span>
+                  {service.status === 'unverified' && (
+                    <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold bg-amber-100 text-amber-700 whitespace-nowrap">
+                      Pending Review
+                    </span>
+                  )}
+                  {service.status === 'rejected' && (
+                    <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold bg-red-100 text-red-700 whitespace-nowrap">
+                      Rejected
+                    </span>
+                  )}
+                  {service.status === 'suspended' && (
+                    <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold bg-red-100 text-red-700 whitespace-nowrap">
+                      Suspended
+                    </span>
+                  )}
+                </div>
               </div>
 
               {service.description && (
                 <p className="text-sm text-secondary-500 mb-3 line-clamp-2">{service.description}</p>
+              )}
+
+              {service.status === 'rejected' && service.statusReason && (
+                <div className="bg-red-50 p-2.5 rounded-xl border border-red-100 mb-3">
+                  <span className="text-[9px] font-extrabold text-red-500 uppercase tracking-widest block mb-0.5">Rejection Reason</span>
+                  <p className="text-xs font-semibold text-red-800 leading-tight">{service.statusReason}</p>
+                </div>
               )}
 
               <div className="flex justify-between items-center pt-3 border-t border-secondary-100">

@@ -13,7 +13,8 @@ export const verifyPayment = catchAsync(async (req, res, next) => {
   const payment = await PaymentService.verifyPayment(
     razorpay_order_id,
     razorpay_payment_id,
-    razorpay_signature
+    razorpay_signature,
+    req.user.id
   );
 
   res.status(200).json({
@@ -45,13 +46,25 @@ export const abandonPayment = catchAsync(async (req, res) => {
 
 export const handleWebhook = catchAsync(async (req, res, next) => {
   const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
-  
+
+  if (!webhookSecret) {
+    return next(new AppError('Webhook is not configured', 503));
+  }
+
   // Verify webhook signature
   const shasum = crypto.createHmac('sha256', webhookSecret);
   shasum.update(JSON.stringify(req.body));
   const digest = shasum.digest('hex');
 
-  if (digest !== req.headers['x-razorpay-signature']) {
+  // Constant-time comparison to avoid leaking the signature via response timing.
+  const provided = req.headers['x-razorpay-signature'] || '';
+  const digestBuf = Buffer.from(digest);
+  const providedBuf = Buffer.from(provided);
+  const signatureValid =
+    digestBuf.length === providedBuf.length &&
+    crypto.timingSafeEqual(digestBuf, providedBuf);
+
+  if (!signatureValid) {
     return next(new AppError('Invalid webhook signature', 400));
   }
 
@@ -63,7 +76,10 @@ export const handleWebhook = catchAsync(async (req, res, next) => {
 });
 
 export const getPayment = catchAsync(async (req, res, next) => {
-  const payment = await PaymentService.getPaymentById(req.params.id);
+  const payment = await PaymentService.getPaymentById(req.params.id, {
+    userId: req.user.id,
+    role: req.user.role,
+  });
 
   res.status(200).json({
     status: 'success',

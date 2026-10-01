@@ -1,0 +1,6 @@
+bd/google-chrome-stable_current_amd64.deb
+
+# Catalogue importer: source PDFs and generated reports/images
+/catalogues/*.pdf
+/catalogues/catalogue-manifest.json
+bd/reports/

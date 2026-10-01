@@ -13,7 +13,7 @@ const api = axios.create({
 // Request interceptor
 api.interceptors.request.use(
   (config) => {
-    const token = (useAuthStore.getState() as any).token;
+    const token = localStorage.getItem('accessToken') || (useAuthStore.getState() as any).token;
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }

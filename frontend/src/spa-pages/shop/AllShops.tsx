@@ -2,6 +2,9 @@
 import { Helmet } from 'react-helmet-async';
 import React, { useEffect, useState, useRef, useMemo, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import DemoBadge from '../../components/demo/DemoBadge';
+import SmartImage from '../../components/ui/SmartImage';
+import { StaticPageSeo } from '../../components/seo/Seo';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
 import {
   MapPinIcon,
@@ -51,9 +54,12 @@ const CATEGORY_COLORS = {
   speciality:         'bg-teal-50 text-teal-600 border-teal-100',
 };
 
+// A real <a href> so crawlers (and middle-click) can follow cards.
+const MotionLink = motion.create(Link);
+
 const API_BASE = (process.env.NEXT_PUBLIC_VITE_API_URL || process.env.VITE_API_URL || "https://shopnear-bd.kodeneurons.in/api/v1")?.replace('/api/v1', '') || 'http://localhost:3000';
 const PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" fill="%23e2e8f0"><rect width="800" height="600"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="28" fill="%2394a3b8">No Image</text></svg>'
+  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" fill="#e2e8f0"><rect width="800" height="600"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="28" fill="#94a3b8">No Image</text></svg>'
 );
 
 /* ─── Helpers ───────────────────────────────────────────────── */
@@ -100,6 +106,13 @@ const BannerSlider = ({ shops, navigate }) => {
 
   useEffect(() => { kickAuto(); return () => clearInterval(autoRef.current); }, [kickAuto, idx]);
 
+  // Safe idx guard to reset if count changes/shrinks
+  useEffect(() => {
+    if (idx >= count) {
+      setIdx(0);
+    }
+  }, [count, idx]);
+
   const onPointerDown = (e) => setDragX(e.clientX);
   const onPointerUp   = (e) => {
     if (dragX === null) return;
@@ -109,7 +122,8 @@ const BannerSlider = ({ shops, navigate }) => {
   };
 
   const offset = (i) => {
-    let o = i - idx;
+    const currentIdx = idx >= count ? 0 : idx;
+    let o = i - currentIdx;
     while (o >  count / 2) o -= count;
     while (o < -count / 2) o += count;
     return o;
@@ -127,7 +141,8 @@ const BannerSlider = ({ shops, navigate }) => {
   };
 
   if (!count) return null;
-  const activeShop = shops[idx];
+  const safeIdx = idx >= count ? 0 : idx;
+  const activeShop = shops[safeIdx];
 
   return (
     <div
@@ -138,7 +153,7 @@ const BannerSlider = ({ shops, navigate }) => {
       onPointerUp={onPointerUp}
       onPointerLeave={onPointerUp}
     >
-      <div className="absolute inset-0 rounded-3xl overflow-hidden pointer-events-none" aria-hidden>
+      <div className="absolute inset-0 rounded-2xl overflow-hidden pointer-events-none" aria-hidden>
         <AnimatePresence mode="wait">
           <motion.div
             key={idx}
@@ -186,12 +201,13 @@ const BannerSlider = ({ shops, navigate }) => {
                 className="w-full h-full rounded-2xl md:rounded-3xl overflow-hidden"
                 style={{ boxShadow: isActive ? '0 32px 80px rgba(0,0,0,0.55), 0 8px 20px rgba(0,0,0,0.3)' : '0 8px 24px rgba(0,0,0,0.2)' }}
               >
-                <img
+                <SmartImage
                   src={getImgUrl(shop.images?.[0]?.url)}
                   alt={shop.name}
-                  className="w-full h-full object-cover"
+                  fallback={PLACEHOLDER}
+                  fit="cover"
+                  className="h-full w-full"
                   style={{ objectPosition: 'center 25%' }}
-                  onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
                 <AnimatePresence>
@@ -208,6 +224,7 @@ const BannerSlider = ({ shops, navigate }) => {
                         <span className="inline-block bg-white/15 backdrop-blur-md text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full mb-2 border border-white/20 uppercase tracking-wide">
                           {getCategoryLabel(shop.businessCategory)}
                         </span>
+                        <DemoBadge item={shop} className="inline-block ml-2 mb-2 align-middle" />
                         <h2 className="text-white font-extrabold text-lg md:text-2xl leading-tight drop-shadow-sm">{shop.name}</h2>
                         <p className="text-white/70 text-xs flex items-center gap-1 mt-1.5">
                           <MapPinIcon className="h-3 w-3 flex-shrink-0" />
@@ -266,22 +283,25 @@ const BannerSlider = ({ shops, navigate }) => {
 };
 
 /* ─── Compact Shop Card ─────────────────────────────────────── */
-const CompactShopCard = ({ shop, onClick }) => (
-  <motion.div
+const CompactShopCard = ({ shop }) => (
+  <MotionLink
     whileHover={{ y: -5 }}
     transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-    className="bg-white rounded-2xl overflow-hidden border border-secondary-100 shadow-[0_2px_12px_rgba(0,0,0,0.06)] hover:shadow-[0_10px_30px_rgba(0,0,0,0.12)] transition-shadow duration-300 cursor-pointer group"
-    onClick={onClick}
+    className="block bg-white rounded-2xl overflow-hidden border border-secondary-100 shadow-[0_2px_12px_rgba(0,0,0,0.06)] hover:shadow-[0_10px_30px_rgba(0,0,0,0.12)] transition-shadow duration-300 cursor-pointer group"
+    to={`/shops/${shop._id}`}
     style={{ width: 200 }}
   >
     <div className="relative h-36 overflow-hidden bg-secondary-100">
-      <img
+      <SmartImage
         src={getImgUrl(shop.images?.[0]?.url)}
         alt={shop.name}
-        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-        onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
+        fallback={PLACEHOLDER}
+        background="bg-secondary-100"
+        className="absolute inset-0"
+        imgClassName="group-hover:scale-105"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+      <DemoBadge item={shop} />
       {shop.distance != null && (
         <span className="absolute top-2 right-2 bg-white/90 backdrop-blur-sm text-secondary-700 text-[10px] font-bold px-1.5 py-0.5 rounded-full flex items-center gap-0.5 shadow-sm">
           <MapPinIcon className="h-2.5 w-2.5 text-primary-500" />{shop.distance} km
@@ -308,7 +328,7 @@ const CompactShopCard = ({ shop, onClick }) => (
         </p>
       )}
     </div>
-  </motion.div>
+  </MotionLink>
 );
 
 /* ─── Skeleton ───────────────────────────────────────────────── */
@@ -354,7 +374,7 @@ const HorizontalShopRow = ({ shops, loading = false, navigate }) => {
       <div ref={scrollRef} className="flex gap-3 overflow-x-auto pb-2" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
         {shops.map((shop) => (
           <div key={shop._id} className="flex-shrink-0">
-            <CompactShopCard shop={shop} onClick={() => navigate(`/shops/${shop._id}`)} />
+            <CompactShopCard shop={shop} />
           </div>
         ))}
       </div>
@@ -430,23 +450,25 @@ const AllShops = () => {
   }, [location]);
 
   useEffect(() => {
-    if (location) fetchShops();
+    fetchShops();
   }, [location, searchRadius]);
 
   const fetchShops = async () => {
     try {
       setLoading(true);
       setFetchError(false);
-      const res = await shopsApi.searchNearbyShops({
-        lat: location.lat,
-        lng: location.lng,
-        radius: searchRadius,
-        limit: 80,
-      });
+      // Without a user location, list shops platform-wide from a reference point
+      // (centre of India) instead of silently limiting results to one city.
+      const res = await shopsApi.searchNearbyShops(
+        location
+          ? { lat: location.lat, lng: location.lng, radius: searchRadius, limit: 80 }
+          : { lat: 22.9734, lng: 78.6569, radius: 5000, limit: 80 }
+      );
       setAllShops(res.data.shops || []);
     } catch {
       setFetchError(true);
       toast.error('Failed to load shops. Please try again.');
+      setAllShops([]);
     } finally {
       setLoading(false);
     }
@@ -466,11 +488,10 @@ const AllShops = () => {
   );
 
   return (
+    <>
+    <StaticPageSeo path="/shops" />
+    <h1 className="sr-only">Shops near you on Buyntra</h1>
     <div className="min-h-screen bg-white">
-      <Helmet>
-        <title>Local Shops Near Me — ShopNear</title>
-        <meta name="description" content="Browse and search verified local shops, grocery stores, pharmacies, restaurants, and businesses in your area." />
-      </Helmet>
 
       {/* ══ NAV BACK ══ */}
       <div className="bg-white border-b border-secondary-100">
@@ -491,9 +512,9 @@ const AllShops = () => {
         <section className="pt-4 pb-2">
           <div className="container-custom">
             {loading && !bannerShops.length ? (
-              <div className="h-64 sm:h-80 rounded-3xl bg-secondary-100 animate-pulse" />
+              <div className="h-64 sm:h-80 rounded-2xl bg-secondary-100 animate-pulse" />
             ) : (
-              <div className="rounded-3xl overflow-hidden bg-secondary-900">
+              <div className="rounded-2xl overflow-hidden bg-secondary-900">
                 <BannerSlider shops={bannerShops} navigate={navigate} />
               </div>
             )}
@@ -503,7 +524,7 @@ const AllShops = () => {
 
       {/* ══ LOCATION PROMPT ══ */}
       {!location && initialCheckDone && (
-        <section className="py-16 container-custom">
+        <section className="py-10 sm:py-16 container-custom">
           <div className="max-w-sm mx-auto text-center">
             <div className="w-16 h-16 rounded-2xl bg-primary-50 border border-primary-100 flex items-center justify-center mx-auto mb-5">
               <MapPinIcon className="h-8 w-8 text-primary-500" />
@@ -580,19 +601,21 @@ const AllShops = () => {
       )}
 
       {/* ══ EMPTY / ERROR STATES ══ */}
-      {location && !loading && (fetchError || (!fetchError && allShops.length === 0)) && (
-        <section className="py-16 container-custom">
+      {!loading && (fetchError || allShops.length === 0) && (
+        <section className="py-10 sm:py-16 container-custom">
           <div className="max-w-sm mx-auto text-center">
             <div className="w-16 h-16 rounded-2xl bg-secondary-50 border border-secondary-100 flex items-center justify-center mx-auto mb-5">
               <BuildingStorefrontIcon className="h-8 w-8 text-secondary-300" />
             </div>
             <h2 className="text-xl font-extrabold text-secondary-900 mb-2">
-              {fetchError ? 'Could not load shops' : 'No shops found nearby'}
+              {fetchError ? 'Could not load shops' : location ? 'No shops found nearby' : 'No shops available yet'}
             </h2>
             <p className="text-secondary-500 text-sm mb-6">
               {fetchError
                 ? 'There was a problem reaching the server. Check your connection and try again.'
-                : `No approved shops found within ${searchRadius} km of your location. Try expanding the search radius.`}
+                : location
+                  ? `No approved shops found within ${searchRadius} km of your location. Try expanding the search radius.`
+                  : 'There are no approved shops on Buyntra yet. Please check back soon.'}
             </p>
             <button
               onClick={fetchShops}
@@ -611,11 +634,11 @@ const AllShops = () => {
 
       {/* ══ CTA — only shown to visitors who are not logged in ══ */}
       {!isAuthenticated && (
-        <section className="py-12 bg-secondary-50 border-t border-secondary-100">
+        <section className="py-8 sm:py-12 bg-secondary-50 border-t border-secondary-100">
           <div className="container-custom">
             <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-5">
               <Reveal>
-                <div className="relative overflow-hidden bg-gradient-to-br from-primary-600 to-primary-700 rounded-3xl p-8 text-white h-full flex flex-col">
+                <div className="relative overflow-hidden bg-gradient-to-br from-primary-600 to-primary-700 rounded-2xl p-3.5 sm:p-5 sm:p-8 text-white h-full flex flex-col">
                   <div className="pointer-events-none absolute -top-8 -right-8 w-36 h-36 bg-white/10 rounded-full" />
                   <div className="mb-5 w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center">
                     <FaBagShopping size={22} />
@@ -630,7 +653,7 @@ const AllShops = () => {
                 </div>
               </Reveal>
               <Reveal delay={0.06}>
-                <div className="bg-secondary-900 rounded-3xl p-8 text-white h-full flex flex-col">
+                <div className="bg-secondary-900 rounded-2xl p-3.5 sm:p-5 sm:p-8 text-white h-full flex flex-col">
                   <div className="mb-5 w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center">
                     <FaStore size={22} />
                   </div>
@@ -649,6 +672,7 @@ const AllShops = () => {
       )}
 
     </div>
+    </>
   );
 };
 

@@ -7,6 +7,7 @@ import { EnvelopeIcon, LockClosedIcon, EyeIcon, EyeSlashIcon, ShoppingBagIcon } 
 import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
 import { parseError, parseFieldErrors } from '../../utils/helpers';
+import { ROLE_HOME_PATH } from '../../utils/constants';
 
 const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -16,12 +17,10 @@ const Login = () => {
   const location = useLocation();
   const { register, handleSubmit, setError, formState: { errors } } = useForm();
 
-  const from = location.state?.from?.pathname || '/';
+  const from = location.state?.from?.pathname || null;
 
   if (isAuthenticated) {
-    if (user?.role === 'admin') return <Navigate to="/admin/dashboard" replace />;
-    if (user?.role === 'shop_owner') return <Navigate to="/dashboard/my-shops" replace />;
-    return <Navigate to="/" replace />;
+    return <Navigate to={from || ROLE_HOME_PATH[user?.role] || '/'} replace />;
   }
 
   const onSubmit = async (data) => {
@@ -29,15 +28,9 @@ const Login = () => {
       setLoading(true);
       const res = await login(data.email, data.password);
       
-      let redirectPath = from;
-      // Admin and shop_owner should ALWAYS go to their respective dashboards
-      if (res.user.role === 'admin') {
-        redirectPath = '/admin/dashboard';
-      } else if (res.user.role === 'shop_owner') {
-        redirectPath = '/dashboard/my-shops';
-      }
-      // Customers go to their intended page or home
-      
+      // Honour the page they were deep-linked from; otherwise land each role on its home.
+      const redirectPath = from || ROLE_HOME_PATH[res.user.role] || '/';
+
       navigate(redirectPath, { replace: true });
     } catch (error) {
       const fieldErrors = parseFieldErrors(error);
@@ -75,7 +68,7 @@ const Login = () => {
           <motion.div
             animate={{ y: [-20, 20, -20], x: [-10, 10, -10] }}
             transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
-            className="absolute top-20 left-20 w-32 h-32 rounded-3xl bg-white/10 backdrop-blur-sm rotate-12"
+            className="absolute top-20 left-20 w-32 h-32 rounded-2xl bg-white/10 backdrop-blur-sm rotate-12"
           />
           <motion.div
             animate={{ y: [15, -15, 15], x: [8, -8, 8] }}
@@ -101,11 +94,11 @@ const Login = () => {
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8 }}
           >
-            <div className="flex items-center space-x-3 mb-8">
+            <div className="flex items-center space-x-3 mb-5 sm:mb-8">
               <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
                 <ShoppingBagIcon className="h-7 w-7 text-white" />
               </div>
-              <span className="text-3xl font-extrabold text-white tracking-tight">ShopNear</span>
+              <span className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Buyntra</span>
             </div>
             <h1 className="text-4xl xl:text-5xl font-bold text-white mb-6 leading-tight">
               Welcome back to <br />your nearby<br />marketplace
@@ -117,9 +110,9 @@ const Login = () => {
             {/* Stats */}
             <div className="flex space-x-8 mt-12">
               {[
-                { value: '500+', label: 'Nearby Shops' },
-                { value: '10K+', label: 'Products' },
-                { value: '3', label: 'Cities' },
+                { value: 'Local', label: 'Shops near you' },
+                { value: 'Live', label: 'Stock updates' },
+                { value: 'Fast', label: 'Pickup & delivery' },
               ].map((stat) => (
                 <div key={stat.label}>
                   <p className="text-2xl font-bold text-white">{stat.value}</p>
@@ -132,7 +125,7 @@ const Login = () => {
       </div>
 
       {/* Right side - Login Form */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center px-6 py-12 bg-secondary-50">
+      <div className="w-full lg:w-1/2 flex items-center justify-center px-6 py-8 sm:py-12 bg-secondary-50">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -140,19 +133,19 @@ const Login = () => {
           className="w-full max-w-md"
         >
           {/* Mobile logo */}
-          <div className="lg:hidden flex items-center justify-center space-x-2 mb-8">
+          <div className="lg:hidden flex items-center justify-center space-x-2 mb-5 sm:mb-8">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-lg shadow-primary-500/30">
               <ShoppingBagIcon className="h-6 w-6 text-white" />
             </div>
             <span className="text-2xl font-extrabold tracking-tight">
-              <span className="gradient-text">Shop</span>
-              <span className="text-secondary-800">Near</span>
+              <span className="gradient-text">Buy</span>
+              <span className="text-secondary-800">ntra</span>
             </span>
           </div>
 
           {/* Header */}
-          <div className="mb-8">
-            <h2 className="text-3xl font-bold text-secondary-900 mb-2">Sign in</h2>
+          <div className="mb-5 sm:mb-8">
+            <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-secondary-900 mb-2">Sign in</h2>
             <p className="text-secondary-500">
               Enter your credentials to access your account
             </p>
@@ -287,7 +280,7 @@ const Login = () => {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
-            className="mt-6 p-5 rounded-2xl bg-gradient-to-r from-primary-50 to-primary-50 border border-primary-100"
+            className="mt-6 p-3.5 sm:p-5 rounded-2xl bg-gradient-to-r from-primary-50 to-primary-50 border border-primary-100"
           >
             <div className="flex items-center justify-between">
               <div>

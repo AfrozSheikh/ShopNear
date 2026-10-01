@@ -39,29 +39,29 @@ const ForgotPassword = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-secondary-50 via-white to-primary-50 flex items-center justify-center px-4 py-12">
+    <div className="min-h-screen bg-gradient-to-br from-secondary-50 via-white to-primary-50 flex items-center justify-center px-4 py-8 sm:py-12">
       <div className="w-full max-w-md">
-        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-center space-x-2 mb-8">
+        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-center space-x-2 mb-5 sm:mb-8">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-lg shadow-primary-500/30">
             <ShoppingBagIcon className="h-6 w-6 text-white" />
           </div>
           <span className="text-2xl font-extrabold tracking-tight">
-            <span className="gradient-text">Shop</span>
-            <span className="text-secondary-800">Near</span>
+            <span className="gradient-text">Buy</span>
+            <span className="text-secondary-800">ntra</span>
           </span>
         </motion.div>
 
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-3xl shadow-xl shadow-secondary-200/50 border border-secondary-100 p-8 md:p-10">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-2xl shadow-xl shadow-secondary-200/50 border border-secondary-100 p-3.5 sm:p-5 sm:p-8 md:p-10">
           <Link to="/login" className="inline-flex items-center text-sm text-secondary-500 hover:text-primary-600 font-medium mb-6 transition-colors">
             <ArrowLeftIcon className="h-4 w-4 mr-1.5" />
             Back to Login
           </Link>
 
-          <div className="text-center mb-8">
+          <div className="text-center mb-5 sm:mb-8">
             <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary-500 to-primary-500 flex items-center justify-center mx-auto mb-5 shadow-xl shadow-primary-500/25">
               <KeyIcon className="h-10 w-10 text-white" />
             </div>
-            <h1 className="text-3xl font-bold text-secondary-900 mb-2">Forgot Password?</h1>
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-secondary-900 mb-2">Forgot Password?</h1>
             <p className="text-secondary-500">Enter your email address. We will send you an OTP to verify before resetting your password.</p>
           </div>
 
@@ -108,9 +108,9 @@ const ForgotPassword = () => {
           </form>
         </motion.div>
 
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="mt-6 p-5 rounded-2xl bg-white/60 backdrop-blur-sm border border-secondary-100 text-center">
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="mt-6 p-3.5 sm:p-5 rounded-2xl bg-white/60 backdrop-blur-sm border border-secondary-100 text-center">
           <p className="text-sm text-secondary-500">
-            Having trouble? Contact <a href="mailto:support@shopnear.com" className="text-primary-600 hover:text-primary-700 font-semibold">support@shopnear.com</a>
+            Having trouble? Contact <a href="mailto:support@buyntra.in" className="text-primary-600 hover:text-primary-700 font-semibold">support@buyntra.in</a>
           </p>
         </motion.div>
       </div>

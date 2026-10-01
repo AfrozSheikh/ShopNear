@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { StaticPageSeo } from '../components/seo/Seo';
 import {
   TruckIcon,
   ArrowPathIcon,
@@ -26,19 +27,22 @@ const Reveal = ({ children, delay = 0, className = '' }) => (
 
 const ShippingReturns = () => {
   return (
+    <>
+    <StaticPageSeo path="/shipping-returns" />
     <div className="min-h-screen">
-      <Helmet>
-        <title>Shipping & Returns Policy — ShopNear</title>
-        <meta name="description" content="Learn how delivery, order fulfillment, cancellations, and product returns work on ShopNear. We ensure fast local delivery and fair returns." />
-      </Helmet>
-      <Helmet>
-        <title>Shipping & Returns Policy — ShopNear</title>
-        <meta name="description" content="Learn how delivery, order fulfillment, cancellations, and product returns work on ShopNear. We ensure fast local delivery and fair returns." />
-      </Helmet>
-      <Helmet>
-        <title>Shipping & Returns Policy — ShopNear</title>
-        <meta name="description" content="Learn how delivery, order fulfillment, cancellations, and product returns work on ShopNear. We ensure fast local delivery and fair returns." />
-      </Helmet>
+      {/* ══ NAV BACK ══ */}
+      <div className="bg-white border-b border-secondary-100">
+        <div className="container-custom">
+          <div className="flex items-center gap-3 py-3">
+            <Link to="/" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 transition-all">
+              ← Home
+            </Link>
+            <Link to="/shops" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 hover:text-primary-600 transition-all">
+              Shops →
+            </Link>
+          </div>
+        </div>
+      </div>
       {/* Hero */}
       <section className="bg-gradient-to-br from-secondary-900 via-primary-900 to-primary-900 text-white py-20">
         <div className="container-custom text-center">
@@ -46,7 +50,7 @@ const ShippingReturns = () => {
             <span className="inline-block text-xs font-bold tracking-widest uppercase text-primary-400 mb-4">Delivery & Returns</span>
             <h1 className="text-4xl md:text-5xl font-extrabold mb-4">Shipping & Returns</h1>
             <p className="text-white/60 max-w-xl mx-auto">
-              How store delivery works on ShopNear, and what to do if something isn't right.
+              How store delivery works on Buyntra, and what to do if something isn't right.
             </p>
           </motion.div>
         </div>
@@ -58,17 +62,17 @@ const ShippingReturns = () => {
           <Reveal className="text-center mb-14">
             <span className="text-xs font-bold tracking-widest uppercase text-primary-600">How It Works</span>
             <h2 className="text-3xl md:text-4xl font-extrabold mt-2 text-secondary-900">Store Delivery</h2>
-            <p className="text-secondary-500 mt-3">Delivery on ShopNear is managed by each shop — not a central warehouse. Here's what that means for you.</p>
+            <p className="text-secondary-500 mt-3">Delivery on Buyntra is managed by each shop — not a central warehouse. Here's what that means for you.</p>
           </Reveal>
 
-          <div className="grid md:grid-cols-3 gap-6 mb-12">
+          <div className="grid md:grid-cols-3 gap-3 sm:gap-6 mb-12">
             {[
-              { icon: ClockIcon, title: '30–60 Minutes', desc: 'Most shops deliver within 30–60 minutes for in-radius orders.', gradient: 'from-primary-500 to-primary-600' },
+              { icon: ClockIcon, title: 'Local Delivery', desc: 'Delivery times depend on the shop and your distance from it.', gradient: 'from-primary-500 to-primary-600' },
               { icon: TruckIcon, title: 'Shop Manages Delivery', desc: 'Each shop sets their own delivery radius and fee. You\'ll see it clearly at checkout.', gradient: 'from-emerald-500 to-teal-600' },
               { icon: ShoppingBagIcon, title: 'Or Pick Up In-Store', desc: 'Many shops offer free in-store pickup. Choose it at checkout and collect when ready.', gradient: 'from-primary-500 to-pink-600' },
             ].map((item, i) => (
               <Reveal key={i} delay={i * 0.1}>
-                <motion.div whileHover={{ y: -4 }} className="rounded-2xl p-6 border border-secondary-100 shadow-sm hover:shadow-lg transition-all text-center">
+                <motion.div whileHover={{ y: -4 }} className="rounded-2xl p-4 sm:p-6 border border-secondary-100 shadow-sm hover:shadow-lg transition-all text-center">
                   <div className={`w-12 h-12 mx-auto mb-4 rounded-xl bg-gradient-to-br ${item.gradient} flex items-center justify-center`}>
                     <item.icon className="h-6 w-6 text-white" />
                   </div>
@@ -81,7 +85,7 @@ const ShippingReturns = () => {
 
           {/* Additional delivery notes */}
           <Reveal>
-            <div className="bg-primary-50 border border-primary-100 rounded-2xl p-6">
+            <div className="bg-primary-50 border border-primary-100 rounded-2xl p-4 sm:p-6">
               <h3 className="font-bold text-primary-800 mb-3 flex items-center space-x-2">
                 <ClockIcon className="h-5 w-5" /><span>Delivery Timelines</span>
               </h3>
@@ -108,9 +112,9 @@ const ShippingReturns = () => {
             <h2 className="text-3xl md:text-4xl font-extrabold mt-2 text-secondary-900">Returns & Refunds</h2>
           </Reveal>
 
-          <div className="grid md:grid-cols-2 gap-8 mb-10">
+          <div className="grid md:grid-cols-2 gap-4 sm:gap-8 mb-10">
             <Reveal delay={0.1}>
-              <div className="bg-white rounded-2xl p-6 border border-secondary-100 shadow-sm">
+              <div className="bg-white rounded-2xl p-4 sm:p-6 border border-secondary-100 shadow-sm">
                 <div className="flex items-center space-x-2 mb-4">
                   <ArrowPathIcon className="h-5 w-5 text-emerald-600" />
                   <h3 className="font-bold text-secondary-900">When Can I Return?</h3>
@@ -128,7 +132,7 @@ const ShippingReturns = () => {
               </div>
             </Reveal>
             <Reveal delay={0.15}>
-              <div className="bg-white rounded-2xl p-6 border border-secondary-100 shadow-sm">
+              <div className="bg-white rounded-2xl p-4 sm:p-6 border border-secondary-100 shadow-sm">
                 <div className="flex items-center space-x-2 mb-4">
                   <ExclamationTriangleIcon className="h-5 w-5 text-amber-500" />
                   <h3 className="font-bold text-secondary-900">Non-Returnable Items</h3>
@@ -149,11 +153,11 @@ const ShippingReturns = () => {
 
           {/* Refund process */}
           <Reveal>
-            <div className="bg-white rounded-2xl p-6 border border-secondary-100 shadow-sm">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-secondary-100 shadow-sm">
               <h3 className="font-bold text-secondary-900 mb-4">How to Raise a Return</h3>
               <div className="grid sm:grid-cols-3 gap-4">
                 {[
-                  { step: '1', title: 'Contact Support', desc: 'Email support@shopnear.com or WhatsApp us within 24 hours of receiving your order.' },
+                  { step: '1', title: 'Contact Support', desc: 'Email support@buyntra.in or WhatsApp us within 24 hours of receiving your order.' },
                   { step: '2', title: 'We Investigate', desc: 'Our team contacts the shop and reviews your case. Usually resolved within 24 hours.' },
                   { step: '3', title: 'Refund Processed', desc: 'Refunds are credited to your original payment method within 5–7 business days.' },
                 ].map((s, i) => (
@@ -176,11 +180,12 @@ const ShippingReturns = () => {
           <p className="text-secondary-500 text-sm mb-6">Our support team responds within a few hours on business days.</p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link to="/contact" className="btn-primary">Contact Support</Link>
-            <a href="mailto:support@shopnear.com" className="btn-outline">Email Us</a>
+            <a href="mailto:support@buyntra.in" className="btn-outline">Email Us</a>
           </div>
         </div>
       </section>
     </div>
+    </>
   );
 };
 

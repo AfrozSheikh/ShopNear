@@ -186,7 +186,7 @@ function AdminSettings() {
         <div className="px-6 py-6">
           {/* General Settings */}
           {activeTab === 'general' && (
-            <form onSubmit={handleGeneralSubmit} className="space-y-6">
+            <form onSubmit={handleGeneralSubmit} className="space-y-4 sm:space-y-6">
               <div>
                 <label className="block text-sm font-medium text-gray-700">
                   Platform Name
@@ -285,7 +285,7 @@ function AdminSettings() {
 
           {/* Platform Fees */}
           {activeTab === 'fees' && (
-            <form onSubmit={handleFeesSubmit} className="space-y-6">
+            <form onSubmit={handleFeesSubmit} className="space-y-4 sm:space-y-6">
               <div>
                 <label className="block text-sm font-medium text-gray-700">
                   Platform Fee (₹)
@@ -376,7 +376,7 @@ function AdminSettings() {
 
           {/* Notifications Settings */}
           {activeTab === 'notifications' && (
-            <form onSubmit={handleNotificationsSubmit} className="space-y-6">
+            <form onSubmit={handleNotificationsSubmit} className="space-y-4 sm:space-y-6">
               <div className="space-y-4">
                 <h3 className="text-sm font-medium text-gray-700">Notification Channels</h3>
                 <div className="space-y-2">
@@ -466,7 +466,7 @@ function AdminSettings() {
 
           {/* Security Settings */}
           {activeTab === 'security' && (
-            <form onSubmit={handleSecuritySubmit} className="space-y-6">
+            <form onSubmit={handleSecuritySubmit} className="space-y-4 sm:space-y-6">
               <div className="space-y-4">
                 <div>
                   <label className="flex items-center">
@@ -569,7 +569,7 @@ function AdminSettings() {
 
           {/* Email Templates */}
           {activeTab === 'email' && (
-            <form onSubmit={handleEmailSubmit} className="space-y-6">
+            <form onSubmit={handleEmailSubmit} className="space-y-4 sm:space-y-6">
               <div>
                 <label className="block text-sm font-medium text-gray-700">
                   Welcome Email Template
@@ -644,7 +644,7 @@ function AdminSettings() {
 
           {/* SEO Settings */}
           {activeTab === 'seo' && (
-            <form onSubmit={handleSeoSubmit} className="space-y-6">
+            <form onSubmit={handleSeoSubmit} className="space-y-4 sm:space-y-6">
               <div>
                 <label className="block text-sm font-medium text-gray-700">
                   Meta Title

@@ -15,6 +15,9 @@ import errorHandler from './middleware/errorHandler.js';
 import AppError from './utils/AppError.js';
 import logger from './utils/logger.js';
 import rateLimiters from './middleware/rateLimiter.js';
+import inlineMedia from './middleware/inlineMedia.js';
+import { getMediaFile } from './controllers/mediaController.js';
+import { MEDIA_PATH } from './services/mediaService.js';
 
 dotenv.config();
 
@@ -26,9 +29,11 @@ const app = express();
 // Trust proxy - required for rate limiting behind reverse proxy
 app.set('trust proxy', 1);
 
-// Body parser, reading data from body into req.body
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+// Body parser, reading data from body into req.body. A small default keeps most
+// routes cheap; the routes that legitimately accept base64 images (shop/catalog
+// image uploads) go through multipart/multer with its own limits, not JSON.
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
 // Data sanitization against NoSQL query injection
 app.use(mongoSanitize());
@@ -36,12 +41,32 @@ app.use(mongoSanitize());
 // Data sanitization against XSS
 app.use(xss());
 
+// Protect against HTTP parameter pollution: ?status=a&status=b arrives as an
+// array and can break query logic (e.g. turn a string filter into an array).
+// Collapse duplicated query params to their last value.
+app.use((req, res, next) => {
+  if (req.query) {
+    for (const key of Object.keys(req.query)) {
+      if (Array.isArray(req.query[key])) req.query[key] = req.query[key][req.query[key].length - 1];
+    }
+  }
+  next();
+});
+
 // Compression middleware
 app.use(compression());
 
-// Enable CORS — allow all origins
+// Enable CORS for every origin.
+//
+// `credentials` is deliberately off: the browser refuses the `*` wildcard on a
+// credentialed request, so the two cannot be combined. Nothing here relies on
+// it — authentication is a Bearer token the client reads from localStorage and
+// sets on each request, never a cookie the browser attaches on its own. That
+// is also why the wildcard does not open a CSRF hole: a third-party page can
+// call this API, but it cannot make the browser attach anyone's token.
 const corsOptions = {
   origin: '*',
+  credentials: false,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
   optionsSuccessStatus: 200,
@@ -57,6 +82,19 @@ app.use(
   })
 );
 
+// Uploaded images by content hash (see services/mediaService.js). Registered
+// before the noindex header below so product and shop photos stay eligible for
+// image search and rich results, and outside /api so the API rate limiter does
+// not throttle a page that loads dozens of thumbnails.
+app.get(`${MEDIA_PATH}/:file`, getMediaFile);
+
+// This host serves the API, not the website: keep its responses out of search
+// results. Sitemaps are proxied to www.buyntra.in, where crawlers read them.
+app.use((req, res, next) => {
+  res.set('X-Robots-Tag', 'noindex');
+  next();
+});
+
 // Request logging
 app.use((req, res, next) => {
   logger.info(`${req.method} ${req.url}`, {
@@ -67,12 +105,17 @@ app.use((req, res, next) => {
 });
 
 
-// Apply rate limiting
-// app.use('/api/v1/auth', rateLimiters.auth);
-// app.use('/api/v1/search', rateLimiters.search);
-// app.use('/api/v1/orders', rateLimiters.order);
-// app.use('/api/v1/admin', rateLimiters.admin);
-// app.use('/api/v1', rateLimiters.api);
+// Apply rate limiting. The strict per-account auth/OTP limiters are applied
+// inside authRoutes on the sensitive endpoints only, so /auth/me and
+// /auth/refresh-token are not throttled by the login limiter.
+app.use('/api/v1/search', rateLimiters.search);
+app.use('/api/v1/orders', rateLimiters.order);
+app.use('/api/v1/admin', rateLimiters.admin);
+app.use('/api/v1', rateLimiters.api);
+app.use('/api/v2', rateLimiters.api);
+
+// Send inline base64 images as cacheable /media URLs instead of inside the JSON.
+app.use('/api', inlineMedia);
 
 // API routes
 app.use('/api/v1', routes);

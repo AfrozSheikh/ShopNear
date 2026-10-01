@@ -21,6 +21,33 @@ const connectDB = async () => {
 
     console.log(`MongoDB Connected: ${conn.connection.host}`);
 
+    // One-shot, idempotent migration for the Shop.gstNumber unique index. The original
+    // schema used sparse:true, which does NOT skip "" — so any second shop saved with
+    // gstNumber:"" caused a duplicate-key error. We replace it with a partial unique
+    // index that filters out null/undefined AND empty strings, and we $unset legacy
+    // empty values that would still collide.
+    try {
+      const { default: Shop } = await import('../models/Shop.js');
+      const indexes = await Shop.collection.indexes();
+      const legacy = indexes.find(
+        (idx) =>
+          idx.key && Object.keys(idx.key).length === 1 && idx.key.gstNumber === 1 && !idx.partialFilterExpression
+      );
+      if (legacy) {
+        await Shop.collection.dropIndex(legacy.name);
+        console.log(`↳ Dropped legacy Shop index "${legacy.name}" (sparse unique on gstNumber)`);
+      }
+      const cleanup = await Shop.collection.updateMany(
+        { gstNumber: { $in: ['', null] } },
+        { $unset: { gstNumber: '' } }
+      );
+      if (cleanup.modifiedCount > 0) {
+        console.log(`↳ Unset empty gstNumber on ${cleanup.modifiedCount} legacy shop(s)`);
+      }
+    } catch (migrationError) {
+      console.warn('⚠️ Shop gstNumber migration skipped:', migrationError.message);
+    }
+
     // Handle connection events
     mongoose.connection.on('error', (err) => {
       console.error('MongoDB connection error:', err);

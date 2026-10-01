@@ -18,6 +18,7 @@ import {
 import {
   bulkUpsertInventoryV2,
   createShopInventoryV2,
+  deleteShopInventoryV2,
   getLowStockAlertsV2,
   getShopInventoryItemV2,
   listShopInventoryV2,
@@ -48,7 +49,8 @@ router
   .patch(
     validate([...inventoryIdParamValidation, ...shopInventoryUpdateValidation]),
     updateShopInventoryV2
-  );
+  )
+  .delete(validate(inventoryIdParamValidation), deleteShopInventoryV2);
 
 router.patch(
   '/:inventoryId/stock',

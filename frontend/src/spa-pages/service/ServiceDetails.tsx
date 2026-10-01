@@ -1,6 +1,8 @@
 // @ts-nocheck
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
+import { DemoNoticeBanner } from '../../components/demo/DemoBadge';
+import { isDemoItem, showDemoNotice } from '../../demo/demoNotice';
 import { motion } from 'framer-motion';
 import {
   ChevronLeftIcon,
@@ -17,17 +19,21 @@ import {
 } from '@heroicons/react/24/outline';
 import { StarIcon as StarIconSolid, HeartIcon as HeartSolid } from '@heroicons/react/24/solid';
 import { servicesApi } from '../../api/services';
-import { useAuth } from '../../context/AuthContext';
+import Seo from '../../components/seo/Seo';
+import { breadcrumbSchema, serviceSchema, ogImage } from '../../seo/schema';
+import { useCustomerAction } from '../../hooks/useCustomerAction';
 import { useLocation } from '../../context/LocationContext';
 import { calculateDistance } from '../../utils/helpers';
 import toast from 'react-hot-toast';
+import SmartImage from '../../components/ui/SmartImage';
+import { PLACEHOLDERS } from '../../utils/imageUrl';
 import {
   FaScissors, FaWrench, FaShirt, FaBolt, FaDroplet, FaBroom,
   FaBook, FaHeartPulse, FaDumbbell, FaCamera, FaScrewdriverWrench, FaWhatsapp,
 } from 'react-icons/fa6';
 
 const PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" fill="%23f3e8ff"><rect width="800" height="600"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="32" fill="%239333ea">No Image</text></svg>'
+  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" fill="#f3e8ff"><rect width="800" height="600"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="32" fill="#9333ea">No Image</text></svg>'
 );
 
 const CATEGORY_ICONS = {
@@ -47,7 +53,7 @@ const img = (url) => (url && (url.startsWith('data:') || url.startsWith('http'))
 const ServiceDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
+  const { requireCustomer } = useCustomerAction();
   const { location: userLocation } = useLocation();
 
   const [service, setService] = useState(null);
@@ -96,7 +102,7 @@ const ServiceDetails = () => {
 
   const handleShare = async () => {
     try {
-      await navigator.share({ title: service.name, text: `Book "${service.name}" on ShopNear`, url: window.location.href });
+      await navigator.share({ title: service.name, text: `Book "${service.name}" on Buyntra`, url: window.location.href });
     } catch {
       navigator.clipboard.writeText(window.location.href);
       toast.success('Link copied');
@@ -106,16 +112,13 @@ const ServiceDetails = () => {
   const handleWhatsApp = (contactNumber) => {
     const phone = contactNumber?.replace(/\D/g, '');
     if (!phone) return;
-    const msg = encodeURIComponent(`Hi! I'm interested in your service "${service.name}" listed on ShopNear.`);
+    const msg = encodeURIComponent(`Hi! I'm interested in your service "${service.name}" listed on Buyntra.`);
     window.open(`https://wa.me/${phone}?text=${msg}`, '_blank');
   };
 
   const handleBook = () => {
-    if (!isAuthenticated) {
-      toast.error('Please login to book');
-      navigate('/login', { state: { from: `/services/${id}` } });
-      return;
-    }
+    if (isDemoItem(service)) { showDemoNotice(); return; }
+    if (!requireCustomer('Please login to book')) return;
     if (service.shop?._id) {
       navigate(`/book/${service.shop._id}/${service._id}`);
     } else {
@@ -123,12 +126,17 @@ const ServiceDetails = () => {
     }
   };
 
+  const handleBookRelated = (s) => {
+    if (!requireCustomer('Please login to book')) return;
+    navigate(s.shop?._id ? `/book/${s.shop._id}/${s._id}` : `/book/service/${s._id}`);
+  };
+
   // ── Loading ──────────────────────────────────────────────────────────────────
   if (loading) {
     return (
-      <div className="min-h-screen bg-secondary-50 py-12">
+      <div className="min-h-screen bg-secondary-50 py-8 sm:py-12">
         <div className="container-custom animate-pulse">
-          <div className="grid md:grid-cols-2 gap-8">
+          <div className="grid md:grid-cols-2 gap-4 sm:gap-8">
             <div className="h-96 bg-secondary-200 rounded-2xl" />
             <div className="space-y-4">
               <div className="h-8 bg-secondary-200 rounded w-3/4" />
@@ -151,7 +159,8 @@ const ServiceDetails = () => {
     ? service.discountPrice : service.basePrice;
   const hasDiscount = service.discountPrice && service.discountPrice < service.basePrice;
   const typeBadge = SERVICE_TYPE_BADGE[service.serviceType] || SERVICE_TYPE_BADGE.visit_shop;
-  const CatIcon = CATEGORY_ICONS[service.category] || FaScrewdriverWrench;
+  const categoryIconKey = service.categoryDetails?.icon || service.category;
+  const CatIcon = CATEGORY_ICONS[categoryIconKey] || FaScrewdriverWrench;
 
   // Contact — service's own fields take priority, then shop, then owner
   const contactNumber = service.contactNumber || shop?.contactNumber || owner?.contactNumber || owner?.phone || null;
@@ -167,10 +176,32 @@ const ServiceDetails = () => {
 
   // Address — service's own address takes priority
   const displayAddress = service.address || shop?.address || null;
+  const isPublicService = service.isActive !== false && service.status === 'approved'
+    && (!shop || (shop.status === 'approved' && shop.isActive !== false)) && !isDemoItem(service);
+  const serviceCity = displayAddress?.city;
 
   return (
-    <div className="min-h-screen bg-secondary-50 py-8">
-      <div className="container-custom">
+    <div className="min-h-screen bg-secondary-50">
+      <Seo
+        title={shop?.name ? `${service.name} at ${shop.name}` : service.name}
+        description={
+          service.description ||
+          `Book ${service.name}${shop?.name ? ` at ${shop.name}` : ''}${serviceCity ? ` in ${serviceCity}` : ''} on Buyntra.`
+        }
+        path={`/services/${service._id}`}
+        image={ogImage(service, service.name)}
+        noindex={!isPublicService}
+        jsonLd={isPublicService ? [
+          serviceSchema(service, { price: effectivePrice, providerName: contactName !== 'Provider' ? contactName : null }),
+          breadcrumbSchema([
+            { name: 'Home', path: '/' },
+            { name: 'Services', path: '/services' },
+            { name: service.name, path: `/services/${service._id}` },
+          ]),
+        ] : undefined}
+      />
+      <DemoNoticeBanner item={service} />
+      <div className="container-custom py-8">
 
         {/* Back */}
         <button
@@ -190,11 +221,13 @@ const ServiceDetails = () => {
               animate={{ opacity: 1, x: 0 }}
               className="rounded-2xl overflow-hidden mb-4 shadow-lg bg-primary-50 aspect-[4/3] relative"
             >
-              <img
+              <SmartImage
                 src={img(images[selectedImage]?.url)}
                 alt={service.name}
-                className="w-full h-full object-cover"
-                onError={e => { e.target.src = PLACEHOLDER; }}
+                fallback={PLACEHOLDER}
+                fit="contain"
+                background="bg-primary-50"
+                className="absolute inset-0"
               />
               {!images[selectedImage]?.url && (
                 <div className="absolute inset-0 flex items-center justify-center text-primary-200">
@@ -211,7 +244,7 @@ const ServiceDetails = () => {
                     onClick={() => setSelectedImage(i)}
                     className={`border-2 rounded-xl overflow-hidden transition-all ${selectedImage === i ? 'border-primary-600 shadow-md' : 'border-transparent'}`}
                   >
-                    <img src={img(image.url)} alt="" className="w-full h-20 object-cover" onError={e => { e.target.src = PLACEHOLDER; }} />
+                    <SmartImage src={img(image.url)} alt="" fallback={PLACEHOLDER} backdrop={false} className="w-full h-20" />
                   </button>
                 ))}
               </div>
@@ -224,15 +257,15 @@ const ServiceDetails = () => {
           </div>
 
           {/* ── Right: Service info ───────────────────────────────────────────── */}
-          <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="space-y-6">
+          <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="space-y-4 sm:space-y-6">
 
             {/* Header */}
             <div>
               <div className="mb-3">
                 <div className="flex items-center gap-2 mb-2">
                   <span className="text-primary-600"><CatIcon size={18} /></span>
-                  <span className="text-xs font-semibold text-primary-600 uppercase tracking-wider bg-primary-50 px-2 py-0.5 rounded-full capitalize">
-                    {service.category}
+                  <span className="text-xs font-semibold text-primary-600 uppercase tracking-wider bg-primary-50 px-2 py-0.5 rounded-full">
+                    {service.categoryDetails?.name || service.category}
                   </span>
                   {!shop && (
                     <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
@@ -240,7 +273,7 @@ const ServiceDetails = () => {
                     </span>
                   )}
                 </div>
-                <h1 className="text-3xl font-bold text-secondary-900">{service.name}</h1>
+                <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-secondary-900">{service.name}</h1>
               </div>
 
               {/* Rating */}
@@ -300,7 +333,7 @@ const ServiceDetails = () => {
             )}
 
             {/* What's included / highlights */}
-            <div className="bg-primary-50 rounded-2xl p-5 space-y-2">
+            <div className="bg-primary-50 rounded-2xl p-3.5 sm:p-5 space-y-2">
               {[
                 { icon: CheckBadgeIcon, text: `${service.durationMinutes}-minute session` },
                 { icon: CheckBadgeIcon, text: typeBadge.label },
@@ -382,32 +415,33 @@ const ServiceDetails = () => {
             <h2 className="text-2xl font-bold text-secondary-900 mb-6">
               {shop ? 'More from this shop' : 'Similar services'}
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
               {relatedServices.map(s => {
                 const ep = s.discountPrice && s.discountPrice < s.basePrice ? s.discountPrice : s.basePrice;
-                const SIcon = CATEGORY_ICONS[s.category] || FaScrewdriverWrench;
+                const sIconKey = s.categoryDetails?.icon || s.category;
+                const SIcon = CATEGORY_ICONS[sIconKey] || FaScrewdriverWrench;
                 return (
                   <motion.div key={s._id} whileHover={{ y: -3 }} className="bg-white rounded-2xl border border-secondary-100 shadow-sm overflow-hidden hover:shadow-lg transition-all">
                     <div className="h-32 bg-primary-50 relative overflow-hidden flex items-center justify-center">
                       {s.images?.[0]?.url
-                        ? <img src={img(s.images[0].url)} alt={s.name} className="w-full h-full object-cover" onError={e => { e.target.src = PLACEHOLDER; }} />
+                        ? <SmartImage src={img(s.images[0].url)} alt={s.name} fallback={PLACEHOLDER} background="bg-primary-50" className="absolute inset-0" />
                         : <SIcon size={40} className="text-primary-200" />
                       }
                     </div>
                     <div className="p-4">
                       <h3 className="font-bold text-secondary-900 truncate">{s.name}</h3>
-                      <p className="text-xs text-secondary-400 mt-0.5 capitalize">{s.category} · {s.durationMinutes} min</p>
+                      <p className="text-xs text-secondary-400 mt-0.5">{s.categoryDetails?.name || s.category} · {s.durationMinutes} min</p>
                       <div className="flex items-center justify-between mt-3 mb-3">
                         <span className="text-primary-600 font-extrabold">₹{ep.toLocaleString('en-IN')}</span>
                         <Link to={`/services/${s._id}`} className="text-xs font-semibold text-secondary-500 hover:text-primary-600 transition-colors">Details →</Link>
                       </div>
-                      <Link
-                        to={s.shop?._id ? `/book/${s.shop._id}/${s._id}` : `/book/service/${s._id}`}
+                      <button
+                        onClick={() => handleBookRelated(s)}
                         className="w-full flex items-center justify-center gap-1.5 py-2 bg-primary-600 text-white text-xs font-semibold rounded-lg hover:bg-primary-700 transition-colors"
                       >
                         <CalendarDaysIcon className="h-3.5 w-3.5" />
                         Book Now
-                      </Link>
+                      </button>
                     </div>
                   </motion.div>
                 );
@@ -425,18 +459,19 @@ const ProviderCard = ({ shop, owner, distance, contactNumber, contactEmail, disp
   if (!shop && !owner) return null;
 
   return (
-    <div className="bg-white rounded-2xl border border-secondary-100 p-5 shadow-sm space-y-4">
+    <div className="bg-white rounded-2xl border border-secondary-100 p-3.5 sm:p-5 shadow-sm space-y-4">
       <h3 className="text-xs font-bold text-secondary-400 uppercase tracking-widest">
         {shop ? 'Shop' : 'Provider'}
       </h3>
 
       {shop ? (
         <Link to={`/shops/${shop._id}`} className="flex items-center gap-4 hover:opacity-80 transition-opacity">
-          <img
-            src={shop.images?.[0]?.url ? img(shop.images[0].url) : 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="%23e0e7ff"><rect width="64" height="64" rx="12"/><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" font-size="24">🏪</text></svg>')}
+          <SmartImage
+            src={shop.images?.[0]?.url ? img(shop.images[0].url) : 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="#e0e7ff"><rect width="64" height="64" rx="12"/><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" font-size="24">🏪</text></svg>')}
             alt={shop.name}
-            className="w-14 h-14 rounded-xl object-cover border border-secondary-100 shrink-0"
-            onError={e => { e.target.src = ''; }}
+            fallback={PLACEHOLDERS.shop}
+            backdrop={false}
+            className="w-14 h-14 rounded-xl border border-secondary-100 shrink-0"
           />
           <div className="flex-1 min-w-0">
             <p className="font-bold text-secondary-900 truncate">{shop.name}</p>

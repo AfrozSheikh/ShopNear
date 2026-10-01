@@ -32,35 +32,40 @@ const handleJWTExpiredError = () =>
   new AppError('Your token has expired! Please log in again.', 401);
 
 const sendErrorDev = (err, req, res) => {
-  // API error
-  if (req.originalUrl.startsWith('/api')) {
-    return res.status(err.statusCode).json({
-      status: err.status,
-      error: err,
-      message: err.message,
-      stack: err.stack,
-    });
-  }
+  return res.status(err.statusCode).json({
+    status: err.status,
+    error: err,
+    message: err.message,
+    stack: err.stack,
+  });
 };
 
 const sendErrorProd = (err, req, res) => {
-  // API error
-  if (req.originalUrl.startsWith('/api')) {
-    if (!err.isOperational) {
-      logger.error('ERROR 💥', err);
-    }
+  // Trusted, operational errors: surface their message to the client.
+  if (err.isOperational) {
     return res.status(err.statusCode).json({
       status: err.status,
       message: err.message,
     });
   }
+
+  // Unknown / programming errors: log the detail server-side but never leak it.
+  logger.error('ERROR 💥', err);
+  return res.status(500).json({
+    status: 'error',
+    message: 'Something went wrong. Please try again later.',
+  });
 };
 
 const handleMulterError = (err) => {
   const messages = {
-    LIMIT_FILE_SIZE: 'File is too large. Maximum allowed size is 5 MB.',
+    LIMIT_FILE_SIZE: 'File is too large. Maximum allowed size is 5 MB per file.',
     LIMIT_FILE_COUNT: 'Too many files uploaded at once.',
     LIMIT_UNEXPECTED_FILE: 'Unexpected file field. Please use the correct upload field.',
+    LIMIT_PART_COUNT: 'Too many parts in upload.',
+    LIMIT_FIELD_KEY: 'Field name too long.',
+    LIMIT_FIELD_VALUE: 'Field value too long.',
+    LIMIT_FIELD_COUNT: 'Too many fields.',
   };
   const message = messages[err.code] || `File upload error: ${err.message}`;
   return new AppError(message, 400);

@@ -204,8 +204,8 @@ const BulkUpdateInventory = () => {
   if (inventory.length === 0 && !results) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="max-w-xl rounded-3xl border border-secondary-200 bg-white p-10 text-center shadow-sm">
-          <h1 className="text-3xl font-bold text-secondary-900">
+        <div className="max-w-xl rounded-2xl border border-secondary-200 bg-white p-10 text-center shadow-sm">
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-secondary-900">
             Bulk stock updates need existing inventory
           </h1>
           <p className="mt-3 text-sm text-secondary-600">
@@ -225,24 +225,22 @@ const BulkUpdateInventory = () => {
   }
 
   return (
-    <div className="space-y-8 pb-10">
+    <div className="space-y-5 sm:space-y-8 pb-10">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight text-secondary-900">
-          Bulk Inventory Update
+        <h1 className="text-xl font-bold text-secondary-900 sm:text-2xl">
+          Bulk Stock Update
         </h1>
-        <p className="mt-2 text-sm text-secondary-500">
-          Upload a CSV to update stock quantities for existing `v2` inventory items.
-        </p>
+        <p className="text-xs text-secondary-500">Upload a CSV to update stock quantities</p>
       </div>
 
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="rounded-3xl border border-secondary-200 bg-white p-8 shadow-sm"
+        className="rounded-2xl border border-secondary-200 bg-white p-3.5 sm:p-5 sm:p-8 shadow-sm"
       >
         {!results ? (
           <>
-            <div className="mb-8 rounded-2xl bg-primary-50 p-5">
+            <div className="mb-5 sm:mb-8 rounded-2xl bg-primary-50 p-3.5 sm:p-5">
               <div className="flex items-start gap-3">
                 <InformationCircleIcon className="mt-0.5 h-5 w-5 text-primary-700" />
                 <div className="flex-1">
@@ -271,7 +269,7 @@ const BulkUpdateInventory = () => {
               </div>
             </div>
 
-            <div className="mb-8">
+            <div className="mb-5 sm:mb-8">
               <label className="flex h-44 w-full cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-secondary-300 bg-secondary-50 transition-colors hover:bg-secondary-100">
                 <DocumentArrowUpIcon className="mb-3 h-10 w-10 text-secondary-400" />
                 <p className="text-sm font-semibold text-secondary-700">
@@ -291,7 +289,7 @@ const BulkUpdateInventory = () => {
             </div>
 
             {errors.length > 0 && (
-              <div className="mb-8 rounded-2xl border border-red-200 bg-red-50 p-5">
+              <div className="mb-5 sm:mb-8 rounded-2xl border border-red-200 bg-red-50 p-3.5 sm:p-5">
                 <h3 className="mb-3 flex items-center text-sm font-semibold text-red-800">
                   <XCircleIcon className="mr-2 h-5 w-5" />
                   Found {errors.length} CSV error(s)
@@ -307,7 +305,7 @@ const BulkUpdateInventory = () => {
             )}
 
             {preview.length > 0 && (
-              <div className="mb-8">
+              <div className="mb-5 sm:mb-8">
                 <h3 className="mb-4 text-lg font-bold text-secondary-900">
                   Preview ({preview.length} rows)
                 </h3>
@@ -389,24 +387,24 @@ const BulkUpdateInventory = () => {
             </h2>
 
             <div className="mt-8 grid gap-4 md:grid-cols-3">
-              <div className="rounded-2xl bg-emerald-50 p-5">
-                <p className="text-3xl font-extrabold text-emerald-700">
+              <div className="rounded-2xl bg-emerald-50 p-3.5 sm:p-5">
+                <p className="text-2xl sm:text-3xl font-extrabold text-emerald-700">
                   {results.updated.length}
                 </p>
                 <p className="mt-1 text-sm font-semibold text-emerald-800">
                   Updated
                 </p>
               </div>
-              <div className="rounded-2xl bg-primary-50 p-5">
-                <p className="text-3xl font-extrabold text-primary-700">
+              <div className="rounded-2xl bg-primary-50 p-3.5 sm:p-5">
+                <p className="text-2xl sm:text-3xl font-extrabold text-primary-700">
                   {results.created.length}
                 </p>
                 <p className="mt-1 text-sm font-semibold text-primary-800">
                   Created
                 </p>
               </div>
-              <div className="rounded-2xl bg-red-50 p-5">
-                <p className="text-3xl font-extrabold text-red-700">
+              <div className="rounded-2xl bg-red-50 p-3.5 sm:p-5">
+                <p className="text-2xl sm:text-3xl font-extrabold text-red-700">
                   {results.failed.length}
                 </p>
                 <p className="mt-1 text-sm font-semibold text-red-800">
@@ -416,7 +414,7 @@ const BulkUpdateInventory = () => {
             </div>
 
             {results.failed.length > 0 && (
-              <div className="mt-8 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-left">
+              <div className="mt-8 rounded-2xl border border-amber-200 bg-amber-50 p-3.5 sm:p-5 text-left">
                 <p className="font-semibold text-amber-800">Failed rows</p>
                 <div className="mt-3 space-y-2 text-sm text-amber-700">
                   {results.failed.map((item, index) => (

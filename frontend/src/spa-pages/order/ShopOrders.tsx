@@ -17,9 +17,23 @@ import {
 import { ordersApi } from '../../api/orders';
 import { paymentsApi } from '../../api/payments';
 import { shopsApi } from '../../api/shops';
-import { downloadBlob, formatCurrency, formatRelativeTime, getFilenameFromDisposition, parseError } from '../../utils/helpers';
+import { downloadBlob, formatCurrency, formatDate, formatRelativeTime, getFilenameFromDisposition, parseError } from '../../utils/helpers';
 import { FULFILLMENT_TYPE, ORDER_STATUS, ORDER_STATUS_COLORS, PAYMENT_METHODS, PAYMENT_STATUS_COLORS } from '../../utils/constants';
 import { getOrderStatusLabel, getPaymentMethodLabel, getPaymentStatusLabel } from '../../utils/orderLedger';
+import { useLiveOrderEvents } from '../../hooks/useLiveOrderEvents';
+import DeliveryDestination from '../../components/order/DeliveryDestination';
+import DeliveryEstimateEditor from '../../components/order/DeliveryEstimateEditor';
+import ItemVariants from '../../components/order/ItemVariants';
+import { resolveImageUrl } from '../../utils/imageUrl';
+import SmartImage from '../../components/ui/SmartImage';
+
+// Statuses in which the shop can still quote or revise the expected time.
+const ESTIMATE_STATUSES = [
+  ORDER_STATUS.ACCEPTED,
+  ORDER_STATUS.PREPARING,
+  ORDER_STATUS.READY_FOR_PICKUP,
+  ORDER_STATUS.OUT_FOR_DELIVERY,
+];
 
 const PAYMENT_OPTIONS = [
   { value: PAYMENT_METHODS.CASH, label: 'Cash' },
@@ -55,6 +69,11 @@ const ShopOrders = () => {
     fetchShop();
   }, [shopId]);
 
+  // A new order for this shop refreshes the list in place, no reload needed.
+  useLiveOrderEvents(shopId, () => {
+    fetchOrders({ silent: true });
+  });
+
   const filteredTabs = useMemo(() => ([
     { id: 'all', label: 'All Orders' },
     { id: ORDER_STATUS.REQUESTED, label: 'Needs Action' },
@@ -72,9 +91,11 @@ const ShopOrders = () => {
     }
   };
 
-  const fetchOrders = async () => {
+  const fetchOrders = async ({ silent = false } = {}) => {
     try {
-      setLoading(true);
+      if (!silent) {
+        setLoading(true);
+      }
       const params = { page: 1, limit: 100 };
 
       if (searchTerm.trim()) {
@@ -221,8 +242,8 @@ const ShopOrders = () => {
 
   if (loading) {
     return (
-      <div className="space-y-6">
-        <div className="animate-pulse space-y-6">
+      <div className="space-y-4 sm:space-y-6">
+        <div className="animate-pulse space-y-4 sm:space-y-6">
           <div className="h-8 w-56 rounded bg-secondary-200" />
           <div className="grid gap-4 md:grid-cols-4">
             {[1, 2, 3, 4].map((card) => (
@@ -230,7 +251,7 @@ const ShopOrders = () => {
             ))}
           </div>
           {[1, 2, 3].map((row) => (
-            <div key={row} className="h-64 rounded-3xl bg-secondary-200" />
+            <div key={row} className="h-64 rounded-2xl bg-secondary-200" />
           ))}
         </div>
       </div>
@@ -238,13 +259,11 @@ const ShopOrders = () => {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5 sm:space-y-8">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-secondary-900">Order Records</h1>
-          <p className="mt-2 text-secondary-600">
-            {shopName}: track purchases, collected payments, and outstanding balances.
-          </p>
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate text-xl font-bold text-secondary-900 sm:text-2xl">Orders</h1>
+          {shopName && <p className="truncate text-xs text-secondary-500">{shopName}</p>}
         </div>
 
         <div className="relative w-full max-w-md">
@@ -260,19 +279,19 @@ const ShopOrders = () => {
       </div>
 
       <div className="grid gap-4 md:grid-cols-4">
-        <div className="rounded-2xl border border-secondary-200 bg-white p-5 shadow-sm">
+        <div className="rounded-2xl border border-secondary-200 bg-white p-3.5 sm:p-5 shadow-sm">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-secondary-500">Total Orders</p>
           <p className="mt-3 text-2xl font-black text-secondary-900">{summary.totalOrders}</p>
         </div>
-        <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-5 shadow-sm">
+        <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-3.5 sm:p-5 shadow-sm">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-700">Billed</p>
           <p className="mt-3 text-2xl font-black text-emerald-700">{formatCurrency(summary.totalAmount)}</p>
         </div>
-        <div className="rounded-2xl border border-primary-100 bg-primary-50 p-5 shadow-sm">
+        <div className="rounded-2xl border border-primary-100 bg-primary-50 p-3.5 sm:p-5 shadow-sm">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary-700">Collected</p>
           <p className="mt-3 text-2xl font-black text-primary-700">{formatCurrency(summary.totalPaid)}</p>
         </div>
-        <div className="rounded-2xl border border-amber-100 bg-amber-50 p-5 shadow-sm">
+        <div className="rounded-2xl border border-amber-100 bg-amber-50 p-3.5 sm:p-5 shadow-sm">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-amber-700">Outstanding</p>
           <p className="mt-3 text-2xl font-black text-amber-700">{formatCurrency(summary.totalDue)}</p>
         </div>
@@ -298,7 +317,7 @@ const ShopOrders = () => {
       </div>
 
       {orders.length === 0 ? (
-        <div className="rounded-3xl border border-secondary-200 bg-white px-8 py-16 text-center shadow-sm">
+        <div className="rounded-2xl border border-secondary-200 bg-white px-8 py-10 sm:py-16 text-center shadow-sm">
           <ShoppingBagIcon className="mx-auto h-14 w-14 text-secondary-300" />
           <h2 className="mt-5 text-xl font-bold text-secondary-900">No order records found</h2>
           <p className="mt-2 text-secondary-500">
@@ -323,7 +342,7 @@ const ShopOrders = () => {
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.04 }}
-                className="overflow-hidden rounded-3xl border border-secondary-200 bg-white shadow-sm"
+                className="overflow-hidden rounded-2xl border border-secondary-200 bg-white shadow-sm"
               >
                 <div className="border-b border-secondary-100 px-5 py-5">
                   <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
@@ -341,14 +360,21 @@ const ShopOrders = () => {
                         <span className="rounded-full bg-secondary-100 px-3 py-1 text-xs font-semibold text-secondary-700">
                           {order.fulfillmentType === FULFILLMENT_TYPE.PICKUP ? 'Pickup' : 'Delivery'}
                         </span>
+                        {ESTIMATE_STATUSES.includes(order.status) && !order.deliveryDetails?.estimatedTime && (
+                          <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">
+                            {order.fulfillmentType === FULFILLMENT_TYPE.PICKUP ? 'Pickup time not set' : 'Delivery time not set'}
+                          </span>
+                        )}
                       </div>
 
                       <div>
                         <p className="text-lg font-bold text-secondary-900">{order.customer?.fullName}</p>
                         <p className="text-sm text-secondary-500">
-                          {order.customer?.email || 'No email'} • {order.customer?.phone || 'No phone'}
+                          {order.deliveryDetails?.contactNumber || order.customer?.phone || 'No phone'} • {order.customer?.email || 'No email'}
                         </p>
-                        <p className="mt-1 text-sm text-secondary-500">Placed {formatRelativeTime(order.createdAt)}</p>
+                        <p className="mt-1 text-sm text-secondary-500">
+                          Placed {formatRelativeTime(order.createdAt)} · {formatDate(order.createdAt, 'dd MMM yyyy, hh:mm a')}
+                        </p>
                       </div>
                     </div>
 
@@ -369,19 +395,31 @@ const ShopOrders = () => {
                   </div>
                 </div>
 
-                <div className="grid gap-4 border-b border-secondary-100 px-5 py-4 lg:grid-cols-[1.3fr,0.9fr]">
-                  <div className="space-y-3">
-                    {order.items.slice(0, 3).map((item) => (
-                      <div key={`${order._id}-${item.product}`} className="flex items-center justify-between text-sm">
-                        <span className="text-secondary-700">
-                          {item.quantity} x {item.name}
-                        </span>
-                        <span className="font-semibold text-secondary-900">{formatCurrency(item.totalPrice)}</span>
-                      </div>
+                <div className="grid gap-4 border-b border-secondary-100 px-5 py-4 lg:grid-cols-[1.2fr,1.1fr,0.9fr]">
+                  {/* Every line with its chosen specialities — this is what the shop packs. */}
+                  <ul className="space-y-3">
+                    {order.items.map((item, itemIndex) => (
+                      <li key={`${order._id}-${itemIndex}`} className="flex gap-3 text-sm">
+                        <SmartImage
+                          src={resolveImageUrl(item.image)}
+                          alt={item.name}
+                          className="h-12 w-12 shrink-0 rounded-lg border border-secondary-100"
+                          backdrop={false}
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="font-semibold text-secondary-900">{item.name}</p>
+                          <ItemVariants variants={item.variants} layout="rows" className="mt-1" />
+                          <p className="mt-1 text-secondary-500">
+                            Qty {item.quantity} × {formatCurrency(item.price)}
+                          </p>
+                        </div>
+                        <span className="shrink-0 font-semibold text-secondary-900">{formatCurrency(item.totalPrice)}</span>
+                      </li>
                     ))}
-                    {order.items.length > 3 && (
-                      <p className="text-xs font-medium text-secondary-500">+{order.items.length - 3} more items</p>
-                    )}
+                  </ul>
+
+                  <div className="rounded-2xl border border-primary-100 bg-primary-50/40 px-4 py-4">
+                    <DeliveryDestination order={order} compact />
                   </div>
 
                   <div className="space-y-3 rounded-2xl bg-secondary-50 px-4 py-4">
@@ -395,15 +433,27 @@ const ShopOrders = () => {
                         {order.paymentSummary?.lastPaymentMethod ? ` via ${getPaymentMethodLabel(order.paymentSummary.lastPaymentMethod)}` : ''}
                       </p>
                     )}
-                    {order.deliveryDetails?.address?.fullAddress && (
-                      <p className="text-sm text-secondary-500">{order.deliveryDetails.address.fullAddress}</p>
-                    )}
                   </div>
                 </div>
 
                 <div className="flex flex-col gap-4 px-5 py-4">
+                  {ESTIMATE_STATUSES.includes(order.status) && (
+                    <DeliveryEstimateEditor
+                      order={order}
+                      shopId={shopId}
+                      onUpdated={() => fetchOrders({ silent: true })}
+                      compact
+                    />
+                  )}
+
                   <div className="flex flex-wrap gap-3">
-                    {order.status === ORDER_STATUS.REQUESTED && (
+                    {order.status === ORDER_STATUS.REQUESTED && order.checkoutStage === 'awaiting_payment' && (
+                      <span className="inline-flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-700">
+                        Awaiting online payment
+                      </span>
+                    )}
+
+                    {order.status === ORDER_STATUS.REQUESTED && order.checkoutStage !== 'awaiting_payment' && (
                       <>
                         <button
                           type="button"

@@ -1,118 +1,147 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import Seo from './components/seo/Seo';
 import Layout from './components/layout/Layout';
 import AdminLayout from './components/layout/AdminLayout';
 import ShopLayout from './components/layout/ShopLayout';
-
-// Auth Pages
-import Login from './spa-pages/auth/Login';
-import Register from './spa-pages/auth/Register';
-import VerifyOTP from './spa-pages/auth/VerifyOTP';
-import ForgotPassword from './spa-pages/auth/ForgotPassword';
-import ResetPassword from './spa-pages/auth/ResetPassword';
-
-// Public Pages
-import Home from './spa-pages/Home';
-import About from './spa-pages/About';
-import Contact from './spa-pages/Contact';
-import FAQ from './spa-pages/shop/FAQ';
-import PrivacyPolicy from './spa-pages/Privacy';
-import TermsOfService from './spa-pages/TermsOfService';
-import ShippingReturns from './spa-pages/ShippingReturns';
-import SellOnShopNear from './spa-pages/SellOnShopNear';
-
-// Error Pages
-import NotFound from './spa-pages/NotFound';
-import Unauthorized from './spa-pages/Unauthorized';
-
-// Shop Pages
-import ShopDetails from './spa-pages/shop/ShopDetails';
-import CreateShop from './spa-pages/shop/CreateShop';
-import EditShop from './spa-pages/shop/EditShop';
-import MyShops from './spa-pages/shop/MyShops';
-import MyShopDetails from './spa-pages/shop/MyShopDetails';
-
-// Product Pages
-import ProductList from './spa-pages/product/ProductList';
-import ProductDetails from './spa-pages/product/ProductDetails';
-import CreateProduct from './spa-pages/product/CreateProduct';
-import EditProduct from './spa-pages/product/EditProduct';
-import BulkUpload from './spa-pages/product/BulkUpload';
-
-// Inventory Pages
-import InventoryList from './spa-pages/inventory/InventoryList';
-import AddInventoryItem from './spa-pages/inventory/AddInventoryItem';
-import UpdateInventory from './spa-pages/inventory/UpdateInventory';
-import BulkUpdateInventory from './spa-pages/inventory/BulkUpdateInventory';
-import LowStockAlerts from './spa-pages/inventory/LowStockAlerts';
-
-// Search Pages
-import SearchResults from './spa-pages/search/SearchResults';
-
-// Order Pages
-import Cart from './spa-pages/order/Cart';
-import Checkout from './spa-pages/order/Checkout';
-import OrderConfirmation from './spa-pages/order/OrderConfirmation';
-import MyOrders from './spa-pages/order/MyOrders';
-import OrderDetails from './spa-pages/order/OrderDetails';
-import ShopOrders from './spa-pages/order/ShopOrders';
-import MyCreditAccounts from './spa-pages/credit/MyCreditAccounts';
-import ShopCreditAccounts from './spa-pages/credit/ShopCreditAccounts';
-
-// Payment Pages
-import PaymentCallback from './spa-pages/payment/PaymentCallback';
-
-// Profile Pages
-import Profile from './spa-pages/profile/Profile';
-import ChangePassword from './spa-pages/profile/ChangePassword';
-import Favorites from './spa-pages/Favorites';
-
-// Service Pages (Shop Owner)
-import MyServices from './spa-pages/service/MyServices';
-import ServiceList from './spa-pages/service/ServiceList';
-import CreateService from './spa-pages/service/CreateService';
-import EditService from './spa-pages/service/EditService';
-
-// Service Public Pages
-import ServiceDetails from './spa-pages/service/ServiceDetails';
-import AllServices from './spa-pages/service/AllServices';
-import AllShops from './spa-pages/shop/AllShops';
-
-// Product Public Pages
-import AllProducts from './spa-pages/product/AllProducts';
-
-// Appointment Pages (Shop Owner)
-import ShopAppointments from './spa-pages/appointment/ShopAppointments';
-
-// Booking Pages (Customer)
-import BookingFlow from './spa-pages/booking/BookingFlow';
-import StandaloneBookingFlow from './spa-pages/booking/StandaloneBookingFlow';
-import MyBookings from './spa-pages/booking/MyBookings';
-
-// Admin Pages
-import AdminDashboard from './spa-pages/admin/Dashboard';
-import UsersList from './spa-pages/admin/UsersList';
-import ShopsVerification from './spa-pages/admin/ShopsVerification';
-import AuditLogs from './spa-pages/admin/AuditLogs';
-import SystemHealth from './spa-pages/admin/SystemHealth';
-import AdminReports from './spa-pages/admin/Reports';
-import CatalogControlCenter from './spa-pages/admin/catalog/CatalogControlCenter';
-
-// Protected Route Component
 import ProtectedRoute from './components/layout/ProtectedRoute';
 import ScrollToTop from './components/layout/ScrollToTop';
+import RouteFallback from './components/layout/RouteFallback';
+import DemoNoticeModal from './components/demo/DemoNoticeModal';
+import Maintenance from './spa-pages/Maintenance';
+import Home from './spa-pages/Home';
+
+// Every page except Home is loaded on demand, so a visitor downloads only the
+// code for the screens they open — the admin console, seller dashboard and
+// charting libraries no longer ship to someone landing on the home page.
+
+// Auth Pages
+const Login = lazy(() => import('./spa-pages/auth/Login'));
+const Register = lazy(() => import('./spa-pages/auth/Register'));
+const VerifyOTP = lazy(() => import('./spa-pages/auth/VerifyOTP'));
+const ForgotPassword = lazy(() => import('./spa-pages/auth/ForgotPassword'));
+const ResetPassword = lazy(() => import('./spa-pages/auth/ResetPassword'));
+
+// Public Pages
+const About = lazy(() => import('./spa-pages/About'));
+const Contact = lazy(() => import('./spa-pages/Contact'));
+const FAQ = lazy(() => import('./spa-pages/shop/FAQ'));
+const PrivacyPolicy = lazy(() => import('./spa-pages/Privacy'));
+const TermsOfService = lazy(() => import('./spa-pages/TermsOfService'));
+const ShippingReturns = lazy(() => import('./spa-pages/ShippingReturns'));
+const SellOnBuyntra = lazy(() => import('./spa-pages/SellOnBuyntra'));
+
+// Error Pages
+const NotFound = lazy(() => import('./spa-pages/NotFound'));
+const Unauthorized = lazy(() => import('./spa-pages/Unauthorized'));
+
+// Shop Pages
+const ShopDetails = lazy(() => import('./spa-pages/shop/ShopDetails'));
+const CreateShop = lazy(() => import('./spa-pages/shop/CreateShop'));
+const EditShop = lazy(() => import('./spa-pages/shop/EditShop'));
+const MyShops = lazy(() => import('./spa-pages/shop/MyShops'));
+const Notifications = lazy(() => import('./spa-pages/Notifications'));
+const MyShopDetails = lazy(() => import('./spa-pages/shop/MyShopDetails'));
+
+// Product Pages
+const ProductList = lazy(() => import('./spa-pages/product/ProductList'));
+const ProductDetails = lazy(() => import('./spa-pages/product/ProductDetails'));
+const CreateProduct = lazy(() => import('./spa-pages/product/CreateProduct'));
+const EditProduct = lazy(() => import('./spa-pages/product/EditProduct'));
+const BulkUpload = lazy(() => import('./spa-pages/product/BulkUpload'));
+
+// Inventory Pages
+const InventoryList = lazy(() => import('./spa-pages/inventory/InventoryList'));
+const AddInventoryItem = lazy(() => import('./spa-pages/inventory/AddInventoryItem'));
+const UpdateInventory = lazy(() => import('./spa-pages/inventory/UpdateInventory'));
+const BulkUpdateInventory = lazy(() => import('./spa-pages/inventory/BulkUpdateInventory'));
+const LowStockAlerts = lazy(() => import('./spa-pages/inventory/LowStockAlerts'));
+
+// Search Pages
+const SearchResults = lazy(() => import('./spa-pages/search/SearchResults'));
+
+// Order Pages
+const Cart = lazy(() => import('./spa-pages/order/Cart'));
+const Checkout = lazy(() => import('./spa-pages/order/Checkout'));
+const OrderConfirmation = lazy(() => import('./spa-pages/order/OrderConfirmation'));
+const MyOrders = lazy(() => import('./spa-pages/order/MyOrders'));
+const OrderDetails = lazy(() => import('./spa-pages/order/OrderDetails'));
+const ShopOrders = lazy(() => import('./spa-pages/order/ShopOrders'));
+const MyCreditAccounts = lazy(() => import('./spa-pages/credit/MyCreditAccounts'));
+const ShopCreditAccounts = lazy(() => import('./spa-pages/credit/ShopCreditAccounts'));
+
+// Payment Pages
+const PaymentCallback = lazy(() => import('./spa-pages/payment/PaymentCallback'));
+
+// Profile Pages
+const Profile = lazy(() => import('./spa-pages/profile/Profile'));
+const ChangePassword = lazy(() => import('./spa-pages/profile/ChangePassword'));
+const Favorites = lazy(() => import('./spa-pages/Favorites'));
+
+// Service Pages (Shop Owner)
+const MyServices = lazy(() => import('./spa-pages/service/MyServices'));
+const ServiceList = lazy(() => import('./spa-pages/service/ServiceList'));
+const CreateService = lazy(() => import('./spa-pages/service/CreateService'));
+const EditService = lazy(() => import('./spa-pages/service/EditService'));
+
+// Service Public Pages
+const ServiceDetails = lazy(() => import('./spa-pages/service/ServiceDetails'));
+const AllServices = lazy(() => import('./spa-pages/service/AllServices'));
+const AllShops = lazy(() => import('./spa-pages/shop/AllShops'));
+
+// Product Public Pages
+const AllProducts = lazy(() => import('./spa-pages/product/AllProducts'));
+
+// Appointment Pages (Shop Owner)
+const ShopAppointments = lazy(() => import('./spa-pages/appointment/ShopAppointments'));
+
+// Booking Pages (Customer)
+const BookingFlow = lazy(() => import('./spa-pages/booking/BookingFlow'));
+const StandaloneBookingFlow = lazy(() => import('./spa-pages/booking/StandaloneBookingFlow'));
+const MyBookings = lazy(() => import('./spa-pages/booking/MyBookings'));
+
+// Delivery Operations (standalone console, its own chrome)
+const DeliveryDashboard = lazy(() => import('./spa-pages/delivery/DeliveryDashboard'));
+
+// Admin Pages
+const AdminDashboard = lazy(() => import('./spa-pages/admin/Dashboard'));
+const UsersList = lazy(() => import('./spa-pages/admin/UsersList'));
+const ShopsVerification = lazy(() => import('./spa-pages/admin/ShopsVerification'));
+const ServicesVerification = lazy(() => import('./spa-pages/admin/ServicesVerification'));
+const AuditLogs = lazy(() => import('./spa-pages/admin/AuditLogs'));
+const SystemHealth = lazy(() => import('./spa-pages/admin/SystemHealth'));
+const AdminReports = lazy(() => import('./spa-pages/admin/Reports'));
+const CatalogControlCenter = lazy(() => import('./spa-pages/admin/catalog/CatalogControlCenter'));
+const CategoriesManagement = lazy(() => import('./spa-pages/admin/CategoriesManagement'));
+const AdminAllOrders = lazy(() => import('./spa-pages/admin/AdminAllOrders'));
+const AdminServiceOrders = lazy(() => import('./spa-pages/admin/AdminServiceOrders'));
+const AdminShopDetail = lazy(() => import('./spa-pages/admin/AdminShopDetail'));
+const AdminShopsList = lazy(() => import('./spa-pages/admin/AdminShopsList'));
+
+// MAINTENANCE MODE TOGGLE
+// Off by default — the site is live. Set VITE_MAINTENANCE_MODE=true (in Vercel's
+// environment variables, or frontend/.env locally) and redeploy to show only the
+// "Buyntra Under Maintenance" page. Defaulting the other way once left the whole
+// site locked on a build where nobody had set the variable at all.
+const IS_MAINTENANCE_MODE = (process.env.NEXT_PUBLIC_MAINTENANCE_MODE || process.env.VITE_MAINTENANCE_MODE) === 'true';
 
 function App() {
+  if (IS_MAINTENANCE_MODE) {
+    return <Maintenance />;
+  }
+
   return (
     <>
-      <Helmet>
-        <title>ShopNear — Discover Shops & Products Near You</title>
-        <meta name="description" content="ShopNear connects you with shops, real-time stock, and same-day delivery from stores around you. Find nearby groceries, electronics, fashion, services & more." />
-      </Helmet>
+      {/* Route-level defaults (noindex outside the public allowlist); pages
+          with their own <Seo> override these. */}
+      <Seo />
+
+      {/* Opened when someone tries to order or book a sample listing. */}
+      <DemoNoticeModal />
 
       <ScrollToTop />
 
+      <Suspense fallback={<RouteFallback fullScreen />}>
       <Routes>
         {/* SHOP OWNER ROUTES (uses ShopLayout) */}
         <Route path="/dashboard" element={<ShopLayout />}>
@@ -243,6 +272,11 @@ function App() {
               <ShopAppointments />
             </ProtectedRoute>
           } />
+          <Route path="notifications" element={
+            <ProtectedRoute requiredRole="shop_owner">
+              <Notifications />
+            </ProtectedRoute>
+          } />
           <Route path="*" element={<Navigate to="my-shops" replace />} />
         </Route>
 
@@ -269,6 +303,16 @@ function App() {
               <ShopsVerification />
             </ProtectedRoute>
           } />
+          <Route path="services-verification" element={
+            <ProtectedRoute requiredRole="admin">
+              <ServicesVerification />
+            </ProtectedRoute>
+          } />
+          <Route path="categories" element={
+            <ProtectedRoute requiredRole="admin">
+              <CategoriesManagement />
+            </ProtectedRoute>
+          } />
           <Route path="audit-logs" element={
             <ProtectedRoute requiredRole="admin">
               <AuditLogs />
@@ -284,8 +328,37 @@ function App() {
               <AdminReports />
             </ProtectedRoute>
           } />
+          <Route path="orders" element={
+            <ProtectedRoute requiredRole="admin">
+              <AdminAllOrders />
+            </ProtectedRoute>
+          } />
+          <Route path="service-orders" element={
+            <ProtectedRoute requiredRole="admin">
+              <AdminServiceOrders />
+            </ProtectedRoute>
+          } />
+          <Route path="shops" element={
+            <ProtectedRoute requiredRole="admin">
+              <AdminShopsList />
+            </ProtectedRoute>
+          } />
+          <Route path="shops/:shopId" element={
+            <ProtectedRoute requiredRole="admin">
+              <AdminShopDetail />
+            </ProtectedRoute>
+          } />
           <Route path="*" element={<Navigate to="dashboard" replace />} />
         </Route>
+
+        {/* DELIVERY OPERATIONS (standalone — deliberately outside every layout
+            shell, so the console fills the screen and carries no customer or
+            seller navigation) */}
+        <Route path="/delivery-dashboard" element={
+          <ProtectedRoute allowedRoles={['delivery', 'admin']}>
+            <DeliveryDashboard />
+          </ProtectedRoute>
+        } />
 
         {/* PUBLIC & CUSTOMER ROUTES (uses default Layout) */}
         <Route element={<Layout />}>
@@ -296,7 +369,7 @@ function App() {
           <Route path="/privacy" element={<PrivacyPolicy />} />
           <Route path="/terms" element={<TermsOfService />} />
           <Route path="/shipping-returns" element={<ShippingReturns />} />
-          <Route path="/sell" element={<SellOnShopNear />} />
+          <Route path="/sell" element={<SellOnBuyntra />} />
           <Route path="/search" element={<SearchResults />} />
           <Route path="/shops" element={<AllShops />} />
           <Route path="/shops/:id" element={<ShopDetails />} />
@@ -387,6 +460,7 @@ function App() {
         {/* Global Catch-all */}
         <Route path="*" element={<Navigate to="/404" replace />} />
       </Routes>
+      </Suspense>
     </>
   );
 }

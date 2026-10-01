@@ -1,4 +1,5 @@
 import axios from './axios';
+import { getDemoShops, getDemoShopById, isDemoId, mergeList, withFallback } from '../demo/demoData';
 
 export const shopsApi = {
   // Create shop
@@ -15,6 +16,7 @@ export const shopsApi = {
 
   // Get shop by ID
   getShopById: async (id) => {
+    if (isDemoId(id)) return { success: true, data: { shop: getDemoShopById(id) } };
     const response = await axios.get(`/shops/${id}`);
     return response.data;
   },
@@ -31,10 +33,18 @@ export const shopsApi = {
     return response.data;
   },
 
-  // Search nearby shops
-  searchNearbyShops: async (params) => {
-    const response = await axios.get('/shops/search', { params });
-    return response.data;
+  // Search nearby shops. `prefetched` is a promise for the raw API body fetched
+  // early by index.html; it is used when it resolved, otherwise the API is asked.
+  searchNearbyShops: async (params, { prefetched } = {}) => {
+    const res = await withFallback(
+      async () => {
+        const early = prefetched ? await prefetched : null;
+        if (early?.data?.shops) return early;
+        return (await axios.get('/shops/search', { params })).data;
+      },
+      { data: { shops: [] } }
+    );
+    return mergeList(res, 'shops', getDemoShops(params), params);
   },
 
   // Get shop statistics

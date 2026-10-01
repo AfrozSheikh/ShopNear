@@ -2,7 +2,16 @@ export const USER_ROLES = {
   CUSTOMER: 'customer',
   SHOP_OWNER: 'shop_owner',
   ADMIN: 'admin',
+  DELIVERY: 'delivery',
 } as const;
+
+// Where each role lands when it has nowhere specific to go (post-login, guard fallbacks)
+export const ROLE_HOME_PATH = {
+  [USER_ROLES.CUSTOMER]: '/',
+  [USER_ROLES.SHOP_OWNER]: '/dashboard/my-shops',
+  [USER_ROLES.ADMIN]: '/admin/dashboard',
+  [USER_ROLES.DELIVERY]: '/delivery-dashboard',
+};
 
 export const SHOP_STATUS = {
   PENDING: 'pending',

@@ -59,27 +59,27 @@ const ResetPassword = () => {
   if (!token) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-secondary-50 via-white to-primary-50 flex items-center justify-center px-4 py-12">
+    <div className="min-h-screen bg-gradient-to-br from-secondary-50 via-white to-primary-50 flex items-center justify-center px-4 py-8 sm:py-12">
       <div className="w-full max-w-md">
         {/* Logo */}
-        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-center space-x-2 mb-8">
+        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-center space-x-2 mb-5 sm:mb-8">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-lg shadow-primary-500/30">
             <ShoppingBagIcon className="h-6 w-6 text-white" />
           </div>
           <span className="text-2xl font-extrabold tracking-tight">
-            <span className="gradient-text">Shop</span><span className="text-secondary-800">Near</span>
+            <span className="gradient-text">Buy</span><span className="text-secondary-800">ntra</span>
           </span>
         </motion.div>
 
         {/* Card */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-3xl shadow-xl shadow-secondary-200/50 border border-secondary-100 p-8 md:p-10">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-2xl shadow-xl shadow-secondary-200/50 border border-secondary-100 p-3.5 sm:p-5 sm:p-8 md:p-10">
           {!resetSuccess ? (
             <>
-              <div className="text-center mb-8">
+              <div className="text-center mb-5 sm:mb-8">
                 <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary-500 to-primary-500 flex items-center justify-center mx-auto mb-5 shadow-xl shadow-primary-500/25">
                   <ShieldCheckIcon className="h-10 w-10 text-white" />
                 </div>
-                <h1 className="text-3xl font-bold text-secondary-900 mb-2">Reset Password</h1>
+                <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-secondary-900 mb-2">Reset Password</h1>
                 <p className="text-secondary-500">Enter your new password below</p>
               </div>
 
@@ -167,7 +167,7 @@ const ResetPassword = () => {
               <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center mx-auto mb-5 shadow-xl shadow-emerald-500/25">
                 <CheckCircleIcon className="h-10 w-10 text-white" />
               </div>
-              <h1 className="text-3xl font-bold text-secondary-900 mb-2">Password Reset!</h1>
+              <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-secondary-900 mb-2">Password Reset!</h1>
               <p className="text-secondary-500 mb-6">Your password has been successfully reset.</p>
               <div className="inline-flex items-center space-x-2 px-4 py-2 bg-primary-50 rounded-full">
                 <svg className="animate-spin h-4 w-4 text-primary-600" viewBox="0 0 24 24">

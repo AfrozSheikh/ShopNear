@@ -1,0 +1,1 @@
+const t=(t=new Date)=>`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`,e=t=>t?t.fullAddress?t.fullAddress:[t.street,t.city,t.state,t.pincode].map(t=>(t||"").trim()).filter(Boolean).join(", "):"";export{e as f,t as l};

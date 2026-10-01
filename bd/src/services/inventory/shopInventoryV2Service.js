@@ -3,13 +3,16 @@ import MasterProduct from '../../models/catalog/MasterProduct.js';
 import ProductVariant from '../../models/catalog/ProductVariant.js';
 import InventoryMovement from '../../models/inventory/InventoryMovement.js';
 import ShopInventory from '../../models/inventory/ShopInventory.js';
+import ProductTrendScore from '../../models/ProductTrendScore.js';
 import AppError from '../../utils/AppError.js';
 import {
   escapeRegex,
   normalizeName,
+  normalizeSpecifications,
   parsePagination,
   toObjectId,
 } from '../../utils/catalog.js';
+import { normalizeProductOptions } from '../../utils/productOptions.js';
 import { AUDIT_ACTIONS } from '../../config/constants.js';
 import {
   INVENTORY_AVAILABILITY_STATUSES,
@@ -196,6 +199,8 @@ const buildInventoryProjection = () => ({
   stock: 1,
   availabilityStatus: 1,
   isActive: 1,
+  specifications: 1,
+  options: 1,
   merchandising: 1,
   operational: 1,
   createdAt: 1,
@@ -206,6 +211,7 @@ const buildInventoryProjection = () => ({
     productName: '$masterProduct.productName',
     slug: '$masterProduct.slug',
     description: '$masterProduct.description',
+    attributes: '$masterProduct.attributes',
     unit: '$masterProduct.unit',
     pricing: '$masterProduct.pricing',
     identifiers: '$masterProduct.identifiers',
@@ -353,19 +359,53 @@ class ShopInventoryV2Service {
       { $project: buildInventoryProjection() }
     );
 
-    const countPipeline = [...pipeline];
-    countPipeline.splice(-4, 4);
-    countPipeline.push({ $count: 'total' });
+    // Totals across ALL matching items (not just the current page), so the
+    // dashboard summary stays correct for shops with more items than one page.
+    const availableQuantity = { $ifNull: ['$stock.availableQuantity', 0] };
+    const summaryPipeline = [...pipeline];
+    summaryPipeline.splice(-4, 4);
+    summaryPipeline.push({
+      $group: {
+        _id: null,
+        total: { $sum: 1 },
+        totalUnits: { $sum: { $ifNull: ['$stock.stockQuantity', 0] } },
+        totalValue: {
+          $sum: {
+            $multiply: [
+              availableQuantity,
+              { $ifNull: ['$pricing.discountPrice', { $ifNull: ['$effectivePrice', 0] }] },
+            ],
+          },
+        },
+        outOfStock: { $sum: { $cond: [{ $lte: [availableQuantity, 0] }, 1, 0] } },
+        lowStock: {
+          $sum: {
+            $cond: [
+              {
+                $and: [
+                  { $gt: [availableQuantity, 0] },
+                  { $lte: [availableQuantity, { $ifNull: ['$stock.minimumStockAlert', 5] }] },
+                ],
+              },
+              1,
+              0,
+            ],
+          },
+        },
+      },
+    });
 
-    const [inventory, countResult] = await Promise.all([
+    const [inventory, summaryResult] = await Promise.all([
       ShopInventory.aggregate(pipeline),
-      ShopInventory.aggregate(countPipeline),
+      ShopInventory.aggregate(summaryPipeline),
     ]);
 
-    const total = countResult[0]?.total || 0;
+    const { total = 0, totalUnits = 0, totalValue = 0, lowStock = 0, outOfStock = 0 } =
+      summaryResult[0] || {};
 
     return {
       inventory,
+      summary: { totalItems: total, totalUnits, totalValue, lowStock, outOfStock },
       pagination: {
         page,
         limit,
@@ -425,6 +465,8 @@ class ShopInventoryV2Service {
       availabilityStatus:
         payload.availabilityStatus ||
         INVENTORY_AVAILABILITY_STATUSES.AVAILABLE,
+      specifications: normalizeSpecifications(payload.specifications),
+      options: normalizeProductOptions(payload.options),
       merchandising: {
         featuredRank: payload.featuredRank,
         shelfLabel: payload.shelfLabel,
@@ -532,6 +574,17 @@ class ShopInventoryV2Service {
 
     if (payload.isActive !== undefined) {
       inventory.isActive = payload.isActive;
+    }
+
+    // Absent means "leave the existing overrides alone"; an empty array is how
+    // the dashboard clears every override the owner had added.
+    if (hasOwn(payload, 'specifications')) {
+      inventory.specifications = normalizeSpecifications(payload.specifications);
+    }
+
+    // Same contract for customer options: absent keeps them, [] removes them all.
+    if (hasOwn(payload, 'options')) {
+      inventory.options = normalizeProductOptions(payload.options);
     }
 
     inventory.merchandising = {
@@ -774,6 +827,50 @@ class ShopInventoryV2Service {
     });
 
     return this.getInventoryById(shopId, inventory._id);
+  }
+
+  // Takes a listing off the shop entirely. This is a hard delete rather than an
+  // isActive flip because the (shopId, masterProductId, productVariantId) index
+  // is unique and createInventory rejects duplicates regardless of isActive —
+  // a soft delete would leave the owner unable to ever re-add the product.
+  // Safe to do: order items snapshot name/price/unit at checkout, so past
+  // orders keep rendering after the listing is gone.
+  async removeInventory(shopId, inventoryId, user) {
+    const inventory = await ShopInventory.findOne({
+      _id: inventoryId,
+      shopId,
+    });
+
+    if (!inventory) {
+      throw new AppError('Inventory item not found', 404);
+    }
+
+    const masterProduct = await MasterProduct.findById(inventory.masterProductId);
+    const before = inventory.toObject();
+
+    await ShopInventory.deleteOne({ _id: inventory._id });
+
+    // The public Product/Inventory projections and the trend score are all
+    // keyed off this inventory id; leaving them behind keeps a dead listing
+    // visible to customers.
+    await productProjectionService.removeProjectionForInventory(inventory._id, {
+      shopId: inventory.shopId,
+    });
+    await ProductTrendScore.deleteMany({ product: inventory._id });
+    await InventoryMovement.deleteMany({ shopInventoryId: inventory._id });
+
+    await AuditLog.log({
+      user,
+      action: AUDIT_ACTIONS.DELETE,
+      entityType: 'ShopInventory',
+      entityId: inventory._id,
+      changes: { before, after: null },
+      metadata: { method: 'deleteShopInventoryV2' },
+      shop: shopId,
+      description: `Removed ${masterProduct?.productName || 'product'} from shop inventory`,
+    });
+
+    return { _id: inventory._id };
   }
 
   async getLowStockAlerts(shopId) {

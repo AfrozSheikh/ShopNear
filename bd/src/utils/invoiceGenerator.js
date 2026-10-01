@@ -1,435 +1,631 @@
-import PDFDocument from 'pdfkit';
-
-const MARGIN = 50;
-const FOOTER_HEIGHT = 70;
-const COLORS = {
-  primary: '#1D4ED8',
-  secondary: '#6B7280',
-  text: '#111827',
-  border: '#D1D5DB',
-  light: '#F8FAFC',
-  successBg: '#DCFCE7',
-  successText: '#166534',
-};
-
-const TABLE = {
-  item: { x: MARGIN, width: 210, align: 'left' },
-  qty: { x: 260, width: 45, align: 'center' },
-  price: { x: 305, width: 80, align: 'right' },
-  tax: { x: 385, width: 65, align: 'right' },
-  total: { x: 450, width: 95, align: 'right' },
-};
+import puppeteer from 'puppeteer';
+import { execSync } from 'child_process';
+import { existsSync } from 'fs';
 
 /**
- * Generates a PDF invoice for a ShopNear order.
+ * Resolves a usable Chrome/Chromium executable path.
+ * Puppeteer's bundled browser is tried first; falls back to system installs.
+ */
+function resolveChromePath() {
+  const candidates = [
+    '/usr/bin/google-chrome',
+    '/usr/bin/google-chrome-stable',
+    '/usr/bin/chromium-browser',
+    '/usr/bin/chromium',
+    '/snap/bin/chromium',
+  ];
+  for (const p of candidates) {
+    if (existsSync(p)) return p;
+  }
+  try {
+    const found = execSync(
+      'which google-chrome || which chromium-browser || which chromium',
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }
+    ).trim();
+    if (found && existsSync(found)) return found;
+  } catch {
+    // ignore
+  }
+  return null; // let puppeteer use its own bundled binary
+}
+
+
+/**
+ * Generates a PDF invoice for a Buyntra order using Puppeteer.
  * @param {Object} order
  * @returns {Promise<{ buffer: Buffer, filename: string }>}
  */
 export async function generateInvoicePDF(order) {
-  return new Promise((resolve, reject) => {
-    try {
-      const doc = new PDFDocument({ margin: MARGIN, size: 'A4' });
-      const chunks = [];
+  const customer = order.customer || {};
+  const shop = order.shop || {};
+  const invoiceNumber = order.invoice?.number || `INV-${order.orderNumber}`;
+  const invoiceDate = order.invoice?.generatedAt || order.updatedAt || new Date();
+  const orderDate = order.createdAt || new Date();
+  const paymentReference = getPaymentReference(order);
+  const isPaid = safeText(order.paymentStatus) === 'success';
 
-      doc.on('data', (chunk) => chunks.push(chunk));
-      doc.on('end', () => {
-        resolve({
-          buffer: Buffer.concat(chunks),
-          filename: `invoice-${order.orderNumber}.pdf`,
-        });
-      });
-      doc.on('error', reject);
+  const htmlContent = getInvoiceHTML({
+    customer,
+    shop,
+    invoiceNumber,
+    invoiceDate,
+    orderDate,
+    order,
+    paymentReference,
+    isPaid,
+  });
 
-      const customer = order.customer || {};
-      const shop = order.shop || {};
-      const invoiceNumber = order.invoice?.number || `INV-${order.orderNumber}`;
-      const invoiceDate = order.invoice?.generatedAt || order.updatedAt || new Date();
-      const orderDate = order.createdAt || new Date();
-      const paymentReference = getPaymentReference(order);
+  let browser;
+  try {
+    const executablePath = resolveChromePath();
+    browser = await puppeteer.launch({
+      headless: 'new',
+      ...(executablePath ? { executablePath } : {}),
+      args: [
+        '--no-sandbox',
+        '--disable-setuid-sandbox',
+        '--disable-dev-shm-usage',
+        '--disable-gpu',
+      ],
+    });
 
-      drawHeader(doc);
-      drawOverview(doc, {
-        customer,
-        shop,
-        invoiceNumber,
-        invoiceDate,
-        orderDate,
-        order,
-      });
+    const page = await browser.newPage();
+    await page.setContent(htmlContent, { waitUntil: 'networkidle0' });
+    
+    // Puppeteer >=21 returns Uint8Array — always normalise to Buffer
+    const pdfRaw = await page.pdf({
+      format: 'A4',
+      printBackground: true,
+      margin: {
+        top: '30px',
+        right: '30px',
+        bottom: '30px',
+        left: '30px',
+      },
+    });
+    const buffer = Buffer.isBuffer(pdfRaw) ? pdfRaw : Buffer.from(pdfRaw);
 
-      doc.y += 8;
-      drawSectionDivider(doc);
-      doc.y += 16;
-
-      drawItemsTableHeader(doc);
-
-      const items = Array.isArray(order.items) && order.items.length ? order.items : [];
-      if (!items.length) {
-        ensureSpace(doc, 36, () => drawItemsTableHeader(doc));
-        doc
-          .font('Helvetica')
-          .fontSize(10)
-          .fillColor(COLORS.secondary)
-          .text('No line items were recorded for this order.', MARGIN, doc.y + 8);
-        doc.y += 28;
-      } else {
-        items.forEach((item, index) => {
-          drawItemRow(doc, item, index, () => drawItemsTableHeader(doc));
-        });
-      }
-
-      doc
-        .moveTo(MARGIN, doc.y + 4)
-        .lineTo(doc.page.width - MARGIN, doc.y + 4)
-        .strokeColor(COLORS.border)
-        .lineWidth(1)
-        .stroke();
-      doc.y += 18;
-
-      drawTotals(doc, order);
-      drawPaymentSummary(doc, order, paymentReference);
-      drawFooter(doc);
-
-      doc.end();
-    } catch (error) {
-      reject(error);
+    return {
+      buffer,
+      filename: `invoice-${order.orderNumber}.pdf`,
+    };
+  } finally {
+    if (browser) {
+      await browser.close();
     }
-  });
+  }
 }
 
-function drawHeader(doc) {
-  doc.rect(0, 0, doc.page.width, 110).fill(COLORS.primary);
+/**
+ * Generates the HTML template string for the invoice.
+ */
+function getInvoiceHTML({
+  customer,
+  shop,
+  invoiceNumber,
+  invoiceDate,
+  orderDate,
+  order,
+  paymentReference,
+  isPaid,
+}) {
+  const items = Array.isArray(order.items) && order.items.length ? order.items : [];
 
-  doc
-    .font('Helvetica-Bold')
-    .fontSize(28)
-    .fillColor('#FFFFFF')
-    .text('ShopNear', MARGIN, 32);
+  // Generate item rows
+  const itemRowsHTML = items.length
+    ? items
+        .map((item, index) => {
+          const itemName = safeText(item.name, 'Order Item');
+          const itemUnit = item.unit ? ` (${safeText(item.unit)})` : '';
+          const itemLabel = `${itemName}${itemUnit}`;
+          const itemVariants = Array.isArray(item.variants) && item.variants.length
+            ? `<div style="font-size: 11px; color: #64748b; margin-top: 2px;">${item.variants
+              .map((variant) => `${escapeHtml(safeText(variant.label))}: ${escapeHtml(safeText(variant.value))}`)
+              .join(' &middot; ')}</div>`
+            : '';
+          const quantity = Number(item.quantity) || 1;
+          const unitPrice = Number(item.price) || 0;
+          const taxAmount = Number(item.taxAmount) || 0;
+          const lineSubtotal = Number(item.totalPrice) || unitPrice * quantity;
+          const lineTotal = lineSubtotal + taxAmount;
 
-  doc
-    .font('Helvetica')
-    .fontSize(11)
-    .fillColor('#E5EDFF')
-    .text('Your local commerce partner', MARGIN, 65);
+          return `
+            <tr>
+              <td>
+                <div class="item-name">${itemLabel}</div>
+                ${itemVariants}
+              </td>
+              <td class="text-center">${quantity}</td>
+              <td class="text-right">${formatCurrency(unitPrice)}</td>
+              <td class="text-right">${formatCurrency(taxAmount)}</td>
+              <td class="text-right font-semibold">${formatCurrency(lineTotal)}</td>
+            </tr>
+          `;
+        })
+        .join('')
+    : `
+      <tr>
+        <td colspan="5" class="text-center text-muted py-8">
+          No line items were recorded for this order.
+        </td>
+      </tr>
+    `;
 
-  doc
-    .font('Helvetica-Bold')
-    .fontSize(22)
-    .fillColor('#FFFFFF')
-    .text('TAX INVOICE', 0, 40, {
-      align: 'right',
-      width: doc.page.width - MARGIN,
-    });
+  // Determine payment status badge class
+  const statusBadgeClass = isPaid
+    ? 'badge-success'
+    : order.paymentStatus === 'failed'
+    ? 'badge-danger'
+    : 'badge-pending';
 
-  doc.fillColor(COLORS.text);
-  doc.y = 132;
-}
+  const statusLabel = safeText(order.paymentStatus, 'pending').toUpperCase();
 
-function drawOverview(doc, { customer, shop, invoiceNumber, invoiceDate, orderDate, order }) {
-  const leftX = MARGIN;
-  const rightX = 315;
-  const topY = doc.y;
-
-  doc
-    .font('Helvetica-Bold')
-    .fontSize(9)
-    .fillColor(COLORS.secondary)
-    .text('BILL TO', leftX, topY);
-
-  doc
-    .font('Helvetica-Bold')
-    .fontSize(12)
-    .fillColor(COLORS.text)
-    .text(safeText(customer.fullName, 'Customer'), leftX, topY + 14);
-
-  const billLines = compactLines([
-    customer.email,
-    customer.phone,
-    order.deliveryDetails?.address?.fullAddress,
-  ]);
-
-  let billY = topY + 32;
-  billLines.forEach((line) => {
-    doc
-      .font('Helvetica')
-      .fontSize(9)
-      .fillColor(COLORS.secondary)
-      .text(line, leftX, billY, { width: 225 });
-    billY = doc.y + 2;
-  });
-
-  const metaRows = [
-    ['Invoice Number', invoiceNumber],
-    ['Invoice Date', formatDate(invoiceDate)],
-    ['Order Number', `#${safeText(order.orderNumber)}`],
-    ['Order Date', formatDate(orderDate)],
-    ['Payment Method', getPaymentMethodLabel(order.paymentMethod)],
-    ['Payment Status', safeText(order.paymentStatus, 'pending').toUpperCase()],
-  ];
-
-  let metaY = topY;
-  metaRows.forEach(([label, value]) => {
-    doc
-      .font('Helvetica-Bold')
-      .fontSize(9)
-      .fillColor(COLORS.secondary)
-      .text(label, rightX, metaY, { width: 120 });
-    doc
-      .font('Helvetica')
-      .fontSize(9)
-      .fillColor(COLORS.text)
-      .text(safeText(value), rightX + 125, metaY, { width: 105, align: 'right' });
-    metaY += 16;
-  });
-
-  const soldByY = Math.max(metaY + 4, billY + 8);
-  doc
-    .font('Helvetica-Bold')
-    .fontSize(9)
-    .fillColor(COLORS.secondary)
-    .text('SOLD BY', rightX, soldByY);
-
-  doc
-    .font('Helvetica-Bold')
-    .fontSize(10)
-    .fillColor(COLORS.text)
-    .text(safeText(shop.name, 'ShopNear Partner Shop'), rightX, soldByY + 14, { width: 180 });
-
-  const shopLines = compactLines([
-    shop.address?.fullAddress || joinAddress(shop.address),
-    shop.contactNumber ? `Phone: ${shop.contactNumber}` : null,
-  ]);
-
-  let shopY = soldByY + 30;
-  shopLines.forEach((line) => {
-    doc
-      .font('Helvetica')
-      .fontSize(9)
-      .fillColor(COLORS.secondary)
-      .text(line, rightX, shopY, { width: 180 });
-    shopY = doc.y + 2;
-  });
-
-  doc.y = Math.max(billY, shopY, soldByY + 36);
-}
-
-function drawSectionDivider(doc) {
-  doc
-    .moveTo(MARGIN, doc.y)
-    .lineTo(doc.page.width - MARGIN, doc.y)
-    .strokeColor(COLORS.border)
-    .lineWidth(1)
-    .stroke();
-}
-
-function drawItemsTableHeader(doc) {
-  ensureSpace(doc, 30);
-
-  doc.rect(MARGIN, doc.y, doc.page.width - MARGIN * 2, 24).fill(COLORS.primary);
-
-  [
-    ['Item', TABLE.item],
-    ['Qty', TABLE.qty],
-    ['Unit Price', TABLE.price],
-    ['Tax', TABLE.tax],
-    ['Line Total', TABLE.total],
-  ].forEach(([label, config]) => {
-    doc
-      .font('Helvetica-Bold')
-      .fontSize(9)
-      .fillColor('#FFFFFF')
-      .text(label, config.x, doc.y + 7, {
-        width: config.width,
-        align: config.align,
-      });
-  });
-
-  doc.y += 28;
-}
-
-function drawItemRow(doc, item, index, onPageBreak) {
-  const itemName = safeText(item.name, 'Order Item');
-  const itemUnit = item.unit ? ` (${safeText(item.unit)})` : '';
-  const itemLabel = `${itemName}${itemUnit}`;
-  const quantity = Number(item.quantity) || 1;
-  const unitPrice = Number(item.price) || 0;
-  const taxAmount = Number(item.taxAmount) || 0;
-  const lineSubtotal = Number(item.totalPrice) || unitPrice * quantity;
-  const lineTotal = lineSubtotal + taxAmount;
-
-  const itemHeight = doc.heightOfString(itemLabel, {
-    width: TABLE.item.width,
-    align: TABLE.item.align,
-  });
-  const rowHeight = Math.max(itemHeight, 12) + 10;
-
-  ensureSpace(doc, rowHeight + 12, onPageBreak);
-
-  if (index % 2 === 0) {
-    doc.rect(MARGIN, doc.y - 2, doc.page.width - MARGIN * 2, rowHeight).fill(COLORS.light);
+  // Payment Confirmation Box
+  let paymentConfirmedBoxHTML = '';
+  if (isPaid) {
+    const refLine = paymentReference ? `<p>Reference ID: <strong>${paymentReference}</strong></p>` : '';
+    const dateLine = order.paymentSummary?.lastPaymentAt
+      ? `<p>Paid On: <strong>${formatDate(order.paymentSummary.lastPaymentAt)}</strong></p>`
+      : '';
+    paymentConfirmedBoxHTML = `
+      <div class="payment-confirmed-box">
+        <div class="payment-confirmed-title">Payment Confirmed</div>
+        <div class="payment-confirmed-text">
+          ${refLine || dateLine ? `${refLine}${dateLine}` : '<p>Payment received successfully.</p>'}
+        </div>
+      </div>
+    `;
   }
 
-  const rowTop = doc.y + 3;
+  // Discount row HTML
+  const discountAmount = Number(order.discountAmount) || 0;
+  const discountRowHTML = discountAmount > 0
+    ? `
+      <div class="totals-row">
+        <span>Discount</span>
+        <span>-${formatCurrency(discountAmount)}</span>
+      </div>
+    `
+    : '';
 
-  doc
-    .font('Helvetica')
-    .fontSize(10)
-    .fillColor(COLORS.text)
-    .text(itemLabel, TABLE.item.x, rowTop, {
-      width: TABLE.item.width,
-      align: TABLE.item.align,
-    })
-    .text(String(quantity), TABLE.qty.x, rowTop, {
-      width: TABLE.qty.width,
-      align: TABLE.qty.align,
-    })
-    .text(formatCurrency(unitPrice), TABLE.price.x, rowTop, {
-      width: TABLE.price.width,
-      align: TABLE.price.align,
-    })
-    .text(formatCurrency(taxAmount), TABLE.tax.x, rowTop, {
-      width: TABLE.tax.width,
-      align: TABLE.tax.align,
-    })
-    .text(formatCurrency(lineTotal), TABLE.total.x, rowTop, {
-      width: TABLE.total.width,
-      align: TABLE.total.align,
-    });
+  return `
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <title>Tax Invoice - ${invoiceNumber}</title>
+      <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+          box-sizing: border-box;
+          margin: 0;
+          padding: 0;
+        }
+        
+        body {
+          font-family: 'Inter', system-ui, -apple-system, sans-serif;
+          color: #1e293b;
+          background-color: #ffffff;
+          line-height: 1.5;
+          font-size: 12px;
+          padding: 10px;
+        }
 
-  doc.y += rowHeight;
+        .invoice-container {
+          max-width: 100%;
+          margin: 0 auto;
+        }
+
+        /* Header Banner */
+        .header-banner {
+          background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+          color: #ffffff;
+          padding: 24px 30px;
+          border-radius: 16px;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 24px;
+        }
+
+        .brand-section h1 {
+          font-size: 24px;
+          font-weight: 800;
+          letter-spacing: -0.025em;
+        }
+
+        .brand-section p {
+          font-size: 11px;
+          color: #e0e7ff;
+          margin-top: 2px;
+          font-weight: 500;
+          letter-spacing: 0.05em;
+        }
+
+        .title-section {
+          text-align: right;
+        }
+
+        .title-section h2 {
+          font-size: 18px;
+          font-weight: 800;
+          letter-spacing: 0.05em;
+          text-transform: uppercase;
+        }
+
+        /* Info Grid */
+        .info-grid {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 20px;
+          margin-bottom: 24px;
+        }
+
+        .info-card {
+          background: #f8fafc;
+          border: 1px solid #f1f5f9;
+          border-radius: 12px;
+          padding: 16px;
+          display: flex;
+          flex-direction: column;
+        }
+
+        .info-card-title {
+          font-size: 10px;
+          font-weight: 700;
+          color: #64748b;
+          text-transform: uppercase;
+          letter-spacing: 0.05em;
+          margin-bottom: 8px;
+        }
+
+        .info-card-content {
+          font-size: 11px;
+          color: #334155;
+        }
+
+        .info-card-content h3 {
+          font-size: 13px;
+          font-weight: 700;
+          color: #0f172a;
+          margin-bottom: 4px;
+        }
+
+        .info-card-content p {
+          margin-bottom: 2px;
+        }
+
+        /* Meta List */
+        .meta-list {
+          display: flex;
+          flex-direction: column;
+          gap: 6px;
+        }
+
+        .meta-item {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          font-size: 11px;
+        }
+
+        .meta-label {
+          font-weight: 600;
+          color: #64748b;
+        }
+
+        .meta-value {
+          font-weight: 500;
+          color: #0f172a;
+          text-align: right;
+        }
+
+        /* Table */
+        .table-container {
+          margin-bottom: 24px;
+        }
+
+        table {
+          width: 100%;
+          border-collapse: collapse;
+        }
+
+        th {
+          background-color: #f1f5f9;
+          color: #475569;
+          font-weight: 700;
+          text-transform: uppercase;
+          font-size: 9px;
+          letter-spacing: 0.05em;
+          padding: 10px 14px;
+          text-align: left;
+          border-bottom: 2px solid #e2e8f0;
+        }
+
+        th:first-child {
+          border-top-left-radius: 8px;
+          border-bottom-left-radius: 8px;
+        }
+
+        th:last-child {
+          border-top-right-radius: 8px;
+          border-bottom-right-radius: 8px;
+          text-align: right;
+        }
+
+        td {
+          padding: 10px 14px;
+          border-bottom: 1px solid #f1f5f9;
+          font-size: 11px;
+          color: #334155;
+          vertical-align: middle;
+        }
+
+        td.text-center {
+          text-align: center;
+        }
+
+        td.text-right {
+          text-align: right;
+        }
+
+        tr:nth-child(even) td {
+          background-color: #fafbfc;
+        }
+
+        .item-name {
+          font-weight: 600;
+          color: #0f172a;
+        }
+
+        /* Totals & Payment Box */
+        .summary-section {
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-start;
+          gap: 20px;
+          margin-bottom: 30px;
+        }
+
+        .payment-confirmed-box {
+          background-color: #f0fdf4;
+          border: 1px solid #bbf7d0;
+          border-radius: 12px;
+          padding: 14px 16px;
+          flex: 1;
+          max-width: 320px;
+        }
+
+        .payment-confirmed-title {
+          font-size: 10px;
+          font-weight: 700;
+          color: #166534;
+          text-transform: uppercase;
+          letter-spacing: 0.05em;
+          margin-bottom: 6px;
+        }
+
+        .payment-confirmed-text {
+          font-size: 10px;
+          color: #15803d;
+        }
+
+        .payment-confirmed-text p {
+          margin-bottom: 2px;
+        }
+
+        .totals-box {
+          width: 280px;
+          background: #f8fafc;
+          border: 1px solid #f1f5f9;
+          border-radius: 12px;
+          padding: 14px;
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+          margin-left: auto;
+        }
+
+        .totals-row {
+          display: flex;
+          justify-content: space-between;
+          font-size: 11px;
+          color: #64748b;
+        }
+
+        .totals-row.grand-total {
+          background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+          color: #ffffff;
+          padding: 10px 12px;
+          border-radius: 8px;
+          font-weight: 700;
+          font-size: 13px;
+          margin-top: 4px;
+        }
+
+        /* Footer */
+        .footer {
+          border-top: 1px solid #e2e8f0;
+          padding-top: 16px;
+          text-align: center;
+          color: #64748b;
+          font-size: 9px;
+        }
+
+        .footer h4 {
+          font-size: 11px;
+          font-weight: 700;
+          color: #4f46e5;
+          margin-bottom: 4px;
+        }
+
+        /* Utilities */
+        .badge {
+          display: inline-block;
+          padding: 3px 8px;
+          border-radius: 9999px;
+          font-size: 9px;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.05em;
+        }
+
+        .badge-success {
+          background-color: #dcfce7;
+          color: #166534;
+          border: 1px solid #bbf7d0;
+        }
+
+        .badge-pending {
+          background-color: #fef3c7;
+          color: #92400e;
+          border: 1px solid #fde68a;
+        }
+
+        .badge-danger {
+          background-color: #fee2e2;
+          color: #991b1b;
+          border: 1px solid #fca5a5;
+        }
+      </style>
+    </head>
+    <body>
+      <div class="invoice-container">
+        <!-- Header Banner -->
+        <div class="header-banner">
+          <div class="brand-section">
+            <h1>Buyntra</h1>
+            <p>Your local commerce partner</p>
+          </div>
+          <div class="title-section">
+            <h2>Tax Invoice</h2>
+          </div>
+        </div>
+
+        <!-- Info Cards Grid -->
+        <div class="info-grid">
+          <div class="info-card">
+            <div class="info-card-title">Bill To</div>
+            <div class="info-card-content">
+              <h3>${safeText(customer.fullName, 'Customer')}</h3>
+              <p>${safeText(customer.email, '-')}</p>
+              <p>${safeText(customer.phone, '-')}</p>
+              <p style="margin-top: 4px; color: #475569;">
+                ${safeText(order.deliveryDetails?.address?.fullAddress, '-')}
+              </p>
+            </div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-title">Invoice Details</div>
+            <div class="info-card-content">
+              <div class="meta-list">
+                <div class="meta-item">
+                  <span class="meta-label">Invoice Number</span>
+                  <span class="meta-value font-semibold">${invoiceNumber}</span>
+                </div>
+                <div class="meta-item">
+                  <span class="meta-label">Invoice Date</span>
+                  <span class="meta-value">${formatDate(invoiceDate)}</span>
+                </div>
+                <div class="meta-item">
+                  <span class="meta-label">Order Number</span>
+                  <span class="meta-value">#${safeText(order.orderNumber)}</span>
+                </div>
+                <div class="meta-item">
+                  <span class="meta-label">Order Date</span>
+                  <span class="meta-value">${formatDate(orderDate)}</span>
+                </div>
+                <div class="meta-item">
+                  <span class="meta-label">Payment Method</span>
+                  <span class="meta-value">${getPaymentMethodLabel(order.paymentMethod)}</span>
+                </div>
+                <div class="meta-item">
+                  <span class="meta-label">Payment Status</span>
+                  <span class="meta-value">
+                    <span class="badge ${statusBadgeClass}">${statusLabel}</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-grid" style="grid-template-columns: 1fr; margin-top: -12px;">
+          <div class="info-card">
+            <div class="info-card-title">Sold By</div>
+            <div class="info-card-content">
+              <h3>${safeText(shop.name, 'Buyntra Partner Shop')}</h3>
+              <p style="color: #475569;">
+                ${shop.address?.fullAddress || joinAddress(shop.address)}
+              </p>
+              ${shop.contactNumber ? `<p style="margin-top: 4px;">Phone: <strong>${shop.contactNumber}</strong></p>` : ''}
+            </div>
+          </div>
+        </div>
+
+        <!-- Items Table -->
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 45%;">Item Description</th>
+                <th style="width: 10%; text-align: center;">Qty</th>
+                <th style="width: 15%; text-align: right;">Unit Price</th>
+                <th style="width: 15%; text-align: right;">Tax</th>
+                <th style="width: 15%; text-align: right;">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${itemRowsHTML}
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Totals & Payment Confirmation -->
+        <div class="summary-section">
+          ${paymentConfirmedBoxHTML}
+          
+          <div class="totals-box">
+            <div class="totals-row">
+              <span>Subtotal</span>
+              <span>${formatCurrency(Number(order.subtotal) || 0)}</span>
+            </div>
+            <div class="totals-row">
+              <span>Delivery Charge</span>
+              <span>${formatCurrency(Number(order.deliveryCharge) || 0)}</span>
+            </div>
+            <div class="totals-row">
+              <span>Tax</span>
+              <span>${formatCurrency(Number(order.taxTotal) || 0)}</span>
+            </div>
+            ${discountRowHTML}
+            <div class="totals-row grand-total">
+              <span>Grand Total</span>
+              <span>${formatCurrency(Number(order.totalAmount) || 0)}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+          <h4>Thank you for shopping with Buyntra.</h4>
+          <p>This is a computer-generated invoice and does not require a signature.</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
 }
 
-function drawTotals(doc, order) {
-  const totalRows = [
-    ['Subtotal', Number(order.subtotal) || 0],
-    ['Delivery Charge', Number(order.deliveryCharge) || 0],
-    ['Tax', Number(order.taxTotal) || 0],
-  ];
-
-  if ((Number(order.discountAmount) || 0) > 0) {
-    totalRows.push(['Discount', -(Number(order.discountAmount) || 0)]);
-  }
-
-  const boxX = 350;
-  const boxWidth = 195;
-  const contentHeight = totalRows.length * 18 + 34;
-
-  ensureSpace(doc, contentHeight + 18);
-
-  let y = doc.y;
-  totalRows.forEach(([label, value]) => {
-    doc
-      .font('Helvetica')
-      .fontSize(10)
-      .fillColor(COLORS.secondary)
-      .text(label, boxX, y, { width: 90, align: 'right' });
-    doc
-      .font('Helvetica')
-      .fontSize(10)
-      .fillColor(COLORS.text)
-      .text(formatCurrency(value), boxX + 95, y, { width: 100, align: 'right' });
-    y += 18;
-  });
-
-  doc.rect(boxX - 8, y - 2, boxWidth, 28).fill(COLORS.primary);
-  doc
-    .font('Helvetica-Bold')
-    .fontSize(11)
-    .fillColor('#FFFFFF')
-    .text('GRAND TOTAL', boxX, y + 6, { width: 90, align: 'right' })
-    .text(formatCurrency(Number(order.totalAmount) || 0), boxX + 95, y + 6, {
-      width: 100,
-      align: 'right',
-    });
-
-  doc.y = y + 40;
-}
-
-function drawPaymentSummary(doc, order, paymentReference) {
-  const hasSuccessPayment = safeText(order.paymentStatus) === 'success';
-  const lines = [];
-
-  if (!hasSuccessPayment) {
-    return;
-  }
-
-  if (paymentReference) {
-    lines.push(`Reference: ${paymentReference}`);
-  }
-
-  if (order.paymentSummary?.lastPaymentAt) {
-    lines.push(`Last payment recorded: ${formatDate(order.paymentSummary.lastPaymentAt)}`);
-  }
-
-  if (!lines.length) {
-    lines.push('Payment received successfully.');
-  }
-
-  const height = 24 + lines.length * 14;
-  ensureSpace(doc, height + 12);
-
-  doc.rect(MARGIN, doc.y, doc.page.width - MARGIN * 2, height).fill(COLORS.successBg);
-  doc
-    .font('Helvetica-Bold')
-    .fontSize(10)
-    .fillColor(COLORS.successText)
-    .text('PAYMENT CONFIRMED', MARGIN + 12, doc.y + 10);
-
-  let lineY = doc.y + 26;
-  lines.forEach((line) => {
-    doc
-      .font('Helvetica')
-      .fontSize(9)
-      .fillColor(COLORS.successText)
-      .text(line, MARGIN + 12, lineY);
-    lineY += 14;
-  });
-
-  doc.y += height + 12;
-}
-
-function drawFooter(doc) {
-  ensureSpace(doc, FOOTER_HEIGHT);
-
-  drawSectionDivider(doc);
-  doc.y += 12;
-
-  doc
-    .font('Helvetica-Bold')
-    .fontSize(11)
-    .fillColor(COLORS.primary)
-    .text('Thank you for shopping with ShopNear.', MARGIN, doc.y, {
-      width: doc.page.width - MARGIN * 2,
-      align: 'center',
-    });
-
-  doc
-    .font('Helvetica')
-    .fontSize(8)
-    .fillColor(COLORS.secondary)
-    .text(
-      'This is a computer-generated invoice and does not require a signature.',
-      MARGIN,
-      doc.y + 18,
-      {
-        width: doc.page.width - MARGIN * 2,
-        align: 'center',
-      }
-    );
-}
-
-function ensureSpace(doc, heightNeeded, onAddPage) {
-  const limit = doc.page.height - MARGIN - FOOTER_HEIGHT;
-  if (doc.y + heightNeeded <= limit) {
-    return;
-  }
-
-  doc.addPage();
-  doc.y = MARGIN;
-
-  if (typeof onAddPage === 'function') {
-    onAddPage();
-  }
+// Option labels and values are typed by shop owners, so they must not be able
+// to inject markup into the rendered invoice.
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
 
 function safeText(value, fallback = '-') {

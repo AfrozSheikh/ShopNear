@@ -15,6 +15,7 @@ import { protect, restrictTo, checkShopOwnership } from '../../middleware/auth.j
 import { USER_ROLES } from '../../config/constants.js';
 import {
   createShopValidation,
+  shopDeliveryValidation,
   validate,
   objectIdValidation,
 } from '../../middleware/validation.js';
@@ -28,6 +29,7 @@ const parseNestedBody = (req, res, next) => {
     req.body.address = req.body.address || {};
     req.body.location = req.body.location || {};
     req.body.businessHours = req.body.businessHours || {};
+    req.body.existingImages = [];
     for (const key in req.body) {
       if (key.startsWith('address[')) {
         const subKey = key.replace('address[', '').replace(']', '');
@@ -38,6 +40,14 @@ const parseNestedBody = (req, res, next) => {
         const subKey = key.replace('location[', '').replace(']', '');
         req.body.location[subKey] = parseFloat(req.body[key]);
         delete req.body[key];
+      }
+      if (key.startsWith('existingImages[')) {
+        const match = key.match(/^existingImages\[(\d+)\]$/);
+        if (match) {
+          const index = parseInt(match[1]);
+          req.body.existingImages[index] = req.body[key];
+          delete req.body[key];
+        }
       }
       if (key.startsWith('businessHours[')) {
         // Parse keys like businessHours[monday][open]
@@ -58,6 +68,7 @@ const parseNestedBody = (req, res, next) => {
         }
       }
     }
+    req.body.existingImages = req.body.existingImages.filter(Boolean);
     // Convert flat location to GeoJSON Point
     if (req.body.location.lat && req.body.location.lng) {
       req.body.location = {
@@ -87,6 +98,7 @@ router.post(
   uploadShopFields,
   parseNestedBody,
   validate(createShopValidation),
+  validate(shopDeliveryValidation),
   createShop
 );
 
@@ -103,6 +115,7 @@ router
     checkShopOwnership,
     uploadShopFields,
     parseNestedBody,
+    validate(shopDeliveryValidation),
     updateShop
   )
   .delete(

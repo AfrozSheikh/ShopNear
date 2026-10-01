@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, Suspense } from 'react';
 import { Link, useLocation, useNavigate, Outlet } from 'react-router-dom';
+import RouteFallback from './RouteFallback';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   HomeIcon,
@@ -12,6 +13,9 @@ import {
   XMarkIcon,
   GlobeAltIcon,
   Squares2X2Icon,
+  WrenchScrewdriverIcon,
+  ShoppingBagIcon,
+  CalendarDaysIcon,
 } from '@heroicons/react/24/outline';
 import { useAuth } from '../../context/AuthContext';
 import ThemeToggleButton from './ThemeToggleButton';
@@ -24,10 +28,15 @@ const AdminLayout = () => {
 
   const navigation = [
     { name: 'Dashboard', href: '/admin/dashboard', icon: HomeIcon, color: 'from-primary-500 to-primary-700', matchPaths: ['/admin/dashboard'] },
+    { name: 'All Shops', href: '/admin/shops', icon: BuildingStorefrontIcon, color: 'from-emerald-400 to-teal-500', matchPaths: ['/admin/shops'] },
+    { name: 'Shop Orders', href: '/admin/orders', icon: ShoppingBagIcon, color: 'from-violet-500 to-purple-600', matchPaths: ['/admin/orders'] },
+    { name: 'Service Orders', href: '/admin/service-orders', icon: CalendarDaysIcon, color: 'from-blue-500 to-indigo-600', matchPaths: ['/admin/service-orders'] },
     { name: 'Catalog', href: '/admin/catalog', icon: Squares2X2Icon, color: 'from-primary-400 to-primary-600', matchPaths: ['/admin/catalog'] },
     { name: 'Analytics', href: '/admin/analytics', icon: ChartBarIcon, color: 'from-primary-600 to-primary-800', matchPaths: ['/admin/analytics'] },
     { name: 'Users', href: '/admin/users', icon: UsersIcon, color: 'from-primary-300 to-primary-500', matchPaths: ['/admin/users'] },
     { name: 'Shop Verification', href: '/admin/shops-verification', icon: BuildingStorefrontIcon, color: 'from-emerald-500 to-teal-500', matchPaths: ['/admin/shops-verification'] },
+    { name: 'Service Verification', href: '/admin/services-verification', icon: WrenchScrewdriverIcon, color: 'from-blue-500 to-indigo-500', matchPaths: ['/admin/services-verification'] },
+    { name: 'Service Categories', href: '/admin/categories', icon: Squares2X2Icon, color: 'from-fuchsia-500 to-purple-500', matchPaths: ['/admin/categories'] },
     { name: 'Audit Logs', href: '/admin/audit-logs', icon: ClipboardDocumentListIcon, color: 'from-amber-500 to-orange-500', matchPaths: ['/admin/audit-logs'] },
     { name: 'System Health', href: '/admin/system-health', icon: ChartBarIcon, color: 'from-rose-500 to-red-500', matchPaths: ['/admin/system-health'] },
   ];
@@ -47,9 +56,7 @@ const AdminLayout = () => {
       {/* Logo */}
       <div className="h-16 flex items-center justify-between px-5 shrink-0">
         <Link to="/" className="flex items-center">
-          <div className="rounded-2xl overflow-hidden shadow-lg">
-            <img src="/shopnear-logo.png" alt="ShopNear" className="h-10 w-10 object-cover" />
-          </div>
+          <img src="/buyntra-logo.png" alt="Buyntra" className="h-10 w-10 object-contain" />
         </Link>
         <button onClick={() => setSidebarOpen(false)} className="lg:hidden text-secondary-400 hover:text-white transition-colors">
           <XMarkIcon className="h-6 w-6" />
@@ -160,15 +167,15 @@ const AdminLayout = () => {
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Top Header */}
         <header className="h-16 bg-white border-b border-secondary-200 flex items-center justify-between px-4 sm:px-6 lg:px-8 z-10 shrink-0 shadow-sm">
-          <div className="flex items-center">
+          <div className="flex min-w-0 flex-1 items-center">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-2 -ml-2 mr-3 text-secondary-500 hover:bg-secondary-100 rounded-xl transition-colors"
+              className="lg:hidden p-2 -ml-2 mr-2 text-secondary-500 hover:bg-secondary-100 rounded-xl transition-colors shrink-0"
             >
               <Bars3Icon className="h-6 w-6" />
             </button>
-            <div>
-                <h1 className="text-lg font-bold text-secondary-900">
+            <div className="min-w-0">
+              <h1 className="truncate text-base font-bold text-secondary-900 sm:text-lg">
                 {navigation.find((item) => isActive(item))?.name || 'Admin Panel'}
               </h1>
               <p className="text-xs text-secondary-400 -mt-0.5 hidden sm:block">Manage your platform</p>
@@ -185,8 +192,10 @@ const AdminLayout = () => {
 
         {/* Page Content */}
         <main className="flex-1 overflow-y-auto">
-          <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
-            <Outlet />
+          <div className="px-4 py-5 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+            <Suspense fallback={<RouteFallback />}>
+              <Outlet />
+            </Suspense>
           </div>
         </main>
       </div>

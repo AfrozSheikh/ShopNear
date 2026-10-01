@@ -257,8 +257,8 @@ const ProductImportManager = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-3xl border border-secondary-200 bg-white p-6 shadow-sm">
+    <div className="space-y-4 sm:space-y-6">
+      <div className="rounded-2xl border border-secondary-200 bg-white p-4 sm:p-6 shadow-sm">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <h2 className="text-2xl font-black text-secondary-900">
@@ -280,7 +280,7 @@ const ProductImportManager = () => {
         </div>
 
         <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_280px]">
-          <label className="flex cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-dashed border-primary-200 bg-primary-50/60 px-6 py-10 text-center transition hover:border-primary-400 hover:bg-primary-50">
+          <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-primary-200 bg-primary-50/60 px-6 py-10 text-center transition hover:border-primary-400 hover:bg-primary-50">
             <ArrowUpTrayIcon className="h-8 w-8 text-primary-600" />
             <span className="mt-3 text-base font-bold text-secondary-900">
               {fileName || 'Choose a CSV file'}
@@ -298,7 +298,7 @@ const ProductImportManager = () => {
             />
           </label>
 
-          <div className="rounded-3xl border border-secondary-200 bg-secondary-50 p-5">
+          <div className="rounded-2xl border border-secondary-200 bg-secondary-50 p-3.5 sm:p-5">
             <label className="text-xs font-bold uppercase tracking-widest text-secondary-500">
               Import mode
             </label>
@@ -335,21 +335,21 @@ const ProductImportManager = () => {
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
-        <div className="rounded-3xl border border-emerald-200 bg-emerald-50 p-5">
+        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 sm:p-5">
           <p className="text-xs font-bold uppercase tracking-widest text-emerald-700">
             Valid
           </p>
           <p className="mt-3 text-3xl font-black text-emerald-800">{validRows.length}</p>
           <p className="mt-1 text-sm text-emerald-700">Rows ready for import</p>
         </div>
-        <div className="rounded-3xl border border-red-200 bg-red-50 p-5">
+        <div className="rounded-2xl border border-red-200 bg-red-50 p-3.5 sm:p-5">
           <p className="text-xs font-bold uppercase tracking-widest text-red-700">
             Invalid
           </p>
           <p className="mt-3 text-3xl font-black text-red-800">{invalidRows.length}</p>
           <p className="mt-1 text-sm text-red-700">Rows that need lookup fixes</p>
         </div>
-        <div className="rounded-3xl border border-secondary-200 bg-white p-5">
+        <div className="rounded-2xl border border-secondary-200 bg-white p-3.5 sm:p-5">
           <p className="text-xs font-bold uppercase tracking-widest text-secondary-500">
             Parsed File
           </p>
@@ -362,7 +362,7 @@ const ProductImportManager = () => {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-3xl border border-secondary-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-2xl border border-secondary-200 bg-white shadow-sm">
         <div className="border-b border-secondary-100 px-6 py-4">
           <h3 className="text-lg font-black text-secondary-900">Preview</h3>
         </div>
@@ -380,7 +380,7 @@ const ProductImportManager = () => {
             <tbody className="divide-y divide-secondary-100 bg-white">
               {parsedRows.length === 0 ? (
                 <tr>
-                  <td colSpan="5" className="px-6 py-12 text-center text-sm text-secondary-500">
+                  <td colSpan="5" className="px-6 py-8 sm:py-12 text-center text-sm text-secondary-500">
                     Upload a CSV to preview rows here.
                   </td>
                 </tr>
@@ -434,7 +434,7 @@ const ProductImportManager = () => {
       </div>
 
       {result && (
-        <div className="rounded-3xl border border-secondary-200 bg-white p-6 shadow-sm">
+        <div className="rounded-2xl border border-secondary-200 bg-white p-4 sm:p-6 shadow-sm">
           <h3 className="text-lg font-black text-secondary-900">Import Result</h3>
           <div className="mt-5 grid gap-4 md:grid-cols-4">
             <div className="rounded-2xl bg-secondary-50 p-4">

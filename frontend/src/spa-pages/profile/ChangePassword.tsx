@@ -73,16 +73,16 @@ const ChangePassword = () => {
   };
 
   return (
-    <div className="min-h-screen bg-secondary-50 py-12">
+    <div className="min-h-screen bg-secondary-50 py-8 sm:py-12">
       <div className="container-custom">
         <div className="max-w-md mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="card p-8"
+            className="card p-3.5 sm:p-5 sm:p-8"
           >
             {/* Header */}
-            <div className="text-center mb-8">
+            <div className="text-center mb-5 sm:mb-8">
               <div className="bg-primary-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
                 <LockClosedIcon className="h-10 w-10 text-primary-600" />
               </div>
@@ -120,7 +120,7 @@ const ChangePassword = () => {
             </div>
 
             {/* Form */}
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 sm:space-y-6">
               {/* Current Password */}
               <div>
                 <label className="block text-sm font-medium text-secondary-700 mb-2">

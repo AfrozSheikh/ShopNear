@@ -1,5 +1,25 @@
-# https://www.robotstxt.org/robotstxt.html
-User-agent: *
-Allow: /
+# Buyntra — https://www.buyntra.in
+#
+# Account, checkout and back-office screens are behind login and have nothing
+# for a crawler to see. Every other page is crawlable; ones that should stay out
+# of search results (login, search results, ...) say so with a noindex tag,
+# which crawlers can only read if they are allowed to fetch the page.
 
-Sitemap: https://shopnear.kodeneurons.in/sitemap.xml
+User-agent: *
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /delivery-dashboard
+Disallow: /cart
+Disallow: /checkout
+Disallow: /order-confirmation/
+Disallow: /orders
+Disallow: /credit-accounts
+Disallow: /profile
+Disallow: /favorites
+Disallow: /change-password
+Disallow: /payment/
+Disallow: /book/
+Disallow: /my-bookings
+Disallow: /notifications
+
+Sitemap: https://www.buyntra.in/sitemap.xml

@@ -15,6 +15,9 @@ import adminRoutes from './v1/adminRoutes.js';
 import serviceRoutes from './v1/serviceRoutes.js';
 import appointmentRoutes from './v1/appointmentRoutes.js';
 import trendingRoutes from './v1/trendingRoutes.js';
+import notificationRoutes from './v1/notificationRoutes.js';
+import deliveryRoutes from './v1/deliveryRoutes.js';
+import seoRoutes from './v1/seoRoutes.js';
 import trendingService from '../services/trendingService.js';
 import productProjectionService from '../services/projections/productProjectionService.js';
 
@@ -33,6 +36,9 @@ router.use('/admin', adminRoutes);
 router.use('/services', serviceRoutes);
 router.use('/appointments', appointmentRoutes);
 router.use('/trending', trendingRoutes);
+router.use('/notifications', notificationRoutes);
+router.use('/delivery', deliveryRoutes);
+router.use('/seo', seoRoutes);
 
 // ── Start trending background job once DB is ready ──────────────────────────
 mongoose.connection.once('open', () => {
@@ -90,7 +96,7 @@ router.get('/stats', async (req, res) => {
 router.get('/health', (req, res) => {
   res.status(200).json({
     status: 'success',
-    message: 'ShopNear API is running',
+    message: 'Buyntra API is running',
     timestamp: new Date().toISOString(),
   });
 });

@@ -7,6 +7,7 @@ import Product from '../models/Product.js';
 import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from '../config/constants.js';
 import productProjectionService from '../services/projections/productProjectionService.js';
 import { buildCatalogProductMatch } from '../utils/publicProductFilters.js';
+import { escapeRegex } from '../utils/catalog.js';
 
 export const getAllProducts = catchAsync(async (req, res, next) => {
   const {
@@ -47,7 +48,8 @@ export const getAllProducts = catchAsync(async (req, res, next) => {
       attributes,
     }),
   };
-  if (category) matchFilter.category = { $regex: new RegExp(category, 'i') };
+  // Whole-value match: "other" must not also pull in "mother care".
+  if (category) matchFilter.category = new RegExp(`^${escapeRegex(String(category))}$`, 'i');
   if (minPrice || maxPrice) {
     matchFilter.price = {};
     if (minPrice) matchFilter.price.$gte = parseFloat(minPrice);
@@ -92,9 +94,23 @@ export const getAllProducts = catchAsync(async (req, res, next) => {
         'shop.status': 'approved',
       },
     },
+    // Strip the inventory doc and any private shop / internal fields before the
+    // response. Shop owners' government ID, GST, contact-owner id and internal
+    // audit fields must never reach a public product listing.
     {
       $project: {
         inventory: 0,
+        createdBy: 0,
+        updatedBy: 0,
+        'meta.inventoryId': 0,
+        'shop.governmentId': 0,
+        'shop.gstNumber': 0,
+        'shop.owner': 0,
+        'shop.verifiedBy': 0,
+        'shop.statusReason': 0,
+        'shop.meta': 0,
+        'shop.bookingSettings': 0,
+        'shop.__v': 0,
       },
     },
     { $sort: { [sortBy]: parseInt(sortOrder) } },
@@ -280,9 +296,9 @@ export const bulkUpsertProducts = catchAsync(async (req, res, next) => {
 });
 
 export const searchProducts = catchAsync(async (req, res, next) => {
-  const { q, lat, lng, radius = 10 } = req.query;
-
-  // q is optional for discovery near a location
+  const { lat, lng, radius = 10 } = req.query;
+  // q is optional for discovery near a location; the listing page sends `search`.
+  const q = req.query.q || req.query.search;
 
   if (!lat || !lng) {
     return next(new AppError('Please provide latitude and longitude', 400));

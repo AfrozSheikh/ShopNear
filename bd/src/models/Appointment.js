@@ -121,11 +121,15 @@ appointmentSchema.index({ customer: 1, scheduledDate: -1 });
 appointmentSchema.index({ shop: 1, scheduledDate: 1, status: 1 });
 appointmentSchema.index({ shop: 1, status: 1, scheduledDate: -1 });
 
-// Track status changes
+// Track status changes. Callers can set `appointment.$locals.statusChange =
+// { updatedBy, reason }` before save to record who made the change and why.
 appointmentSchema.pre('save', function (next) {
   if (this.isModified('status')) {
+    const { updatedBy, reason } = this.$locals?.statusChange || {};
     this.statusHistory.push({
       status: this.status,
+      reason,
+      updatedBy,
       updatedAt: new Date(),
     });
   }

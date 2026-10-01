@@ -3,6 +3,9 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { motion, AnimatePresence } from 'framer-motion';
+import { PageHeader } from '../../components/ui/Page';
+import SmartImage from '../../components/ui/SmartImage';
+import { PLACEHOLDERS } from '../../utils/imageUrl';
 import {
   BuildingStorefrontIcon,
   MapPinIcon,
@@ -64,33 +67,35 @@ const CreateShop = () => {
     formState: { errors },
   } = useForm({ defaultValues: { businessType: 'retail_store' } });
 
-  /* Min: 600×400. Max: 5 MB. Recommended: 1280×720 (16:9) or 1200×900 (4:3). */
-  const MIN_W = 600;
-  const MIN_H = 400;
+  /* Dimensions are intentionally relaxed — we accept anything reasonable. */
+  const MIN_W = 200;
+  const MIN_H = 200;
   const MAX_BYTES = 5 * 1024 * 1024;
 
   const checkDimensions = (file) =>
-    new Promise((resolve, reject) => {
+    new Promise((resolve) => {
+      // SVG and odd vector/animated formats — skip the raster check entirely.
+      if (!file.type.startsWith('image/') || file.type === 'image/svg+xml') {
+        resolve();
+        return;
+      }
       const url = URL.createObjectURL(file);
       const img = new Image();
       img.onload = () => {
         URL.revokeObjectURL(url);
+        // Only reject obviously tiny images; aspect ratio is no longer enforced.
         if (img.width < MIN_W || img.height < MIN_H) {
-          reject(`Too small (${img.width}×${img.height}px). Minimum ${MIN_W}×${MIN_H}px.`);
-          return;
-        }
-        const ratio = img.width / img.height;
-        if (ratio < 1.2) {
-          reject(`"${file.name}" is portrait/square. Only landscape images (4:3 or 16:9) are allowed for the shop slider.`);
-          return;
-        }
-        if (ratio > 2.4) {
-          reject(`"${file.name}" is too wide. Use 4:3 (1200×900) or 16:9 (1280×720) ratio.`);
-          return;
+          // Soft warning — still accept but tell the user it might look pixelated.
+          console.warn(`"${file.name}" is small (${img.width}×${img.height}px).`);
         }
         resolve();
       };
-      img.onerror = () => reject('Cannot read image.');
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        // Couldn't decode (HEIC, AVIF on older browsers, etc.) — accept anyway,
+        // the backend can still process it via sharp.
+        resolve();
+      };
       img.src = url;
     });
 
@@ -231,38 +236,21 @@ const CreateShop = () => {
   };
 
   return (
-    <div className="min-h-screen hero-gradient relative py-12 lg:py-20 overflow-hidden">
-      {/* Background Decor */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-primary-500/30 rounded-full blur-[100px] animate-float" />
-        <div className="absolute bottom-0 left-0 w-80 h-80 bg-emerald-500/30 rounded-full blur-[100px] animate-float-slow" />
-        <div className="absolute inset-0 opacity-[0.05]" style={{ backgroundImage: 'radial-gradient(circle, white 1.5px, transparent 1.5px)', backgroundSize: '32px 32px' }} />
-      </div>
+    <div className="pb-8">
 
-      <div className="container-custom relative z-10">
-        <div className="max-w-4xl mx-auto">
+      <div>
+        <div className="mx-auto max-w-3xl">
           
-          {/* Header text outside the main form card for contrast */}
-          <div className="text-center mb-10">
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-              <div className="inline-flex justify-center items-center w-20 h-20 bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl shadow-xl mb-6">
-                <BuildingStorefrontIcon className="h-10 w-10 text-white" />
-              </div>
-              <h1 className="text-4xl lg:text-5xl font-extrabold text-white tracking-tight mb-4 drop-shadow-lg">Establish Your Brand</h1>
-              <p className="text-white/80 text-lg font-medium max-w-2xl mx-auto">
-                Join ShopNear as a registered merchant. Provide your operating credentials to construct your local digital storefront.
-              </p>
-            </motion.div>
-          </div>
+          <PageHeader title="Create Shop" backTo="/dashboard/my-shops" />
 
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="bg-white/95 backdrop-blur-2xl p-6 sm:p-10 lg:p-14 rounded-[2.5rem] shadow-2xl border border-white/50"
+            className="rounded-2xl border border-secondary-200 bg-white p-4 sm:p-6"
           >
             {/* Form */}
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-12">
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 sm:space-y-10">
               
               {/* 1. Basic Information */}
               <div className="relative pl-6">
@@ -274,7 +262,7 @@ const CreateShop = () => {
                   Core Business Identity
                 </h2>
                 
-                <div className="space-y-6 pl-1 lg:pl-4">
+                <div className="space-y-4 sm:space-y-6 pl-1 lg:pl-4">
                   <div>
                     <label className="block text-xs font-extrabold text-secondary-500 uppercase tracking-widest mb-2">
                       Registered Shop Name <span className="text-red-500">*</span>
@@ -300,7 +288,7 @@ const CreateShop = () => {
                     ></textarea>
                   </div>
 
-                  <div className="grid md:grid-cols-2 gap-6">
+                  <div className="grid md:grid-cols-2 gap-3 sm:gap-6">
                     <div>
                       <label className="block text-xs font-extrabold text-secondary-500 uppercase tracking-widest mb-2">
                         Primary Trade Category <span className="text-red-500">*</span>
@@ -347,8 +335,8 @@ const CreateShop = () => {
                    </div>
                    Communication Directives
                  </h2>
-                 <div className="space-y-6 pt-2 pl-1 lg:pl-4">
-                    <div className="grid md:grid-cols-2 gap-6">
+                 <div className="space-y-4 sm:space-y-6 pt-2 pl-1 lg:pl-4">
+                    <div className="grid md:grid-cols-2 gap-3 sm:gap-6">
                       <div>
                         <label className="block text-xs font-extrabold text-secondary-500 uppercase tracking-widest mb-2">
                           Main Hotline <span className="text-red-500">*</span>
@@ -417,7 +405,7 @@ const CreateShop = () => {
                      </motion.div>
                    )}
 
-                   <div className="grid md:grid-cols-2 gap-6 bg-secondary-50 border border-secondary-100 rounded-2xl p-6 shadow-inner">
+                   <div className="grid md:grid-cols-2 gap-3 sm:gap-6 bg-secondary-50 border border-secondary-100 rounded-2xl p-4 sm:p-6 shadow-inner">
                       <div className="col-span-1 md:col-span-2">
                         <label className="block text-[10px] font-extrabold text-secondary-500 uppercase tracking-widest mb-2">Street Address <span className="text-red-500">*</span></label>
                         <input type="text" {...register('address.street', { required: 'Street required' })} className={`input-field bg-white ${errors.address?.street ? 'border-red-500' : ''}`} placeholder="Street No and Block" />
@@ -448,9 +436,9 @@ const CreateShop = () => {
                    </div>
                    Bureaucratic Identity
                  </h2>
-                 <div className="space-y-6 pt-2 pl-1 lg:pl-4">
+                 <div className="space-y-4 sm:space-y-6 pt-2 pl-1 lg:pl-4">
                     
-                    <div className="bg-primary-50/50 p-6 rounded-2xl border border-primary-100">
+                    <div className="bg-primary-50/50 p-4 sm:p-6 rounded-2xl border border-primary-100">
                       <label className="block text-xs font-extrabold text-primary-900 uppercase tracking-widest mb-2">
                         Federal GST Identifier <span className="text-secondary-400 font-normal">(optional)</span>
                       </label>
@@ -468,7 +456,7 @@ const CreateShop = () => {
                       {errors.gstNumber && <p className="mt-2 text-xs font-bold text-red-600 bg-red-50 inline-block px-2 py-1 rounded">{errors.gstNumber.message}</p>}
                     </div>
 
-                    <div className="bg-secondary-50 p-6 rounded-2xl border border-secondary-100">
+                    <div className="bg-secondary-50 p-4 sm:p-6 rounded-2xl border border-secondary-100">
                       <label className="block text-xs font-extrabold text-secondary-700 uppercase tracking-widest mb-1.5">
                         Government Documentation Scan <span className="text-red-500">*</span>
                       </label>
@@ -489,7 +477,7 @@ const CreateShop = () => {
                             ) : (
                               <>
                                 <p className="text-sm font-bold text-secondary-700">Select Identity File</p>
-                                <p className="text-[10px] font-bold text-secondary-400 mt-1 uppercase tracking-widest">Image (JPG/PNG) or PDF &lt; 5MB</p>
+                                <p className="text-[10px] font-bold text-secondary-400 mt-1 uppercase tracking-widest">Any image format or PDF · Max 5 MB</p>
                               </>
                             )}
                           </div>
@@ -569,7 +557,7 @@ const CreateShop = () => {
                    </div>
                    Delivery Configuration
                  </h2>
-                 <div className="pt-2 pl-1 lg:pl-4 space-y-6">
+                 <div className="pt-2 pl-1 lg:pl-4 space-y-4 sm:space-y-6">
                    {/* Delivery Toggle */}
                    <div className="flex items-center justify-between bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-100 rounded-2xl px-6 py-4 shadow-inner">
                      <div>
@@ -589,15 +577,16 @@ const CreateShop = () => {
                      <motion.div
                        initial={{ opacity: 0, height: 0 }}
                        animate={{ opacity: 1, height: 'auto' }}
-                       className="bg-secondary-50 border border-secondary-100 rounded-2xl p-6 shadow-inner"
+                       className="bg-secondary-50 border border-secondary-100 rounded-2xl p-4 sm:p-6 shadow-inner"
                      >
-                       <div className="grid md:grid-cols-3 gap-6">
+                       <div className="grid md:grid-cols-3 gap-3 sm:gap-6">
                          <div>
                            <label className="block text-xs font-extrabold text-secondary-500 uppercase tracking-widest mb-2">
-                             Delivery Radius (km) <span className="text-red-500">*</span>
+                             Delivery Area Radius (km) <span className="text-red-500">*</span>
                            </label>
                            <input
                              type="number"
+                             step="0.5"
                              {...register('deliveryRadius', {
                                min: { value: 1, message: 'Radius must be at least 1 km' },
                                max: { value: 50, message: 'Radius cannot exceed 50 km' },
@@ -607,6 +596,7 @@ const CreateShop = () => {
                              placeholder="e.g. 10"
                            />
                            {errors.deliveryRadius && <p className="mt-1.5 text-xs font-bold text-red-600">{errors.deliveryRadius.message}</p>}
+                           <p className="mt-1.5 text-xs text-secondary-500">Customers farther than this from your shop can only choose pickup.</p>
                          </div>
                          <div>
                            <label className="block text-xs font-extrabold text-secondary-500 uppercase tracking-widest mb-2">
@@ -654,20 +644,18 @@ const CreateShop = () => {
                    Visual Merchandising
                  </h2>
                  <div className="pt-2 pl-1 lg:pl-4">
-                   <div className="bg-secondary-50 p-6 rounded-2xl border border-secondary-100">
+                   <div className="bg-secondary-50 p-4 sm:p-6 rounded-2xl border border-secondary-100">
                      <label className="block text-xs font-extrabold text-secondary-700 uppercase tracking-widest mb-1.5">
                        Storefront Assets (Max 5)
                      </label>
                      <p className="text-xs text-secondary-500 mb-3 font-medium">Clear, bright photos of your exterior and interior boost customer trust significantly.</p>
 
-                     {/* Dimension guidelines */}
+                     {/* Upload guidelines */}
                      <div className="flex flex-wrap gap-2 mb-5">
                        {[
-                         { label: 'Best', value: '1280 × 720 (16:9)', color: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-                         { label: 'Also good', value: '1200 × 900 (4:3)', color: 'bg-primary-50 text-primary-700 border-primary-200' },
-                         { label: 'Minimum', value: '600 × 400 px', color: 'bg-amber-50 text-amber-700 border-amber-200' },
+                         { label: 'Recommended', value: '1280 × 720 or wider', color: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+                         { label: 'Formats', value: 'JPG, JPEG, PNG, WEBP, HEIC, AVIF, GIF, BMP, SVG…', color: 'bg-primary-50 text-primary-700 border-primary-200' },
                          { label: 'Max size', value: '5 MB / image', color: 'bg-secondary-50 text-secondary-600 border-secondary-200' },
-                         { label: 'Ratio', value: 'Landscape only (no portrait)', color: 'bg-rose-50 text-rose-700 border-rose-200' },
                        ].map((spec) => (
                          <span key={spec.label} className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-lg border ${spec.color}`}>
                            <span className="opacity-60">{spec.label}:</span>
@@ -683,9 +671,9 @@ const CreateShop = () => {
                              <PhotoIcon className="h-8 w-8 text-rose-600" />
                            </div>
                            <p className="text-sm font-black text-secondary-800">Add Shop Photos</p>
-                           <p className="text-[10px] font-semibold text-secondary-400 mt-1">Landscape · 1280×720 px recommended · 5 MB max</p>
+                           <p className="text-[10px] font-semibold text-secondary-400 mt-1">Any image format · 5 MB max each</p>
                          </div>
-                         <input type="file" multiple accept="image/*,image/webp" onChange={handleImageChange} className="hidden" />
+                         <input type="file" multiple accept="image/*" onChange={handleImageChange} className="hidden" />
                        </label>
                      </div>
 
@@ -706,13 +694,13 @@ const CreateShop = () => {
                                  className="relative group bg-secondary-900 rounded-xl shadow-sm hover:shadow-md transition-all overflow-hidden border border-secondary-200"
                                >
                                  {/* 4:3 aspect ratio container — matches the shop slider */}
-                                 <div className="aspect-[4/3] w-full">
-                                   <img
-                                     src={preview}
-                                     alt={`Shop photo ${index + 1}`}
-                                     className="w-full h-full object-cover"
-                                   />
-                                 </div>
+                                 <SmartImage
+                                   src={preview}
+                                   alt={`Shop photo ${index + 1}`}
+                                   fallback={PLACEHOLDERS.shop}
+                                   background="bg-secondary-900"
+                                   className="aspect-[4/3] w-full"
+                                 />
                                  {index === 0 && (
                                    <span className="absolute top-2 left-2 bg-primary-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-lg shadow">
                                      Cover

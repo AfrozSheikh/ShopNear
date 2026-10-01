@@ -4,6 +4,8 @@ import {
   INVENTORY_AVAILABILITY_STATUSES,
   INVENTORY_MOVEMENT_TYPES,
 } from '../config/catalogConstants.js';
+import { MAX_SHOP_SPECIFICATIONS } from '../utils/catalog.js';
+import { MAX_OPTION_VALUES, MAX_PRODUCT_OPTIONS } from '../utils/productOptions.js';
 
 const optionalIdField = (field) =>
   body(field)
@@ -375,8 +377,11 @@ export const masterProductCreateValidation = [
     .withMessage('unitValue must be greater than 0'),
   body('unitValue').toFloat(),
   body('defaultPrice')
+    .notEmpty()
+    .withMessage('Default price is required')
+    .bail()
     .isFloat({ min: 0 })
-    .withMessage('defaultPrice cannot be negative'),
+    .withMessage('Default price must be 0 or more'),
   body('defaultPrice').toFloat(),
   body('currency')
     .optional({ checkFalsy: true })
@@ -392,7 +397,7 @@ export const masterProductCreateValidation = [
     .optional({ nullable: true, checkFalsy: true })
     .isFloat({ min: 0 })
     .withMessage('MRP cannot be negative'),
-  body('mrp').optional().toFloat(),
+  body('mrp').optional({ nullable: true, checkFalsy: true }).toFloat(),
   body('barcode')
     .optional({ checkFalsy: true })
     .trim()
@@ -635,6 +640,50 @@ export const shopCatalogBrowseValidation = [
     .withMessage('brandId must be a valid ID'),
 ];
 
+const shopSpecificationsValidation = [
+  body('specifications')
+    .optional({ nullable: true })
+    .isArray({ max: MAX_SHOP_SPECIFICATIONS })
+    .withMessage(
+      `specifications must be an array of at most ${MAX_SHOP_SPECIFICATIONS} entries`
+    ),
+  body('specifications.*.label')
+    .if(body('specifications').exists({ checkNull: true }))
+    .trim()
+    .notEmpty()
+    .withMessage('Every specification needs a label')
+    .isLength({ max: 60 })
+    .withMessage('Specification label cannot exceed 60 characters'),
+  body('specifications.*.value')
+    .if(body('specifications').exists({ checkNull: true }))
+    .trim()
+    .notEmpty()
+    .withMessage('Every specification needs a value')
+    .isLength({ max: 200 })
+    .withMessage('Specification value cannot exceed 200 characters'),
+  body('options')
+    .optional({ nullable: true })
+    .isArray({ max: MAX_PRODUCT_OPTIONS })
+    .withMessage(`options must be an array of at most ${MAX_PRODUCT_OPTIONS} entries`),
+  body('options.*.label')
+    .if(body('options').exists({ checkNull: true }))
+    .trim()
+    .notEmpty()
+    .withMessage('Every option needs a name, e.g. Size or Color')
+    .isLength({ max: 40 })
+    .withMessage('Option name cannot exceed 40 characters'),
+  body('options.*.values')
+    .if(body('options').exists({ checkNull: true }))
+    .isArray({ min: 1, max: MAX_OPTION_VALUES })
+    .withMessage(`Every option needs between 1 and ${MAX_OPTION_VALUES} choices`),
+  body('options.*.values.*')
+    .if(body('options').exists({ checkNull: true }))
+    .isString()
+    .trim()
+    .isLength({ min: 1, max: 60 })
+    .withMessage('Option choices must be 1 to 60 characters'),
+];
+
 export const shopInventoryCreateValidation = [
   body('masterProductId')
     .isMongoId()
@@ -684,6 +733,7 @@ export const shopInventoryCreateValidation = [
     .isInt({ min: 0 })
     .withMessage('featuredRank must be a non-negative integer'),
   body('featuredRank').optional({ nullable: true, checkFalsy: true }).toInt(),
+  ...shopSpecificationsValidation,
 ];
 
 export const shopInventoryUpdateValidation = [
@@ -736,6 +786,7 @@ export const shopInventoryUpdateValidation = [
     .isInt({ min: 0 })
     .withMessage('featuredRank must be a non-negative integer'),
   body('featuredRank').optional({ nullable: true, checkFalsy: true }).toInt(),
+  ...shopSpecificationsValidation,
 ];
 
 export const shopInventoryStockValidation = [

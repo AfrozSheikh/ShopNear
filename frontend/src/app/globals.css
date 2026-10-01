@@ -1,5 +1,17 @@
 @import "tailwindcss";
 
+/* Inter, self-hosted: the variable latin file covers every weight in 48 KB.
+   Characters outside it (e.g. ₹) use the system font instead of pulling the
+   85 KB latin-ext file. SIL Open Font License. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/inter-latin-var.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 @theme {
   --color-primary-50: #fff7ed;
   --color-primary-100: #ffedd5;
@@ -59,25 +71,49 @@
     @apply border-secondary-200;
   }
 
-  body {
-    @apply bg-white text-secondary-900 antialiased;
-    font-family: 'Inter', sans-serif;
+  /*
+   * Phone-first type scale.
+   *
+   * Almost every Tailwind size is in rem, so stepping the root down on small
+   * screens shrinks text, padding and gaps together and the app reads at
+   * native-app density instead of like a desktop page squeezed to fit.
+   * Breakpoint rems resolve against the browser default, not this value, so
+   * sm/md/lg still land where they always did.
+   */
+  html {
+    font-size: 13px;
   }
 
+  @media (min-width: 640px) {
+    html {
+      font-size: 16px;
+    }
+  }
+
+  body {
+    @apply bg-white text-secondary-900 antialiased;
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+
+  /*
+   * These apply to every heading that does not carry its own size class, so
+   * they have to start small: at the old values a bare h1 rendered at 36px on
+   * a 360px screen.
+   */
   h1 {
-    @apply text-4xl font-bold md:text-5xl lg:text-6xl;
+    @apply text-2xl font-bold sm:text-3xl md:text-4xl lg:text-5xl;
   }
 
   h2 {
-    @apply text-3xl font-bold md:text-4xl;
+    @apply text-xl font-bold sm:text-2xl md:text-3xl;
   }
 
   h3 {
-    @apply text-2xl font-bold md:text-3xl;
+    @apply text-lg font-bold sm:text-xl md:text-2xl;
   }
 
   h4 {
-    @apply text-xl font-bold md:text-2xl;
+    @apply text-base font-bold sm:text-lg md:text-xl;
   }
 
   /* Global interactive element styles */
@@ -111,19 +147,19 @@
   }
 
   .btn-primary {
-    @apply bg-primary-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-primary-700 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply bg-primary-600 text-white px-5 py-2.5 text-sm sm:px-6 sm:py-3 sm:text-base rounded-lg font-semibold hover:bg-primary-700 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .btn-secondary {
-    @apply bg-secondary-100 text-secondary-900 px-6 py-3 rounded-lg font-semibold hover:bg-secondary-200 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-secondary-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply bg-secondary-100 text-secondary-900 px-5 py-2.5 text-sm sm:px-6 sm:py-3 sm:text-base rounded-lg font-semibold hover:bg-secondary-200 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-secondary-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .btn-outline {
-    @apply border-2 border-primary-600 text-primary-600 px-6 py-3 rounded-lg font-semibold hover:bg-primary-50 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply border-2 border-primary-600 text-primary-600 px-5 py-2.5 text-sm sm:px-6 sm:py-3 sm:text-base rounded-lg font-semibold hover:bg-primary-50 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .input-field {
-    @apply w-full px-4 py-3 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent disabled:bg-secondary-100 disabled:cursor-not-allowed;
+    @apply w-full px-3.5 py-3 text-[13px] leading-tight border border-secondary-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent disabled:bg-secondary-100 disabled:cursor-not-allowed sm:px-4 sm:text-base;
   }
 
   .card {
@@ -154,6 +190,14 @@
 
   .animate-fade-in {
     animation: fadeIn 0.5s ease-in-out;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
   }
 }
 

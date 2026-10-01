@@ -4,6 +4,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import api from '../../services/api';
 import { PencilIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline';
+import SmartImage from '../../components/ui/SmartImage';
+import { resolveImageUrl } from '../../utils/imageUrl';
 
 function ShopInventory() {
   const [editingProduct, setEditingProduct] = useState(null);
@@ -68,14 +70,14 @@ function ShopInventory() {
 
   if (isLoading) {
     return (
-      <div className="flex justify-center py-12">
+      <div className="flex justify-center py-8 sm:py-12">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-2xl font-semibold text-gray-900">Inventory Management</h1>
@@ -154,10 +156,11 @@ function ShopInventory() {
                   <div className="flex items-center">
                     {item.images?.[0] && (
                       <div className="flex-shrink-0 h-10 w-10">
-                        <img
-                          className="h-10 w-10 rounded-full object-cover"
-                          src={item.images[0].url}
+                        <SmartImage
+                          className="h-10 w-10 rounded-full"
+                          src={resolveImageUrl(item.images[0].url)}
                           alt=""
+                          backdrop={false}
                         />
                       </div>
                     )}

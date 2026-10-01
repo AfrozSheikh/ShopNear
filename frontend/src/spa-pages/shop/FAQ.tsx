@@ -3,6 +3,7 @@ import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDownIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import { Link } from 'react-router-dom';
+import { StaticPageSeo } from '../../components/seo/Seo';
 import { FaCircleQuestion, FaBagShopping, FaStore, FaCreditCard, FaTruck, FaLock } from 'react-icons/fa6';
 
 const CATEGORIES = [
@@ -16,21 +17,21 @@ const CATEGORIES = [
 
 const ALL_FAQS = {
   general: [
-    { q: 'What is ShopNear?', a: 'ShopNear connects customers with offline shops — so you can discover nearby stores, check real-time stock, and order online or visit in person.' },
-    { q: 'Is ShopNear free for customers?', a: 'Completely free. No platform fees or subscriptions for customers.' },
-    { q: 'Which cities is ShopNear live in?', a: 'Currently live in Bangalore, Mumbai, and Pune. More cities coming soon.' },
+    { q: 'What is Buyntra?', a: 'Buyntra connects customers with offline shops — so you can discover nearby stores, check real-time stock, and order online or visit in person.' },
+    { q: 'Is Buyntra free for customers?', a: 'Completely free. No platform fees or subscriptions for customers.' },
+    { q: 'Which cities is Buyntra live in?', a: 'Buyntra is available wherever partner shops have joined. Share your location to see shops near you.' },
     { q: 'How are shops verified?', a: 'We verify each shop\'s GST number, business type, and physical location before approval — usually within 24–48 hours.' },
   ],
   customers: [
-    { q: 'How do I find shops near me?', a: 'Enable location access and ShopNear shows all verified shops nearby. You can also search by pincode or city.' },
+    { q: 'How do I find shops near me?', a: 'Enable location access and Buyntra shows all verified shops nearby. You can also search by pincode or city.' },
     { q: 'Can I check stock before visiting?', a: 'Yes! Every product shows real-time inventory from the shop.' },
     { q: 'Do I need an account to browse?', a: 'You can browse shops and products freely. An account is needed only to place orders.' },
     { q: 'Can I order from multiple shops?', a: 'Yes, but orders are placed per shop since each manages their own inventory and delivery.' },
   ],
   'shop-owners': [
-    { q: 'How do I register my shop?', a: 'Click "Sell on ShopNear", fill your shop details, and upload documents. Verification takes 24–48 hours.' },
+    { q: 'How do I register my shop?', a: 'Click "Sell on Buyntra", fill your shop details, and upload documents. Verification takes 24–48 hours.' },
     { q: 'What documents are required?', a: 'GST certificate, a valid ID proof, and shop photos.' },
-    { q: 'What commission does ShopNear charge?', a: 'A transparent 5–10% commission only on successful orders. No monthly fees, ever.' },
+    { q: 'What commission does Buyntra charge?', a: 'A transparent 5–10% commission only on successful orders. No monthly fees, ever.' },
     { q: 'Can I have multiple shops?', a: 'Yes — one account can manage multiple shop listings.' },
   ],
   orders: [
@@ -40,14 +41,14 @@ const ALL_FAQS = {
     { q: 'How do refunds work?', a: 'Automatic for shop-rejected orders. For other cases, our support resolves it within 2 business days.' },
   ],
   delivery: [
-    { q: 'How does delivery work?', a: 'Delivery is managed by each shop within their radius. Most partner shops deliver in 30–60 minutes.' },
+    { q: 'How does delivery work?', a: 'Delivery is managed by each shop within their radius. Delivery times depend on the shop and your distance.' },
     { q: 'Can I pick up my order?', a: 'Yes! Many shops offer in-store pickup. Choose it at checkout.' },
     { q: 'What if my order is delayed?', a: 'Check order status in My Orders. For delays, contact the shop via the details in your order.' },
   ],
   account: [
     { q: 'How do I reset my password?', a: 'Click "Forgot Password" on the login page and follow the email link.' },
     { q: 'Is my payment info secure?', a: 'Yes. All payments go through Razorpay\'s PCI-compliant gateway. We never store card details.' },
-    { q: 'How do I delete my account?', a: 'Contact support@shopnear.com. Account deletion is permanent.' },
+    { q: 'How do I delete my account?', a: 'Contact support@buyntra.in. Account deletion is permanent.' },
   ],
 };
 
@@ -97,14 +98,32 @@ const FAQ = () => {
   const isSearching = searchQuery.trim().length > 0;
 
   return (
+    <>
+    <StaticPageSeo path="/faq" />
     <div className="min-h-screen">
+      {/* ══ NAV BACK ══ */}
+      <div className="bg-white border-b border-secondary-100">
+        <div className="container-custom">
+          <div className="flex items-center gap-3 py-3">
+            <Link to="/" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 transition-all">
+              ← Home
+            </Link>
+            <Link to="/shops" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 transition-all">
+              Shops
+            </Link>
+            <Link to="/services" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 hover:text-primary-600 transition-all">
+              Services →
+            </Link>
+          </div>
+        </div>
+      </div>
       {/* Hero */}
       <section className="bg-gradient-to-br from-secondary-900 via-primary-900 to-primary-900 text-white py-20">
         <div className="container-custom text-center">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
             <span className="inline-block text-xs font-bold tracking-widest uppercase text-primary-400 mb-4">Help Centre</span>
             <h1 className="text-4xl md:text-5xl font-extrabold mb-4">Frequently Asked Questions</h1>
-            <p className="text-white/60 max-w-xl mx-auto mb-8">Find quick answers to the most common questions about ShopNear.</p>
+            <p className="text-white/60 max-w-xl mx-auto mb-5 sm:mb-8">Find quick answers to the most common questions about Buyntra.</p>
 
             {/* Search */}
             <div className="relative max-w-lg mx-auto">
@@ -125,7 +144,7 @@ const FAQ = () => {
       </section>
 
       {/* Content */}
-      <section className="py-16">
+      <section className="py-10 sm:py-16">
         <div className="container-custom">
           {/* Category pills */}
           {!isSearching && (
@@ -150,7 +169,7 @@ const FAQ = () => {
           )}
 
           {isSearching && (
-            <p className="text-center text-secondary-500 text-sm mb-8">
+            <p className="text-center text-secondary-500 text-sm mb-5 sm:mb-8">
               {filteredFAQs.length} result{filteredFAQs.length !== 1 ? 's' : ''} for <strong>"{searchQuery}"</strong>
             </p>
           )}
@@ -171,7 +190,7 @@ const FAQ = () => {
                     <FAQItem key={i} faq={faq} id={`${activeCategory}-${i}`} />
                   ))
                 ) : (
-                  <div className="text-center py-16 bg-secondary-50 rounded-2xl">
+                  <div className="text-center py-10 sm:py-16 bg-secondary-50 rounded-2xl">
                     <div className="flex justify-center mb-4 text-secondary-300"><MagnifyingGlassIcon className="h-14 w-14" /></div>
                     <p className="text-secondary-600 font-semibold">No results found</p>
                     <p className="text-secondary-400 text-sm mt-1">Try different keywords or browse by category</p>
@@ -183,19 +202,20 @@ const FAQ = () => {
 
           {/* CTA */}
           <div className="max-w-3xl mx-auto mt-10">
-            <div className="bg-gradient-to-r from-primary-50 to-primary-50 border border-primary-100 rounded-2xl p-8 text-center">
+            <div className="bg-gradient-to-r from-primary-50 to-primary-50 border border-primary-100 rounded-2xl p-3.5 sm:p-5 sm:p-8 text-center">
               <div className="flex justify-center mb-3 text-secondary-400"><FaCircleQuestion size={36} /></div>
               <h3 className="text-xl font-bold text-secondary-900 mb-2">Still have questions?</h3>
               <p className="text-secondary-500 text-sm mb-5">Our team is reachable via WhatsApp, email, or the contact form.</p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
                 <Link to="/contact" className="btn-primary">Contact Support</Link>
-                <a href="mailto:support@shopnear.com" className="btn-outline">Email Us</a>
+                <a href="mailto:support@buyntra.in" className="btn-outline">Email Us</a>
               </div>
             </div>
           </div>
         </div>
       </section>
     </div>
+    </>
   );
 };
 

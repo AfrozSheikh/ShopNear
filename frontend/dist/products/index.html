@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <!-- Favicon & App Icons -->
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" href="/buyntra-logo-192.png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/buyntra-logo-192.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Viewport & Theme -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#2563eb" />
+
+    <!-- Fonts: Inter is self-hosted (see @font-face in src/index.css), so
+         there is no third-party stylesheet or connection on the critical path. -->
+
+    <!-- Home page, first visit: the shops that fill the banner slider (the
+         largest image on screen) are requested with fixed parameters until the
+         visitor shares a location. Fetch them now, in parallel with the app
+         bundle, and preload the first slide's photo as soon as they arrive, so
+         neither waits for the app to load. Home.jsx takes this response instead
+         of making its own request (see utils/earlyData.js). The image URLs built
+         here must match sizedImageUrl/imageSrcSet in utils/imageUrl.js exactly,
+         or the browser downloads the photo twice. -->
+    <script>
+      (function () {
+        if (location.pathname !== '/') return;
+        try {
+          // Signed-in requests carry a token header and are made by the app.
+          if (localStorage.getItem('accessToken')) return;
+          var saved = JSON.parse(localStorage.getItem('userLocation'));
+          if (saved && saved.lat != null) return;
+        } catch (e) { /* no saved location */ }
+        if (!window.fetch || !window.URL) return;
+
+        var api = 'https://shopnear-bd.kodeneurons.in/api/v1';
+        var apiBase = api.replace('/api/v1', '');
+        var sized = function (url, width) {
+          var u = new URL(url, location.origin);
+          u.searchParams.set('w', String(width));
+          if (url.indexOf('https://images.unsplash.com/') === 0) {
+            u.searchParams.set('q', '70');
+            u.searchParams.set('auto', 'format');
+          }
+          return u.toString();
+        };
+
+        window.__buyntraHomeShops = fetch(
+          api + '/shops/search?lat=22.9734&lng=78.6569&radius=5000&sortBy=rating&limit=12',
+          { mode: 'cors', credentials: 'same-origin' }
+        )
+          .then(function (res) { return res.ok ? res.json() : null; })
+          .then(function (body) {
+            var shops = body && body.data && body.data.shops;
+            var raw = shops && shops[0] && shops[0].images && shops[0].images[0] && shops[0].images[0].url;
+            if (raw && raw.indexOf('data:') !== 0) {
+              var url = raw.indexOf('http') === 0 ? raw : apiBase + (raw.charAt(0) === '/' ? '' : '/') + raw;
+              if (url.indexOf('/media/') !== -1 || url.indexOf('https://images.unsplash.com/') === 0) {
+                var link = document.createElement('link');
+                link.rel = 'preload';
+                link.as = 'image';
+                link.href = sized(url, 800);
+                link.setAttribute('imagesrcset', [480, 800, 1200].map(function (w) { return sized(url, w) + ' ' + w + 'w'; }).join(', '));
+                link.setAttribute('imagesizes', '(min-width: 1280px) 1200px, 100vw');
+                link.setAttribute('fetchpriority', 'high');
+                document.head.appendChild(link);
+              }
+            }
+            return body;
+          })
+          .catch(function () { return null; });
+      })();
+    </script>
+
+    <!-- Title, description, canonical, Open Graph and Twitter tags. Filled at
+         build time from src/seo/config.js (see scripts/vite-plugin-seo.js), then
+         kept up to date per route by the <Seo> component. -->
+    <link rel="preconnect" href="https://shopnear-bd.kodeneurons.in" crossorigin />
+    <link rel="preconnect" href="https://shopnear-bd.kodeneurons.in" />
+    <title>Products From Shops Near You | Buyntra</title>
+    <meta data-rh="true" name="description" content="Browse products from shops within your chosen radius on Buyntra. See prices and stock, then order from a store near you." />
+    <meta data-rh="true" name="robots" content="index, follow, max-image-preview:large" />
+    <link data-rh="true" rel="canonical" href="https://www.buyntra.in/products" />
+    <meta data-rh="true" property="og:site_name" content="Buyntra" />
+    <meta data-rh="true" property="og:type" content="website" />
+    <meta data-rh="true" property="og:title" content="Products From Shops Near You | Buyntra" />
+    <meta data-rh="true" property="og:description" content="Browse products from shops within your chosen radius on Buyntra. See prices and stock, then order from a store near you." />
+    <meta data-rh="true" property="og:url" content="https://www.buyntra.in/products" />
+    <meta data-rh="true" property="og:image" content="https://www.buyntra.in/buyntra-logo.png" />
+    <meta data-rh="true" property="og:image:width" content="512" />
+    <meta data-rh="true" property="og:image:height" content="512" />
+    <meta data-rh="true" property="og:image:alt" content="Buyntra logo" />
+    <meta data-rh="true" property="og:locale" content="en_IN" />
+    <meta data-rh="true" name="twitter:card" content="summary" />
+    <meta data-rh="true" name="twitter:title" content="Products From Shops Near You | Buyntra" />
+    <meta data-rh="true" name="twitter:description" content="Browse products from shops within your chosen radius on Buyntra. See prices and stock, then order from a store near you." />
+    <meta data-rh="true" name="twitter:image" content="https://www.buyntra.in/buyntra-logo.png" />
+    <meta data-rh="true" name="twitter:image:alt" content="Buyntra logo" />
+    <script type="module" crossorigin src="/assets/index-DTqxvGrj.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/vendor-LLKdo-Q5.js">
+    <link rel="modulepreload" crossorigin href="/assets/ui-Im9waG98.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-BvwF5DK6.css">
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <h1>Buyntra — local shops, products and services near you</h1>
+      <p>Buyntra needs JavaScript to show shops near you. You can still browse:
+        <a href="/shops">Shops</a>, <a href="/products">Products</a>,
+        <a href="/services">Services</a>, <a href="/about">About</a>,
+        <a href="/contact">Contact</a>.</p>
+    </noscript>
+  </body>
+</html>

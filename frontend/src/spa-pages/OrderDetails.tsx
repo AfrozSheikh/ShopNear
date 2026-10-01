@@ -70,7 +70,7 @@ function OrderDetails() {
   /* ── Not found ── */
   if (!order) {
     return (
-      <div className="min-h-screen bg-secondary-50 flex items-center justify-center py-12">
+      <div className="min-h-screen bg-secondary-50 flex items-center justify-center py-8 sm:py-12">
         <div className="text-center">
           <div className="w-20 h-20 mx-auto mb-5 rounded-2xl bg-gradient-to-br from-secondary-100 to-secondary-200 flex items-center justify-center">
             <ShoppingBagIcon className="h-10 w-10 text-secondary-300" />
@@ -98,9 +98,6 @@ function OrderDetails() {
   return (
     <div className="min-h-screen bg-secondary-50">
 
-      {/* ═══════════════════════════════════════════════════════════
-           HERO HEADER
-         ═══════════════════════════════════════════════════════════ */}
       <div className="hero-gradient relative overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute top-10 left-[10%] w-60 h-60 bg-primary-500/15 rounded-full blur-3xl animate-float" />
@@ -125,7 +122,7 @@ function OrderDetails() {
                 <SparklesIcon className="h-4 w-4 text-amber-400" />
                 <span>Order #{order.orderNumber}</span>
               </div>
-              <h1 className="text-2xl md:text-3xl font-extrabold text-white">Order Details</h1>
+              <h1 className="text-2xl md:text-2xl sm:text-3xl font-extrabold text-white">Order Details</h1>
               <p className="text-white/50 text-sm mt-1">
                 Placed on {format(new Date(order.createdAt), 'MMMM dd, yyyy · h:mm a')}
               </p>
@@ -138,14 +135,11 @@ function OrderDetails() {
         </div>
       </div>
 
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 relative z-20 space-y-6 pb-12">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 relative z-20 space-y-4 sm:space-y-6 pb-12">
 
-        {/* ═══════════════════════════════════════════════════════════
-             ORDER PROGRESS TRACKER
-           ═══════════════════════════════════════════════════════════ */}
         {!isCancelled && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-            className="bg-white rounded-2xl border border-secondary-100 shadow-sm p-6 md:p-8"
+            className="bg-white rounded-2xl border border-secondary-100 shadow-sm p-4 sm:p-6 md:p-8"
           >
             <h2 className="text-sm font-bold text-secondary-400 uppercase tracking-wider mb-6">Order Progress</h2>
             <div className="relative">
@@ -196,7 +190,7 @@ function OrderDetails() {
         {/* Cancelled/Rejected banner */}
         {isCancelled && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-            className="bg-red-50 border border-red-200 rounded-2xl p-6 flex items-start space-x-4"
+            className="bg-red-50 border border-red-200 rounded-2xl p-4 sm:p-6 flex items-start space-x-4"
           >
             <div className="w-12 h-12 flex-shrink-0 rounded-xl bg-gradient-to-br from-red-400 to-rose-500 flex items-center justify-center shadow-md">
               <XCircleIcon className="h-6 w-6 text-white" />
@@ -208,9 +202,9 @@ function OrderDetails() {
           </motion.div>
         )}
 
-        <div className="grid lg:grid-cols-3 gap-6">
+        <div className="grid lg:grid-cols-3 gap-3 sm:gap-6">
           {/* ── LEFT COLUMN: Items & Summary ── */}
-          <div className="lg:col-span-2 space-y-6">
+          <div className="lg:col-span-2 space-y-4 sm:space-y-6">
 
             {/* Order Items */}
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
@@ -269,12 +263,12 @@ function OrderDetails() {
           </div>
 
           {/* ── RIGHT COLUMN: Delivery & Payment ── */}
-          <div className="space-y-6">
+          <div className="space-y-4 sm:space-y-6">
 
             {/* Delivery Info */}
             {order.delivery && (
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
-                className="bg-white rounded-2xl border border-secondary-100 shadow-sm p-6"
+                className="bg-white rounded-2xl border border-secondary-100 shadow-sm p-4 sm:p-6"
               >
                 <div className="flex items-center space-x-2 mb-5">
                   <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-primary-500 to-pink-600 flex items-center justify-center shadow-md">
@@ -320,7 +314,7 @@ function OrderDetails() {
 
             {/* Payment Info */}
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-              className="bg-white rounded-2xl border border-secondary-100 shadow-sm p-6"
+              className="bg-white rounded-2xl border border-secondary-100 shadow-sm p-4 sm:p-6"
             >
               <div className="flex items-center space-x-2 mb-5">
                 <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-md">

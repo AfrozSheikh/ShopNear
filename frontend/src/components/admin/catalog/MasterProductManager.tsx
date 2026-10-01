@@ -13,6 +13,9 @@ import toast from 'react-hot-toast';
 import { adminCatalogApi } from '../../../api/adminCatalog';
 import { formatCurrency, formatDate, parseError } from '../../../utils/helpers';
 import { CATALOG_UNIT_TYPES } from '../../../utils/catalogConstants';
+import { resolveImageUrl } from '../../../utils/imageUrl';
+import SmartImage from '../../ui/SmartImage';
+import { CATALOG_IMAGE_ACCEPT, CATALOG_IMAGE_HINT, checkCatalogImages } from '../../../utils/catalogImageRules';
 import { CatalogStatusPill } from './CatalogEntityManager';
 
 const defaultPagination = {
@@ -48,6 +51,9 @@ const emptyForm = {
   productImageFile: null,
   galleryFiles: [],
 };
+
+// Matches the server's upload limit for the gallery field.
+const MAX_GALLERY_FILES = 5;
 
 const appendIfDefined = (formData, key, value) => {
   if (value === undefined || value === null) {
@@ -255,8 +261,13 @@ const MasterProductManager = () => {
     if (Number.isNaN(unitValue) || unitValue <= 0) {
       nextErrors.unitValue = 'Unit value must be greater than 0';
     }
-    if (Number.isNaN(defaultPrice) || defaultPrice < 0) {
+    if (String(form.defaultPrice).trim() === '') {
+      nextErrors.defaultPrice = 'Default price is required';
+    } else if (Number.isNaN(defaultPrice) || defaultPrice < 0) {
       nextErrors.defaultPrice = 'Default price must be 0 or more';
+    }
+    if (form.galleryFiles.length > MAX_GALLERY_FILES) {
+      nextErrors.galleryFiles = `Upload at most ${MAX_GALLERY_FILES} gallery images`;
     }
     if (mrp !== null && (Number.isNaN(mrp) || mrp < defaultPrice)) {
       nextErrors.mrp = 'MRP cannot be less than default price';
@@ -273,7 +284,13 @@ const MasterProductManager = () => {
     }
 
     setErrors(nextErrors);
-    return Object.keys(nextErrors).length === 0;
+    const firstError = Object.values(nextErrors)[0];
+    if (firstError) {
+      // The form scrolls inside the modal, so an inline error can be out of
+      // view — always say why nothing was saved.
+      toast.error(firstError);
+    }
+    return !firstError;
   };
 
   const buildPayload = () => {
@@ -344,7 +361,15 @@ const MasterProductManager = () => {
       closeModal();
       await loadProducts(editingProduct ? pagination.page : 1);
     } catch (error) {
-      toast.error(parseError(error));
+      const message = parseError(error);
+
+      // A 409 means this record clashes with an existing catalog entry. Keep the
+      // modal open and pin the reason next to the fields that resolve it.
+      if (error?.response?.status === 409) {
+        setErrors((prev) => ({ ...prev, productName: message, sku: message }));
+      }
+
+      toast.error(message, { duration: 6000 });
     } finally {
       setSaving(false);
     }
@@ -424,8 +449,8 @@ const MasterProductManager = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-3xl border border-secondary-200 bg-white p-6 shadow-sm">
+    <div className="space-y-4 sm:space-y-6">
+      <div className="rounded-2xl border border-secondary-200 bg-white p-4 sm:p-6 shadow-sm">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
           <div>
             <h2 className="text-2xl font-black text-secondary-900">
@@ -544,7 +569,7 @@ const MasterProductManager = () => {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-3xl border border-secondary-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-2xl border border-secondary-200 bg-white shadow-sm">
         <div className="border-b border-secondary-100 px-6 py-4">
           <p className="text-sm font-semibold text-secondary-600">
             {pagination.total} master products found
@@ -581,13 +606,13 @@ const MasterProductManager = () => {
             <tbody className="divide-y divide-secondary-100 bg-white">
               {loading ? (
                 <tr>
-                  <td colSpan="7" className="px-6 py-12 text-center text-sm text-secondary-500">
+                  <td colSpan="7" className="px-6 py-8 sm:py-12 text-center text-sm text-secondary-500">
                     Loading master products...
                   </td>
                 </tr>
               ) : products.length === 0 ? (
                 <tr>
-                  <td colSpan="7" className="px-6 py-12 text-center text-sm text-secondary-500">
+                  <td colSpan="7" className="px-6 py-8 sm:py-12 text-center text-sm text-secondary-500">
                     No master products found.
                   </td>
                 </tr>
@@ -598,10 +623,12 @@ const MasterProductManager = () => {
                       <div className="flex items-start gap-4">
                         <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl bg-secondary-100">
                           {product.productImage?.primaryUrl ? (
-                            <img
-                              src={product.productImage.primaryUrl}
+                            <SmartImage
+                              src={resolveImageUrl(product.productImage.primaryUrl)}
                               alt={product.productName}
-                              className="h-full w-full object-cover"
+                              background="bg-secondary-100"
+                              backdrop={false}
+                              className="h-full w-full"
                             />
                           ) : (
                             <PhotoIcon className="h-6 w-6 text-secondary-400" />
@@ -741,7 +768,7 @@ const MasterProductManager = () => {
           <motion.div
             initial={{ opacity: 0, y: 12, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            className="relative z-10 max-h-[92vh] w-full max-w-5xl overflow-hidden rounded-3xl bg-white shadow-2xl"
+            className="relative z-10 max-h-[92vh] w-full max-w-5xl overflow-hidden rounded-2xl bg-white shadow-2xl"
           >
             <div className="flex items-center justify-between border-b border-secondary-100 px-6 py-5">
               <div>
@@ -794,6 +821,11 @@ const MasterProductManager = () => {
                     ))}
                   </select>
                   {errors.categoryId && <p className="mt-2 text-xs font-semibold text-red-600">{errors.categoryId}</p>}
+                  {!lookupsLoading && categoryOptions.length === 0 && (
+                    <p className="mt-2 text-xs font-semibold text-amber-700">
+                      No active categories yet. Create one in the Categories tab first.
+                    </p>
+                  )}
                 </div>
 
                 <div>
@@ -812,6 +844,11 @@ const MasterProductManager = () => {
                     ))}
                   </select>
                   {errors.subcategoryId && <p className="mt-2 text-xs font-semibold text-red-600">{errors.subcategoryId}</p>}
+                  {!lookupsLoading && form.categoryId && filteredFormSubcategories.length === 0 && (
+                    <p className="mt-2 text-xs font-semibold text-amber-700">
+                      This category has no active subcategories. Add one in the Subcategories tab.
+                    </p>
+                  )}
                 </div>
 
                 {/* <div>
@@ -965,7 +1002,16 @@ const MasterProductManager = () => {
                     value={form.sku}
                     onChange={(event) => handleFieldChange('sku', event.target.value)}
                     className="mt-2 block w-full rounded-2xl border border-secondary-200 bg-white px-4 py-3 text-sm text-secondary-900 shadow-sm outline-none transition focus:border-primary-500"
+                    placeholder="One unique SKU per catalog record, e.g. KRS-WHT-FS-XL-001"
                   />
+                  {errors.sku ? (
+                    <p className="mt-2 text-xs font-semibold text-red-600">{errors.sku}</p>
+                  ) : (
+                    <p className="mt-2 text-xs text-secondary-500">
+                      Same product in another size or colour? Create it as its own
+                      record with its own SKU.
+                    </p>
+                  )}
                 </div>
 
                 <div>
@@ -1036,10 +1082,24 @@ const MasterProductManager = () => {
                   <label className="text-sm font-bold text-secondary-800">Upload primary image</label>
                   <input
                     type="file"
-                    accept="image/*"
-                    onChange={(event) => handleFieldChange('productImageFile', event.target.files?.[0] || null)}
+                    accept={CATALOG_IMAGE_ACCEPT}
+                    onChange={async (event) => {
+                      const input = event.target;
+                      const file = input.files?.[0] || null;
+                      const problem = file && (await checkCatalogImages([file]));
+                      if (problem) {
+                        toast.error(problem, { duration: 8000 });
+                        input.value = '';
+                        handleFieldChange('productImageFile', null);
+                        return;
+                      }
+                      handleFieldChange('productImageFile', file);
+                    }}
                     className="mt-2 block w-full cursor-pointer rounded-2xl border border-secondary-200 bg-white px-4 py-3 text-sm text-secondary-900 shadow-sm outline-none transition file:mr-4 file:rounded-xl file:border-0 file:bg-primary-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-primary-700"
                   />
+                  <p className="mt-2 text-xs text-secondary-500">
+                    {CATALOG_IMAGE_HINT}
+                  </p>
                 </div>
 
                 <div className="lg:col-span-2">
@@ -1057,11 +1117,32 @@ const MasterProductManager = () => {
                   <label className="text-sm font-bold text-secondary-800">Upload gallery images</label>
                   <input
                     type="file"
-                    accept="image/*"
+                    accept={CATALOG_IMAGE_ACCEPT}
                     multiple
-                    onChange={(event) => handleFieldChange('galleryFiles', Array.from(event.target.files || []))}
+                    onChange={async (event) => {
+                      const input = event.target;
+                      const files = Array.from(input.files || []);
+                      if (files.length > MAX_GALLERY_FILES) {
+                        toast.error(`Upload at most ${MAX_GALLERY_FILES} gallery images`);
+                        input.value = '';
+                        handleFieldChange('galleryFiles', []);
+                        return;
+                      }
+                      const problem = await checkCatalogImages(files);
+                      if (problem) {
+                        toast.error(problem, { duration: 8000 });
+                        input.value = '';
+                        handleFieldChange('galleryFiles', []);
+                        return;
+                      }
+                      handleFieldChange('galleryFiles', files);
+                    }}
                     className="mt-2 block w-full cursor-pointer rounded-2xl border border-secondary-200 bg-white px-4 py-3 text-sm text-secondary-900 shadow-sm outline-none transition file:mr-4 file:rounded-xl file:border-0 file:bg-primary-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-primary-700"
                   />
+                  <p className="mt-2 text-xs text-secondary-500">
+                    Up to {MAX_GALLERY_FILES} images · {CATALOG_IMAGE_HINT}
+                  </p>
+                  {errors.galleryFiles && <p className="mt-2 text-xs font-semibold text-red-600">{errors.galleryFiles}</p>}
                 </div>
               </div>
 

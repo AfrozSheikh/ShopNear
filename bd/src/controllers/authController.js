@@ -5,6 +5,7 @@ import User from '../models/User.js';
 import Shop from '../models/Shop.js';
 import { SHOP_STATUS } from '../config/constants.js';
 import { sanitizeObject } from '../utils/validators.js';
+import { parseLatLng } from '../utils/geocoding.js';
 
 const USER_SELECT = '-password -refreshToken -emailOTP';
 
@@ -170,7 +171,8 @@ export const addAddress = catchAsync(async (req, res, next) => {
     return next(new AppError('Maximum 5 addresses allowed. Please delete one first.', 400));
   }
 
-  const { label, street, city, state, pincode, isDefault } = sanitizeObject(req.body);
+  const { label, street, area, city, state, pincode, isDefault } = sanitizeObject(req.body);
+  const location = parseLatLng(req.body.location);
 
   if (!street || !city || !state || !pincode) {
     return next(new AppError('Street, city, state, and pincode are required', 400));
@@ -186,9 +188,11 @@ export const addAddress = catchAsync(async (req, res, next) => {
   user.addresses.push({
     label: label || 'Home',
     street,
+    area: typeof area === 'string' && area ? area : undefined,
     city,
     state,
     pincode,
+    location,
     isDefault: shouldBeDefault,
   });
 
@@ -210,13 +214,16 @@ export const updateAddress = catchAsync(async (req, res, next) => {
     return next(new AppError('Address not found', 404));
   }
 
-  const { label, street, city, state, pincode, isDefault } = sanitizeObject(req.body);
+  const { label, street, area, city, state, pincode, isDefault } = sanitizeObject(req.body);
 
   if (label) address.label = label;
   if (street) address.street = street;
+  if (typeof area === 'string') address.area = area || undefined;
   if (city) address.city = city;
   if (state) address.state = state;
   if (pincode) address.pincode = pincode;
+  const location = parseLatLng(req.body.location);
+  if (location) address.location = location;
 
   if (isDefault) {
     user.addresses.forEach((addr) => { addr.isDefault = false; });

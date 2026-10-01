@@ -12,7 +12,7 @@ export const getCoordinatesFromAddress = async (address) => {
         limit: 1,
       },
       headers: {
-        'User-Agent': 'ShopNear/1.0',
+        'User-Agent': 'Buyntra/1.0 (+https://www.buyntra.in)',
       },
     });
 
@@ -30,6 +30,16 @@ export const getCoordinatesFromAddress = async (address) => {
     logger.error('Geocoding error:', error);
     throw new AppError(`Failed to get coordinates from address: ${error.message}`, 502);
   }
+};
+
+// A `{lat, lng}` pin, or undefined unless it is a real coordinate pair.
+export const parseLatLng = (pin) => {
+  if (!pin) return undefined;
+  const lat = Number(pin.lat);
+  const lng = Number(pin.lng);
+  const valid = Number.isFinite(lat) && Number.isFinite(lng)
+    && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && !(lat === 0 && lng === 0);
+  return valid ? { lat, lng } : undefined;
 };
 
 export const calculateDistance = (lat1, lon1, lat2, lon2) => {
@@ -60,7 +70,7 @@ export const getAddressFromCoordinates = async (lat, lon) => {
           format: 'json',
         },
         headers: {
-          'User-Agent': 'ShopNear/1.0',
+          'User-Agent': 'Buyntra/1.0 (+https://www.buyntra.in)',
         },
       }
     );

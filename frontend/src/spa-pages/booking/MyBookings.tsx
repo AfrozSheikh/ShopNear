@@ -22,6 +22,19 @@ const STATUS_STYLES = {
   no_show:   { badge: 'bg-gray-100 text-gray-600',   label: 'No Show' },
 };
 
+// "Home service · Hair Care · 45 min" for one booking.
+const bookingDetails = (apt) => {
+  const snap = apt.serviceSnapshot || {};
+  const type = snap.serviceType || apt.service?.serviceType;
+  const category = snap.category || apt.service?.category;
+  const duration = snap.durationMinutes || apt.service?.durationMinutes;
+  return [
+    { home_service: 'Home service', visit_shop: 'At the shop', both: 'Home or at the shop' }[type] || '',
+    category ? String(category).replace(/[_-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) : '',
+    duration ? `${duration} min` : '',
+  ].filter(Boolean).join(' · ');
+};
+
 const MyBookings = () => {
   const navigate = useNavigate();
   const [appointments, setAppointments] = useState([]);
@@ -46,7 +59,7 @@ const MyBookings = () => {
       const res = await appointmentsApi.getMyAppointments(params);
       setAppointments(res.data.appointments || []);
     } catch {
-      toast.error('Failed to load bookings');
+      // error toast handled by the axios interceptor
     } finally {
       setLoading(false);
     }
@@ -58,10 +71,10 @@ const MyBookings = () => {
     try {
       setCancellingId(id);
       await appointmentsApi.cancelAppointment(id, reason);
-      toast.success('Booking cancelled');
+      toast.success('Booking cancelled — the provider has been notified');
       fetchAppointments();
-    } catch (e) {
-      toast.error(e.response?.data?.message || 'Failed to cancel');
+    } catch {
+      // error toast handled by the axios interceptor
     } finally {
       setCancellingId(null);
     }
@@ -77,8 +90,8 @@ const MyBookings = () => {
       setRatingValue(0);
       setRatingReview('');
       fetchAppointments();
-    } catch (e) {
-      toast.error(e.response?.data?.message || 'Failed to submit rating');
+    } catch {
+      // error toast handled by the axios interceptor
     } finally {
       setSubmittingRating(false);
     }
@@ -91,9 +104,24 @@ const MyBookings = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-secondary-50 py-8 px-4">
+    <div className="min-h-screen bg-secondary-50">
+      {/* ══ NAV BACK ══ */}
+      <div className="bg-white border-b border-secondary-100 mb-5 sm:mb-8">
+        <div className="container-custom">
+          <div className="flex items-center gap-3 py-3">
+            <Link to="/" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 transition-all">
+              ← Home
+            </Link>
+            <Link to="/services" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 hover:text-primary-600 transition-all">
+              Services →
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      <div className="py-8 px-4">
       <div className="max-w-2xl mx-auto">
-        <div className="mb-8">
+        <div className="mb-5 sm:mb-8">
           <h1 className="text-2xl font-bold text-secondary-900">My Bookings</h1>
           <p className="text-secondary-500 text-sm mt-1">Track and manage your service bookings</p>
         </div>
@@ -134,13 +162,14 @@ const MyBookings = () => {
               const isCancelling = cancellingId === apt._id;
               const canCancel = ['pending', 'confirmed'].includes(apt.status);
               const canRate = apt.status === 'completed' && !apt.isRated;
+              const canRebook = ['completed', 'cancelled'].includes(apt.status) && Boolean(apt.service);
 
               return (
                 <motion.div
                   key={apt._id}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="bg-white rounded-2xl border border-secondary-100 p-5 shadow-sm"
+                  className="bg-white rounded-2xl border border-secondary-100 p-3.5 sm:p-5 shadow-sm"
                 >
                   {/* Status + ID */}
                   <div className="flex items-center justify-between mb-3">
@@ -150,9 +179,12 @@ const MyBookings = () => {
 
                   {/* Service + Shop */}
                   <h3 className="font-bold text-secondary-900 mb-1">{apt.serviceSnapshot?.name || apt.service?.name}</h3>
+                  {bookingDetails(apt) && (
+                    <p className="text-xs font-medium text-secondary-500 mb-1">{bookingDetails(apt)}</p>
+                  )}
                   <div className="flex items-center gap-1 text-sm text-secondary-500 mb-3">
                     <BuildingStorefrontIcon className="h-4 w-4" />
-                    {apt.shop?.name}
+                    {apt.shop?.name || 'Independent provider'}
                   </div>
 
                   {/* Date + Time + Price */}
@@ -170,8 +202,12 @@ const MyBookings = () => {
                     </span>
                   </div>
 
+                  {apt.status === 'cancelled' && apt.cancellationReason && (
+                    <p className="mt-3 text-xs text-red-600">Reason: {apt.cancellationReason}</p>
+                  )}
+
                   {/* Actions */}
-                  {(canCancel || canRate) && (
+                  {(canCancel || canRate || canRebook) && (
                     <div className="flex gap-2 mt-4">
                       {canRate && (
                         <button
@@ -182,9 +218,11 @@ const MyBookings = () => {
                         </button>
                       )}
                       {/* Re-book button */}
-                      {apt.status === 'completed' && apt.shop && apt.service && (
+                      {canRebook && (
                         <Link
-                          to={`/book/${apt.shop._id}/${apt.service._id || apt.service}`}
+                          to={apt.shop
+                            ? `/book/${apt.shop._id}/${apt.service._id || apt.service}`
+                            : `/book/service/${apt.service._id || apt.service}`}
                           className="flex items-center gap-1.5 px-4 py-2 bg-primary-50 border border-primary-300 text-primary-700 rounded-xl text-sm font-medium hover:bg-primary-100"
                         >
                           <ArrowPathIcon className="h-4 w-4" /> Rebook
@@ -233,7 +271,7 @@ const MyBookings = () => {
               animate={{ scale: 1 }}
               exit={{ scale: 0.95 }}
               onClick={(e) => e.stopPropagation()}
-              className="bg-white rounded-3xl p-8 max-w-sm w-full shadow-2xl"
+              className="bg-white rounded-2xl p-3.5 sm:p-5 sm:p-8 max-w-sm w-full shadow-2xl"
             >
               <h3 className="text-xl font-bold text-secondary-900 mb-1">Rate Service</h3>
               <p className="text-sm text-secondary-500 mb-6">{ratingModal.serviceName}</p>
@@ -268,6 +306,7 @@ const MyBookings = () => {
           </motion.div>
         )}
       </AnimatePresence>
+      </div>
     </div>
   );
 };

@@ -21,18 +21,6 @@ import {
 import { adminApi } from '../../api/admin';
 import { formatDate, formatRelativeTime } from '../../utils/helpers';
 import toast from 'react-hot-toast';
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  AreaChart,
-  Area,
-} from 'recharts';
-
 const formatUptime = (seconds) => {
   if (!seconds && seconds !== 0) return 'N/A';
   const days = Math.floor(seconds / 86400);
@@ -48,14 +36,6 @@ const SystemHealth = () => {
   const [health, setHealth] = useState(null);
   const [recentEvents, setRecentEvents] = useState([]);
   const [refreshing, setRefreshing] = useState(false);
-
-  // Simulated time-series data for charts (server doesn't collect time-series metrics)
-  const cpuData = [
-    { time: '00:00', usage: 45 }, { time: '04:00', usage: 32 },
-    { time: '08:00', usage: 68 }, { time: '12:00', usage: 85 },
-    { time: '16:00', usage: 72 }, { time: '20:00', usage: 54 },
-    { time: 'Now', usage: 48 },
-  ];
 
   useEffect(() => {
     fetchHealthData();
@@ -94,7 +74,11 @@ const SystemHealth = () => {
           <Icon className="h-5 w-5 text-secondary-500" />
           <span className="font-medium">{name}</span>
         </div>
-        {status === 'healthy' ? (
+        {status === 'not_monitored' ? (
+          <span className="inline-flex items-center px-2 py-1 rounded-full text-xs bg-secondary-100 text-secondary-600">
+            Not monitored
+          </span>
+        ) : status === 'info' ? null : status === 'healthy' ? (
           <span className="inline-flex items-center px-2 py-1 rounded-full text-xs bg-green-100 text-green-700">
             <CheckCircleIcon className="h-3 w-3 mr-1" />
             Healthy
@@ -122,11 +106,11 @@ const SystemHealth = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-secondary-50 py-12">
+      <div className="min-h-screen bg-secondary-50 py-8 sm:py-12">
         <div className="container-custom">
-          <div className="animate-pulse space-y-6">
+          <div className="animate-pulse space-y-4 sm:space-y-6">
             <div className="h-8 bg-secondary-200 rounded w-1/4"></div>
-            <div className="grid md:grid-cols-2 gap-6">
+            <div className="grid md:grid-cols-2 gap-3 sm:gap-6">
               {[1, 2, 3, 4].map(i => (
                 <div key={i} className="h-40 bg-secondary-200 rounded"></div>
               ))}
@@ -143,34 +127,17 @@ const SystemHealth = () => {
   const metrics = h.metrics || {};
   const proc = h.process || {};
 
-  const memoryData = [
-    { time: '00:00', usage: Math.max(0, (proc.heapUsedMB || 80) - 40) },
-    { time: '04:00', usage: Math.max(0, (proc.heapUsedMB || 80) - 50) },
-    { time: '08:00', usage: Math.max(0, (proc.heapUsedMB || 80) - 20) },
-    { time: '12:00', usage: Math.max(0, (proc.heapUsedMB || 80) + 10) },
-    { time: '16:00', usage: Math.max(0, (proc.heapUsedMB || 80) - 5) },
-    { time: '20:00', usage: Math.max(0, (proc.heapUsedMB || 80) - 15) },
-    { time: 'Now', usage: proc.heapUsedMB || 80 },
-  ];
-
-  const responseTimeData = [
-    { time: '00:00', value: 120 }, { time: '04:00', value: 98 },
-    { time: '08:00', value: 245 }, { time: '12:00', value: 312 },
-    { time: '16:00', value: 278 }, { time: '20:00', value: 198 },
-    { time: 'Now', value: 156 },
-  ];
-
-  const overallStatus = h.status || 'healthy';
+  const overallStatus = h.status || 'unknown';
 
   return (
-    <div className="min-h-screen bg-secondary-50 py-12">
+    <div className="min-h-screen bg-secondary-50 py-8 sm:py-12">
       <div className="container-custom">
         <div className="max-w-7xl mx-auto">
           {/* Header */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="flex justify-between items-center mb-8"
+            className="flex justify-between items-center mb-5 sm:mb-8"
           >
             <div>
               <h1 className="text-3xl font-bold mb-2">System Health</h1>
@@ -199,12 +166,12 @@ const SystemHealth = () => {
           )}
 
           {/* System Overview */}
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-5 sm:mb-8">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
-              className="card p-6"
+              className="card p-4 sm:p-6"
             >
               <div className="flex items-center justify-between mb-2">
                 <ClockIcon className="h-8 w-8 text-primary-600" />
@@ -212,7 +179,7 @@ const SystemHealth = () => {
               </div>
               <p className="text-sm text-secondary-600">Server Uptime</p>
               <p className={`text-xs mt-2 ${overallStatus === 'healthy' ? 'text-green-600' : 'text-yellow-600'}`}>
-                {overallStatus === 'healthy' ? 'All systems operational' : 'Check services below'}
+                {overallStatus === 'healthy' ? 'API responding, database connected' : 'Check services below'}
               </p>
             </motion.div>
 
@@ -220,7 +187,7 @@ const SystemHealth = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
-              className="card p-6"
+              className="card p-4 sm:p-6"
             >
               <div className="flex items-center justify-between mb-2">
                 <CpuChipIcon className="h-8 w-8 text-primary-600" />
@@ -236,7 +203,7 @@ const SystemHealth = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
-              className="card p-6"
+              className="card p-4 sm:p-6"
             >
               <div className="flex items-center justify-between mb-2">
                 <UserGroupIcon className="h-8 w-8 text-primary-600" />
@@ -252,7 +219,7 @@ const SystemHealth = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4 }}
-              className="card p-6"
+              className="card p-4 sm:p-6"
             >
               <div className="flex items-center justify-between mb-2">
                 <ShoppingBagIcon className="h-8 w-8 text-primary-600" />
@@ -270,13 +237,13 @@ const SystemHealth = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5 }}
-            className="mb-8"
+            className="mb-5 sm:mb-8"
           >
             <h2 className="text-xl font-semibold mb-4">Service Status</h2>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
               <ServiceStatus
                 name="API Server"
-                status={services.api || 'healthy'}
+                status={services.api || 'unknown'}
                 icon={ServerIcon}
                 metrics={[
                   { label: 'Status', value: services.api === 'healthy' ? 'Running' : 'Degraded' },
@@ -293,8 +260,8 @@ const SystemHealth = () => {
                 ]}
               />
               <ServiceStatus
-                name="Storage"
-                status={services.storage || 'healthy'}
+                name="Process Memory"
+                status="info"
                 icon={CpuChipIcon}
                 metrics={[
                   { label: 'Heap Used', value: `${proc.heapUsedMB ?? '—'} MB` },
@@ -304,7 +271,7 @@ const SystemHealth = () => {
               />
               <ServiceStatus
                 name="Active Shops"
-                status="healthy"
+                status="info"
                 icon={BuildingStorefrontIcon}
                 metrics={[
                   { label: 'Approved', value: metrics.activeShops?.toLocaleString() ?? '—' },
@@ -313,91 +280,20 @@ const SystemHealth = () => {
               />
               <ServiceStatus
                 name="Payment Gateway"
-                status={services.payment || 'healthy'}
+                status={services.payment || 'not_monitored'}
                 icon={CreditCardIcon}
                 metrics={[
                   { label: 'Integration', value: 'Razorpay' },
-                  { label: 'Status', value: 'Configured' },
                 ]}
               />
               <ServiceStatus
                 name="Email Service"
-                status={services.email || 'healthy'}
+                status={services.email || 'not_monitored'}
                 icon={EnvelopeIcon}
                 metrics={[
                   { label: 'Provider', value: 'Nodemailer' },
-                  { label: 'Status', value: 'Active' },
                 ]}
               />
-            </div>
-          </motion.div>
-
-          {/* Performance Charts */}
-          <div className="grid lg:grid-cols-2 gap-6 mb-8">
-            {/* Memory Usage */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.6 }}
-              className="card p-6"
-            >
-              <h3 className="font-semibold mb-1">Heap Memory (MB)</h3>
-              <p className="text-xs text-secondary-500 mb-4">Current snapshot projected over time</p>
-              <div className="h-64">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={memoryData}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="time" />
-                    <YAxis />
-                    <Tooltip />
-                    <Area type="monotone" dataKey="usage" stroke="#10b981" fill="#10b981" fillOpacity={0.3} />
-                  </AreaChart>
-                </ResponsiveContainer>
-              </div>
-            </motion.div>
-
-            {/* CPU Usage (simulated) */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.7 }}
-              className="card p-6"
-            >
-              <h3 className="font-semibold mb-1">CPU Usage (%)</h3>
-              <p className="text-xs text-secondary-500 mb-4">Indicative — real-time collection not yet enabled</p>
-              <div className="h-64">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={cpuData}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="time" />
-                    <YAxis />
-                    <Tooltip />
-                    <Area type="monotone" dataKey="usage" stroke="#2563eb" fill="#3b82f6" fillOpacity={0.3} />
-                  </AreaChart>
-                </ResponsiveContainer>
-              </div>
-            </motion.div>
-          </div>
-
-          {/* Response Time (simulated) */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.8 }}
-            className="card p-6"
-          >
-            <h3 className="font-semibold mb-1">API Response Time (ms)</h3>
-            <p className="text-xs text-secondary-500 mb-4">Indicative — real-time collection not yet enabled</p>
-            <div className="h-80">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={responseTimeData}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="time" />
-                  <YAxis />
-                  <Tooltip />
-                  <Line type="monotone" dataKey="value" stroke="#8b5cf6" strokeWidth={2} />
-                </LineChart>
-              </ResponsiveContainer>
             </div>
           </motion.div>
 
@@ -406,7 +302,7 @@ const SystemHealth = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.9 }}
-            className="card p-6 mt-6"
+            className="card p-4 sm:p-6 mt-6"
           >
             <h3 className="font-semibold mb-4">Recent System Events</h3>
             {recentEvents.length > 0 ? (

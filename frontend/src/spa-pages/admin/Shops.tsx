@@ -70,8 +70,8 @@ function AdminShops() {
 
   if (isLoading) {
     return (
-      <div className="space-y-6">
-        <div className="animate-pulse space-y-6">
+      <div className="space-y-4 sm:space-y-6">
+        <div className="animate-pulse space-y-4 sm:space-y-6">
           <div className="h-8 bg-secondary-200 rounded w-1/4"></div>
           <div className="h-16 bg-secondary-200 rounded-xl"></div>
           <div className="space-y-4">
@@ -85,12 +85,12 @@ function AdminShops() {
   }
 
   return (
-    <div className="space-y-6 pb-10">
+    <div className="space-y-4 sm:space-y-6 pb-10">
       <motion.div
          initial={{ opacity: 0, y: 20 }}
          animate={{ opacity: 1, y: 0 }}
       >
-        <h1 className="text-3xl font-bold tracking-tight text-secondary-900 mb-2">Shop Management</h1>
+        <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-secondary-900 mb-2">Shop Management</h1>
         <p className="text-secondary-500 text-sm">
           Overview, verify, and filter registered shops across the platform.
         </p>
@@ -159,7 +159,7 @@ function AdminShops() {
               transition={{ delay: index * 0.05 }}
               className="bg-white rounded-2xl border border-secondary-100 shadow-sm hover:shadow-md transition-shadow duration-300 overflow-hidden group"
             >
-              <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+              <div className="p-3.5 sm:p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-6">
                 <div className="flex items-start sm:items-center flex-1 space-x-5">
                   <div className="flex-shrink-0">
                     <div className="h-14 w-14 rounded-2xl bg-primary-50 border border-primary-100 flex items-center justify-center text-primary-600 text-xl font-bold uppercase">
@@ -180,7 +180,7 @@ function AdminShops() {
                       </span>
                     </div>
                     
-                    <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                    <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
                        <div className="flex items-center text-secondary-600">
                          <span className="font-semibold mr-1 uppercase tracking-wider text-[10px] text-secondary-400">Owner:</span>
                          <span className="truncate">{shop.ownerId?.email}</span>
@@ -299,13 +299,13 @@ function ShopDetailsModal({ shop, onClose, onVerify }) {
           </button>
         </div>
 
-        <div className="px-8 py-6 space-y-8">
+        <div className="px-8 py-6 space-y-5 sm:space-y-8">
           {/* Top Section Info */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-8">
+            <div className="space-y-4 sm:space-y-6">
                <div>
                   <h4 className="text-xs font-bold text-secondary-400 uppercase tracking-wider mb-2 border-b border-secondary-100 pb-1">Business Credentials</h4>
-                  <div className="bg-secondary-50 rounded-xl p-5 border border-secondary-100 space-y-4">
+                  <div className="bg-secondary-50 rounded-xl p-3.5 sm:p-5 border border-secondary-100 space-y-4">
                     <div>
                       <p className="text-xs text-secondary-500 font-medium">Registered Name</p>
                       <p className="text-base font-semibold text-secondary-900">{shop.name}</p>
@@ -341,7 +341,7 @@ function ShopDetailsModal({ shop, onClose, onVerify }) {
 
                <div>
                  <h4 className="text-xs font-bold text-secondary-400 uppercase tracking-wider mb-2 border-b border-secondary-100 pb-1">Owner Profile</h4>
-                 <div className="bg-primary-50/50 rounded-xl p-5 border border-primary-100/50">
+                 <div className="bg-primary-50/50 rounded-xl p-3.5 sm:p-5 border border-primary-100/50">
                     <p className="text-base font-bold text-secondary-900 mb-3">
                        {shop.ownerId?.profile?.firstName} {shop.ownerId?.profile?.lastName}
                     </p>
@@ -362,10 +362,10 @@ function ShopDetailsModal({ shop, onClose, onVerify }) {
                </div>
             </div>
 
-            <div className="space-y-6">
+            <div className="space-y-4 sm:space-y-6">
                <div>
                   <h4 className="text-xs font-bold text-secondary-400 uppercase tracking-wider mb-2 border-b border-secondary-100 pb-1">Primary Location</h4>
-                  <div className="bg-white rounded-xl p-5 border border-secondary-200 shadow-sm relative overflow-hidden">
+                  <div className="bg-white rounded-xl p-3.5 sm:p-5 border border-secondary-200 shadow-sm relative overflow-hidden">
                     <div className="absolute top-0 right-0 p-4 opacity-5">
                        <MapPinIcon className="h-24 w-24" />
                     </div>
@@ -386,7 +386,7 @@ function ShopDetailsModal({ shop, onClose, onVerify }) {
 
                <div>
                   <h4 className="text-xs font-bold text-secondary-400 uppercase tracking-wider mb-2 border-b border-secondary-100 pb-1">Public Contact Info</h4>
-                  <div className="bg-secondary-50 rounded-xl p-5 border border-secondary-100 grid grid-cols-2 gap-4">
+                  <div className="bg-secondary-50 rounded-xl p-3.5 sm:p-5 border border-secondary-100 grid grid-cols-2 gap-4">
                      <div>
                         <p className="text-xs text-secondary-500 font-medium uppercase tracking-wider">Phone</p>
                         <p className="text-sm font-semibold text-secondary-900">{shop.contact?.phone}</p>

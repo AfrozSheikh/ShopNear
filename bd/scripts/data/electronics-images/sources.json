@@ -1,0 +1,802 @@
+[
+  {
+    "sourceId": "EL-0001",
+    "productName": "iPhone 16",
+    "image": "EL-0001.jpg",
+    "pageUrl": "https://www.apple.com/in/shop/buy-iphone/iphone-16",
+    "imageUrl": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-16-ultramarine-select-202409?wid=1000&hei=1000&fmt=png-alpha",
+    "note": "Apple Store India buy page; Ultramarine colour (front+back render) from Apple's store image CDN."
+  },
+  {
+    "sourceId": "EL-0002",
+    "productName": "iPhone 16e",
+    "image": "EL-0002.jpg",
+    "pageUrl": "https://www.apple.com/in/iphone/",
+    "imageUrl": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-16e-white-select-202502?wid=1000&hei=1000&fmt=png-alpha",
+    "note": "apple.com/in/iphone-16e now redirects to /in/iphone/ (model no longer listed on Apple India); image is Apple's own store CDN render for iPhone 16e (White)."
+  },
+  {
+    "sourceId": "EL-0003",
+    "productName": "iPhone 15",
+    "image": "EL-0003.jpg",
+    "pageUrl": "https://www.apple.com/in/iphone/",
+    "imageUrl": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-15-black-select-202309?wid=1000&hei=1000&fmt=png-alpha",
+    "note": "iPhone 15 buy page on apple.com/in now redirects to /in/iphone/; image is Apple's own store CDN render for iPhone 15 (Black)."
+  },
+  {
+    "sourceId": "EL-0004",
+    "productName": "Galaxy S25",
+    "image": "EL-0004.jpg",
+    "pageUrl": "https://www.samsung.com/in/smartphones/galaxy-s/galaxy-s25-icyblue-256gb-sm-s931blbcins/",
+    "imageUrl": "https://images.samsung.com/is/image/samsung/p6pim/in/2501/gallery/in-galaxy-s25-s931-sm-s931blbcins-544656214?wid=2000&hei=2000&fmt=png-alpha",
+    "note": "Samsung India product gallery image (largeUrl from samsung.com/in product API)."
+  },
+  {
+    "sourceId": "EL-0005",
+    "productName": "Galaxy S25 Ultra",
+    "image": "EL-0005.jpg",
+    "pageUrl": "https://www.samsung.com/in/smartphones/galaxy-s25-ultra/",
+    "imageUrl": "https://images.samsung.com/is/image/samsung/p6pim/in/2501/gallery/in-galaxy-s25-s938-sm-s938bztbins-544702947?wid=2000&hei=2000&fmt=png-alpha",
+    "note": "Samsung India product gallery image (largeUrl from samsung.com/in product API)."
+  },
+  {
+    "sourceId": "EL-0006",
+    "productName": "Galaxy A56 5G",
+    "image": "EL-0006.jpg",
+    "pageUrl": "https://www.samsung.com/in/smartphones/galaxy-a/galaxy-a56-5g-awesome-graphite-256gb-sm-a566ezkhins/",
+    "imageUrl": "https://images.samsung.com/is/image/samsung/p6pim/in/sm-a566ezkhins/gallery/in-galaxy-a56-5g-sm-a566-sm-a566ezkhins-545211361?wid=2000&hei=2000&fmt=png-alpha",
+    "note": "Samsung India product gallery image (largeUrl from samsung.com/in product API)."
+  },
+  {
+    "sourceId": "EL-0007",
+    "productName": "Galaxy A36 5G",
+    "image": "EL-0007.jpg",
+    "pageUrl": "https://www.samsung.com/in/smartphones/galaxy-a/galaxy-a36-5g-awesome-black-256gb-sm-a366ezknins/",
+    "imageUrl": "https://images.samsung.com/is/image/samsung/p6pim/in/sm-a366ezknins/gallery/in-galaxy-a36-5g-sm-a366-sm-a366ezknins-545214447?wid=2000&hei=2000&fmt=png-alpha",
+    "note": "Samsung India product gallery image (largeUrl from samsung.com/in product API)."
+  },
+  {
+    "sourceId": "EL-0008",
+    "productName": "Galaxy A26 5G",
+    "image": "EL-0008.jpg",
+    "pageUrl": "https://www.samsung.com/in/smartphones/galaxy-a/galaxy-a26-5g-black-128gb-sm-a266bzkkins/",
+    "imageUrl": "https://images.samsung.com/is/image/samsung/p6pim/in/sm-a266bzkkins/gallery/in-galaxy-a26-5g-sm-a266-sm-a266bzkkins-545323929?wid=2000&hei=2000&fmt=png-alpha",
+    "note": "Samsung India product gallery image (largeUrl from samsung.com/in product API)."
+  },
+  {
+    "sourceId": "EL-0009",
+    "productName": "Galaxy A16 5G",
+    "image": "EL-0009.jpg",
+    "pageUrl": "https://www.samsung.com/in/smartphones/galaxy-a/galaxy-a16-5g-gold-128gb-sm-a166pzdhins/",
+    "imageUrl": "https://images.samsung.com/is/image/samsung/p6pim/in/sm-a166pzdhins/gallery/in-galaxy-a16-5g-sm-a166-sm-a166pzdhins-544007855?wid=2000&hei=2000&fmt=png-alpha",
+    "note": "Samsung India product gallery image (largeUrl from samsung.com/in product API)."
+  },
+  {
+    "sourceId": "EL-0010",
+    "productName": "13R 5G",
+    "image": "EL-0010.jpg",
+    "pageUrl": "https://www.oneplus.in/oneplus-13r",
+    "imageUrl": "https://image01-in.oneplus.net/media/202412/19/7fb081891135d725db46ad9f2fd7d208.png",
+    "note": "OnePlus India store buy page, SKU gallery image (Nebula Noir)."
+  },
+  {
+    "sourceId": "EL-0011",
+    "productName": "Nord 5 5G",
+    "image": "EL-0011.jpg",
+    "pageUrl": "https://www.oneplus.in/oneplus-nord-5",
+    "imageUrl": "https://image01-in.oneplus.net/media/202506/27/945fd968fb4dcd344b90aa90c8a7f1bd.png",
+    "note": "OnePlus India store buy page, SKU gallery image (light colourway, likely Dry Ice)."
+  },
+  {
+    "sourceId": "EL-0012",
+    "productName": "Nord CE5 5G",
+    "image": "EL-0012.jpg",
+    "pageUrl": "https://www.oneplus.in/oneplus-nord-ce5",
+    "imageUrl": "https://image01-in.oneplus.net/media/202507/02/0dc5e3a3ff4bd6d124d040d8927ecc1a.png",
+    "note": "OnePlus India store buy page, SKU gallery image (Marble Mist)."
+  },
+  {
+    "sourceId": "EL-0013",
+    "productName": "K13 5G",
+    "image": "EL-0013.jpg",
+    "pageUrl": "https://www.oppo.com/in/smartphones/series-k/k13-5g/",
+    "imageUrl": "https://www.oppo.com/content/dam/oppo/common/mkt/v2-2/oppo-k13-5g-in/list-page/440-600-purple-v1.png",
+    "note": "OPPO India product page og:image (Icy Purple)."
+  },
+  {
+    "sourceId": "EL-0014",
+    "productName": "F29 5G",
+    "image": "EL-0014.jpg",
+    "pageUrl": "https://www.oppo.com/in/smartphones/series-f/f29-5g/",
+    "imageUrl": "https://www.oppo.com/content/dam/oppo/common/mkt/v2-2/f29-series-in/f29/listpage/436-600-black-v2.png",
+    "note": "OPPO India product page og:image (list-page render, purple colourway)."
+  },
+  {
+    "sourceId": "EL-0015",
+    "productName": "V60 5G",
+    "image": "EL-0015.jpg",
+    "pageUrl": "https://shop.vivo.com/in/product/10320",
+    "imageUrl": "https://exstatic-in.vivo.com/Oz84QB3Wo0uns8j1/in/1754899301525/253574e37191829e00c3d94fe85ef34f.png",
+    "note": "vivo India official e-store product page og:image (linked from vivo.com/in/products/v60)."
+  },
+  {
+    "sourceId": "EL-0016",
+    "productName": "Y400 5G",
+    "image": "EL-0016.jpg",
+    "pageUrl": "https://shop.vivo.com/in/product/10319",
+    "imageUrl": "https://exstatic-in.vivo.com/Oz84QB3Wo0uns8j1/in/1761717364780/d06159f54aa3b81e066530358f3996c3.png",
+    "note": "vivo India official e-store product page og:image; render carries a \"vivo Y400 5G\" on-screen label."
+  },
+  {
+    "sourceId": "EL-0017",
+    "productName": "NARZO 80 Pro 5G",
+    "image": "EL-0017.jpg",
+    "pageUrl": "https://www.realme.com/in/realme-narzo-80-pro-5g",
+    "imageUrl": "https://static2.realme.net/images/realme-narzo-80-pro-5g/17429756004551a1eaf70d8074752b6c5366956145e0b.webp",
+    "note": "From the official realme India product page (colour/design section). Clean transparent render but it is a REAR 3/4 view (no front screen shown); no front-facing packshot found on realme.com/in, and NARZO 80 Pro is not listed on buy.realme.com/in."
+  },
+  {
+    "sourceId": "EL-0018",
+    "productName": "P4 Pro 5G",
+    "image": "EL-0018.jpg",
+    "pageUrl": "https://buy.realme.com/in/goods/766",
+    "imageUrl": "https://image01.realme.net/general/20250812/175499487437114b2e02e478c4744ba44d9ee7d0b48ef.png",
+    "note": "realme India official store product card image for \"realme P4 Pro 5G\" (goods/766; product page https://www.realme.com/in/realme-p4-pro-5g). Wood-finish colourway."
+  },
+  {
+    "sourceId": "EL-0019",
+    "productName": "Redmi Note 14 Pro 5G",
+    "image": "EL-0019.jpg",
+    "pageUrl": "https://www.mi.com/in/product/redmi-note-14-pro-5g/",
+    "imageUrl": "https://i03.appmifile.com/554_item_in/09/12/2024/62494a7f99233f5bc780985b0c5b35c5.png",
+    "note": "mi.com/in product page og:image."
+  },
+  {
+    "sourceId": "EL-0020",
+    "productName": "Redmi Note 14 5G",
+    "image": "EL-0020.jpg",
+    "pageUrl": "https://www.mi.com/in/product/redmi-note-14-5g/",
+    "imageUrl": "https://i03.appmifile.com/101_item_in/05/12/2024/0db378d59c02e542b7965e2edb01599f.png",
+    "note": "mi.com/in product page og:image."
+  },
+  {
+    "sourceId": "EL-0021",
+    "productName": "OmniBook 3 14-ht0218TU",
+    "image": "EL-0021.jpg",
+    "pageUrl": "https://www.hp.com/in-en/shop/products/laptops/hp-omnibook-3-laptop-ai-14-ht0218tu-e5sm2pa-acj",
+    "imageUrl": "https://www.hp.com/in-en/shop/media/catalog/product/8/c/8c528769-9aa5-4ff5-a381-75c5daaa5164.png",
+    "note": ""
+  },
+  {
+    "sourceId": "EL-0022",
+    "productName": "OmniBook 3 16-bu0273TU",
+    "image": "EL-0022.jpg",
+    "pageUrl": "https://www.hp.com/in-en/shop/products/laptops/hp-omnibook-3-laptop-16-bu0273tu-dl6v4pa-acj",
+    "imageUrl": "https://www.hp.com/in-en/shop/media/catalog/product/b/a/bantie_omnibook3_16_cs_nb_gs_catalog_ffplus_backlit_win11_front_open_5989155.png",
+    "note": ""
+  },
+  {
+    "sourceId": "EL-0023",
+    "productName": "OMEN 16-ap1096AX",
+    "image": "EL-0023.jpg",
+    "pageUrl": "https://www.hp.com/in-en/shop/products/laptops/hyperx-omen-16-inch-gaming-laptop-pc-16-ap1096ax-dq1j2pa-acj",
+    "imageUrl": "https://www.hp.com/in-en/shop/media/catalog/product/_/p/_product__product_only_center_facing_d1e30168-a050-4397-a717-f48e101a88a6.jpg.jpg",
+    "note": "HP India now lists this SKU as 'HyperX OMEN 16 inch Gaming Laptop 16-ap1096AX'"
+  },
+  {
+    "sourceId": "EL-0024",
+    "productName": "IdeaPad Slim 3 15IRH10",
+    "image": "EL-0024.jpg",
+    "pageUrl": "https://www.lenovo.com/in/en/p/laptops/ideapad/ideapad-300/lenovo-ideapad-slim-3i-gen-10-15-inch-intel/len101i0112",
+    "imageUrl": "https://p1-ofp.static.pub//fes/cms/2024/11/21/dohke1uuoflu7lcz7y8jil6hrdzoib861318.png",
+    "note": "Lenovo India lists 15IRH10 (MTM 83K1) as 'IdeaPad Slim 3i Gen 10 (15, Intel)'; hero image in Cosmic Blue; official image only 584x584"
+  },
+  {
+    "sourceId": "EL-0025",
+    "productName": "Yoga Slim 7i Aura Edition",
+    "image": "EL-0025.jpg",
+    "pageUrl": "https://www.lenovo.com/in/en/p/laptops/yoga/yoga-s-series/yoga-slim-7i-gen-9-aura-edition-15-inch-intel/len101y0051",
+    "imageUrl": "https://p3-ofp.static.pub//fes/cms/2026/08/24/iugw81hmc2si3u99gnkpa8jj287mi3196460.png",
+    "note": "Matched to the 15.3in 2.8K Gen 9 Aura Edition (15ILL9) per catalog specs; a 14in Gen 10 Aura Edition also exists. Official image only 584x584"
+  },
+  {
+    "sourceId": "EL-0026",
+    "productName": "LOQ 15IRX9",
+    "image": "EL-0026.jpg",
+    "pageUrl": "https://www.lenovo.com/in/en/p/laptops/loq-laptops/lenovo-loq-15irx9/len101q0005",
+    "imageUrl": "https://p4-ofp.static.pub//fes/cms/2024/05/20/bck35fhess1td0jtxhbqx1a2s9ofzk318843.png",
+    "note": "Official image only 584x584"
+  },
+  {
+    "sourceId": "EL-0027",
+    "productName": "Vivobook 15 X1504",
+    "image": "EL-0027.jpg",
+    "pageUrl": "https://www.asus.com/in/laptops/for-home/vivobook/asus-vivobook-15-x1504/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/8eab0384-e8de-469a-b948-a28660db588c/",
+    "note": "Quiet Blue colour; first gallery image (og:image was a multi-colour banner)"
+  },
+  {
+    "sourceId": "EL-0028",
+    "productName": "TUF Gaming A15",
+    "image": "EL-0028.jpg",
+    "pageUrl": "https://www.asus.com/us/laptops/for-gaming/tuf-gaming/asus-tuf-gaming-a15-2023/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/fa623cdb-32a1-4550-8044-245343b1ca08/",
+    "note": "Catalog gives no generation; matched to TUF Gaming A15 (2023, FA507) which fits 15.6in FHD 144Hz/Ryzen 7/RTX. ASUS India A15 model pages redirect to the series page, so ASUS USA page used (same product). 2024 FA507 looks near-identical"
+  },
+  {
+    "sourceId": "EL-0029",
+    "productName": "Aspire Lite 15",
+    "image": "EL-0029.jpg",
+    "pageUrl": "https://store.acer.com/en-in/acer-aspire-lite-12th-gen-intel-core-i5-12450h-processor-laptop-windows-11-home-16-gb-ram-512-gb-ssd-al15-52h-with-39-6-cm-15-6-full-hd-ips-display-pure-silver-1-7-kg-un-347si-009",
+    "imageUrl": "https://static-ecapac.acer.com/media/catalog/product/f/r/frame_0_2_un.347si.009.jpg",
+    "note": "Catalog gives no SKU; matched to Acer India Official Store Aspire Lite AL15-52H (i5-12450H, 16GB/512GB, Pure Silver, UN.347SI.009). acer.com / store.acer.com time out from this network, so page image list was read from a Wayback Machine snapshot (Dec 2025) and the image downloaded directly from Acer's CDN. Front view has Acer promo text on the screen (only white-background shot; other gallery images are dark infographics). White margins trimmed"
+  },
+  {
+    "sourceId": "EL-0030",
+    "productName": "Inspiron 15 3530",
+    "image": "EL-0030.jpg",
+    "pageUrl": "https://www.dell.com/en-in/shop/laptops/intel/spd/inspiron-15-3530-laptop",
+    "imageUrl": "https://i.dell.com/is/image/DellContent/content/dam/ss2/product-images/dell-client-products/notebooks/inspiron-notebooks/15-3530-intel/media-gallery/black/notebook-inspiron-15-3530-nt-plastic-black-gallery-2.psd?fmt=png-alpha&pscan=auto&scl=1&wid=1200&hei=1200&qlt=100,1&resMode=sharp2&size=1200,1200",
+    "note": "Dell India/US product pages now redirect to the home page (model discontinued); image URL taken from Dell's own i.dell.com media gallery for 15-3530 (Carbon Black plastic)"
+  },
+  {
+    "sourceId": "EL-0031",
+    "productName": "iPad (A16)",
+    "image": "EL-0031.jpg",
+    "pageUrl": "https://www.apple.com/in/shop/buy-ipad/ipad",
+    "imageUrl": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/ipad-2022-hero-blue-wifi-select?wid=1000&hei=1000&fmt=png-alpha",
+    "note": "Apple Store India iPad (A16) buy page reuses its 2022 hero asset; A16 iPad is externally identical to the 10th gen (Blue shown)"
+  },
+  {
+    "sourceId": "EL-0032",
+    "productName": "iPad Air 11-inch (M3)",
+    "image": "EL-0032.jpg",
+    "pageUrl": "https://www.apple.com/in/shop/buy-ipad/ipad-air",
+    "imageUrl": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/ipad-air-select-11in-wifi-blue-202405?wid=1000&hei=1000&fmt=png-alpha",
+    "note": "Apple India now sells the M4 iPad Air; the M3 page is gone. Image is Apple's 11-inch Air Wi-Fi Blue asset (202405), same exterior as the M3 model"
+  },
+  {
+    "sourceId": "EL-0033",
+    "productName": "Galaxy Tab S10 FE",
+    "image": "EL-0033.jpg",
+    "pageUrl": "https://www.samsung.com/in/tablets/galaxy-tab-s10-fe/buy/",
+    "imageUrl": "https://images.samsung.com/is/image/samsung/assets/in/tablets/galaxy-tab-s10-fe/buy/S10FE-Color-Selection_Gray_PC_1600x864.png",
+    "note": "Gray, front + back with S Pen (colour-selection shot on Samsung India buy page); white margins trimmed"
+  },
+  {
+    "sourceId": "EL-0034",
+    "productName": "Galaxy Tab S10 FE+",
+    "image": "EL-0034.jpg",
+    "pageUrl": "https://www.samsung.com/in/tablets/galaxy-tab-s10-fe/buy/",
+    "imageUrl": "https://images.samsung.com/is/image/samsung/assets/in/tablets/galaxy-tab-s10-fe/buy/S10FE-Plus_Color-Selection_Gray_PC_1600x864.png",
+    "note": "Gray, front + back with S Pen (FE+ colour-selection shot on Samsung India buy page); FE and FE+ look near-identical apart from size; white margins trimmed"
+  },
+  {
+    "sourceId": "EL-0035",
+    "productName": "Pad 2",
+    "image": "EL-0035.jpg",
+    "pageUrl": "https://www.oneplus.in/buy-oneplus-pad-2",
+    "imageUrl": "https://image01-in.oneplus.net/media/202407/10/fba6399523cbd6126ddcedb6920c9046.png",
+    "note": "Nimbus Gray, first gallery image on OnePlus India buy page; white margins trimmed"
+  },
+  {
+    "sourceId": "EL-0036",
+    "productName": "Redmi Pad 2",
+    "image": "EL-0036.jpg",
+    "pageUrl": "https://www.mi.com/global/product/redmi-pad-2/",
+    "imageUrl": "https://i02.appmifile.com/337_operatorx_operatorx_xm/04/06/2025/502d918a8d73554d56c908e5b8f278db.jpg",
+    "note": "Xiaomi India page (mi.com/in/product/redmi-pad-2) only has a spec-text banner as og:image and no clean large product shot, so Xiaomi Global page og:image used (same 11in Redmi Pad 2; shows global colours, India colour line-up may differ). White margins trimmed"
+  },
+  {
+    "sourceId": "EL-0037",
+    "productName": "Pad 2 Lite",
+    "image": "EL-0037.jpg",
+    "pageUrl": "https://www.realme.com/in/more-products/realme-pad-2-lite",
+    "imageUrl": "https://image01.realme.net/general/20240911/172603661550551585d4265d44a35aed9a02635df0675.jpg",
+    "note": "Space Purple; product image from realme India site navigation entry 'realme Pad 2 Lite' (matches the colour-selector shot on the product page); white margins trimmed"
+  },
+  {
+    "sourceId": "EL-0038",
+    "productName": "Tab M11",
+    "image": "EL-0038.jpg",
+    "pageUrl": "https://www.lenovo.com/in/en/p/tablets/android-tablets/lenovo-tab-series/lenovo-tab-m11-11-inch-mtk/len103l0022",
+    "imageUrl": "https://psref.lenovo.com/syspool/Sys/Image/Lenovo_Tablets/Tab_M11/Tab_M11_CT1_02.png",
+    "note": "Seafoam Green. Lenovo India page images have marketing text on screen, so used Lenovo's official PSREF product image (psref.lenovo.com). White margins trimmed"
+  },
+  {
+    "sourceId": "EL-0039",
+    "productName": "Yoga Tab Plus",
+    "image": "EL-0039.jpg",
+    "pageUrl": "https://www.lenovo.com/in/en/p/tablets/android-tablets/lenovo-tab-series/lenovo-yoga-tab-plus/zaeg0042in",
+    "imageUrl": "https://p3-ofp.static.pub//fes/cms/2024/11/26/q5rps6mpnysa0zqwdbd36jneww1xxr703791.png",
+    "note": "Tidal Teal; Lenovo India page hero image, only 584x584 (larger official shots exist on psref.lenovo.com/syspool/Sys/Image/Lenovo_Tablets/Yoga_Tab_Plus/Yoga_Tab_Plus_CT1_03.png, with pen)"
+  },
+  {
+    "sourceId": "EL-0040",
+    "productName": "Pad 10",
+    "image": "EL-0040.jpg",
+    "pageUrl": "https://www.honor.com/my/tablets/honor-pad-10/buy/",
+    "imageUrl": "https://www-file.honor.com/content/dam/honor/my/shop/id/honor-pad-10-cyan.png",
+    "note": "HONOR Pad 10 is not listed on honor.com/in (URL 404s; India site lists only Pad 8/9/X-series), so the official HONOR Malaysia buy-page product image was used (Cyan, front + back). Confirm the product is actually sold in India. White margins trimmed"
+  },
+  {
+    "sourceId": "EL-0041",
+    "productName": "Xiaomi TV FX Pro 55 2026",
+    "image": null,
+    "pageUrl": "https://www.mi.com/in/product/xiaomi-tv-fx-mini-led-series/",
+    "imageUrl": null,
+    "note": "No image: Xiaomi India has no 'Xiaomi TV FX Pro 2026'. The FX Pro line is QLED (2025, Fire TV); the 2026 Mini LED line is 'Xiaomi TV FX Mini LED' (43/55/65/75, Fire TV, not Google TV). The catalog name/specs mix the two, so no exact match. Also the FX Mini LED page's only product images are spec-overlay graphics of the 75in. Catalog entry needs correcting before an image can be chosen."
+  },
+  {
+    "sourceId": "EL-0042",
+    "productName": "Xiaomi TV FX Pro 65 2026",
+    "image": null,
+    "pageUrl": "https://www.mi.com/in/product/xiaomi-tv-fx-mini-led-series/",
+    "imageUrl": null,
+    "note": "No image: Xiaomi India has no 'Xiaomi TV FX Pro 2026'. The FX Pro line is QLED (2025, Fire TV); the 2026 Mini LED line is 'Xiaomi TV FX Mini LED' (43/55/65/75, Fire TV, not Google TV). The catalog name/specs mix the two, so no exact match. Also the FX Mini LED page's only product images are spec-overlay graphics of the 75in. Catalog entry needs correcting before an image can be chosen."
+  },
+  {
+    "sourceId": "EL-0043",
+    "productName": "QLED Q60D 55in",
+    "image": "EL-0043.jpg",
+    "pageUrl": "https://www.samsung.com/in/support/model/QA55Q60DAULXL/",
+    "imageUrl": "https://images.samsung.com/is/image/samsung/p6pim/in/qa55q60daulxl/gallery/in-qled-q60d-qa55q60daulxl-539976091?$1300_1038_PNG$",
+    "note": "Samsung India, QA55Q60DAULXL (Q60D 55in, 2024) gallery image; 55in shop URL redirects to 65in page, image taken from the 55in model's own asset folder via its support page."
+  },
+  {
+    "sourceId": "EL-0044",
+    "productName": "Crystal 4K Vivid 55in",
+    "image": "EL-0044.jpg",
+    "pageUrl": "https://www.samsung.com/in/tvs/uhd-4k-tv/due70-55-inch-crystal-uhd-4k-tizen-os-smart-tv-ua55due70bklxl/",
+    "imageUrl": "https://images.samsung.com/is/image/samsung/p6pim/in/ua55due70bklxl/gallery/in-crystal-uhd-du7000-499586-ua55due70bklxl-540344920?$1300_1038_PNG$",
+    "note": "Crystal 4K Vivid 55in = UA55DUE70BKLXL (2024, per retailer listings of the 'Crystal 4K Vivid' series). Samsung India shop page now redirects (discontinued); gallery image ID taken from the Apr-2025 archived copy of that official page, image downloaded from Samsung's own CDN."
+  },
+  {
+    "sourceId": "EL-0045",
+    "productName": "OLED C4 55in",
+    "image": "EL-0045.jpg",
+    "pageUrl": "https://www.lg.com/in/tv-soundbars/oled/oled55c46la/",
+    "imageUrl": "https://www.lg.com/content/dam/channel/wcms/in/images/tvs/c4-gallery/oled55c46la-/gallery/OLED55C46LA-TV-Soundbars-left-facing-side-view-DZ-09.jpg",
+    "note": "LG India page for OLED55C46LA (C4 55in); 3/4 gallery view used because the front hero has a BEE energy-label overlay. White margins trimmed."
+  },
+  {
+    "sourceId": "EL-0046",
+    "productName": "QNED 90 65in",
+    "image": "EL-0046.jpg",
+    "pageUrl": "https://www.lg.com/in/tv-soundbars/qned/65qned90t6a/",
+    "imageUrl": "https://www.lg.com/content/dam/channel/wcms/in/images/tvs/65qned90t6a_atr_eail_in_c/gallery/65QNED90T6A-DZ-03.jpg",
+    "note": "Catalog does not specify generation; used 2024 QNED90 65in (65QNED90T6A) from LG India. Other generations exist (65QNED90SQA 2022, QNED90 evo 2026). 3/4 gallery view; white margins trimmed."
+  },
+  {
+    "sourceId": "EL-0047",
+    "productName": "BRAVIA 3 55in",
+    "image": "EL-0047.jpg",
+    "pageUrl": "https://www.sony.co.in/bravia/products/bravia-3",
+    "imageUrl": "https://sony.scene7.com/is/image/sonyglobalsolutions/TVFY23_UE_Primary_image?fmt=png-alpha&scl=1",
+    "note": "Sony India BRAVIA 3 series page (og:image, series hero; K-55S30 is the 55in model). sony.co.in blocks scripted access (403), so the image URL was read from the Jul-2025 archived copy of the official page and downloaded from Sony's scene7 CDN. White margins trimmed."
+  },
+  {
+    "sourceId": "EL-0048",
+    "productName": "BRAVIA 7 55in",
+    "image": "EL-0048.jpg",
+    "pageUrl": "https://www.sony.co.in/bravia/products/bravia-7",
+    "imageUrl": "https://sony.scene7.com/is/image/sonyglobalsolutions/TVFY23_UH_Primary_image?fmt=png-alpha&scl=1",
+    "note": "Sony India BRAVIA 7 series page (og:image, series hero; K-55XR70 is the 55in model). sony.co.in blocks scripted access (403), so the image URL was read from the Nov-2025 archived copy of the official page and downloaded from Sony's scene7 CDN. White margins trimmed."
+  },
+  {
+    "sourceId": "EL-0049",
+    "productName": "Q2 Pro 55in",
+    "image": null,
+    "pageUrl": "https://www.oneplus.in/tv-q2-pro",
+    "imageUrl": null,
+    "note": "No image: OnePlus India sells the TV Q2 Pro only in 65in (page title 'OnePlus TV 65 Q2 Pro'); no 55in Q2 Pro exists to match. Also the official page has only lifestyle/feature renders (no clean product shot). Catalog entry likely needs correcting."
+  },
+  {
+    "sourceId": "EL-0050",
+    "productName": "C6K 55in",
+    "image": "EL-0050.jpg",
+    "pageUrl": "https://www.tcl.com/in/en/tvs/55c6k",
+    "imageUrl": "https://aws-obg-image-lb-4.tcl.com/content/dam/brandsite/product/tv/c/c6k/id/1.png",
+    "note": "TCL India C6K product page, gallery image 1 (front). White margins trimmed."
+  },
+  {
+    "sourceId": "EL-0051",
+    "productName": "S2425H",
+    "image": "EL-0051.jpg",
+    "pageUrl": "https://www.dell.com/en-us/shop/dell-24-monitor-s2425h/apd/210-bmgx/monitors-monitor-accessories",
+    "imageUrl": "https://i.dell.com/is/image/DellContent/content/dam/ss2/product-images/dell-client-products/peripherals/monitors/s-series/s2425h/media-gallery/monitor-s2425h-gray-gallery-1.psd?fmt=jpg&wid=1000",
+    "note": "Dell India page redirects to accessories listing; used Dell US product page (same model), media gallery image 1."
+  },
+  {
+    "sourceId": "EL-0052",
+    "productName": "S2725H",
+    "image": "EL-0052.jpg",
+    "pageUrl": "https://www.dell.com/en-us/shop/dell-27-monitor-s2725h/apd/210-bmgy/monitors-monitor-accessories",
+    "imageUrl": "https://i.dell.com/is/image/DellContent/content/dam/ss2/product-images/dell-client-products/peripherals/monitors/s-series/s2725h/media-gallery/monitor-s2725h-gray-gallery-1.psd?fmt=jpg&wid=1000",
+    "note": "Dell India page not reachable; used Dell US product page (same model), media gallery image 1."
+  },
+  {
+    "sourceId": "EL-0053",
+    "productName": "27MR400-B",
+    "image": "EL-0053.jpg",
+    "pageUrl": "https://www.lg.com/in/monitors/fhd-qhd/27mr400-b/",
+    "imageUrl": "https://www.lg.com/content/dam/channel/wcms/in/images/monitors/27mr400-b_atrq_eail_in_c/gallery/27MR400-B-D-01.jpg",
+    "note": "LG India product page, gallery image 1 (front view)."
+  },
+  {
+    "sourceId": "EL-0054",
+    "productName": "27GS60F-B",
+    "image": "EL-0054.jpg",
+    "pageUrl": "https://www.lg.com/in/monitors/gaming/27gs60f-b/",
+    "imageUrl": "https://www.lg.com/content/dam/channel/wcms/in/images/monitors/27gs60f-b_atr_eail_in_c/gallery/27GS60F-B-DZ-1.jpg",
+    "note": "LG India product page, gallery image 1 (front view)."
+  },
+  {
+    "sourceId": "EL-0055",
+    "productName": "Odyssey G5 32in",
+    "image": "EL-0055.jpg",
+    "pageUrl": "https://www.samsung.com/in/monitors/gaming/odyssey-g5-g51c-32-inch-165hz-freesync-qhd-ls32cg510ewxxl/",
+    "imageUrl": "https://images.samsung.com/is/image/samsung/p6pim/in/ls32cg510ewxxl/gallery/in-odyssey-g5-g51c-ls32cg510ewxxl-536108180?$1300_1038_PNG$",
+    "note": "Matched to Odyssey G5 G51C 32in flat QHD 165Hz VA (LS32CG510EWXXL). Other 32in G5 variants exist (G55C curved, G50F 180Hz)."
+  },
+  {
+    "sourceId": "EL-0056",
+    "productName": "ViewFinity S6 27in",
+    "image": "EL-0056.jpg",
+    "pageUrl": "https://www.samsung.com/in/monitors/high-resolution/viewfinity-s6-27-inch-qhd-100hz-easysetupstand-ls27d604uawxxl/",
+    "imageUrl": "https://images.samsung.com/is/image/samsung/p6pim/in/ls27d604uawxxl/gallery/in-viewfinity-s6-24s60ud--27s60ud-32s60ud-ls27d604uawxxl-541956670?$1300_1038_PNG$",
+    "note": "Matched to ViewFinity S6 S60UD 27in QHD with USB-C (LS27D604UAWXXL)."
+  },
+  {
+    "sourceId": "EL-0057",
+    "productName": "Nitro VG271U M3",
+    "image": "EL-0057.jpg",
+    "pageUrl": "https://store.acer.com/en-us/27-nitro-vg1-gaming-monitor-vg271u-m3bmiipx",
+    "imageUrl": "https://static-ecpa.acer.com/media/catalog/product/v/g/vg1-vg271u-wp-01-1000x1000_um.hv1aa.301.png",
+    "note": "Acer's official US store page for VG271U M3bmiipx (UM.HV1AA.301), og:image. acer.com/in-en and Acer CDNs time out from this network, so the page and the image file were fetched via their web.archive.org captures (Nov-2024); image is Acer's own asset. Nitro VG1 chassis is shared with earlier VG271U revisions."
+  },
+  {
+    "sourceId": "EL-0058",
+    "productName": "TUF Gaming VG27AQ3A",
+    "image": "EL-0058.jpg",
+    "pageUrl": "https://www.asus.com/in/displays-desktops/monitors/tuf-gaming/tuf-gaming-vg27aq3a/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/b6351479-db37-4f8e-9311-be37b14b01ae/",
+    "note": "ASUS India product page og:image (front view). White margins trimmed."
+  },
+  {
+    "sourceId": "EL-0059",
+    "productName": "L27q-4A",
+    "image": "EL-0059.jpg",
+    "pageUrl": "https://www.lenovo.com/in/en/p/accessories-and-software/monitors/home/67bfgac6in",
+    "imageUrl": "https://p3-ofp.static.pub/ShareResource/ww/visuals/lenovo-l27q-4A/0820-new-image/Lenovo-L27q-4A_Front-edit.png",
+    "note": "Lenovo India product page (67BFGAC6IN), front gallery image. Source is only 584px so the saved JPEG is ~579x452 (not upscaled)."
+  },
+  {
+    "sourceId": "EL-0060",
+    "productName": "GW2790",
+    "image": "EL-0060.jpg",
+    "pageUrl": "https://www.benq.com/en-in/monitor/home/gw2790.html",
+    "imageUrl": "https://image.benq.com/is/image/benqco/gw2790-right45?$ResponsivePreset$",
+    "note": "BenQ India product page og:image (right 45-degree view)."
+  },
+  {
+    "sourceId": "EL-0061",
+    "productName": "Nirvana Zenith Pro",
+    "image": "EL-0061.jpg",
+    "pageUrl": "https://www.boat-lifestyle.com/products/nirvana-zenith-pro-wireless-earphones",
+    "imageUrl": "https://cdn.shopify.com/s/files/1/0057/8938/4802/files/Artboard_3_4b082e15-f8ef-4669-b20f-672c114e1513.png",
+    "note": "All official gallery shots carry a small Gadgets360/NDTV award badge in the top-right corner."
+  },
+  {
+    "sourceId": "EL-0062",
+    "productName": "Airdopes ProClip",
+    "image": "EL-0062.jpg",
+    "pageUrl": "https://www.boat-lifestyle.com/products/airdopes-proclip",
+    "imageUrl": "https://cdn.shopify.com/s/files/1/0057/8938/4802/files/Frame_1597880869.png",
+    "note": ""
+  },
+  {
+    "sourceId": "EL-0063",
+    "productName": "Airdopes Supreme",
+    "image": "EL-0063.jpg",
+    "pageUrl": "https://www.boat-lifestyle.com/products/airdopes-supreme-long-playback-earbuds",
+    "imageUrl": "https://cdn.shopify.com/s/files/1/0057/8938/4802/files/Artboard12.png",
+    "note": ""
+  },
+  {
+    "sourceId": "EL-0064",
+    "productName": "Airdopes 161",
+    "image": "EL-0064.jpg",
+    "pageUrl": "https://www.boat-lifestyle.com/products/airdopes-161",
+    "imageUrl": "https://cdn.shopify.com/s/files/1/0057/8938/4802/files/ACCG6DS7WDJHGWSH_0.png",
+    "note": ""
+  },
+  {
+    "sourceId": "EL-0065",
+    "productName": "Buds Air8 Pro",
+    "image": "EL-0065.jpg",
+    "pageUrl": "https://www.realme.com/in/more-products/realme-buds-air-8-pro",
+    "imageUrl": "https://image01.realme.net/general/20260513/1778669642272914dd496618741dcb975e4e67eb79b2f.png",
+    "note": "Product render used by realme.com/in navigation tile for \"realme Buds Air8 Pro\"."
+  },
+  {
+    "sourceId": "EL-0066",
+    "productName": "Buds Air8",
+    "image": "EL-0066.jpg",
+    "pageUrl": "https://www.realme.com/in/more-products/realme-buds-air-8",
+    "imageUrl": "https://image01.realme.net/general/20260105/1767608318444db5cc236cad84022a05f1cf57050eb80.png",
+    "note": "Product render used by realme.com/in navigation tile for \"realme Buds Air8\"."
+  },
+  {
+    "sourceId": "EL-0067",
+    "productName": "Buds T200",
+    "image": "EL-0067.jpg",
+    "pageUrl": "https://www.realme.com/global/more-products/realme-buds-t200",
+    "imageUrl": "https://image01.realme.net/general/20250717/1752739716149c41d87cc7fb0409cb1429c19f2400367.png",
+    "note": "realme India site has no Buds T200 product page (404; only an event launch page with no image); used the realme Global site product render (navigation tile for 'realme Buds T200'). Purple colour."
+  },
+  {
+    "sourceId": "EL-0068",
+    "productName": "Buds Pro 3",
+    "image": "EL-0068.jpg",
+    "pageUrl": "https://www.oneplus.in/product/oneplus-buds-pro-3",
+    "imageUrl": "https://image01-in.oneplus.net/media/202408/16/83efe9975c09acd954cca881dda3487e.png",
+    "note": "Midnight Opus (black) colour."
+  },
+  {
+    "sourceId": "EL-0069",
+    "productName": "Nord Buds 3 Pro",
+    "image": "EL-0069.jpg",
+    "pageUrl": "https://www.oneplus.in/product/oneplus-nord-buds-3-pro",
+    "imageUrl": "https://image01-in.oneplus.net/media/202407/10/b5626e8b0599e41c9f57e8fd889f78ca.png",
+    "note": "Starry Black colour."
+  },
+  {
+    "sourceId": "EL-0070",
+    "productName": "WF-1000XM5",
+    "image": "EL-0070.jpg",
+    "pageUrl": "https://helpguide.sony.net/mdr/2963/v1/en/index.html",
+    "imageUrl": "https://helpguide.sony.net/mdr/2963/v1/en/contents/image/Top_image_WF-1000XM5.png",
+    "note": "sony.co.in / sony-asia.com block automated access (Akamai 403). Used Sony's official Help Guide top image, cropped to remove the in-ear illustration; low resolution (320x320). Black."
+  },
+  {
+    "sourceId": "EL-0071",
+    "productName": "WH-1000XM5",
+    "image": "EL-0071.jpg",
+    "pageUrl": "https://helpguide.sony.net/mdr/wh1000xm5/v1/en/index.html",
+    "imageUrl": "https://helpguide.sony.net/mdr/wh1000xm5/v1/en/contents/image/Top_image_WH-1000XM5.png",
+    "note": "sony.co.in blocks automated access (403). Used Sony's official Help Guide top image; low resolution (672x424, not square). Black."
+  },
+  {
+    "sourceId": "EL-0072",
+    "productName": "Tune 770NC",
+    "image": "EL-0072.jpg",
+    "pageUrl": "https://www.jbl.com.sg/over-ear-headphones/TUNE770NC.html",
+    "imageUrl": "https://www.jbl.com.sg/on/demandware.static/-/Sites-masterCatalog_Harman/default/dw2caead59/1.JBL_Tune_770NC_Product%20Image_Hero_Black.png",
+    "note": "in.jbl.com is behind a DataDome bot wall; used JBL's official Singapore site (same Harman master catalog image). Black."
+  },
+  {
+    "sourceId": "EL-0073",
+    "productName": "Live 770NC",
+    "image": "EL-0073.jpg",
+    "pageUrl": "https://www.jbl.com.sg/over-ear-headphones/LIVE770NC.html",
+    "imageUrl": "https://www.jbl.com.sg/on/demandware.static/-/Sites-masterCatalog_Harman/default/dw15a35a4d/01.JBL_Live_770NC_Product%20Image_Hero_Black.png",
+    "note": "in.jbl.com is behind a DataDome bot wall; used JBL's official Singapore site (same Harman master catalog image). Black."
+  },
+  {
+    "sourceId": "EL-0074",
+    "productName": "Rockerz 650",
+    "image": "EL-0074.jpg",
+    "pageUrl": "https://www.boat-lifestyle.com/products/rockerz-650-wireless-headphone",
+    "imageUrl": "https://cdn.shopify.com/s/files/1/0057/8938/4802/products/rockerz-650-black.png",
+    "note": "Official image is only 600x600."
+  },
+  {
+    "sourceId": "EL-0075",
+    "productName": "Immortal 1500D2",
+    "image": null,
+    "pageUrl": null,
+    "imageUrl": null,
+    "note": "No product named Immortal 1500D2 exists on boat-lifestyle.com (full products.json catalog checked; Immortal headphones listed are 200/300/400/700/1000D/1300) or in web search. Possibly a wrong model name."
+  },
+  {
+    "sourceId": "EL-0076",
+    "productName": "Watch Series 10",
+    "image": "EL-0076.jpg",
+    "pageUrl": "https://support.apple.com/en-in/121202",
+    "imageUrl": "https://cdsassets.apple.com/live/7WUAS350/images/tech-specs/121202-apple-watch-series-10.png",
+    "note": "Series 10 marketing page removed (apple.com/in/apple-watch-series-10 redirects to /watch); image from Apple's official Series 10 Tech Specs page. Shows the Series 10 line-up (aluminium, titanium and two Hermes variants) side by side, not a single watch."
+  },
+  {
+    "sourceId": "EL-0077",
+    "productName": "Galaxy Watch7",
+    "image": "EL-0077.jpg",
+    "pageUrl": "https://www.samsung.com/in/watches/galaxy-watch/galaxy-watch7-44mm-green-lte-sm-l315fzgains/",
+    "imageUrl": "https://images.samsung.com/is/image/samsung/p6pim/in/2407/gallery/in-galaxy-watch7-l315-sm-l315fzgains-542367167?$1000_1000_PNG$",
+    "note": "Green 44mm LTE (SM-L315F) gallery image, 3/4 view."
+  },
+  {
+    "sourceId": "EL-0078",
+    "productName": "Galaxy Watch Ultra",
+    "image": "EL-0078.jpg",
+    "pageUrl": "https://www.samsung.com/in/watches/galaxy-watch/galaxy-watch-ultra-titanium-white-lte-sm-l705fzwains/",
+    "imageUrl": "https://images.samsung.com/is/image/samsung/p6pim/in/2407/gallery/in-galaxy-watch-ultra-l705-sm-l705fzwains-542169157?$1000_1000_PNG$",
+    "note": "First-gen Galaxy Watch Ultra (SM-L705F), Titanium White, 3/4 view."
+  },
+  {
+    "sourceId": "EL-0079",
+    "productName": "Watch 3",
+    "image": "EL-0079.jpg",
+    "pageUrl": "https://www.oneplus.com/us/buy-oneplus-watch-3",
+    "imageUrl": "https://image01.oneplus.net/media/202502/12/b3c115c086af4684e803827886a183bb.png",
+    "note": "oneplus.in has no Watch 3 page (404); og:image from OnePlus US official buy page. Shows both colours (Emerald and Obsidian Titanium). Source is 960px (not upscaled)."
+  },
+  {
+    "sourceId": "EL-0080",
+    "productName": "Watch 5",
+    "image": "EL-0080.jpg",
+    "pageUrl": "https://www.realme.com/in/more-products/realme-watch-5",
+    "imageUrl": "https://image01.realme.net/general/20251202/1764674915174d6ec4b40879b4ccfba095e9ef2f2314c.png",
+    "note": "Product page gallery is JS-rendered; image is realme.com/in's own navigation product image for 'realme Watch 5' (black, front). Matches the square design shown in the official launch banner."
+  },
+  {
+    "sourceId": "EL-0081",
+    "productName": "Watch S4",
+    "image": "EL-0081.jpg",
+    "pageUrl": "https://www.mi.com/global/product/xiaomi-watch-s4/",
+    "imageUrl": "https://i02.appmifile.com/228_operatorx_operatorx_opx/02/03/2025/5e807873e6d2f271fac34e4c217ec2cd.png",
+    "note": "No mi.com/in page for Watch S4 found (404); og:image from Xiaomi Global official product page (47mm, black strap)."
+  },
+  {
+    "sourceId": "EL-0082",
+    "productName": "Balance",
+    "image": "EL-0082.jpg",
+    "pageUrl": "https://in.amazfit.com/products/amazfit-balance",
+    "imageUrl": "https://in.amazfit.com/cdn/shop/files/71VaJ-e3qNL._SL1500.jpg?v=1707807024",
+    "note": "Original Amazfit Balance (not Balance 2/3), from Amazfit India official store og:image."
+  },
+  {
+    "sourceId": "EL-0083",
+    "productName": "ColorFit Pro 6",
+    "image": "EL-0083.jpg",
+    "pageUrl": "https://www.gonoise.com/products/noise-colorfit-pro-6-smart-watch",
+    "imageUrl": "https://cdn.shopify.com/s/files/1/0997/6284/files/Artboard_16.webp?v=1773139487",
+    "note": "First gallery image (braided strap variant). Not the Pro 6 Max."
+  },
+  {
+    "sourceId": "EL-0084",
+    "productName": "Lunar Pro LTE",
+    "image": "EL-0084.jpg",
+    "pageUrl": "https://www.boat-lifestyle.com/products/lunar-pro-lte-esim-enabled-calling-smartwatch",
+    "imageUrl": "https://cdn.shopify.com/s/files/1/0057/8938/4802/files/LunarProLTE-FI_Black01.png?v=1702440642",
+    "note": "Black variant. Source is only 600x600 (saved at native size, not upscaled)."
+  },
+  {
+    "sourceId": "EL-0085",
+    "productName": "Limitless FS1 Pro",
+    "image": "EL-0085.jpg",
+    "pageUrl": "https://www.fastrack.in/product/fastrack-revoltt-fs1-pro-smart-watch-with-wine-red-silicone-strap-for-unisex-38086pp12k.html",
+    "imageUrl": "https://www.fastrack.in/on/demandware.static/-/Sites-titan-master-catalog/default/images/Fastrack/Catalog/38086PP01_1.jpg",
+    "note": "fastrack.in pages are Cloudflare-blocked for scripts; image fetched from fastrack.in's own catalogue static path for SKU 38086PP01 (black). Fastrack now brands this watch 'Revoltt FS1 Pro' (1.96in Super AMOLED arched, 410x502), the same specs as the Limitless FS1 Pro; the SKU-to-name match was inferred from the SKU family 38086 and the brand's gallery slide, so it should be checked."
+  },
+  {
+    "sourceId": "EL-0086",
+    "productName": "Flip 7",
+    "image": "EL-0086.jpg",
+    "pageUrl": "https://in.jbl.com/FLIP-7.html",
+    "imageUrl": "https://in.jbl.com/dw/image/v2/BFND_PRD/on/demandware.static/-/Sites-masterCatalog_Harman/default/dw6243211a/JBL_FLIP_7_HERO_BLACK_060_x2.png?sw=1000&sh=1000",
+    "note": "Black hero shot."
+  },
+  {
+    "sourceId": "EL-0087",
+    "productName": "Charge 6",
+    "image": "EL-0087.jpg",
+    "pageUrl": "https://in.jbl.com/CHARGE-6.html",
+    "imageUrl": "https://in.jbl.com/dw/image/v2/BFND_PRD/on/demandware.static/-/Sites-masterCatalog_Harman/default/dwf730bf50/LS_JBL_CHARGE_6_BLACK_HERO_071_x1.png?sw=1000&sh=1000",
+    "note": "Black hero shot."
+  },
+  {
+    "sourceId": "EL-0088",
+    "productName": "Go 4",
+    "image": "EL-0088.jpg",
+    "pageUrl": "https://in.jbl.com/GO-4.html",
+    "imageUrl": "https://in.jbl.com/dw/image/v2/BFND_PRD/on/demandware.static/-/Sites-masterCatalog_Harman/default/dw96fc93ec/JBL_GO_4_HERO_BLACK_48156_x4.png?sw=1000&sh=1000",
+    "note": "Black hero shot."
+  },
+  {
+    "sourceId": "EL-0089",
+    "productName": "ULT Field 1",
+    "image": "EL-0089.jpg",
+    "pageUrl": "https://www.shopatsc.com/products/srs-ult10",
+    "imageUrl": "https://cdn.shopify.com/s/files/1/0301/2263/9499/files/Image1_a8a49a07-2ff2-43ba-94dd-2df1469073da.jpg?v=1716553980",
+    "note": "sony.co.in blocks automated access (403). Image from ShopAtSC (Sony India's official online store), first gallery image, Orange colour. Sony's own CDN (sony.scene7.com/.../SRS-ULT10) only offers a 626x470 image of four colours."
+  },
+  {
+    "sourceId": "EL-0090",
+    "productName": "SRS-XV500",
+    "image": "EL-0090.jpg",
+    "pageUrl": "https://www.shopatsc.com/products/srs-xv500-bce12",
+    "imageUrl": "https://cdn.shopify.com/s/files/1/0301/2263/9499/files/SRS-XV500-2500x2500-1.jpg?v=1708081769",
+    "note": "sony.co.in blocks automated access (403). Image from ShopAtSC (Sony India's official online store), first gallery image, front view with lights on."
+  },
+  {
+    "sourceId": "EL-0091",
+    "productName": "Stone 352",
+    "image": "EL-0091.jpg",
+    "pageUrl": "https://www.boat-lifestyle.com/products/stone-352",
+    "imageUrl": "https://cdn.shopify.com/s/files/1/0057/8938/4802/products/01_8859ee4d-ba1f-4d84-b64f-90aa38a3ca07.jpg?v=1655373080",
+    "note": "Black, 3/4 view. Not the Stone 352 Pro."
+  },
+  {
+    "sourceId": "EL-0092",
+    "productName": "Stone Spinx Pro",
+    "image": "EL-0092.jpg",
+    "pageUrl": "https://www.boat-lifestyle.com/products/stone-spinx-pro-bluetooth-speaker",
+    "imageUrl": "https://cdn.shopify.com/s/files/1/0057/8938/4802/files/Stone_SpinXPro_1.png?v=1709717404",
+    "note": "Black, first gallery image."
+  },
+  {
+    "sourceId": "EL-0093",
+    "productName": "Emberton III",
+    "image": "EL-0093.jpg",
+    "pageUrl": "https://www.marshall.com/in/en/product/emberton-iii",
+    "imageUrl": "https://images.ctfassets.net/javen7msabdh/Fttl4DrU7xxpEqrPBRiRB/58175527eaf6b1c3a114bfd04e5bbc9b/emberton-iii-blackandbrass-front-desktop.jpeg?w=1000",
+    "note": "og:image, Black & Brass, front view. Marshall's own packshot on its standard dark-grey studio background, not white. Emberton III looks almost the same as Emberton II; the Emberton III page is the source."
+  },
+  {
+    "sourceId": "EL-0094",
+    "productName": "Kilburn III",
+    "image": "EL-0094.jpg",
+    "pageUrl": "https://www.marshall.com/in/en/product/kilburn-iii",
+    "imageUrl": "https://images.ctfassets.net/javen7msabdh/6FHAUQzrTAElqcqiG0QXND/c1450280d3b1a2d48099f9af1d1c6790/kilburn-iii-bb-plp.jpg?w=1000",
+    "note": "og:image, Black & Brass, front view, on Marshall's dark-grey studio background. 960px source."
+  },
+  {
+    "sourceId": "EL-0095",
+    "productName": "StormBox Blast",
+    "image": "EL-0095.jpg",
+    "pageUrl": "https://in.tribit.com/products/tribit-stormbox-blast-portable-bluetooth-speaker",
+    "imageUrl": "https://cdn.shopify.com/s/files/1/0616/1838/9239/products/01_eb51eeb9-4913-4147-acfe-116d9e196cd1.png?v=1710751804",
+    "note": "Original StormBox Blast (not Blast 2), Tribit India official store, first gallery image, front view."
+  },
+  {
+    "sourceId": "EL-0096",
+    "productName": "Ink Advantage 2876",
+    "image": "EL-0096.jpg",
+    "pageUrl": "https://www.hp.com/emea_middle_east-en/products/printers/product-details/2101699524",
+    "imageUrl": "https://hp.widen.net/content/dv6du25qiz/png/dv6du25qiz.png?w=1000&h=1000&dpi=72&color=ffffff00",
+    "note": "HP India shop page for the 2876 (588J8B) now redirects to the Ink Advantage 2986; used the primary image of HP's official Middle East product page for the DeskJet Ink Advantage 2876 All-in-One."
+  },
+  {
+    "sourceId": "EL-0097",
+    "productName": "Smart Tank 525",
+    "image": "EL-0097.jpg",
+    "pageUrl": "https://www.hp.com/in-en/shop/hp-smart-tank-525-all-in-one-printer-1f3w3a.html",
+    "imageUrl": "https://www.hp.com/in-en/shop/media/catalog/product/l/e/lebi_aio_525_darksurfblue_catalog_visid_graybg_frontleft_m1807217.png",
+    "note": ""
+  },
+  {
+    "sourceId": "EL-0098",
+    "productName": "Smart Tank 720",
+    "image": "EL-0098.jpg",
+    "pageUrl": "https://www.hp.com/in-en/shop/hp-smart-tank-720-all-in-one-6uu46a.html",
+    "imageUrl": "https://www.hp.com/in-en/shop/media/catalog/product/s/a/sayan_wl_720_light_basalt_coreset_frontleftoutput_m2085316.png",
+    "note": "Shows printed pages in the output tray."
+  },
+  {
+    "sourceId": "EL-0099",
+    "productName": "PIXMA G3770",
+    "image": "EL-0099.jpg",
+    "pageUrl": "https://in.canon/en/consumer/pixma-g3770/black/product",
+    "imageUrl": "https://in.canon/media/image/2024/08/21/cf62d9a5bb8d419786d6ec6a51247f84_G3X70_%7E1.jpg",
+    "note": "Black. Canon's image is shared by the G3x70 series (G3770 is the India model of that series); the og:image alternative has a MegaTank logo overlay."
+  },
+  {
+    "sourceId": "EL-0100",
+    "productName": "EcoTank L3250",
+    "image": "EL-0100.jpg",
+    "pageUrl": "https://epsonshop.co.in/epson-l3250-inktank-colour-printer.html",
+    "imageUrl": "https://static.epsonshop.co.in/media/catalog/product/l/3/l3250_27042023_1_.jpg",
+    "note": "Epson India official store (epsonshop.co.in); epson.co.in's own images are only 550x310. Product page on epson.co.in: https://www.epson.co.in/For-Home/Printers/EcoTank-Printers/Epson-EcoTank-L3250-A4-Wi-Fi-All-in-One-Ink-Tank-Printer/p/C11CJ67508"
+  }
+]

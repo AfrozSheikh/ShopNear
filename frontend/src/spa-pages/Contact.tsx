@@ -3,12 +3,11 @@ import { Helmet } from 'react-helmet-async';
 import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { StaticPageSeo } from '../components/seo/Seo';
 import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import {
   EnvelopeIcon,
-  PhoneIcon,
-  ChatBubbleLeftEllipsisIcon,
   QuestionMarkCircleIcon,
   BuildingStorefrontIcon,
   ShoppingBagIcon,
@@ -38,9 +37,9 @@ const TABS = [
 
 const tabFAQs = {
   general: [
-    { q: 'What is ShopNear?', a: 'ShopNear connects customers with offline shops. You can discover nearby stores, check real-time stock, and order online or visit in person.' },
-    { q: 'Which cities is ShopNear available in?', a: 'Currently live in Bangalore, Mumbai, and Pune. More cities are actively being onboarded — check back soon!' },
-    { q: 'Is ShopNear free for customers?', a: 'Yes, completely free. No platform fees for customers at all.' },
+    { q: 'What is Buyntra?', a: 'Buyntra connects customers with offline shops. You can discover nearby stores, check real-time stock, and order online or visit in person.' },
+    { q: 'Which cities is Buyntra available in?', a: 'Buyntra is available wherever partner shops have joined. Share your location on the home page to see the shops near you.' },
+    { q: 'Is Buyntra free for customers?', a: 'Yes, completely free. No platform fees for customers at all.' },
   ],
   orders: [
     { q: 'How do I track my order?', a: 'Go to My Orders from your profile. Each order shows real-time status updated by the shop.' },
@@ -48,8 +47,8 @@ const tabFAQs = {
     { q: 'How are refunds processed?', a: 'Refunds are triggered automatically if a shop rejects your order post-payment. For other cases, contact our support and we\'ll resolve it within 2 business days.' },
   ],
   owners: [
-    { q: 'How do I register my shop?', a: 'Click "Sell on ShopNear" and fill in your shop details. Verification takes 24–48 hours.' },
-    { q: 'What commission does ShopNear charge?', a: 'A transparent 5–10% commission only on successful orders. No monthly fees, no hidden charges.' },
+    { q: 'How do I register my shop?', a: 'Click "Sell on Buyntra" and fill in your shop details. Verification takes 24–48 hours.' },
+    { q: 'What commission does Buyntra charge?', a: 'A transparent 5–10% commission only on successful orders. No monthly fees, no hidden charges.' },
     { q: 'Can I manage multiple shops?', a: 'Yes, one account can manage multiple shop listings through the Owner Dashboard.' },
   ],
 };
@@ -64,7 +63,7 @@ const FAQItem = ({ faq, index }) => {
       transition={{ delay: index * 0.05 }}
       className="bg-white rounded-xl border border-secondary-100 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden"
     >
-      <button onClick={() => setOpen(!open)} className="w-full flex items-center justify-between p-5 text-left group">
+      <button onClick={() => setOpen(!open)} className="w-full flex items-center justify-between p-3.5 sm:p-5 text-left group">
         <h4 className="font-semibold text-secondary-900 group-hover:text-primary-600 transition-colors pr-4">{faq.q}</h4>
         <ChevronDownIcon className={`h-5 w-5 text-secondary-400 flex-shrink-0 transition-transform duration-300 ${open ? 'rotate-180 text-primary-500' : ''}`} />
       </button>
@@ -89,37 +88,39 @@ const Contact = () => {
   const [submitting, setSubmitting] = useState(false);
   const { register, handleSubmit, formState: { errors }, reset } = useForm();
 
-  const onSubmit = async (data) => {
-    try {
-      setSubmitting(true);
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      toast.success("Message sent! We'll get back to you soon.");
-      reset();
-    } catch {
-      toast.error('Failed to send message. Please try again.');
-    } finally {
-      setSubmitting(false);
-    }
+  // There is no contact-form API, so the message is handed to the user's email app
+  // addressed to support. Nothing is reported as "sent" unless it actually is.
+  const onSubmit = (data) => {
+    setSubmitting(true);
+    const subject = encodeURIComponent(`[${data.subject}] Message from ${data.name}`);
+    const body = encodeURIComponent(`${data.message}\n\nName: ${data.name}\nContact: ${data.contact}`);
+    window.location.href = `mailto:support@buyntra.in?subject=${subject}&body=${body}`;
+    toast.success('Opening your email app. Send the email to reach our support team.');
+    reset();
+    setSubmitting(false);
   };
 
   return (
+    <>
+    <StaticPageSeo path="/contact" />
     <div className="min-h-screen overflow-hidden">
-      <Helmet>
-        <title>Contact Us — ShopNear Support</title>
-        <meta name="description" content="Get in touch with the ShopNear support team. We're here to help you with orders, shop registrations, credit accounts, or bookings." />
-      </Helmet>
-      <Helmet>
-        <title>Contact Us — ShopNear Support</title>
-        <meta name="description" content="Get in touch with the ShopNear support team. We're here to help you with orders, shop registrations, credit accounts, or bookings." />
-      </Helmet>
-      <Helmet>
-        <title>Contact Us — ShopNear Support</title>
-        <meta name="description" content="Get in touch with the ShopNear support team. We're here to help you with orders, shop registrations, credit accounts, or bookings." />
-      </Helmet>
+      {/* ══ NAV BACK ══ */}
+      <div className="bg-white border-b border-secondary-100">
+        <div className="container-custom">
+          <div className="flex items-center gap-3 py-3">
+            <Link to="/" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 transition-all">
+              ← Home
+            </Link>
+            <Link to="/shops" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 transition-all">
+              Shops
+            </Link>
+            <Link to="/services" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 hover:text-primary-600 transition-all">
+              Services →
+            </Link>
+          </div>
+        </div>
+      </div>
 
-      {/* ═══════════════════════════════════════════════════════════
-           HERO
-         ═══════════════════════════════════════════════════════════ */}
       <section className="relative min-h-[50vh] flex items-center hero-gradient overflow-hidden">
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-20 left-[10%] w-80 h-80 bg-primary-500/15 rounded-full blur-3xl animate-float" />
@@ -130,7 +131,7 @@ const Contact = () => {
 
         <div className="container-custom relative z-10 text-center py-20">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-            className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-white/90 text-sm font-medium mb-8"
+            className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-white/90 text-sm font-medium mb-5 sm:mb-8"
           >
             <SparklesIcon className="h-4 w-4 text-amber-400" />
             <span>Support</span>
@@ -155,42 +156,19 @@ const Contact = () => {
         <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white to-transparent" />
       </section>
 
-      {/* ═══════════════════════════════════════════════════════════
-           QUICK CONTACT CARDS
-         ═══════════════════════════════════════════════════════════ */}
-      <section className="py-16 bg-white">
+      <section className="py-10 sm:py-16 bg-white">
         <div className="container-custom">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-4xl mx-auto">
+          <div className="grid grid-cols-1 gap-3 sm:gap-6 max-w-sm mx-auto">
             {[
-              {
-                icon: ChatBubbleLeftEllipsisIcon,
-                title: 'WhatsApp Us',
-                desc: 'Fastest way to reach us',
-                action: 'https://wa.me/919876543210',
-                actionLabel: 'Chat on WhatsApp',
-                gradient: 'from-green-400 to-emerald-500',
-                hoverBorder: 'hover:border-emerald-200',
-                hoverShadow: 'hover:shadow-emerald-100',
-              },
               {
                 icon: EnvelopeIcon,
                 title: 'Email Support',
-                desc: 'support@shopnear.com',
-                action: 'mailto:support@shopnear.com',
+                desc: 'support@buyntra.in',
+                action: 'mailto:support@buyntra.in',
                 actionLabel: 'Send an Email',
                 gradient: 'from-primary-400 to-primary-500',
                 hoverBorder: 'hover:border-primary-200',
                 hoverShadow: 'hover:shadow-blue-100',
-              },
-              {
-                icon: PhoneIcon,
-                title: 'Call Us',
-                desc: '+91 98765 43210\nMon–Sat, 9am–6pm',
-                action: 'tel:+919876543210',
-                actionLabel: 'Call Now',
-                gradient: 'from-primary-400 to-pink-500',
-                hoverBorder: 'hover:border-primary-200',
-                hoverShadow: 'hover:shadow-purple-100',
               },
             ].map((card, i) => (
               <Reveal key={i} delay={i * 0.1}>
@@ -231,8 +209,8 @@ const Contact = () => {
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-bold uppercase tracking-wider mb-3">
                   <FaLightbulb size={11} /> Quick Answers
                 </span>
-                <h2 className="text-2xl md:text-3xl font-extrabold text-secondary-900 mb-2">How can we help?</h2>
-                <p className="text-secondary-500 text-sm mb-8">Pick a topic and find your answer instantly.</p>
+                <h2 className="text-2xl md:text-2xl sm:text-3xl font-extrabold text-secondary-900 mb-2">How can we help?</h2>
+                <p className="text-secondary-500 text-sm mb-5 sm:mb-8">Pick a topic and find your answer instantly.</p>
 
                 {/* Tab pills */}
                 <div className="flex flex-wrap gap-2 mb-6">
@@ -278,12 +256,12 @@ const Contact = () => {
 
             {/* Contact Form */}
             <Reveal delay={0.15}>
-              <motion.div className="bg-white rounded-2xl p-8 border border-secondary-100 shadow-sm hover:shadow-lg transition-shadow duration-300">
+              <motion.div className="bg-white rounded-2xl p-3.5 sm:p-5 sm:p-8 border border-secondary-100 shadow-sm hover:shadow-lg transition-shadow duration-300">
                 <span className="inline-flex items-center px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-bold uppercase tracking-wider mb-3">
                   <EnvelopeIcon className="h-3.5 w-3.5 mr-1" /> Get in Touch
                 </span>
                 <h2 className="text-2xl font-extrabold text-secondary-900 mb-1">Send us a message</h2>
-                <p className="text-sm text-secondary-500 mb-8">We respond within 4–8 business hours.</p>
+                <p className="text-sm text-secondary-500 mb-5 sm:mb-8">We respond within 4–8 business hours.</p>
 
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
                   <div className="grid sm:grid-cols-2 gap-4">
@@ -363,31 +341,21 @@ const Contact = () => {
         </div>
       </section>
 
-      {/* ═══════════════════════════════════════════════════════════
-           REMOTE-FIRST TEAM
-         ═══════════════════════════════════════════════════════════ */}
-      <section className="py-16 bg-white">
+      <section className="py-10 sm:py-16 bg-white">
         <div className="container-custom">
           <Reveal>
-            <div className="max-w-3xl mx-auto bg-gradient-to-br from-primary-50 to-primary-50 rounded-2xl p-8 border border-primary-100 text-center">
+            <div className="max-w-3xl mx-auto bg-gradient-to-br from-primary-50 to-primary-50 rounded-2xl p-3.5 sm:p-5 sm:p-8 border border-primary-100 text-center">
               <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-lg text-white">
                 <FaGlobe size={28} />
               </div>
               <h3 className="text-xl font-extrabold text-secondary-900 mb-2">We're a remote-first team</h3>
-              <p className="text-secondary-500 text-sm leading-relaxed mb-6">Our team works across India — Bangalore, Mumbai, Hyderabad. We don't have a single office, but we're always reachable.</p>
-              <div className="flex flex-wrap justify-center gap-3">
-                {['Bangalore', 'Mumbai', 'Hyderabad'].map((city, i) => (
-                  <span key={i} className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-full bg-white border border-secondary-100 text-sm font-medium text-secondary-600 shadow-sm">
-                    <MapPinIcon className="h-3.5 w-3.5 text-primary-500" />
-                    <span>{city}</span>
-                  </span>
-                ))}
-              </div>
+              <p className="text-secondary-500 text-sm leading-relaxed mb-6">Our team works remotely across India. We don't have a single office, but we're always reachable at support@buyntra.in.</p>
             </div>
           </Reveal>
         </div>
       </section>
     </div>
+    </>
   );
 };
 

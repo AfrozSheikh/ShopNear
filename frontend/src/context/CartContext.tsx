@@ -3,14 +3,19 @@
 import React, { createContext, useState, useContext, useEffect, ReactNode } from 'react';
 import toast from 'react-hot-toast';
 import { ORDER_TYPE } from '../utils/constants';
+import { isDemoItem, showDemoNotice } from '../demo/demoNotice';
+import { cartLineId, hasProductOptions, missingOptionLabels, selectionToVariants } from '../utils/productOptions';
 
 export interface CartItem {
+  lineId: string;
   productId: string;
   name: string;
   price: number;
+  mrp?: number;
   quantity: number;
   image?: string;
   unit?: string;
+  variants?: any[];
 }
 
 export interface Cart {
@@ -23,15 +28,17 @@ export interface Cart {
 
 interface CartContextType {
   cart: Cart;
-  addToCart: (product: any, shopId: string, shopName?: string | null, quantity?: number) => void;
+  addToCart: (product: any, shopId: string, shopName?: string | null, quantity?: number, selection?: Record<string, string>) => boolean;
   addListToCart: (shopId: string, shopName: string, selectedItems: Array<{ product: any; quantity: number }>) => boolean;
-  removeFromCart: (productId: string) => void;
-  updateQuantity: (productId: string, quantity: number) => void;
+  removeFromCart: (lineId: string) => void;
+  updateQuantity: (lineId: string, quantity: number) => void;
   clearCart: () => void;
   getCartCount: () => number;
 }
 
 export const CartContext = createContext<CartContextType | undefined>(undefined);
+
+const EMPTY_CART: Cart = { items: [], shopId: null, shopName: null, orderType: ORDER_TYPE.SINGLE, total: 0 };
 
 export const useCart = () => {
   const context = useContext(CartContext);
@@ -41,15 +48,23 @@ export const useCart = () => {
   return context;
 };
 
+// Carts saved before options existed have no lineId; one per product was the rule then.
+const withLineIds = (items: any[] = []): CartItem[] =>
+  items.map((item) => (item.lineId ? item : { ...item, lineId: cartLineId(item.productId, item.variants) }));
+
+const calculateTotal = (items: CartItem[]) =>
+  items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
 export const CartProvider = ({ children }: { children: ReactNode }) => {
   const [cart, setCart] = useState<Cart>(() => {
-    if (typeof window !== 'undefined') {
-      const savedCart = localStorage.getItem('cart');
-      return savedCart
-        ? JSON.parse(savedCart)
-        : { items: [], shopId: null, shopName: null, orderType: ORDER_TYPE.SINGLE, total: 0 };
+    try {
+      const parsed = JSON.parse(localStorage.getItem('cart') as string);
+      // Sample listings can't be ordered; drop any saved before that was enforced.
+      if (!parsed || !Array.isArray(parsed.items) || isDemoItem(parsed.shopId)) return EMPTY_CART;
+      return { ...parsed, items: withLineIds(parsed.items) };
+    } catch {
+      return EMPTY_CART;
     }
-    return { items: [], shopId: null, shopName: null, orderType: ORDER_TYPE.SINGLE, total: 0 };
   });
 
   useEffect(() => {
@@ -58,42 +73,54 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [cart]);
 
-  const calculateTotal = (items: CartItem[]) =>
-    items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  // Returns false when the item can't be added (sample listing, or options not
+  // yet chosen), so callers can skip their success message or redirect.
+  // `selection` is the customer's picks: { size: 'XL', color: 'White' }.
+  const addToCart = (product: any, shopId: string, shopName: string | null = null, quantity = 1, selection: Record<string, string> = {}) => {
+    if (isDemoItem(product) || isDemoItem(shopId)) {
+      showDemoNotice();
+      return false;
+    }
 
-  const addToCart = (product: any, shopId: string, shopName: string | null = null, quantity = 1) => {
-    setCart(prev => {
-      // Prevent mixing shops or mixing list/single orders
-      if (prev.shopId && prev.shopId !== shopId) {
-        toast.error('Cannot add items from different shops. Clear cart first.');
-        return prev;
-      }
-      if (prev.orderType === ORDER_TYPE.LIST) {
-        toast.error('Your cart has a list order. Clear it first to add individual items.');
-        return prev;
-      }
+    const missing = missingOptionLabels(product, selection);
+    if (missing.length) {
+      toast.error(`Please choose ${missing.join(', ')} first`);
+      return false;
+    }
 
-      const existingItem = prev.items.find(item => item.productId === product._id);
+    if (cart.shopId && cart.shopId !== shopId) {
+      toast.error('Cannot add items from different shops. Clear cart first.');
+      return false;
+    }
+    if (cart.orderType === ORDER_TYPE.LIST) {
+      toast.error('Your cart has a list order. Clear it first to add individual items.');
+      return false;
+    }
+
+    const variants = selectionToVariants(product, selection);
+    const lineId = cartLineId(product._id, variants);
+    const existingItem = cart.items.find((item) => item.lineId === lineId);
+
+    setCart((prev) => {
       if (existingItem) {
-        const updatedItems = prev.items.map(item =>
-          item.productId === product._id
-            ? { ...item, quantity: item.quantity + quantity }
-            : item
+        const updatedItems = prev.items.map((item) =>
+          item.lineId === lineId ? { ...item, quantity: item.quantity + quantity } : item
         );
-        toast.success('Cart updated!');
         return { ...prev, items: updatedItems, total: calculateTotal(updatedItems) };
       }
 
       const newItem: CartItem = {
+        lineId,
         productId: product._id,
         name: product.name,
         price: product.price,
+        mrp: product.mrp,
         quantity,
         image: product.images?.[0]?.url,
         unit: product.unit,
+        variants,
       };
       const newItems = [...prev.items, newItem];
-      toast.success('Added to cart!');
       return {
         items: newItems,
         shopId,
@@ -102,21 +129,43 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
         total: calculateTotal(newItems),
       };
     });
+
+    toast.success(existingItem ? 'Cart updated!' : 'Added to cart!');
+    return true;
   };
 
+  /**
+   * addListToCart – replaces cart with a complete list-order selection.
+   * selectedItems = [{ product, quantity }]
+   */
   const addListToCart = (shopId: string, shopName: string, selectedItems: Array<{ product: any; quantity: number }>) => {
+    if (isDemoItem(shopId)) {
+      showDemoNotice();
+      return false;
+    }
     if (!selectedItems || selectedItems.length === 0) {
       toast.error('Please select at least one item');
       return false;
     }
 
+    // A list order has nowhere to pick sizes or colours, so those items must be
+    // added from their product page instead.
+    const needingOptions = selectedItems.filter(({ product }) => hasProductOptions(product));
+    if (needingOptions.length) {
+      toast.error(`${needingOptions.map(({ product }) => product.name).join(', ')} need options chosen — add from the product page`);
+      return false;
+    }
+
     const items: CartItem[] = selectedItems.map(({ product, quantity }) => ({
+      lineId: cartLineId(product._id),
       productId: product._id,
       name: product.name,
       price: product.price,
+      mrp: product.mrp,
       quantity,
       image: product.images?.[0]?.url,
       unit: product.unit,
+      variants: [],
     }));
 
     const total = calculateTotal(items);
@@ -133,32 +182,29 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     return true;
   };
 
-  const removeFromCart = (productId: string) => {
-    setCart(prev => {
-      const newItems = prev.items.filter(item => item.productId !== productId);
+  const removeFromCart = (lineId: string) => {
+    setCart((prev) => {
+      const newItems = prev.items.filter((item) => item.lineId !== lineId);
       if (newItems.length === 0) {
-        return { items: [], shopId: null, shopName: null, orderType: ORDER_TYPE.SINGLE, total: 0 };
+        return EMPTY_CART;
       }
       return { ...prev, items: newItems, total: calculateTotal(newItems) };
     });
     toast.success('Item removed from cart');
   };
 
-  const updateQuantity = (productId: string, quantity: number) => {
-    if (quantity < 1) {
-      removeFromCart(productId);
-      return;
-    }
-    setCart(prev => {
-      const updatedItems = prev.items.map(item =>
-        item.productId === productId ? { ...item, quantity } : item
+  const updateQuantity = (lineId: string, quantity: number) => {
+    if (quantity < 1) { removeFromCart(lineId); return; }
+    setCart((prev) => {
+      const updatedItems = prev.items.map((item) =>
+        item.lineId === lineId ? { ...item, quantity } : item
       );
       return { ...prev, items: updatedItems, total: calculateTotal(updatedItems) };
     });
   };
 
   const clearCart = () => {
-    setCart({ items: [], shopId: null, shopName: null, orderType: ORDER_TYPE.SINGLE, total: 0 });
+    setCart(EMPTY_CART);
     toast.success('Cart cleared');
   };
 

@@ -89,6 +89,42 @@ const shopInventorySchema = new mongoose.Schema(
       default: true,
       index: true,
     },
+    // Shop-authored specification overrides. Each entry wins over the master
+    // product / variant attribute carrying the same normalized label, so an
+    // owner can correct or extend what the admin catalog says about the item
+    // they actually stock.
+    specifications: [
+      {
+        _id: false,
+        key: {
+          type: String,
+          required: true,
+          trim: true,
+        },
+        label: {
+          type: String,
+          required: true,
+          trim: true,
+          maxlength: [60, 'Specification label cannot exceed 60 characters'],
+        },
+        value: {
+          type: String,
+          required: true,
+          trim: true,
+          maxlength: [200, 'Specification value cannot exceed 200 characters'],
+        },
+      },
+    ],
+    // Choices the customer picks when ordering this listing ("Size: S / M / L").
+    // Normalized by utils/productOptions.js and projected onto Product.options.
+    options: [
+      {
+        _id: false,
+        key: { type: String, required: true, trim: true },
+        label: { type: String, required: true, trim: true, maxlength: 40 },
+        values: [{ type: String, trim: true, maxlength: 60 }],
+      },
+    ],
     merchandising: {
       featuredRank: Number,
       shelfLabel: String,
@@ -118,14 +154,19 @@ shopInventorySchema.index(
   { shopId: 1, masterProductId: 1 },
   {
     unique: true,
-    partialFilterExpression: { productVariantId: { $exists: false } },
+    // MongoDB rejects $exists:false in a partial index ("Expression not supported
+    // in partial index: $not"), so this index never built. Equality against null
+    // is supported and matches both a missing field and an explicit null — the
+    // two ways a variant-less stock row is written.
+    partialFilterExpression: { productVariantId: null },
   }
 );
 shopInventorySchema.index(
   { shopId: 1, masterProductId: 1, productVariantId: 1 },
   {
     unique: true,
-    partialFilterExpression: { productVariantId: { $exists: true } },
+    // $type keeps explicit nulls out of this index; they belong to the one above.
+    partialFilterExpression: { productVariantId: { $type: 'objectId' } },
   }
 );
 shopInventorySchema.index({ shopId: 1, isActive: 1, availabilityStatus: 1 });

@@ -6,6 +6,7 @@ import toast from 'react-hot-toast';
 import {
   ArrowDownTrayIcon,
   BanknotesIcon,
+  ClockIcon,
   CreditCardIcon,
   EyeIcon,
   ShoppingBagIcon,
@@ -16,6 +17,16 @@ import { paymentsApi } from '../../api/payments';
 import { downloadBlob, formatCurrency, formatRelativeTime, getFilenameFromDisposition, parseError } from '../../utils/helpers';
 import { FULFILLMENT_TYPE, ORDER_STATUS, ORDER_STATUS_COLORS, PAYMENT_STATUS_COLORS } from '../../utils/constants';
 import { getOrderStatusLabel, getPaymentMethodLabel, getPaymentStatusLabel } from '../../utils/orderLedger';
+import { variantsToSelection } from '../../utils/productOptions';
+import { resolveImageUrl } from '../../utils/imageUrl';
+import ItemVariants from '../../components/order/ItemVariants';
+import OrderItemDetails from '../../components/order/OrderItemDetails';
+import { getExpectedDeliveryText, getStatusMessage, hasOpenDelivery } from '../../utils/orderProgress';
+import { useCustomerOrderUpdates } from '../../hooks/useCustomerOrderUpdates';
+import SmartImage from '../../components/ui/SmartImage';
+
+// Cards list this many lines; the details page shows every one.
+const VISIBLE_ITEMS = 5;
 
 const summaryCards = [
   { key: 'totalAmount', label: 'Total Purchased', tone: 'text-secondary-900 bg-white' },
@@ -41,9 +52,12 @@ const MyOrders = () => {
     fetchOrders();
   }, [activeTab]);
 
-  const fetchOrders = async () => {
+  // Any order update from a shop refreshes the list in place.
+  useCustomerOrderUpdates(() => fetchOrders({ silent: true }));
+
+  const fetchOrders = async ({ silent = false } = {}) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       const params = { page: 1, limit: 50 };
 
       if (activeTab === 'cancelled') {
@@ -70,9 +84,9 @@ const MyOrders = () => {
         openOrdersCount: 0,
       });
     } catch (error) {
-      toast.error(parseError(error) || 'Failed to load orders');
+      if (!silent) toast.error(parseError(error) || 'Failed to load orders');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
@@ -96,6 +110,7 @@ const MyOrders = () => {
         items: order.items.map((item) => ({
           productId: typeof item.product === 'object' ? item.product._id : item.product,
           quantity: item.quantity,
+          ...(item.variants?.length ? { variants: variantsToSelection(item.variants) } : {}),
         })),
         paymentMethod: order.paymentMethod,
         fulfillmentType: order.fulfillmentType,
@@ -129,9 +144,23 @@ const MyOrders = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-secondary-50 py-12">
-        <div className="container-custom max-w-5xl">
-          <div className="animate-pulse space-y-6">
+      <div className="min-h-screen bg-secondary-50">
+        {/* ══ NAV BACK ══ */}
+        <div className="bg-white border-b border-secondary-100">
+          <div className="container-custom">
+            <div className="flex items-center gap-3 py-3">
+              <Link to="/" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 transition-all">
+                ← Home
+              </Link>
+              <Link to="/products" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 hover:text-primary-600 transition-all">
+                Products →
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        <div className="container-custom py-8 sm:py-12 max-w-5xl">
+          <div className="animate-pulse space-y-4 sm:space-y-6">
             <div className="h-8 w-48 rounded bg-secondary-200" />
             <div className="grid gap-4 md:grid-cols-4">
               {[1, 2, 3, 4].map((card) => (
@@ -148,14 +177,23 @@ const MyOrders = () => {
   }
 
   return (
-    <div className="min-h-screen bg-secondary-50 py-12">
-      <div className="container-custom max-w-5xl space-y-8">
-        <div>
-          <h1 className="text-3xl font-bold text-secondary-900">My Purchase Records</h1>
-          <p className="mt-2 text-secondary-600">
-            Track what you have bought, how much you have paid, and what is still pending.
-          </p>
+    <div className="min-h-screen bg-secondary-50">
+      {/* ══ NAV BACK ══ */}
+      <div className="bg-white border-b border-secondary-100">
+        <div className="container-custom">
+          <div className="flex items-center gap-3 py-3">
+            <Link to="/" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 transition-all">
+              ← Home
+            </Link>
+            <Link to="/products" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 hover:text-primary-600 transition-all">
+              Products →
+            </Link>
+          </div>
         </div>
+      </div>
+
+      <div className="container-custom py-8 sm:py-12 max-w-5xl space-y-5 sm:space-y-8">
+        <h1 className="text-xl font-bold text-secondary-900 sm:text-2xl">My Orders</h1>
 
         <div className="grid gap-4 md:grid-cols-4">
           {summaryCards.map((card) => (
@@ -163,7 +201,7 @@ const MyOrders = () => {
               key={card.key}
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              className={`rounded-2xl border border-secondary-200 p-5 shadow-sm ${card.tone}`}
+              className={`rounded-2xl border border-secondary-200 p-3.5 sm:p-5 shadow-sm ${card.tone}`}
             >
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-secondary-500">{card.label}</p>
               <p className="mt-3 text-2xl font-black">
@@ -199,7 +237,7 @@ const MyOrders = () => {
         </div>
 
         {orders.length === 0 ? (
-          <div className="rounded-3xl border border-secondary-200 bg-white px-8 py-16 text-center shadow-sm">
+          <div className="rounded-2xl border border-secondary-200 bg-white px-8 py-10 sm:py-16 text-center shadow-sm">
             <ShoppingBagIcon className="mx-auto h-14 w-14 text-secondary-300" />
             <h2 className="mt-5 text-xl font-bold text-secondary-900">No records found</h2>
             <p className="mt-2 text-secondary-500">
@@ -222,7 +260,7 @@ const MyOrders = () => {
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.04 }}
-                  className="rounded-3xl border border-secondary-200 bg-white shadow-sm"
+                  className="rounded-2xl border border-secondary-200 bg-white shadow-sm"
                 >
                   <div className="flex flex-col gap-4 border-b border-secondary-100 px-5 py-5 md:flex-row md:items-start md:justify-between">
                     <div className="space-y-3">
@@ -265,17 +303,57 @@ const MyOrders = () => {
                   </div>
 
                   <div className="space-y-3 border-b border-secondary-100 px-5 py-4">
-                    {order.items.slice(0, 3).map((item) => (
-                      <div key={`${order._id}-${item.product}`} className="flex items-center justify-between text-sm">
-                        <span className="text-secondary-700">
-                          {item.quantity} x {item.name}
-                        </span>
-                        <span className="font-semibold text-secondary-900">{formatCurrency(item.totalPrice)}</span>
-                      </div>
-                    ))}
-                    {order.items.length > 3 && (
-                      <p className="text-xs font-medium text-secondary-500">+{order.items.length - 3} more items</p>
+                    {order.items.length > 1 && (
+                      <p className="text-xs font-bold uppercase tracking-[0.14em] text-secondary-500">{order.items.length} Items</p>
                     )}
+                    <ol className="space-y-3">
+                      {order.items.slice(0, VISIBLE_ITEMS).map((item, itemIndex) => (
+                        <li key={`${order._id}-${itemIndex}`} className="flex items-start gap-3 text-sm">
+                          <SmartImage
+                            src={resolveImageUrl(item.image)}
+                            alt={item.name}
+                            className="h-12 w-12 shrink-0 rounded-lg border border-secondary-100"
+                            backdrop={false}
+                          />
+                          <div className="min-w-0 flex-1">
+                            <p className="font-semibold text-secondary-900">
+                              {order.items.length > 1 && `${itemIndex + 1}. `}{item.name}
+                            </p>
+                            <OrderItemDetails item={item} className="mt-0.5" />
+                            <ItemVariants variants={item.variants} layout="rows" className="mt-1" />
+                            <p className="mt-1 text-secondary-500">Qty: {item.quantity} × {formatCurrency(item.price)}</p>
+                          </div>
+                          <span className="shrink-0 font-semibold text-secondary-900">{formatCurrency(item.totalPrice)}</span>
+                        </li>
+                      ))}
+                    </ol>
+                    {order.items.length > VISIBLE_ITEMS && (
+                      <p className="text-xs font-medium text-secondary-500">
+                        +{order.items.length - VISIBLE_ITEMS} more items — view the order for all of them
+                      </p>
+                    )}
+
+                    <div className="grid gap-2 pt-1 sm:grid-cols-2">
+                      <div className="rounded-xl bg-secondary-50 px-3 py-2">
+                        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-secondary-500">Status</p>
+                        <p className={`mt-0.5 text-sm font-bold ${[ORDER_STATUS.CANCELLED, ORDER_STATUS.REJECTED].includes(order.status) ? 'text-red-700' : 'text-secondary-900'}`}>
+                          {getStatusMessage(order)}
+                        </p>
+                      </div>
+                      {hasOpenDelivery(order) && (
+                        <div className="flex items-start gap-2 rounded-xl bg-primary-50 px-3 py-2">
+                          <ClockIcon className="mt-0.5 h-4 w-4 shrink-0 text-primary-600" />
+                          <div>
+                            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-primary-700">
+                              {isPickup ? 'Ready for pickup by' : 'Expected Delivery'}
+                            </p>
+                            <p className={`mt-0.5 text-sm ${order.deliveryDetails?.estimatedTime ? 'font-bold text-secondary-900' : 'text-secondary-600'}`}>
+                              {getExpectedDeliveryText(order)}
+                            </p>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   </div>
 
                   <div className="flex flex-col gap-4 px-5 py-4 md:flex-row md:items-center md:justify-between">
@@ -325,7 +403,7 @@ const MyOrders = () => {
                         className="inline-flex items-center gap-2 rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white"
                       >
                         <EyeIcon className="h-4 w-4" />
-                        View Record
+                        View Order Details
                       </Link>
                     </div>
                   </div>

@@ -56,9 +56,14 @@ import AdminDashboard from './spa-pages/admin/Dashboard';
 import Reports from './spa-pages/admin/Reports';
 import UsersList from './spa-pages/admin/UsersList';
 import ShopsVerification from './spa-pages/admin/ShopsVerification';
+import ServicesVerification from './spa-pages/admin/ServicesVerification';
 import AuditLogs from './spa-pages/admin/AuditLogs';
 import SystemHealth from './spa-pages/admin/SystemHealth';
 import CatalogControlCenter from './spa-pages/admin/catalog/CatalogControlCenter';
+import CategoriesManagement from './spa-pages/admin/CategoriesManagement';
+import AdminAllOrders from './spa-pages/admin/AdminAllOrders';
+import AdminShopDetail from './spa-pages/admin/AdminShopDetail';
+import AdminShopsList from './spa-pages/admin/AdminShopsList';
 
 // Route categories for organization
 export const publicRoutes = [
@@ -118,8 +123,13 @@ export const adminRoutes = [
   { path: '/admin/dashboard', component: AdminDashboard, name: 'Admin Dashboard' },
   { path: '/admin/catalog', component: CatalogControlCenter, name: 'Catalog Control Center' },
   { path: '/admin/analytics', component: Reports, name: 'Analytics' },
+  { path: '/admin/orders', component: AdminAllOrders, name: 'All Orders' },
   { path: '/admin/users', component: UsersList, name: 'User Management' },
+  { path: '/admin/shops', component: AdminShopsList, name: 'All Shops' },
+  { path: '/admin/shops/:shopId', component: AdminShopDetail, name: 'Shop Detail' },
   { path: '/admin/shops-verification', component: ShopsVerification, name: 'Shop Verification' },
+  { path: '/admin/services-verification', component: ServicesVerification, name: 'Service Verification' },
+  { path: '/admin/categories', component: CategoriesManagement, name: 'Service Categories' },
   { path: '/admin/audit-logs', component: AuditLogs, name: 'Audit Logs' },
   { path: '/admin/system-health', component: SystemHealth, name: 'System Health' },
 ];

@@ -19,11 +19,19 @@ import { useAuth } from '../../context/AuthContext';
 import { downloadBlob, formatCurrency, formatDate, getFilenameFromDisposition, parseError } from '../../utils/helpers';
 import { FULFILLMENT_TYPE, ORDER_STATUS, ORDER_STATUS_COLORS, PAYMENT_STATUS_COLORS } from '../../utils/constants';
 import { getOrderStatusLabel, getPaymentMethodLabel, getPaymentStatusLabel } from '../../utils/orderLedger';
+import DeliveryDestination from '../../components/order/DeliveryDestination';
+import DeliveryEstimate from '../../components/order/DeliveryEstimate';
+import DeliveryEstimateEditor from '../../components/order/DeliveryEstimateEditor';
+import ItemVariants from '../../components/order/ItemVariants';
+import OrderStatusTracker from '../../components/order/OrderStatusTracker';
+import { useCustomerOrderUpdates } from '../../hooks/useCustomerOrderUpdates';
+import { variantsToSelection } from '../../utils/productOptions';
+import SmartImage from '../../components/ui/SmartImage';
 
 const API_BASE = (process.env.NEXT_PUBLIC_VITE_API_URL || process.env.VITE_API_URL || "https://shopnear-bd.kodeneurons.in/api/v1")?.replace('/api/v1', '') || 'http://localhost:3000';
 
 const PLACEHOLDER_IMAGE = 'data:image/svg+xml,' + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" fill="%23e2e8f0"><rect width="800" height="600"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="32" fill="%2394a3b8">No Image</text></svg>'
+  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" fill="#e2e8f0"><rect width="800" height="600"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="32" fill="#94a3b8">No Image</text></svg>'
 );
 
 const getImageUrl = (url) => {
@@ -32,6 +40,15 @@ const getImageUrl = (url) => {
   if (url.startsWith('http')) return url;
   return `${API_BASE}${url.startsWith('/') ? '' : '/'}${url}`;
 };
+
+// Statuses in which the shop can still quote or revise the expected time.
+const ESTIMATE_STATUSES = [
+  ORDER_STATUS.ACCEPTED,
+  ORDER_STATUS.PREPARING,
+  ORDER_STATUS.READY_FOR_PICKUP,
+  ORDER_STATUS.OUT_FOR_DELIVERY,
+];
+
 
 const OrderDetails = () => {
   const { id } = useParams();
@@ -46,18 +63,23 @@ const OrderDetails = () => {
     fetchOrder();
   }, [id]);
 
-  const fetchOrder = async () => {
+  // `silent` refreshes in place (no skeleton, no redirect) when the shop updates the order.
+  const fetchOrder = async ({ silent = false } = {}) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       const response = await ordersApi.getOrderById(id);
       setOrder(response.data.order);
     } catch (error) {
+      if (silent) return;
       toast.error(parseError(error) || 'Failed to load order');
       navigate(-1);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
+
+  // Status or delivery-time changes by the shop reach this page via the polled notification feed.
+  useCustomerOrderUpdates(() => fetchOrder({ silent: true }), id);
 
   const handleCancel = async () => {
     const reason = window.prompt('Why do you want to cancel this order?');
@@ -82,6 +104,7 @@ const OrderDetails = () => {
         items: order.items.map((item) => ({
           productId: typeof item.product === 'object' ? item.product._id : item.product,
           quantity: item.quantity,
+          ...(item.variants?.length ? { variants: variantsToSelection(item.variants) } : {}),
         })),
         paymentMethod: order.paymentMethod,
         fulfillmentType: order.fulfillmentType,
@@ -128,14 +151,14 @@ const OrderDetails = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-secondary-50 py-12">
+      <div className="min-h-screen bg-secondary-50 py-8 sm:py-12">
         <div className="container-custom max-w-5xl">
-          <div className="animate-pulse space-y-6">
+          <div className="animate-pulse space-y-4 sm:space-y-6">
             <div className="h-8 w-40 rounded bg-secondary-200" />
-            <div className="h-44 rounded-3xl bg-secondary-200" />
-            <div className="grid gap-6 lg:grid-cols-[1.3fr,0.9fr]">
-              <div className="h-96 rounded-3xl bg-secondary-200" />
-              <div className="h-96 rounded-3xl bg-secondary-200" />
+            <div className="h-44 rounded-2xl bg-secondary-200" />
+            <div className="grid gap-3 sm:gap-6 lg:grid-cols-[1.3fr,0.9fr]">
+              <div className="h-96 rounded-2xl bg-secondary-200" />
+              <div className="h-96 rounded-2xl bg-secondary-200" />
             </div>
           </div>
         </div>
@@ -151,10 +174,38 @@ const OrderDetails = () => {
   const canCancel = isCustomer && [ORDER_STATUS.REQUESTED, ORDER_STATUS.ACCEPTED, ORDER_STATUS.PREPARING].includes(order.status);
   const canDownloadInvoice = order.paymentStatus === 'success' || Boolean(order.invoice?.url);
   const isPickup = order.fulfillmentType === FULFILLMENT_TYPE.PICKUP;
+  const canSetEstimate = !isCustomer && ESTIMATE_STATUSES.includes(order.status);
+  // The estimate endpoint returns the bare order; keep the populated fields we already have.
+  const handleEstimateUpdated = (updated) => {
+    if (updated?.deliveryDetails) {
+      setOrder((current) => ({ ...current, deliveryDetails: updated.deliveryDetails }));
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-secondary-50 py-12">
-      <div className="container-custom max-w-6xl space-y-6">
+    <>
+    {/* ═══════════════════════════════════════════════════════════
+        MOBILE ORDER TRACKING — timeline view
+        ═══════════════════════════════════════════════════════════ */}
+    <MobileOrderTracking
+      order={order}
+      navigate={navigate}
+      handleShare={handleShare}
+      handleReorder={handleReorder}
+      handleCancel={handleCancel}
+      handleDownloadInvoice={handleDownloadInvoice}
+      canCancel={canCancel}
+      canDownloadInvoice={canDownloadInvoice}
+      isCustomer={isCustomer}
+      isPickup={isPickup}
+      cancelling={cancelling}
+      downloadingInvoice={downloadingInvoice}
+      canSetEstimate={canSetEstimate}
+      onEstimateUpdated={handleEstimateUpdated}
+    />
+
+    <div className="hidden md:block min-h-screen bg-secondary-50 py-8 sm:py-12">
+      <div className="container-custom max-w-6xl space-y-4 sm:space-y-6">
         <button
           type="button"
           onClick={() => navigate(-1)}
@@ -167,7 +218,7 @@ const OrderDetails = () => {
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          className="overflow-hidden rounded-3xl border border-secondary-200 bg-white shadow-sm"
+          className="overflow-hidden rounded-2xl border border-secondary-200 bg-white shadow-sm"
         >
           <div className="bg-primary-700 px-6 py-6 text-white">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
@@ -254,38 +305,45 @@ const OrderDetails = () => {
           </div>
         </motion.div>
 
-        <div className="grid gap-6 lg:grid-cols-[1.35fr,0.95fr]">
-          <div className="space-y-6">
+        {isCustomer && <DeliveryEstimate order={order} />}
+        {canSetEstimate && (
+          <DeliveryEstimateEditor order={order} shopId={order.shop._id} onUpdated={handleEstimateUpdated} />
+        )}
+
+        <div className="grid gap-3 sm:gap-6 lg:grid-cols-[1.35fr,0.95fr]">
+          <div className="space-y-4 sm:space-y-6">
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.05 }}
-              className="rounded-3xl border border-secondary-200 bg-white p-6 shadow-sm"
+              className="rounded-2xl border border-secondary-200 bg-white p-4 sm:p-6 shadow-sm"
             >
               <h2 className="text-xl font-bold text-secondary-900">Items Purchased</h2>
               <div className="mt-5 space-y-4">
-                {order.items.map((item) => {
+                {order.items.map((item, index) => {
                   const productId = typeof item.product === 'object' ? item.product._id : item.product;
-                  const productImage = typeof item.product === 'object' ? item.product.images?.[0]?.url : null;
 
                   return (
-                    <div key={`${order._id}-${productId}`} className="flex items-center justify-between gap-4 rounded-2xl border border-secondary-100 px-4 py-4">
-                      <div className="flex items-center gap-4">
-                        <img
-                          src={getImageUrl(productImage)}
+                    <div key={`${order._id}-${index}`} className="flex items-start justify-between gap-4 rounded-2xl border border-secondary-100 px-4 py-4">
+                      <div className="flex min-w-0 items-start gap-4">
+                        <SmartImage
+                          src={getImageUrl(getItemImage(item))}
                           alt={item.name}
-                          className="h-14 w-14 rounded-xl object-cover"
+                          className="h-16 w-16 shrink-0 rounded-xl"
+                          backdrop={false}
                         />
-                        <div>
+                        <div className="min-w-0 space-y-1.5">
                           <Link to={`/products/${productId}`} className="font-semibold text-secondary-900 hover:text-primary-600">
                             {item.name}
                           </Link>
+                          <OrderItemDetails item={item} />
+                          <ItemVariants variants={item.variants} layout="rows" />
                           <p className="text-sm text-secondary-500">
-                            {item.quantity} x {formatCurrency(item.price)}{item.unit ? ` / ${item.unit}` : ''}
+                            Qty {item.quantity} × {formatCurrency(item.price)}{item.unit ? ` / ${item.unit}` : ''}
                           </p>
                         </div>
                       </div>
-                      <p className="text-base font-bold text-secondary-900">{formatCurrency(item.totalPrice)}</p>
+                      <p className="shrink-0 text-base font-bold text-secondary-900">{formatCurrency(item.totalPrice)}</p>
                     </div>
                   );
                 })}
@@ -296,7 +354,7 @@ const OrderDetails = () => {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
-              className="rounded-3xl border border-secondary-200 bg-white p-6 shadow-sm"
+              className="rounded-2xl border border-secondary-200 bg-white p-4 sm:p-6 shadow-sm"
             >
               <h2 className="text-xl font-bold text-secondary-900">Payment Record</h2>
               <div className="mt-5 grid gap-4 md:grid-cols-2">
@@ -352,12 +410,12 @@ const OrderDetails = () => {
             </motion.div>
           </div>
 
-          <div className="space-y-6">
+          <div className="space-y-4 sm:space-y-6">
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.15 }}
-              className="rounded-3xl border border-secondary-200 bg-white p-6 shadow-sm"
+              className="rounded-2xl border border-secondary-200 bg-white p-4 sm:p-6 shadow-sm"
             >
               <h2 className="flex items-center gap-2 text-xl font-bold text-secondary-900">
                 <BuildingStorefrontIcon className="h-5 w-5 text-primary-600" />
@@ -365,10 +423,11 @@ const OrderDetails = () => {
               </h2>
 
               <div className="mt-5 flex items-start gap-4">
-                <img
+                <SmartImage
                   src={getImageUrl(order.shop.images?.[0]?.url)}
                   alt={order.shop.name}
-                  className="h-16 w-16 rounded-2xl object-cover"
+                  className="h-16 w-16 rounded-2xl"
+                  backdrop={false}
                 />
                 <div>
                   <Link to={`/shops/${order.shop._id}`} className="text-lg font-bold text-secondary-900 hover:text-primary-600">
@@ -406,7 +465,7 @@ const OrderDetails = () => {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
-              className="rounded-3xl border border-secondary-200 bg-white p-6 shadow-sm"
+              className="rounded-2xl border border-secondary-200 bg-white p-4 sm:p-6 shadow-sm"
             >
               <h2 className="flex items-center gap-2 text-xl font-bold text-secondary-900">
                 {isPickup ? (
@@ -417,27 +476,14 @@ const OrderDetails = () => {
                 {isPickup ? 'Pickup Details' : 'Delivery Details'}
               </h2>
 
-              {isPickup ? (
+              {isPickup && isCustomer ? (
                 <div className="mt-5 rounded-2xl bg-primary-50 px-4 py-4 text-sm text-primary-800">
                   <p className="font-semibold">Pickup from the shop</p>
                   <p className="mt-2">{order.shop.address?.fullAddress}</p>
                 </div>
               ) : (
-                <div className="mt-5 space-y-4 text-sm text-secondary-600">
-                  <div className="rounded-2xl bg-secondary-50 px-4 py-4">
-                    <p className="font-semibold text-secondary-900">Address</p>
-                    <p className="mt-2">{order.deliveryDetails?.address?.fullAddress || order.deliveryDetails?.address?.street || 'Not provided'}</p>
-                  </div>
-                  <div className="rounded-2xl bg-secondary-50 px-4 py-4">
-                    <p className="font-semibold text-secondary-900">Contact</p>
-                    <p className="mt-2">{order.deliveryDetails?.contactNumber || 'Not provided'}</p>
-                  </div>
-                  {order.deliveryDetails?.instructions && (
-                    <div className="rounded-2xl bg-secondary-50 px-4 py-4">
-                      <p className="font-semibold text-secondary-900">Instructions</p>
-                      <p className="mt-2">{order.deliveryDetails.instructions}</p>
-                    </div>
-                  )}
+                <div className="mt-5 rounded-2xl bg-secondary-50 px-4 py-4">
+                  <DeliveryDestination order={order} showCustomer={!isCustomer} />
                 </div>
               )}
             </motion.div>
@@ -446,30 +492,15 @@ const OrderDetails = () => {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.25 }}
-              className="rounded-3xl border border-secondary-200 bg-white p-6 shadow-sm"
+              className="rounded-2xl border border-secondary-200 bg-white p-4 sm:p-6 shadow-sm"
             >
               <h2 className="flex items-center gap-2 text-xl font-bold text-secondary-900">
                 <TruckIcon className="h-5 w-5 text-primary-600" />
-                Order Timeline
+                Order Status
               </h2>
 
-              <div className="mt-5 space-y-4">
-                {order.statusHistory?.map((entry, index) => (
-                  <div key={`${entry.status}-${index}`} className="flex gap-3">
-                    <div className="mt-1 h-3 w-3 rounded-full bg-primary-600" />
-                    <div>
-                      <p className="font-semibold text-secondary-900">{getOrderStatusLabel(entry.status)}</p>
-                      <p className="text-sm text-secondary-500">{formatDate(entry.updatedAt, 'dd MMM yyyy, hh:mm a')}</p>
-                      {entry.reason && <p className="mt-1 text-sm text-secondary-600">{entry.reason}</p>}
-                    </div>
-                  </div>
-                ))}
-
-                {(!order.statusHistory || order.statusHistory.length === 0) && (
-                  <div className="rounded-2xl border border-dashed border-secondary-200 px-4 py-8 text-center text-sm text-secondary-500">
-                    Timeline updates will appear here.
-                  </div>
-                )}
+              <div className="mt-4">
+                <OrderStatusTracker order={order} />
               </div>
             </motion.div>
 
@@ -477,7 +508,7 @@ const OrderDetails = () => {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
-              className="rounded-3xl border border-secondary-200 bg-white p-6 shadow-sm"
+              className="rounded-2xl border border-secondary-200 bg-white p-4 sm:p-6 shadow-sm"
             >
               <h2 className="flex items-center gap-2 text-xl font-bold text-secondary-900">
                 <CreditCardIcon className="h-5 w-5 text-primary-600" />
@@ -507,6 +538,218 @@ const OrderDetails = () => {
             </motion.div>
           </div>
         </div>
+      </div>
+    </div>
+    </>
+  );
+};
+
+/* ════════════════════════════════════════════════════════════════
+   MOBILE ORDER TRACKING — clean timeline layout
+   ════════════════════════════════════════════════════════════════ */
+const MobileOrderTracking = ({
+  order,
+  navigate,
+  handleShare,
+  handleReorder,
+  handleCancel,
+  handleDownloadInvoice,
+  canCancel,
+  canDownloadInvoice,
+  isCustomer,
+  isPickup,
+  cancelling,
+  downloadingInvoice,
+  canSetEstimate,
+  onEstimateUpdated,
+}) => {
+  const isDelivered = order.status === ORDER_STATUS.COMPLETED;
+
+  return (
+    <div className="md:hidden bg-secondary-50 min-h-screen pb-6">
+      {/* Header */}
+      <div className="bg-white sticky top-0 z-30 border-b border-secondary-100">
+        <div className="flex items-center px-3 py-3">
+          <button onClick={() => navigate(-1)} className="p-1.5 rounded-full hover:bg-secondary-100">
+            <ChevronLeftIcon className="h-6 w-6 text-secondary-800" />
+          </button>
+          <h1 className="flex-1 text-center text-base font-bold text-secondary-900">Order Tracking</h1>
+          <button onClick={handleShare} className="p-2 rounded-full hover:bg-secondary-100">
+            <ShareIcon className="h-5 w-5 text-secondary-700" />
+          </button>
+        </div>
+      </div>
+
+      {/* Order ID card */}
+      <div className="px-4 pt-4">
+        <p className="text-sm font-extrabold text-secondary-900">Order ID: {order.orderNumber}</p>
+        <p className="text-xs text-secondary-500 mt-0.5">
+          Placed on {formatDate(order.createdAt, 'dd MMM yyyy, hh:mm a')}
+        </p>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${ORDER_STATUS_COLORS[order.status] || 'bg-secondary-100 text-secondary-700'}`}>
+            {getOrderStatusLabel(order.status)}
+          </span>
+          <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${PAYMENT_STATUS_COLORS[order.paymentStatus] || 'bg-secondary-100 text-secondary-700'}`}>
+            Payment: {getPaymentStatusLabel(order.paymentStatus)}
+          </span>
+        </div>
+      </div>
+
+      {/* Items with their chosen specialities */}
+      <div className="mx-4 mt-4 bg-white rounded-2xl border border-secondary-100 p-4">
+        <p className="text-sm font-extrabold text-secondary-900">Items ({order.items?.length || 0})</p>
+        <ul className="mt-3 divide-y divide-secondary-100">
+          {order.items?.map((item, index) => (
+            <li key={`${order._id}-m-${index}`} className="flex gap-3 py-3 first:pt-0 last:pb-0">
+              <SmartImage
+                src={getImageUrl(getItemImage(item))}
+                alt={item.name}
+                className="h-14 w-14 shrink-0 rounded-xl"
+                backdrop={false}
+              />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-bold text-secondary-900 line-clamp-2">{item.name}</p>
+                <OrderItemDetails item={item} className="mt-0.5" />
+                <ItemVariants variants={item.variants} className="mt-1" />
+                <p className="mt-1 text-xs text-secondary-500">
+                  Qty {item.quantity} × {formatCurrency(item.price)}
+                </p>
+              </div>
+              <p className="shrink-0 text-sm font-extrabold text-secondary-900">{formatCurrency(item.totalPrice)}</p>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-3 flex justify-between border-t border-secondary-100 pt-3">
+          <span className="text-sm font-bold text-secondary-900">Total</span>
+          <span className="text-base font-extrabold text-primary-600">{formatCurrency(order.totalAmount)}</span>
+        </div>
+      </div>
+
+      {/* Where the order goes — the shop owner needs this to deliver it */}
+      <div className="mx-4 mt-4 bg-white rounded-2xl border border-secondary-100 p-4">
+        <DeliveryDestination order={order} showCustomer={!isCustomer} compact />
+      </div>
+
+      {isCustomer && <DeliveryEstimate order={order} className="mx-4 mt-4" />}
+      {canSetEstimate && (
+        <div className="mx-4 mt-4">
+          <DeliveryEstimateEditor order={order} shopId={order.shop._id} onUpdated={onEstimateUpdated} compact />
+        </div>
+      )}
+
+      {/* Order status */}
+      <div className="mx-4 mt-4 bg-white rounded-2xl border border-secondary-100 p-4">
+        <p className="text-sm font-extrabold text-secondary-900">Order Status</p>
+        <div className="mt-2">
+          <OrderStatusTracker order={order} compact />
+        </div>
+      </div>
+
+      {/* Delivery partner / Shop card */}
+      {!isPickup && order.deliveryPartner ? (
+        <div className="mx-4 mt-4 bg-white rounded-2xl border border-secondary-100 p-3">
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-full bg-primary-100 flex items-center justify-center text-primary-600 font-bold">
+              {order.deliveryPartner.name?.charAt(0)?.toUpperCase() || 'D'}
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-[10px] uppercase tracking-wider text-secondary-400 font-bold">Delivery Partner</p>
+              <p className="text-sm font-extrabold text-secondary-900 truncate">{order.deliveryPartner.name || 'Assigned soon'}</p>
+            </div>
+            {order.deliveryPartner.phone && (
+              <>
+                <a href={`tel:${order.deliveryPartner.phone}`} className="w-9 h-9 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  <PhoneIcon className="h-4 w-4" />
+                </a>
+                <a
+                  href={`https://wa.me/${order.deliveryPartner.phone.replace(/\D/g, '')}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="w-9 h-9 rounded-full bg-emerald-500 text-white flex items-center justify-center"
+                >
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M20.52 3.48A11.93 11.93 0 0012.04 0C5.4 0 .08 5.32.08 11.96c0 2.1.55 4.14 1.6 5.95L0 24l6.27-1.64a11.94 11.94 0 005.77 1.46h.01c6.63 0 11.95-5.32 11.95-11.96 0-3.19-1.25-6.19-3.48-8.38zM12.04 21.8h-.01a9.86 9.86 0 01-5.03-1.38l-.36-.21-3.72.97.99-3.63-.24-.37a9.83 9.83 0 01-1.51-5.22c0-5.43 4.42-9.85 9.86-9.85 2.63 0 5.1 1.03 6.96 2.89a9.78 9.78 0 012.88 6.96c0 5.43-4.42 9.84-9.85 9.84z"/></svg>
+                </a>
+              </>
+            )}
+          </div>
+        </div>
+      ) : order.shop && (
+        <div className="mx-4 mt-4 bg-white rounded-2xl border border-secondary-100 p-3">
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-xl bg-primary-50 flex items-center justify-center">
+              <BuildingStorefrontIcon className="h-5 w-5 text-primary-600" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-[10px] uppercase tracking-wider text-secondary-400 font-bold">{isPickup ? 'Pickup From' : 'Sold By'}</p>
+              <p className="text-sm font-extrabold text-secondary-900 truncate">{order.shop.name}</p>
+            </div>
+            {order.shop.contactNumber && (
+              <a href={`tel:${order.shop.contactNumber}`} className="w-9 h-9 rounded-full bg-primary-500 text-white flex items-center justify-center">
+                <PhoneIcon className="h-4 w-4" />
+              </a>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Summary */}
+      <div className="mx-4 mt-4 bg-white rounded-2xl border border-secondary-100 p-4">
+        <div className="flex justify-between text-xs text-secondary-600">
+          <span>Items ({order.items?.length || 0})</span>
+          <span className="text-secondary-900 font-semibold">{formatCurrency(order.subtotal || order.totalAmount)}</span>
+        </div>
+        {order.deliveryCharge > 0 && (
+          <div className="flex justify-between text-xs text-secondary-600 mt-2">
+            <span>Delivery</span>
+            <span className="text-secondary-900 font-semibold">{formatCurrency(order.deliveryCharge)}</span>
+          </div>
+        )}
+        <div className="border-t border-secondary-100 mt-3 pt-3 flex justify-between">
+          <span className="text-sm font-bold text-secondary-900">Total</span>
+          <span className="text-base font-extrabold text-primary-600">{formatCurrency(order.totalAmount)}</span>
+        </div>
+      </div>
+
+      {/* Actions */}
+      <div className="mx-4 mt-4 space-y-2">
+        <button
+          onClick={() => navigate(`/orders/${order._id}`)}
+          className="hidden"
+        />
+        {isDelivered && isCustomer && (
+          <button
+            onClick={handleReorder}
+            className="w-full py-3.5 rounded-xl bg-primary-500 text-white font-bold text-sm shadow-lg shadow-primary-500/30"
+          >
+            Reorder
+          </button>
+        )}
+        {canCancel && (
+          <button
+            disabled={cancelling}
+            onClick={handleCancel}
+            className="w-full py-3 rounded-xl border-2 border-red-200 text-red-600 font-bold text-sm disabled:opacity-50"
+          >
+            {cancelling ? 'Cancelling…' : 'Cancel Order'}
+          </button>
+        )}
+        {canDownloadInvoice && (
+          <button
+            disabled={downloadingInvoice}
+            onClick={handleDownloadInvoice}
+            className="w-full py-3 rounded-xl border-2 border-secondary-200 text-secondary-800 font-bold text-sm disabled:opacity-50 inline-flex items-center justify-center gap-2"
+          >
+            <ArrowDownTrayIcon className="h-4 w-4" />
+            {downloadingInvoice ? 'Downloading…' : 'Download Invoice'}
+          </button>
+        )}
+        <Link
+          to={isCustomer ? '/orders' : `/dashboard/shop/${order.shop?._id}/orders`}
+          className="block w-full py-3 rounded-xl border-2 border-secondary-200 text-secondary-800 font-bold text-sm text-center"
+        >
+          {isCustomer ? 'View All Orders' : 'Back to Shop Orders'}
+        </Link>
       </div>
     </div>
   );

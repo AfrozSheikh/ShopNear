@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { StaticPageSeo } from '../components/seo/Seo';
 import {
   ShieldCheckIcon,
   LockClosedIcon,
@@ -70,23 +71,23 @@ const PrivacyPolicy = () => {
   };
 
   return (
+    <>
+    <StaticPageSeo path="/privacy" />
     <div className="min-h-screen overflow-hidden">
-      <Helmet>
-        <title>Privacy Policy — ShopNear</title>
-        <meta name="description" content="Read ShopNear's privacy policy to understand how we collect, use, share, and secure your personal information." />
-      </Helmet>
-      <Helmet>
-        <title>Privacy Policy — ShopNear</title>
-        <meta name="description" content="Read ShopNear's privacy policy to understand how we collect, use, share, and secure your personal information." />
-      </Helmet>
-      <Helmet>
-        <title>Privacy Policy — ShopNear</title>
-        <meta name="description" content="Read ShopNear's privacy policy to understand how we collect, use, share, and secure your personal information." />
-      </Helmet>
+      {/* ══ NAV BACK ══ */}
+      <div className="bg-white border-b border-secondary-100">
+        <div className="container-custom">
+          <div className="flex items-center gap-3 py-3">
+            <Link to="/" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 transition-all">
+              ← Home
+            </Link>
+            <Link to="/shops" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 hover:text-primary-600 transition-all">
+              Shops →
+            </Link>
+          </div>
+        </div>
+      </div>
 
-      {/* ═══════════════════════════════════════════════════════════
-           HERO
-         ═══════════════════════════════════════════════════════════ */}
       <section className="relative hero-gradient overflow-hidden py-20">
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-10 left-[10%] w-72 h-72 bg-primary-500/15 rounded-full blur-3xl animate-float" />
@@ -116,10 +117,10 @@ const PrivacyPolicy = () => {
         </div>
       </section>
 
-      <div className="container-custom py-12">
+      <div className="container-custom py-8 sm:py-12">
         {/* ── Key Highlights ── */}
         <Reveal>
-          <div className="bg-gradient-to-r from-primary-50 to-primary-50 border border-primary-200/50 rounded-2xl p-8 mb-12 max-w-4xl mx-auto">
+          <div className="bg-gradient-to-r from-primary-50 to-primary-50 border border-primary-200/50 rounded-2xl p-3.5 sm:p-5 sm:p-8 mb-12 max-w-4xl mx-auto">
             <div className="flex items-center space-x-2 mb-6">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-lg">
                 <ShieldCheckIcon className="h-5 w-5 text-white" />
@@ -129,7 +130,7 @@ const PrivacyPolicy = () => {
             <div className="grid sm:grid-cols-3 gap-4">
               {highlights.map((h, i) => (
                 <motion.div key={i} whileHover={{ y: -3 }}
-                  className="bg-white rounded-xl p-5 border border-secondary-100 shadow-sm hover:shadow-md transition-all duration-300 text-center"
+                  className="bg-white rounded-xl p-3.5 sm:p-5 border border-secondary-100 shadow-sm hover:shadow-md transition-all duration-300 text-center"
                 >
                   <div className={`w-12 h-12 mx-auto mb-3 rounded-xl bg-gradient-to-br ${h.gradient} flex items-center justify-center text-white shadow-md`}>
                     <h.Icon size={20} />
@@ -141,10 +142,10 @@ const PrivacyPolicy = () => {
           </div>
         </Reveal>
 
-        <div className="flex flex-col lg:flex-row gap-8 max-w-5xl mx-auto">
+        <div className="flex flex-col lg:flex-row gap-4 sm:gap-8 max-w-5xl mx-auto">
           {/* ── Sticky TOC with Scroll-Spy ── */}
           <aside className="lg:w-1/4 shrink-0">
-            <div className="bg-white rounded-2xl border border-secondary-100 shadow-sm p-6 sticky top-32">
+            <div className="bg-white rounded-2xl border border-secondary-100 shadow-sm p-4 sm:p-6 sticky top-32">
               <h3 className="text-xs font-bold text-secondary-400 uppercase tracking-widest mb-4">Contents</h3>
               <ul className="space-y-1">
                 {sections.map((s) => (
@@ -167,7 +168,7 @@ const PrivacyPolicy = () => {
           </aside>
 
           {/* ── Content ── */}
-          <div className="flex-1 bg-white rounded-2xl border border-secondary-100 shadow-sm p-8 md:p-10 space-y-12">
+          <div className="flex-1 bg-white rounded-2xl border border-secondary-100 shadow-sm p-3.5 sm:p-5 sm:p-8 md:p-10 space-y-12">
             <Reveal>
               <section ref={(el) => (sectionRefs.current['info'] = el)} id="info">
                 <h2 className="text-xl font-extrabold text-secondary-900 mb-4 flex items-center space-x-2">
@@ -229,7 +230,7 @@ const PrivacyPolicy = () => {
                   <ShieldCheckIcon className="h-5 w-5 text-primary-500" />
                   <span>5. Your Rights</span>
                 </h2>
-                <p className="text-secondary-600 text-sm leading-relaxed">You have the right to access, update, or request deletion of your personal data. You can update most data from your Profile settings. To request full account deletion, contact us at <a className="text-primary-600 hover:text-primary-700 underline font-medium" href="mailto:privacy@shopnear.com">privacy@shopnear.com</a>.</p>
+                <p className="text-secondary-600 text-sm leading-relaxed">You have the right to access, update, or request deletion of your personal data. You can update most data from your Profile settings. To request full account deletion, contact us at <a className="text-primary-600 hover:text-primary-700 underline font-medium" href="mailto:privacy@buyntra.in">privacy@buyntra.in</a>.</p>
               </section>
             </Reveal>
 
@@ -252,11 +253,11 @@ const PrivacyPolicy = () => {
                 <p className="text-secondary-600 text-sm leading-relaxed mb-4">
                   Questions about this policy? Contact us at:
                 </p>
-                <a href="mailto:privacy@shopnear.com"
+                <a href="mailto:privacy@buyntra.in"
                   className="inline-flex items-center space-x-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-50 to-primary-50 border border-primary-100 text-primary-700 font-semibold text-sm hover:shadow-md transition-all duration-300"
                 >
                   <EnvelopeIcon className="h-4 w-4" />
-                  <span>privacy@shopnear.com</span>
+                  <span>privacy@buyntra.in</span>
                 </a>
               </section>
             </Reveal>
@@ -265,7 +266,7 @@ const PrivacyPolicy = () => {
 
         {/* ── Trust CTA ── */}
         <Reveal>
-          <div className="max-w-4xl mx-auto mt-12 bg-gradient-to-r from-primary-600 to-primary-600 rounded-2xl p-8 text-center text-white relative overflow-hidden">
+          <div className="max-w-4xl mx-auto mt-12 bg-gradient-to-r from-primary-600 to-primary-600 rounded-2xl p-3.5 sm:p-5 sm:p-8 text-center text-white relative overflow-hidden">
             <div className="absolute inset-0 pointer-events-none">
               <div className="absolute -top-10 -left-10 w-40 h-40 bg-white/5 rounded-full blur-2xl" />
               <div className="absolute -bottom-10 -right-10 w-52 h-52 bg-white/5 rounded-full blur-2xl" />
@@ -284,6 +285,7 @@ const PrivacyPolicy = () => {
         </Reveal>
       </div>
     </div>
+    </>
   );
 };
 

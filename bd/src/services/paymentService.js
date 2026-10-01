@@ -1,7 +1,12 @@
 import Payment from '../models/Payment.js';
 import Order from '../models/Order.js';
 import AppError from '../utils/AppError.js';
-import { createRazorpayOrder, verifyRazorpayPayment } from '../config/razorpay.js';
+import {
+  createRazorpayOrder,
+  verifyRazorpayPayment,
+  fetchRazorpayOrderPayments,
+  isRazorpayConfigured,
+} from '../config/razorpay.js';
 import { ORDER_STATUS, PAYMENT_METHODS, PAYMENT_STATUS } from '../config/constants.js';
 import mongoose from 'mongoose';
 import InvoiceService from './invoiceService.js';
@@ -110,13 +115,8 @@ class PaymentService {
       return order;
     }
 
-    const items = order.items.map((item) => ({
-      productId: item.product,
-      quantity: item.quantity,
-    }));
-
     // If a captured payment arrives after the checkout was auto-closed, try to restore the order.
-    await InventoryService.reserveInventory(order.shop, items, session);
+    await InventoryService.reReserveOrderStock(order, order.customer, session);
     order.status = ORDER_STATUS.REQUESTED;
     order.cancellationReason = undefined;
     order.cancelledBy = undefined;
@@ -182,12 +182,7 @@ class PaymentService {
     order.paymentFailureReason = reason;
 
     if (![ORDER_STATUS.CANCELLED, ORDER_STATUS.REJECTED].includes(order.status)) {
-      const items = order.items.map((item) => ({
-        productId: item.product,
-        quantity: item.quantity,
-      }));
-
-      await InventoryService.releaseReservation(order.shop, items, session);
+      await InventoryService.releaseOrderStock(order, actorId || payment.user, session);
       order.status = ORDER_STATUS.CANCELLED;
       order.cancellationReason = reason;
       order.cancelledAt = failedAt;
@@ -239,7 +234,9 @@ class PaymentService {
       };
     } catch (error) {
       console.error('Payment creation failed:', error);
-      throw new AppError('Failed to create payment', 500);
+      // Keep the gateway's own reason. A blanket "Failed to create payment" hid a
+      // rejected amount / bad key behind a generic 500 for far too long.
+      throw new AppError(`Failed to start online payment: ${error.message}`, 502);
     }
   }
 
@@ -291,11 +288,12 @@ class PaymentService {
   }
 
   // Verify payment
-  async verifyPayment(orderId, paymentId, signature) {
+  async verifyPayment(orderId, paymentId, signature, requesterId = null) {
     const useTransaction = process.env.ENABLE_TRANSACTIONS === 'true';
     const session = useTransaction ? await mongoose.startSession() : null;
     if (session) session.startTransaction();
     let shouldNotify = false;
+    let committed = false;
 
     try {
       const payment = await Payment.findOne({
@@ -306,6 +304,12 @@ class PaymentService {
         throw new AppError('Payment not found', 404);
       }
 
+      // Only the customer who owns this payment may confirm it. This blocks an
+      // attacker from replaying another user's order id to force a state change.
+      if (requesterId && payment.user?.toString() !== requesterId.toString()) {
+        throw new AppError('You are not authorized to verify this payment', 403);
+      }
+
       if (payment.status === PAYMENT_STATUS.SUCCESS) {
         if (session) await session.commitTransaction();
         return payment;
@@ -314,10 +318,16 @@ class PaymentService {
       const isValid = verifyRazorpayPayment(orderId, paymentId, signature);
 
       if (!isValid) {
+        // The recorded failure must survive the 400 we are about to throw, so commit
+        // it and mark the session done — otherwise the catch below would abort an
+        // already-committed transaction and surface a 500 in place of this error.
         await this.failOnlineCheckout(payment, 'Invalid payment signature', session, {
           actorId: payment.user,
         });
-        if (session) await session.commitTransaction();
+        if (session) {
+          await session.commitTransaction();
+          committed = true;
+        }
         throw new AppError('Payment verification failed', 400);
       }
 
@@ -337,17 +347,117 @@ class PaymentService {
       };
       await order.save({ session });
 
-      if (session) await session.commitTransaction();
+      if (session) {
+        await session.commitTransaction();
+        committed = true;
+      }
 
       this.queueSuccessfulOrderTasks(payment.order.toString(), shouldNotify);
 
       return payment;
     } catch (error) {
-      if (session) await session.abortTransaction();
+      if (session && !committed) await session.abortTransaction();
       throw error;
     } finally {
       if (session) session.endSession();
     }
+  }
+
+  /**
+   * Ask Razorpay what really happened to an online order, and settle ours to match.
+   *
+   * The browser `handler` callback is the only thing that normally marks a payment
+   * successful. When it never runs — tab closed, network drop, a rejected verify —
+   * the money is captured at the gateway but our order sits at paymentStatus
+   * 'pending' forever, which blocks the shop owner from accepting it. The webhook
+   * would catch this, but it needs a configured webhook secret; polling the orders
+   * API needs nothing beyond the keys we already use to create orders.
+   *
+   * Returns true when the order ends up fully paid.
+   */
+  async reconcileRazorpayOrder(order, session = null) {
+    if (!order || order.paymentMethod !== PAYMENT_METHODS.RAZORPAY) {
+      return false;
+    }
+
+    if (order.paymentStatus === PAYMENT_STATUS.SUCCESS) {
+      return true;
+    }
+
+    if (!isRazorpayConfigured()) {
+      return false;
+    }
+
+    let payment = await Payment.findOne({
+      order: order._id,
+      method: PAYMENT_METHODS.RAZORPAY,
+    }).session(session);
+
+    // An order whose Payment row never got written (gateway failed mid-creation)
+    // can still have a razorpay order id recorded on the order itself.
+    const razorpayOrderId =
+      payment?.gatewayDetails?.razorpayOrderId || order.paymentDetails?.razorpayOrderId;
+
+    if (!razorpayOrderId) {
+      return false;
+    }
+
+    let gatewayPayments = [];
+    try {
+      gatewayPayments = await fetchRazorpayOrderPayments(razorpayOrderId);
+    } catch (error) {
+      console.error(`[PaymentService] Razorpay reconcile lookup failed for ${razorpayOrderId}:`, error);
+      return false;
+    }
+
+    const captured = gatewayPayments.find((entry) => entry.status === 'captured');
+    if (!captured) {
+      return false;
+    }
+
+    const saveOptions = session ? { session } : {};
+
+    if (!payment) {
+      const [created] = await Payment.create([{
+        order: order._id,
+        user: order.customer,
+        shop: order.shop,
+        amount: order.totalAmount,
+        currency: 'INR',
+        method: PAYMENT_METHODS.RAZORPAY,
+        status: PAYMENT_STATUS.PENDING,
+        source: 'online_checkout',
+        recordedBy: order.customer,
+        gatewayDetails: { razorpayOrderId },
+        notes: 'Recreated during Razorpay reconciliation',
+      }], saveOptions);
+      payment = created;
+    }
+
+    payment.status = PAYMENT_STATUS.SUCCESS;
+    payment.gatewayDetails = {
+      ...(payment.gatewayDetails?.toObject?.() || payment.gatewayDetails || {}),
+      razorpayOrderId,
+      razorpayPaymentId: captured.id,
+    };
+    payment.paymentDate = new Date(captured.created_at ? captured.created_at * 1000 : Date.now());
+    payment.lastAttemptAt = new Date();
+    payment.failureReason = undefined;
+    await payment.save(saveOptions);
+
+    // markOrderConfirmed already un-cancels an order that was closed out while the
+    // payment was in flight, re-reserving its stock, then re-syncs the ledger.
+    const { order: confirmedOrder, shouldNotify } = await this.markOrderConfirmed(order._id, session);
+    confirmedOrder.paymentDetails = {
+      ...(confirmedOrder.paymentDetails || {}),
+      razorpayOrderId,
+      razorpayPaymentId: captured.id,
+    };
+    await confirmedOrder.save(saveOptions);
+
+    this.queueSuccessfulOrderTasks(order._id.toString(), shouldNotify);
+
+    return confirmedOrder.paymentStatus === PAYMENT_STATUS.SUCCESS;
   }
 
   // Handle webhook
@@ -451,6 +561,40 @@ class PaymentService {
     }
   }
 
+  // Cancel an online order that has no Payment row behind it, releasing its stock.
+  // Mirrors what failOnlineCheckout does to the order, minus the payment bookkeeping.
+  async closeOrphanedOnlineOrder(order, reason, actorId = null, session = null) {
+    const failedAt = new Date();
+
+    order.checkoutStage = 'payment_failed';
+    order.paymentFailedAt = failedAt;
+    order.paymentFailureReason = reason;
+
+    if (![ORDER_STATUS.CANCELLED, ORDER_STATUS.REJECTED].includes(order.status)) {
+      // Best-effort: freeing stock must not block closing the order — a stuck order
+      // is worse than a stock count that needs a manual recount.
+      try {
+        await InventoryService.releaseOrderStock(order, actorId || order.customer, session);
+      } catch (releaseError) {
+        console.error(
+          `[PaymentService] Could not release reservation for order ${order.orderNumber}:`,
+          releaseError.message
+        );
+      }
+
+      order.status = ORDER_STATUS.CANCELLED;
+      order.cancellationReason = reason;
+      order.cancelledAt = failedAt;
+      if (actorId) {
+        order.cancelledBy = actorId;
+      }
+    }
+
+    await order.save(session ? { session } : {});
+    await this.syncOrderPaymentLedger(order._id, session);
+    return order;
+  }
+
   async abandonPendingCheckout(orderId, userId, reason = 'Checkout closed before payment confirmation') {
     const useTransaction = process.env.ENABLE_TRANSACTIONS === 'true';
     const session = useTransaction ? await mongoose.startSession() : null;
@@ -477,16 +621,25 @@ class PaymentService {
         return order;
       }
 
+      // Before closing anything, check whether the money actually went through —
+      // a customer who paid and then closed the tab must not lose their order.
+      if (await this.reconcileRazorpayOrder(order, session)) {
+        if (session) await session.commitTransaction();
+        return await Order.findById(orderId);
+      }
+
       const payment = await Payment.findOne({
         order: orderId,
         method: PAYMENT_METHODS.RAZORPAY,
       }).session(session);
 
-      if (!payment) {
-        throw new AppError('Payment attempt not found', 404);
+      if (payment) {
+        await this.failOnlineCheckout(payment, reason, session, { actorId: userId });
+      } else {
+        // No Payment row at all — the gateway rejected the order before one could be
+        // written. Close the order directly instead of 404ing and stranding it.
+        await this.closeOrphanedOnlineOrder(order, reason, userId, session);
       }
-
-      await this.failOnlineCheckout(payment, reason, session, { actorId: userId });
 
       if (session) await session.commitTransaction();
       return order;
@@ -527,16 +680,34 @@ class PaymentService {
     return payment;
   }
 
-  // Get payment by ID
-  async getPaymentById(paymentId) {
+  // Get payment by ID. `requester` ({ userId, role }) is required so we can
+  // enforce that only the paying customer, the shop that owns the order, or an
+  // admin may read a payment record.
+  async getPaymentById(paymentId, requester = {}) {
     const payment = await Payment.findById(paymentId)
-      .populate('order')
+      .populate({ path: 'order', populate: { path: 'shop', select: 'owner name' } })
       .populate('user', 'fullName email')
       .populate('recordedBy', 'fullName role')
       .lean();
 
     if (!payment) {
       throw new AppError('Payment not found', 404);
+    }
+
+    const { userId, role } = requester;
+    const isAdmin = role === 'admin';
+    const isPayer = userId && payment.user?._id?.toString() === userId.toString();
+    const shopOwnerId = payment.order?.shop?.owner?.toString();
+    const isShopOwner = userId && shopOwnerId && shopOwnerId === userId.toString();
+
+    if (!isAdmin && !isPayer && !isShopOwner) {
+      throw new AppError('You are not authorized to view this payment', 403);
+    }
+
+    // Never expose gateway secrets / raw webhook payloads to API clients.
+    if (payment.gatewayDetails) {
+      delete payment.gatewayDetails.razorpaySignature;
+      delete payment.gatewayDetails.razorpayWebhookData;
     }
 
     return payment;

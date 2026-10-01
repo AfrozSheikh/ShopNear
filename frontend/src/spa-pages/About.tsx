@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import React, { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { StaticPageSeo } from '../components/seo/Seo';
 import { useAuth } from '../context/AuthContext';
 import {
   CubeIcon,
@@ -61,23 +62,26 @@ const teamGradients = [
 const About = () => {
   const { isAuthenticated } = useAuth();
   return (
+    <>
+    <StaticPageSeo path="/about" />
     <div className="min-h-screen overflow-hidden">
-      <Helmet>
-        <title>About Us — ShopNear</title>
-        <meta name="description" content="Learn about ShopNear's mission to bridge the gap between local retail stores and local customers with real-time digital storefronts." />
-      </Helmet>
-      <Helmet>
-        <title>About Us — ShopNear</title>
-        <meta name="description" content="Learn about ShopNear's mission to bridge the gap between local retail stores and local customers with real-time digital storefronts." />
-      </Helmet>
-      <Helmet>
-        <title>About Us — ShopNear</title>
-        <meta name="description" content="Learn about ShopNear's mission to bridge the gap between local retail stores and local customers with real-time digital storefronts." />
-      </Helmet>
+      {/* ══ NAV BACK ══ */}
+      <div className="bg-white border-b border-secondary-100">
+        <div className="container-custom">
+          <div className="flex items-center gap-3 py-3">
+            <Link to="/" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 transition-all">
+              ← Home
+            </Link>
+            <Link to="/shops" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 transition-all">
+              Shops
+            </Link>
+            <Link to="/services" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 hover:text-primary-600 transition-all">
+              Services →
+            </Link>
+          </div>
+        </div>
+      </div>
 
-      {/* ═══════════════════════════════════════════════════════════
-           HERO
-         ═══════════════════════════════════════════════════════════ */}
       <section className="relative min-h-[70vh] flex items-center hero-gradient overflow-hidden">
         {/* Ambient shapes */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -89,7 +93,7 @@ const About = () => {
 
         <div className="container-custom relative z-10 text-center py-20">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-            className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-white/90 text-sm font-medium mb-8"
+            className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-white/90 text-sm font-medium mb-5 sm:mb-8"
           >
             <SparklesIcon className="h-4 w-4 text-amber-400" />
             <span>Our Story</span>
@@ -108,16 +112,16 @@ const About = () => {
           <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}
             className="text-lg md:text-xl text-white/55 max-w-3xl mx-auto leading-relaxed"
           >
-            ShopNear bridges the gap between offline shops and online customers — so your kirana store, pharmacy, or fashion boutique is visible, discoverable, and open 24/7.
+            Buyntra bridges the gap between offline shops and online customers — so your kirana store, pharmacy, or fashion boutique is visible, discoverable, and open 24/7.
           </motion.p>
 
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }}
-            className="flex flex-wrap justify-center gap-6 mt-10"
+            className="flex flex-wrap justify-center gap-3 sm:gap-6 mt-10"
           >
             {[
-              { icon: CheckBadgeIcon, color: 'text-emerald-400', text: '1,200+ Verified Shops' },
-              { icon: CubeIcon, color: 'text-primary-400', text: '25,000+ Products' },
-              { icon: MapPinIcon, color: 'text-amber-400', text: '12+ Cities' },
+              { icon: CheckBadgeIcon, color: 'text-emerald-400', text: 'Verified local shops' },
+              { icon: CubeIcon, color: 'text-primary-400', text: 'Real-time stock' },
+              { icon: MapPinIcon, color: 'text-amber-400', text: 'Shops near you' },
             ].map((stat, i) => (
               <span key={i} className="flex items-center space-x-2 text-white/50 text-sm">
                 <stat.icon className={`h-4 w-4 ${stat.color}`} />
@@ -142,9 +146,9 @@ const About = () => {
             <h2 className="text-3xl md:text-4xl font-extrabold text-secondary-900">The Problem We're Solving</h2>
           </Reveal>
 
-          <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+          <div className="grid md:grid-cols-2 gap-4 sm:gap-8 max-w-5xl mx-auto">
             <Reveal delay={0.1}>
-              <motion.div whileHover={{ y: -5 }} className="rounded-2xl p-8 bg-gradient-to-br from-red-50 to-orange-50 border border-red-100/80 shadow-sm hover:shadow-xl transition-all duration-300">
+              <motion.div whileHover={{ y: -5 }} className="rounded-2xl p-3.5 sm:p-5 sm:p-8 bg-gradient-to-br from-red-50 to-orange-50 border border-red-100/80 shadow-sm hover:shadow-xl transition-all duration-300">
                 <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-red-500 to-orange-500 flex items-center justify-center shadow-lg mb-5"><FaFaceFrown size={24} className="text-white" /></div>
                 <h3 className="text-xl font-bold text-red-700 mb-4">The Old Reality</h3>
                 <ul className="space-y-3 text-secondary-600 text-sm">
@@ -164,14 +168,14 @@ const About = () => {
             </Reveal>
 
             <Reveal delay={0.2}>
-              <motion.div whileHover={{ y: -5 }} className="rounded-2xl p-8 bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-100/80 shadow-sm hover:shadow-xl transition-all duration-300">
+              <motion.div whileHover={{ y: -5 }} className="rounded-2xl p-3.5 sm:p-5 sm:p-8 bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-100/80 shadow-sm hover:shadow-xl transition-all duration-300">
                 <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center shadow-lg mb-5"><FaCircleCheck size={24} className="text-white" /></div>
-                <h3 className="text-xl font-bold text-emerald-700 mb-4">The ShopNear Way</h3>
+                <h3 className="text-xl font-bold text-emerald-700 mb-4">The Buyntra Way</h3>
                 <ul className="space-y-3 text-secondary-600 text-sm">
                   {[
                     'Every shop gets an online storefront in minutes',
                     'Real-time inventory so customers know before they go',
-                    'Fast delivery in 30–60 mins from nearby shops',
+                    'Delivery or pickup from nearby shops',
                     'Shop owners get orders, analytics & tools to grow',
                   ].map((item, i) => (
                     <li key={i} className="flex items-start space-x-3">
@@ -186,9 +190,6 @@ const About = () => {
         </div>
       </section>
 
-      {/* ═══════════════════════════════════════════════════════════
-           STATS WITH ANIMATED COUNTERS
-         ═══════════════════════════════════════════════════════════ */}
       {false && (
       <section className="py-20 hero-gradient text-white relative overflow-hidden">
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -204,10 +205,10 @@ const About = () => {
             <h2 className="text-3xl md:text-4xl font-extrabold">Numbers that speak for themselves</h2>
           </Reveal>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-5xl mx-auto">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6 max-w-5xl mx-auto">
             {stats.map((stat, i) => (
               <Reveal key={i} delay={i * 0.1}>
-                <div className="text-center bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10 hover:bg-white/10 transition-colors duration-300">
+                <div className="text-center bg-white/5 backdrop-blur-sm rounded-2xl p-4 sm:p-6 border border-white/10 hover:bg-white/10 transition-colors duration-300">
                   <div className={`w-12 h-12 mx-auto mb-4 rounded-xl bg-gradient-to-br ${stat.color} flex items-center justify-center shadow-lg`}>
                     <stat.icon className="h-6 w-6 text-white" />
                   </div>
@@ -223,9 +224,6 @@ const About = () => {
       </section>
       )}
 
-      {/* ═══════════════════════════════════════════════════════════
-           OUR JOURNEY TIMELINE
-         ═══════════════════════════════════════════════════════════ */}
       {false && (
       <section className="py-24 bg-white relative">
         <div className="container-custom">
@@ -244,9 +242,9 @@ const About = () => {
             <div className="space-y-12">
               {milestones.map((m, i) => (
                 <Reveal key={i} delay={i * 0.15} direction={i % 2 === 0 ? 'left' : 'right'}>
-                  <div className={`flex flex-col md:flex-row items-center gap-6 ${i % 2 !== 0 ? 'md:flex-row-reverse' : ''}`}>
+                  <div className={`flex flex-col md:flex-row items-center gap-3 sm:gap-6 ${i % 2 !== 0 ? 'md:flex-row-reverse' : ''}`}>
                     <div className={`flex-1 ${i % 2 !== 0 ? 'md:text-left' : 'md:text-right'}`}>
-                      <motion.div whileHover={{ y: -4 }} className="bg-white rounded-2xl p-6 border border-secondary-100 shadow-sm hover:shadow-xl transition-all duration-300">
+                      <motion.div whileHover={{ y: -4 }} className="bg-white rounded-2xl p-4 sm:p-6 border border-secondary-100 shadow-sm hover:shadow-xl transition-all duration-300">
                         <span className="text-xs font-bold text-primary-600 uppercase tracking-wider">{m.year}</span>
                         <h3 className="text-lg font-bold text-secondary-900 mt-1 mb-2">{m.title}</h3>
                         <p className="text-sm text-secondary-500 leading-relaxed">{m.desc}</p>
@@ -265,9 +263,6 @@ const About = () => {
       </section>
       )}
 
-      {/* ═══════════════════════════════════════════════════════════
-           VALUES
-         ═══════════════════════════════════════════════════════════ */}
       <section className="py-24 bg-gradient-to-br from-secondary-50 via-primary-50/30 to-primary-50/30 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-96 h-96 bg-primary-500/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
         <div className="container-custom relative z-10">
@@ -278,11 +273,11 @@ const About = () => {
             <h2 className="text-3xl md:text-4xl font-extrabold text-secondary-900">Our Core Values</h2>
           </Reveal>
 
-          <div className="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+          <div className="grid md:grid-cols-3 gap-4 sm:gap-8 max-w-4xl mx-auto">
             {values.map((val, i) => (
               <Reveal key={i} delay={i * 0.12}>
                 <motion.div whileHover={{ y: -8 }}
-                  className="bg-white rounded-2xl p-8 border border-secondary-100 shadow-sm hover:shadow-2xl transition-all duration-300 text-center group h-full"
+                  className="bg-white rounded-2xl p-3.5 sm:p-5 sm:p-8 border border-secondary-100 shadow-sm hover:shadow-2xl transition-all duration-300 text-center group h-full"
                 >
                   <div className={`w-14 h-14 mx-auto mb-5 rounded-2xl bg-gradient-to-br ${val.gradient} flex items-center justify-center shadow-lg group-hover:scale-110 group-hover:rotate-3 transition-all duration-300`}>
                     <val.icon className="h-7 w-7 text-white" />
@@ -296,9 +291,6 @@ const About = () => {
         </div>
       </section>
 
-      {/* ═══════════════════════════════════════════════════════════
-           TEAM
-         ═══════════════════════════════════════════════════════════ */}
       <section className="py-24 bg-white">
         <div className="container-custom">
           <Reveal className="text-center mb-14">
@@ -309,7 +301,7 @@ const About = () => {
             <p className="text-secondary-500 mt-2 max-w-xl mx-auto">A small, passionate team working to revolutionise how India shops from nearby stores.</p>
           </Reveal>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 max-w-5xl mx-auto">
             {team.map((member, i) => (
               <Reveal key={i} delay={i * 0.1}>
                 <motion.div whileHover={{ y: -8 }}
@@ -338,9 +330,9 @@ const About = () => {
         <div className="container-custom relative z-10">
           <Reveal>
             <div className="max-w-4xl mx-auto">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-8">
                 {/* For Customers */}
-                <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/10">
+                <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-3.5 sm:p-5 sm:p-8 border border-white/10">
                   <div className="mb-4"><FaBagShopping size={36} /></div>
                   <h3 className="text-2xl font-extrabold mb-3">I'm a Customer</h3>
                   <p className="text-white/60 text-sm leading-relaxed mb-6">Discover the best of your neighbourhood. Find products, compare prices, and get everything delivered fast.</p>
@@ -353,7 +345,7 @@ const About = () => {
                 </div>
 
                 {/* For Shop Owners */}
-                <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/10">
+                <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-3.5 sm:p-5 sm:p-8 border border-white/10">
                   <div className="mb-4"><FaStore size={36} /></div>
                   <h3 className="text-2xl font-extrabold mb-3">I'm a Shop Owner</h3>
                   <p className="text-white/60 text-sm leading-relaxed mb-6">Put your shop on the digital map. Reach thousands of nearby customers and grow your business effortlessly.</p>
@@ -370,6 +362,7 @@ const About = () => {
         </div>
       </section>}
     </div>
+    </>
   );
 };
 

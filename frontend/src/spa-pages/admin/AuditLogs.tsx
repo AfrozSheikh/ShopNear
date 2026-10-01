@@ -114,11 +114,11 @@ const AuditLogs = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-secondary-50 py-12">
+      <div className="min-h-screen bg-secondary-50 py-8 sm:py-12">
         <div className="container-custom">
-          <div className="animate-pulse space-y-6">
+          <div className="animate-pulse space-y-4 sm:space-y-6">
             <div className="h-8 bg-secondary-200 rounded w-1/4"></div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
               {[1, 2, 3].map(i => (
                 <div key={i} className="h-20 bg-secondary-200 rounded"></div>
               ))}
@@ -131,14 +131,14 @@ const AuditLogs = () => {
   }
 
   return (
-    <div className="min-h-screen bg-secondary-50 py-12">
+    <div className="min-h-screen bg-secondary-50 py-8 sm:py-12">
       <div className="container-custom">
         <div className="max-w-7xl mx-auto">
           {/* Header */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="flex justify-between items-center mb-8"
+            className="flex justify-between items-center mb-5 sm:mb-8"
           >
             <div>
               <h1 className="text-3xl font-bold mb-2">Audit Logs</h1>
@@ -157,7 +157,7 @@ const AuditLogs = () => {
           </motion.div>
 
           {/* Stats */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-5 sm:mb-8">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -371,7 +371,7 @@ const AuditLogs = () => {
             ))}
 
             {logs.length === 0 && (
-              <div className="text-center py-12">
+              <div className="text-center py-8 sm:py-12">
                 <p className="text-secondary-500">No audit logs found</p>
               </div>
             )}

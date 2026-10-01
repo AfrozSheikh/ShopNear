@@ -1,6 +1,9 @@
 // @ts-nocheck
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Link } from 'react-router-dom';
+import { PageHeader } from '../../components/ui/Page';
+import SmartImage from '../../components/ui/SmartImage';
 import {
   BuildingStorefrontIcon,
   CheckCircleIcon,
@@ -17,12 +20,14 @@ import {
   TruckIcon,
   IdentificationIcon,
   WrenchScrewdriverIcon,
+  TrashIcon,
 } from '@heroicons/react/24/outline';
 import { shopsApi } from '../../api/shops';
 import { adminApi } from '../../api/admin';
 import { SHOP_STATUS } from '../../utils/constants';
 import { formatDate } from '../../utils/helpers';
 import toast from 'react-hot-toast';
+import { getShopImage, handleImageError, PLACEHOLDERS, resolveImageUrl } from '../../utils/imageUrl';
 
 const ShopsVerification = () => {
   const [shops, setShops] = useState([]);
@@ -81,14 +86,27 @@ const ShopsVerification = () => {
     }
   };
 
+  const handleDeleteShop = async (shopId) => {
+    if (window.confirm("WARNING: Deleting this shop will permanently remove the shop and ALL associated products, inventory, orders, services, appointments, and credit accounts. This action CANNOT be undone. Are you sure you want to proceed?")) {
+      try {
+        await adminApi.deleteShop(shopId);
+        toast.success('Shop deleted successfully');
+        fetchShops();
+        setShowDetailsModal(false);
+      } catch (error) {
+        toast.error(error.response?.data?.error || 'Failed to delete shop');
+      }
+    }
+  };
+
   if (loading) {
     return (
-      <div className="min-h-screen bg-secondary-50">
-        <div className="hero-gradient h-48" />
-        <div className="space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 pb-12">
-          <div className="animate-pulse space-y-6">
-            <div className="h-10 bg-white/20 rounded-xl w-1/3 mb-8"></div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div>
+        <div className="h-8 w-40 rounded bg-secondary-200" />
+        <div className="space-y-4 sm:space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 pb-12">
+          <div className="animate-pulse space-y-4 sm:space-y-6">
+            <div className="h-10 bg-white/20 rounded-xl w-1/3 mb-5 sm:mb-8"></div>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6">
                <div className="h-32 bg-white rounded-2xl border border-secondary-100 shadow-sm"></div>
                <div className="h-32 bg-white rounded-2xl border border-secondary-100 shadow-sm"></div>
                <div className="h-32 bg-white rounded-2xl border border-secondary-100 shadow-sm"></div>
@@ -111,60 +129,34 @@ const ShopsVerification = () => {
   };
 
   return (
-    <div className="min-h-screen bg-secondary-50 pb-10">
-      {/* ═══════════════════════════════════════════════════════════
-           HERO HEADER
-         ═══════════════════════════════════════════════════════════ */}
-      <div className="hero-gradient relative border-b border-white/10 pb-24 pt-10">
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-10 right-[10%] w-72 h-72 bg-emerald-500/20 rounded-full blur-3xl animate-float" />
-          <div className="absolute bottom-[-10%] left-[15%] w-60 h-60 bg-teal-500/20 rounded-full blur-3xl animate-float-slow" />
-          <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '32px 32px' }} />
-        </div>
-        
-        <div className="relative z-10 px-4 sm:px-6 lg:px-8">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-2">
-            <div className="inline-flex items-center space-x-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-white/90 text-xs font-bold uppercase tracking-wider mb-4">
-              <ShieldCheckIcon className="h-4 w-4 text-emerald-400" />
-              <span>Shop Registry</span>
-            </div>
-            <h1 className="text-3xl md:text-4xl font-extrabold text-white tracking-tight">Business Integrity Hub</h1>
-            <p className="text-white/70 text-sm mt-2 max-w-xl">
-              Establish trust by verifying, reviewing, and managing all business registrations across the platform.
-            </p>
-          </motion.div>
+    <div className="pb-8">
+      <PageHeader title="Shop Verification" />
 
-          {/* TABS */}
-          <div className="mt-8 flex space-x-2 overflow-x-auto custom-scrollbar">
-            {['pending', 'approved', 'rejected', 'all'].map((tab) => (
-              <button
-                key={tab}
-                onClick={() => setStatusFilter(tab)}
-                className={`px-6 py-2.5 text-sm font-extrabold capitalize transition-all rounded-full whitespace-nowrap shadow-sm ${
+      <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 custom-scrollbar sm:mx-0 sm:px-0">
+        {['pending', 'approved', 'rejected', 'all'].map((tab) => (
+          <button
+            key={tab}
+            onClick={() => setStatusFilter(tab)}
+            className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-[13px] font-bold capitalize transition-colors ${
                   statusFilter === tab
-                    ? 'bg-white text-primary-700 shadow-md shadow-black/10'
-                    : 'bg-white/10 text-white hover:bg-white/20 backdrop-blur-md border border-white/15'
+                    ? 'border-primary-600 bg-primary-600 text-white'
+                    : 'border-secondary-200 bg-white text-secondary-600 hover:border-primary-300'
                 }`}
-              >
-                {tab} Shops
-              </button>
-            ))}
-          </div>
-        </div>
+          >
+            {tab} Shops
+          </button>
+        ))}
       </div>
 
-      <div className="px-4 sm:px-6 lg:px-8 -mt-10 relative z-20 space-y-6">
+      <div className="space-y-4 sm:space-y-6">
         
-        {/* ═══════════════════════════════════════════════════════════
-             STATS
-           ═══════════════════════════════════════════════════════════ */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="grid grid-cols-1 md:grid-cols-3 gap-6"
+          className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6"
         >
-          <div className="bg-white p-6 rounded-2xl border border-secondary-100 shadow-sm flex items-start justify-between relative overflow-hidden group">
+          <div className="bg-white p-4 sm:p-6 rounded-2xl border border-secondary-100 shadow-sm flex items-start justify-between relative overflow-hidden group">
             <div className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-amber-400 to-orange-500 scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300"></div>
             <div>
               <p className="text-[10px] font-bold text-secondary-400 uppercase tracking-widest mb-1.5">Awaiting Review</p>
@@ -175,7 +167,7 @@ const ShopsVerification = () => {
             </div>
           </div>
           
-          <div className="bg-white p-6 rounded-2xl border border-secondary-100 shadow-sm flex items-start justify-between relative overflow-hidden group">
+          <div className="bg-white p-4 sm:p-6 rounded-2xl border border-secondary-100 shadow-sm flex items-start justify-between relative overflow-hidden group">
             <div className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-emerald-400 to-teal-500 scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300"></div>
             <div>
               <p className="text-[10px] font-bold text-secondary-400 uppercase tracking-widest mb-1.5">Approved</p>
@@ -186,7 +178,7 @@ const ShopsVerification = () => {
             </div>
           </div>
 
-          <div className="bg-white p-6 rounded-2xl border border-secondary-100 shadow-sm flex items-start justify-between relative overflow-hidden group">
+          <div className="bg-white p-4 sm:p-6 rounded-2xl border border-secondary-100 shadow-sm flex items-start justify-between relative overflow-hidden group">
             <div className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-red-400 to-rose-500 scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300"></div>
             <div>
               <p className="text-[10px] font-bold text-secondary-400 uppercase tracking-widest mb-1.5">Rejected</p>
@@ -198,9 +190,6 @@ const ShopsVerification = () => {
           </div>
         </motion.div>
 
-        {/* ═══════════════════════════════════════════════════════════
-             SHOPS LIST
-           ═══════════════════════════════════════════════════════════ */}
         <div className="pt-4 flex items-center justify-between">
            <h2 className="text-xl font-extrabold text-secondary-900 capitalize flex items-center">
              {statusFilter} Registrations
@@ -211,7 +200,7 @@ const ShopsVerification = () => {
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="bg-white p-16 rounded-3xl border border-secondary-100 shadow-sm text-center flex flex-col items-center justify-center"
+            className="bg-white p-16 rounded-2xl border border-secondary-100 shadow-sm text-center flex flex-col items-center justify-center"
           >
             <div className="w-24 h-24 bg-gradient-to-br from-secondary-50 to-white rounded-full border border-secondary-100 flex items-center justify-center mb-6 shadow-inner">
               <BuildingStorefrontIcon className="h-10 w-10 text-secondary-300" />
@@ -231,16 +220,18 @@ const ShopsVerification = () => {
                 transition={{ delay: index * 0.1 }}
                 className="bg-white rounded-2xl border border-secondary-200 shadow-sm hover:border-primary-300 hover:shadow-lg transition-all duration-300 group overflow-hidden"
               >
-                <div className="p-6">
-                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div className="p-4 sm:p-6">
+                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-6">
                     
                     {/* Shop Info Container */}
                     <div className="flex items-start sm:items-center space-x-6 flex-1">
                       <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-secondary-100 group-hover:border-primary-200 transition-colors flex-shrink-0 shadow-sm relative group/img">
-                        <img
-                          src={shop.images?.[0]?.url || '/images/shop-placeholder.jpg'}
+                        <SmartImage
+                          src={getShopImage(shop)}
                           alt={shop.name}
-                          className="w-full h-full object-cover"
+                          fallback={PLACEHOLDERS.shop}
+                          backdrop={false}
+                          className="absolute inset-0"
                         />
                         <div className="absolute inset-0 bg-secondary-900/10 group-hover/img:bg-transparent transition-colors duration-300"></div>
                       </div>
@@ -265,7 +256,7 @@ const ShopsVerification = () => {
                     </div>
 
                     {/* Actions */}
-                    <div className="flex items-center space-x-4 shrink-0 lg:pl-6 lg:border-l border-secondary-100">
+                    <div className="flex items-center space-x-3 shrink-0 lg:pl-6 lg:border-l border-secondary-100">
                       <button
                         onClick={() => {
                           setSelectedShop(shop);
@@ -276,11 +267,18 @@ const ShopsVerification = () => {
                         <EyeIcon className="h-5 w-5 mr-2" />
                         Explore Application
                       </button>
+                      <Link
+                        to={`/admin/shops/${shop._id}`}
+                        className="px-4 py-3 bg-violet-50 hover:bg-violet-600 text-violet-700 hover:text-white font-bold rounded-xl transition-all flex items-center gap-2 shadow-sm text-sm whitespace-nowrap"
+                      >
+                        <WrenchScrewdriverIcon className="h-4 w-4" />
+                        Orders &amp; Services
+                      </Link>
                     </div>
                   </div>
 
                   {/* Quick Info Bar */}
-                  <div className="mt-6 pt-5 bg-secondary-50/50 rounded-xl px-5 py-4 grid grid-cols-2 md:grid-cols-4 gap-6 text-sm border border-secondary-100/50">
+                  <div className="mt-6 pt-5 bg-secondary-50/50 rounded-xl px-5 py-4 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6 text-sm border border-secondary-100/50">
                     <div>
                       <p className="text-secondary-400 uppercase tracking-widest text-[10px] font-bold mb-1 flex items-center">
                          <BuildingStorefrontIcon className="h-3 w-3 mr-1" /> Category
@@ -312,9 +310,6 @@ const ShopsVerification = () => {
           </div>
         )}
 
-        {/* ═══════════════════════════════════════════════════════════
-             SHOP DETAILS MODAL
-           ═══════════════════════════════════════════════════════════ */}
         <AnimatePresence>
           {showDetailsModal && selectedShop && (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -329,7 +324,7 @@ const ShopsVerification = () => {
                 initial={{ opacity: 0, scale: 0.95, y: 10 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: 10 }}
-                className="bg-secondary-50 rounded-3xl max-w-5xl w-full max-h-[90vh] overflow-y-auto relative z-10 shadow-2xl flex flex-col"
+                className="bg-secondary-50 rounded-2xl max-w-5xl w-full max-h-[90vh] overflow-y-auto relative z-10 shadow-2xl flex flex-col"
               >
                 {/* Modal Header */}
                 <div className="sticky top-0 bg-white/80 backdrop-blur-xl border-b border-secondary-200 px-8 py-6 flex justify-between items-center z-20 shadow-sm">
@@ -353,11 +348,11 @@ const ShopsVerification = () => {
                   </div>
                 </div>
 
-                <div className="p-8 space-y-8 flex-1">
+                <div className="p-3.5 sm:p-5 sm:p-8 space-y-5 sm:space-y-8 flex-1">
                   
                   {/* Shop Images Gallery */}
                   {selectedShop.images && selectedShop.images.length > 0 && (
-                    <div className="bg-white p-6 rounded-2xl border border-secondary-200 shadow-sm">
+                    <div className="bg-white p-4 sm:p-6 rounded-2xl border border-secondary-200 shadow-sm">
                       <h3 className="text-xs font-extrabold text-secondary-900 uppercase tracking-widest mb-4 flex items-center">
                          <DocumentTextIcon className="h-5 w-5 mr-2 text-primary-500" />
                          Storefront Verification Proofs
@@ -365,10 +360,12 @@ const ShopsVerification = () => {
                       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                         {selectedShop.images.map((img, idx) => (
                           <div key={idx} className="relative aspect-video group rounded-xl overflow-hidden border-2 border-secondary-100 hover:border-primary-400 transition-colors shadow-sm">
-                             <img
-                               src={img.url}
+                             <SmartImage
+                               src={resolveImageUrl(img.url)}
                                alt={`Proof ${idx + 1}`}
-                               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                               fallback={PLACEHOLDERS.shop}
+                               className="absolute inset-0"
+                               imgClassName="group-hover:scale-105"
                              />
                              <div className="absolute inset-0 bg-gradient-to-t from-secondary-900/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-3 pointer-events-none">
                                <span className="text-xs text-white font-extrabold shadow-sm">Proof #{idx + 1}</span>
@@ -379,12 +376,12 @@ const ShopsVerification = () => {
                     </div>
                   )}
 
-                  <div className="grid md:grid-cols-2 gap-8">
+                  <div className="grid md:grid-cols-2 gap-4 sm:gap-8">
                      {/* Left Column - Business Info */}
-                     <div className="space-y-6">
+                     <div className="space-y-4 sm:space-y-6">
                        
                        {/* Basic Information */}
-                       <div className="bg-white p-6 rounded-2xl border border-secondary-200 shadow-sm relative overflow-hidden">
+                       <div className="bg-white p-4 sm:p-6 rounded-2xl border border-secondary-200 shadow-sm relative overflow-hidden">
                          <div className="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-primary-500 to-primary-600"></div>
                          <h3 className="text-xs font-extrabold text-secondary-900 uppercase tracking-widest mb-5 flex items-center border-b border-secondary-100 pb-3">
                            <BuildingStorefrontIcon className="h-5 w-5 mr-2 text-primary-500" />
@@ -421,7 +418,7 @@ const ShopsVerification = () => {
                        </div>
 
                        {/* Address */}
-                       <div className="bg-white p-6 rounded-2xl border border-secondary-200 shadow-sm relative overflow-hidden">
+                       <div className="bg-white p-4 sm:p-6 rounded-2xl border border-secondary-200 shadow-sm relative overflow-hidden">
                          <div className="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-amber-500 to-orange-500"></div>
                          <h3 className="text-xs font-extrabold text-secondary-900 uppercase tracking-widest mb-5 flex items-center border-b border-secondary-100 pb-3">
                            <MapPinIcon className="h-5 w-5 mr-2 text-amber-500" />
@@ -450,10 +447,10 @@ const ShopsVerification = () => {
                      </div>
 
                      {/* Right Column - Owner Info */}
-                     <div className="space-y-6">
+                     <div className="space-y-4 sm:space-y-6">
                        
                        {/* Owner Information */}
-                       <div className="bg-white p-6 rounded-2xl border border-secondary-200 shadow-sm relative overflow-hidden">
+                       <div className="bg-white p-4 sm:p-6 rounded-2xl border border-secondary-200 shadow-sm relative overflow-hidden">
                          <div className="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-primary-500 to-pink-600"></div>
                          <h3 className="text-xs font-extrabold text-secondary-900 uppercase tracking-widest mb-5 flex items-center border-b border-secondary-100 pb-3">
                            <UserCircleIcon className="h-5 w-5 mr-2 text-primary-500" />
@@ -489,7 +486,7 @@ const ShopsVerification = () => {
                        </div>
 
                        {/* Contact Information */}
-                       <div className="bg-white p-6 rounded-2xl border border-secondary-200 shadow-sm relative overflow-hidden">
+                       <div className="bg-white p-4 sm:p-6 rounded-2xl border border-secondary-200 shadow-sm relative overflow-hidden">
                          <div className="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-emerald-400 to-teal-500"></div>
                          <h3 className="text-xs font-extrabold text-secondary-900 uppercase tracking-widest mb-5 flex items-center border-b border-secondary-100 pb-3">
                            <PhoneIcon className="h-5 w-5 mr-2 text-emerald-500" />
@@ -519,7 +516,7 @@ const ShopsVerification = () => {
 
                        {/* Government ID */}
                        {selectedShop.governmentId && (
-                         <div className="bg-white p-6 rounded-2xl border border-secondary-200 shadow-sm relative overflow-hidden">
+                         <div className="bg-white p-4 sm:p-6 rounded-2xl border border-secondary-200 shadow-sm relative overflow-hidden">
                            <div className="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-rose-400 to-red-500"></div>
                            <h3 className="text-xs font-extrabold text-secondary-900 uppercase tracking-widest mb-5 flex items-center border-b border-secondary-100 pb-3">
                              <IdentificationIcon className="h-5 w-5 mr-2 text-rose-500" />
@@ -527,10 +524,10 @@ const ShopsVerification = () => {
                            </h3>
                            <div className="rounded-xl overflow-hidden border-2 border-secondary-100 hover:border-rose-300 transition-colors shadow-sm">
                              <img
-                               src={typeof selectedShop.governmentId === 'string' ? selectedShop.governmentId : (selectedShop.governmentId?.url || selectedShop.governmentId?.fileUrl || '/images/placeholder.jpg')}
+                               src={resolveImageUrl(typeof selectedShop.governmentId === 'string' ? selectedShop.governmentId : (selectedShop.governmentId?.url || selectedShop.governmentId?.fileUrl), PLACEHOLDERS.product)}
                                alt="Government ID"
                                className="w-full h-48 object-contain bg-secondary-50"
-                               onError={(e) => { e.target.src = '/images/placeholder.jpg'; }}
+                               onError={handleImageError()}
                              />
                            </div>
                          </div>
@@ -541,7 +538,7 @@ const ShopsVerification = () => {
                   {/* ─── Full-Width Sections Below ─── */}
 
                   {/* Delivery Configuration */}
-                  <div className="bg-white p-6 rounded-2xl border border-secondary-200 shadow-sm relative overflow-hidden">
+                  <div className="bg-white p-4 sm:p-6 rounded-2xl border border-secondary-200 shadow-sm relative overflow-hidden">
                     <div className="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-emerald-400 to-green-500"></div>
                     <h3 className="text-xs font-extrabold text-secondary-900 uppercase tracking-widest mb-5 flex items-center border-b border-secondary-100 pb-3">
                       <TruckIcon className="h-5 w-5 mr-2 text-emerald-500" />
@@ -571,7 +568,7 @@ const ShopsVerification = () => {
 
                   {/* Business Hours */}
                   {selectedShop.businessHours && (
-                    <div className="bg-white p-6 rounded-2xl border border-secondary-200 shadow-sm relative overflow-hidden">
+                    <div className="bg-white p-4 sm:p-6 rounded-2xl border border-secondary-200 shadow-sm relative overflow-hidden">
                       <div className="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-teal-400 to-cyan-500"></div>
                       <h3 className="text-xs font-extrabold text-secondary-900 uppercase tracking-widest mb-5 flex items-center border-b border-secondary-100 pb-3">
                         <ClockIcon className="h-5 w-5 mr-2 text-teal-500" />
@@ -611,37 +608,57 @@ const ShopsVerification = () => {
 
                 {/* Action Buttons - Sticky Footer */}
                 {selectedShop.status === 'pending' ? (
-                  <div className="sticky bottom-0 bg-white/90 backdrop-blur-xl border-t border-secondary-200 p-6 flex items-center justify-end space-x-4 z-20 shadow-[0_-10px_15px_-3px_rgba(0,0,0,0.05)]">
+                  <div className="sticky bottom-0 bg-white/90 backdrop-blur-xl border-t border-secondary-200 p-4 sm:p-6 flex items-center justify-between z-20 shadow-[0_-10px_15px_-3px_rgba(0,0,0,0.05)]">
                     <button
-                      onClick={() => {
-                        setShowDetailsModal(false);
-                        setShowRejectModal(true);
-                      }}
-                      className="px-8 py-3 bg-white border-2 border-red-200 text-red-600 font-extrabold rounded-xl hover:bg-red-50 hover:border-red-300 transition-all flex items-center shadow-sm"
+                      onClick={() => handleDeleteShop(selectedShop._id)}
+                      className="px-6 py-3 bg-red-600 hover:bg-red-700 text-white font-extrabold rounded-xl transition-all flex items-center shadow-sm"
                     >
-                      <XCircleIcon className="h-5 w-5 mr-2" />
-                      Decline Registration
+                      <TrashIcon className="h-5 w-5 mr-2" />
+                      Delete Shop
                     </button>
-                    <button
-                      onClick={() => handleApprove(selectedShop._id)}
-                      className="px-10 py-3 bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-extrabold rounded-xl hover:shadow-lg hover:shadow-emerald-500/30 transition-all flex items-center"
-                    >
-                      <CheckCircleIcon className="h-5 w-5 mr-2" />
-                      Approve & Publish Shop
-                    </button>
+                    <div className="flex items-center space-x-4">
+                      <button
+                        onClick={() => {
+                          setShowDetailsModal(false);
+                          setShowRejectModal(true);
+                        }}
+                        className="px-8 py-3 bg-white border-2 border-red-200 text-red-600 font-extrabold rounded-xl hover:bg-red-50 hover:border-red-300 transition-all flex items-center shadow-sm"
+                      >
+                        <XCircleIcon className="h-5 w-5 mr-2" />
+                        Decline Registration
+                      </button>
+                      <button
+                        onClick={() => handleApprove(selectedShop._id)}
+                        className="px-10 py-3 bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-extrabold rounded-xl hover:shadow-lg hover:shadow-emerald-500/30 transition-all flex items-center"
+                      >
+                        <CheckCircleIcon className="h-5 w-5 mr-2" />
+                        Approve & Publish Shop
+                      </button>
+                    </div>
                   </div>
                 ) : (
-                  <div className="sticky bottom-0 bg-secondary-50/90 backdrop-blur-xl border-t border-secondary-200 p-6 flex flex-col md:flex-row items-center justify-between z-20">
-                    <div className="text-secondary-500 text-sm font-extrabold mb-4 md:mb-0">
-                      <ShieldCheckIcon className="h-5 w-5 inline mr-1 text-secondary-400" />
-                      Status finalized on platform. No pending actions.
-                    </div>
-                    {selectedShop.status === 'rejected' && selectedShop.statusReason && (
-                      <div className="text-sm font-bold bg-red-50 p-3 rounded-xl border border-red-200 text-red-800 shadow-inner max-w-lg">
-                        <span className="text-[10px] uppercase tracking-widest text-red-500 block mb-1">Stated Reason</span>
-                        {selectedShop.statusReason}
+                  <div className="sticky bottom-0 bg-secondary-50/90 backdrop-blur-xl border-t border-secondary-200 p-4 sm:p-6 flex items-center justify-between z-20">
+                    <div className="flex items-center justify-between w-full">
+                      <div className="text-secondary-500 text-sm font-extrabold mb-4 md:mb-0 flex items-center">
+                        <ShieldCheckIcon className="h-5 w-5 inline mr-1 text-secondary-400" />
+                        Status finalized on platform.
                       </div>
-                    )}
+                      <div className="flex items-center space-x-4">
+                        {selectedShop.status === 'rejected' && selectedShop.statusReason && (
+                          <div className="text-sm font-bold bg-red-50 p-3 rounded-xl border border-red-200 text-red-800 shadow-inner max-w-lg">
+                            <span className="text-[10px] uppercase tracking-widest text-red-500 block mb-1">Stated Reason</span>
+                            {selectedShop.statusReason}
+                          </div>
+                        )}
+                        <button
+                          onClick={() => handleDeleteShop(selectedShop._id)}
+                          className="px-6 py-3 bg-red-600 hover:bg-red-700 text-white font-extrabold rounded-xl transition-all flex items-center shadow-sm"
+                        >
+                          <TrashIcon className="h-5 w-5 mr-2" />
+                          Delete Shop
+                        </button>
+                      </div>
+                    </div>
                   </div>
                 )}
               </motion.div>
@@ -649,9 +666,6 @@ const ShopsVerification = () => {
           )}
         </AnimatePresence>
 
-        {/* ═══════════════════════════════════════════════════════════
-             REJECT MODAL
-           ═══════════════════════════════════════════════════════════ */}
         <AnimatePresence>
           {showRejectModal && (
             <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
@@ -669,18 +683,18 @@ const ShopsVerification = () => {
                 initial={{ opacity: 0, scale: 0.95, y: 10 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: 10 }}
-                className="bg-white rounded-3xl max-w-md w-full relative z-10 shadow-2xl overflow-hidden"
+                className="bg-white rounded-2xl max-w-md w-full relative z-10 shadow-2xl overflow-hidden"
               >
-                <div className="p-8">
+                <div className="p-3.5 sm:p-5 sm:p-8">
                   <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-2xl bg-gradient-to-br from-red-50 to-rose-100 border border-red-200 shadow-inner mb-6">
                     <NoSymbolIcon className="h-8 w-8 text-red-600" />
                   </div>
                   <h3 className="text-2xl font-extrabold text-center text-secondary-900 mb-2">Decline Application</h3>
-                  <p className="text-secondary-500 font-medium text-center text-sm mb-8 leading-relaxed">
+                  <p className="text-secondary-500 font-medium text-center text-sm mb-5 sm:mb-8 leading-relaxed">
                     You are about to permanently reject the registration dossier for <span className="font-extrabold text-secondary-900">{selectedShop?.name}</span>.
                   </p>
                   
-                  <div className="bg-secondary-50 p-5 rounded-2xl border border-secondary-100 shadow-inner">
+                  <div className="bg-secondary-50 p-3.5 sm:p-5 rounded-2xl border border-secondary-100 shadow-inner">
                     <label className="block text-xs font-extrabold text-secondary-900 uppercase tracking-widest mb-3">
                       Deficiency Report <span className="text-red-500">*</span>
                     </label>

@@ -3,6 +3,8 @@ import catalogAdminService from '../../services/catalog/catalogAdminService.js';
 import {
   imageToBase64,
   processImage,
+  processImageAsJpeg,
+  validateCatalogProductImage,
 } from '../../middleware/upload.js';
 import { parseStringArray } from '../../utils/catalog.js';
 import AppError from '../../utils/AppError.js';
@@ -64,31 +66,6 @@ const processSingleAsset = async (req, fieldNames) => {
   return imageToBase64(processed.buffer, processed.mimetype);
 };
 
-const processGalleryAssets = async (req, fieldNames) => {
-  const files = extractFileList(req, fieldNames);
-  if (!files.length) {
-    return undefined;
-  }
-
-  const invalidFile = files.find((file) => !file.mimetype?.startsWith('image/'));
-  if (invalidFile) {
-    throw new AppError('Only image uploads are supported for catalog assets', 400);
-  }
-
-  const processedFiles = await Promise.all(
-    files.map((file) =>
-      processImage(file, {
-        width: 900,
-        height: 900,
-        format: 'jpeg',
-        quality: 84,
-      })
-    )
-  );
-
-  return processedFiles.map((file) => imageToBase64(file.buffer, file.mimetype));
-};
-
 const buildCategoryPayload = async (req) => ({
   ...req.body,
   parentId: toNullIfBlank(req.body.parentId),
@@ -101,13 +78,42 @@ const buildBrandPayload = async (req) => ({
     (await processSingleAsset(req, ['logo', 'image'])) ?? req.body.logoUrl,
 });
 
+// Master products store uploaded images inline (base64), so every upload is
+// forced to a JPEG and the total is capped well under MongoDB's 16 MB limit.
+const MAX_MASTER_PRODUCT_IMAGE_BASE64 = 12 * 1024 * 1024;
+
+const processMasterProductUpload = async (file, size, quality) => {
+  if (!file.mimetype?.startsWith('image/')) {
+    throw new AppError('Only image uploads are supported for catalog assets', 400);
+  }
+  const processed = await processImageAsJpeg(file, { width: size, height: size, quality });
+  return imageToBase64(processed.buffer, processed.mimetype);
+};
+
 const buildMasterProductPayload = async (req) => {
-  const galleryUrls =
-    (await processGalleryAssets(req, ['images', 'gallery'])) ??
-    undefined;
-  const primaryImageUrl =
-    (await processSingleAsset(req, ['productImage'])) ??
-    req.body.primaryImageUrl;
+  const galleryFiles = extractFileList(req, ['images', 'gallery']);
+  const primaryFile = extractSingleFile(req, ['productImage']);
+
+  // Check every file before processing any, so a bad gallery image fails fast.
+  for (const file of [primaryFile, ...galleryFiles].filter(Boolean)) {
+    await validateCatalogProductImage(file);
+  }
+
+  const galleryUploads = galleryFiles.length
+    ? await Promise.all(galleryFiles.map((file) => processMasterProductUpload(file, 1200, 85)))
+    : undefined;
+  const primaryUpload = primaryFile
+    ? await processMasterProductUpload(primaryFile, 1200, 85)
+    : undefined;
+
+  const totalSize = [primaryUpload, ...(galleryUploads || [])]
+    .reduce((sum, url) => sum + (url?.length || 0), 0);
+  if (totalSize > MAX_MASTER_PRODUCT_IMAGE_BASE64) {
+    throw new AppError('Images are too large in total. Please upload fewer or smaller images.', 400);
+  }
+
+  const galleryUrls = galleryUploads;
+  const primaryImageUrl = primaryUpload ?? req.body.primaryImageUrl;
 
   return {
     ...req.body,
@@ -123,9 +129,19 @@ const buildMasterProductPayload = async (req) => {
   };
 };
 
+// A specification (variant) photo replaces the product photo on the product page
+// when that specification is stocked, so it gets the same quality rules and 1200px
+// rendition as master product photos (not the 600px category/brand asset path).
+const processVariantImage = async (req) => {
+  const file = extractSingleFile(req, ['image']);
+  if (!file) return undefined;
+  await validateCatalogProductImage(file);
+  return processMasterProductUpload(file, 1200, 85);
+};
+
 const buildVariantPayload = async (req) => ({
   ...req.body,
-  imageUrl: (await processSingleAsset(req, ['image'])) ?? req.body.imageUrl,
+  imageUrl: (await processVariantImage(req)) ?? req.body.imageUrl,
   masterProductId: toNullIfBlank(req.body.masterProductId),
   sku: toNullIfBlank(req.body.sku),
   barcode: toNullIfBlank(req.body.barcode),

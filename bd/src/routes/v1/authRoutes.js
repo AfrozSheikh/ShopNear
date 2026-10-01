@@ -21,6 +21,7 @@ import {
   removeFavoriteShop,
 } from '../../controllers/authController.js';
 import { protect } from '../../middleware/auth.js';
+import rateLimiters from '../../middleware/rateLimiter.js';
 import {
   registerValidation,
   loginValidation,
@@ -34,15 +35,15 @@ import {
 
 const router = express.Router();
 
-// Public routes
-router.post('/register', validate(registerValidation), register);
-router.post('/login', validate(loginValidation), login);
-router.post('/verify-email', validate(verifyOTPValidation), verifyEmail);
-router.post('/resend-otp', resendOTP);
+// Public routes — brute-force sensitive endpoints are rate limited per IP+email.
+router.post('/register', rateLimiters.auth, validate(registerValidation), register);
+router.post('/login', rateLimiters.auth, validate(loginValidation), login);
+router.post('/verify-email', rateLimiters.otp, validate(verifyOTPValidation), verifyEmail);
+router.post('/resend-otp', rateLimiters.otp, resendOTP);
 router.post('/refresh-token', refreshToken);
-router.post('/forgot-password', validate(forgotPasswordValidation), forgotPassword);
-router.post('/verify-password-reset-otp', validate(verifyPasswordResetOTPValidation), verifyPasswordResetOTP);
-router.post('/reset-password', validate(resetPasswordValidation), resetPassword);
+router.post('/forgot-password', rateLimiters.auth, validate(forgotPasswordValidation), forgotPassword);
+router.post('/verify-password-reset-otp', rateLimiters.otp, validate(verifyPasswordResetOTPValidation), verifyPasswordResetOTP);
+router.post('/reset-password', rateLimiters.otp, validate(resetPasswordValidation), resetPassword);
 
 // Protected routes
 router.use(protect);

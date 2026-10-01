@@ -19,6 +19,8 @@ import {
   ClockIcon,
 } from '@heroicons/react/24/outline';
 import { shopsApi } from '../../api/shops';
+import SmartImage from '../../components/ui/SmartImage';
+import { PLACEHOLDERS, resolveImageUrl } from '../../utils/imageUrl';
 import { BUSINESS_CATEGORIES, SHOP_STATUS } from '../../utils/constants';
 import { useLocation } from '../../context/LocationContext';
 import { useAuth } from '../../context/AuthContext';
@@ -252,11 +254,11 @@ const EditShop = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-secondary-50 py-12">
+      <div className="min-h-screen bg-secondary-50 py-8 sm:py-12">
         <div className="container-custom">
           <div className="max-w-3xl mx-auto">
-            <div className="card p-8">
-              <div className="animate-pulse space-y-6">
+            <div className="card p-3.5 sm:p-5 sm:p-8">
+              <div className="animate-pulse space-y-4 sm:space-y-6">
                 <div className="h-8 bg-secondary-200 rounded w-1/3 mx-auto"></div>
                 <div className="h-4 bg-secondary-200 rounded w-2/3 mx-auto"></div>
                 <div className="space-y-4">
@@ -275,13 +277,13 @@ const EditShop = () => {
   if (!shop) return null;
 
   return (
-    <div className="min-h-screen bg-secondary-50 py-12">
+    <div className="min-h-screen bg-secondary-50 py-8 sm:py-12">
       <div className="container-custom">
         <div className="max-w-4xl mx-auto">
           <motion.div
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="bg-white/90 backdrop-blur-2xl p-6 sm:p-10 rounded-[2rem] shadow-xl border border-secondary-100 relative overflow-hidden"
+            className="bg-white/90 backdrop-blur-2xl p-4 sm:p-6 sm:p-10 rounded-[2rem] shadow-xl border border-secondary-100 relative overflow-hidden"
           >
             {/* Decorative Background Blob */}
             <div className="absolute top-0 right-0 -mr-20 -mt-20 w-64 h-64 bg-primary-100/50 rounded-full blur-3xl -z-10"></div>
@@ -290,8 +292,8 @@ const EditShop = () => {
             {/* Header */}
             <div className="text-center mb-10">
               <div className="relative inline-block mb-4 group">
-                <div className="absolute inset-0 bg-primary-200 rounded-3xl rotate-6 transition-transform group-hover:rotate-12"></div>
-                <div className="bg-gradient-to-br from-white to-primary-50 w-24 h-24 rounded-3xl flex items-center justify-center relative shadow-sm border border-primary-100">
+                <div className="absolute inset-0 bg-primary-200 rounded-2xl rotate-6 transition-transform group-hover:rotate-12"></div>
+                <div className="bg-gradient-to-br from-white to-primary-50 w-24 h-24 rounded-2xl flex items-center justify-center relative shadow-sm border border-primary-100">
                   <BuildingStorefrontIcon className="h-12 w-12 text-primary-600" />
                 </div>
               </div>
@@ -331,9 +333,9 @@ const EditShop = () => {
             )}
 
             {/* Form */}
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 sm:space-y-8">
               {/* Basic Information */}
-              <div className="bg-secondary-50/50 p-6 sm:p-8 rounded-2xl border border-secondary-100">
+              <div className="bg-secondary-50/50 p-4 sm:p-6 sm:p-8 rounded-2xl border border-secondary-100">
                 <h2 className="text-xl font-bold text-secondary-900 mb-6 flex items-center">
                   <div className="bg-primary-100 p-2 rounded-xl mr-3">
                     <InformationCircleIcon className="h-5 w-5 text-primary-700" />
@@ -401,7 +403,7 @@ const EditShop = () => {
               </div>
 
               {/* Contact Information */}
-              <div className="bg-secondary-50/50 p-6 sm:p-8 rounded-2xl border border-secondary-100">
+              <div className="bg-secondary-50/50 p-4 sm:p-6 sm:p-8 rounded-2xl border border-secondary-100">
                 <h2 className="text-xl font-bold text-secondary-900 mb-6 flex items-center">
                   <div className="bg-emerald-100 p-2 rounded-xl mr-3">
                     <PhoneIcon className="h-5 w-5 text-emerald-700" />
@@ -465,7 +467,7 @@ const EditShop = () => {
               </div>
 
               {/* Location */}
-              <div className="bg-secondary-50/50 p-6 sm:p-8 rounded-2xl border border-secondary-100">
+              <div className="bg-secondary-50/50 p-4 sm:p-6 sm:p-8 rounded-2xl border border-secondary-100">
                 <h2 className="text-xl font-bold text-secondary-900 mb-6 flex items-center">
                   <div className="bg-amber-100 p-2 rounded-xl mr-3">
                     <MapPinIcon className="h-5 w-5 text-amber-700" />
@@ -565,7 +567,7 @@ const EditShop = () => {
               </div>
 
               {/* GST Information */}
-              <div className="bg-secondary-50/50 p-6 sm:p-8 rounded-2xl border border-secondary-100">
+              <div className="bg-secondary-50/50 p-4 sm:p-6 sm:p-8 rounded-2xl border border-secondary-100">
                 <h2 className="text-xl font-bold text-secondary-900 mb-6 flex items-center">
                   <div className="bg-primary-100 p-2 rounded-xl mr-3">
                     <ShieldCheckIcon className="h-5 w-5 text-primary-700" />
@@ -595,7 +597,7 @@ const EditShop = () => {
               </div>
 
               {/* Delivery Configuration — retail stores only */}
-              {shop.businessType !== 'service_center' && <div className="bg-secondary-50/50 p-6 sm:p-8 rounded-2xl border border-secondary-100">
+              {shop.businessType !== 'service_center' && <div className="bg-secondary-50/50 p-4 sm:p-6 sm:p-8 rounded-2xl border border-secondary-100">
                 <h2 className="text-xl font-bold text-secondary-900 mb-6 flex items-center">
                   <div className="bg-emerald-100 p-2 rounded-xl mr-3">
                     <TruckIcon className="h-5 w-5 text-emerald-700" />
@@ -619,14 +621,15 @@ const EditShop = () => {
                 </div>
 
                 {watch('isDeliveryAvailable') && (
-                  <div className="bg-secondary-50 border border-secondary-100 rounded-2xl p-6 shadow-inner">
-                    <div className="grid md:grid-cols-3 gap-6">
+                  <div className="bg-secondary-50 border border-secondary-100 rounded-2xl p-4 sm:p-6 shadow-inner">
+                    <div className="grid md:grid-cols-3 gap-3 sm:gap-6">
                       <div>
                         <label className="block text-xs font-extrabold text-secondary-500 uppercase tracking-widest mb-2">
-                          Delivery Radius (km) <span className="text-red-500">*</span>
+                          Delivery Area Radius (km) <span className="text-red-500">*</span>
                         </label>
                         <input
                           type="number"
+                          step="0.5"
                           {...register('deliveryRadius', {
                             min: { value: 1, message: 'Radius must be at least 1 km' },
                             max: { value: 50, message: 'Radius cannot exceed 50 km' },
@@ -635,6 +638,7 @@ const EditShop = () => {
                           placeholder="e.g. 10"
                         />
                         {errors.deliveryRadius && <p className="mt-1.5 text-xs font-bold text-red-600">{errors.deliveryRadius.message}</p>}
+                        <p className="mt-1.5 text-xs text-secondary-500">Customers farther than this from your shop can only choose pickup.</p>
                       </div>
                       <div>
                         <label className="block text-xs font-extrabold text-secondary-500 uppercase tracking-widest mb-2">
@@ -670,7 +674,7 @@ const EditShop = () => {
               </div>}
 
               {/* Operating Routine */}
-              <div className="bg-secondary-50/50 p-6 sm:p-8 rounded-2xl border border-secondary-100">
+              <div className="bg-secondary-50/50 p-4 sm:p-6 sm:p-8 rounded-2xl border border-secondary-100">
                 <h2 className="text-xl font-bold text-secondary-900 mb-6 flex items-center">
                   <div className="bg-teal-100 p-2 rounded-xl mr-3">
                     <ClockIcon className="h-5 w-5 text-teal-700" />
@@ -728,7 +732,7 @@ const EditShop = () => {
               </div>
 
               {/* Shop Images */}
-              <div className="bg-secondary-50/50 p-6 sm:p-8 rounded-2xl border border-secondary-100">
+              <div className="bg-secondary-50/50 p-4 sm:p-6 sm:p-8 rounded-2xl border border-secondary-100">
                 <h2 className="text-xl font-bold text-secondary-900 mb-6 flex items-center">
                   <div className="bg-rose-100 p-2 rounded-xl mr-3">
                     <PhotoIcon className="h-5 w-5 text-rose-700" />
@@ -745,10 +749,12 @@ const EditShop = () => {
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                       {existingImages.map((image, index) => (
                         <div key={index} className="relative">
-                          <img
-                            src={image.url}
+                          <SmartImage
+                            src={resolveImageUrl(image.url)}
                             alt={`Shop ${index + 1}`}
-                            className="w-full h-24 object-cover rounded-lg"
+                            fallback={PLACEHOLDERS.shop}
+                            backdrop={false}
+                            className="w-full h-24 rounded-lg"
                           />
                           <button
                             type="button"
@@ -776,7 +782,7 @@ const EditShop = () => {
                           Click to upload or drag and drop
                         </p>
                         <p className="text-xs text-secondary-400 mt-1">
-                          PNG, JPG up to 5MB each
+                          Any image format · Up to 5 MB each
                         </p>
                       </div>
                       <input
@@ -796,10 +802,12 @@ const EditShop = () => {
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mt-4">
                     {imagePreviews.map((preview, index) => (
                       <div key={index} className="relative">
-                        <img
+                        <SmartImage
                           src={preview}
                           alt={`Preview ${index + 1}`}
-                          className="w-full h-24 object-cover rounded-lg"
+                          fallback={PLACEHOLDERS.shop}
+                          backdrop={false}
+                          className="w-full h-24 rounded-lg"
                         />
                         <button
                           type="button"
@@ -847,7 +855,7 @@ const EditShop = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
-              className="mt-6 bg-white/80 backdrop-blur-xl p-6 sm:p-8 rounded-2xl border border-red-200 shadow-sm relative overflow-hidden group"
+              className="mt-6 bg-white/80 backdrop-blur-xl p-4 sm:p-6 sm:p-8 rounded-2xl border border-red-200 shadow-sm relative overflow-hidden group"
             >
               <div className="absolute top-0 right-0 -mr-10 -mt-10 w-32 h-32 bg-red-100/50 rounded-full blur-2xl -z-10 group-hover:bg-red-200/50 transition-colors duration-500"></div>
               

@@ -10,6 +10,7 @@ import toast from 'react-hot-toast';
 import { shopInventoryV2Api } from '../../api/shopInventoryV2';
 import { shopsApi } from '../../api/shops';
 import { formatCurrency } from '../../utils/helpers';
+import SmartImage from '../../components/ui/SmartImage';
 import {
   formatAttributes,
   getCatalogItemImage,
@@ -69,8 +70,8 @@ const LowStockAlerts = () => {
 
   if (loading) {
     return (
-      <div className="space-y-6">
-        <div className="animate-pulse space-y-6">
+      <div className="space-y-4 sm:space-y-6">
+        <div className="animate-pulse space-y-4 sm:space-y-6">
           <div className="h-8 w-64 rounded bg-secondary-200" />
           <div className="grid gap-4 md:grid-cols-3">
             {[1, 2, 3].map((item) => (
@@ -79,7 +80,7 @@ const LowStockAlerts = () => {
           </div>
           <div className="space-y-4">
             {[1, 2, 3].map((item) => (
-              <div key={item} className="h-40 rounded-3xl bg-secondary-200" />
+              <div key={item} className="h-40 rounded-2xl bg-secondary-200" />
             ))}
           </div>
         </div>
@@ -88,15 +89,15 @@ const LowStockAlerts = () => {
   }
 
   return (
-    <div className="space-y-8 pb-10">
+    <div className="space-y-5 sm:space-y-8 pb-10">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-secondary-900">
-            Low Stock Alerts
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate text-xl font-bold text-secondary-900 sm:text-2xl">
+            Low Stock
           </h1>
-          <p className="mt-2 text-sm text-secondary-500">
-            {shop?.name} items that are at or below the configured stock alert threshold.
-          </p>
+          {shop?.name && (
+            <p className="truncate text-xs text-secondary-500">{shop.name}</p>
+          )}
         </div>
         <button
           type="button"
@@ -109,27 +110,27 @@ const LowStockAlerts = () => {
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
-        <div className="rounded-2xl border border-secondary-100 bg-white p-6 shadow-sm">
+        <div className="rounded-2xl border border-secondary-100 bg-white p-4 sm:p-6 shadow-sm">
           <p className="text-xs font-bold uppercase tracking-wider text-secondary-500">
             Total Alerts
           </p>
-          <p className="mt-3 text-3xl font-extrabold text-secondary-900">
+          <p className="mt-3 text-2xl sm:text-3xl font-extrabold text-secondary-900">
             {stats.total}
           </p>
         </div>
-        <div className="rounded-2xl border border-amber-100 bg-amber-50 p-6 shadow-sm">
+        <div className="rounded-2xl border border-amber-100 bg-amber-50 p-4 sm:p-6 shadow-sm">
           <p className="text-xs font-bold uppercase tracking-wider text-amber-600">
             Low Stock
           </p>
-          <p className="mt-3 text-3xl font-extrabold text-amber-800">
+          <p className="mt-3 text-2xl sm:text-3xl font-extrabold text-amber-800">
             {stats.lowStock}
           </p>
         </div>
-        <div className="rounded-2xl border border-red-100 bg-red-50 p-6 shadow-sm">
+        <div className="rounded-2xl border border-red-100 bg-red-50 p-4 sm:p-6 shadow-sm">
           <p className="text-xs font-bold uppercase tracking-wider text-red-600">
             Out of Stock
           </p>
-          <p className="mt-3 text-3xl font-extrabold text-red-800">
+          <p className="mt-3 text-2xl sm:text-3xl font-extrabold text-red-800">
             {stats.outOfStock}
           </p>
         </div>
@@ -139,7 +140,7 @@ const LowStockAlerts = () => {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="rounded-3xl border border-secondary-200 bg-white p-14 text-center shadow-sm"
+          className="rounded-2xl border border-secondary-200 bg-white p-14 text-center shadow-sm"
         >
           <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-emerald-100">
             <ExclamationTriangleIcon className="h-10 w-10 text-emerald-600" />
@@ -163,16 +164,17 @@ const LowStockAlerts = () => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.04 }}
-                className={`rounded-3xl border bg-white p-5 shadow-sm ${
+                className={`rounded-2xl border bg-white p-3.5 sm:p-5 shadow-sm ${
                   isOutOfStock ? 'border-red-200' : 'border-amber-200'
                 }`}
               >
                 <div className="grid gap-5 xl:grid-cols-[1.6fr_0.8fr_0.8fr_auto] xl:items-center">
                   <div className="flex gap-4">
-                    <img
+                    <SmartImage
                       src={getCatalogItemImage(item.masterProduct, item.productVariant)}
                       alt={getCatalogItemName(item.masterProduct, item.productVariant)}
-                      className="h-20 w-20 rounded-2xl border border-secondary-100 object-cover"
+                      className="h-20 w-20 rounded-2xl border border-secondary-100"
+                      backdrop={false}
                     />
                     <div>
                       <h3 className="text-lg font-bold text-secondary-900">
@@ -207,7 +209,7 @@ const LowStockAlerts = () => {
                       Available
                     </p>
                     <p
-                      className={`mt-2 text-3xl font-extrabold ${
+                      className={`mt-2 text-2xl sm:text-3xl font-extrabold ${
                         isOutOfStock ? 'text-red-700' : 'text-amber-700'
                       }`}
                     >
@@ -219,7 +221,7 @@ const LowStockAlerts = () => {
                     <p className="text-xs font-bold uppercase tracking-wider text-secondary-500">
                       Alert Threshold
                     </p>
-                    <p className="mt-2 text-3xl font-extrabold text-secondary-900">
+                    <p className="mt-2 text-2xl sm:text-3xl font-extrabold text-secondary-900">
                       {item.stock?.minimumStockAlert ?? 5}
                     </p>
                     <p className="mt-1 text-sm text-secondary-500">

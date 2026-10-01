@@ -1,9 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { FaHeart } from 'react-icons/fa6';
+import { useAuth } from '../../context/AuthContext';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
+  const { user, isAuthenticated } = useAuth();
 
   const columns = [
     {
@@ -31,7 +33,7 @@ const Footer = () => {
     {
       title: 'For Shop Owners',
       links: [
-        { label: 'Sell on ShopNear', to: '/sell' },
+        { label: 'Sell on Buyntra', to: '/sell' },
         { label: 'Register Your Shop', to: '/register?role=shop_owner' },
         { label: 'Owner Login', to: '/login' },
         { label: 'Manage My Shops', to: '/dashboard/my-shops' },
@@ -49,6 +51,21 @@ const Footer = () => {
       ],
     },
   ];
+
+  const isCustomerOrGuest = !isAuthenticated || user?.role === 'customer';
+  const CUSTOMER_ONLY_LINKS = ['/orders', '/cart'];
+
+  const filteredColumns = columns
+    .filter((col) => {
+      if (isAuthenticated && user?.role === 'customer' && col.title === 'For Shop Owners') {
+        return false;
+      }
+      return true;
+    })
+    .map((col) => ({
+      ...col,
+      links: col.links.filter((link) => isCustomerOrGuest || !CUSTOMER_ONLY_LINKS.includes(link.to)),
+    }));
 
   const socials = [
     {
@@ -97,10 +114,9 @@ const Footer = () => {
           {/* Brand column */}
           <div className="lg:col-span-1">
             {/* Logo */}
-            <Link to="/" className="inline-flex items-center mb-4">
-              <div className="rounded-2xl overflow-hidden">
-                <img src="/shopnear-logo.png" alt="ShopNear" className="h-11 w-11 object-cover" />
-              </div>
+            <Link to="/" className="inline-flex items-center gap-2.5 mb-4">
+              <img src="/buyntra-logo-96.webp" alt="" width="44" height="44" className="h-11 w-11 object-contain" />
+              <span className="text-xl font-extrabold text-white tracking-tight">Buyntra</span>
             </Link>
 
             <p className="text-secondary-400 text-sm leading-relaxed mb-5">
@@ -125,7 +141,7 @@ const Footer = () => {
           </div>
 
           {/* Link columns */}
-          {columns.map((col) => (
+          {filteredColumns.map((col) => (
             <div key={col.title}>
               <h4 className="text-sm font-bold text-white uppercase tracking-widest mb-4">{col.title}</h4>
               <ul className="space-y-2.5">
@@ -149,7 +165,7 @@ const Footer = () => {
       <div className="border-t border-secondary-800">
         <div className="container-custom py-5 flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-secondary-500 text-sm flex items-center gap-1.5 flex-wrap">
-            © {currentYear} ShopNear. All rights reserved. &nbsp;·&nbsp; Made with <FaHeart size={12} className="text-rose-400" /> for partner businesses
+            © {currentYear} Buyntra. All rights reserved. &nbsp;·&nbsp; Made with <FaHeart size={12} className="text-rose-400" /> for partner businesses
           </p>
 
           {/* Payment badges */}

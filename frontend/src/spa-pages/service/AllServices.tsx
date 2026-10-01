@@ -1,47 +1,87 @@
 // @ts-nocheck
 import React, { useEffect, useState, useRef, useMemo, useCallback } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import DemoBadge from '../../components/demo/DemoBadge';
+import SmartImage from '../../components/ui/SmartImage';
+import { StaticPageSeo } from '../../components/seo/Seo';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
 import {
+  MapPinIcon,
   ArrowRightIcon,
-  ClockIcon,
+  WrenchScrewdriverIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
-  WrenchScrewdriverIcon,
-  CalendarDaysIcon,
+  ClockIcon,
+  MagnifyingGlassIcon,
 } from '@heroicons/react/24/outline';
 import { StarIcon as StarSolid } from '@heroicons/react/24/solid';
 import {
   FaScissors, FaWrench, FaShirt, FaBolt, FaDroplet, FaBroom,
   FaBook, FaHeartPulse, FaDumbbell, FaCamera, FaScrewdriverWrench,
-  FaHouse,
+  FaTruck, FaStore, FaBagShopping, FaLocationDot
 } from 'react-icons/fa6';
-import { servicesApi } from '../../api/services';
+import { useLocation } from '../../context/LocationContext';
 import { useAuth } from '../../context/AuthContext';
+import { servicesApi } from '../../api/services';
+import { shopsApi } from '../../api/shops';
+import RadiusSelector from '../../components/RadiusSelector';
 import toast from 'react-hot-toast';
 
-/* ─── Category metadata ──────────────────────────────────────── */
-const SERVICE_CATEGORIES = [
-  { value: 'salon',       label: 'Salon & Beauty', Icon: FaScissors,          color: 'bg-fuchsia-50 text-fuchsia-600 border-fuchsia-100' },
-  { value: 'repair',      label: 'Repair',          Icon: FaWrench,            color: 'bg-amber-50 text-amber-600 border-amber-100' },
-  { value: 'tailoring',   label: 'Tailoring',       Icon: FaShirt,             color: 'bg-primary-50 text-primary-600 border-primary-100' },
-  { value: 'electrical',  label: 'Electrical',      Icon: FaBolt,              color: 'bg-yellow-50 text-yellow-600 border-yellow-100' },
-  { value: 'plumbing',    label: 'Plumbing',        Icon: FaDroplet,           color: 'bg-primary-50 text-primary-600 border-primary-100' },
-  { value: 'cleaning',    label: 'Cleaning',        Icon: FaBroom,             color: 'bg-teal-50 text-teal-600 border-teal-100' },
-  { value: 'tutoring',    label: 'Tutoring',        Icon: FaBook,              color: 'bg-primary-50 text-primary-600 border-primary-100' },
-  { value: 'healthcare',  label: 'Healthcare',      Icon: FaHeartPulse,        color: 'bg-rose-50 text-rose-600 border-rose-100' },
-  { value: 'fitness',     label: 'Fitness',         Icon: FaDumbbell,          color: 'bg-orange-50 text-orange-600 border-orange-100' },
-  { value: 'photography', label: 'Photography',     Icon: FaCamera,            color: 'bg-emerald-50 text-emerald-600 border-emerald-100' },
-  { value: 'other',       label: 'Other',           Icon: FaScrewdriverWrench, color: 'bg-secondary-50 text-secondary-600 border-secondary-100' },
-];
+/* ─── Constants ─────────────────────────────────────────────── */
+// A real <a href> so crawlers (and middle-click) can follow cards.
+const MotionLink = motion.create(Link);
 
-const CATEGORY_MAP = Object.fromEntries(SERVICE_CATEGORIES.map((c) => [c.value, c]));
-
+const API_BASE = (process.env.NEXT_PUBLIC_VITE_API_URL || process.env.VITE_API_URL || "https://shopnear-bd.kodeneurons.in/api/v1")?.replace('/api/v1', '') || 'http://localhost:3000';
 const PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" fill="%23e2e8f0"><rect width="800" height="600"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="28" fill="%2394a3b8">No Image</text></svg>'
+  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" fill="#e2e8f0"><rect width="800" height="600"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="28" fill="#94a3b8">No Image</text></svg>'
 );
 
-/* ─── Reveal wrapper ─────────────────────────────────────────── */
+const SVC_META = {
+  salon:       { Icon: FaScissors,         bg: '#fdf4ff', text: '#a21caf', label: 'Salon', bgBadge: 'bg-fuchsia-50 text-fuchsia-600 border-fuchsia-100' },
+  repair:      { Icon: FaWrench,           bg: '#fffbeb', text: '#b45309', label: 'Repair', bgBadge: 'bg-amber-50 text-amber-600 border-amber-100' },
+  tailoring:   { Icon: FaShirt,            bg: '#faf5ff', text: '#7e22ce', label: 'Tailoring', bgBadge: 'bg-purple-50 text-purple-600 border-purple-100' },
+  electrical:  { Icon: FaBolt,             bg: '#fefce8', text: '#854d0e', label: 'Electrical', bgBadge: 'bg-yellow-50 text-yellow-600 border-yellow-100' },
+  plumbing:    { Icon: FaDroplet,          bg: '#fff7ed', text: '#c2410c', label: 'Plumbing', bgBadge: 'bg-orange-50 text-orange-600 border-orange-100' },
+  cleaning:    { Icon: FaBroom,            bg: '#f0fdfa', text: '#0f766e', label: 'Cleaning', bgBadge: 'bg-teal-50 text-teal-600 border-teal-100' },
+  tutoring:    { Icon: FaBook,             bg: '#fff7ed', text: '#c2410c', label: 'Tutoring', bgBadge: 'bg-indigo-50 text-indigo-600 border-indigo-100' },
+  healthcare:  { Icon: FaHeartPulse,       bg: '#fff1f2', text: '#be123c', label: 'Healthcare', bgBadge: 'bg-rose-50 text-rose-600 border-rose-100' },
+  fitness:     { Icon: FaDumbbell,         bg: '#fff7ed', text: '#c2410c', label: 'Fitness', bgBadge: 'bg-emerald-50 text-emerald-600 border-emerald-100' },
+  photography: { Icon: FaCamera,           bg: '#ecfdf5', text: '#047857', label: 'Photography', bgBadge: 'bg-teal-50 text-teal-600 border-teal-100' },
+  other:       { Icon: FaScrewdriverWrench, bg: '#f8fafc', text: '#475569', label: 'Other', bgBadge: 'bg-secondary-50 text-secondary-600 border-secondary-100' },
+};
+
+const CAT_PILLS = [
+  { value: 'salon', label: 'Salon', Icon: FaScissors, bg: 'bg-fuchsia-50 text-fuchsia-600 border-fuchsia-100', text: '#a21caf' },
+  { value: 'repair', label: 'Repairs', Icon: FaWrench, bg: 'bg-amber-50 text-amber-600 border-amber-100', text: '#b45309' },
+  { value: 'tailoring', label: 'Tailoring', Icon: FaShirt, bg: 'bg-purple-50 text-purple-600 border-purple-100', text: '#7e22ce' },
+  { value: 'electrical', label: 'Electrical', Icon: FaBolt, bg: 'bg-yellow-50 text-yellow-600 border-yellow-100', text: '#854d0e' },
+  { value: 'plumbing', label: 'Plumbing', Icon: FaDroplet, bg: 'bg-orange-50 text-orange-600 border-orange-100', text: '#ea580c' },
+  { value: 'cleaning', label: 'Cleaning', Icon: FaBroom, bg: 'bg-teal-50 text-teal-600 border-teal-100', text: '#0f766e' },
+  { value: 'tutoring', label: 'Tutoring', Icon: FaBook, bg: 'bg-indigo-50 text-indigo-600 border-indigo-100', text: '#c2410c' },
+  { value: 'healthcare', label: 'Healthcare', Icon: FaHeartPulse, bg: 'bg-rose-50 text-rose-600 border-rose-100', text: '#be123c' },
+  { value: 'fitness', label: 'Fitness', Icon: FaDumbbell, bg: 'bg-emerald-50 text-emerald-600 border-emerald-100', text: '#c2410c' },
+];
+
+/* ─── Helpers ───────────────────────────────────────────────── */
+const getImgUrl = (url) => {
+  if (!url) return PLACEHOLDER;
+  if (url.startsWith('data:') || url.startsWith('http')) return url;
+  return `${API_BASE}${url.startsWith('/') ? '' : '/'}${url}`;
+};
+
+const haversine = (lat1, lng1, lat2, lng2) => {
+  const R = 6371;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLng = ((lng2 - lng1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLng / 2) ** 2;
+  return Math.round(6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * 10) / 10;
+};
+
+/* ─── Reveal ────────────────────────────────────────────────── */
 const Reveal = ({ children, delay = 0, className = '' }) => {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: '-60px' });
@@ -58,9 +98,9 @@ const Reveal = ({ children, delay = 0, className = '' }) => {
   );
 };
 
-/* ─── Service Banner Slider ──────────────────────────────────── */
-const ServiceBannerSlider = ({ services, navigate }) => {
-  const [idx, setIdx]       = useState(0);
+/* ─── Banner Slider ─────────────────────────────────────────── */
+const BannerSlider = ({ services, navigate }) => {
+  const [idx, setIdx]     = useState(0);
   const [paused, setPaused] = useState(false);
   const [dragX, setDragX]   = useState(null);
   const autoRef             = useRef(null);
@@ -75,6 +115,13 @@ const ServiceBannerSlider = ({ services, navigate }) => {
 
   useEffect(() => { kickAuto(); return () => clearInterval(autoRef.current); }, [kickAuto, idx]);
 
+  // Safe idx guard to reset if count changes/shrinks
+  useEffect(() => {
+    if (idx >= count) {
+      setIdx(0);
+    }
+  }, [count, idx]);
+
   const onPointerDown = (e) => setDragX(e.clientX);
   const onPointerUp   = (e) => {
     if (dragX === null) return;
@@ -84,7 +131,8 @@ const ServiceBannerSlider = ({ services, navigate }) => {
   };
 
   const offset = (i) => {
-    let o = i - idx;
+    const currentIdx = idx >= count ? 0 : idx;
+    let o = i - currentIdx;
     while (o >  count / 2) o -= count;
     while (o < -count / 2) o += count;
     return o;
@@ -102,8 +150,11 @@ const ServiceBannerSlider = ({ services, navigate }) => {
   };
 
   if (!count) return null;
-  const active = services[idx];
-  const catInfo = CATEGORY_MAP[active?.category];
+  const safeIdx = idx >= count ? 0 : idx;
+  const activeService = services[safeIdx];
+  const meta = SVC_META[activeService.categoryDetails?.icon || activeService.category] || SVC_META.other;
+  const ep = activeService.discountPrice && activeService.discountPrice < activeService.basePrice
+    ? activeService.discountPrice : activeService.basePrice;
 
   return (
     <div
@@ -114,17 +165,17 @@ const ServiceBannerSlider = ({ services, navigate }) => {
       onPointerUp={onPointerUp}
       onPointerLeave={onPointerUp}
     >
-      <div className="absolute inset-0 rounded-3xl overflow-hidden pointer-events-none" aria-hidden>
+      <div className="absolute inset-0 rounded-2xl overflow-hidden pointer-events-none" aria-hidden>
         <AnimatePresence mode="wait">
           <motion.div
-            key={idx}
+            key={safeIdx}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.6 }}
             className="absolute inset-0 scale-110"
             style={{
-              backgroundImage: `url(${active?.images?.[0]?.url || PLACEHOLDER})`,
+              backgroundImage: `url(${getImgUrl(activeService?.images?.[0]?.url)})`,
               backgroundSize: 'cover',
               backgroundPosition: 'center 25%',
               filter: 'blur(28px) brightness(0.45) saturate(1.4)',
@@ -140,9 +191,10 @@ const ServiceBannerSlider = ({ services, navigate }) => {
           if (Math.abs(o) > 2) return null;
           const isActive = o === 0;
           const props    = cardProps(o);
-          const ep = service.discountPrice && service.discountPrice < service.basePrice
+          const sMeta = SVC_META[service.categoryDetails?.icon || service.category] || SVC_META.other;
+          const sEp = service.discountPrice && service.discountPrice < service.basePrice
             ? service.discountPrice : service.basePrice;
-
+          
           return (
             <motion.div
               key={service._id}
@@ -162,28 +214,26 @@ const ServiceBannerSlider = ({ services, navigate }) => {
               }}
             >
               <div
-                className="w-full h-full rounded-2xl md:rounded-3xl overflow-hidden"
-                style={{
-                  boxShadow: isActive
-                    ? '0 32px 80px rgba(0,0,0,0.55), 0 8px 20px rgba(0,0,0,0.3)'
-                    : '0 8px 24px rgba(0,0,0,0.2)',
-                }}
+                className="w-full h-full rounded-2xl md:rounded-3xl overflow-hidden bg-secondary-900"
+                style={{ boxShadow: isActive ? '0 32px 80px rgba(0,0,0,0.55), 0 8px 20px rgba(0,0,0,0.3)' : '0 8px 24px rgba(0,0,0,0.2)' }}
               >
                 {service.images?.[0]?.url ? (
-                  <img
-                    src={service.images[0].url}
+                  <SmartImage
+                    src={getImgUrl(service.images[0].url)}
                     alt={service.name}
-                    className="w-full h-full object-cover"
+                    fallback={PLACEHOLDER}
+                    background="bg-secondary-900"
+                    fit="cover"
+                    className="h-full w-full"
                     style={{ objectPosition: 'center 25%' }}
-                    onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
                   />
                 ) : (
-                  <div className="w-full h-full bg-gradient-to-br from-primary-700 to-primary-900 flex items-center justify-center">
-                    {catInfo?.Icon && React.createElement(catInfo.Icon, { size: 72, className: 'text-white/20' })}
+                  <div className="w-full h-full flex items-center justify-center bg-secondary-950" style={{ color: sMeta.text }}>
+                    <sMeta.Icon size={70} style={{ opacity: 0.3 }} />
                   </div>
                 )}
+                
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
-
                 <AnimatePresence>
                   {isActive && (
                     <motion.div
@@ -195,30 +245,30 @@ const ServiceBannerSlider = ({ services, navigate }) => {
                       className="absolute inset-x-0 bottom-0 p-4 md:p-6 flex items-end justify-between gap-3"
                     >
                       <div className="flex-1 min-w-0">
-                        <span className="inline-block bg-white/15 backdrop-blur-md text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full mb-2 border border-white/20 uppercase tracking-wide capitalize">
-                          {service.category}
+                        <span className="inline-block bg-white/15 backdrop-blur-md text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full mb-2 border border-white/20 uppercase tracking-wide">
+                          {sMeta.label}
                         </span>
-                        <h2 className="text-white font-extrabold text-lg md:text-2xl leading-tight drop-shadow-sm">
-                          {service.name}
-                        </h2>
+                        <DemoBadge item={service} className="inline-block ml-2 mb-2 align-middle" />
+                        <h2 className="text-white font-extrabold text-lg md:text-2xl leading-tight drop-shadow-sm truncate">{service.name}</h2>
                         <p className="text-white/70 text-xs flex items-center gap-1 mt-1.5">
-                          <ClockIcon className="h-3 w-3 flex-shrink-0" />
-                          <span>{service.durationMinutes} min</span>
-                          {service.shop?.name && (
-                            <><span className="mx-1">·</span><span className="truncate">{service.shop.name}</span></>
-                          )}
+                          <MapPinIcon className="h-3 w-3 flex-shrink-0" />
+                          <span className="truncate">
+                            {service.shop?.name || service.shop?.address?.city || 'Local Area'}
+                            {service.distance != null ? ` · ${service.distance} km` : ''}
+                          </span>
                         </p>
                       </div>
                       <div className="flex flex-col items-end gap-2 flex-shrink-0">
+                        <span className="text-white font-black text-base md:text-xl">₹{sEp?.toLocaleString('en-IN')}</span>
                         {service.rating > 0 && (
                           <div className="flex items-center gap-1 bg-black/55 backdrop-blur-md px-2.5 py-1.5 rounded-full shadow">
                             <StarSolid className="h-3.5 w-3.5 text-amber-400" />
                             <span className="text-white font-bold text-sm">{service.rating.toFixed(1)}</span>
                           </div>
                         )}
-                        <div className="bg-primary-600/90 backdrop-blur-md px-3 py-1.5 rounded-full shadow">
-                          <span className="text-white font-bold text-sm">₹{ep?.toLocaleString('en-IN')}</span>
-                        </div>
+                        <span className="flex items-center gap-1 bg-primary-500/85 backdrop-blur-md text-white text-[10px] font-semibold px-2 py-1 rounded-full">
+                          <ClockIcon size={10} /> {service.durationMinutes}m
+                        </span>
                       </div>
                     </motion.div>
                   )}
@@ -246,7 +296,7 @@ const ServiceBannerSlider = ({ services, navigate }) => {
               key={i}
               onClick={() => { setIdx(i); kickAuto(); }}
               className="h-1.5 rounded-full transition-all duration-300"
-              style={{ width: i === idx ? 24 : 6, backgroundColor: i === idx ? '#7c3aed' : '#cbd5e1' }}
+              style={{ width: i === idx ? 24 : 6, backgroundColor: i === idx ? 'var(--color-primary-600)' : '#cbd5e1' }}
             />
           ))}
         </div>
@@ -255,69 +305,94 @@ const ServiceBannerSlider = ({ services, navigate }) => {
   );
 };
 
-/* ─── Compact Service Card ───────────────────────────────────── */
-const CompactServiceCard = ({ service, onClick }) => {
-  const catInfo = CATEGORY_MAP[service.category] || {};
+/* ─── Compact Service Card ──────────────────────────────────── */
+const CompactServiceCard = ({ service }) => {
+  const meta = SVC_META[service.categoryDetails?.icon || service.category] || SVC_META.other;
   const ep = service.discountPrice && service.discountPrice < service.basePrice
     ? service.discountPrice : service.basePrice;
+  const discount = service.discountPrice && service.discountPrice < service.basePrice
+    ? Math.round(((service.basePrice - service.discountPrice) / service.basePrice) * 100) : 0;
 
   return (
-    <motion.div
+    <MotionLink
       whileHover={{ y: -5 }}
       transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-      className="bg-white rounded-2xl overflow-hidden border border-secondary-100 shadow-[0_2px_12px_rgba(0,0,0,0.06)] hover:shadow-[0_10px_30px_rgba(0,0,0,0.12)] transition-shadow duration-300 cursor-pointer group"
-      onClick={onClick}
+      className="bg-white rounded-2xl overflow-hidden border border-secondary-100 shadow-[0_2px_12px_rgba(0,0,0,0.06)] hover:shadow-[0_10px_30px_rgba(0,0,0,0.12)] transition-shadow duration-300 cursor-pointer group flex flex-col"
+      to={`/services/${service._id}`}
       style={{ width: 200 }}
     >
-      <div className="relative h-36 overflow-hidden bg-gradient-to-br from-primary-50 to-primary-100">
+      <div className="relative h-36 overflow-hidden bg-secondary-50 flex-shrink-0" style={{ backgroundColor: meta.bg }}>
         {service.images?.[0]?.url ? (
-          <img
-            src={service.images[0].url}
+          <SmartImage
+            src={getImgUrl(service.images[0].url)}
             alt={service.name}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-            onError={(e) => { e.target.onerror = null; }}
+            fallback={PLACEHOLDER}
+            background="bg-transparent"
+            className="absolute inset-0"
+            imgClassName="group-hover:scale-105"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-primary-200">
-            {catInfo.Icon && React.createElement(catInfo.Icon, { size: 40 })}
+          <div className="w-full h-full flex items-center justify-center" style={{ color: meta.text, opacity: 0.35 }}>
+            <meta.Icon size={44} />
           </div>
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
-        {service.discountPrice && service.discountPrice < service.basePrice && (
-          <span className="absolute top-2 right-2 bg-green-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full">
-            {Math.round(((service.basePrice - service.discountPrice) / service.basePrice) * 100)}% OFF
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+        
+        <DemoBadge item={service} className="absolute top-2 left-2" />
+        {/* Distance */}
+        {service.distance != null && (
+          <span className="absolute top-2 right-2 bg-white/90 backdrop-blur-sm text-secondary-700 text-[10px] font-bold px-1.5 py-0.5 rounded-full flex items-center gap-0.5 shadow-sm">
+            <MapPinIcon className="h-2.5 w-2.5 text-primary-500" />{service.distance} km
           </span>
         )}
-        {service.serviceType === 'home_service' && (
-          <span className="absolute top-2 left-2 bg-orange-500/90 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full flex items-center gap-0.5">
-            <FaHouse size={8} /> Home
-          </span>
-        )}
+
+        {/* Rating */}
         {service.rating > 0 && (
           <span className="absolute bottom-2 left-2 bg-black/50 backdrop-blur-sm px-1.5 py-0.5 rounded-full flex items-center gap-0.5">
             <StarSolid className="h-2.5 w-2.5 text-amber-400" />
             <span className="text-white text-[10px] font-bold">{service.rating.toFixed(1)}</span>
           </span>
         )}
+
+        {/* Duration */}
+        <span className="absolute bottom-2 right-2 bg-black/55 backdrop-blur-sm text-white text-[9px] font-semibold px-1.5 py-0.5 rounded-full flex items-center gap-0.5">
+          <ClockIcon className="h-3 w-3 text-primary-400" /> {service.durationMinutes}m
+        </span>
       </div>
-      <div className="p-2.5">
+
+      <div className="p-2.5 flex flex-col flex-1 gap-1">
+        <span className="text-[9px] font-black uppercase tracking-wider block" style={{ color: meta.text }}>
+          {meta.label}
+        </span>
         <h3 className="font-bold text-[13px] text-secondary-900 truncate group-hover:text-primary-600 transition-colors leading-snug">
           {service.name}
         </h3>
-        <div className="flex items-center gap-1 text-[11px] text-secondary-400 mt-0.5">
-          <ClockIcon className="h-3 w-3 flex-shrink-0" />
-          <span>{service.durationMinutes} min</span>
+        
+        {service.shop?.name ? (
+          <p className="text-secondary-400 text-[10.5px] truncate flex items-center gap-0.5 font-semibold">
+            {service.shop.name}
+          </p>
+        ) : service.owner?.fullName ? (
+          <p className="text-secondary-400 text-[10.5px] truncate flex items-center gap-0.5 font-semibold">
+            {service.owner.fullName}
+          </p>
+        ) : null}
+
+        <div className="flex items-baseline gap-1 mt-auto pt-1.5 border-t border-secondary-50">
+          <span className="text-secondary-950 font-black text-xs">₹{ep?.toLocaleString('en-IN')}</span>
+          {discount > 0 && (
+            <span className="text-secondary-400 text-[10px] line-through">₹{service.basePrice?.toLocaleString('en-IN')}</span>
+          )}
         </div>
-        <p className="text-primary-600 font-extrabold text-[13px] mt-1">₹{ep?.toLocaleString('en-IN')}</p>
       </div>
-    </motion.div>
+    </MotionLink>
   );
 };
 
-/* ─── Skeleton ───────────────────────────────────────────────── */
+/* ─── Skeleton Compact ──────────────────────────────────────── */
 const SkeletonCompact = () => (
   <div className="rounded-2xl overflow-hidden border border-secondary-100 animate-pulse bg-white flex-shrink-0" style={{ width: 200 }}>
-    <div className="h-36 bg-primary-50" />
+    <div className="h-36 bg-secondary-100" />
     <div className="p-2.5 space-y-1.5">
       <div className="h-3 bg-secondary-100 rounded-lg w-4/5" />
       <div className="h-2.5 bg-secondary-100 rounded-lg w-3/5" />
@@ -326,7 +401,7 @@ const SkeletonCompact = () => (
   </div>
 );
 
-/* ─── Horizontal Service Row ─────────────────────────────────── */
+/* ─── Horizontal Service Row ────────────────────────────────── */
 const HorizontalServiceRow = ({ services, loading = false, navigate }) => {
   const scrollRef = useRef(null);
   const scroll = (dir) => scrollRef.current?.scrollBy({ left: dir * 420, behavior: 'smooth' });
@@ -343,8 +418,8 @@ const HorizontalServiceRow = ({ services, loading = false, navigate }) => {
     return (
       <div className="py-8 text-center rounded-2xl bg-secondary-50 border border-secondary-100">
         <WrenchScrewdriverIcon className="h-8 w-8 text-secondary-300 mx-auto mb-2" />
-        <p className="text-secondary-500 text-sm font-medium">No services found</p>
-        <p className="text-secondary-400 text-xs mt-1">Check back soon for new services</p>
+        <p className="text-secondary-500 text-sm font-medium">No services found nearby</p>
+        <p className="text-secondary-400 text-xs mt-1">Try expanding the search radius</p>
       </div>
     );
   }
@@ -357,7 +432,7 @@ const HorizontalServiceRow = ({ services, loading = false, navigate }) => {
       <div ref={scrollRef} className="flex gap-3 overflow-x-auto pb-2" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
         {services.map((service) => (
           <div key={service._id} className="flex-shrink-0">
-            <CompactServiceCard service={service} onClick={() => navigate(`/services/${service._id}`)} />
+            <CompactServiceCard service={service} />
           </div>
         ))}
       </div>
@@ -368,9 +443,10 @@ const HorizontalServiceRow = ({ services, loading = false, navigate }) => {
   );
 };
 
-/* ─── Category Section ───────────────────────────────────────── */
-const ServiceCategorySection = ({ catValue, services, navigate }) => {
-  const cat    = CATEGORY_MAP[catValue] || { label: catValue, Icon: FaScrewdriverWrench, color: 'bg-secondary-50 text-secondary-600 border-secondary-100' };
+/* ─── Category Section ──────────────────────────────────────── */
+const CategorySection = ({ group, services, navigate, showViewAll = true }) => {
+  const Icon   = group.Icon;
+  const color  = group.bg;
   const ref    = useRef(null);
   const inView = useInView(ref, { once: true, margin: '-40px' });
 
@@ -381,27 +457,24 @@ const ServiceCategorySection = ({ catValue, services, navigate }) => {
       animate={inView ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
       className="py-6 border-t border-secondary-100"
-      id={`cat-${catValue}`}
+      id={`cat-${group.value}`}
     >
       <div className="container-custom">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-xl flex items-center justify-center border ${cat.color}`}>
-              {cat.Icon && <cat.Icon size={17} />}
+            <div className={`w-10 h-10 rounded-xl flex items-center justify-center border ${color}`}>
+              <Icon size={17} />
             </div>
             <div>
-              <h2 className="font-extrabold text-secondary-900 text-[17px] leading-tight">{cat.label}</h2>
-              <p className="text-[11px] text-secondary-400 mt-0.5">
-                {services.length} {services.length === 1 ? 'service' : 'services'}
-              </p>
+              <h2 className="font-extrabold text-secondary-900 text-[17px] leading-tight">{group.label}</h2>
+              <p className="text-[11px] text-secondary-400 mt-0.5">{services.length} {services.length === 1 ? 'service' : 'services'} nearby</p>
             </div>
           </div>
-          <Link
-            to={`/services?category=${catValue}`}
-            className="inline-flex items-center gap-1 text-sm text-primary-600 font-semibold hover:text-primary-700 group/link"
-          >
-            View All <ArrowRightIcon className="h-3.5 w-3.5 group-hover/link:translate-x-0.5 transition-transform" />
-          </Link>
+          {showViewAll && (
+            <Link to={`/services?category=${encodeURIComponent(group.value)}`} className="inline-flex items-center gap-1 text-sm text-primary-600 font-semibold hover:text-primary-700 group/link">
+              View All <ArrowRightIcon className="h-3.5 w-3.5 group-hover/link:translate-x-0.5 transition-transform" />
+            </Link>
+          )}
         </div>
         <HorizontalServiceRow services={services} navigate={navigate} />
       </div>
@@ -413,42 +486,169 @@ const ServiceCategorySection = ({ catValue, services, navigate }) => {
    ALL SERVICES PAGE
    ════════════════════════════════════════════════════════════════ */
 const AllServices = () => {
-  const navigate = useNavigate();
+  const { location, getCurrentLocation } = useLocation();
   const { isAuthenticated } = useAuth();
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  // The chosen category lives in the URL (?category=salon) so it can be linked.
+  const activeCategory = searchParams.get('category') || '';
+
+  const selectCategory = (value) => {
+    const next = new URLSearchParams(searchParams);
+    if (value && value !== activeCategory) next.set('category', value);
+    else next.delete('category');
+    setSearchParams(next, { replace: true });
+  };
 
   const [allServices, setAllServices] = useState([]);
-  const [loading, setLoading]         = useState(true);
+  const [nearbyShops, setNearbyShops] = useState([]);
+  const [loading, setLoading]         = useState(false);
+  const [fetchError, setFetchError]   = useState(false);
+  const [searchRadius, setSearchRadius] = useState(10);
+  const [search, setSearch]           = useState('');
+  const [searchInput, setSearchInput] = useState('');
+
+  const fetchServices = async () => {
+    try {
+      setLoading(true);
+      setFetchError(false);
+      const res = await servicesApi.getAllServices({
+        limit: 100,
+        isActive: true,
+      });
+      setAllServices(res.data?.services || []);
+    } catch {
+      setFetchError(true);
+      toast.error('Failed to load services. Please try again.');
+      setAllServices([]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const fetchAll = async () => {
-      try {
-        setLoading(true);
-        const res = await servicesApi.getAllServices({ limit: 100, isActive: true });
-        setAllServices(res.data.services || []);
-      } catch {
-        toast.error('Failed to load services');
-      } finally {
-        setLoading(false);
+    fetchServices();
+  }, [location]);
+
+  // Fetch nearby shops coordinates when user sets location/radius
+  useEffect(() => {
+    if (location) {
+      shopsApi.searchNearbyShops({
+        lat: location.lat,
+        lng: location.lng,
+        radius: searchRadius,
+        limit: 100,
+      })
+      .then((res) => {
+        setNearbyShops(res.data?.shops || []);
+      })
+      .catch(() => {});
+    }
+  }, [location, searchRadius]);
+
+  const handleSearch = (e) => {
+    e.preventDefault();
+    setSearch(searchInput);
+  };
+
+  // Construct coordinates lookup map
+  const shopLocationMap = useMemo(() => {
+    const map = new Map();
+    nearbyShops.forEach((shop) => {
+      if (shop.location?.coordinates?.length === 2) {
+        map.set(shop._id, { lng: shop.location.coordinates[0], lat: shop.location.coordinates[1] });
       }
-    };
-    fetchAll();
-  }, []);
+    });
+    return map;
+  }, [nearbyShops]);
+
+  const getServiceCoordinates = useCallback((s) => {
+    if (s.location?.coordinates?.length === 2) {
+      return { lng: s.location.coordinates[0], lat: s.location.coordinates[1] };
+    }
+    const shopId = s.shop?._id || s.shop;
+    if (shopId && shopLocationMap.has(shopId)) {
+      return shopLocationMap.get(shopId);
+    }
+    return null;
+  }, [shopLocationMap]);
+
+  /* client-side distance calculations and filtering */
+  const servicesWithDistance = useMemo(() => {
+    if (!location) return allServices;
+    return allServices.map((s) => {
+      const coords = getServiceCoordinates(s);
+      if (!coords) return { ...s, distance: null };
+      const dist = haversine(location.lat, location.lng, coords.lat, coords.lng);
+      return { ...s, distance: dist };
+    });
+  }, [allServices, location, getServiceCoordinates]);
+
+  const searchedServices = useMemo(() => {
+    if (!search.trim()) return servicesWithDistance;
+    const q = search.toLowerCase();
+    return servicesWithDistance.filter(
+      (s) =>
+        (s.name?.toLowerCase() || '').includes(q) ||
+        (s.description?.toLowerCase() || '').includes(q) ||
+        (s.category?.toLowerCase() || '').includes(q)
+    );
+  }, [servicesWithDistance, search]);
+
+  const filteredServices = useMemo(() => {
+    if (!location) return searchedServices;
+    return searchedServices.filter((s) => {
+      if (s.distance != null) {
+        return s.distance <= searchRadius;
+      }
+      // Keep visible as a fallback
+      return true;
+    });
+  }, [searchedServices, location, searchRadius]);
+
+  const categoryGroups = useMemo(() => {
+    const inPill = (s, value) => s.category === value || s.categoryDetails?.slug === value;
+    const groups = CAT_PILLS.map((pill) => ({
+      ...pill,
+      services: filteredServices.filter((s) => inPill(s, pill.value)),
+    }));
+    // Real services whose category isn't one of the styled pills still get listed.
+    const ungrouped = filteredServices.filter((s) => !CAT_PILLS.some((p) => inPill(s, p.value)));
+    if (ungrouped.length) {
+      const other = SVC_META.other;
+      groups.push({
+        value: 'other',
+        label: 'Other Services',
+        Icon: other.Icon,
+        bg: other.bgBadge,
+        text: other.text,
+        services: ungrouped,
+      });
+    }
+    return groups.filter((g) => g.services.length >= 1);
+  }, [filteredServices]);
+
+  // With a category chosen, only that category is shown, in full.
+  const visibleGroups = useMemo(
+    () => (activeCategory
+      ? categoryGroups.filter((g) => g.value === activeCategory)
+      : categoryGroups.map((g) => ({ ...g, services: g.services.slice(0, 14) }))),
+    [categoryGroups, activeCategory]
+  );
 
   const bannerServices = useMemo(
-    () => allServices.filter((s) => s.images?.length).slice(0, 8),
-    [allServices]
+    () => visibleGroups.flatMap((g) => g.services).filter((s) => s.images?.length > 0).slice(0, 8),
+    [visibleGroups]
   );
-
-  const categoryGroups = useMemo(
-    () => SERVICE_CATEGORIES
-      .map((cat) => ({ ...cat, services: allServices.filter((s) => s.category === cat.value).slice(0, 14) }))
-      .filter((cat) => cat.services.length >= 1),
-    [allServices]
-  );
+  const activeCategoryLabel = CAT_PILLS.find((p) => p.value === activeCategory)?.label
+    || (activeCategory === 'other' ? 'Other Services' : activeCategory.replace(/[_-]+/g, ' '));
 
   return (
+    <>
+    <StaticPageSeo path="/services" />
+    <h1 className="sr-only">Local services near you on Buyntra</h1>
     <div className="min-h-screen bg-white">
-
+      
       {/* ══ NAV BACK ══ */}
       <div className="bg-white border-b border-secondary-100">
         <div className="container-custom">
@@ -456,7 +656,7 @@ const AllServices = () => {
             <Link to="/" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 transition-all">
               ← Home
             </Link>
-            <Link to="/shops" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 hover:text-primary-600 transition-all">
+            <Link to="/shops" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-primary-50 hover:text-primary-600 transition-all">
               Shops →
             </Link>
           </div>
@@ -468,94 +668,191 @@ const AllServices = () => {
         <section className="pt-4 pb-2">
           <div className="container-custom">
             {loading && !bannerServices.length ? (
-              <div className="h-64 sm:h-80 rounded-3xl bg-secondary-100 animate-pulse" />
+              <div className="h-64 sm:h-80 rounded-2xl bg-secondary-100 animate-pulse" />
             ) : (
-              <div className="rounded-3xl overflow-hidden bg-secondary-900">
-                <ServiceBannerSlider services={bannerServices} navigate={navigate} />
+              <div className="rounded-2xl overflow-hidden bg-secondary-900">
+                <BannerSlider services={bannerServices} navigate={navigate} />
               </div>
             )}
           </div>
         </section>
       )}
 
-      {/* ══ DISCOVER — CATEGORY PILLS ══ */}
-      <section className="py-8 pb-4">
-        <div className="container-custom">
-          <Reveal>
-            <div className="mb-5">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-semibold uppercase tracking-wider mb-1.5">
-                <WrenchScrewdriverIcon className="h-3.5 w-3.5" /> Services
-              </span>
-              <h2 className="text-2xl font-extrabold text-secondary-900">Browse by Category</h2>
-              <p className="text-secondary-400 text-sm mt-0.5">Click a category to jump to its section</p>
+      {/* ══ LOCATION PROMPT ══ */}
+      {!location && (
+        <section className="py-10 sm:py-16 container-custom">
+          <div className="max-w-sm mx-auto text-center">
+            <div className="w-16 h-16 rounded-2xl bg-primary-50 border border-primary-100 flex items-center justify-center mx-auto mb-5">
+              <MapPinIcon className="h-8 w-8 text-primary-500" />
             </div>
-          </Reveal>
-
-          {loading && !categoryGroups.length ? (
-            <Reveal delay={0.05}>
-              <div className="flex gap-2 overflow-x-hidden pb-1">
-                {[1, 2, 3, 4, 5].map((i) => (
-                  <div key={i} className="flex-shrink-0 h-9 w-28 rounded-full bg-primary-50 animate-pulse" />
-                ))}
-              </div>
-            </Reveal>
-          ) : categoryGroups.length > 0 ? (
-            <Reveal delay={0.05}>
-              <div className="flex gap-2 overflow-x-auto pb-2" style={{ scrollbarWidth: 'none' }}>
-                {categoryGroups.map((cat) => (
-                  <button
-                    key={cat.value}
-                    onClick={() => {
-                      document.getElementById(`cat-${cat.value}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    }}
-                    className={`flex-shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-full text-[13px] font-semibold border transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 ${cat.color}`}
-                  >
-                    {cat.Icon && <cat.Icon size={13} />}
-                    {cat.label}
-                    <span className="ml-0.5 text-[11px] font-medium opacity-60">({cat.services.length})</span>
-                  </button>
-                ))}
-              </div>
-            </Reveal>
-          ) : null}
-        </div>
-      </section>
-
-      {/* ══ CATEGORY SECTIONS ══ */}
-      {categoryGroups.map((cat) => (
-        <ServiceCategorySection
-          key={cat.value}
-          catValue={cat.value}
-          services={cat.services}
-          navigate={navigate}
-        />
-      ))}
-
-      {/* Empty state */}
-      {!loading && allServices.length === 0 && (
-        <div className="container-custom py-24 text-center">
-          <div className="inline-flex items-center justify-center w-24 h-24 bg-primary-50 rounded-full mb-6">
-            <WrenchScrewdriverIcon className="h-12 w-12 text-primary-300" />
+            <h2 className="text-xl font-extrabold text-secondary-900 mb-2">Discover services near you</h2>
+            <p className="text-secondary-500 text-sm mb-6">Enable location to see professional service providers, categories, and slots around you.</p>
+            <motion.button
+              onClick={getCurrentLocation}
+              whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
+              className="inline-flex items-center gap-2 px-7 py-3 bg-primary-600 text-white rounded-xl font-semibold text-sm hover:bg-primary-700 transition-colors shadow-lg shadow-primary-200"
+            >
+              <FaLocationDot size={14} /> Set My Location
+            </motion.button>
           </div>
-          <h3 className="text-xl font-bold text-secondary-700 mb-2">No services yet</h3>
-          <p className="text-secondary-400">Be the first to offer a service on ShopNear!</p>
-        </div>
+        </section>
       )}
 
-      {/* ══ CTA — only for unauthenticated visitors ══ */}
+      {/* ══ NEAR YOU — CATEGORY PILLS & SEARCH ══ */}
+      {location && (
+        <section className="py-8 pb-4">
+          <div className="container-custom">
+            <Reveal>
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-semibold uppercase tracking-wider mb-1.5">
+                    <WrenchScrewdriverIcon className="h-3.5 w-3.5" /> Services
+                  </span>
+                  <h2 className="text-2xl font-extrabold text-secondary-900">Browse Services by Category</h2>
+                  <p className="text-secondary-400 text-sm mt-0.5">Pick a category to see only its services, or search for specific items</p>
+                </div>
+                
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                  {/* Local Search Input */}
+                  <form onSubmit={handleSearch} className="relative">
+                    <input
+                      type="text"
+                      placeholder="Search services..."
+                      value={searchInput}
+                      onChange={(e) => setSearchInput(e.target.value)}
+                      className="w-full sm:w-60 bg-secondary-50 border border-secondary-200 rounded-xl pl-9 pr-4 py-2 text-sm placeholder:text-secondary-450 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:bg-white transition-all shadow-inner"
+                    />
+                    <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4.5 w-4.5 text-secondary-400" />
+                  </form>
+                  <RadiusSelector value={searchRadius} onChange={setSearchRadius} />
+                </div>
+              </div>
+            </Reveal>
+
+            {loading && !categoryGroups.length ? (
+              <Reveal delay={0.05}>
+                <div className="flex gap-2 overflow-x-hidden pb-1">
+                  {[1, 2, 3, 4, 5].map((i) => (
+                    <div key={i} className="flex-shrink-0 h-9 w-28 rounded-full bg-secondary-100 animate-pulse" />
+                  ))}
+                </div>
+              </Reveal>
+            ) : categoryGroups.length > 0 ? (
+              <Reveal delay={0.05}>
+                <div className="flex gap-2 overflow-x-auto pb-2" style={{ scrollbarWidth: 'none' }}>
+                  <button
+                    onClick={() => selectCategory('')}
+                    aria-pressed={!activeCategory}
+                    className={`flex-shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-full text-[13px] font-semibold border transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 ${
+                      !activeCategory ? 'bg-secondary-900 text-white border-secondary-900' : 'bg-white text-secondary-700 border-secondary-200'
+                    }`}
+                  >
+                    All
+                  </button>
+                  {categoryGroups.map((group) => {
+                    const Icon = group.Icon;
+                    const color = group.bg;
+                    const isActive = group.value === activeCategory;
+                    return (
+                      <button
+                        key={group.value}
+                        onClick={() => selectCategory(group.value)}
+                        aria-pressed={isActive}
+                        className={`flex-shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-full text-[13px] font-semibold border transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 ${color} ${
+                          isActive ? 'ring-2 ring-offset-1 ring-primary-500' : ''
+                        }`}
+                      >
+                        <Icon size={13} />
+                        {group.label}
+                        <span className="ml-0.5 text-[11px] font-medium opacity-60">({group.services.length})</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </Reveal>
+            ) : null}
+          </div>
+        </section>
+      )}
+
+      {/* ══ EMPTY / ERROR STATES ══ */}
+      {!loading && (fetchError || filteredServices.length === 0) && (
+        <section className="py-10 sm:py-16 container-custom">
+          <div className="max-w-sm mx-auto text-center">
+            <div className="w-16 h-16 rounded-2xl bg-secondary-50 border border-secondary-100 flex items-center justify-center mx-auto mb-5">
+              <WrenchScrewdriverIcon className="h-8 w-8 text-secondary-300" />
+            </div>
+            <h2 className="text-xl font-extrabold text-secondary-900 mb-2">
+              {fetchError ? 'Could not load services' : location ? 'No services found nearby' : 'No services available yet'}
+            </h2>
+            <p className="text-secondary-500 text-sm mb-6">
+              {fetchError
+                ? 'There was a problem reaching the server. Check your connection and try again.'
+                : location
+                  ? `No services found within ${searchRadius} km of your location. Try expanding the search radius or clearing search.`
+                  : 'No services match right now. Please check back soon.'}
+            </p>
+            {search && (
+              <button
+                onClick={() => { setSearch(''); setSearchInput(''); }}
+                className="inline-flex items-center gap-2 px-6 py-2.5 bg-secondary-900 text-white rounded-xl font-semibold text-sm hover:bg-secondary-800 transition-colors mr-3"
+              >
+                Clear Search
+              </button>
+            )}
+            <button
+              onClick={fetchServices}
+              className="inline-flex items-center gap-2 px-6 py-2.5 bg-primary-600 text-white rounded-xl font-semibold text-sm hover:bg-primary-700 transition-colors"
+            >
+              Try Again
+            </button>
+          </div>
+        </section>
+      )}
+
+      {/* ══ CATEGORY SECTIONS ══ */}
+      {!loading && activeCategory && filteredServices.length > 0 && visibleGroups.length === 0 && (
+        <section className="py-10 container-custom">
+          <div className="max-w-sm mx-auto text-center">
+            <h2 className="text-xl font-extrabold text-secondary-900 mb-2">No {activeCategoryLabel} services found</h2>
+            <p className="text-secondary-500 text-sm mb-6">
+              {location ? `Nothing in this category within ${searchRadius} km.` : 'Nothing in this category right now.'}
+            </p>
+            <button
+              onClick={() => selectCategory('')}
+              className="inline-flex items-center gap-2 px-6 py-2.5 bg-primary-600 text-white rounded-xl font-semibold text-sm hover:bg-primary-700 transition-colors"
+            >
+              Show all categories
+            </button>
+          </div>
+        </section>
+      )}
+      <div className="pb-16">
+        {visibleGroups.map((group) => (
+          <CategorySection
+            key={group.value}
+            group={group}
+            services={group.services}
+            navigate={navigate}
+            showViewAll={!activeCategory}
+          />
+        ))}
+      </div>
+
+      {/* ══ CTA ══ */}
       {!isAuthenticated && (
-        <section className="py-12 bg-secondary-50 border-t border-secondary-100">
+        <section className="py-8 sm:py-12 bg-secondary-50 border-t border-secondary-100">
           <div className="container-custom">
             <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-5">
               <Reveal>
-                <div className="relative overflow-hidden bg-gradient-to-br from-primary-600 to-primary-700 rounded-3xl p-8 text-white h-full flex flex-col">
+                <div className="relative overflow-hidden bg-gradient-to-br from-primary-600 to-primary-700 rounded-2xl p-3.5 sm:p-5 sm:p-8 text-white h-full flex flex-col">
                   <div className="pointer-events-none absolute -top-8 -right-8 w-36 h-36 bg-white/10 rounded-full" />
                   <div className="mb-5 w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center">
-                    <CalendarDaysIcon className="h-6 w-6" />
+                    <FaBagShopping size={22} />
                   </div>
-                  <h3 className="text-xl font-extrabold mb-2">Book a Service</h3>
+                  <h3 className="text-xl font-extrabold mb-2">For Customers</h3>
                   <p className="text-primary-100 text-sm leading-relaxed mb-5 flex-1">
-                    Find trusted professionals nearby and book an appointment in seconds — at home or at their shop.
+                    Book nearby professional salons, plumbing, cleaning, or electrical services and choose convenient time slots.
                   </p>
                   <Link to="/register" className="inline-flex items-center gap-2 px-6 py-2.5 bg-white text-primary-700 rounded-xl font-bold text-sm hover:bg-primary-50 transition-colors w-fit">
                     Start Booking <ArrowRightIcon className="h-4 w-4" />
@@ -563,19 +860,17 @@ const AllServices = () => {
                 </div>
               </Reveal>
               <Reveal delay={0.06}>
-                <div className="bg-secondary-900 rounded-3xl p-8 text-white h-full flex flex-col">
+                <div className="bg-secondary-900 rounded-2xl p-3.5 sm:p-5 sm:p-8 text-white h-full flex flex-col">
+                  <div className="pointer-events-none absolute -top-8 -right-8 w-36 h-36 bg-white/5 rounded-full" />
                   <div className="mb-5 w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center">
-                    <FaScrewdriverWrench size={22} />
+                    <FaStore size={22} />
                   </div>
-                  <h3 className="text-xl font-extrabold mb-2">Offer Your Services</h3>
+                  <h3 className="text-xl font-extrabold mb-2">For Service Providers</h3>
                   <p className="text-secondary-300 text-sm leading-relaxed mb-5 flex-1">
-                    List your professional services on ShopNear and reach customers in your area — no shop required.
+                    Offer salon, repair, tutoring, or other services and automate your appointment schedule directly through our calendar panel.
                   </p>
-                  <Link
-                    to="/register?role=shop_owner"
-                    className="inline-flex items-center gap-2 px-6 py-2.5 bg-white text-secondary-900 rounded-xl font-bold text-sm hover:bg-secondary-100 transition-colors w-fit"
-                  >
-                    Register as Provider <ArrowRightIcon className="h-4 w-4" />
+                  <Link to="/register?role=shop_owner" className="inline-flex items-center gap-2 px-6 py-2.5 bg-white text-secondary-900 rounded-xl font-bold text-sm hover:bg-secondary-100 transition-colors w-fit">
+                    Register as Partner <ArrowRightIcon className="h-4 w-4" />
                   </Link>
                 </div>
               </Reveal>
@@ -585,6 +880,7 @@ const AllServices = () => {
       )}
 
     </div>
+    </>
   );
 };
 

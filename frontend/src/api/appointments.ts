@@ -19,6 +19,13 @@ export const appointmentsApi = {
     return response.data;
   },
 
+  // Bookings waiting for the provider to accept/decline, across all their
+  // shops and standalone services (sidebar badge)
+  getOwnerPendingCount: async () => {
+    const response = await axios.get('/appointments/owner-pending-count');
+    return response.data;
+  },
+
   // Get shop appointments (shop owner)
   getShopAppointments: async (shopId, params = {}) => {
     const response = await axios.get(`/appointments/shop/${shopId}`, { params });

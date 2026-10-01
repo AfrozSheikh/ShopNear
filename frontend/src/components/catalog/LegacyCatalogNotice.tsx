@@ -16,7 +16,7 @@ const LegacyCatalogNotice = ({
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="mx-auto max-w-3xl rounded-3xl border border-secondary-200 bg-white p-8 shadow-sm"
+      className="mx-auto max-w-3xl rounded-2xl border border-secondary-200 bg-white p-3.5 sm:p-5 sm:p-8 shadow-sm"
     >
       <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-100">
         <InformationCircleIcon className="h-8 w-8 text-amber-700" />
@@ -29,7 +29,7 @@ const LegacyCatalogNotice = ({
         </p>
       </div>
 
-      <div className="mt-8 rounded-2xl bg-secondary-50 p-5 text-sm text-secondary-600">
+      <div className="mt-8 rounded-2xl bg-secondary-50 p-3.5 sm:p-5 text-sm text-secondary-600">
         <p className="font-semibold text-secondary-800">What changed</p>
         <ul className="mt-3 space-y-2">
           <li>Products are now selected from the admin-managed master catalog.</li>

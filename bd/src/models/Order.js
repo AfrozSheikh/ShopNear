@@ -24,6 +24,19 @@ const orderItemSchema = new mongoose.Schema({
   },
   mrp: Number,
   unit: String,
+  // Snapshot of the product at the time of ordering, so later edits to the
+  // listing never change what this order says was bought.
+  image: String,
+  brand: String,
+  description: String,
+  variants: [
+    {
+      _id: false,
+      key: { type: String, required: true },
+      label: { type: String, required: true },
+      value: { type: String, required: true },
+    },
+  ],
   totalPrice: {
     type: Number,
     required: true,
@@ -196,6 +209,13 @@ const orderSchema = new mongoose.Schema(
       default: 'confirmed',
       index: true,
     },
+    // Where this order's stock stands: held at placement, sold when the shop
+    // accepts, handed back on reject/cancel. Moved only by InventoryService, which
+    // claims each transition atomically. Unset on orders placed before it existed.
+    inventoryState: {
+      type: String,
+      enum: ['reserved', 'committed', 'released', 'restocked'],
+    },
     confirmedAt: Date,
     confirmationNotifiedAt: Date,
     paymentFailedAt: Date,
@@ -203,15 +223,25 @@ const orderSchema = new mongoose.Schema(
     deliveryDetails: {
       address: {
         street: String,
+        area: String,
         city: String,
         state: String,
         pincode: String,
         fullAddress: String,
+        // The customer's pinned map location when they ordered, if shared.
+        location: {
+          lat: Number,
+          lng: Number,
+        },
       },
       contactNumber: String,
       alternateNumber: String,
       instructions: String,
+      // Expected delivery as quoted by the shop: the absolute time, plus the
+      // duration in minutes it was quoted as. Set after the shop accepts.
       estimatedTime: Date,
+      estimatedMinutes: Number,
+      estimatedTimeSetAt: Date,
       deliveredAt: Date,
     },
     cancellationReason: String,

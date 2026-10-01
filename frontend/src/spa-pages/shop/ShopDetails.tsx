@@ -2,7 +2,14 @@
 import { Helmet } from 'react-helmet-async';
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
+import { DemoNoticeBanner } from '../../components/demo/DemoBadge';
+import DemoBadge from '../../components/demo/DemoBadge';
+import { isDemoItem, showDemoNotice } from '../../demo/demoNotice';
+import { hasProductOptions } from '../../utils/productOptions';
+import Seo from '../../components/seo/Seo';
+import { breadcrumbSchema, localBusinessSchema, ogImage } from '../../seo/schema';
 import { motion, AnimatePresence } from 'framer-motion';
+import ShopBusinessCardModal from '../../components/shop/ShopBusinessCardModal';
 import {
   MapPinIcon,
   PhoneIcon,
@@ -16,6 +23,8 @@ import {
   CheckBadgeIcon,
   WrenchScrewdriverIcon,
   ArrowUpOnSquareIcon,
+  QrCodeIcon,
+  SparklesIcon,
 } from '@heroicons/react/24/outline';
 import { HeartIcon as HeartSolid, StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
 import { FaHouse, FaScissors, FaWrench, FaSocks, FaBolt, FaDroplet, FaBroom, FaBook, FaHeartPulse, FaCamera, FaScrewdriverWrench, FaComments, FaClipboardList } from 'react-icons/fa6';
@@ -28,17 +37,19 @@ import { shopsApi } from '../../api/shops';
 import { productsApi } from '../../api/products';
 import { servicesApi } from '../../api/services';
 import { useAuth } from '../../context/AuthContext';
+import { useCustomerAction } from '../../hooks/useCustomerAction';
 import { useCart } from '../../context/CartContext';
 import { useLocation } from '../../context/LocationContext';
 import { formatCurrency, calculateDistance } from '../../utils/helpers';
 import { BUSINESS_CATEGORIES } from '../../utils/constants';
 import ListOrderModal from '../../components/shop/ListOrderModal';
+import SmartImage from '../../components/ui/SmartImage';
 import toast from 'react-hot-toast';
 
 const API_BASE = (process.env.NEXT_PUBLIC_VITE_API_URL || process.env.VITE_API_URL || "https://shopnear-bd.kodeneurons.in/api/v1")?.replace('/api/v1', '') || 'http://localhost:3000';
 
 const PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" fill="%23e2e8f0"><rect width="800" height="600"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="32" fill="%2394a3b8">No Image</text></svg>'
+  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" fill="#e2e8f0"><rect width="800" height="600"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="32" fill="#94a3b8">No Image</text></svg>'
 );
 
 const getImgUrl = (url) => {
@@ -66,21 +77,29 @@ const TABS = [
   { id: 'reviews', label: 'Reviews', icon: StarIcon },
 ];
 
+const PRODUCTS_PAGE_SIZE = 48;
+
 const ShopDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user, isAuthenticated, isShopFavorited, toggleFavoriteShop } = useAuth();
+  const { user, isShopFavorited, toggleFavoriteShop } = useAuth();
+  const { requireCustomer } = useCustomerAction();
   const { addToCart, addListToCart } = useCart();
   const { location: userLocation } = useLocation();
 
   const [shop, setShop] = useState(null);
   const [products, setProducts] = useState([]);
+  const [productTotal, setProductTotal] = useState(0);
+  const [productPage, setProductPage] = useState(1);
+  const [productPages, setProductPages] = useState(1);
+  const [loadingMoreProducts, setLoadingMoreProducts] = useState(false);
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('products');
   const [selectedImage, setSelectedImage] = useState(0);
   const [distance, setDistance] = useState(null);
   const [showListModal, setShowListModal] = useState(false);
+  const [isCardModalOpen, setIsCardModalOpen] = useState(false);
 
   useEffect(() => { fetchShopDetails(); }, [id]);
 
@@ -99,19 +118,23 @@ const ShopDetails = () => {
       setLoading(true);
       const [shopRes, productsRes] = await Promise.all([
         shopsApi.getShopById(id),
-        productsApi.getShopProducts(id, { limit: 50 }),
+        productsApi.getShopProducts(id, { limit: PRODUCTS_PAGE_SIZE, page: 1 }),
       ]);
       const shopData = shopRes.data.shop;
       setShop(shopData);
       setProducts(productsRes.data.products);
+      setProductTotal(productsRes.data.pagination?.total ?? productsRes.data.products.length);
+      setProductPage(1);
+      setProductPages(productsRes.data.pagination?.pages || 1);
 
-      if (shopData.businessType === 'service_center' || shopData.businessType === 'hybrid') {
-        try {
-          const svcRes = await servicesApi.getShopServices(id, { limit: 50 });
-          setServices(svcRes.data.services || []);
-          if (shopData.businessType === 'service_center') setActiveTab('services');
-        } catch {}
-      }
+      // Load services for every shop: owners can add services to any shop
+      // (shops are created as retail_store), so the business type alone can't
+      // tell us whether there is anything to show.
+      try {
+        const svcRes = await servicesApi.getShopServices(id, { limit: 50 });
+        setServices(svcRes.data.services || []);
+        if (shopData.businessType === 'service_center') setActiveTab('services');
+      } catch {}
     } catch {
       toast.error('Failed to load shop details');
       navigate('/');
@@ -120,9 +143,24 @@ const ShopDetails = () => {
     }
   };
 
+  const loadMoreProducts = async () => {
+    try {
+      setLoadingMoreProducts(true);
+      const nextPage = productPage + 1;
+      const res = await productsApi.getShopProducts(id, { limit: PRODUCTS_PAGE_SIZE, page: nextPage });
+      setProducts((prev) => [...prev, ...(res.data.products || [])]);
+      setProductPage(nextPage);
+      setProductPages(res.data.pagination?.pages || nextPage);
+    } catch {
+      toast.error('Could not load more products. Please try again.');
+    } finally {
+      setLoadingMoreProducts(false);
+    }
+  };
+
   const handleWhatsApp = () => {
     const phone = shop.contactNumber?.replace(/\D/g, '');
-    const msg = encodeURIComponent('Hi! I found your shop on ShopNear and would like to enquire.');
+    const msg = encodeURIComponent('Hi! I found your shop on Buyntra and would like to enquire.');
     window.open(`https://wa.me/${phone}?text=${msg}`, '_blank');
   };
 
@@ -131,7 +169,7 @@ const ShopDetails = () => {
       BUSINESS_CATEGORIES.find((category) => category.value === shop.businessCategory)?.label || shop.businessCategory;
     const locationLabel = [shop.address?.city, shop.address?.state].filter(Boolean).join(', ');
     const shareText = [
-      `Check out ${shop.name} on ShopNear.`,
+      `Check out ${shop.name} on Buyntra.`,
       categoryLabel ? `Category: ${categoryLabel}` : null,
       locationLabel ? `Location: ${locationLabel}` : null,
       window.location.href,
@@ -140,31 +178,24 @@ const ShopDetails = () => {
   };
 
   const handleAddToCart = (product) => {
-    if (!isAuthenticated) {
-      toast.error('Please login to add items to cart');
-      navigate('/login', { state: { from: `/shops/${id}` } });
-      return;
-    }
+    if (isDemoItem(id)) { showDemoNotice(); return; }
+    if (!requireCustomer('Please login to add items to cart')) return;
+    // Size, colour etc. are chosen on the product page.
+    if (hasProductOptions(product)) { navigate(`/products/${product._id}`); return; }
     addToCart(product, id, shop?.name);
-    toast.success('Added to cart!');
   };
 
   const handleBuyNow = (product) => {
-    if (!isAuthenticated) {
-      toast.error('Please login to buy');
-      navigate('/login', { state: { from: `/shops/${id}` } });
-      return;
-    }
-    addToCart(product, id, shop?.name);
+    if (isDemoItem(id)) { showDemoNotice(); return; }
+    if (!requireCustomer('Please login to buy')) return;
+    if (hasProductOptions(product)) { navigate(`/products/${product._id}`); return; }
+    if (addToCart(product, id, shop?.name) === false) return;
     navigate('/cart');
   };
 
   const handleOpenListModal = () => {
-    if (!isAuthenticated) {
-      toast.error('Please login to create a list order');
-      navigate('/login', { state: { from: `/shops/${id}` } });
-      return;
-    }
+    if (isDemoItem(id)) { showDemoNotice(); return; }
+    if (!requireCustomer('Please login to create a list order')) return;
     if (products.filter(p => p.isInStock !== false).length === 0) {
       toast.error('No products available in this shop');
       return;
@@ -180,9 +211,15 @@ const ShopDetails = () => {
     }
   };
 
+  const handleBookService = (serviceId) => {
+    if (isDemoItem(id)) { showDemoNotice(); return; }
+    if (!requireCustomer('Please login to book a service')) return;
+    navigate(`/book/${shop._id}/${serviceId}`);
+  };
+
   const handleShare = async () => {
     try {
-      await navigator.share({ title: shop.name, text: `Check out ${shop.name} on ShopNear`, url: window.location.href });
+      await navigator.share({ title: shop.name, text: `Check out ${shop.name} on Buyntra`, url: window.location.href });
     } catch {
       navigator.clipboard.writeText(window.location.href);
       toast.success('Link copied!');
@@ -190,11 +227,7 @@ const ShopDetails = () => {
   };
 
   const handleFavoriteToggle = async () => {
-    if (!isAuthenticated) {
-      toast.error('Please login to save favorite shops');
-      navigate('/login', { state: { from: `/shops/${id}` } });
-      return;
-    }
+    if (!requireCustomer('Please login to save favorite shops')) return;
     try {
       const wasFavorited = isShopFavorited(id);
       await toggleFavoriteShop(id);
@@ -221,7 +254,7 @@ const ShopDetails = () => {
         <div className="bg-white border-b h-14" />
         <div className="bg-white border-b">
           <div className="container-custom py-8">
-            <div className="grid lg:grid-cols-2 gap-8">
+            <div className="grid lg:grid-cols-2 gap-4 sm:gap-8">
               <div className="aspect-[4/3] bg-secondary-200 rounded-2xl animate-pulse" />
               <div className="space-y-4">
                 <div className="h-8 bg-secondary-200 rounded-xl animate-pulse w-3/4" />
@@ -243,29 +276,39 @@ const ShopDetails = () => {
 
   const visibleTabs = TABS.filter(t => {
     if (t.id === 'products' && shop.businessType === 'service_center') return false;
-    if (t.id === 'services' && shop.businessType === 'retail_store') return false;
+    if (t.id === 'services' && shop.businessType === 'retail_store' && services.length === 0) return false;
     return true;
   });
   const isFavorited = isShopFavorited(id);
   const categoryLabel = BUSINESS_CATEGORIES.find(c => c.value === shop.businessCategory)?.label || shop.businessCategory;
+  const city = shop.address?.city;
+  // Only verified, live shops belong in search results.
+  const isPublicShop = shop.status === 'approved' && shop.isActive !== false && !isDemoItem(shop);
 
   return (
     <div className="min-h-screen bg-secondary-50">
-      {shop && (
-        <Helmet>
-          <title>{`${shop.name} — Buy Products Online | ShopNear`}</title>
-          <meta name="description" content={`Shop online from ${shop.name} on ShopNear. Check real-time stock, place orders, book services, or request credit accounts. Located at ${shop.address?.street || ""}, ${shop.address?.city || ""}.`} />
-        </Helmet>
-      )}
-      {shop && (
-        <Helmet>
-          <title>{`${shop.name} — Buy Products Online | ShopNear`}</title>
-          <meta name="description" content={`Shop online from ${shop.name} on ShopNear. Check real-time stock, place orders, book services, or request credit accounts. Located at ${shop.address?.street || ""}, ${shop.address?.city || ""}.`} />
-        </Helmet>
-      )}
+      <Seo
+        title={city ? `${shop.name} in ${city}` : shop.name}
+        description={
+          shop.description ||
+          `${shop.name}${categoryLabel ? ` — ${categoryLabel}` : ''}${city ? ` in ${city}` : ''}. See products, opening hours and contact details on Buyntra.`
+        }
+        path={`/shops/${shop._id}`}
+        image={ogImage(shop, shop.name)}
+        noindex={!isPublicShop}
+        jsonLd={isPublicShop ? [
+          localBusinessSchema(shop),
+          breadcrumbSchema([
+            { name: 'Home', path: '/' },
+            { name: 'Shops', path: '/shops' },
+            { name: shop.name, path: `/shops/${shop._id}` },
+          ]),
+        ] : undefined}
+      />
+      <DemoNoticeBanner item={shop} />
 
       {/* ── Sticky Back Bar ── */}
-      <div className="bg-white border-b sticky top-16 z-30 shadow-sm">
+      <div className="bg-white/95 backdrop-blur-md border-b sticky top-16 z-30 shadow-sm w-full">
         <div className="container-custom py-3 flex items-center justify-between">
           <button
             onClick={() => navigate(-1)}
@@ -299,7 +342,7 @@ const ShopDetails = () => {
       {/* ── Hero Section: Image + Info ── */}
       <div className="bg-white border-b border-secondary-100">
         <div className="container-custom py-6 md:py-8">
-          <div className="grid lg:grid-cols-2 gap-6 lg:gap-10">
+          <div className="grid lg:grid-cols-2 gap-3 sm:gap-6 lg:gap-10">
 
             {/* Left: Image Gallery */}
             <div className="rounded-2xl overflow-hidden bg-secondary-900 aspect-[4/3] relative">
@@ -312,16 +355,13 @@ const ShopDetails = () => {
               >
                 {(shop.images?.length > 0 ? shop.images : [{ url: null }]).map((image, idx) => (
                   <SwiperSlide key={idx} className="relative overflow-hidden w-full h-full bg-gray-900">
-                    <div
-                      className="absolute inset-0 bg-cover bg-center blur-2xl scale-125 opacity-40"
-                      style={{ backgroundImage: `url(${getImgUrl(image.url)})` }}
-                    />
-                    <div className="absolute inset-0 bg-black/20" />
-                    <img
+                    <SmartImage
                       src={getImgUrl(image.url)}
-                      onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
+                      fallback={PLACEHOLDER}
                       alt={`${shop.name} ${idx + 1}`}
-                      className="relative w-full h-full object-contain z-10"
+                      fit="contain"
+                      background="bg-gray-900"
+                      className="absolute inset-0"
                     />
                   </SwiperSlide>
                 ))}
@@ -357,7 +397,7 @@ const ShopDetails = () => {
               </div>
 
               {/* Name */}
-              <h1 className="text-2xl md:text-3xl font-extrabold text-secondary-900 leading-tight mb-3">
+              <h1 className="text-2xl md:text-2xl sm:text-3xl font-extrabold text-secondary-900 leading-tight mb-3">
                 {shop.name}
               </h1>
 
@@ -404,7 +444,7 @@ const ShopDetails = () => {
                 <div className="flex gap-5 mb-5 pb-5 border-b border-secondary-100">
                   {shop.businessType !== 'service_center' && (
                     <div>
-                      <p className="text-xl font-extrabold text-secondary-900">{products.length}</p>
+                      <p className="text-xl font-extrabold text-secondary-900">{productTotal}</p>
                       <p className="text-xs text-secondary-500 mt-0.5">Products</p>
                     </div>
                   )}
@@ -425,6 +465,15 @@ const ShopDetails = () => {
 
               {/* Action buttons */}
               <div className="flex flex-wrap gap-2 mt-auto">
+                <button
+                  type="button"
+                  onClick={() => setIsCardModalOpen(true)}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-amber-300 rounded-xl font-extrabold text-sm border border-amber-400/40 hover:border-amber-400 hover:shadow-lg transition-all cursor-pointer group shadow-sm"
+                >
+                  <QrCodeIcon className="h-4 w-4 text-amber-400 group-hover:rotate-12 transition-transform" />
+                  <span>Digital Card</span>
+                  <SparklesIcon className="h-3.5 w-3.5 text-amber-400 animate-pulse" />
+                </button>
                 <a
                   href={`tel:${shop.contactNumber}`}
                   className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary-600 text-white rounded-xl font-semibold text-sm hover:bg-primary-700 transition-colors shadow-md shadow-primary-500/20"
@@ -522,9 +571,9 @@ const ShopDetails = () => {
               >
                 <tab.icon className="h-4 w-4" />
                 {tab.label}
-                {tab.id === 'products' && products.length > 0 && (
+                {tab.id === 'products' && productTotal > 0 && (
                   <span className={`text-xs px-1.5 py-0.5 rounded-full font-bold ${activeTab === tab.id ? 'bg-white/20' : 'bg-secondary-200'}`}>
-                    {products.length}
+                    {productTotal}
                   </span>
                 )}
                 {tab.id === 'services' && services.length > 0 && (
@@ -536,57 +585,59 @@ const ShopDetails = () => {
             ))}
           </div>
 
-          <div className="p-6">
+          <div className="p-4 sm:p-6">
             <AnimatePresence mode="wait">
 
               {/* Products */}
               {activeTab === 'products' && (
                 <motion.div key="products" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                   {products.length === 0 ? (
-                    <div className="text-center py-16 text-secondary-400">
+                    <div className="text-center py-10 sm:py-16 text-secondary-400">
                       <ShoppingBagIcon className="h-12 w-12 mx-auto mb-3 opacity-50" />
                       <p className="font-medium">No products available yet</p>
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
                       {products.map((product) => (
                         <motion.div
                           key={product._id}
                           whileHover={{ y: -2 }}
                           className="flex flex-col rounded-xl border border-secondary-100 hover:border-primary-200 hover:shadow-md transition-all duration-200 bg-white overflow-hidden group"
                         >
-                          <div className="relative">
-                            <img
+                          <Link to={`/products/${product._id}`} className="relative block">
+                            <SmartImage
                               src={getImgUrl(product.images?.[0]?.url)}
                               alt={product.name}
-                              className="w-full h-36 object-cover group-hover:scale-105 transition-transform duration-500"
-                              onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
+                              fallback={PLACEHOLDER}
+                              className="w-full h-32 sm:h-36"
+                              imgClassName="group-hover:scale-105"
                             />
+                            <DemoBadge item={product} />
                             {!product.isInStock && (
                               <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
                                 <span className="text-white text-xs font-bold px-3 py-1 bg-black/60 rounded-full">Out of Stock</span>
                               </div>
                             )}
                             {product.mrp > product.price && (
-                              <span className="absolute top-2 right-2 bg-rose-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
+                              <span className="absolute top-2 right-2 bg-rose-500 text-white text-[10px] sm:text-xs font-bold px-1.5 sm:px-2 py-0.5 rounded-full">
                                 {Math.round((1 - product.price / product.mrp) * 100)}% off
                               </span>
                             )}
-                          </div>
-                          <div className="p-3 flex flex-col flex-1">
+                          </Link>
+                          <div className="p-2.5 sm:p-3 flex flex-col flex-1">
                             <Link to={`/products/${product._id}`} className="font-semibold text-secondary-900 hover:text-primary-600 transition-colors text-sm leading-snug mb-1 line-clamp-2">
                               {product.name}
                             </Link>
                             {product.quantity && (
                               <p className="text-xs text-secondary-400 mb-2">{product.quantity} {product.unit}</p>
                             )}
-                            <div className="flex items-center gap-2 mb-3 mt-auto">
+                            <div className="flex items-center flex-wrap gap-x-2 mb-3 mt-auto">
                               <span className="text-primary-600 font-bold">{formatCurrency(product.price)}</span>
                               {product.mrp > product.price && (
                                 <span className="text-xs text-secondary-400 line-through">{formatCurrency(product.mrp)}</span>
                               )}
                             </div>
-                            <div className="flex gap-1.5">
+                            <div className="flex flex-col sm:flex-row gap-1.5">
                               <button
                                 onClick={() => handleAddToCart(product)}
                                 disabled={!product.isInStock}
@@ -607,6 +658,18 @@ const ShopDetails = () => {
                       ))}
                     </div>
                   )}
+                  {productPage < productPages && (
+                    <div className="mt-6 text-center">
+                      <p className="text-xs text-secondary-400 mb-3">Showing {products.length} of {productTotal} products</p>
+                      <button
+                        onClick={loadMoreProducts}
+                        disabled={loadingMoreProducts}
+                        className="px-6 py-2.5 rounded-xl border border-primary-200 text-primary-600 text-sm font-semibold hover:bg-primary-50 transition-colors disabled:opacity-50"
+                      >
+                        {loadingMoreProducts ? 'Loading…' : 'Load more products'}
+                      </button>
+                    </div>
+                  )}
                 </motion.div>
               )}
 
@@ -614,7 +677,7 @@ const ShopDetails = () => {
               {activeTab === 'services' && (
                 <motion.div key="services" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                   {services.length === 0 ? (
-                    <div className="text-center py-16 text-secondary-400">
+                    <div className="text-center py-10 sm:py-16 text-secondary-400">
                       <WrenchScrewdriverIcon className="h-12 w-12 mx-auto mb-3 opacity-50" />
                       <p className="font-medium">No services listed yet</p>
                     </div>
@@ -632,10 +695,10 @@ const ShopDetails = () => {
                           >
                             <div className="flex items-start justify-between mb-2">
                               <div className="flex items-center gap-2 flex-1 min-w-0 pr-2">
-                                {React.createElement(SERVICE_ICONS[service.category] || FaScrewdriverWrench, { size: 18, className: 'text-primary-500 flex-shrink-0' })}
+                                {React.createElement(SERVICE_ICONS[service.categoryDetails?.icon || service.category] || FaScrewdriverWrench, { size: 18, className: 'text-primary-500 flex-shrink-0' })}
                                 <div className="min-w-0">
                                   <h3 className="font-semibold text-secondary-900 leading-tight text-sm truncate">{service.name}</h3>
-                                  <span className="text-xs text-primary-600 capitalize">{service.category}</span>
+                                  <span className="text-xs text-primary-600">{service.categoryDetails?.name || service.category}</span>
                                 </div>
                               </div>
                               <span className={`text-xs px-2 py-0.5 rounded-full font-medium flex-shrink-0 ${
@@ -673,12 +736,12 @@ const ShopDetails = () => {
                               >
                                 Details
                               </Link>
-                              <Link
-                                to={`/book/${shop._id}/${service._id}`}
+                              <button
+                                onClick={() => handleBookService(service._id)}
                                 className="flex-1 py-1.5 bg-primary-600 text-white text-xs rounded-lg text-center hover:bg-primary-700 font-medium transition-colors"
                               >
                                 Book Now
-                              </Link>
+                              </button>
                             </div>
                           </motion.div>
                         );
@@ -743,7 +806,7 @@ const ShopDetails = () => {
               {/* Reviews */}
               {activeTab === 'reviews' && (
                 <motion.div key="reviews" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                  <div className="text-center py-16 text-secondary-400">
+                  <div className="text-center py-10 sm:py-16 text-secondary-400">
                     <StarIcon className="h-12 w-12 mx-auto mb-3 opacity-50" />
                     <p className="font-medium">Reviews coming soon</p>
                     <p className="text-sm mt-1">Be the first to rate this shop!</p>
@@ -762,6 +825,13 @@ const ShopDetails = () => {
         products={products}
         shop={shop}
         onConfirm={handleListConfirm}
+      />
+
+      {/* Digital Business Card Modal */}
+      <ShopBusinessCardModal
+        isOpen={isCardModalOpen}
+        onClose={() => setIsCardModalOpen(false)}
+        shop={shop}
       />
     </div>
   );

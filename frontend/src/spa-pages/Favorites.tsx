@@ -12,11 +12,12 @@ import { HeartIcon as HeartSolid, StarIcon as StarSolid } from '@heroicons/react
 import { authApi } from '../api/auth';
 import { useAuth } from '../context/AuthContext';
 import { BUSINESS_CATEGORIES } from '../utils/constants';
+import SmartImage from '../components/ui/SmartImage';
 
 const API_BASE = (process.env.NEXT_PUBLIC_VITE_API_URL || process.env.VITE_API_URL || "https://shopnear-bd.kodeneurons.in/api/v1")?.replace('/api/v1', '') || 'http://localhost:3000';
 
 const PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" fill="%23e2e8f0"><rect width="800" height="600"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="32" fill="%2394a3b8">No Image</text></svg>'
+  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" fill="#e2e8f0"><rect width="800" height="600"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="32" fill="#94a3b8">No Image</text></svg>'
 );
 
 const getImgUrl = (url) => {
@@ -57,27 +58,36 @@ const Favorites = () => {
 
   return (
     <div className="min-h-screen bg-secondary-50">
-      <div className="hero-gradient">
-        <div className="container-custom py-12">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-4 py-2 text-sm text-white/80 backdrop-blur-md">
-            <HeartSolid className="h-4 w-4 text-rose-300" />
-            <span>Your saved shops</span>
+      {/* ══ NAV BACK ══ */}
+      <div className="bg-white border-b border-secondary-100">
+        <div className="container-custom">
+          <div className="flex items-center gap-3 py-3">
+            <Link to="/" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 transition-all">
+              ← Home
+            </Link>
+            <Link to="/shops" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-secondary-100 hover:text-primary-600 transition-all">
+              Shops →
+            </Link>
           </div>
-          <h1 className="mt-5 text-3xl font-extrabold text-white md:text-4xl">Favorite Shops</h1>
-          <p className="mt-2 max-w-2xl text-sm text-white/65 md:text-base">
-            Keep your go-to stores in one place so you can return quickly when you want to browse or order again.
-          </p>
+        </div>
+      </div>
+
+      <div className="hero-gradient">
+        <div className="container-custom py-5 sm:py-10">
+          <h1 className="text-xl font-extrabold text-white sm:text-2xl md:text-3xl">
+            Favorite Shops
+          </h1>
         </div>
         <div className="h-6 bg-gradient-to-t from-secondary-50 to-transparent" />
       </div>
 
       <div className="container-custom py-8">
         {loading ? (
-          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-3 sm:gap-6 md:grid-cols-2 xl:grid-cols-3">
             {[1, 2, 3].map((item) => (
-              <div key={item} className="overflow-hidden rounded-3xl border border-secondary-100 bg-white shadow-sm">
+              <div key={item} className="overflow-hidden rounded-2xl border border-secondary-100 bg-white shadow-sm">
                 <div className="h-52 animate-pulse bg-secondary-200" />
-                <div className="space-y-3 p-5">
+                <div className="space-y-3 p-3.5 sm:p-5">
                   <div className="h-6 w-2/3 animate-pulse rounded-full bg-secondary-200" />
                   <div className="h-4 w-1/2 animate-pulse rounded-full bg-secondary-200" />
                   <div className="h-10 animate-pulse rounded-2xl bg-secondary-200" />
@@ -86,7 +96,7 @@ const Favorites = () => {
             ))}
           </div>
         ) : favoriteShops.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-secondary-200 bg-white px-6 py-16 text-center shadow-sm">
+          <div className="rounded-2xl border border-dashed border-secondary-200 bg-white px-6 py-10 sm:py-16 text-center shadow-sm">
             <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-rose-50">
               <HeartIcon className="h-10 w-10 text-rose-400" />
             </div>
@@ -102,7 +112,7 @@ const Favorites = () => {
             </Link>
           </div>
         ) : (
-          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-3 sm:gap-6 md:grid-cols-2 xl:grid-cols-3">
             {favoriteShops.map((favorite, index) => {
               const shop = favorite.shop;
               if (!shop) return null;
@@ -113,17 +123,14 @@ const Favorites = () => {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.05 }}
-                  className="overflow-hidden rounded-3xl border border-secondary-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+                  className="overflow-hidden rounded-2xl border border-secondary-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
                 >
                   <div className="relative h-52 overflow-hidden">
-                    <img
+                    <SmartImage
                       src={getImgUrl(shop.images?.[0]?.url)}
                       alt={shop.name}
-                      className="h-full w-full object-cover"
-                      onError={(event) => {
-                        event.target.onerror = null;
-                        event.target.src = PLACEHOLDER;
-                      }}
+                      fallback={PLACEHOLDER}
+                      className="absolute inset-0"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-secondary-950/70 via-secondary-950/10 to-transparent" />
                     <button
@@ -160,7 +167,7 @@ const Favorites = () => {
                     </div>
                   </div>
 
-                  <div className="p-5">
+                  <div className="p-3.5 sm:p-5">
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <h2 className="text-xl font-bold text-secondary-900">{shop.name}</h2>

@@ -317,7 +317,9 @@ class TrendingService {
         `modified ${bulkResult.modifiedCount} existing in ${elapsed}s`
       );
     } catch (err) {
-      logger.error('[TrendingService] Computation error:', err.message);
+      // winston treats a second string argument as metadata and drops it,
+      // which is why these failures logged with no cause for over a day.
+      logger.error(`[TrendingService] Computation error: ${err.message}`);
     }
   }
 

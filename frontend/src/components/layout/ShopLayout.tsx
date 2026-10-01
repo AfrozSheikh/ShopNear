@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, Suspense } from 'react';
 import { Link, useLocation, useNavigate, Outlet } from 'react-router-dom';
+import RouteFallback from './RouteFallback';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   BuildingStorefrontIcon,
   ClipboardDocumentListIcon,
   CreditCardIcon,
+  CubeTransparentIcon,
   ArrowRightOnRectangleIcon,
   Bars3Icon,
   XMarkIcon,
@@ -16,7 +18,9 @@ import {
 } from '@heroicons/react/24/outline';
 import { useAuth } from '../../context/AuthContext';
 import { useShopPendingSummary } from '../../hooks/useShopPendingSummary';
+import { useOwnerPendingBookings } from '../../hooks/useOwnerPendingBookings';
 import ThemeToggleButton from './ThemeToggleButton';
+import NotificationBell from '../notifications/NotificationBell';
 
 const ShopLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -33,10 +37,12 @@ const ShopLayout = () => {
   const shopId = shopMatch ? shopMatch[1] : null;
 
   const { summary } = useShopPendingSummary(shopId);
+  const { pending: pendingBookings } = useOwnerPendingBookings();
 
   // Per-shop nav: always retail (inventory, orders, credit)
   const shopNavItems = shopId ? [
     { href: `/dashboard/shop/${shopId}/inventory`, icon: ClipboardDocumentListIcon, label: 'Inventory', color: 'from-amber-500 to-orange-500' },
+    { href: `/dashboard/shop/${shopId}/products`, icon: CubeTransparentIcon, label: 'My Listings', color: 'from-sky-500 to-blue-500' },
     { href: `/dashboard/shop/${shopId}/orders`, icon: ShoppingBagIcon, label: 'Orders', color: 'from-emerald-500 to-teal-500', badgeCount: summary.orders },
     { href: `/dashboard/shop/${shopId}/credit-accounts`, icon: CreditCardIcon, label: 'Customer Credit', color: 'from-primary-500 to-primary-700', badgeCount: summary.customerCredit },
   ] : [];
@@ -48,7 +54,6 @@ const ShopLayout = () => {
       `/dashboard/shop/${shopId}/add-inventory`,
       `/dashboard/shop/${shopId}/update-inventory`,
       `/dashboard/shop/${shopId}/low-stock`,
-      `/dashboard/shop/${shopId}/products`,
       `/dashboard/shop/${shopId}/edit-product`,
       `/dashboard/shop/${shopId}/bulk-upload`,
     ] : [];
@@ -94,9 +99,7 @@ const ShopLayout = () => {
       {/* Logo */}
       <div className="h-16 flex items-center justify-between px-5 shrink-0">
         <Link to="/" className="flex items-center">
-          <div className="rounded-2xl overflow-hidden shadow-lg">
-            <img src="/shopnear-logo.png" alt="ShopNear" className="h-10 w-10 object-cover" />
-          </div>
+          <img src="/buyntra-logo.png" alt="Buyntra" className="h-10 w-10 object-contain" />
         </Link>
         <button onClick={() => setSidebarOpen(false)} className="lg:hidden text-secondary-400 hover:text-white transition-colors">
           <XMarkIcon className="h-6 w-6" />
@@ -114,7 +117,7 @@ const ShopLayout = () => {
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto px-3 space-y-6">
+      <nav className="flex-1 overflow-y-auto px-3 space-y-4 sm:space-y-6">
         {/* Platform section */}
         <div>
           <h3 className="px-4 text-[10px] font-bold text-secondary-500 uppercase tracking-widest mb-2">Platform</h3>
@@ -139,7 +142,7 @@ const ShopLayout = () => {
               icon={CalendarDaysIcon}
               label="Bookings"
               color="from-rose-500 to-red-500"
-              badgeCount={summary.appointments}
+              badgeCount={pendingBookings}
               onClick={() => setSidebarOpen(false)}
             />
           </div>
@@ -226,25 +229,28 @@ const ShopLayout = () => {
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Top Header */}
         <header className="h-16 bg-white border-b border-secondary-200 flex items-center justify-between px-4 sm:px-6 lg:px-8 z-10 shrink-0 shadow-sm">
-          <div className="flex items-center">
+          <div className="flex min-w-0 flex-1 items-center">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-2 -ml-2 mr-3 text-secondary-500 hover:bg-secondary-100 rounded-xl transition-colors"
+              className="lg:hidden p-2 -ml-2 mr-2 text-secondary-500 hover:bg-secondary-100 rounded-xl transition-colors shrink-0"
             >
               <Bars3Icon className="h-6 w-6" />
             </button>
-            <div>
-              <h1 className="text-lg font-bold text-secondary-900">Shop Owner Portal</h1>
+            <div className="min-w-0">
+              <h1 className="truncate text-base font-bold text-secondary-900 sm:text-lg">
+                Shop Owner Portal
+              </h1>
               <p className="text-xs text-secondary-400 -mt-0.5 hidden sm:block">
                 Manage your shops, services and bookings
               </p>
             </div>
           </div>
 
-          <div className="flex items-center space-x-3">
+          <div className="flex shrink-0 items-center space-x-2 sm:space-x-3">
+            <NotificationBell />
             <Link
               to="/dashboard/create-shop"
-              className="inline-flex items-center space-x-2 px-5 py-2.5 bg-gradient-to-r from-primary-500 to-primary-700 rounded-xl text-white text-sm font-semibold shadow-lg shadow-primary-500/25 hover:shadow-primary-500/40 transition-all duration-300"
+              className="inline-flex shrink-0 items-center space-x-1.5 px-3 py-2 sm:px-5 sm:py-2.5 bg-gradient-to-r from-primary-500 to-primary-700 rounded-xl text-white text-sm font-semibold shadow-lg shadow-primary-500/25 hover:shadow-primary-500/40 transition-all duration-300"
             >
               <PlusCircleIcon className="h-4.5 w-4.5" style={{ width: '18px', height: '18px' }} />
               <span className="hidden sm:inline">Add New Shop</span>
@@ -255,8 +261,10 @@ const ShopLayout = () => {
 
         {/* Page Content */}
         <main className="flex-1 overflow-y-auto">
-          <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
-            <Outlet />
+          <div className="px-4 py-5 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+            <Suspense fallback={<RouteFallback />}>
+              <Outlet />
+            </Suspense>
           </div>
         </main>
       </div>

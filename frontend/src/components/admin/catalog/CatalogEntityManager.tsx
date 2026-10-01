@@ -101,9 +101,19 @@ const renderField = (field, value, onChange, error) => {
       <input
         type="file"
         accept={field.accept || 'image/*'}
-        onChange={(event) =>
-          onChange(field.name, event.target.files?.[0] || null)
-        }
+        onChange={async (event) => {
+          const input = event.target;
+          const file = input.files?.[0] || null;
+          // Optional per-field check (e.g. image resolution); the server re-checks.
+          const problem = file && field.validateFile ? await field.validateFile(file) : null;
+          if (problem) {
+            toast.error(problem, { duration: 8000 });
+            input.value = '';
+            onChange(field.name, null);
+            return;
+          }
+          onChange(field.name, file);
+        }}
         disabled={field.disabled}
         className={`${baseClass} cursor-pointer file:mr-4 file:rounded-xl file:border-0 file:bg-primary-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-primary-700`}
       />
@@ -377,8 +387,8 @@ const CatalogEntityManager = ({
   };
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-3xl border border-secondary-200 bg-white p-6 shadow-sm">
+    <div className="space-y-4 sm:space-y-6">
+      <div className="rounded-2xl border border-secondary-200 bg-white p-4 sm:p-6 shadow-sm">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
           <div>
             <h2 className="text-2xl font-black text-secondary-900">{title}</h2>
@@ -468,7 +478,7 @@ const CatalogEntityManager = ({
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-3xl border border-secondary-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-2xl border border-secondary-200 bg-white shadow-sm">
         <div className="border-b border-secondary-100 px-6 py-4">
           <p className="text-sm font-semibold text-secondary-600">
             {pagination.total} {entityLabelPlural.toLowerCase()} found
@@ -499,7 +509,7 @@ const CatalogEntityManager = ({
                 <tr>
                   <td
                     colSpan={columns.length + 1}
-                    className="px-6 py-12 text-center text-sm text-secondary-500"
+                    className="px-6 py-8 sm:py-12 text-center text-sm text-secondary-500"
                   >
                     Loading {entityLabelPlural.toLowerCase()}...
                   </td>
@@ -508,7 +518,7 @@ const CatalogEntityManager = ({
                 <tr>
                   <td
                     colSpan={columns.length + 1}
-                    className="px-6 py-12 text-center text-sm text-secondary-500"
+                    className="px-6 py-8 sm:py-12 text-center text-sm text-secondary-500"
                   >
                     No {entityLabelPlural.toLowerCase()} found.
                   </td>
@@ -599,7 +609,7 @@ const CatalogEntityManager = ({
           <motion.div
             initial={{ opacity: 0, y: 12, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            className="relative z-10 max-h-[90vh] w-full max-w-3xl overflow-hidden rounded-3xl bg-white shadow-2xl"
+            className="relative z-10 max-h-[90vh] w-full max-w-3xl overflow-hidden rounded-2xl bg-white shadow-2xl"
           >
             <div className="flex items-center justify-between border-b border-secondary-100 px-6 py-5">
               <div>

@@ -18,11 +18,12 @@ import { useLocation } from '../../context/LocationContext';
 import { useAuth } from '../../context/AuthContext';
 import { BUSINESS_CATEGORIES } from '../../utils/constants';
 import toast from 'react-hot-toast';
+import SmartImage from '../../components/ui/SmartImage';
 
 const API_BASE = (process.env.NEXT_PUBLIC_VITE_API_URL || process.env.VITE_API_URL || "https://shopnear-bd.kodeneurons.in/api/v1")?.replace('/api/v1', '') || 'http://localhost:3000';
 
 const PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" fill="%23e2e8f0"><rect width="800" height="600"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="32" fill="%2394a3b8">No Image</text></svg>'
+  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" fill="#e2e8f0"><rect width="800" height="600"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="32" fill="#94a3b8">No Image</text></svg>'
 );
 
 const getImgUrl = (url) => {
@@ -201,9 +202,9 @@ const ShopList = () => {
         </section>
 
         {/* Info cards */}
-        <section className="py-16 bg-white">
+        <section className="py-10 sm:py-16 bg-white">
           <div className="container-custom">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-3xl mx-auto">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6 max-w-3xl mx-auto">
               {[
                 { Icon: FaLocationDot, color: 'text-primary-500', title: 'Location-based Search', desc: 'We use your location to find shops within your radius.' },
                 { Icon: FaLock, color: 'text-emerald-500', title: 'Privacy First', desc: 'Your location is used only for search and never stored.' },
@@ -214,7 +215,7 @@ const ShopList = () => {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.1 }}
-                  className="bg-secondary-50 rounded-2xl p-6 text-center"
+                  className="bg-secondary-50 rounded-2xl p-4 sm:p-6 text-center"
                 >
                   <div className={`flex items-center justify-center mb-3 ${item.color}`}><item.Icon size={28} /></div>
                   <h3 className="font-bold text-secondary-900 mb-1">{item.title}</h3>
@@ -236,7 +237,7 @@ const ShopList = () => {
           <motion.h1
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-2xl md:text-3xl font-extrabold text-white mb-1"
+            className="text-2xl md:text-2xl sm:text-3xl font-extrabold text-white mb-1"
           >
             Shops Near You
           </motion.h1>
@@ -265,7 +266,7 @@ const ShopList = () => {
         <div className="h-6 bg-gradient-to-t from-secondary-50 to-transparent" />
       </div>
 
-      <div className="bg-white border-b sticky top-16 z-40 shadow-sm">
+      <div className="bg-white/95 backdrop-blur-md border-b sticky top-16 z-40 shadow-sm w-full">
         <div className="container-custom py-3">
           <div className="flex items-center justify-end gap-2">
             <div className="relative">
@@ -361,7 +362,7 @@ const ShopList = () => {
       {/* Shop grid */}
       <div className="container-custom py-8">
         {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
             {[...Array(8)].map((_, i) => (
               <div key={i} className="rounded-2xl overflow-hidden animate-pulse bg-white border border-secondary-100">
                 <div className="h-48 bg-secondary-200" />
@@ -389,7 +390,7 @@ const ShopList = () => {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
               {shops.map((shop, i) => (
                 <motion.div
                   key={shop._id}
@@ -402,11 +403,12 @@ const ShopList = () => {
                 >
                   {/* Image */}
                   <div className="relative h-48 overflow-hidden">
-                    <img
+                    <SmartImage
                       src={getImgUrl(shop.images?.[0]?.url)}
                       alt={shop.name}
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                      onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; }}
+                      fallback={PLACEHOLDER}
+                      className="absolute inset-0"
+                      imgClassName="group-hover:scale-110"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
                     {shop.distance && (

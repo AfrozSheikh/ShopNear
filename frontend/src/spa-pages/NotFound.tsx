@@ -1,11 +1,14 @@
 // @ts-nocheck
 import React from 'react';
 import { Link } from 'react-router-dom';
+import Seo from '../components/seo/Seo';
 import { motion } from 'framer-motion';
 import { HomeIcon, ArrowLeftIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 
 const NotFound = () => {
   return (
+    <>
+    <Seo title="Page Not Found" description="The page you are looking for does not exist or has moved." noindex />
     <div className="min-h-screen bg-gradient-to-br from-secondary-50 via-white to-primary-50 flex items-center justify-center px-4">
       <div className="max-w-lg w-full text-center">
         {/* Animated 404 Number */}
@@ -13,7 +16,7 @@ const NotFound = () => {
           initial={{ opacity: 0, scale: 0.5 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ type: 'spring', stiffness: 200, damping: 20, duration: 0.8 }}
-          className="relative mb-8"
+          className="relative mb-5 sm:mb-8"
         >
           <span className="text-[180px] md:text-[220px] font-black leading-none bg-gradient-to-br from-primary-400 via-purple-500 to-pink-500 bg-clip-text text-transparent select-none">
             404
@@ -42,9 +45,9 @@ const NotFound = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3, duration: 0.6 }}
         >
-          <h2 className="text-3xl md:text-4xl font-bold text-secondary-900 mb-3">
+          <h1 className="text-3xl md:text-4xl font-bold text-secondary-900 mb-3">
             Page Not Found
-          </h2>
+          </h1>
           <p className="text-secondary-500 text-lg mb-10 max-w-md mx-auto leading-relaxed">
             Oops! The page you're looking for doesn't exist or has been moved to a new location.
           </p>
@@ -90,6 +93,7 @@ const NotFound = () => {
         </motion.div>
       </div>
     </div>
+    </>
   );
 };
 

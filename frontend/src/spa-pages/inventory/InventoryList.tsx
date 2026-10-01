@@ -8,6 +8,7 @@ import {
   MagnifyingGlassIcon,
   PencilIcon,
   PlusIcon,
+  TrashIcon,
 } from '@heroicons/react/24/outline';
 import toast from 'react-hot-toast';
 import { shopInventoryV2Api } from '../../api/shopInventoryV2';
@@ -17,6 +18,7 @@ import SubcategorySelect from '../../components/catalog/SubcategorySelect';
 import { useAuth } from '../../context/AuthContext';
 import { useDebounce } from '../../hooks/useDebounce';
 import { formatCurrency } from '../../utils/helpers';
+import SmartImage from '../../components/ui/SmartImage';
 import {
   getInventoryBasePrice,
   getInventoryDisplayPrice,
@@ -27,6 +29,8 @@ import {
   getCatalogItemUnitLabel,
 } from '../../utils/catalogInventory';
 
+const PAGE_SIZE = 50;
+
 const InventoryList = () => {
   const { shopId } = useParams();
   const navigate = useNavigate();
@@ -35,6 +39,10 @@ const InventoryList = () => {
   const [shop, setShop] = useState(null);
   const [shopLoading, setShopLoading] = useState(true);
   const [inventory, setInventory] = useState([]);
+  // Bumped after a removal so the list effect refetches the current page.
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [removingItem, setRemovingItem] = useState(null);
+  const [isRemoving, setIsRemoving] = useState(false);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [filters, setFilters] = useState({
@@ -51,7 +59,15 @@ const InventoryList = () => {
     outOfStock: 0,
   });
 
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState({ total: 0, pages: 1 });
+
   const debouncedSearch = useDebounce(searchTerm, 400);
+
+  // Any search/filter change starts again from the first page.
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedSearch, filters]);
 
   useEffect(() => {
     const fetchShop = async () => {
@@ -70,57 +86,75 @@ const InventoryList = () => {
   }, [shopId]);
 
   useEffect(() => {
+    // Ignore responses from superseded requests (e.g. filter changed while on page 3).
+    let cancelled = false;
     const fetchInventory = async () => {
       try {
         setLoading(true);
         const response = await shopInventoryV2Api.getInventory(shopId, {
-          limit: 100,
+          page,
+          limit: PAGE_SIZE,
           search: debouncedSearch || undefined,
           categoryId: filters.categoryId || undefined,
           subcategoryId: filters.subcategoryId || undefined,
           lowStock: filters.lowStock || undefined,
           outOfStock: filters.outOfStock || undefined,
         });
+        if (cancelled) return;
 
-        const items = response.data.inventory || [];
-        setInventory(items);
-
-        const nextStats = items.reduce(
-          (acc, item) => {
-            const availableQuantity = item.stock?.availableQuantity || 0;
-            const minimumStockAlert = item.stock?.minimumStockAlert ?? 5;
-            const unitPrice = getInventoryDisplayPrice(item);
-
-            acc.totalItems += 1;
-            acc.totalUnits += item.stock?.stockQuantity || 0;
-            acc.totalValue += availableQuantity * unitPrice;
-            if (availableQuantity <= 0) {
-              acc.outOfStock += 1;
-            } else if (availableQuantity <= minimumStockAlert) {
-              acc.lowStock += 1;
-            }
-
-            return acc;
-          },
-          {
-            totalItems: 0,
-            totalUnits: 0,
-            totalValue: 0,
-            lowStock: 0,
-            outOfStock: 0,
-          }
-        );
-
-        setStats(nextStats);
+        setInventory(response.data.inventory || []);
+        setPagination({
+          total: response.data.pagination?.total || 0,
+          pages: response.data.pagination?.pages || 1,
+        });
+        // Summary is computed by the backend across all matching items, not just this page.
+        setStats({
+          totalItems: 0,
+          totalUnits: 0,
+          totalValue: 0,
+          lowStock: 0,
+          outOfStock: 0,
+          ...response.data.summary,
+        });
       } catch (error) {
-        toast.error('Failed to load inventory');
+        if (!cancelled) toast.error('Failed to load inventory');
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
     fetchInventory();
-  }, [debouncedSearch, filters, shopId]);
+    return () => {
+      cancelled = true;
+    };
+  }, [debouncedSearch, filters, shopId, page, refreshKey]);
+
+  const handleRemoveItem = async () => {
+    if (!removingItem) return;
+    try {
+      setIsRemoving(true);
+      await shopInventoryV2Api.deleteInventoryItem(shopId, removingItem._id);
+      toast.success('Removed from your shop');
+      setRemovingItem(null);
+      // Removing the last item on a page would otherwise leave it empty.
+      if (inventory.length === 1 && page > 1) {
+        setPage((current) => current - 1);
+      } else {
+        setRefreshKey((key) => key + 1);
+      }
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || 'Could not remove this item'
+      );
+    } finally {
+      setIsRemoving(false);
+    }
+  };
+
+  const goToPage = (nextPage) => {
+    setPage(nextPage);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const isShopOwner = user && shop && user._id === (shop.owner?._id || shop.owner);
 
@@ -136,18 +170,18 @@ const InventoryList = () => {
 
   if (loading || shopLoading) {
     return (
-      <div className="space-y-6">
-        <div className="animate-pulse space-y-6">
+      <div className="space-y-4 sm:space-y-6">
+        <div className="animate-pulse space-y-4 sm:space-y-6">
           <div className="h-8 w-72 rounded bg-secondary-200" />
           <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
             {[1, 2, 3, 4, 5].map((item) => (
               <div key={item} className="h-28 rounded-2xl bg-secondary-200" />
             ))}
           </div>
-          <div className="h-24 rounded-3xl bg-secondary-200" />
+          <div className="h-24 rounded-2xl bg-secondary-200" />
           <div className="space-y-4">
             {[1, 2, 3].map((item) => (
-              <div key={item} className="h-44 rounded-3xl bg-secondary-200" />
+              <div key={item} className="h-44 rounded-2xl bg-secondary-200" />
             ))}
           </div>
         </div>
@@ -158,7 +192,7 @@ const InventoryList = () => {
   if (!isShopOwner) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="max-w-md rounded-3xl border border-red-100 bg-white p-10 text-center shadow-sm">
+        <div className="max-w-md rounded-2xl border border-red-100 bg-white p-10 text-center shadow-sm">
           <h1 className="text-3xl font-bold text-red-600">Access denied</h1>
           <p className="mt-3 text-sm text-secondary-600">
             You do not have permission to manage this shop inventory.
@@ -176,83 +210,70 @@ const InventoryList = () => {
   }
 
   return (
-    <div className="space-y-8 pb-10">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between"
-      >
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-secondary-900">
-            Inventory Management
+    <div className="space-y-5 pb-10">
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="truncate text-xl font-bold text-secondary-900 sm:text-2xl">
+            Inventory
           </h1>
-          <p className="mt-2 text-sm text-secondary-500">
-            {shop?.name} now runs on the master catalog flow. Add approved
-            products, then manage stock, pricing, and availability locally.
-          </p>
+          {shop?.name && (
+            <p className="truncate text-xs text-secondary-500">{shop.name}</p>
+          )}
         </div>
+        <Link
+          to={`/dashboard/shop/${shopId}/add-inventory`}
+          className="inline-flex shrink-0 items-center rounded-xl bg-primary-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
+        >
+          <PlusIcon className="mr-1.5 h-4 w-4" />
+          Add
+        </Link>
+      </div>
 
-        <div className="flex flex-wrap gap-3">
-          <Link
-            to={`/dashboard/shop/${shopId}/add-inventory`}
-            className="inline-flex items-center justify-center rounded-xl bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
-          >
-            <PlusIcon className="mr-2 h-5 w-5" />
-            Add from catalog
-          </Link>
-        </div>
-      </motion.div>
-
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.05 }}
-        className="grid grid-cols-2 gap-4 md:grid-cols-5"
-      >
-        <div className="rounded-2xl border border-secondary-100 bg-white p-5 shadow-sm">
-          <p className="text-xs font-bold uppercase tracking-wider text-secondary-500">
-            Inventory Items
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="rounded-xl border border-secondary-100 bg-white p-3">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-secondary-500">
+            Items
           </p>
-          <p className="mt-3 text-3xl font-extrabold text-secondary-900">
+          <p className="mt-1 text-xl font-extrabold text-secondary-900">
             {stats.totalItems}
           </p>
         </div>
-        <div className="rounded-2xl border border-primary-100 bg-primary-50 p-5 shadow-sm">
-          <p className="text-xs font-bold uppercase tracking-wider text-primary-600">
-            Total Units
+        <div className="rounded-xl border border-primary-100 bg-primary-50 p-3">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-primary-600">
+            Units
           </p>
-          <p className="mt-3 text-3xl font-extrabold text-primary-800">
+          <p className="mt-1 text-xl font-extrabold text-primary-800">
             {stats.totalUnits}
           </p>
         </div>
-        <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-5 shadow-sm">
-          <p className="text-xs font-bold uppercase tracking-wider text-emerald-600">
-            Sellable Value
+        <div className="rounded-xl border border-emerald-100 bg-emerald-50 p-3">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-600">
+            Value
           </p>
-          <p className="mt-3 truncate text-2xl font-extrabold text-emerald-800">
+          <p className="mt-1 truncate text-xl font-extrabold text-emerald-800">
             {formatCurrency(stats.totalValue)}
           </p>
         </div>
-        <div className="rounded-2xl border border-amber-100 bg-amber-50 p-5 shadow-sm">
-          <p className="text-xs font-bold uppercase tracking-wider text-amber-600">
-            Low Stock
+        <div className="rounded-xl border border-amber-100 bg-amber-50 p-3">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-amber-600">
+            Low stock
           </p>
-          <p className="mt-3 text-3xl font-extrabold text-amber-800">
+          <p className="mt-1 text-xl font-extrabold text-amber-800">
             {stats.lowStock}
           </p>
         </div>
-        <div className="rounded-2xl border border-red-100 bg-red-50 p-5 shadow-sm">
-          <p className="text-xs font-bold uppercase tracking-wider text-red-600">
-            Out of Stock
+        <div className="rounded-xl border border-red-100 bg-red-50 p-3">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-red-600">
+            Out of stock
           </p>
-          <p className="mt-3 text-3xl font-extrabold text-red-800">
+          <p className="mt-1 text-xl font-extrabold text-red-800">
             {stats.outOfStock}
           </p>
         </div>
-      </motion.div>
+      </div>
 
-      <div className="rounded-3xl border border-secondary-200 bg-white p-5 shadow-sm">
-        <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr_1fr_auto]">
+      <div className="rounded-2xl border border-secondary-200 bg-white p-3 sm:p-4">
+        <div className="grid gap-3 lg:grid-cols-[1.4fr_1fr_1fr_auto]">
           <div className="relative">
             <input
               type="text"
@@ -335,7 +356,7 @@ const InventoryList = () => {
         <motion.div
           initial={{ opacity: 0, scale: 0.98 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="rounded-3xl border border-secondary-200 bg-white p-14 text-center shadow-sm"
+          className="rounded-2xl border border-secondary-200 bg-white p-14 text-center shadow-sm"
         >
           <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-primary-50">
             <ArchiveBoxArrowDownIcon className="h-10 w-10 text-primary-600" />
@@ -379,14 +400,15 @@ const InventoryList = () => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.04 }}
-                className="rounded-3xl border border-secondary-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md"
+                className="rounded-2xl border border-secondary-200 bg-white p-3.5 sm:p-5 shadow-sm transition-shadow hover:shadow-md"
               >
                 <div className="grid gap-5 xl:grid-cols-[1.6fr_0.8fr_0.8fr_0.7fr_auto] xl:items-center">
                   <div className="flex gap-4">
-                    <img
+                    <SmartImage
                       src={getCatalogItemImage(item.masterProduct, item.productVariant)}
                       alt={getCatalogItemName(item.masterProduct, item.productVariant)}
-                      className="h-20 w-20 rounded-2xl border border-secondary-100 object-cover"
+                      className="h-20 w-20 rounded-2xl border border-secondary-100"
+                      backdrop={false}
                     />
                     <div className="min-w-0">
                       <h3 className="text-lg font-bold text-secondary-900">
@@ -477,7 +499,7 @@ const InventoryList = () => {
                     </span>
                   </div>
 
-                  <div className="flex justify-start xl:justify-end">
+                  <div className="flex justify-start gap-2 xl:justify-end">
                     <button
                       type="button"
                       onClick={() =>
@@ -487,6 +509,15 @@ const InventoryList = () => {
                     >
                       <PencilIcon className="mr-2 h-4 w-4" />
                       Update
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setRemovingItem(item)}
+                      aria-label={`Remove ${getCatalogItemName(item.masterProduct, item.productVariant)} from shop`}
+                      className="inline-flex items-center justify-center rounded-xl bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-700 transition-colors hover:bg-red-100"
+                    >
+                      <TrashIcon className="mr-2 h-4 w-4" />
+                      Remove
                     </button>
                   </div>
                 </div>
@@ -501,6 +532,85 @@ const InventoryList = () => {
               </motion.div>
             );
           })}
+
+          {pagination.pages > 1 && (
+            <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-secondary-200 bg-white px-5 py-4 shadow-sm sm:flex-row">
+              <p className="text-sm text-secondary-500">
+                Showing {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, pagination.total)} of{' '}
+                <span className="font-semibold text-secondary-800">{pagination.total}</span> items
+              </p>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => goToPage(page - 1)}
+                  disabled={page <= 1}
+                  className="rounded-xl border border-secondary-200 bg-white px-4 py-2 text-sm font-semibold text-secondary-700 transition-colors hover:bg-secondary-50 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Previous
+                </button>
+                <span className="px-2 text-sm font-medium text-secondary-600">
+                  Page {page} of {pagination.pages}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => goToPage(page + 1)}
+                  disabled={page >= pagination.pages}
+                  className="rounded-xl border border-secondary-200 bg-white px-4 py-2 text-sm font-semibold text-secondary-700 transition-colors hover:bg-secondary-50 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {removingItem && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            className="absolute inset-0 bg-secondary-900/60 backdrop-blur-sm"
+            onClick={() => !isRemoving && setRemovingItem(null)}
+          />
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            className="relative z-10 w-full max-w-md rounded-2xl border border-secondary-200 bg-white p-7 shadow-2xl"
+          >
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-red-100">
+              <ExclamationTriangleIcon className="h-7 w-7 text-red-600" />
+            </div>
+            <h3 className="mb-2 text-center text-xl font-extrabold text-secondary-900">
+              Remove this item?
+            </h3>
+            <p className="mb-6 text-center text-sm leading-relaxed text-secondary-600">
+              <strong className="text-secondary-800">
+                {getCatalogItemName(
+                  removingItem.masterProduct,
+                  removingItem.productVariant
+                )}
+              </strong>{' '}
+              will stop showing to customers. You can add it again from the
+              catalog later, and past orders are not affected.
+            </p>
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={() => setRemovingItem(null)}
+                disabled={isRemoving}
+                className="flex-1 rounded-xl bg-secondary-100 px-4 py-2.5 text-sm font-bold text-secondary-700 transition-colors hover:bg-secondary-200 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleRemoveItem}
+                disabled={isRemoving}
+                className="flex-1 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-extrabold text-white transition-colors hover:bg-red-700 disabled:opacity-50"
+              >
+                {isRemoving ? 'Removing...' : 'Remove'}
+              </button>
+            </div>
+          </motion.div>
         </div>
       )}
     </div>

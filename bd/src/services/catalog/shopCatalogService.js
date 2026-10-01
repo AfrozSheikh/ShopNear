@@ -184,7 +184,9 @@ class ShopCatalogService {
       masterProductId: product._id,
       isActive: true,
     })
-      .sort({ variantName: 1 })
+      // Price order keeps sizes/quantities natural (1 kg → 5 kg → 10 kg) instead of
+      // alphabetical (1 kg → 10 kg → 5 kg); _id keeps creation order for equal prices (S/M/L).
+      .sort({ 'pricing.defaultPrice': 1, _id: 1 })
       .lean();
 
     return {

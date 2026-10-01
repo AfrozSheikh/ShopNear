@@ -77,17 +77,32 @@ export const parseStringArray = (value) => {
 
 export const toObjectId = (value) => new mongoose.Types.ObjectId(value);
 
+export const normalizeUnitValue = (value) => {
+  const numeric = Number(value);
+
+  return Number.isFinite(numeric)
+    ? String(numeric)
+    : String(value ?? '').trim();
+};
+
+// Identity fingerprint of a catalog record. Subcategory and SKU are part of it
+// so that two genuinely different records - the same shirt in another
+// subcategory, or the next size with its own SKU - do not collide.
 export const buildDuplicateKey = ({
   brandName = '',
   productName = '',
   unitType = '',
   unitValue = '',
+  subcategoryId = '',
+  sku = '',
 }) =>
   [
     normalizeName(brandName || 'unbranded'),
     normalizeName(productName),
     normalizeName(unitType),
-    String(unitValue).trim(),
+    normalizeUnitValue(unitValue),
+    String(subcategoryId ?? '').trim() || 'any-subcategory',
+    normalizeName(sku) || 'no-sku',
   ].join('::');
 
 export const generateUniqueSlug = async (
@@ -113,4 +128,63 @@ export const generateUniqueSlug = async (
     counter += 1;
     candidate = `${baseSlug}-${counter}`;
   }
+};
+
+export const MAX_SHOP_SPECIFICATIONS = 25;
+
+// Specification labels are free text typed by shop owners, so "Screen Size",
+// "screen size" and "screen-size" all have to collapse onto the same key for a
+// shop override to replace the matching catalog attribute.
+export const specificationKey = (label) =>
+  (label ?? '')
+    .toString()
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '');
+
+export const humanizeSpecificationKey = (key = '') =>
+  key
+    .toString()
+    .replace(/[_-]+/g, ' ')
+    .trim()
+    .replace(/\b\w/g, (character) => character.toUpperCase());
+
+// Normalizes whatever the dashboard posted into storable {key, label, value}
+// rows: blank rows dropped, later duplicates of a key overwrite earlier ones,
+// and the list is capped so one listing cannot grow unbounded.
+export const normalizeSpecifications = (
+  input,
+  { max = MAX_SHOP_SPECIFICATIONS } = {}
+) => {
+  if (!Array.isArray(input)) {
+    return [];
+  }
+
+  const byKey = new Map();
+
+  input.forEach((entry) => {
+    if (!entry || typeof entry !== 'object') {
+      return;
+    }
+
+    const label = String(entry.label ?? '').trim();
+    const value =
+      entry.value === undefined || entry.value === null
+        ? ''
+        : String(entry.value).trim();
+    const key = specificationKey(label);
+
+    if (!key || !value) {
+      return;
+    }
+
+    byKey.set(key, {
+      key,
+      label: label.slice(0, 60),
+      value: value.slice(0, 200),
+    });
+  });
+
+  return Array.from(byKey.values()).slice(0, max);
 };

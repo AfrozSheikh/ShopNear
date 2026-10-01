@@ -1,8 +1,9 @@
 import jwt from 'jsonwebtoken';
 import crypto from 'crypto';
-import User from '../models/User.js';
+import User, { sanitizeUser } from '../models/User.js';
 import AppError from '../utils/AppError.js';
 import EmailService from './emailService.js';
+import logger from '../utils/logger.js';
 import { OTP_EXPIRY, REFRESH_TOKEN_EXPIRY, USER_ROLES } from '../config/constants.js';
 
 class AuthService {
@@ -65,14 +66,20 @@ class AuthService {
    * @param {string} userId - User ID
    * @param {string} refreshToken - Refresh token
    */
+  // Store only a hash of the refresh token, so a database read cannot yield a
+  // usable session token.
+  hashToken(token) {
+    return crypto.createHash('sha256').update(token).digest('hex');
+  }
+
   async saveRefreshToken(userId, refreshToken) {
     try {
       const expiresAt = new Date(Date.now() + REFRESH_TOKEN_EXPIRY);
-      
+
       await User.findByIdAndUpdate(userId, {
-        refreshToken: { 
-          token: refreshToken, 
-          expiresAt 
+        refreshToken: {
+          token: this.hashToken(refreshToken),
+          expiresAt,
         },
       });
     } catch (error) {
@@ -121,20 +128,26 @@ class AuthService {
       const otp = user.generateEmailOTP();
       await user.save({ validateBeforeSave: false });
       
-      // Send OTP email (don't await to not block response)
-      this.emailService.sendOTPEmail(user.email, otp).catch(error => {
-        console.error('Failed to send OTP email:', error);
-      });
+      // Send OTP email (don't await to not block response). Log both outcomes
+      // through winston: a silent failure here leaves the user stranded on the
+      // verify screen with no way to tell why the code never arrived.
+      this.emailService
+        .sendOTPEmail(user.email, otp)
+        .then(() => {
+          logger.info(`[Auth] OTP email accepted by mail server for ${user.email}`);
+        })
+        .catch((error) => {
+          logger.error(
+            `[Auth] OTP email FAILED for ${user.email}: ${error.message}. ` +
+            'Run: node scripts/testEmail.js <address> to diagnose.'
+          );
+        });
 
       // Generate tokens
       const { accessToken, refreshToken } = this.generateTokens(user._id);
       await this.saveRefreshToken(user._id, refreshToken);
 
-      // Remove sensitive data
-      const userResponse = user.toObject();
-      delete userResponse.password;
-      delete userResponse.emailOTP;
-      delete userResponse.refreshToken;
+      const userResponse = sanitizeUser(user);
 
       return {
         user: userResponse,
@@ -169,8 +182,10 @@ class AuthService {
         throw new AppError('Your signup expired because the email was not verified within 10 minutes. Please register again.', 401);
       }
 
+      // Generic message for unknown-email and wrong-password so an attacker
+      // cannot tell whether an email is registered (account enumeration).
       if (!user) {
-        throw new AppError('User does not exist with this email', 401);
+        throw new AppError('Invalid email or password', 401);
       }
 
       // Check if user is active
@@ -200,7 +215,7 @@ class AuthService {
           throw new AppError('Too many failed attempts. Account locked for 1 hour.', 401);
         }
         
-        throw new AppError('Incorrect password', 401);
+        throw new AppError('Invalid email or password', 401);
       }
 
       // Reset login attempts on successful login
@@ -213,13 +228,7 @@ class AuthService {
       const { accessToken, refreshToken } = this.generateTokens(user._id);
       await this.saveRefreshToken(user._id, refreshToken);
 
-      // Remove sensitive data
-      const userResponse = user.toObject();
-      delete userResponse.password;
-      delete userResponse.emailOTP;
-      delete userResponse.loginAttempts;
-      delete userResponse.lockUntil;
-      delete userResponse.refreshToken;
+      const userResponse = sanitizeUser(user);
 
       return {
         user: userResponse,
@@ -268,14 +277,10 @@ class AuthService {
 
       // Send welcome email
       this.emailService.sendWelcomeEmail(user.email, user.fullName).catch(error => {
-        console.error('Failed to send welcome email:', error);
+        logger.error(`[Auth] Failed to send welcome email to ${user.email}: ${error.message}`);
       });
 
-      const userResponse = user.toObject();
-      delete userResponse.password;
-      delete userResponse.emailOTP;
-
-      return userResponse;
+      return sanitizeUser(user);
     } catch (error) {
       if (error instanceof AppError) throw error;
       console.error('Email verification error:', error);
@@ -336,13 +341,16 @@ class AuthService {
         throw new AppError('Refresh token is required', 400);
       }
 
-      // Verify refresh token
-      const decoded = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET);
+      // Verify refresh token (pin algorithm, require the refresh type)
+      const decoded = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET, { algorithms: ['HS256'] });
+      if (decoded.type && decoded.type !== 'refresh') {
+        throw new AppError('Invalid or expired refresh token', 401);
+      }
 
-      // Find user with this refresh token
+      // Find user with this refresh token (compared against the stored hash)
       const user = await User.findOne({
         _id: decoded.id,
-        'refreshToken.token': refreshToken,
+        'refreshToken.token': this.hashToken(refreshToken),
         'refreshToken.expiresAt': { $gt: new Date() },
         isActive: true,
       });
@@ -447,11 +455,12 @@ class AuthService {
         isEmailVerified: true,
       });
 
-      const isValidOTP =
-        user?.emailOTP?.code === otp &&
-        user?.emailOTP?.expiresAt > new Date();
+      // Constant-time, attempt-limited check. A wrong guess increments the
+      // attempt counter (persisted below) and burns the code after 5 tries.
+      const isValidOTP = user ? user.checkEmailOTP(otp) : false;
 
       if (!isValidOTP) {
+        if (user) await user.save({ validateBeforeSave: false });
         throw new AppError('Invalid or expired OTP', 400);
       }
 

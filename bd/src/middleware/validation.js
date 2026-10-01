@@ -123,6 +123,12 @@ export const createShopValidation = [
     .withMessage('Please provide a valid email')
     .normalizeEmail(),
   body('gstNumber')
+    .customSanitizer((value) => {
+      if (typeof value !== 'string') return value;
+      const upper = value.trim().toUpperCase();
+      if (!upper || upper === 'NULL' || upper === 'UNDEFINED') return '';
+      return upper;
+    })
     .optional({ checkFalsy: true })
     .matches(/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/)
     .withMessage('Please provide a valid GST number'),
@@ -145,6 +151,26 @@ export const createShopValidation = [
     .withMessage('Invalid longitude'),
 ];
 
+// Delivery settings a shop owner can change. Used on create and update.
+export const shopDeliveryValidation = [
+  body('isDeliveryAvailable')
+    .optional({ checkFalsy: true })
+    .isBoolean()
+    .withMessage('Delivery availability must be true or false'),
+  body('deliveryRadius')
+    .optional({ checkFalsy: true })
+    .isFloat({ min: 0, max: 50 })
+    .withMessage('Delivery radius must be between 0 and 50 km'),
+  body('deliveryCharge')
+    .optional({ checkFalsy: true })
+    .isFloat({ min: 0 })
+    .withMessage('Delivery charge cannot be negative'),
+  body('minOrderAmount')
+    .optional({ checkFalsy: true })
+    .isFloat({ min: 0 })
+    .withMessage('Minimum order amount cannot be negative'),
+];
+
 // Service validations
 export const createServiceValidation = [
   body('name')
@@ -152,8 +178,9 @@ export const createServiceValidation = [
     .withMessage('Service name must be between 3 and 100 characters')
     .trim(),
   body('category')
-    .isIn(['salon', 'repair', 'tailoring', 'electrical', 'plumbing', 'cleaning', 'tutoring', 'healthcare', 'fitness', 'photography', 'other'])
-    .withMessage('Please select a valid service category'),
+    .notEmpty()
+    .withMessage('Service category is required')
+    .trim(),
   body('serviceType')
     .optional({ checkFalsy: true })
     .isIn(['visit_shop', 'home_service', 'both'])
@@ -189,6 +216,50 @@ export const createServiceValidation = [
     .optional({ checkFalsy: true })
     .isFloat({ min: -180, max: 180 })
     .withMessage('Invalid longitude'),
+];
+
+// Same rules as create, but every field is optional (PATCH sends only what the
+// form has). Empty strings are allowed through — they mean "clear this field".
+export const updateServiceValidation = [
+  body('name')
+    .optional()
+    .isLength({ min: 3, max: 100 })
+    .withMessage('Service name must be between 3 and 100 characters')
+    .trim(),
+  body('category')
+    .optional()
+    .notEmpty()
+    .withMessage('Service category is required')
+    .trim(),
+  body('serviceType')
+    .optional({ checkFalsy: true })
+    .isIn(['visit_shop', 'home_service', 'both'])
+    .withMessage('Service type must be visit_shop, home_service, or both'),
+  body('durationMinutes')
+    .optional()
+    .isFloat({ min: 5, max: 480 })
+    .withMessage('Duration must be between 5 and 480 minutes'),
+  body('basePrice')
+    .optional()
+    .isFloat({ min: 0 })
+    .withMessage('Base price must be a non-negative number'),
+  body('discountPrice')
+    .optional({ checkFalsy: true })
+    .isFloat({ min: 0 })
+    .withMessage('Discount price must be a non-negative number'),
+  body('description')
+    .optional({ checkFalsy: true })
+    .isLength({ max: 500 })
+    .withMessage('Description cannot exceed 500 characters')
+    .trim(),
+  body('contactNumber')
+    .optional({ checkFalsy: true })
+    .matches(/^\+?[0-9]{10,15}$/)
+    .withMessage('Please provide a valid phone number'),
+  body('email')
+    .optional({ checkFalsy: true })
+    .isEmail()
+    .withMessage('Please provide a valid email'),
 ];
 
 // Product validations
@@ -260,14 +331,40 @@ export const createOrderValidation = [
     .isMongoId()
     .withMessage('Invalid shop ID'),
   body('items')
-    .isArray({ min: 1 })
-    .withMessage('At least one item is required'),
+    .isArray({ min: 1, max: 50 })
+    .withMessage('An order needs between 1 and 50 items'),
   body('items.*.productId')
     .isMongoId()
     .withMessage('Invalid product ID'),
   body('items.*.quantity')
-    .isInt({ min: 1 })
-    .withMessage('Quantity must be at least 1'),
+    .isInt({ min: 1, max: 999 })
+    .withMessage('Quantity must be between 1 and 999'),
+  // Selected options, e.g. { size: 'XL', color: 'White' }. The values are
+  // checked against the product's own options in OrderService.
+  body('items.*.variants')
+    .optional({ nullable: true })
+    .custom((value) => {
+      if (typeof value !== 'object' || Array.isArray(value)) return false;
+      const entries = Object.entries(value);
+      return entries.length <= 10
+        && entries.every(([key, choice]) => key.length <= 60
+          && (typeof choice === 'string' || typeof choice === 'number')
+          && String(choice).length <= 60);
+    })
+    .withMessage('Invalid product options selected'),
+  body('deliveryDetails.address.area')
+    .optional({ nullable: true, checkFalsy: true })
+    .isString()
+    .isLength({ max: 200 })
+    .withMessage('Area cannot exceed 200 characters'),
+  body('deliveryDetails.address.location.lat')
+    .optional({ nullable: true })
+    .isFloat({ min: -90, max: 90 })
+    .withMessage('Invalid delivery location'),
+  body('deliveryDetails.address.location.lng')
+    .optional({ nullable: true })
+    .isFloat({ min: -180, max: 180 })
+    .withMessage('Invalid delivery location'),
   body('paymentMethod')
     .isIn(['razorpay', 'cash', 'pay_later'])
     .withMessage('Invalid payment method'),
@@ -279,6 +376,25 @@ export const createOrderValidation = [
     .if((value, { req }) => req.body.fulfillmentType === 'delivery' || req.body.fulfillmentType === 'pickup')
     .isMobilePhone('en-IN')
     .withMessage('Please provide a valid contact number'),
+];
+
+export const deliveryEstimateValidation = [
+  body('estimatedMinutes')
+    .optional({ nullable: true, checkFalsy: true })
+    .isInt({ min: 5, max: 10080 })
+    .withMessage('Estimated time must be between 5 minutes and 7 days'),
+  body('expectedAt')
+    .optional({ nullable: true, checkFalsy: true })
+    .isISO8601()
+    .withMessage('Expected delivery time must be a valid date'),
+  body().custom((value) => {
+    const hasMinutes = value?.estimatedMinutes !== undefined && value?.estimatedMinutes !== null && value?.estimatedMinutes !== '';
+    const hasExpectedAt = Boolean(value?.expectedAt);
+    if (hasMinutes === hasExpectedAt) {
+      throw new Error('Provide either estimated minutes or an expected delivery time');
+    }
+    return true;
+  }),
 ];
 
 export const recordOrderPaymentValidation = [
@@ -365,6 +481,16 @@ export const objectIdValidation = [
 
 export const shopIdValidation = [
   param('shopId').isMongoId().withMessage('Invalid shop ID format'),
+];
+
+export const orderIdValidation = [
+  param('orderId').isMongoId().withMessage('Invalid order ID format'),
+];
+
+export const verifyPaymentValidation = [
+  body('razorpay_order_id').isString().notEmpty().withMessage('razorpay_order_id is required').trim(),
+  body('razorpay_payment_id').isString().notEmpty().withMessage('razorpay_payment_id is required').trim(),
+  body('razorpay_signature').isString().notEmpty().withMessage('razorpay_signature is required').trim(),
 ];
 
 export const accountIdValidation = [

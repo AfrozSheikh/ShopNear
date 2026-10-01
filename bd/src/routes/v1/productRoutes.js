@@ -4,6 +4,8 @@ import {
   getProduct,
   searchProducts,
   getAllProducts,
+  updateProduct,
+  deleteProduct,
 } from '../../controllers/productController.js';
 import { protect, restrictTo, checkShopOwnership } from '../../middleware/auth.js';
 import { USER_ROLES } from '../../config/constants.js';
@@ -20,6 +22,41 @@ const legacyWriteDeprecationMessage =
 
 const blockLegacyProductWrite = (req, res, next) => {
   next(new AppError(legacyWriteDeprecationMessage, 410));
+};
+
+// Catalog identity (name, images, brand, category, attributes) belongs to the
+// admin master catalog. A shop owner still owns the commercial terms of their
+// own listing, so those fields stay editable on legacy products — anything else
+// in the body is dropped rather than silently applied.
+const SHOP_EDITABLE_PRODUCT_FIELDS = [
+  'price',
+  'mrp',
+  'unit',
+  'quantity',
+  'isActive',
+];
+
+const restrictToCommercialFields = (req, res, next) => {
+  const filtered = {};
+
+  for (const field of SHOP_EDITABLE_PRODUCT_FIELDS) {
+    if (req.body[field] !== undefined) {
+      filtered[field] = req.body[field];
+    }
+  }
+
+  if (Object.keys(filtered).length === 0) {
+    return next(
+      new AppError(
+        `Only ${SHOP_EDITABLE_PRODUCT_FIELDS.join(', ')} can be edited on a shop listing. ` +
+          'Product names, images and catalog details are managed in the admin master catalog.',
+        400
+      )
+    );
+  }
+
+  req.body = filtered;
+  next();
 };
 
 // Public routes
@@ -48,15 +85,16 @@ router.post(
   blockLegacyProductWrite
 );
 
+// Creating products manually is retired, but a shop owner must still be able to
+// correct the price of, or remove, a listing they already own. Both handlers
+// check ownership before touching anything.
 router
   .route('/:id')
   .patch(
     validate(objectIdValidation),
-    blockLegacyProductWrite
+    restrictToCommercialFields,
+    updateProduct
   )
-  .delete(
-    validate(objectIdValidation),
-    blockLegacyProductWrite
-  );
+  .delete(validate(objectIdValidation), deleteProduct);
 
 export default router;

@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import api from '../../services/api';
+import { PageHeader } from '../../components/ui/Page';
 import toast from 'react-hot-toast';
 import { FaClipboardList, FaHourglassHalf, FaCircleCheck, FaGears, FaTruck, FaBoxOpen, FaCircleXmark } from 'react-icons/fa6';
 import { format } from 'date-fns';
@@ -75,12 +76,12 @@ function ShopOrders() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-secondary-50">
-        <div className="hero-gradient h-48" />
-        <div className="space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 pb-12">
-          <div className="animate-pulse space-y-6">
+      <div>
+        <div className="h-8 w-40 rounded bg-secondary-200" />
+        <div className="space-y-4 sm:space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 pb-12">
+          <div className="animate-pulse space-y-4 sm:space-y-6">
             <div className="h-10 bg-white/20 rounded-xl w-1/3 mb-4"></div>
-            <div className="flex space-x-2 mb-8">
+            <div className="flex space-x-2 mb-5 sm:mb-8">
               {[1, 2, 3, 4, 5].map(i => <div key={i} className="h-10 w-24 bg-white/20 rounded-xl" />)}
             </div>
             <div className="space-y-4">
@@ -93,57 +94,30 @@ function ShopOrders() {
   }
 
   return (
-    <div className="min-h-screen bg-secondary-50 pb-10">
-      
-      {/* ═══════════════════════════════════════════════════════════
-           HERO HEADER
-         ═══════════════════════════════════════════════════════════ */}
-      <div className="hero-gradient relative border-b border-white/10 pb-28 pt-10">
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-0 right-[20%] w-72 h-72 bg-emerald-500/20 rounded-full blur-3xl animate-float" />
-          <div className="absolute bottom-[-10%] left-[5%] w-64 h-64 bg-teal-500/20 rounded-full blur-3xl animate-float-slow" />
-          <div className="absolute inset-0 opacity-[0.05]" style={{ backgroundImage: 'radial-gradient(circle, white 1.5px, transparent 1.5px)', backgroundSize: '32px 32px' }} />
-        </div>
-        
-        <div className="relative z-10 px-4 sm:px-6 lg:px-8">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-            <div className="inline-flex items-center space-x-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white/95 text-xs font-bold uppercase tracking-wider mb-4 shadow-sm">
-              <ShoppingBagIcon className="h-4 w-4 text-emerald-300" />
-              <span>Fulfilment Center</span>
-            </div>
-            <h1 className="text-3xl md:text-5xl font-extrabold text-white tracking-tight mb-2">Order Dispatch Hub</h1>
-            <p className="text-white/80 text-sm max-w-xl font-medium mb-8">
-              Track, approve, and assemble customer purchases from entry to delivery.
-            </p>
+    <div className="pb-8">
+      <PageHeader title="Orders" />
 
-            {/* Status Tabs */}
-            <div className="flex space-x-2 overflow-x-auto custom-scrollbar pb-2 pt-1">
-              {statusTabs.map((tab) => (
-                <button
-                  key={tab.value}
-                  onClick={() => setStatusFilter(tab.value)}
-                  className={`flex items-center space-x-2 px-5 py-2.5 rounded-full text-sm font-extrabold transition-all duration-300 shadow-sm whitespace-nowrap shrink-0 border ${
-                    statusFilter === tab.value
-                      ? 'bg-white text-primary-700 border-white shadow-md shadow-black/10'
-                      : 'bg-white/10 text-white hover:bg-white/20 backdrop-blur-md border-white/15'
-                  }`}
-                >
-                  <tab.Icon size={13} />
-                  <span>{tab.label}</span>
-                </button>
-              ))}
-            </div>
-          </motion.div>
-        </div>
+      <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 custom-scrollbar sm:mx-0 sm:px-0">
+        {statusTabs.map((tab) => (
+          <button
+            key={tab.value}
+            onClick={() => setStatusFilter(tab.value)}
+            className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-[13px] font-bold transition-colors ${
+              statusFilter === tab.value
+                ? 'border-primary-600 bg-primary-600 text-white'
+                : 'border-secondary-200 bg-white text-secondary-600 hover:border-primary-300'
+            }`}
+          >
+            <tab.Icon size={13} />
+            <span>{tab.label}</span>
+          </button>
+        ))}
       </div>
 
-      <div className="px-4 sm:px-6 lg:px-8 -mt-10 relative z-20 space-y-4">
+      <div className="space-y-4">
 
-        {/* ═══════════════════════════════════════════════════════════
-             ORDERS LIST
-           ═══════════════════════════════════════════════════════════ */}
         {!data?.orders?.length ? (
-          <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="bg-white px-8 py-20 rounded-3xl border border-secondary-200 shadow-sm text-center flex flex-col items-center justify-center mt-8 relative overflow-hidden">
+          <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="bg-white px-8 py-20 rounded-2xl border border-secondary-200 shadow-sm text-center flex flex-col items-center justify-center mt-8 relative overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-b from-secondary-50/50 to-transparent pointer-events-none"></div>
             <div className="relative z-10 w-24 h-24 bg-gradient-to-br from-secondary-50 to-secondary-100 rounded-full border border-secondary-200 shadow-sm flex items-center justify-center mb-6">
               <ShoppingBagIcon className="h-10 w-10 text-secondary-400" />
@@ -159,7 +133,7 @@ function ShopOrders() {
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.05 }}
-                className="bg-white rounded-2xl border border-secondary-200 shadow-sm p-5 hover:shadow-xl hover:border-primary-300 transition-all duration-300 group relative overflow-hidden"
+                className="bg-white rounded-2xl border border-secondary-200 shadow-sm p-3.5 sm:p-5 hover:shadow-xl hover:border-primary-300 transition-all duration-300 group relative overflow-hidden"
               >
                 {/* Accent Status Line */}
                 <div className={`absolute top-0 left-0 w-1.5 h-full scale-y-0 group-hover:scale-y-100 origin-top transition-transform duration-300 ${order.status === 'pending' ? 'bg-amber-400' : order.status === 'completed' || order.status === 'delivered' ? 'bg-emerald-500' : 'bg-primary-500'}`}></div>
@@ -185,7 +159,7 @@ function ShopOrders() {
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between md:justify-end md:w-80 gap-6">
+                  <div className="flex items-center justify-between md:justify-end md:w-80 gap-3 sm:gap-6">
                     <div className="text-left md:text-right">
                        <p className="text-[10px] font-extrabold text-secondary-400 uppercase tracking-widest mb-0.5">Manifest Total</p>
                        <span className="font-black text-xl text-secondary-900">₹{order.totalAmount.toLocaleString()}</span>
@@ -232,9 +206,6 @@ function ShopOrders() {
           </div>
         )}
 
-        {/* ═══════════════════════════════════════════════════════════
-             ORDER DETAILS MODAL
-           ═══════════════════════════════════════════════════════════ */}
         <AnimatePresence>
           {selectedOrder && (
             <OrderDetailsModal
@@ -264,7 +235,7 @@ function OrderDetailsModal({ order, onClose, onUpdateStatus }) {
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-secondary-900/60 backdrop-blur-sm" onClick={onClose} />
-      <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 20 }} className="bg-secondary-50 flex flex-col rounded-3xl max-w-5xl w-full max-h-[90vh] overflow-y-auto relative z-10 shadow-2xl">
+      <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 20 }} className="bg-secondary-50 flex flex-col rounded-2xl max-w-5xl w-full max-h-[90vh] overflow-y-auto relative z-10 shadow-2xl">
         
         {/* Sticky Header */}
         <div className="sticky top-0 bg-white/95 backdrop-blur-xl border-b border-secondary-200 px-8 py-5 flex justify-between items-center z-20 shadow-sm">
@@ -280,9 +251,9 @@ function OrderDetailsModal({ order, onClose, onUpdateStatus }) {
           </button>
         </div>
 
-        <div className="p-8 space-y-8 flex-1">
+        <div className="p-3.5 sm:p-5 sm:p-8 space-y-5 sm:space-y-8 flex-1">
           {/* Tracking Pipeline */}
-          <div className="bg-white rounded-2xl p-6 border border-secondary-200 shadow-sm relative overflow-hidden">
+          <div className="bg-white rounded-2xl p-4 sm:p-6 border border-secondary-200 shadow-sm relative overflow-hidden">
              <div className="absolute top-0 right-0 w-32 h-32 bg-primary-50 rounded-full blur-3xl opacity-50 pointer-events-none -mr-10 -mt-10" />
             <h4 className="text-xs font-extrabold text-secondary-400 uppercase tracking-widest mb-6 border-b border-secondary-100 pb-2">Status Escalation Pipeline</h4>
             <div className="space-y-4">
@@ -304,9 +275,9 @@ function OrderDetailsModal({ order, onClose, onUpdateStatus }) {
           </div>
 
           {/* Grid Layout properties */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-8">
              {/* Customer Protocol */}
-             <div className="bg-white rounded-2xl p-6 border border-secondary-200 shadow-sm relative overflow-hidden">
+             <div className="bg-white rounded-2xl p-4 sm:p-6 border border-secondary-200 shadow-sm relative overflow-hidden">
                 <div className="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-primary-500 to-primary-600"></div>
                 <h4 className="text-xs font-extrabold text-secondary-400 uppercase tracking-widest mb-4 flex items-center border-b border-secondary-100 pb-2">
                    <UserCircleIcon className="h-5 w-5 mr-2 text-primary-500" /> Buyer Demographics
@@ -331,7 +302,7 @@ function OrderDetailsModal({ order, onClose, onUpdateStatus }) {
 
              {/* Logistics Vectors */}
              {order.delivery.type === 'delivery' && (
-                <div className="bg-white rounded-2xl p-6 border border-secondary-200 shadow-sm relative overflow-hidden">
+                <div className="bg-white rounded-2xl p-4 sm:p-6 border border-secondary-200 shadow-sm relative overflow-hidden">
                    <div className="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-amber-500 to-orange-600"></div>
                    <h4 className="text-xs font-extrabold text-secondary-400 uppercase tracking-widest mb-4 flex items-center border-b border-secondary-100 pb-2">
                       <MapPinIcon className="h-5 w-5 mr-2 text-amber-500" /> Operational Vectors
@@ -354,7 +325,7 @@ function OrderDetailsModal({ order, onClose, onUpdateStatus }) {
           </div>
 
           {/* Commodity Ledger */}
-          <div className="bg-white rounded-2xl p-6 border border-secondary-200 shadow-sm p-0 overflow-hidden">
+          <div className="bg-white rounded-2xl p-4 sm:p-6 border border-secondary-200 shadow-sm p-0 overflow-hidden">
              <div className="px-6 py-4 border-b border-secondary-100 bg-secondary-50/50">
                <h4 className="text-xs font-extrabold text-secondary-900 uppercase tracking-widest flex items-center">
                   <ShoppingBagIcon className="h-4 w-4 mr-2 text-primary-500" /> Commodity Ledger
@@ -389,7 +360,7 @@ function OrderDetailsModal({ order, onClose, onUpdateStatus }) {
           </div>
 
           {/* Financials Protocol */}
-          <div className="bg-white rounded-2xl p-6 border border-secondary-200 shadow-sm relative overflow-hidden">
+          <div className="bg-white rounded-2xl p-4 sm:p-6 border border-secondary-200 shadow-sm relative overflow-hidden">
              <div className="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-emerald-400 to-teal-500"></div>
              <h4 className="text-xs font-extrabold text-secondary-400 uppercase tracking-widest mb-4 flex items-center border-b border-secondary-100 pb-2">
                 <CreditCardIcon className="h-5 w-5 mr-2 text-emerald-500" /> Financials Settlement Protocol
@@ -405,7 +376,7 @@ function OrderDetailsModal({ order, onClose, onUpdateStatus }) {
 
         {/* Action Footer - Sticky */}
         {getNextStatuses().length > 0 && (
-          <div className="sticky bottom-0 bg-white/95 backdrop-blur-xl border-t border-secondary-200 p-6 flex items-center justify-end space-x-4 z-20 shadow-[0_-10px_20px_-5px_rgba(0,0,0,0.05)]">
+          <div className="sticky bottom-0 bg-white/95 backdrop-blur-xl border-t border-secondary-200 p-4 sm:p-6 flex items-center justify-end space-x-4 z-20 shadow-[0_-10px_20px_-5px_rgba(0,0,0,0.05)]">
             {getNextStatuses().map((action) => (
               <motion.button
                 key={action.status}

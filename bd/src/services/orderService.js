@@ -4,20 +4,138 @@ import Product from '../models/Product.js';
 import Shop from '../models/Shop.js';
 import User from '../models/User.js';
 import Payment from '../models/Payment.js';
-import InventoryService from './inventoryService.js';
+import Inventory from '../models/Inventory.js';
+import InventoryService, { ORDER_INVENTORY_STATE } from './inventoryService.js';
 import PaymentService from './paymentService.js';
 import CreditAccountService from './creditAccountService.js';
 import InvoiceService from './invoiceService.js';
 import OrderNotificationService from './orderNotificationService.js';
+import NotificationService from './notificationService.js';
 import AppError from '../utils/AppError.js';
 import AuditLog from '../models/AuditLog.js';
+import logger from '../utils/logger.js';
+import { calculateDistance, getCoordinatesFromAddress, parseLatLng } from '../utils/geocoding.js';
+import {
+  computeDeliveryEstimate,
+  resolveSelectedVariants,
+  variantSignature,
+} from '../utils/productOptions.js';
 import {
   ORDER_STATUS,
   FULFILLMENT_TYPE,
   ORDER_TYPE,
   PAYMENT_METHODS,
   PAYMENT_STATUS,
+  NOTIFICATION_TYPES,
+  NOTIFICATION_CATEGORY,
 } from '../config/constants.js';
+
+const MAX_ORDER_LINES = 50;
+const ORDER_ITEM_DESCRIPTION_LENGTH = 300;
+const MAX_LINE_QUANTITY = 999;
+
+// Delivery orders must land inside the shop's delivery radius. The point is the
+// customer's pin when they sent one, otherwise the address is geocoded. Returns
+// the point that was checked so the order records where it is going.
+const assertWithinDeliveryArea = async (shop, address, pin) => {
+  const [shopLng, shopLat] = shop.location?.coordinates || [];
+  if (!Number.isFinite(shopLat) || !Number.isFinite(shopLng) || (shopLat === 0 && shopLng === 0)) {
+    logger.warn(`[OrderService] Shop ${shop._id} has no coordinates; skipping delivery radius check`);
+    return pin;
+  }
+
+  let point = pin;
+  if (!point) {
+    const query = [address.street, address.area, address.city, address.state, address.pincode, 'India']
+      .filter(Boolean)
+      .join(', ');
+    try {
+      const geo = await getCoordinatesFromAddress(query);
+      point = { lat: geo.coordinates[1], lng: geo.coordinates[0] };
+    } catch {
+      // Fall back to the pincode alone, which Nominatim resolves far more often.
+      try {
+        const geo = await getCoordinatesFromAddress(`${address.pincode}, India`);
+        point = { lat: geo.coordinates[1], lng: geo.coordinates[0] };
+      } catch {
+        throw new AppError("We couldn't locate your delivery address. Please set a delivery pin on the map.", 400);
+      }
+    }
+  }
+
+  const radiusKm = Number(shop.deliveryRadius) || 0;
+  const distanceKm = calculateDistance(point.lat, point.lng, shopLat, shopLng);
+  if (distanceKm > radiusKm) {
+    throw new AppError(
+      `This address is outside ${shop.name}'s delivery area. The shop delivers within ${radiusKm} km and your address is ${distanceKm.toFixed(1)} km away. Choose store pickup or a different address.`,
+      400
+    );
+  }
+  return point;
+};
+
+// Statuses in which the shop can still quote or revise when the order arrives.
+const DELIVERY_ESTIMATE_STATUSES = [
+  ORDER_STATUS.ACCEPTED,
+  ORDER_STATUS.PREPARING,
+  ORDER_STATUS.READY_FOR_PICKUP,
+  ORDER_STATUS.OUT_FOR_DELIVERY,
+];
+
+// Money is stored in rupees but charged in paise. Percentage tax leaves float error
+// behind (199 * 0.05 is not exactly 9.95), and Razorpay rejects a non-integer paise
+// amount outright — so every rupee figure that feeds a total gets rounded here first.
+const toMoney = (value) => Math.round((Number(value) || 0) * 100) / 100;
+
+// What the customer is told when the shop moves their order along. The polled
+// notification feed is how an open order page learns it should refresh.
+const CUSTOMER_STATUS_MESSAGES = {
+  [ORDER_STATUS.ACCEPTED]: {
+    type: NOTIFICATION_TYPES.ORDER_STATUS_UPDATED,
+    title: 'Order accepted',
+    message: (number) => `The shop accepted order ${number}.`,
+  },
+  [ORDER_STATUS.REJECTED]: {
+    type: NOTIFICATION_TYPES.ORDER_CANCELLED,
+    title: 'Order rejected',
+    message: (number) => `The shop could not take order ${number}.`,
+  },
+  [ORDER_STATUS.PREPARING]: {
+    type: NOTIFICATION_TYPES.ORDER_STATUS_UPDATED,
+    title: 'Your order is being prepared',
+    message: (number) => `The shop is preparing order ${number}.`,
+  },
+  [ORDER_STATUS.READY_FOR_PICKUP]: {
+    type: NOTIFICATION_TYPES.ORDER_STATUS_UPDATED,
+    title: 'Ready for pickup',
+    message: (number) => `Order ${number} is ready to collect.`,
+  },
+  [ORDER_STATUS.OUT_FOR_DELIVERY]: {
+    type: NOTIFICATION_TYPES.ORDER_OUT_FOR_DELIVERY,
+    title: 'Your order is out for delivery',
+    message: (number) => `Order ${number} is on its way.`,
+  },
+  [ORDER_STATUS.COMPLETED]: {
+    type: NOTIFICATION_TYPES.ORDER_DELIVERED,
+    title: 'Order delivered',
+    message: (number) => `Order ${number} has been completed.`,
+  },
+};
+
+// Fire-and-forget: a failed notification must never undo a status change.
+const notifyCustomerOfStatus = (order, status) => {
+  const copy = CUSTOMER_STATUS_MESSAGES[status];
+  if (!copy || !order?.customer) return;
+
+  NotificationService.create(order.customer, {
+    type: copy.type,
+    category: NOTIFICATION_CATEGORY.ORDER,
+    title: copy.title,
+    message: copy.message(order.orderNumber),
+    link: `/orders/${order._id}`,
+    data: { orderId: order._id, orderNumber: order.orderNumber, shopId: order.shop },
+  }).catch((error) => console.error('[OrderService] Customer status notification error:', error));
+};
 
 class OrderService {
   async backfillLegacyOrderLedgers(match) {
@@ -92,6 +210,24 @@ class OrderService {
     });
   }
 
+  // Manual compensation for a half-built online order. Used when the payment gateway
+  // rejects the order after the Order document and its stock reservation already
+  // exist, and no transaction is available to roll them back for us. Best-effort:
+  // the caller is already throwing, so a cleanup failure must not mask the real cause.
+  async discardFailedOnlineOrder(order, userId) {
+    try {
+      await InventoryService.releaseOrderStock(order, userId);
+    } catch (releaseError) {
+      console.error('[OrderService] Failed to release reservation for discarded order:', releaseError);
+    }
+
+    try {
+      await Order.deleteOne({ _id: order._id });
+    } catch (deleteError) {
+      console.error('[OrderService] Failed to delete discarded order:', deleteError);
+    }
+  }
+
   // Create order
   async createOrder(userId, orderData) {
     const useTransaction = process.env.ENABLE_TRANSACTIONS === 'true';
@@ -113,47 +249,160 @@ class OrderService {
         throw new AppError('Shop not found or inactive', 404);
       }
 
-      if (!deliveryDetails?.address?.street) {
-        const customer = await User.findById(userId).select('addresses');
-        const defaultAddr = customer?.addresses?.find((address) => address.isDefault) || customer?.addresses?.[0];
-        if (defaultAddr) {
-          if (!orderData.deliveryDetails) {
-            orderData.deliveryDetails = { address: {} };
-          }
-          orderData.deliveryDetails.address = {
-            street: defaultAddr.street,
-            city: defaultAddr.city,
-            state: defaultAddr.state,
-            pincode: defaultAddr.pincode,
-            fullAddress: `${defaultAddr.street}, ${defaultAddr.city}, ${defaultAddr.state} - ${defaultAddr.pincode}`,
-          };
+      // Where a delivery order goes. The shop needs a complete address to deliver
+      // to, so fall back to the customer's saved default address and refuse the
+      // order when neither is complete. fulfillmentType defaults to delivery, so
+      // this must not depend on the client sending it.
+      const isPickupOrder = fulfillmentType === FULFILLMENT_TYPE.PICKUP;
+      let resolvedDeliveryDetails = { contactNumber: deliveryDetails?.contactNumber };
+
+      if (!isPickupOrder) {
+        if (!shop.isDeliveryAvailable) {
+          throw new AppError("This shop doesn't deliver. Please choose store pickup instead.", 400);
         }
-      } else if (deliveryDetails?.address && !deliveryDetails.address.fullAddress && deliveryDetails.address.street) {
-        deliveryDetails.address.fullAddress =
-          `${deliveryDetails.address.street}, ${deliveryDetails.address.city || ''}, ${deliveryDetails.address.state || ''} - ${deliveryDetails.address.pincode || ''}`;
+
+        const trimAddressField = (value) => (typeof value === 'string' ? value.trim().slice(0, 300) : '');
+        let address = {
+          street: trimAddressField(deliveryDetails?.address?.street),
+          area: trimAddressField(deliveryDetails?.address?.area),
+          city: trimAddressField(deliveryDetails?.address?.city),
+          state: trimAddressField(deliveryDetails?.address?.state),
+          pincode: trimAddressField(deliveryDetails?.address?.pincode),
+        };
+
+        // A map pin is optional; keep it only when it is a real coordinate pair.
+        let location = parseLatLng(deliveryDetails?.address?.location);
+
+        if (!address.street) {
+          const customer = await User.findById(userId).select('addresses phone');
+          const defaultAddr = customer?.addresses?.find((saved) => saved.isDefault) || customer?.addresses?.[0];
+          if (defaultAddr) {
+            location = parseLatLng(defaultAddr.location);
+            address = {
+              street: trimAddressField(defaultAddr.street),
+              area: trimAddressField(defaultAddr.area),
+              city: trimAddressField(defaultAddr.city),
+              state: trimAddressField(defaultAddr.state),
+              pincode: trimAddressField(defaultAddr.pincode),
+            };
+          }
+          if (!resolvedDeliveryDetails.contactNumber && customer?.phone) {
+            resolvedDeliveryDetails.contactNumber = customer.phone;
+          }
+        }
+
+        if (!address.street || !address.city || !address.pincode) {
+          throw new AppError('Please provide a complete delivery address (street, city and pincode)', 400);
+        }
+
+        location = await assertWithinDeliveryArea(shop, address, location);
+
+        resolvedDeliveryDetails = {
+          ...resolvedDeliveryDetails,
+          address: {
+            ...address,
+            area: address.area || undefined,
+            location,
+            fullAddress: [address.street, address.area, address.city, address.state].filter(Boolean).join(', ') + ` - ${address.pincode}`,
+          },
+          instructions: typeof deliveryDetails?.instructions === 'string' ? deliveryDetails.instructions.trim() : undefined,
+          alternateNumber: deliveryDetails?.alternateNumber,
+        };
+      }
+
+      if (!Array.isArray(items) || items.length === 0) {
+        throw new AppError('Your order has no items', 400);
+      }
+      if (items.length > MAX_ORDER_LINES) {
+        throw new AppError(`An order can contain at most ${MAX_ORDER_LINES} items`, 400);
+      }
+
+      // Resolve every line against the database: the product must belong to this
+      // shop and be live, and the chosen options must be ones it offers. Price,
+      // name and image come from the product, never from the request. The same
+      // product with the same options is merged into one line; different options
+      // stay separate lines.
+      const productsById = new Map();
+      const lines = new Map();
+
+      for (const item of items) {
+        const productId = String(item?.productId || '');
+        let product = productsById.get(productId);
+
+        if (!product) {
+          product = mongoose.isValidObjectId(productId)
+            ? await Product.findOne({ _id: productId, shop: shopId, isActive: true }).session(session)
+            : null;
+
+          if (!product) {
+            throw new AppError(
+              'Some items in your cart are no longer available from this shop. Please remove them and try again.',
+              404
+            );
+          }
+          productsById.set(productId, product);
+        }
+
+        const quantity = Number(item.quantity);
+        if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_LINE_QUANTITY) {
+          throw new AppError(`Please choose a quantity between 1 and ${MAX_LINE_QUANTITY} for ${product.name}`, 400);
+        }
+
+        const variants = resolveSelectedVariants(product.options, item.variants, product.name);
+        const lineKey = `${productId}#${variantSignature(variants)}`;
+        const existingLine = lines.get(lineKey);
+
+        if (existingLine) {
+          existingLine.quantity += quantity;
+        } else {
+          lines.set(lineKey, { product, variants, quantity });
+        }
+      }
+
+      const orderLines = [...lines.values()];
+
+      // Tell the customer which product is short, by name. The reservation below
+      // is still what actually guarantees the stock.
+      const requestedByProduct = new Map();
+      orderLines.forEach(({ product, quantity }) => {
+        const id = String(product._id);
+        requestedByProduct.set(id, (requestedByProduct.get(id) || 0) + quantity);
+      });
+      const stockRows = await Inventory.find({ shop: shopId, product: { $in: [...productsById.keys()] } })
+        .select('product availableQuantity')
+        .session(session)
+        .lean();
+      for (const row of stockRows) {
+        const requested = requestedByProduct.get(String(row.product)) || 0;
+        const available = row.availableQuantity || 0;
+        if (requested > available) {
+          const productName = productsById.get(String(row.product))?.name || 'An item';
+          throw new AppError(
+            available > 0
+              ? `Only ${available} of ${productName} left in stock`
+              : `${productName} is out of stock`,
+            400
+          );
+        }
       }
 
       const orderItems = [];
       let subtotal = 0;
 
-      for (const item of items) {
-        const product = await Product.findOne({
-          _id: item.productId,
-          shop: shopId,
-          isActive: true,
-        }).session(session);
-
-        if (!product) {
-          throw new AppError(`Product ${item.productId} not found`, 404);
-        }
-
-        const totalPrice = product.price * item.quantity;
-        const taxAmount = totalPrice * (product.taxRate / 100);
+      for (const { product, variants, quantity } of orderLines) {
+        const totalPrice = toMoney(product.price * quantity);
+        const taxAmount = toMoney(totalPrice * (product.taxRate / 100));
+        const primaryImage = product.images?.find((image) => image.isPrimary) || product.images?.[0];
 
         orderItems.push({
           product: product._id,
           name: product.name,
-          quantity: item.quantity,
+          // Inline base64 images would bloat every order; only URLs are copied.
+          image: primaryImage?.url && !primaryImage.url.startsWith('data:') ? primaryImage.url : undefined,
+          brand: product.brand || undefined,
+          description: product.description ? product.description.slice(0, ORDER_ITEM_DESCRIPTION_LENGTH) : undefined,
+          variants,
+          quantity,
           price: product.price,
           mrp: product.mrp,
           unit: product.unit,
@@ -165,10 +414,28 @@ class OrderService {
         subtotal += totalPrice;
       }
 
-      const taxTotal = orderItems.reduce((sum, item) => sum + item.taxAmount, 0);
-      const deliveryCharge = orderData.deliveryCharge != null ? Number(orderData.deliveryCharge) : 0;
-      const effectiveDeliveryCharge = fulfillmentType === FULFILLMENT_TYPE.PICKUP ? 0 : deliveryCharge;
-      const totalAmount = subtotal + taxTotal + effectiveDeliveryCharge;
+      const reservationLines = orderLines.map(({ product, quantity }) => ({
+        productId: product._id,
+        quantity,
+      }));
+
+      subtotal = toMoney(subtotal);
+      const taxTotal = toMoney(orderItems.reduce((sum, item) => sum + item.taxAmount, 0));
+
+      // Enforce the shop's minimum order value on delivery orders. Pickups are
+      // exempt because there is no delivery leg.
+      const isPickup = fulfillmentType === FULFILLMENT_TYPE.PICKUP;
+      if (!isPickup && shop.minOrderAmount > 0 && subtotal < shop.minOrderAmount) {
+        throw new AppError(
+          `Minimum order amount for this shop is ${shop.minOrderAmount}`,
+          400
+        );
+      }
+
+      // Delivery charge is authoritative from the shop, never trusted from the
+      // client, so a caller cannot tamper with the amount they owe.
+      const effectiveDeliveryCharge = isPickup ? 0 : toMoney(shop.deliveryCharge);
+      const totalAmount = toMoney(subtotal + taxTotal + effectiveDeliveryCharge);
       let creditAccount = null;
 
       if (paymentMethod === PAYMENT_METHODS.PAY_LATER) {
@@ -180,34 +447,60 @@ class OrderService {
         );
       }
 
-      await InventoryService.reserveInventory(shopId, items, session);
+      // The id is minted up front so the stock reservation can be tagged with it.
+      const orderId = new mongoose.Types.ObjectId();
+      await InventoryService.reserveForNewOrder(orderId, shopId, reservationLines, userId, session);
 
-      const [order] = await Order.create([{
-        customer: userId,
-        shop: shopId,
-        creditAccount: creditAccount?._id,
-        items: orderItems,
-        subtotal,
-        taxTotal,
-        deliveryCharge: effectiveDeliveryCharge,
-        totalAmount,
-        paymentMethod,
-        paymentStatus: PAYMENT_STATUS.PENDING,
-        amountPaid: 0,
-        amountRefunded: 0,
-        amountDue: totalAmount,
-        fulfillmentType: fulfillmentType || FULFILLMENT_TYPE.DELIVERY,
-        orderType: orderType || ORDER_TYPE.SINGLE,
-        deliveryDetails: fulfillmentType === FULFILLMENT_TYPE.PICKUP ? { contactNumber: deliveryDetails?.contactNumber } : deliveryDetails,
-        status: ORDER_STATUS.REQUESTED,
-        checkoutStage: isOnlinePayment ? 'awaiting_payment' : 'confirmed',
-        confirmedAt: isOnlinePayment ? null : new Date(),
-        confirmationNotifiedAt: isOnlinePayment ? null : new Date(),
-      }], { session });
+      let order;
+      try {
+        [order] = await Order.create([{
+          _id: orderId,
+          inventoryState: ORDER_INVENTORY_STATE.RESERVED,
+          customer: userId,
+          shop: shopId,
+          creditAccount: creditAccount?._id,
+          items: orderItems,
+          subtotal,
+          taxTotal,
+          deliveryCharge: effectiveDeliveryCharge,
+          totalAmount,
+          paymentMethod,
+          paymentStatus: PAYMENT_STATUS.PENDING,
+          amountPaid: 0,
+          amountRefunded: 0,
+          amountDue: totalAmount,
+          fulfillmentType: fulfillmentType || FULFILLMENT_TYPE.DELIVERY,
+          orderType: orderType || ORDER_TYPE.SINGLE,
+          deliveryDetails: resolvedDeliveryDetails,
+          status: ORDER_STATUS.REQUESTED,
+          checkoutStage: isOnlinePayment ? 'awaiting_payment' : 'confirmed',
+          confirmedAt: isOnlinePayment ? null : new Date(),
+          confirmationNotifiedAt: isOnlinePayment ? null : new Date(),
+        }], { session });
+      } catch (createError) {
+        // Without a transaction the reservation above would outlive the failed insert.
+        if (!session) {
+          await InventoryService.releaseForNewOrder(orderId, shopId, reservationLines, userId).catch((releaseError) =>
+            console.error('[OrderService] Failed to release reservation for unsaved order:', releaseError)
+          );
+        }
+        throw createError;
+      }
 
       let payment = null;
-      if (paymentMethod === 'razorpay') {
-        payment = await PaymentService.createPayment(order, session);
+      if (paymentMethod === PAYMENT_METHODS.RAZORPAY) {
+        try {
+          payment = await PaymentService.createPayment(order, session);
+        } catch (paymentError) {
+          // Without transactions (ENABLE_TRANSACTIONS unset) the abort in the outer
+          // catch is a no-op, so a gateway failure here would leave the order and its
+          // stock reservation behind forever: it can never be accepted (no successful
+          // payment) and never abandoned (no Payment row to look up). Undo by hand.
+          if (!session) {
+            await this.discardFailedOnlineOrder(order, userId);
+          }
+          throw paymentError;
+        }
       }
 
       if (paymentMethod === PAYMENT_METHODS.PAY_LATER && creditAccount) {
@@ -275,6 +568,8 @@ class OrderService {
     const [orders, total, summary] = await Promise.all([
       Order.find(filter)
         .populate('shop', 'name address images')
+        // One image per product, for items whose own snapshot has none.
+        .populate({ path: 'items.product', select: { name: 1, images: { $slice: 1 } } })
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limitNumber)
@@ -302,7 +597,12 @@ class OrderService {
     const limitNumber = parseInt(limit, 10);
     const skip = (pageNumber - 1) * limitNumber;
 
-    const filter = { shop: shopId };
+    // An order still sitting in the Razorpay modal — or stranded there by a gateway
+    // failure — is not yet a real order for the shop: it cannot be accepted until the
+    // money lands. Hide it in every tab rather than render an Accept button that is
+    // guaranteed to 400. Abandoned attempts move to 'payment_failed' and reappear
+    // under Cancelled; legacy orders have no checkoutStage and are unaffected by $ne.
+    const filter = { shop: shopId, checkoutStage: { $ne: 'awaiting_payment' } };
 
     if (status) {
       filter.status = status.includes(',') ? { $in: status.split(',') } : status;
@@ -341,7 +641,10 @@ class OrderService {
         .limit(limitNumber)
         .lean(),
       Order.countDocuments(filter),
-      this.getOrderSummary({ shop: new mongoose.Types.ObjectId(shopId) }),
+      this.getOrderSummary({
+        shop: new mongoose.Types.ObjectId(shopId),
+        checkoutStage: { $ne: 'awaiting_payment' },
+      }),
     ]);
 
     return {
@@ -366,7 +669,7 @@ class OrderService {
     const order = await Order.findById(orderId)
       .populate('customer', 'fullName email phone')
       .populate('shop', 'name address contactNumber owner images')
-      .populate('items.product', 'name price unit category images')
+      .populate('items.product', 'name price unit category brand description images')
       .lean();
 
     if (!order) {
@@ -402,7 +705,7 @@ class OrderService {
     if (session) session.startTransaction();
 
     try {
-      const order = await Order.findOne({
+      let order = await Order.findOne({
         _id: orderId,
         shop: shopId,
         status: ORDER_STATUS.REQUESTED,
@@ -413,15 +716,28 @@ class OrderService {
       }
 
       if (order.paymentMethod === PAYMENT_METHODS.RAZORPAY && order.paymentStatus !== PAYMENT_STATUS.SUCCESS) {
-        throw new AppError('This online order cannot be accepted until payment is verified', 400);
+        // Our record can lag the gateway whenever the customer's browser never
+        // completed the verify call. Ask Razorpay directly before refusing, so a
+        // genuinely paid order heals itself on the shop owner's first accept.
+        const settled = await PaymentService.reconcileRazorpayOrder(order, session);
+
+        if (!settled) {
+          throw new AppError(
+            'This online order cannot be accepted — Razorpay reports no captured payment for it yet',
+            400
+          );
+        }
+
+        // Reconciliation rewrote the order through its own document; re-read so we
+        // do not save a stale copy over it.
+        order = await Order.findById(orderId).session(session);
+
+        if (!order || order.status !== ORDER_STATUS.REQUESTED) {
+          throw new AppError('Order not found or cannot be accepted', 404);
+        }
       }
 
-      const items = order.items.map((item) => ({
-        productId: item.product,
-        quantity: item.quantity,
-      }));
-
-      await InventoryService.confirmReservation(shopId, items, session);
+      await InventoryService.commitOrderStock(order, userId, session);
       await order.accept(userId);
 
       await AuditLog.log({
@@ -435,6 +751,7 @@ class OrderService {
       }, session);
 
       if (session) await session.commitTransaction();
+      notifyCustomerOfStatus(order, ORDER_STATUS.ACCEPTED);
       return order;
     } catch (error) {
       if (session) await session.abortTransaction();
@@ -461,12 +778,7 @@ class OrderService {
         throw new AppError('Order not found or cannot be rejected', 404);
       }
 
-      const items = order.items.map((item) => ({
-        productId: item.product,
-        quantity: item.quantity,
-      }));
-
-      await InventoryService.releaseReservation(shopId, items, session);
+      await InventoryService.releaseOrderStock(order, userId, session);
       await order.reject(userId, reason);
 
       const successfulPayments = await Payment.find({
@@ -494,6 +806,7 @@ class OrderService {
       }, session);
 
       if (session) await session.commitTransaction();
+      notifyCustomerOfStatus(order, ORDER_STATUS.REJECTED);
       return order;
     } catch (error) {
       if (session) await session.abortTransaction();
@@ -503,11 +816,36 @@ class OrderService {
     }
   }
 
+  // Cash-on-delivery orders only reach paymentStatus SUCCESS if the shop owner
+  // separately records the cash collected — otherwise invoice generation (which
+  // gates on paymentStatus === 'success') never fires even though the order is
+  // done. Auto-settle the outstanding balance as cash when a cash order completes.
+  async autoSettleCashOnCompletion(order, userId, session) {
+    if (order.paymentMethod !== PAYMENT_METHODS.CASH || order.paymentStatus === PAYMENT_STATUS.SUCCESS) {
+      return false;
+    }
+
+    const freshOrder = await Order.findById(order._id).session(session);
+    if (!freshOrder || freshOrder.amountDue <= 0) {
+      return false;
+    }
+
+    const result = await PaymentService.recordManualPayment(freshOrder, {
+      amount: freshOrder.amountDue,
+      method: PAYMENT_METHODS.CASH,
+      recordedBy: userId,
+      notes: 'Auto-recorded on order completion (cash on delivery)',
+    }, session);
+
+    return result.order?.paymentStatus === PAYMENT_STATUS.SUCCESS;
+  }
+
   // Complete order
   async completeOrder(orderId, shopId, userId) {
     const useTransaction = process.env.ENABLE_TRANSACTIONS === 'true';
     const session = useTransaction ? await mongoose.startSession() : null;
     if (session) session.startTransaction();
+    let shouldGenerateInvoice = false;
 
     try {
       const order = await Order.findOne({
@@ -521,6 +859,7 @@ class OrderService {
 
       const previousStatus = order.status;
       await order.complete();
+      shouldGenerateInvoice = await this.autoSettleCashOnCompletion(order, userId, session);
 
       await AuditLog.log({
         user: { _id: userId },
@@ -533,6 +872,16 @@ class OrderService {
       }, session);
 
       if (session) await session.commitTransaction();
+      notifyCustomerOfStatus(order, ORDER_STATUS.COMPLETED);
+
+      if (shouldGenerateInvoice) {
+        setImmediate(() => {
+          InvoiceService.generateAndDeliverInvoice(order._id).catch((error) =>
+            console.error('[OrderService] Completion invoice error:', error)
+          );
+        });
+      }
+
       return order;
     } catch (error) {
       if (session) await session.abortTransaction();
@@ -559,13 +908,15 @@ class OrderService {
         throw new AppError('Order not found or cannot be cancelled', 404);
       }
 
-      const items = order.items.map((item) => ({
-        productId: item.product,
-        quantity: item.quantity,
-      }));
-
       const previousStatus = order.status;
-      await InventoryService.releaseReservation(order.shop, items, session);
+      if (previousStatus === ORDER_STATUS.REQUESTED) {
+        await InventoryService.releaseOrderStock(order, userId, session);
+      } else if (order.inventoryState === ORDER_INVENTORY_STATE.COMMITTED) {
+        // Already accepted, so the units were taken off the shelf — put them back.
+        await InventoryService.restockOrderStock(order, userId, session);
+      }
+      // An accepted order from before inventoryState existed took its stock on the
+      // legacy path; there is no reliable record of it to return, so it is left as is.
       await order.cancel(userId, reason);
 
       const successfulPayments = await Payment.find({
@@ -672,6 +1023,7 @@ class OrderService {
     const useTransaction = process.env.ENABLE_TRANSACTIONS === 'true';
     const session = useTransaction ? await mongoose.startSession() : null;
     if (session) session.startTransaction();
+    let shouldGenerateInvoice = false;
 
     try {
       const order = await Order.findOne({
@@ -715,6 +1067,7 @@ class OrderService {
           break;
         case ORDER_STATUS.COMPLETED:
           await order.complete();
+          shouldGenerateInvoice = await this.autoSettleCashOnCompletion(order, userId, session);
           break;
         default:
           throw new AppError('Invalid status', 400);
@@ -731,6 +1084,16 @@ class OrderService {
       }, session);
 
       if (session) await session.commitTransaction();
+      notifyCustomerOfStatus(order, newStatus);
+
+      if (shouldGenerateInvoice) {
+        setImmediate(() => {
+          InvoiceService.generateAndDeliverInvoice(order._id).catch((error) =>
+            console.error('[OrderService] Completion invoice error:', error)
+          );
+        });
+      }
+
       return order;
     } catch (error) {
       if (session) await session.abortTransaction();
@@ -738,6 +1101,71 @@ class OrderService {
     } finally {
       if (session) session.endSession();
     }
+  }
+
+  // Shop owner quotes (or revises) when an accepted order will reach the
+  // customer. Only the estimate fields are written — nothing else from the
+  // request touches the order.
+  async setDeliveryEstimate(orderId, shopId, userId, { estimatedMinutes, expectedAt } = {}) {
+    const order = await Order.findOne({ _id: orderId, shop: shopId });
+
+    if (!order) {
+      throw new AppError('Order not found', 404);
+    }
+
+    if (!DELIVERY_ESTIMATE_STATUSES.includes(order.status)) {
+      throw new AppError(
+        order.status === ORDER_STATUS.REQUESTED
+          ? 'Accept the order before setting a delivery time'
+          : 'Delivery time can no longer be changed for this order',
+        400
+      );
+    }
+
+    const estimate = computeDeliveryEstimate({ estimatedMinutes, expectedAt });
+    const previous = {
+      estimatedTime: order.deliveryDetails?.estimatedTime,
+      estimatedMinutes: order.deliveryDetails?.estimatedMinutes,
+    };
+
+    order.set('deliveryDetails.estimatedTime', estimate.expectedAt);
+    order.set('deliveryDetails.estimatedMinutes', estimate.estimatedMinutes);
+    order.set('deliveryDetails.estimatedTimeSetAt', new Date());
+    await order.save();
+
+    await AuditLog.log({
+      user: { _id: userId },
+      action: 'update',
+      entityType: 'Order',
+      entityId: order._id,
+      changes: {
+        before: previous,
+        after: { estimatedTime: estimate.expectedAt, estimatedMinutes: estimate.estimatedMinutes },
+      },
+      metadata: { method: 'setDeliveryEstimate' },
+      shop: shopId,
+    });
+
+    const isPickup = order.fulfillmentType === FULFILLMENT_TYPE.PICKUP;
+    const when = estimate.expectedAt.toLocaleString('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+
+    NotificationService.create(order.customer, {
+      type: NOTIFICATION_TYPES.ORDER_ESTIMATE_UPDATED,
+      category: NOTIFICATION_CATEGORY.ORDER,
+      title: isPickup ? 'Pickup time confirmed' : 'Delivery time confirmed',
+      message: `Order ${order.orderNumber} is expected ${isPickup ? 'to be ready' : 'to arrive'} by ${when}.`,
+      link: `/orders/${order._id}`,
+      data: { orderId: order._id, orderNumber: order.orderNumber, shopId },
+    }).catch((error) => console.error('[OrderService] Delivery estimate notification error:', error));
+
+    return order;
   }
 
   // Get order statistics
