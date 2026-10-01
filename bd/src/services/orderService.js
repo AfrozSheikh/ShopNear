@@ -18,6 +18,7 @@ import logger from '../utils/logger.js';
 import { calculateDistance, getCoordinatesFromAddress, parseLatLng } from '../utils/geocoding.js';
 import {
   computeDeliveryEstimate,
+  findCombination,
   resolveSelectedVariants,
   variantSignature,
 } from '../utils/productOptions.js';
@@ -356,20 +357,46 @@ class OrderService {
         if (existingLine) {
           existingLine.quantity += quantity;
         } else {
-          lines.set(lineKey, { product, variants, quantity });
+          // Listings tracked per combination sell a specific combination: it
+          // must exist and be switched on, and it may carry its own price.
+          let combination = null;
+          if (product.variantCombinations?.length) {
+            combination = findCombination(product.variantCombinations, variants);
+            if (!combination || combination.isActive === false) {
+              const picked = variants.map((variant) => variant.value).join(' / ');
+              throw new AppError(`${product.name} is not available in ${picked || 'that combination'}`, 400);
+            }
+          }
+          lines.set(lineKey, { product, variants, quantity, combination });
         }
       }
 
       const orderLines = [...lines.values()];
 
+      // Per-combination stock is checked against the combination itself.
+      for (const { product, variants, quantity, combination } of orderLines) {
+        if (!combination) continue;
+        const available = combination.availableQuantity || 0;
+        if (quantity > available) {
+          const picked = variants.map((variant) => variant.value).join(' / ');
+          throw new AppError(
+            available > 0
+              ? `Only ${available} of ${product.name} (${picked}) left in stock`
+              : `${product.name} (${picked}) is out of stock`,
+            400
+          );
+        }
+      }
+
       // Tell the customer which product is short, by name. The reservation below
       // is still what actually guarantees the stock.
       const requestedByProduct = new Map();
-      orderLines.forEach(({ product, quantity }) => {
+      orderLines.forEach(({ product, quantity, combination }) => {
+        if (combination) return;
         const id = String(product._id);
         requestedByProduct.set(id, (requestedByProduct.get(id) || 0) + quantity);
       });
-      const stockRows = await Inventory.find({ shop: shopId, product: { $in: [...productsById.keys()] } })
+      const stockRows = await Inventory.find({ shop: shopId, product: { $in: [...requestedByProduct.keys()] } })
         .select('product availableQuantity')
         .session(session)
         .lean();
@@ -390,8 +417,9 @@ class OrderService {
       const orderItems = [];
       let subtotal = 0;
 
-      for (const { product, variants, quantity } of orderLines) {
-        const totalPrice = toMoney(product.price * quantity);
+      for (const { product, variants, quantity, combination } of orderLines) {
+        const unitPrice = combination?.price ?? product.price;
+        const totalPrice = toMoney(unitPrice * quantity);
         const taxAmount = toMoney(totalPrice * (product.taxRate / 100));
         const primaryImage = product.images?.find((image) => image.isPrimary) || product.images?.[0];
 
@@ -403,9 +431,10 @@ class OrderService {
           brand: product.brand || undefined,
           description: product.description ? product.description.slice(0, ORDER_ITEM_DESCRIPTION_LENGTH) : undefined,
           variants,
+          variantKey: combination ? combination.signature : undefined,
           quantity,
-          price: product.price,
-          mrp: product.mrp,
+          price: unitPrice,
+          mrp: Math.max(product.mrp || 0, unitPrice),
           unit: product.unit,
           totalPrice,
           taxRate: product.taxRate,
@@ -415,9 +444,10 @@ class OrderService {
         subtotal += totalPrice;
       }
 
-      const reservationLines = orderLines.map(({ product, quantity }) => ({
+      const reservationLines = orderLines.map(({ product, quantity, combination }) => ({
         productId: product._id,
         quantity,
+        variantKey: combination ? combination.signature : undefined,
       }));
 
       subtotal = toMoney(subtotal);

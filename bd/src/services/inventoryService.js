@@ -63,17 +63,97 @@ const hasAvailable = (paths, quantity) => ({
   },
 });
 
+// Same arithmetic for one row of ShopInventory.variantStock, followed by the
+// parent totals re-derived from every row (switched-off combinations hold stock
+// but are not available), all in one atomic update.
+const buildCombinationStockPipeline = (signature, { stockDelta = 0, reservedDelta = 0 }) => {
+  const floorAdd = (field, delta) => ({
+    $max: [0, { $add: [{ $ifNull: [`$$row.${field}`, 0] }, delta] }],
+  });
+  const rowAvailable = {
+    $cond: [
+      { $eq: ['$$row.isActive', false] },
+      0,
+      { $max: [0, { $subtract: [{ $ifNull: ['$$row.stockQuantity', 0] }, { $ifNull: ['$$row.reservedQuantity', 0] }] }] },
+    ],
+  };
+
+  return [
+    {
+      $set: {
+        variantStock: {
+          $map: {
+            input: '$variantStock',
+            as: 'row',
+            in: {
+              $cond: [
+                { $eq: ['$$row.signature', signature] },
+                {
+                  $mergeObjects: [
+                    '$$row',
+                    {
+                      stockQuantity: floorAdd('stockQuantity', stockDelta),
+                      reservedQuantity: floorAdd('reservedQuantity', reservedDelta),
+                    },
+                  ],
+                },
+                '$$row',
+              ],
+            },
+          },
+        },
+      },
+    },
+    {
+      $set: {
+        variantStock: {
+          $map: {
+            input: '$variantStock',
+            as: 'row',
+            in: {
+              $mergeObjects: [
+                '$$row',
+                {
+                  availableQuantity: {
+                    $max: [0, { $subtract: ['$$row.stockQuantity', '$$row.reservedQuantity'] }],
+                  },
+                },
+              ],
+            },
+          },
+        },
+      },
+    },
+    {
+      $set: {
+        'stock.stockQuantity': { $sum: '$variantStock.stockQuantity' },
+        'stock.reservedQuantity': { $sum: '$variantStock.reservedQuantity' },
+        'stock.availableQuantity': {
+          $sum: { $map: { input: '$variantStock', as: 'row', in: rowAvailable } },
+        },
+      },
+    },
+  ];
+};
+
+const describeCombination = (row) =>
+  (row?.selection || []).map((pick) => pick.value).join(' / ');
+
 const toOrderLines = (items = []) =>
   items.map((item) => {
     const quantity = Number(item.quantity);
     if (!Number.isInteger(quantity) || quantity < 1) {
       throw new AppError(`Invalid quantity for product ${item.productId}`, 400);
     }
-    return { productId: item.productId, quantity };
+    return { productId: item.productId, quantity, variantKey: item.variantKey || undefined };
   });
 
 const orderItemsToLines = (items = []) =>
-  items.map((item) => ({ productId: item.product, quantity: item.quantity }));
+  items.map((item) => ({
+    productId: item.product,
+    quantity: item.quantity,
+    variantKey: item.variantKey || undefined,
+  }));
 
 // How each lifecycle step moves the on-hand and held counters for `q` units.
 const STOCK_CHANGES = {
@@ -340,7 +420,19 @@ class InventoryService {
   async applyLineChange(shopId, line, change, { orderId, actorId, session, requireAvailable = false }) {
     const options = { new: true, ...(session ? { session } : {}) };
     const shopInventoryFilter = { _id: line.productId, shopId };
-    const managedByShopInventory = await ShopInventory.exists(shopInventoryFilter).session(session);
+    const managedByShopInventory = await ShopInventory.findOne(shopInventoryFilter)
+      .select('shopId trackVariantStock variantStock.signature variantStock.selection')
+      .session(session)
+      .lean();
+
+    if (managedByShopInventory?.trackVariantStock) {
+      return this.applyCombinationChange(managedByShopInventory, line, change, {
+        orderId,
+        actorId,
+        session,
+        requireAvailable,
+      });
+    }
 
     if (managedByShopInventory) {
       const paths = STOCK_PATHS.shopInventory;
@@ -385,6 +477,50 @@ class InventoryService {
     }
 
     return false;
+  }
+
+  // Stock change for a listing tracked per combination. The line's variantKey
+  // picks the row; the parent totals follow in the same update. A line with no
+  // matching row (an order placed before per-combination tracking was turned
+  // on, or a combination the owner has since removed) cannot be placed on any
+  // shelf, so it is skipped rather than written to totals that are derived.
+  async applyCombinationChange(inventory, line, change, { orderId, actorId, session, requireAvailable }) {
+    const row = line.variantKey
+      ? (inventory.variantStock || []).find((entry) => entry.signature === line.variantKey)
+      : null;
+
+    if (!row) {
+      if (requireAvailable) {
+        throw new AppError('The selected combination is no longer available', 400);
+      }
+      return false;
+    }
+
+    const updated = await ShopInventory.findOneAndUpdate(
+      {
+        _id: inventory._id,
+        shopId: inventory.shopId,
+        variantStock: {
+          $elemMatch: {
+            signature: line.variantKey,
+            ...(requireAvailable ? { isActive: { $ne: false }, availableQuantity: { $gte: line.quantity } } : {}),
+          },
+        },
+      },
+      buildCombinationStockPipeline(line.variantKey, change.deltas(line.quantity)),
+      { new: true, ...(session ? { session } : {}) }
+    ).lean();
+
+    if (!updated) {
+      throw new AppError(`${describeCombination(row) || 'This combination'} is out of stock`, 400);
+    }
+
+    await productProjectionService.syncProjectionForInventory(updated._id, {
+      inventoryDoc: updated,
+      session,
+    });
+    await this.recordOrderMovement(updated, change, line.quantity, { orderId, actorId, session });
+    return true;
   }
 
   // Movement rows are the owner's stock history; a failed write must not undo a

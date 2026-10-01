@@ -12,7 +12,13 @@ import {
   parsePagination,
   toObjectId,
 } from '../../utils/catalog.js';
-import { normalizeProductOptions } from '../../utils/productOptions.js';
+import {
+  buildCombinationMatrix,
+  normalizeProductOptions,
+  resolveSelectedVariants,
+  sumCombinationStock,
+  variantSignature,
+} from '../../utils/productOptions.js';
 import { AUDIT_ACTIONS } from '../../config/constants.js';
 import {
   INVENTORY_AVAILABILITY_STATUSES,
@@ -126,6 +132,111 @@ const buildStockState = (payload = {}, existingStock = {}) => {
   };
 };
 
+export const MAX_LISTING_IMAGES = 6;
+
+const toBoolean = (value) => value === true || value === 'true';
+
+const describeSelection = (row) => row.selection.map((pick) => pick.value).join(' / ');
+
+// Works out the options and per-combination stock the listing will have after
+// this request. Absent fields keep what is stored. Stock held for open orders
+// is protected: tracking cannot be switched while anything is reserved, and a
+// combination with reserved units cannot be removed or set below what is held.
+const buildVariantState = (payload = {}, existing = {}) => {
+  const options = hasOwn(payload, 'options')
+    ? normalizeProductOptions(payload.options)
+    : (existing.options || []);
+  const wasTracking = Boolean(existing.trackVariantStock);
+  const track = hasOwn(payload, 'trackVariantStock')
+    ? toBoolean(payload.trackVariantStock)
+    : wasTracking;
+  const reserved = existing.stock?.reservedQuantity || 0;
+
+  if (track !== wasTracking && reserved > 0) {
+    throw new AppError(
+      'Per-combination stock cannot be switched while units are reserved for open orders. Finish or cancel those orders first.',
+      409
+    );
+  }
+
+  if (!track) {
+    return { options, trackVariantStock: false, variantStock: [] };
+  }
+
+  if (!options.length) {
+    throw new AppError('Add at least one attribute to track stock per combination', 400);
+  }
+
+  // A tracked listing always sells one exact combination, so every attribute
+  // is required.
+  const trackedOptions = options.map((option) => ({ ...option, required: true }));
+  const previous = wasTracking ? (existing.variantStock || []) : [];
+  const matrix = buildCombinationMatrix(trackedOptions, previous);
+  const kept = new Set(matrix.map((row) => row.signature));
+
+  previous.forEach((row) => {
+    if (!kept.has(row.signature) && (row.reservedQuantity || 0) > 0) {
+      throw new AppError(
+        `${describeSelection(row)} has units reserved for open orders and cannot be removed yet`,
+        409
+      );
+    }
+  });
+
+  if (Array.isArray(payload.variantStock)) {
+    const bySignature = new Map(matrix.map((row) => [row.signature, row]));
+
+    payload.variantStock.forEach((input) => {
+      if (!input || typeof input !== 'object') return;
+      let signature = typeof input.signature === 'string' ? input.signature : null;
+      if (input.selection && typeof input.selection === 'object') {
+        const picks = Array.isArray(input.selection)
+          ? Object.fromEntries(input.selection.map((pick) => [pick.key, pick.value]))
+          : input.selection;
+        signature = variantSignature(resolveSelectedVariants(trackedOptions, picks, 'this listing'));
+      }
+      const row = signature ? bySignature.get(signature) : null;
+      if (!row) return;
+
+      if (hasOwn(input, 'stockQuantity')) {
+        const quantity = Number(input.stockQuantity);
+        if (!Number.isInteger(quantity) || quantity < 0) {
+          throw new AppError('Combination stock must be a whole number of 0 or more', 400);
+        }
+        if (quantity < row.reservedQuantity) {
+          throw new AppError(
+            `${describeSelection(row)} has ${row.reservedQuantity} units reserved; stock cannot go below that`,
+            400
+          );
+        }
+        row.stockQuantity = quantity;
+      }
+
+      if (hasOwn(input, 'price')) {
+        const price = normalizeOptionalNumber(input.price, 'Combination price');
+        if (price !== undefined && price < 0) {
+          throw new AppError('Combination price cannot be negative', 400);
+        }
+        row.price = price;
+      }
+
+      if (hasOwn(input, 'isActive')) {
+        row.isActive = toBoolean(input.isActive);
+      }
+
+      row.availableQuantity = Math.max(0, row.stockQuantity - row.reservedQuantity);
+    });
+  }
+
+  return { options: trackedOptions, trackVariantStock: true, variantStock: matrix };
+};
+
+const buildListingDescription = (payload, existing) => {
+  if (!hasOwn(payload, 'listingDescription')) return existing?.description;
+  const text = String(payload.listingDescription ?? '').trim();
+  return text ? text.slice(0, 1000) : undefined;
+};
+
 const buildInventoryAggregationBase = (match) => [
   { $match: match },
   {
@@ -201,6 +312,9 @@ const buildInventoryProjection = () => ({
   isActive: 1,
   specifications: 1,
   options: 1,
+  trackVariantStock: 1,
+  variantStock: 1,
+  listing: 1,
   merchandising: 1,
   operational: 1,
   createdAt: 1,
@@ -454,7 +568,12 @@ class ShopInventoryV2Service {
     }
 
     const pricing = buildPricingState(masterProduct, payload, {}, productVariant);
-    const stock = buildStockState(payload);
+    const variantState = buildVariantState(payload);
+    const stock = buildStockState(
+      variantState.trackVariantStock
+        ? { ...payload, stockQuantity: sumCombinationStock(variantState.variantStock).stockQuantity }
+        : payload
+    );
 
     const inventory = await ShopInventory.create({
       shopId,
@@ -466,7 +585,11 @@ class ShopInventoryV2Service {
         payload.availabilityStatus ||
         INVENTORY_AVAILABILITY_STATUSES.AVAILABLE,
       specifications: normalizeSpecifications(payload.specifications),
-      options: normalizeProductOptions(payload.options),
+      ...variantState,
+      listing: {
+        description: buildListingDescription(payload),
+        images: [],
+      },
       merchandising: {
         featuredRank: payload.featuredRank,
         shelfLabel: payload.shelfLabel,
@@ -559,13 +682,28 @@ class ShopInventoryV2Service {
       productVariant
     );
 
+    // Options and per-combination stock move together: the combination table
+    // is rebuilt from whatever the options are after this request.
+    const touchesVariants = ['options', 'trackVariantStock', 'variantStock'].some((key) =>
+      hasOwn(payload, key)
+    );
+    const variantState = touchesVariants ? buildVariantState(payload, before) : null;
+    const tracking = variantState
+      ? variantState.trackVariantStock
+      : Boolean(inventory.trackVariantStock);
+    // A tracked listing's stock is the sum of its combinations, never set directly.
+    const stockPayload = { ...payload };
+    if (tracking) {
+      delete stockPayload.stockQuantity;
+    }
+
     if (
-      payload.stockQuantity !== undefined ||
-      payload.minimumStockAlert !== undefined ||
-      payload.reorderPoint !== undefined ||
-      payload.maxStockLevel !== undefined
+      stockPayload.stockQuantity !== undefined ||
+      stockPayload.minimumStockAlert !== undefined ||
+      stockPayload.reorderPoint !== undefined ||
+      stockPayload.maxStockLevel !== undefined
     ) {
-      inventory.stock = buildStockState(payload, inventory.stock);
+      inventory.stock = buildStockState(stockPayload, inventory.stock);
     }
 
     if (payload.availabilityStatus) {
@@ -583,8 +721,25 @@ class ShopInventoryV2Service {
     }
 
     // Same contract for customer options: absent keeps them, [] removes them all.
-    if (hasOwn(payload, 'options')) {
-      inventory.options = normalizeProductOptions(payload.options);
+    if (variantState) {
+      inventory.options = variantState.options;
+      inventory.trackVariantStock = variantState.trackVariantStock;
+      inventory.variantStock = variantState.variantStock;
+    }
+
+    if (hasOwn(payload, 'listingDescription')) {
+      inventory.set('listing.description', buildListingDescription(payload, inventory.listing));
+    }
+
+    // The owner's photos, kept and ordered as listed; ids not listed are
+    // removed. New photos arrive through addListingImages.
+    if (Array.isArray(payload.listingImageIds)) {
+      const byId = new Map((inventory.listing?.images || []).map((image) => [String(image._id), image]));
+      const ordered = payload.listingImageIds
+        .map((id) => byId.get(String(id)))
+        .filter(Boolean)
+        .map((image) => image.toObject());
+      inventory.set('listing.images', ordered);
     }
 
     inventory.merchandising = {
@@ -611,20 +766,18 @@ class ShopInventoryV2Service {
     inventory.updatedBy = user._id;
     await inventory.save();
 
-    if (
-      payload.stockQuantity !== undefined &&
-      payload.stockQuantity !== oldQuantity
-    ) {
+    const newQuantity = inventory.stock.stockQuantity;
+    if (newQuantity !== oldQuantity) {
       await InventoryMovement.create({
         shopInventoryId: inventory._id,
         shopId,
         masterProductId: inventory.masterProductId,
         productVariantId: inventory.productVariantId || undefined,
         type: INVENTORY_MOVEMENT_TYPES.SET,
-        quantityDelta: payload.stockQuantity - oldQuantity,
+        quantityDelta: newQuantity - oldQuantity,
         beforeQuantity: oldQuantity,
-        afterQuantity: payload.stockQuantity,
-        reason: payload.reason || 'Inventory update',
+        afterQuantity: newQuantity,
+        reason: payload.reason || (tracking ? 'Combination stock update' : 'Inventory update'),
         source: 'dashboard',
         createdBy: user._id,
       });
@@ -666,6 +819,13 @@ class ShopInventoryV2Service {
     ]);
     if (!masterProduct) {
       throw new AppError('Master product not found', 404);
+    }
+
+    if (inventory.trackVariantStock) {
+      throw new AppError(
+        'This product tracks stock per combination. Update the stock of each combination instead.',
+        400
+      );
     }
 
     const before = inventory.toObject();
@@ -871,6 +1031,36 @@ class ShopInventoryV2Service {
     });
 
     return { _id: inventory._id };
+  }
+
+  // Appends the owner's own photos (already processed to data URIs by the
+  // controller) to the listing, up to MAX_LISTING_IMAGES in total.
+  async addListingImages(shopId, inventoryId, images, user) {
+    const inventory = await ShopInventory.findOne({ _id: inventoryId, shopId });
+    if (!inventory) {
+      throw new AppError('Inventory item not found', 404);
+    }
+
+    const current = inventory.listing?.images || [];
+    if (!images.length) {
+      throw new AppError('Choose at least one photo to upload', 400);
+    }
+    if (current.length + images.length > MAX_LISTING_IMAGES) {
+      throw new AppError(`A listing can have at most ${MAX_LISTING_IMAGES} of your own photos`, 400);
+    }
+
+    inventory.set('listing.images', [
+      ...current.map((image) => image.toObject()),
+      ...images.map((url) => ({ url, uploadedAt: new Date() })),
+    ]);
+    inventory.updatedBy = user._id;
+    await inventory.save();
+
+    await productProjectionService.syncProjectionForInventory(inventory._id, {
+      inventoryDoc: inventory.toObject(),
+    });
+
+    return this.getInventoryById(shopId, inventory._id);
   }
 
   async getLowStockAlerts(shopId) {

@@ -5,7 +5,11 @@ import {
   INVENTORY_MOVEMENT_TYPES,
 } from '../config/catalogConstants.js';
 import { MAX_SHOP_SPECIFICATIONS } from '../utils/catalog.js';
-import { MAX_OPTION_VALUES, MAX_PRODUCT_OPTIONS } from '../utils/productOptions.js';
+import {
+  MAX_OPTION_VALUES,
+  MAX_PRODUCT_OPTIONS,
+  MAX_VARIANT_COMBINATIONS,
+} from '../utils/productOptions.js';
 
 const optionalIdField = (field) =>
   body(field)
@@ -682,6 +686,43 @@ const shopSpecificationsValidation = [
     .trim()
     .isLength({ min: 1, max: 60 })
     .withMessage('Option choices must be 1 to 60 characters'),
+  body('options.*.required')
+    .optional()
+    .isBoolean()
+    .withMessage('Option required must be true or false'),
+  body('trackVariantStock')
+    .optional()
+    .isBoolean()
+    .withMessage('trackVariantStock must be true or false'),
+  body('variantStock')
+    .optional({ nullable: true })
+    .isArray({ max: MAX_VARIANT_COMBINATIONS })
+    .withMessage(`variantStock must be an array of at most ${MAX_VARIANT_COMBINATIONS} entries`),
+  body('variantStock.*.stockQuantity')
+    .optional()
+    .isInt({ min: 0 })
+    .withMessage('Combination stock must be a non-negative integer'),
+  body('variantStock.*.price')
+    .optional({ nullable: true, checkFalsy: true })
+    .isFloat({ min: 0 })
+    .withMessage('Combination price cannot be negative'),
+  body('variantStock.*.isActive')
+    .optional()
+    .isBoolean()
+    .withMessage('Combination isActive must be true or false'),
+  body('listingDescription')
+    .optional({ nullable: true })
+    .isString()
+    .isLength({ max: 1000 })
+    .withMessage('Description cannot exceed 1000 characters'),
+  body('listingImageIds')
+    .optional()
+    .isArray({ max: 6 })
+    .withMessage('listingImageIds must be an array of at most 6 ids'),
+  body('listingImageIds.*')
+    .optional()
+    .isMongoId()
+    .withMessage('listingImageIds must contain valid IDs'),
 ];
 
 export const shopInventoryCreateValidation = [

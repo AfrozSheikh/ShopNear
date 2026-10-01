@@ -96,6 +96,27 @@ const productSchema = new mongoose.Schema(
         key: { type: String, required: true, trim: true },
         label: { type: String, required: true, trim: true, maxlength: 40 },
         values: [{ type: String, trim: true, maxlength: 60 }],
+        required: { type: Boolean, default: true },
+      },
+    ],
+    // Per-combination availability and price, projected from
+    // ShopInventory.variantStock when the owner tracks stock per combination.
+    // Empty for listings whose stock is held for the product as a whole.
+    variantCombinations: [
+      {
+        _id: false,
+        signature: { type: String, required: true },
+        selection: [
+          {
+            _id: false,
+            key: { type: String, required: true },
+            label: { type: String, required: true },
+            value: { type: String, required: true },
+          },
+        ],
+        availableQuantity: { type: Number, default: 0 },
+        price: Number,
+        isActive: { type: Boolean, default: true },
       },
     ],
     meta: {

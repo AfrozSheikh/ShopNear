@@ -1,7 +1,10 @@
 import {
+  buildCombinationMatrix,
   computeDeliveryEstimate,
+  findCombination,
   normalizeProductOptions,
   resolveSelectedVariants,
+  sumCombinationStock,
   variantSignature,
 } from '../utils/productOptions.js';
 
@@ -14,13 +17,13 @@ describe('normalizeProductOptions', () => {
   it('builds keyed options, trimming and de-duplicating values', () => {
     expect(normalizeProductOptions([
       { label: ' Size ', values: ['S', ' m ', 'M', '', 'L'] },
-    ])).toEqual([{ key: 'size', label: 'Size', values: ['S', 'm', 'L'] }]);
+    ])).toEqual([{ key: 'size', label: 'Size', values: ['S', 'm', 'L'], required: true }]);
   });
 
   it('accepts comma-separated values and a JSON string from multipart forms', () => {
     const json = JSON.stringify([{ label: 'Storage', values: '64GB, 128GB' }]);
     expect(normalizeProductOptions(json)).toEqual([
-      { key: 'storage', label: 'Storage', values: ['64GB', '128GB'] },
+      { key: 'storage', label: 'Storage', values: ['64GB', '128GB'], required: true },
     ]);
   });
 
@@ -30,6 +33,62 @@ describe('normalizeProductOptions', () => {
     expect(normalizeProductOptions(many)).toHaveLength(5);
     expect(normalizeProductOptions('not json')).toEqual([]);
     expect(normalizeProductOptions(null)).toEqual([]);
+  });
+});
+
+describe('optional attributes', () => {
+  const options = [
+    { key: 'size', label: 'Size', values: ['S', 'M'] },
+    { key: 'gift_wrap', label: 'Gift Wrap', values: ['Yes'], required: false },
+  ];
+
+  it('keeps the required flag, defaulting to required', () => {
+    expect(normalizeProductOptions([
+      { label: 'Size', values: ['S'] },
+      { label: 'Engraving', values: ['Name'], required: false },
+    ]).map((option) => option.required)).toEqual([true, false]);
+  });
+
+  it('lets the customer skip an optional attribute but not a required one', () => {
+    expect(resolveSelectedVariants(options, { size: 'S' }, 'Shirt')).toEqual([
+      { key: 'size', label: 'Size', value: 'S' },
+    ]);
+    expect(() => resolveSelectedVariants(options, { gift_wrap: 'Yes' }, 'Shirt')).toThrow('Please choose Size');
+  });
+});
+
+describe('per-combination stock', () => {
+  it('builds every combination in option order', () => {
+    const matrix = buildCombinationMatrix(SHIRT_OPTIONS);
+    expect(matrix).toHaveLength(8);
+    expect(matrix[0].signature).toBe('size=s|color=white');
+    expect(matrix[0]).toMatchObject({ stockQuantity: 0, reservedQuantity: 0, isActive: true });
+  });
+
+  it('keeps counts, prices and on/off state for combinations that still exist', () => {
+    const existing = [
+      { signature: 'size=s|color=white', stockQuantity: 4, reservedQuantity: 1, price: 499, isActive: false },
+      { signature: 'size=xxl|color=white', stockQuantity: 9, reservedQuantity: 0 },
+    ];
+    const matrix = buildCombinationMatrix(SHIRT_OPTIONS, existing);
+    expect(findCombination(matrix, [{ key: 'size', value: 'S' }, { key: 'color', value: 'White' }]))
+      .toMatchObject({ stockQuantity: 4, reservedQuantity: 1, availableQuantity: 3, price: 499, isActive: false });
+    expect(matrix.find((row) => row.signature === 'size=xxl|color=white')).toBeUndefined();
+  });
+
+  it('refuses more combinations than it can track', () => {
+    const wide = [
+      { key: 'a', label: 'A', values: Array.from({ length: 15 }, (_, i) => `a${i}`) },
+      { key: 'b', label: 'B', values: Array.from({ length: 15 }, (_, i) => `b${i}`) },
+    ];
+    expect(() => buildCombinationMatrix(wide)).toThrow('225 combinations');
+  });
+
+  it('totals only switched-on combinations as available', () => {
+    expect(sumCombinationStock([
+      { stockQuantity: 5, reservedQuantity: 2, isActive: true },
+      { stockQuantity: 3, reservedQuantity: 0, isActive: false },
+    ])).toEqual({ stockQuantity: 8, reservedQuantity: 2, availableQuantity: 3 });
   });
 });
 

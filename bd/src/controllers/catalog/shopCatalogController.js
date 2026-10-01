@@ -34,7 +34,9 @@ export const getCatalogProductTypes = catchAsync(async (req, res) => {
 });
 
 export const searchCatalogProducts = catchAsync(async (req, res) => {
-  const result = await shopCatalogService.searchProducts(req.query);
+  const result = await shopCatalogService.searchProducts(req.query, {
+    shopId: req.params.shopId,
+  });
   res.status(200).json({
     status: 'success',
     data: result,

@@ -2,6 +2,10 @@ import puppeteer from 'puppeteer';
 import { execSync } from 'child_process';
 import { existsSync } from 'fs';
 
+// Shop images are often stored as data: URIs; anything bigger than this is
+// skipped so a huge photo can't bloat every invoice PDF.
+const MAX_LOGO_DATA_URI_LENGTH = 2 * 1024 * 1024;
+
 /**
  * Resolves a usable Chrome/Chromium executable path.
  * Puppeteer's bundled browser is tried first; falls back to system installs.
@@ -31,29 +35,31 @@ function resolveChromePath() {
 
 
 /**
+ * Builds the invoice HTML for an order. The invoice is issued in the shop's
+ * name; Buyntra only appears as the marketplace the order was placed through.
+ * @param {Object} order - plain order object with customer and shop populated
+ * @returns {string}
+ */
+export function renderInvoiceHTML(order) {
+  return getInvoiceHTML({
+    customer: order.customer || {},
+    shop: order.shop || {},
+    invoiceNumber: order.invoice?.number || `INV-${order.orderNumber}`,
+    invoiceDate: order.invoice?.generatedAt || order.updatedAt || new Date(),
+    orderDate: order.createdAt || new Date(),
+    order,
+    paymentReference: getPaymentReference(order),
+    isPaid: order.paymentStatus === 'success',
+  });
+}
+
+/**
  * Generates a PDF invoice for a Buyntra order using Puppeteer.
  * @param {Object} order
  * @returns {Promise<{ buffer: Buffer, filename: string }>}
  */
 export async function generateInvoicePDF(order) {
-  const customer = order.customer || {};
-  const shop = order.shop || {};
-  const invoiceNumber = order.invoice?.number || `INV-${order.orderNumber}`;
-  const invoiceDate = order.invoice?.generatedAt || order.updatedAt || new Date();
-  const orderDate = order.createdAt || new Date();
-  const paymentReference = getPaymentReference(order);
-  const isPaid = safeText(order.paymentStatus) === 'success';
-
-  const htmlContent = getInvoiceHTML({
-    customer,
-    shop,
-    invoiceNumber,
-    invoiceDate,
-    orderDate,
-    order,
-    paymentReference,
-    isPaid,
-  });
+  const htmlContent = renderInvoiceHTML(order);
 
   let browser;
   try {
@@ -71,16 +77,18 @@ export async function generateInvoicePDF(order) {
 
     const page = await browser.newPage();
     await page.setContent(htmlContent, { waitUntil: 'networkidle0' });
-    
+    // Make sure web fonts (incl. Devanagari) are applied before printing.
+    await page.evaluate(() => document.fonts.ready);
+
     // Puppeteer >=21 returns Uint8Array — always normalise to Buffer
     const pdfRaw = await page.pdf({
       format: 'A4',
       printBackground: true,
       margin: {
-        top: '30px',
-        right: '30px',
-        bottom: '30px',
-        left: '30px',
+        top: '28px',
+        right: '28px',
+        bottom: '28px',
+        left: '28px',
       },
     });
     const buffer = Buffer.isBuffer(pdfRaw) ? pdfRaw : Buffer.from(pdfRaw);
@@ -110,17 +118,43 @@ function getInvoiceHTML({
   isPaid,
 }) {
   const items = Array.isArray(order.items) && order.items.length ? order.items : [];
+  const shopName = cleanText(shop.name) || 'Seller';
+  const shopNameHTML = escapeHtml(shopName);
+  const gstNumber = cleanText(shop.gstNumber);
+  const documentTitle = gstNumber ? 'Tax Invoice' : 'Invoice';
+
+  // Seller block in the header
+  const shopAddress = cleanText(shop.address?.fullAddress) || joinAddress(shop.address);
+  const shopPhones = compactLines([shop.contactNumber, shop.alternateNumber]).join(' / ');
+  const shopEmail = cleanText(shop.email);
+  const shopDetailLines = [
+    shopAddress ? `<p>${escapeHtml(shopAddress)}</p>` : '',
+    shopPhones || shopEmail
+      ? `<p>${[
+          shopPhones ? `Phone: ${escapeHtml(shopPhones)}` : '',
+          shopEmail ? `Email: ${escapeHtml(shopEmail)}` : '',
+        ]
+          .filter(Boolean)
+          .join('<span class="sep">&middot;</span>')}</p>`
+      : '',
+    gstNumber ? `<p class="gstin">GSTIN: ${escapeHtml(gstNumber)}</p>` : '',
+  ].join('');
+
+  const logoUrl = getShopLogoUrl(shop);
+  const monogram = `<div class="shop-monogram"${logoUrl ? ' style="display:none"' : ''}>${escapeHtml(getInitial(shopName))}</div>`;
+  const logoHTML = logoUrl
+    ? `<img class="shop-logo" src="${escapeHtml(logoUrl)}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">${monogram}`
+    : monogram;
 
   // Generate item rows
   const itemRowsHTML = items.length
     ? items
         .map((item, index) => {
-          const itemName = safeText(item.name, 'Order Item');
-          const itemUnit = item.unit ? ` (${safeText(item.unit)})` : '';
-          const itemLabel = `${itemName}${itemUnit}`;
+          const itemName = escapeHtml(cleanText(item.name) || 'Order Item');
+          const itemUnit = cleanText(item.unit) ? ` <span class="item-unit">(${escapeHtml(cleanText(item.unit))})</span>` : '';
           const itemVariants = Array.isArray(item.variants) && item.variants.length
-            ? `<div style="font-size: 11px; color: #64748b; margin-top: 2px;">${item.variants
-              .map((variant) => `${escapeHtml(safeText(variant.label))}: ${escapeHtml(safeText(variant.value))}`)
+            ? `<div class="item-variants">${item.variants
+              .map((variant) => `${escapeHtml(cleanText(variant.label))}: ${escapeHtml(cleanText(variant.value))}`)
               .join(' &middot; ')}</div>`
             : '';
           const quantity = Number(item.quantity) || 1;
@@ -131,8 +165,9 @@ function getInvoiceHTML({
 
           return `
             <tr>
+              <td class="col-index">${index + 1}</td>
               <td>
-                <div class="item-name">${itemLabel}</div>
+                <div class="item-name">${itemName}${itemUnit}</div>
                 ${itemVariants}
               </td>
               <td class="text-center">${quantity}</td>
@@ -145,7 +180,7 @@ function getInvoiceHTML({
         .join('')
     : `
       <tr>
-        <td colspan="5" class="text-center text-muted py-8">
+        <td colspan="6" class="text-center text-muted">
           No line items were recorded for this order.
         </td>
       </tr>
@@ -158,12 +193,14 @@ function getInvoiceHTML({
     ? 'badge-danger'
     : 'badge-pending';
 
-  const statusLabel = safeText(order.paymentStatus, 'pending').toUpperCase();
+  const statusLabel = escapeHtml((cleanText(order.paymentStatus) || 'pending').toUpperCase());
 
   // Payment Confirmation Box
   let paymentConfirmedBoxHTML = '';
   if (isPaid) {
-    const refLine = paymentReference ? `<p>Reference ID: <strong>${paymentReference}</strong></p>` : '';
+    const refLine = paymentReference
+      ? `<p>Reference ID: <strong>${escapeHtml(paymentReference)}</strong></p>`
+      : '';
     const dateLine = order.paymentSummary?.lastPaymentAt
       ? `<p>Paid On: <strong>${formatDate(order.paymentSummary.lastPaymentAt)}</strong></p>`
       : '';
@@ -188,28 +225,42 @@ function getInvoiceHTML({
     `
     : '';
 
+  const customerName = escapeHtml(cleanText(customer.fullName) || 'Customer');
+  const customerLines = [
+    cleanText(customer.email),
+    cleanText(customer.phone),
+  ]
+    .filter(Boolean)
+    .map((line) => `<p>${escapeHtml(line)}</p>`)
+    .join('');
+  const deliveryAddress = cleanText(order.deliveryDetails?.address?.fullAddress);
+  const invoiceNumberHTML = escapeHtml(cleanText(invoiceNumber));
+  const orderNumberHTML = escapeHtml(cleanText(order.orderNumber) || '-');
+
   return `
     <!DOCTYPE html>
     <html lang="en">
     <head>
       <meta charset="UTF-8">
-      <title>Tax Invoice - ${invoiceNumber}</title>
+      <title>${documentTitle} - ${invoiceNumberHTML}</title>
+      <link rel="preconnect" href="https://fonts.googleapis.com">
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap">
       <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-        
         * {
           box-sizing: border-box;
           margin: 0;
           padding: 0;
         }
-        
+
         body {
-          font-family: 'Inter', system-ui, -apple-system, sans-serif;
-          color: #1e293b;
+          font-family: 'Inter', 'Noto Sans', 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI', 'Nirmala UI', Roboto, Arial, sans-serif;
+          color: #1f2937;
           background-color: #ffffff;
           line-height: 1.5;
-          font-size: 12px;
-          padding: 10px;
+          font-size: 11px;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
         }
 
         .invoice-container {
@@ -217,113 +268,181 @@ function getInvoiceHTML({
           margin: 0 auto;
         }
 
-        /* Header Banner */
-        .header-banner {
-          background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
-          color: #ffffff;
-          padding: 24px 30px;
-          border-radius: 16px;
+        .accent-bar {
+          height: 4px;
+          background-color: #1e3a8a;
+          border-radius: 2px;
+          margin-bottom: 20px;
+        }
+
+        /* Header */
+        .header {
           display: flex;
           justify-content: space-between;
+          align-items: flex-start;
+          gap: 24px;
+          padding-bottom: 18px;
+          border-bottom: 1px solid #e5e7eb;
+        }
+
+        .seller {
+          display: flex;
+          align-items: flex-start;
+          gap: 14px;
+          min-width: 0;
+          flex: 1;
+        }
+
+        .shop-logo {
+          width: 60px;
+          height: 60px;
+          object-fit: cover;
+          border-radius: 10px;
+          border: 1px solid #e5e7eb;
+          flex-shrink: 0;
+        }
+
+        .shop-monogram {
+          width: 60px;
+          height: 60px;
+          border-radius: 50%;
+          background-color: #1e3a8a;
+          color: #ffffff;
+          font-size: 26px;
+          font-weight: 700;
+          display: flex;
           align-items: center;
-          margin-bottom: 24px;
+          justify-content: center;
+          flex-shrink: 0;
         }
 
-        .brand-section h1 {
-          font-size: 24px;
-          font-weight: 800;
-          letter-spacing: -0.025em;
+        .seller-details h1 {
+          font-size: 20px;
+          font-weight: 700;
+          color: #111827;
+          line-height: 1.25;
+          margin-bottom: 4px;
+          word-break: break-word;
         }
 
-        .brand-section p {
-          font-size: 11px;
-          color: #e0e7ff;
-          margin-top: 2px;
-          font-weight: 500;
-          letter-spacing: 0.05em;
+        .seller-details p {
+          color: #4b5563;
+          font-size: 10.5px;
+          margin-bottom: 1px;
         }
 
-        .title-section {
+        .seller-details .gstin {
+          color: #111827;
+          font-weight: 600;
+          margin-top: 3px;
+        }
+
+        .sep {
+          color: #9ca3af;
+          margin: 0 6px;
+        }
+
+        .doc-title {
           text-align: right;
+          flex-shrink: 0;
         }
 
-        .title-section h2 {
-          font-size: 18px;
-          font-weight: 800;
-          letter-spacing: 0.05em;
+        .doc-title h2 {
+          font-size: 22px;
+          font-weight: 700;
+          color: #1e3a8a;
+          letter-spacing: 0.02em;
           text-transform: uppercase;
+          margin-bottom: 6px;
+        }
+
+        .doc-title p {
+          font-size: 10.5px;
+          color: #4b5563;
+        }
+
+        .doc-title strong {
+          color: #111827;
+          font-weight: 600;
+        }
+
+        .sold-via {
+          font-size: 10px;
+          color: #6b7280;
+          padding: 8px 0 18px;
+        }
+
+        .sold-via strong {
+          color: #374151;
+          font-weight: 600;
         }
 
         /* Info Grid */
         .info-grid {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 20px;
-          margin-bottom: 24px;
+          display: flex;
+          gap: 16px;
+          margin-bottom: 20px;
         }
 
         .info-card {
-          background: #f8fafc;
-          border: 1px solid #f1f5f9;
-          border-radius: 12px;
-          padding: 16px;
-          display: flex;
-          flex-direction: column;
+          flex: 1;
+          border: 1px solid #e5e7eb;
+          border-radius: 8px;
+          padding: 14px 16px;
         }
 
         .info-card-title {
-          font-size: 10px;
+          font-size: 9px;
           font-weight: 700;
-          color: #64748b;
+          color: #6b7280;
           text-transform: uppercase;
-          letter-spacing: 0.05em;
+          letter-spacing: 0.08em;
           margin-bottom: 8px;
         }
 
         .info-card-content {
-          font-size: 11px;
-          color: #334155;
+          font-size: 10.5px;
+          color: #374151;
         }
 
         .info-card-content h3 {
-          font-size: 13px;
-          font-weight: 700;
-          color: #0f172a;
-          margin-bottom: 4px;
+          font-size: 12.5px;
+          font-weight: 600;
+          color: #111827;
+          margin-bottom: 3px;
         }
 
         .info-card-content p {
-          margin-bottom: 2px;
+          margin-bottom: 1px;
+        }
+
+        .info-card-content .address {
+          margin-top: 4px;
+          color: #4b5563;
         }
 
         /* Meta List */
-        .meta-list {
-          display: flex;
-          flex-direction: column;
-          gap: 6px;
-        }
-
         .meta-item {
           display: flex;
           justify-content: space-between;
           align-items: center;
-          font-size: 11px;
+          gap: 12px;
+          padding: 2px 0;
         }
 
         .meta-label {
-          font-weight: 600;
-          color: #64748b;
+          color: #6b7280;
         }
 
         .meta-value {
           font-weight: 500;
-          color: #0f172a;
+          color: #111827;
           text-align: right;
         }
 
         /* Table */
         .table-container {
-          margin-bottom: 24px;
+          margin-bottom: 20px;
         }
 
         table {
@@ -331,52 +450,77 @@ function getInvoiceHTML({
           border-collapse: collapse;
         }
 
+        thead {
+          display: table-header-group;
+        }
+
+        tr {
+          page-break-inside: avoid;
+          break-inside: avoid;
+        }
+
         th {
-          background-color: #f1f5f9;
-          color: #475569;
-          font-weight: 700;
+          background-color: #f3f4f6;
+          color: #374151;
+          font-weight: 600;
           text-transform: uppercase;
-          font-size: 9px;
-          letter-spacing: 0.05em;
-          padding: 10px 14px;
+          font-size: 8.5px;
+          letter-spacing: 0.06em;
+          padding: 9px 10px;
           text-align: left;
-          border-bottom: 2px solid #e2e8f0;
-        }
-
-        th:first-child {
-          border-top-left-radius: 8px;
-          border-bottom-left-radius: 8px;
-        }
-
-        th:last-child {
-          border-top-right-radius: 8px;
-          border-bottom-right-radius: 8px;
-          text-align: right;
+          border-top: 1px solid #e5e7eb;
+          border-bottom: 1px solid #d1d5db;
         }
 
         td {
-          padding: 10px 14px;
-          border-bottom: 1px solid #f1f5f9;
-          font-size: 11px;
-          color: #334155;
-          vertical-align: middle;
+          padding: 9px 10px;
+          border-bottom: 1px solid #eef0f3;
+          font-size: 10.5px;
+          color: #374151;
+          vertical-align: top;
         }
 
-        td.text-center {
+        tbody tr:nth-child(even) td {
+          background-color: #fafafa;
+        }
+
+        .col-index {
+          width: 5%;
+          color: #9ca3af;
+        }
+
+        .text-center {
           text-align: center;
         }
 
-        td.text-right {
+        .text-right {
           text-align: right;
         }
 
-        tr:nth-child(even) td {
-          background-color: #fafbfc;
+        .text-muted {
+          color: #6b7280;
+          padding: 24px 10px;
+        }
+
+        .font-semibold {
+          font-weight: 600;
+          color: #111827;
         }
 
         .item-name {
           font-weight: 600;
-          color: #0f172a;
+          color: #111827;
+        }
+
+        .item-unit {
+          font-weight: 400;
+          color: #6b7280;
+        }
+
+        .item-variants {
+          font-size: 9.5px;
+          color: #6b7280;
+          margin-top: 2px;
         }
 
         /* Totals & Payment Box */
@@ -385,25 +529,27 @@ function getInvoiceHTML({
           justify-content: space-between;
           align-items: flex-start;
           gap: 20px;
-          margin-bottom: 30px;
+          margin-bottom: 28px;
+          page-break-inside: avoid;
+          break-inside: avoid;
         }
 
         .payment-confirmed-box {
-          background-color: #f0fdf4;
           border: 1px solid #bbf7d0;
-          border-radius: 12px;
-          padding: 14px 16px;
+          background-color: #f0fdf4;
+          border-radius: 8px;
+          padding: 12px 14px;
           flex: 1;
-          max-width: 320px;
+          max-width: 300px;
         }
 
         .payment-confirmed-title {
-          font-size: 10px;
+          font-size: 9px;
           font-weight: 700;
           color: #166534;
           text-transform: uppercase;
-          letter-spacing: 0.05em;
-          margin-bottom: 6px;
+          letter-spacing: 0.08em;
+          margin-bottom: 4px;
         }
 
         .payment-confirmed-text {
@@ -411,155 +557,153 @@ function getInvoiceHTML({
           color: #15803d;
         }
 
-        .payment-confirmed-text p {
-          margin-bottom: 2px;
-        }
-
         .totals-box {
-          width: 280px;
-          background: #f8fafc;
-          border: 1px solid #f1f5f9;
-          border-radius: 12px;
-          padding: 14px;
-          display: flex;
-          flex-direction: column;
-          gap: 8px;
+          width: 260px;
           margin-left: auto;
+          border: 1px solid #e5e7eb;
+          border-radius: 8px;
+          overflow: hidden;
         }
 
         .totals-row {
           display: flex;
           justify-content: space-between;
-          font-size: 11px;
-          color: #64748b;
+          padding: 6px 14px;
+          font-size: 10.5px;
+          color: #4b5563;
+        }
+
+        .totals-row:first-child {
+          padding-top: 10px;
         }
 
         .totals-row.grand-total {
-          background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+          background-color: #1e3a8a;
           color: #ffffff;
-          padding: 10px 12px;
-          border-radius: 8px;
+          padding: 10px 14px;
           font-weight: 700;
-          font-size: 13px;
+          font-size: 12.5px;
           margin-top: 4px;
         }
 
         /* Footer */
         .footer {
-          border-top: 1px solid #e2e8f0;
-          padding-top: 16px;
+          border-top: 1px solid #e5e7eb;
+          padding-top: 14px;
           text-align: center;
-          color: #64748b;
-          font-size: 9px;
+          color: #6b7280;
+          font-size: 9.5px;
+          page-break-inside: avoid;
+          break-inside: avoid;
         }
 
         .footer h4 {
-          font-size: 11px;
-          font-weight: 700;
-          color: #4f46e5;
-          margin-bottom: 4px;
+          font-size: 11.5px;
+          font-weight: 600;
+          color: #111827;
+          margin-bottom: 6px;
         }
 
-        /* Utilities */
+        .footer p {
+          margin-bottom: 3px;
+        }
+
+        .footer .powered-by {
+          margin-top: 10px;
+          font-size: 8.5px;
+          color: #9ca3af;
+          letter-spacing: 0.04em;
+        }
+
+        /* Badges */
         .badge {
           display: inline-block;
-          padding: 3px 8px;
+          padding: 2px 8px;
           border-radius: 9999px;
-          font-size: 9px;
+          font-size: 8.5px;
           font-weight: 700;
-          text-transform: uppercase;
           letter-spacing: 0.05em;
         }
 
         .badge-success {
           background-color: #dcfce7;
           color: #166534;
-          border: 1px solid #bbf7d0;
         }
 
         .badge-pending {
           background-color: #fef3c7;
           color: #92400e;
-          border: 1px solid #fde68a;
         }
 
         .badge-danger {
           background-color: #fee2e2;
           color: #991b1b;
-          border: 1px solid #fca5a5;
         }
       </style>
     </head>
     <body>
       <div class="invoice-container">
-        <!-- Header Banner -->
-        <div class="header-banner">
-          <div class="brand-section">
-            <h1>Buyntra</h1>
-            <p>Your local commerce partner</p>
+        <div class="accent-bar"></div>
+
+        <!-- Header: seller identity + document title -->
+        <div class="header">
+          <div class="seller">
+            ${logoHTML}
+            <div class="seller-details">
+              <h1>${shopNameHTML}</h1>
+              ${shopDetailLines}
+            </div>
           </div>
-          <div class="title-section">
-            <h2>Tax Invoice</h2>
+          <div class="doc-title">
+            <h2>${documentTitle}</h2>
+            <p>No. <strong>${invoiceNumberHTML}</strong></p>
+            <p>Date <strong>${formatDate(invoiceDate)}</strong></p>
           </div>
         </div>
 
-        <!-- Info Cards Grid -->
+        <div class="sold-via">
+          Sold by <strong>${shopNameHTML}</strong><span class="sep">&middot;</span>Order placed via Buyntra
+        </div>
+
+        <!-- Bill To + Invoice Details -->
         <div class="info-grid">
           <div class="info-card">
             <div class="info-card-title">Bill To</div>
             <div class="info-card-content">
-              <h3>${safeText(customer.fullName, 'Customer')}</h3>
-              <p>${safeText(customer.email, '-')}</p>
-              <p>${safeText(customer.phone, '-')}</p>
-              <p style="margin-top: 4px; color: #475569;">
-                ${safeText(order.deliveryDetails?.address?.fullAddress, '-')}
-              </p>
+              <h3>${customerName}</h3>
+              ${customerLines}
+              ${deliveryAddress ? `<p class="address">${escapeHtml(deliveryAddress)}</p>` : ''}
             </div>
           </div>
           <div class="info-card">
             <div class="info-card-title">Invoice Details</div>
             <div class="info-card-content">
-              <div class="meta-list">
-                <div class="meta-item">
-                  <span class="meta-label">Invoice Number</span>
-                  <span class="meta-value font-semibold">${invoiceNumber}</span>
-                </div>
-                <div class="meta-item">
-                  <span class="meta-label">Invoice Date</span>
-                  <span class="meta-value">${formatDate(invoiceDate)}</span>
-                </div>
-                <div class="meta-item">
-                  <span class="meta-label">Order Number</span>
-                  <span class="meta-value">#${safeText(order.orderNumber)}</span>
-                </div>
-                <div class="meta-item">
-                  <span class="meta-label">Order Date</span>
-                  <span class="meta-value">${formatDate(orderDate)}</span>
-                </div>
-                <div class="meta-item">
-                  <span class="meta-label">Payment Method</span>
-                  <span class="meta-value">${getPaymentMethodLabel(order.paymentMethod)}</span>
-                </div>
-                <div class="meta-item">
-                  <span class="meta-label">Payment Status</span>
-                  <span class="meta-value">
-                    <span class="badge ${statusBadgeClass}">${statusLabel}</span>
-                  </span>
-                </div>
+              <div class="meta-item">
+                <span class="meta-label">Invoice Number</span>
+                <span class="meta-value">${invoiceNumberHTML}</span>
               </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="info-grid" style="grid-template-columns: 1fr; margin-top: -12px;">
-          <div class="info-card">
-            <div class="info-card-title">Sold By</div>
-            <div class="info-card-content">
-              <h3>${safeText(shop.name, 'Buyntra Partner Shop')}</h3>
-              <p style="color: #475569;">
-                ${shop.address?.fullAddress || joinAddress(shop.address)}
-              </p>
-              ${shop.contactNumber ? `<p style="margin-top: 4px;">Phone: <strong>${shop.contactNumber}</strong></p>` : ''}
+              <div class="meta-item">
+                <span class="meta-label">Invoice Date</span>
+                <span class="meta-value">${formatDate(invoiceDate)}</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Order Number</span>
+                <span class="meta-value">#${orderNumberHTML}</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Order Date</span>
+                <span class="meta-value">${formatDate(orderDate)}</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Payment Method</span>
+                <span class="meta-value">${getPaymentMethodLabel(order.paymentMethod)}</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Payment Status</span>
+                <span class="meta-value">
+                  <span class="badge ${statusBadgeClass}">${statusLabel}</span>
+                </span>
+              </div>
             </div>
           </div>
         </div>
@@ -569,11 +713,12 @@ function getInvoiceHTML({
           <table>
             <thead>
               <tr>
-                <th style="width: 45%;">Item Description</th>
-                <th style="width: 10%; text-align: center;">Qty</th>
-                <th style="width: 15%; text-align: right;">Unit Price</th>
-                <th style="width: 15%; text-align: right;">Tax</th>
-                <th style="width: 15%; text-align: right;">Total</th>
+                <th style="width: 5%;">#</th>
+                <th style="width: 43%;">Item Description</th>
+                <th style="width: 8%; text-align: center;">Qty</th>
+                <th style="width: 14%; text-align: right;">Unit Price</th>
+                <th style="width: 14%; text-align: right;">Tax</th>
+                <th style="width: 16%; text-align: right;">Amount</th>
               </tr>
             </thead>
             <tbody>
@@ -585,7 +730,7 @@ function getInvoiceHTML({
         <!-- Totals & Payment Confirmation -->
         <div class="summary-section">
           ${paymentConfirmedBoxHTML}
-          
+
           <div class="totals-box">
             <div class="totals-row">
               <span>Subtotal</span>
@@ -609,8 +754,10 @@ function getInvoiceHTML({
 
         <!-- Footer -->
         <div class="footer">
-          <h4>Thank you for shopping with Buyntra.</h4>
+          <h4>Thank you for shopping at ${shopNameHTML}.</h4>
+          <p>This order was placed through Buyntra, an online marketplace. ${shopNameHTML} is the seller of the goods listed on this invoice.</p>
           <p>This is a computer-generated invoice and does not require a signature.</p>
+          <p class="powered-by">Powered by Buyntra</p>
         </div>
       </div>
     </body>
@@ -618,41 +765,33 @@ function getInvoiceHTML({
   `;
 }
 
-// Option labels and values are typed by shop owners, so they must not be able
-// to inject markup into the rendered invoice.
+// Every interpolated string (customer, shop and order data) is escaped so
+// nothing typed by a user or shop owner can inject markup into the page
+// Puppeteer renders.
 function escapeHtml(value) {
-  return String(value)
+  return String(value ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
-function safeText(value, fallback = '-') {
+// Normalises whitespace only; Unicode (Hindi and other Indic scripts, ₹) is
+// kept intact because the page loads fonts that render it.
+function cleanText(value) {
   if (value == null) {
-    return fallback;
+    return '';
   }
-
-  const normalized = String(value)
-    .replace(/\u20B9/g, 'Rs. ')
-    .replace(/[\u2018\u2019\u2032]/g, "'")
-    .replace(/[\u201C\u201D\u2033]/g, '"')
-    .replace(/[\u2013\u2014]/g, '-')
-    .replace(/\u2022/g, '*')
-    .replace(/\u2026/g, '...')
-    .replace(/\u00A0/g, ' ')
-    .normalize('NFKD')
-    .replace(/\p{M}/gu, '')
-    .replace(/[^\x20-\x7E\r\n\t]/g, '?')
+  return String(value)
+    .replace(/ /g, ' ')
     .replace(/[ \t]+/g, ' ')
     .trim();
-
-  return normalized || fallback;
 }
 
 function compactLines(lines) {
   return lines
-    .map((line) => safeText(line, ''))
+    .map((line) => cleanText(line))
     .filter(Boolean);
 }
 
@@ -660,10 +799,39 @@ function joinAddress(address = {}) {
   return compactLines([address.street, address.city, address.state, address.pincode]).join(', ');
 }
 
+function getShopLogoUrl(shop) {
+  const images = Array.isArray(shop.images) ? shop.images : [];
+  const image = images.find((img) => img?.isPrimary) || images[0];
+  const url = typeof image?.url === 'string' ? image.url.trim() : '';
+  if (!url) {
+    return null;
+  }
+  if (url.startsWith('data:image/')) {
+    return url.length <= MAX_LOGO_DATA_URI_LENGTH ? url : null;
+  }
+  return /^https?:\/\//i.test(url) ? url : null;
+}
+
+function getInitial(name) {
+  const text = cleanText(name);
+  if (!text) {
+    return '?';
+  }
+  // Use the first grapheme so Indic names keep their combining marks.
+  if (typeof Intl.Segmenter === 'function') {
+    const [first] = new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text);
+    return (first?.segment || text[0]).toUpperCase();
+  }
+  return Array.from(text)[0].toUpperCase();
+}
+
 function formatCurrency(amount) {
   const value = Number(amount) || 0;
-  const prefix = value < 0 ? '-Rs. ' : 'Rs. ';
-  return `${prefix}${Math.abs(value).toFixed(2)}`;
+  const formatted = Math.abs(value).toLocaleString('en-IN', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  return `${value < 0 ? '-' : ''}₹${formatted}`;
 }
 
 function formatDate(value) {
