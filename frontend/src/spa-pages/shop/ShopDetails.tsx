@@ -7,6 +7,7 @@ import DemoBadge from '../../components/demo/DemoBadge';
 import { isDemoItem, showDemoNotice } from '../../demo/demoNotice';
 import { hasProductOptions } from '../../utils/productOptions';
 import Seo from '../../components/seo/Seo';
+import Breadcrumbs from '../../components/seo/Breadcrumbs';
 import { breadcrumbSchema, localBusinessSchema, ogImage } from '../../seo/schema';
 import { motion, AnimatePresence } from 'framer-motion';
 import ShopBusinessCardModal from '../../components/shop/ShopBusinessCardModal';
@@ -282,6 +283,20 @@ const ShopDetails = () => {
   const isFavorited = isShopFavorited(id);
   const categoryLabel = BUSINESS_CATEGORIES.find(c => c.value === shop.businessCategory)?.label || shop.businessCategory;
   const city = shop.address?.city;
+  // Shops of this category are listed by the search page; that link is shown in
+  // the visible trail only, the structured-data trail keeps to canonical URLs.
+  const schemaCrumbs = [
+    { name: 'Home', path: '/' },
+    { name: 'Shops', path: '/shops' },
+    { name: shop.name, path: `/shops/${shop._id}` },
+  ];
+  const breadcrumbs = shop.businessCategory && categoryLabel
+    ? [
+      ...schemaCrumbs.slice(0, 2),
+      { name: categoryLabel, path: `/search?category=${encodeURIComponent(shop.businessCategory)}` },
+      schemaCrumbs[2],
+    ]
+    : schemaCrumbs;
   // Only verified, live shops belong in search results.
   const isPublicShop = shop.status === 'approved' && shop.isActive !== false && !isDemoItem(shop);
 
@@ -298,11 +313,7 @@ const ShopDetails = () => {
         noindex={!isPublicShop}
         jsonLd={isPublicShop ? [
           localBusinessSchema(shop),
-          breadcrumbSchema([
-            { name: 'Home', path: '/' },
-            { name: 'Shops', path: '/shops' },
-            { name: shop.name, path: `/shops/${shop._id}` },
-          ]),
+          breadcrumbSchema(schemaCrumbs),
         ] : undefined}
       />
       <DemoNoticeBanner item={shop} />
@@ -342,6 +353,7 @@ const ShopDetails = () => {
       {/* ── Hero Section: Image + Info ── */}
       <div className="bg-white border-b border-secondary-100">
         <div className="container-custom py-6 md:py-8">
+          <Breadcrumbs items={breadcrumbs} className="mb-4" />
           <div className="grid lg:grid-cols-2 gap-3 sm:gap-6 lg:gap-10">
 
             {/* Left: Image Gallery */}

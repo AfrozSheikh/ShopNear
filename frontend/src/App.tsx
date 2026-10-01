@@ -137,7 +137,7 @@ function App() {
     <>
       {/* Route-level defaults (noindex outside the public allowlist); pages
           with their own <Seo> override these. */}
-      <Seo />
+      <Seo fallback />
 
       {/* Opened when someone tries to order or book a sample listing. */}
       <DemoNoticeModal />

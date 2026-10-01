@@ -20,6 +20,7 @@ import {
 import { StarIcon as StarIconSolid, HeartIcon as HeartSolid } from '@heroicons/react/24/solid';
 import { servicesApi } from '../../api/services';
 import Seo from '../../components/seo/Seo';
+import Breadcrumbs from '../../components/seo/Breadcrumbs';
 import { breadcrumbSchema, serviceSchema, ogImage } from '../../seo/schema';
 import { useCustomerAction } from '../../hooks/useCustomerAction';
 import { useLocation } from '../../context/LocationContext';
@@ -179,6 +180,23 @@ const ServiceDetails = () => {
   const isPublicService = service.isActive !== false && service.status === 'approved'
     && (!shop || (shop.status === 'approved' && shop.isActive !== false)) && !isDemoItem(service);
   const serviceCity = displayAddress?.city;
+  // The category links to the filtered services list (visible trail only; the
+  // structured-data trail keeps to canonical URLs).
+  const serviceCategoryValue = service.categoryDetails?.slug || service.category;
+  const serviceCategoryLabel = service.categoryDetails?.name
+    || (service.category ? String(service.category).replace(/[_-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) : null);
+  const schemaCrumbs = [
+    { name: 'Home', path: '/' },
+    { name: 'Services', path: '/services' },
+    { name: service.name, path: `/services/${service._id}` },
+  ];
+  const breadcrumbs = serviceCategoryValue && serviceCategoryLabel
+    ? [
+      ...schemaCrumbs.slice(0, 2),
+      { name: serviceCategoryLabel, path: `/services?category=${encodeURIComponent(serviceCategoryValue)}` },
+      schemaCrumbs[2],
+    ]
+    : schemaCrumbs;
 
   return (
     <div className="min-h-screen bg-secondary-50">
@@ -193,15 +211,12 @@ const ServiceDetails = () => {
         noindex={!isPublicService}
         jsonLd={isPublicService ? [
           serviceSchema(service, { price: effectivePrice, providerName: contactName !== 'Provider' ? contactName : null }),
-          breadcrumbSchema([
-            { name: 'Home', path: '/' },
-            { name: 'Services', path: '/services' },
-            { name: service.name, path: `/services/${service._id}` },
-          ]),
+          breadcrumbSchema(schemaCrumbs),
         ] : undefined}
       />
       <DemoNoticeBanner item={service} />
       <div className="container-custom py-8">
+        <Breadcrumbs items={breadcrumbs} className="mb-4" />
 
         {/* Back */}
         <button

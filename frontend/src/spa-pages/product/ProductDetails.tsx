@@ -23,6 +23,7 @@ import {
 import { StarIcon as StarSolid } from '@heroicons/react/24/solid';
 import { productsApi } from '../../api/products';
 import Seo from '../../components/seo/Seo';
+import Breadcrumbs from '../../components/seo/Breadcrumbs';
 import { breadcrumbSchema, productSchema, ogImage } from '../../seo/schema';
 import { shopsApi } from '../../api/shops';
 import { useCustomerAction } from '../../hooks/useCustomerAction';
@@ -39,6 +40,9 @@ import {
 import VariantSelector from '../../components/product/VariantSelector';
 import SmartImage from '../../components/ui/SmartImage';
 import toast from 'react-hot-toast';
+
+// A real <a href> so crawlers (and middle-click) can follow related-product cards.
+const MotionLink = motion.create(Link);
 
 const API_BASE = (process.env.NEXT_PUBLIC_VITE_API_URL || process.env.VITE_API_URL || "https://shopnear-bd.kodeneurons.in/api/v1")?.replace('/api/v1', '') || 'http://localhost:3000';
 
@@ -217,6 +221,26 @@ const ProductDetails = () => {
   const isPublicProduct = product.isActive !== false && shop.status === 'approved' && shop.isActive !== false
     && !isDemoItem(product);
 
+  // The catalogue category links to the filtered product list, so it appears
+  // in the visible trail only; the structured-data trail sticks to canonical URLs.
+  const categoryCrumb = product.meta?.catalogCategoryId && product.meta?.catalogCategoryName
+    ? {
+      name: product.meta.catalogCategoryName,
+      path: `/products?categoryId=${encodeURIComponent(product.meta.catalogCategoryId)}`,
+    }
+    : null;
+  const schemaCrumbs = [
+    { name: 'Home', path: '/' },
+    { name: 'Products', path: '/products' },
+    { name: product.name, path: `/products/${product._id}` },
+  ];
+  const breadcrumbs = categoryCrumb
+    ? [...schemaCrumbs.slice(0, 2), categoryCrumb, schemaCrumbs[2]]
+    : schemaCrumbs;
+  const moreLikeThisLabel = product.meta?.catalogCategoryName
+    ? `More ${product.meta.catalogCategoryName}`
+    : 'All products';
+
   return (
     <>
     <Seo
@@ -231,11 +255,7 @@ const ProductDetails = () => {
       noindex={!isPublicProduct}
       jsonLd={isPublicProduct ? [
         productSchema(product, shop),
-        breadcrumbSchema([
-          { name: 'Home', path: '/' },
-          { name: 'Products', path: '/products' },
-          { name: product.name, path: `/products/${product._id}` },
-        ]),
+        breadcrumbSchema(schemaCrumbs),
       ] : undefined}
     />
     <DemoNoticeBanner item={product} />
@@ -260,6 +280,7 @@ const ProductDetails = () => {
         </div>
       </div>
 
+      <Breadcrumbs items={breadcrumbs} className="px-4 py-2.5" />
       {/* Image carousel */}
       <div className="relative bg-secondary-50">
         <div className="relative overflow-hidden">
@@ -478,7 +499,7 @@ const ProductDetails = () => {
         <div className="mt-6">
           <div className="flex items-center justify-between px-4 mb-2">
             <h3 className="text-sm font-extrabold text-secondary-900">You might also like</h3>
-            <Link to="/products" className="text-xs font-bold text-primary-500">See All</Link>
+            <Link to={categoryCrumb?.path || '/products'} className="text-xs font-bold text-primary-500">{moreLikeThisLabel}</Link>
           </div>
           <div className="flex gap-3 overflow-x-auto px-4 pb-2 scrollbar-hide">
             {relatedProducts.map((r) => (
@@ -538,6 +559,7 @@ const ProductDetails = () => {
       </div>
 
       <div className="container-custom py-8">
+        <Breadcrumbs items={breadcrumbs} className="mb-5" />
         <div className="grid lg:grid-cols-2 gap-4 sm:gap-8 items-start">
           {/* Image gallery */}
           <div className="lg:sticky lg:top-28 space-y-3">
@@ -840,26 +862,22 @@ const ProductDetails = () => {
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-2xl font-extrabold text-secondary-900">You might also like</h2>
               <Link
-                to={
-                  product.meta?.catalogCategoryId
-                    ? `/products?categoryId=${product.meta.catalogCategoryId}`
-                    : '/products'
-                }
+                to={categoryCrumb?.path || '/products'}
                 className="text-sm text-primary-600 hover:text-primary-700 font-semibold flex items-center gap-1 group"
               >
-                View all <ArrowRightIcon className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                {moreLikeThisLabel} <ArrowRightIcon className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
               </Link>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {relatedProducts.map((related, i) => (
-                <motion.div
+                <MotionLink
                   key={related._id}
+                  to={`/products/${related._id}`}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.08 }}
                   whileHover={{ y: -5 }}
-                  className="bg-white rounded-2xl overflow-hidden shadow-sm border border-secondary-100 hover:shadow-xl transition-all duration-300 cursor-pointer group"
-                  onClick={() => navigate(`/products/${related._id}`)}
+                  className="block bg-white rounded-2xl overflow-hidden shadow-sm border border-secondary-100 hover:shadow-xl transition-all duration-300 group"
                 >
                   <div className="relative h-40 overflow-hidden">
                     <SmartImage
@@ -884,7 +902,7 @@ const ProductDetails = () => {
                       <p className="text-xs text-secondary-400 line-through">{formatCurrency(related.mrp)}</p>
                     )}
                   </div>
-                </motion.div>
+                </MotionLink>
               ))}
             </div>
           </div>

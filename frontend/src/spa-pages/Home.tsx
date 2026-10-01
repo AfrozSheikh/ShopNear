@@ -179,7 +179,7 @@ const PosterSlider = ({ slides, navigate }) => {
                   transition: 'opacity 500ms, transform 4500ms',
                 }}
                 loading={i === 0 ? 'eager' : 'lazy'}
-                fetchpriority={i === 0 ? 'high' : 'auto'}
+                fetchPriority={i === 0 ? 'high' : 'auto'}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/50 to-black/25" />
             </div>

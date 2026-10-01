@@ -4,6 +4,7 @@ import React, { useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { StaticPageSeo } from '../components/seo/Seo';
+import RelatedPages from '../components/seo/RelatedPages';
 import { ScaleIcon } from '@heroicons/react/24/outline';
 import { FaHandshake, FaMoneyBill, FaArrowsRotate } from 'react-icons/fa6';
 
@@ -172,6 +173,7 @@ const TermsOfService = () => {
           </div>
         </div>
       </div>
+      <RelatedPages from="/terms" />
     </div>
     </>
   );

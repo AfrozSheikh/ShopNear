@@ -1,5 +1,4 @@
-import React from 'react';
-import { Helmet } from 'react-helmet-async';
+import { useEffect, useLayoutEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import {
   SITE_NAME,
@@ -24,11 +23,96 @@ const clampDescription = (text, max = 160) => {
 // script element the JSON-LD lives in.
 const serializeJsonLd = (data) => JSON.stringify(data).replace(/</g, '\\u003c');
 
+const buildTags = ({ title, description, path, image, type = 'website', noindex, jsonLd }, routePath) => {
+  const pathname = path || routePath;
+  const shouldNoindex = noindex ?? !isIndexablePath(pathname);
+  const fullTitle = formatTitle(title);
+  const desc = clampDescription(description || DEFAULT_DESCRIPTION);
+  const url = canonicalUrl(pathname);
+  const img = image?.url ? image : DEFAULT_IMAGE;
+
+  return {
+    title: fullTitle,
+    // A noindexed page must not also declare itself canonical.
+    canonical: shouldNoindex ? null : url,
+    jsonLd: [].concat(jsonLd || []).filter(Boolean).map(serializeJsonLd),
+    meta: [
+      ['name', 'description', desc],
+      ['name', 'robots', shouldNoindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'],
+      ['property', 'og:site_name', SITE_NAME],
+      ['property', 'og:type', type],
+      ['property', 'og:title', fullTitle],
+      ['property', 'og:description', desc],
+      ['property', 'og:url', url],
+      ['property', 'og:image', img.url],
+      ['property', 'og:image:width', img.width ? String(img.width) : null],
+      ['property', 'og:image:height', img.height ? String(img.height) : null],
+      ['property', 'og:image:alt', img.alt || fullTitle],
+      ['property', 'og:locale', 'en_IN'],
+      ['name', 'twitter:card', img === DEFAULT_IMAGE ? 'summary' : 'summary_large_image'],
+      ['name', 'twitter:title', fullTitle],
+      ['name', 'twitter:description', desc],
+      ['name', 'twitter:image', img.url],
+      ['name', 'twitter:image:alt', img.alt || fullTitle],
+    ],
+  };
+};
+
+// Writes the tags into <head>, reusing the tag the server rendered for each
+// key (Next.js metadata) so every page ends up with exactly one title,
+// description, robots, canonical and og/twitter tag of each kind. React 19
+// hoists every <title>/<meta> it renders without de-duplicating them, which is
+// why the head is managed here rather than by rendering tags.
+const applyTags = (tags) => {
+  const { head } = document;
+  document.title = tags.title;
+
+  const upsert = (selector, create, update) => {
+    const found = head.querySelectorAll(selector);
+    found.forEach((el, i) => { if (i > 0) el.remove(); });
+    if (update == null) { found[0]?.remove(); return; }
+    const el = found[0] || head.appendChild(create());
+    update(el);
+  };
+
+  for (const [attr, key, content] of tags.meta) {
+    upsert(
+      `meta[${attr}="${key}"]`,
+      () => { const el = document.createElement('meta'); el.setAttribute(attr, key); return el; },
+      content == null ? null : (el) => el.setAttribute('content', content),
+    );
+  }
+
+  upsert(
+    'link[rel="canonical"]',
+    () => { const el = document.createElement('link'); el.setAttribute('rel', 'canonical'); return el; },
+    tags.canonical == null ? null : (el) => el.setAttribute('href', tags.canonical),
+  );
+
+  head.querySelectorAll('script[data-seo-jsonld]').forEach((el) => el.remove());
+  for (const json of tags.jsonLd) {
+    const el = document.createElement('script');
+    el.type = 'application/ld+json';
+    el.setAttribute('data-seo-jsonld', '');
+    el.textContent = json;
+    head.appendChild(el);
+  }
+};
+
+// A page's own <Seo> owns the head while it is mounted; the app-level fallback
+// instance fills in route defaults (noindex outside the public allowlist) only
+// when no page has claimed it.
+let pageOwners = 0;
+let fallbackTags = null;
+
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+
 /**
- * Per-page head tags. Rendered once at the app root with defaults, then again
- * by any page that knows more about itself — Helmet lets the deepest instance
- * win per tag, so a page only passes what it wants to override.
+ * Per-page head tags. Rendered once at the app root with `fallback` for route
+ * defaults, then by any page that knows more about itself — the page's tags
+ * win while it is mounted. Renders nothing itself.
  *
+ * @param {boolean} [fallback]     App-level defaults; yields to any page-level <Seo>.
  * @param {string}  [title]        Page title; the brand is appended.
  * @param {string}  [description]
  * @param {string}  [path]         Canonical path; defaults to the current route.
@@ -37,50 +121,34 @@ const serializeJsonLd = (data) => JSON.stringify(data).replace(/</g, '\\u003c');
  * @param {boolean} [noindex]      Defaults to true for routes outside the public allowlist.
  * @param {object|object[]} [jsonLd] Structured data.
  */
-const Seo = ({ title, description, path, image, type = 'website', noindex, jsonLd }) => {
+const Seo = ({ fallback = false, ...props }) => {
   const location = useLocation();
-  const pathname = path || location.pathname;
-  const shouldNoindex = noindex ?? !isIndexablePath(pathname);
+  const tags = buildTags(props, location.pathname);
+  const key = JSON.stringify(tags);
 
-  const fullTitle = formatTitle(title);
-  const desc = clampDescription(description || DEFAULT_DESCRIPTION);
-  const url = canonicalUrl(pathname);
-  const img = image?.url ? image : DEFAULT_IMAGE;
-  const schemas = [].concat(jsonLd || []).filter(Boolean);
+  // Layout effects run child-first, so a page claims the head before the
+  // fallback's (passive) effect checks whether anyone has.
+  useIsomorphicLayoutEffect(() => {
+    if (fallback) return undefined;
+    pageOwners += 1;
+    applyTags(tags);
+    return () => {
+      pageOwners -= 1;
+      if (pageOwners === 0 && fallbackTags) applyTags(fallbackTags);
+    };
+  }, [key, fallback]);
 
-  return (
-    <Helmet>
-      <title>{fullTitle}</title>
-      <meta name="description" content={desc} />
-      <meta name="robots" content={shouldNoindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
-      {/* A noindexed page must not also declare itself canonical. */}
-      {!shouldNoindex && <link rel="canonical" href={url} />}
+  useEffect(() => {
+    if (!fallback) return;
+    fallbackTags = tags;
+    if (pageOwners === 0) applyTags(tags);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, fallback]);
 
-      <meta property="og:site_name" content={SITE_NAME} />
-      <meta property="og:type" content={type} />
-      <meta property="og:title" content={fullTitle} />
-      <meta property="og:description" content={desc} />
-      <meta property="og:url" content={url} />
-      <meta property="og:image" content={img.url} />
-      {img.width && <meta property="og:image:width" content={String(img.width)} />}
-      {img.height && <meta property="og:image:height" content={String(img.height)} />}
-      <meta property="og:image:alt" content={img.alt || fullTitle} />
-      <meta property="og:locale" content="en_IN" />
-
-      <meta name="twitter:card" content={img === DEFAULT_IMAGE ? 'summary' : 'summary_large_image'} />
-      <meta name="twitter:title" content={fullTitle} />
-      <meta name="twitter:description" content={desc} />
-      <meta name="twitter:image" content={img.url} />
-      <meta name="twitter:image:alt" content={img.alt || fullTitle} />
-
-      {schemas.map((schema, i) => (
-        <script key={i} type="application/ld+json">{serializeJsonLd(schema)}</script>
-      ))}
-    </Helmet>
-  );
+  return null;
 };
 
-/** Tags for a page listed in STATIC_PAGES (the same text the build prerenders). */
+/** Tags for a page listed in STATIC_PAGES (the same text the server renders). */
 export const StaticPageSeo = ({ path, ...rest }) => (
   <Seo path={path} {...STATIC_PAGES[path]} {...rest} />
 );

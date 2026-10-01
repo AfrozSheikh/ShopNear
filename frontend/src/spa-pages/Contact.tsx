@@ -4,6 +4,7 @@ import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { StaticPageSeo } from '../components/seo/Seo';
+import RelatedPages from '../components/seo/RelatedPages';
 import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import {
@@ -354,6 +355,7 @@ const Contact = () => {
           </Reveal>
         </div>
       </section>
+      <RelatedPages from="/contact" />
     </div>
     </>
   );

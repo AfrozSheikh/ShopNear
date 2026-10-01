@@ -4,6 +4,8 @@ import React, { useState, useRef, useEffect } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { StaticPageSeo } from '../components/seo/Seo';
+import RelatedPages from '../components/seo/RelatedPages';
+import ExternalLink from '../components/seo/ExternalLink';
 import {
   ShieldCheckIcon,
   LockClosedIcon,
@@ -220,7 +222,7 @@ const PrivacyPolicy = () => {
                   <LockClosedIcon className="h-5 w-5 text-primary-500" />
                   <span>4. Data Security</span>
                 </h2>
-                <p className="text-secondary-600 text-sm leading-relaxed">We use industry-standard encryption (HTTPS/TLS) to protect data in transit. Payment information is handled entirely by Razorpay's PCI-compliant gateway. We never store raw card numbers. Passwords are hashed using bcrypt.</p>
+                <p className="text-secondary-600 text-sm leading-relaxed">We use industry-standard encryption (HTTPS/TLS) to protect data in transit. Payment information is handled entirely by Razorpay's PCI-compliant gateway (see the <ExternalLink href="https://razorpay.com/security/">Razorpay security and compliance portal</ExternalLink>). We never store raw card numbers. Passwords are hashed using bcrypt.</p>
               </section>
             </Reveal>
 
@@ -284,6 +286,7 @@ const PrivacyPolicy = () => {
           </div>
         </Reveal>
       </div>
+      <RelatedPages from="/privacy" />
     </div>
     </>
   );

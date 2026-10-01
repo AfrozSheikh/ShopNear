@@ -4,6 +4,8 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { StaticPageSeo } from '../components/seo/Seo';
+import RelatedPages from '../components/seo/RelatedPages';
+import ExternalLink from '../components/seo/ExternalLink';
 import {
   TruckIcon,
   ArrowPathIcon,
@@ -178,12 +180,14 @@ const ShippingReturns = () => {
         <div className="container-custom text-center max-w-xl mx-auto">
           <h3 className="text-2xl font-bold text-secondary-900 mb-3">Need help with an order?</h3>
           <p className="text-secondary-500 text-sm mb-6">Our support team responds within a few hours on business days.</p>
+          <p className="text-secondary-500 text-xs mb-6 -mt-3">If a complaint is not resolved by us or the shop, you can also reach the government&rsquo;s <ExternalLink href="https://consumerhelpline.gov.in/public/">National Consumer Helpline</ExternalLink>.</p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link to="/contact" className="btn-primary">Contact Support</Link>
             <a href="mailto:support@buyntra.in" className="btn-outline">Email Us</a>
           </div>
         </div>
       </section>
+      <RelatedPages from="/shipping-returns" />
     </div>
     </>
   );

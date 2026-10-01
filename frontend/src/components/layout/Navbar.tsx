@@ -16,6 +16,7 @@ import {
   ChevronDownIcon,
   CalendarDaysIcon,
   ScissorsIcon,
+  ShoppingBagIcon,
 } from '@heroicons/react/24/outline';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
@@ -159,6 +160,24 @@ const Navbar = () => {
             </motion.button>
 
             <div className="flex-1" />
+
+            {/* Main catalogue sections, so every listing page is one click from anywhere. */}
+            <nav aria-label="Browse" className="flex items-center gap-1">
+              <Link
+                to="/shops"
+                className="flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-extrabold uppercase tracking-wide text-secondary-600 hover:bg-secondary-100 hover:text-primary-700 transition-colors"
+              >
+                <BuildingStorefrontIcon className="h-4 w-4" />
+                Shops
+              </Link>
+              <Link
+                to="/products"
+                className="flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-extrabold uppercase tracking-wide text-secondary-600 hover:bg-secondary-100 hover:text-primary-700 transition-colors"
+              >
+                <ShoppingBagIcon className="h-4 w-4" />
+                Products
+              </Link>
+            </nav>
 
             <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}>
               <Link
