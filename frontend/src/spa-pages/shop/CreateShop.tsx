@@ -22,6 +22,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { shopsApi } from '../../api/shops';
 import { BUSINESS_CATEGORIES } from '../../utils/constants';
+import { trackConversion } from '../../utils/referral';
 
 import { FaBagShopping } from 'react-icons/fa6';
 import { useLocation } from '../../context/LocationContext';
@@ -223,6 +224,7 @@ const CreateShop = () => {
       }
 
       const response = await shopsApi.createShop(formData);
+      trackConversion('shop_listed');
       
       toast.success('Shop created successfully! Pending admin approval.');
       navigate(`/dashboard/my-shops`);

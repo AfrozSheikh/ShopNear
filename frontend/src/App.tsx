@@ -1,6 +1,7 @@
 import React, { Suspense, lazy } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Seo from './components/seo/Seo';
+import ReferralTracker from './components/seo/ReferralTracker';
 import Layout from './components/layout/Layout';
 import AdminLayout from './components/layout/AdminLayout';
 import ShopLayout from './components/layout/ShopLayout';
@@ -122,6 +123,7 @@ const ServicesVerification = lazy(() => import('./spa-pages/admin/ServicesVerifi
 const AuditLogs = lazy(() => import('./spa-pages/admin/AuditLogs'));
 const SystemHealth = lazy(() => import('./spa-pages/admin/SystemHealth'));
 const ContentHealth = lazy(() => import('./spa-pages/admin/ContentHealth'));
+const ReferralTraffic = lazy(() => import('./spa-pages/admin/ReferralTraffic'));
 const AdminReports = lazy(() => import('./spa-pages/admin/Reports'));
 const CatalogControlCenter = lazy(() => import('./spa-pages/admin/catalog/CatalogControlCenter'));
 const CategoriesManagement = lazy(() => import('./spa-pages/admin/CategoriesManagement'));
@@ -147,6 +149,9 @@ function App() {
       {/* Route-level defaults (noindex outside the public allowlist); pages
           with their own <Seo> override these. */}
       <Seo fallback />
+
+      {/* First-party referral counters (how visits arrive; utils/referral.js). */}
+      <ReferralTracker />
 
       {/* Thin loading bar for page loads and user actions (utils/loadingTracker). */}
       <TopProgressBar />
@@ -341,6 +346,11 @@ function App() {
           <Route path="content-health" element={
             <ProtectedRoute requiredRole="admin">
               <ContentHealth />
+            </ProtectedRoute>
+          } />
+          <Route path="referrals" element={
+            <ProtectedRoute requiredRole="admin">
+              <ReferralTraffic />
             </ProtectedRoute>
           } />
           <Route path="system-health" element={

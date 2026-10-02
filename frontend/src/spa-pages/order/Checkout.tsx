@@ -38,6 +38,7 @@ const PhoneInput = PhoneInputPkg.default || PhoneInputPkg;
 import 'react-phone-input-2/lib/style.css';
 import toast from 'react-hot-toast';
 import { getShopImage, resolveImageUrl } from '../../utils/imageUrl';
+import { trackConversion } from '../../utils/referral';
 import { formatVariants, variantsToSelection } from '../../utils/productOptions';
 import ItemVariants from '../../components/order/ItemVariants';
 import SmartImage from '../../components/ui/SmartImage';
@@ -425,6 +426,7 @@ const Checkout = () => {
       };
 
       const response = await ordersApi.createOrder(orderData);
+      trackConversion('order');
 
       if (paymentMethod === PAYMENT_METHODS.RAZORPAY) {
         await handleRazorpayPayment(response.data);

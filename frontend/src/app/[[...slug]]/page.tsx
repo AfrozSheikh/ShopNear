@@ -10,10 +10,20 @@ import {
   formatTitle,
   canonicalUrl,
   isIndexablePath,
+  clampDescription,
   categoryPageMeta,
   locationPageMeta,
 } from '../../seo/config';
 import { businessCategoryLabel } from '../../utils/locationUrls';
+import {
+  isPublicProduct,
+  isPublicService,
+  isPublicShop,
+  productPageMeta,
+  servicePageMeta,
+  shopPageMeta,
+} from '../../seo/entityMeta';
+import { ogImage } from '../../seo/schema';
 import { comparisonMeta } from '../../utils/comparison';
 import { isComparisonType } from '../../config/comparison';
 
@@ -132,6 +142,59 @@ const fetchComparison = async (type: string, segment: string): Promise<Compariso
   }
 };
 
+/**
+ * /shops/<id>, /products/<id>, /services/<id>: the listing's own title,
+ * description and photo, so a link shared on Reddit, WhatsApp or anywhere
+ * else previews as that shop or product rather than as the home page. Same
+ * text and visibility rules as the page's own <Seo> (seo/entityMeta.js).
+ */
+type Listing = Record<string, unknown> & { _id?: string; shop?: unknown; images?: unknown };
+type EntityMeta = { title: string; description: string; indexable: boolean; image?: { url: string; alt: string } };
+
+const DETAIL_KINDS = new Set(['shops', 'products', 'services']);
+const isDetailPath = (segments: string[]) =>
+  segments.length === 2 && DETAIL_KINDS.has(segments[0]) && /^[a-f0-9]{24}$/i.test(segments[1]);
+
+// The listing, null when the API says it does not exist, undefined when the
+// API could not be reached.
+const fetchListing = async (path: string, key: string): Promise<Listing | null | undefined> => {
+  try {
+    const res = await fetch(`${serverApiV1()}${path}`, { next: { revalidate: 300 }, signal: AbortSignal.timeout(3000) });
+    if (res.status === 404 || res.status === 400) return null;
+    if (!res.ok) return undefined;
+    const body = await res.json();
+    return body?.data?.[key] || null;
+  } catch {
+    return undefined;
+  }
+};
+
+// A listing that no longer exists keeps the route defaults but is not indexed.
+const MISSING: EntityMeta = { title: '', description: '', indexable: false };
+
+const detailMetadata = async (kind: string, id: string): Promise<EntityMeta | null> => {
+  if (kind === 'shops') {
+    const shop = await fetchListing(`/shops/${id}`, 'shop');
+    if (!shop) return shop === null ? MISSING : null;
+    const meta = shopPageMeta(shop, shop.businessCategory ? businessCategoryLabel(shop.businessCategory) : '');
+    return { ...meta, indexable: isPublicShop(shop), image: ogImage(shop, meta.title) };
+  }
+  if (kind === 'products') {
+    const product = await fetchListing(`/products/${id}`, 'product');
+    if (!product) return product === null ? MISSING : null;
+    const shopId = typeof product.shop === 'string' ? product.shop : (product.shop as Listing | null)?._id;
+    const shop = shopId ? await fetchListing(`/shops/${shopId}`, 'shop') : null;
+    if (!shop) return shop === null ? MISSING : null;
+    const meta = productPageMeta(product, shop);
+    return { ...meta, indexable: isPublicProduct(product, shop), image: ogImage(product, meta.title) };
+  }
+  const service = await fetchListing(`/services/${id}`, 'service');
+  if (!service) return service === null ? MISSING : null;
+  const shop = service.shop && typeof service.shop === 'object' ? (service.shop as Listing) : null;
+  const meta = servicePageMeta(service, shop);
+  return { ...meta, indexable: isPublicService(service, shop), image: ogImage(service, meta.title) };
+};
+
 // Server-rendered head tags for every route, so crawlers that do not run
 // JavaScript (link-preview bots) still get page-specific tags for the static
 // public pages and product category pages. Once the app loads, the <Seo>
@@ -184,8 +247,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     if (!meta.indexable) indexable = false;
   }
 
+  // /shops|products|services/<id>. When the API cannot be reached the route
+  // defaults stand (and the page sets its own tags once it loads).
+  let listingImage: { url: string; alt: string } | undefined;
+  if (isDetailPath(segments)) {
+    const meta = await detailMetadata(segments[0], segments[1]);
+    if (meta) {
+      if (meta.title) title = formatTitle(meta.title);
+      if (meta.description) description = clampDescription(meta.description);
+      indexable = meta.indexable;
+      listingImage = meta.image;
+    }
+  }
+
   const url = canonicalUrl(canonicalPath);
-  const image = {
+  const image = listingImage || {
     url: DEFAULT_IMAGE.url,
     width: DEFAULT_IMAGE.width,
     height: DEFAULT_IMAGE.height,
@@ -210,7 +286,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       locale: 'en_IN',
     },
     twitter: {
-      card: 'summary',
+      card: listingImage ? 'summary_large_image' : 'summary',
       title,
       description,
       images: [{ url: image.url, alt: image.alt }],

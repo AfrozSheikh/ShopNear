@@ -28,6 +28,7 @@ import LocationLink from '../../components/location/LocationLink';
 import { useCatalogCategories, useCatalogSubcategories } from '../../hooks/useCatalogCategories';
 import { categoryPathFor } from '../../utils/catalogUrls';
 import { breadcrumbSchema, productSchema, ogImage } from '../../seo/schema';
+import { isPublicProduct as isPublicProductListing, productPageMeta } from '../../seo/entityMeta';
 import { shopsApi } from '../../api/shops';
 import { useCustomerAction } from '../../hooks/useCustomerAction';
 import { useCart } from '../../context/CartContext';
@@ -220,8 +221,7 @@ const ProductDetails = () => {
     ? Math.round(((unitMrp - unitPrice) / unitMrp) * 100)
     : 0;
   const isLowStock = product.isInStock && product.availableQuantity <= (product.lowStockThreshold || 5);
-  const isPublicProduct = product.isActive !== false && shop.status === 'approved' && shop.isActive !== false
-    && !isDemoItem(product);
+  const isPublicProduct = isPublicProductListing(product, shop) && !isDemoItem(product);
 
   // Home › Products › Category › Subcategory › Product. The category levels
   // link to their own pages (/products/c/…) once the catalogue list has loaded;
@@ -251,11 +251,7 @@ const ProductDetails = () => {
   return (
     <>
     <Seo
-      title={shop.name ? `${product.name} at ${shop.name}` : product.name}
-      description={
-        product.description ||
-        `Buy ${product.name}${product.brand ? ` by ${product.brand}` : ''} from ${shop.name}${shop.address?.city ? `, ${shop.address.city}` : ''} on Buyntra.`
-      }
+      {...productPageMeta(product, shop)}
       path={`/products/${product._id}`}
       type="product"
       image={ogImage(product, product.name)}

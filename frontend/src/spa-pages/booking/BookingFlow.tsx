@@ -16,6 +16,7 @@ import { shopsApi } from '../../api/shops';
 import { appointmentsApi } from '../../api/appointments';
 import { useAuth } from '../../context/AuthContext';
 import { localDateString } from '../../utils/bookingHelpers';
+import { trackConversion } from '../../utils/referral';
 import toast from 'react-hot-toast';
 import { Spinner } from '../../components/ui/Loader';
 import { Skeleton, SkeletonCircle, SkeletonScreen } from '../../components/ui/Skeleton';
@@ -195,6 +196,7 @@ const BookingFlow = () => {
         );
       }
       const res = await appointmentsApi.createAppointment(payload);
+      trackConversion('booking');
       setConfirmed(res.data.appointment);
       setStep(3); // success screen
     } catch (e) {

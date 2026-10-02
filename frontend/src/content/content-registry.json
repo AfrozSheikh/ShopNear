@@ -109,11 +109,16 @@
       "title": "Privacy Policy",
       "type": "legal",
       "files": ["src/spa-pages/Privacy.tsx"],
-      "lastUpdated": "2026-07-24",
-      "lastReviewed": "2026-10-01",
+      "lastUpdated": "2026-10-02",
+      "lastReviewed": "2026-10-02",
       "showLastUpdated": true,
-      "notes": "lastUpdated is the last change to the policy wording (rebrand: company name and privacy@ address). A reference link to Razorpay's security portal was added on 2026-10-01 without changing the policy. The page previously showed 'Last updated: March 2025', a date before the project existed.",
-      "issues": []
+      "notes": "2026-10-02: section 6 now describes the anonymous referral counts (source + landing page daily totals, no IP, Do Not Track honoured; see frontend/src/utils/referral.js). Before that, the last wording change was 2026-07-24 (rebrand: company name and privacy@ address). A reference link to Razorpay's security portal was added on 2026-10-01 without changing the policy. The page previously showed 'Last updated: March 2025', a date before the project existed.",
+      "issues": [
+        {
+          "severity": "needs-review",
+          "text": "Have whoever owns the policy confirm the new referral-measurement sentence in section 6 (added 2026-10-02 with the Reddit/referral tracking)."
+        }
+      ]
     },
     {
       "path": "/terms",

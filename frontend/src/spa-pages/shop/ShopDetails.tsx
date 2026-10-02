@@ -11,6 +11,7 @@ import Breadcrumbs from '../../components/seo/Breadcrumbs';
 import RelatedShops from '../../components/shop/RelatedShops';
 import LocationLink from '../../components/location/LocationLink';
 import { breadcrumbSchema, localBusinessSchema, ogImage } from '../../seo/schema';
+import { isPublicShop as isPublicShopListing, shopPageMeta } from '../../seo/entityMeta';
 import { motion, AnimatePresence } from 'framer-motion';
 import ShopBusinessCardModal from '../../components/shop/ShopBusinessCardModal';
 import {
@@ -267,7 +268,6 @@ const ShopDetails = () => {
   });
   const isFavorited = isShopFavorited(id);
   const categoryLabel = BUSINESS_CATEGORIES.find(c => c.value === shop.businessCategory)?.label || shop.businessCategory;
-  const city = shop.address?.city;
   // Shops of this category are listed by the search page; that link is shown in
   // the visible trail only, the structured-data trail keeps to canonical URLs.
   const schemaCrumbs = [
@@ -283,16 +283,12 @@ const ShopDetails = () => {
     ]
     : schemaCrumbs;
   // Only verified, live shops belong in search results.
-  const isPublicShop = shop.status === 'approved' && shop.isActive !== false && !isDemoItem(shop);
+  const isPublicShop = isPublicShopListing(shop) && !isDemoItem(shop);
 
   return (
     <div className="min-h-screen bg-secondary-50">
       <Seo
-        title={city ? `${shop.name} in ${city}` : shop.name}
-        description={
-          shop.description ||
-          `${shop.name}${categoryLabel ? ` — ${categoryLabel}` : ''}${city ? ` in ${city}` : ''}. See products, opening hours and contact details on Buyntra.`
-        }
+        {...shopPageMeta(shop, categoryLabel)}
         path={`/shops/${shop._id}`}
         image={ogImage(shop, shop.name)}
         noindex={!isPublicShop}

@@ -243,7 +243,7 @@ const PrivacyPolicy = () => {
                   <GlobeAltIcon className="h-5 w-5 text-primary-500" />
                   <span>6. Cookies</span>
                 </h2>
-                <p className="text-secondary-600 text-sm leading-relaxed">We use essential cookies to keep you logged in and remember your location preference. We do not use third-party tracking cookies or ad networks.</p>
+                <p className="text-secondary-600 text-sm leading-relaxed">We use essential cookies to keep you logged in and remember your location preference. We do not use third-party tracking cookies or ad networks. To understand how people find Buyntra (for example from a search engine or a Reddit discussion), we count visits by source and landing page as anonymous daily totals, using your browser&rsquo;s local storage. These counts do not include your IP address and are not linked to your account, and browsers with Do Not Track or Global Privacy Control turned on are not counted.</p>
               </section>
             </Reveal>
 

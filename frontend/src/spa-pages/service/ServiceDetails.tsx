@@ -23,6 +23,7 @@ import Seo from '../../components/seo/Seo';
 import Breadcrumbs from '../../components/seo/Breadcrumbs';
 import LocationLink from '../../components/location/LocationLink';
 import { breadcrumbSchema, serviceSchema, ogImage } from '../../seo/schema';
+import { isPublicService as isPublicServiceListing, servicePageMeta } from '../../seo/entityMeta';
 import { useCustomerAction } from '../../hooks/useCustomerAction';
 import { useLocation } from '../../context/LocationContext';
 import { calculateDistance } from '../../utils/helpers';
@@ -166,9 +167,7 @@ const ServiceDetails = () => {
 
   // Address — service's own address takes priority
   const displayAddress = service.address || shop?.address || null;
-  const isPublicService = service.isActive !== false && service.status === 'approved'
-    && (!shop || (shop.status === 'approved' && shop.isActive !== false)) && !isDemoItem(service);
-  const serviceCity = displayAddress?.city;
+  const isPublicService = isPublicServiceListing(service, shop) && !isDemoItem(service);
   // The category links to the filtered services list (visible trail only; the
   // structured-data trail keeps to canonical URLs).
   const serviceCategoryValue = service.categoryDetails?.slug || service.category;
@@ -190,11 +189,7 @@ const ServiceDetails = () => {
   return (
     <div className="min-h-screen bg-secondary-50">
       <Seo
-        title={shop?.name ? `${service.name} at ${shop.name}` : service.name}
-        description={
-          service.description ||
-          `Book ${service.name}${shop?.name ? ` at ${shop.name}` : ''}${serviceCity ? ` in ${serviceCity}` : ''} on Buyntra.`
-        }
+        {...servicePageMeta(service, shop)}
         path={`/services/${service._id}`}
         image={ogImage(service, service.name)}
         noindex={!isPublicService}

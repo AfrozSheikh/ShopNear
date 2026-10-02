@@ -38,6 +38,11 @@ export const adminApi = {
 
   // Get system health
   // Content health: listings with missing/thin/duplicated content (admin only)
+  getReferralReport: async ({ days = 30, source = 'reddit' } = {}) => {
+    const response = await axios.get('/admin/analytics/referrals', { params: { days, source } });
+    return response.data;
+  },
+
   getContentHealth: async ({ refresh = false } = {}) => {
     const response = await axios.get('/admin/content/health', { params: refresh ? { refresh: true } : {} });
     return response.data;

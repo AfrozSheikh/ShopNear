@@ -168,7 +168,22 @@ export const formatTitle = (title) => {
   return title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
 };
 
-/** Absolute canonical URL for a path; drops query strings and trailing slashes. */
+/**
+ * Keeps descriptions inside the length search engines display, cutting at a
+ * word boundary rather than mid-word.
+ */
+export const clampDescription = (text, max = 160) => {
+  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max - 1);
+  return `${cut.slice(0, cut.lastIndexOf(' ')) || cut}…`;
+};
+
+/**
+ * Absolute canonical URL for a path; drops query strings and trailing slashes,
+ * so a link carrying utm_* tags (e.g. shared on Reddit) still declares the one
+ * clean URL as canonical and never becomes a separate page in search.
+ */
 export const canonicalUrl = (pathname = '/') => {
   const clean = pathname.split(/[?#]/)[0].replace(/\/+$/, '');
   return `${SITE_URL}${clean || '/'}`;

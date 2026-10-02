@@ -8,16 +8,8 @@ import {
   formatTitle,
   canonicalUrl,
   isIndexablePath,
+  clampDescription,
 } from '../../seo/config';
-
-// Keeps descriptions inside the length search engines display, cutting at a
-// word boundary rather than mid-word.
-const clampDescription = (text, max = 160) => {
-  const clean = String(text || '').replace(/\s+/g, ' ').trim();
-  if (clean.length <= max) return clean;
-  const cut = clean.slice(0, max - 1);
-  return `${cut.slice(0, cut.lastIndexOf(' ')) || cut}…`;
-};
 
 // `<` is escaped so user-supplied text (a shop name, say) can never close the
 // script element the JSON-LD lives in.
