@@ -216,6 +216,9 @@ shopInventorySchema.index(
   }
 );
 shopInventorySchema.index({ shopId: 1, isActive: 1, availabilityStatus: 1 });
+// Every listing of a catalog product: comparisons and projection resyncs look
+// listings up by masterProductId alone, which the shopId-first indexes cannot serve.
+shopInventorySchema.index({ masterProductId: 1, isActive: 1, availabilityStatus: 1 });
 shopInventorySchema.index({
   shopId: 1,
   'stock.availableQuantity': 1,

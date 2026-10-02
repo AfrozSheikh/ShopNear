@@ -5,6 +5,8 @@ import { MapPinIcon } from '@heroicons/react/24/outline';
 import { getShopImage, sizedImageUrl, PLACEHOLDERS } from '../../utils/imageUrl';
 import SmartImage from '../ui/SmartImage';
 import { cleanPlaceName } from '../../utils/locationUrls';
+import CompareToggle from '../compare/CompareToggle';
+import { isDemoItem } from '../../demo/demoNotice';
 
 /**
  * Compact shop card (image, name, city, rating) linking to the shop's page.
@@ -22,7 +24,15 @@ const ShopCard = ({ shop, subtitle }) => (
       fallback={PLACEHOLDERS.shop}
       className="h-28 sm:h-32 w-full"
       imgClassName="group-hover:scale-105"
-    />
+    >
+      {!isDemoItem(shop) && (
+        <CompareToggle
+          type="shops"
+          item={{ key: String(shop._id), name: shop.name, image: getShopImage(shop) }}
+          className="absolute bottom-2 right-2 z-10"
+        />
+      )}
+    </SmartImage>
     <div className="p-3">
       <h3 className="font-bold text-sm text-secondary-900 truncate group-hover:text-primary-600 transition-colors">
         {shop.name}

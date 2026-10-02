@@ -121,6 +121,8 @@ app.use((req, res, next) => {
 // inside authRoutes on the sensitive endpoints only, so /auth/me and
 // /auth/refresh-token are not throttled by the login limiter.
 app.use('/api/v1/search', rateLimiters.search);
+// Comparisons run several lookups per request, so they share the search budget.
+app.use('/api/v1/compare', rateLimiters.search);
 app.use('/api/v1/orders', rateLimiters.order);
 app.use('/api/v1/admin', rateLimiters.admin);
 app.use('/api/v1', rateLimiters.api);

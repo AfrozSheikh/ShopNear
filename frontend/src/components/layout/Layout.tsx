@@ -5,6 +5,7 @@ import Footer from './Footer';
 import MobileHeader from './MobileHeader';
 import MobileBottomNav from './MobileBottomNav';
 import MobileCartBar from '../cart/MobileCartBar';
+import CompareTray from '../compare/CompareTray';
 import { Outlet, useLocation } from 'react-router-dom';
 
 // Routes where the mobile bottom nav and global mobile header should be hidden
@@ -46,6 +47,9 @@ const Layout = () => {
 
       {/* Mobile Floating Cart Bar */}
       <MobileCartBar />
+
+      {/* Items picked for comparison */}
+      <CompareTray />
 
       {/* Desktop footer */}
       <div className="hidden md:block">

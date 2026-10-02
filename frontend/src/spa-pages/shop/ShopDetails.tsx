@@ -47,6 +47,7 @@ import { formatCurrency, calculateDistance } from '../../utils/helpers';
 import { BUSINESS_CATEGORIES } from '../../utils/constants';
 import ListOrderModal from '../../components/shop/ListOrderModal';
 import SmartImage from '../../components/ui/SmartImage';
+import CompareToggle from '../../components/compare/CompareToggle';
 import { Skeleton, SkeletonScreen } from '../../components/ui/Skeleton';
 import { Spinner } from '../../components/ui/Loader';
 import toast from 'react-hot-toast';
@@ -464,6 +465,13 @@ const ShopDetails = () => {
 
               {/* Action buttons */}
               <div className="flex flex-wrap gap-2 mt-auto">
+                {isPublicShop && (
+                  <CompareToggle
+                    type="shops"
+                    variant="button"
+                    item={{ key: String(shop._id), name: shop.name, image: shop.images?.[0]?.url || null }}
+                  />
+                )}
                 <button
                   type="button"
                   onClick={() => setIsCardModalOpen(true)}

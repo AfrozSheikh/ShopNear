@@ -5,6 +5,8 @@ import Rating from '../ui/Rating';
 import DemoBadge from '../demo/DemoBadge';
 import { sizedImageUrl, PLACEHOLDERS } from '../../utils/imageUrl';
 import SmartImage from '../ui/SmartImage';
+import CompareToggle from '../compare/CompareToggle';
+import { isDemoItem } from '../../demo/demoNotice';
 
 const API_BASE = (process.env.NEXT_PUBLIC_VITE_API_URL || process.env.VITE_API_URL || "https://shopnear-bd.kodeneurons.in/api/v1")?.replace('/api/v1', '') || 'http://localhost:3000';
 
@@ -44,6 +46,13 @@ const ServiceCard = ({ service, meta, size = 'default' }) => {
           </div>
         )}
         <DemoBadge item={service} />
+        {!isDemoItem(service) && (
+          <CompareToggle
+            type="services"
+            item={{ key: String(service._id), name: service.name, image }}
+            className="absolute bottom-2 right-2 z-10"
+          />
+        )}
       </div>
 
       <div className="p-3 flex flex-col flex-1 gap-1">

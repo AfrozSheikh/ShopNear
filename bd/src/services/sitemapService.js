@@ -11,7 +11,8 @@
  * their publicly visible products; approved, active services; and the product
  * category pages (/products/c/<category>[/<subcategory>]) that currently have
  * at least one of those products, and the location pages
- * (/locations/<state>[/<city>[/<category>]]) that meet the indexing rules.
+ * (/locations/<state>[/<city>[/<category>]]) that meet the indexing rules, and
+ * the bounded set of indexable product comparisons (see comparisonService).
  */
 import Shop from '../models/Shop.js';
 import Product from '../models/Product.js';
@@ -20,6 +21,7 @@ import CatalogCategory from '../models/catalog/CatalogCategory.js';
 import CatalogSubcategory from '../models/catalog/CatalogSubcategory.js';
 import productProjectionService from './projections/productProjectionService.js';
 import locationService from './locationService.js';
+import comparisonService from './comparisonService.js';
 import { SHOP_STATUS, SERVICE_STATUS } from '../config/constants.js';
 
 // Read on use, not at import: app.js loads .env only after its imports run.
@@ -46,7 +48,7 @@ const STATIC_PATHS = [
   '/terms',
 ];
 
-const SECTIONS = ['pages', 'categories', 'locations', 'shops', 'products', 'services'];
+const SECTIONS = ['pages', 'categories', 'locations', 'shops', 'products', 'services', 'comparisons'];
 
 // Mirrors categoryPath() in frontend/src/utils/catalogUrls.js.
 export const categoryPath = (categorySlug, subcategorySlug) =>
@@ -111,6 +113,9 @@ class SitemapService {
     // Location pages that meet the indexing rules in locationService.
     const locations = (await locationService.sitemapEntries()).map((e) => toEntry(e.path, e.updatedAt));
 
+    // Only the indexable comparisons, never every possible pair.
+    const comparisons = (await comparisonService.sitemapEntries()).map((e) => toEntry(e.path, e.updatedAt));
+
     return {
       pages: STATIC_PATHS.map((path) => toEntry(path, null)),
       categories,
@@ -118,6 +123,7 @@ class SitemapService {
       shops: shops.map((s) => toEntry(`/shops/${s._id}`, s.updatedAt)),
       products: products.map((p) => toEntry(`/products/${p._id}`, p.updatedAt)),
       services: services.map((s) => toEntry(`/services/${s._id}`, s.updatedAt)),
+      comparisons,
     };
   }
 
@@ -217,7 +223,7 @@ class SitemapService {
    * @returns {Promise<string|null>} null when the file does not exist.
    */
   async renderFile(fileName) {
-    const match = /^(pages|categories|locations|shops|products|services)(?:-(\d+))?\.xml$/.exec(String(fileName));
+    const match = /^(pages|categories|locations|shops|products|services|comparisons)(?:-(\d+))?\.xml$/.exec(String(fileName));
     if (!match) return null;
     const [, name, pageStr] = match;
     if ((name === 'pages') !== (pageStr === undefined)) return null;

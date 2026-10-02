@@ -7,6 +7,7 @@ import { ThemeProvider } from '../context/ThemeContext';
 import { AuthProvider } from '../context/AuthContext';
 import { LocationProvider } from '../context/LocationContext';
 import { CartProvider } from '../context/CartContext';
+import { CompareProvider } from '../context/CompareContext';
 
 import { BrowserRouter } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
@@ -34,6 +35,7 @@ export default function Providers({ children }: { children: ReactNode }) {
           <AuthProvider>
             <LocationProvider>
               <CartProvider>
+              <CompareProvider>
                 {mounted ? (
                   <BrowserRouter>
                     {children}
@@ -65,6 +67,7 @@ export default function Providers({ children }: { children: ReactNode }) {
                   },
                 }}
               />
+              </CompareProvider>
             </CartProvider>
           </LocationProvider>
           </AuthProvider>

@@ -100,6 +100,9 @@ const LocationPage = lazy(() => import('./spa-pages/location/LocationPage'));
 // Product Public Pages
 const AllProducts = lazy(() => import('./spa-pages/product/AllProducts'));
 
+// Comparisons
+const ComparePage = lazy(() => import('./spa-pages/compare/ComparePage'));
+
 // Appointment Pages (Shop Owner)
 const ShopAppointments = lazy(() => import('./spa-pages/appointment/ShopAppointments'));
 
@@ -408,6 +411,8 @@ function App() {
           <Route path="/locations/:stateSlug/:citySlug" element={<LocationPage />} />
           <Route path="/locations/:stateSlug/:citySlug/:categorySlug" element={<LocationPage />} />
           <Route path="/services/:id" element={<ServiceDetails />} />
+          <Route path="/compare" element={<ComparePage />} />
+          <Route path="/compare/:type/:segment" element={<ComparePage />} />
 
           {/* Auth Routes */}
           <Route path="/login" element={<Login />} />

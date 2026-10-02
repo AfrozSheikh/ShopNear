@@ -6,6 +6,8 @@ import DemoBadge from '../demo/DemoBadge';
 import { formatCurrency } from '../../utils/helpers';
 import { sizedImageUrl } from '../../utils/imageUrl';
 import SmartImage from '../ui/SmartImage';
+import CompareToggle from '../compare/CompareToggle';
+import { isDemoItem } from '../../demo/demoNotice';
 
 const API_BASE = (process.env.NEXT_PUBLIC_VITE_API_URL || process.env.VITE_API_URL || "https://shopnear-bd.kodeneurons.in/api/v1")?.replace('/api/v1', '') || 'http://localhost:3000';
 const PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(
@@ -44,6 +46,12 @@ const normalizeProduct = (product) => {
 const ProductCard = ({ product, badge, deliveryText, onAddToCart, size = 'default' }) => {
   const p = normalizeProduct(product);
   const compact = size === 'compact';
+  // Products are compared as catalog products, so only catalog-linked
+  // listings can be added (two shops selling the same item count once).
+  const masterProductId = product.meta?.masterProductId;
+  const compareItem = masterProductId && !isDemoItem(product)
+    ? { key: String(masterProductId), name: p.name, image: p.image }
+    : null;
 
   return (
     <Link
@@ -70,6 +78,9 @@ const ProductCard = ({ product, badge, deliveryText, onAddToCart, size = 'defaul
           </span>
         )}
         <DemoBadge item={product} />
+        {compareItem && (
+          <CompareToggle type="products" item={compareItem} className="absolute bottom-2 right-2 z-10" />
+        )}
         {!p.isInStock && (
           <div className="absolute inset-0 bg-white/70 flex items-center justify-center">
             <span className="bg-secondary-900 text-white text-[10px] font-bold px-2.5 py-1 rounded-full">Out of Stock</span>

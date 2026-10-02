@@ -28,6 +28,7 @@ import { useLocation } from '../../context/LocationContext';
 import { calculateDistance } from '../../utils/helpers';
 import toast from 'react-hot-toast';
 import SmartImage from '../../components/ui/SmartImage';
+import CompareToggle from '../../components/compare/CompareToggle';
 import { Skeleton, SkeletonScreen, SkeletonText } from '../../components/ui/Skeleton';
 import { PLACEHOLDERS } from '../../utils/imageUrl';
 import {
@@ -403,6 +404,14 @@ const ServiceDetails = () => {
               >
                 <ArrowUpOnSquareIcon className="h-4 w-4" /> Share
               </button>
+              {/* Only public services can be compared (the API checks again). */}
+              {isPublicService && (
+                <CompareToggle
+                  type="services"
+                  variant="button"
+                  item={{ key: String(service._id), name: service.name, image: service.images?.[0]?.url || null }}
+                />
+              )}
             </div>
 
             {/* Provider card (mobile) */}

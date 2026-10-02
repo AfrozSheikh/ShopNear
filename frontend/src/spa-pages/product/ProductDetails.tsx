@@ -42,6 +42,8 @@ import {
 } from '../../utils/productOptions';
 import VariantSelector from '../../components/product/VariantSelector';
 import SmartImage from '../../components/ui/SmartImage';
+import CompareToggle from '../../components/compare/CompareToggle';
+import PopularComparisons from '../../components/compare/PopularComparisons';
 import { Skeleton, SkeletonScreen, SkeletonText } from '../../components/ui/Skeleton';
 import toast from 'react-hot-toast';
 
@@ -190,6 +192,10 @@ const ProductDetails = () => {
   if (!product || !shop) return null;
 
   const images = product.images?.length > 0 ? product.images : [{ url: null }];
+  // Compared as its catalog product, so only catalog-linked listings qualify.
+  const compareItem = product.meta?.masterProductId && !isDemoItem(product)
+    ? { key: String(product.meta.masterProductId), name: product.name, image: product.images?.[0]?.url || null }
+    : null;
   const catalogLabels = [
     product.meta?.catalogCategoryName,
     product.meta?.catalogSubcategoryName,
@@ -271,6 +277,7 @@ const ProductDetails = () => {
             <ChevronLeftIcon className="h-6 w-6 text-secondary-800" />
           </button>
           <div className="flex items-center gap-2">
+            {compareItem && <CompareToggle type="products" item={compareItem} className="border border-secondary-200" />}
             <button onClick={handleShare} className="p-2 rounded-full hover:bg-secondary-100">
               <ShareIcon className="h-5 w-5 text-secondary-700" />
             </button>
@@ -498,6 +505,12 @@ const ProductDetails = () => {
         </div>
       )}
 
+      <PopularComparisons
+        productId={compareItem ? product._id : null}
+        title="Compare with similar products"
+        className="mt-6 px-4"
+      />
+
       {/* Related */}
       {relatedProducts.length > 0 && (
         <div className="mt-6">
@@ -552,6 +565,7 @@ const ProductDetails = () => {
             <ChevronLeftIcon className="h-4 w-4" /> Back
           </button>
           <div className="flex items-center gap-2">
+            {compareItem && <CompareToggle type="products" item={compareItem} variant="button" />}
             <button onClick={handleShare} className="p-2 rounded-xl bg-secondary-100 hover:bg-secondary-200 transition-colors">
               <ShareIcon className="h-4 w-4 text-secondary-600" />
             </button>
@@ -862,6 +876,12 @@ const ProductDetails = () => {
             )}
           </motion.div>
         </div>
+
+        <PopularComparisons
+          productId={compareItem ? product._id : null}
+          title="Compare with similar products"
+          className="mt-12"
+        />
 
         {/* Related products */}
         {relatedProducts.length > 0 && (

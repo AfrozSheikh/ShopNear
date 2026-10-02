@@ -26,6 +26,7 @@ import PublicCatalogFilters from '../../components/catalog/PublicCatalogFilters'
 import CatalogCategoryLinks from '../../components/catalog/CatalogCategoryLinks';
 import RadiusSelector from '../../components/RadiusSelector';
 import ProductCard from '../../components/product/ProductCard';
+import PopularComparisons from '../../components/compare/PopularComparisons';
 import { SkeletonScreen, ProductCardSkeleton } from '../../components/ui/Skeleton';
 import { Spinner } from '../../components/ui/Loader';
 import { useCart } from '../../context/CartContext';
@@ -535,6 +536,16 @@ const AllProducts = () => {
               </div>
             )}
           </>
+        )}
+
+        {/* Indexable comparisons within this subcategory (renders nothing if none). */}
+        {routeSubcategory && (
+          <PopularComparisons
+            subcategoryId={routeSubcategory._id}
+            title={`Compare ${routeSubcategory.name}`}
+            limit={6}
+            className="mt-10"
+          />
         )}
       </div>
     </div>

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
-import { permanentRedirect } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import ClientApp from './ClientApp';
+import CompareServerView from './CompareServerView';
 import {
   SITE_NAME,
   DEFAULT_DESCRIPTION,
@@ -13,6 +14,8 @@ import {
   locationPageMeta,
 } from '../../seo/config';
 import { businessCategoryLabel } from '../../utils/locationUrls';
+import { comparisonMeta } from '../../utils/comparison';
+import { isComparisonType } from '../../config/comparison';
 
 type Props = { params: Promise<{ slug?: string[] }> };
 
@@ -103,6 +106,32 @@ const isLocationPath = (segments: string[]) => segments[0] === 'locations' && se
 const canonicalLocationPath = (data: LocationData): string | null =>
   data?.category?.path || data?.city?.path || data?.state?.path || null;
 
+/**
+ * /compare/<type>/<a>-vs-<b>[...]: the comparison from the same API the page
+ * renders from. The API validates the items, applies the public visibility
+ * rules and says whether the comparison may be indexed (only a bounded,
+ * curated-by-rule set may; see bd/src/services/comparisonService.js).
+ */
+type ComparisonData = Parameters<typeof CompareServerView>[0]['comparison'];
+type ComparisonFetch = { status: 'ok'; data: ComparisonData } | { status: 'missing' } | { status: 'unavailable' };
+
+const isComparePath = (segments: string[]) =>
+  segments[0] === 'compare' && segments.length === 3 && isComparisonType(segments[1]);
+
+// Shared by generateMetadata and the page (Next de-duplicates the request).
+const fetchComparison = async (type: string, segment: string): Promise<ComparisonFetch> => {
+  const url = `${serverApiV1()}/compare/${encodeURIComponent(type)}/${encodeURIComponent(segment)}`;
+  try {
+    const res = await fetch(url, { next: { revalidate: 300 }, signal: AbortSignal.timeout(3000) });
+    if (res.status === 404 || res.status === 400) return { status: 'missing' };
+    if (!res.ok) return { status: 'unavailable' };
+    const { data } = await res.json();
+    return data?.canonicalPath ? { status: 'ok', data } : { status: 'unavailable' };
+  } catch {
+    return { status: 'unavailable' };
+  }
+};
+
 // Server-rendered head tags for every route, so crawlers that do not run
 // JavaScript (link-preview bots) still get page-specific tags for the static
 // public pages and product category pages. Once the app loads, the <Seo>
@@ -115,6 +144,27 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   let title = formatTitle(page?.title);
   let description = page?.description || DEFAULT_DESCRIPTION;
   let indexable = isIndexablePath(pathname);
+  let canonicalPath = pathname;
+
+  if (pathname === '/compare') {
+    title = formatTitle('Compare Products, Services & Shops');
+    description = 'Pick products, services or shops on Buyntra and compare them side by side.';
+  }
+
+  // /compare/<type>/<a>-vs-<b>[...]: indexable only when the API says so.
+  if (isComparePath(segments)) {
+    const result = await fetchComparison(segments[1], segments[2].toLowerCase());
+    indexable = false;
+    if (result.status === 'ok') {
+      const meta = comparisonMeta(result.data);
+      title = formatTitle(meta.title);
+      description = meta.description;
+      indexable = Boolean(result.data.indexable);
+      canonicalPath = result.data.canonicalPath;
+    } else {
+      title = formatTitle(result.status === 'missing' ? 'Comparison not available' : 'Compare');
+    }
+  }
 
   // /products/c/<category>[/<subcategory>]
   if (segments[0] === 'products' && segments[1] === 'c' && segments[2] && segments.length <= 4) {
@@ -134,7 +184,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     if (!meta.indexable) indexable = false;
   }
 
-  const url = canonicalUrl(pathname);
+  const url = canonicalUrl(canonicalPath);
   const image = {
     url: DEFAULT_IMAGE.url,
     width: DEFAULT_IMAGE.width,
@@ -181,5 +231,20 @@ export default async function CatchAllPage({ params }: Props) {
       permanentRedirect(canonical);
     }
   }
+
+  // A comparison: 404 when its items are not (or no longer) publicly
+  // available, one canonical URL however the items were ordered or named, and
+  // the table itself in the first response.
+  if (isComparePath(segments)) {
+    const result = await fetchComparison(segments[1], segments[2].toLowerCase());
+    if (result.status === 'missing') notFound();
+    if (result.status === 'ok') {
+      if (result.data.canonicalPath !== `/${segments.map((s) => encodeURIComponent(s)).join('/')}`) {
+        permanentRedirect(result.data.canonicalPath);
+      }
+      return <ClientApp ssrContent={<CompareServerView comparison={result.data} />} />;
+    }
+  }
+
   return <ClientApp />;
 }
