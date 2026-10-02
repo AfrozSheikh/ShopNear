@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { MapPinIcon, MagnifyingGlassIcon, BuildingStorefrontIcon } from '@heroicons/react/24/outline';
 import Seo from '../../components/seo/Seo';
 import Breadcrumbs from '../../components/seo/Breadcrumbs';
-import { breadcrumbSchema } from '../../seo/schema';
+import { pageSchema } from '../../seo/schema';
 import { locationPageMeta } from '../../seo/config';
 import { locationsApi } from '../../api/locations';
 import { locationSlug } from '../../utils/locationUrls';
@@ -69,7 +69,14 @@ const LocationsIndex = () => {
         description={meta.description}
         path="/locations"
         noindex={!isLoading && !states.length}
-        jsonLd={states.length ? [breadcrumbSchema(CRUMBS)] : undefined}
+        jsonLd={states.length ? pageSchema({
+          path: '/locations',
+          name: 'Shops & Services by Location',
+          description: meta.description,
+          pageType: 'CollectionPage',
+          breadcrumbs: CRUMBS,
+          itemList: { items: allCities, itemPath: (c) => c.path },
+        }) : undefined}
       />
       <div className="min-h-screen bg-secondary-50">
         <div className="bg-white border-b border-secondary-100">

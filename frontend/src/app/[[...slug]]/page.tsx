@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
+import type { ComponentType } from 'react';
 import { notFound, permanentRedirect } from 'next/navigation';
 import ClientApp from './ClientApp';
 import CompareServerView from './CompareServerView';
+import LocationServerView, { type LocationData as LocationViewData } from './LocationServerView';
+import CategoryServerView from './CategoryServerView';
 import {
   SITE_NAME,
   DEFAULT_DESCRIPTION,
@@ -23,13 +26,18 @@ import {
   servicePageMeta,
   shopPageMeta,
 } from '../../seo/entityMeta';
-import { ogImage } from '../../seo/schema';
+import { ogImage, productPageSchema, servicePageSchema, shopPageSchema, staticPageSchema } from '../../seo/schema';
+import JsonLdJs from '../../components/seo/JsonLd';
+import FaqServerView from './FaqServerView';
 import { comparisonMeta } from '../../utils/comparison';
 import { isComparisonType } from '../../config/comparison';
 
 type Props = { params: Promise<{ slug?: string[] }> };
 
-type CatalogEntry = { _id: string; slug?: string; name: string; description?: string; productCount?: number };
+// Plain-JS component: TypeScript misreads its JSDoc as prop types.
+const JsonLd = JsonLdJs as ComponentType<{ data: unknown }>;
+
+type CatalogEntry = { _id: string; slug?: string; name: string; description?: string; productCount?: number; indexable?: boolean };
 
 // The API as seen from this server. A relative public URL (/api/v1, served
 // through the rewrite in next.config.ts) is not fetchable server-side.
@@ -50,28 +58,56 @@ const fetchCatalog = async (path: string): Promise<CatalogEntry[] | null> => {
   }
 };
 
-/**
- * Title/description for /products/c/<category>[/<subcategory>]. `found` is
- * false when the catalogue says the slug does not exist, null when the
- * catalogue could not be reached (the page is then left indexable rather than
- * dropped from search over a transient outage).
- */
-const categoryMetadata = async (categorySlug: string, subcategorySlug?: string) => {
-  const categories = await fetchCatalog('/catalog/categories?withProductCounts=true');
-  if (!categories) return { found: null as boolean | null, title: undefined, description: undefined, hasProducts: true };
-  const category = categories.find((c) => c.slug === categorySlug);
-  if (!category) return { found: false, title: undefined, description: undefined, hasProducts: false };
+// found: true with the entries, false when the slug does not exist, null when
+// the catalogue could not be reached.
+type CategoryResolution = {
+  found: boolean | null;
+  category?: CatalogEntry;
+  subcategory?: CatalogEntry;
+  subcategories?: CatalogEntry[];
+};
 
-  let subcategory: CatalogEntry | undefined;
-  if (subcategorySlug) {
-    const subs = await fetchCatalog(
-      `/catalog/subcategories?categoryId=${encodeURIComponent(category._id)}&withProductCounts=true`
-    );
-    if (!subs) return { found: null, title: undefined, description: undefined, hasProducts: true };
-    subcategory = subs.find((s) => s.slug === subcategorySlug);
-    if (!subcategory) return { found: false, title: undefined, description: undefined, hasProducts: false };
+const isCategoryPath = (segments: string[]) =>
+  segments[0] === 'products' && segments[1] === 'c' && Boolean(segments[2]) && segments.length <= 4;
+
+/**
+ * /products/c/<category>[/<subcategory>] from the catalogue (Next de-duplicates
+ * the requests between generateMetadata and the page). `found` is false when
+ * the catalogue says the slug does not exist, null when it could not be
+ * reached (the page is then left as it is rather than dropped from search over
+ * a transient outage).
+ */
+const resolveCategory = async (categorySlug: string, subcategorySlug?: string): Promise<CategoryResolution> => {
+  const categories = await fetchCatalog('/catalog/categories?withProductCounts=true');
+  if (!categories) return { found: null };
+  const category = categories.find((c) => c.slug === categorySlug);
+  if (!category) return { found: false };
+  const subcategories = await fetchCatalog(
+    `/catalog/subcategories?categoryId=${encodeURIComponent(category._id)}&withProductCounts=true`
+  );
+  if (!subcategories) return { found: null };
+  if (!subcategorySlug) return { found: true, category, subcategories };
+  const subcategory = subcategories.find((s) => s.slug === subcategorySlug);
+  return subcategory ? { found: true, category, subcategory, subcategories } : { found: false };
+};
+
+// A category with nothing listed has no page to offer (404 rather than an
+// empty, noindexed shell).
+const isEmptyCategory = (r: CategoryResolution) =>
+  r.found === true && (r.subcategory || r.category)?.productCount === 0;
+
+/** First page of a category's products, newest first, as the app lists them. */
+const fetchCategoryProducts = async (category: CatalogEntry, subcategory?: CatalogEntry) => {
+  const params = new URLSearchParams({ categoryId: category._id, page: '1', limit: '20', sortBy: 'createdAt', sortOrder: '-1' });
+  if (subcategory) params.set('subcategoryId', subcategory._id);
+  try {
+    const res = await fetch(`${serverApiV1()}/products?${params}`, { next: { revalidate: 300 }, signal: AbortSignal.timeout(3000) });
+    if (!res.ok) return null;
+    const { data } = await res.json();
+    return { products: data?.products || [], total: data?.pagination?.total || 0 };
+  } catch {
+    return null;
   }
-  return { found: true, ...categoryPageMeta(category, subcategory) };
 };
 
 /**
@@ -105,8 +141,8 @@ const fetchLocation = async (rest: string[]): Promise<LocationFetch> => {
 
 const locationMetadata = async (rest: string[]) => {
   const result = await fetchLocation(rest);
-  if (result.status === 'missing') return { found: false, indexable: false };
-  if (result.status === 'unavailable') return { found: null, indexable: true };
+  if (result.status === 'missing') return { found: false, indexable: false, title: undefined, description: undefined };
+  if (result.status === 'unavailable') return { found: null, indexable: true, title: undefined, description: undefined };
   const { data } = result;
   return { found: true, indexable: Boolean(data?.indexable), ...locationPageMeta(data, businessCategoryLabel) };
 };
@@ -149,7 +185,14 @@ const fetchComparison = async (type: string, segment: string): Promise<Compariso
  * text and visibility rules as the page's own <Seo> (seo/entityMeta.js).
  */
 type Listing = Record<string, unknown> & { _id?: string; shop?: unknown; images?: unknown };
-type EntityMeta = { title: string; description: string; indexable: boolean; image?: { url: string; alt: string } };
+type EntityMeta = {
+  title: string;
+  description: string;
+  indexable: boolean;
+  image?: { url: string; alt: string };
+  /** Structured data for an indexable listing (seo/schema.js), from the same data. */
+  schema?: unknown;
+};
 
 const DETAIL_KINDS = new Set(['shops', 'products', 'services']);
 const isDetailPath = (segments: string[]) =>
@@ -176,8 +219,10 @@ const detailMetadata = async (kind: string, id: string): Promise<EntityMeta | nu
   if (kind === 'shops') {
     const shop = await fetchListing(`/shops/${id}`, 'shop');
     if (!shop) return shop === null ? MISSING : null;
-    const meta = shopPageMeta(shop, shop.businessCategory ? businessCategoryLabel(shop.businessCategory) : '');
-    return { ...meta, indexable: isPublicShop(shop), image: ogImage(shop, meta.title) };
+    const label = shop.businessCategory ? businessCategoryLabel(shop.businessCategory) : '';
+    const meta = shopPageMeta(shop, label);
+    const indexable = isPublicShop(shop);
+    return { ...meta, indexable, image: ogImage(shop, meta.title), schema: indexable ? shopPageSchema(shop, label) : undefined };
   }
   if (kind === 'products') {
     const product = await fetchListing(`/products/${id}`, 'product');
@@ -186,13 +231,28 @@ const detailMetadata = async (kind: string, id: string): Promise<EntityMeta | nu
     const shop = shopId ? await fetchListing(`/shops/${shopId}`, 'shop') : null;
     if (!shop) return shop === null ? MISSING : null;
     const meta = productPageMeta(product, shop);
-    return { ...meta, indexable: isPublicProduct(product, shop), image: ogImage(product, meta.title) };
+    const indexable = isPublicProduct(product, shop);
+    let schema;
+    if (indexable) {
+      // The catalogue entries behind the product's breadcrumb, as the page
+      // resolves them (cached; the category list is shared with category pages).
+      const productMeta = (product.meta || {}) as Record<string, unknown>;
+      const categories = productMeta.catalogCategoryId ? await fetchCatalog('/catalog/categories?withProductCounts=true') : null;
+      const category = categories?.find((c) => c._id === String(productMeta.catalogCategoryId)) || null;
+      const subcategories = category && productMeta.catalogSubcategoryId
+        ? await fetchCatalog(`/catalog/subcategories?categoryId=${encodeURIComponent(category._id)}&withProductCounts=true`)
+        : null;
+      const subcategory = subcategories?.find((sub) => sub._id === String(productMeta.catalogSubcategoryId)) || null;
+      schema = productPageSchema(product, shop, category, subcategory);
+    }
+    return { ...meta, indexable, image: ogImage(product, meta.title), schema };
   }
   const service = await fetchListing(`/services/${id}`, 'service');
   if (!service) return service === null ? MISSING : null;
   const shop = service.shop && typeof service.shop === 'object' ? (service.shop as Listing) : null;
   const meta = servicePageMeta(service, shop);
-  return { ...meta, indexable: isPublicService(service, shop), image: ogImage(service, meta.title) };
+  const indexable = isPublicService(service, shop);
+  return { ...meta, indexable, image: ogImage(service, meta.title), schema: indexable ? servicePageSchema(service, shop) : undefined };
 };
 
 // Server-rendered head tags for every route, so crawlers that do not run
@@ -229,12 +289,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     }
   }
 
-  // /products/c/<category>[/<subcategory>]
-  if (segments[0] === 'products' && segments[1] === 'c' && segments[2] && segments.length <= 4) {
-    const meta = await categoryMetadata(segments[2], segments[3]);
-    if (meta.title) title = formatTitle(meta.title);
-    if (meta.description) description = meta.description;
-    if (meta.found === false || !meta.hasProducts) indexable = false;
+  // /products/c/<category>[/<subcategory>]: indexable when the API says so
+  // (enough products; a subcategory that is not just its parent's list).
+  if (isCategoryPath(segments)) {
+    const result = await resolveCategory(segments[2], segments[3]);
+    if (result.found === true) {
+      const meta = categoryPageMeta(result.category!, result.subcategory);
+      title = formatTitle(meta.title);
+      description = meta.description;
+      if (!meta.indexable) indexable = false;
+    } else if (result.found === false) {
+      indexable = false;
+    }
   }
 
   // /locations[/<state>[/<city>[/<business-category>]]]
@@ -300,12 +366,79 @@ export default async function CatchAllPage({ params }: Props) {
   // links and rankings consolidate on one URL.
   const { slug } = await params;
   const segments = (slug || []).map((s) => decodeURIComponent(s));
-  if (isLocationPath(segments)) {
+  const requested = `/${segments.map((s) => encodeURIComponent(s)).join('/')}`;
+
+  // Location and category slugs are lower case: /products/c/Electricals is the
+  // same page as /products/c/electricals, so it gets one URL.
+  if ((isLocationPath(segments) || isCategoryPath(segments)) && segments.some((s) => s !== s.toLowerCase())) {
+    permanentRedirect(`/${segments.map((s) => encodeURIComponent(s.toLowerCase())).join('/')}`);
+  }
+
+  // /locations[/<state>[/<city>[/<category>]]]: 404 when nothing is listed
+  // there, the page's content in the first response otherwise.
+  if (segments[0] === 'locations' && segments.length <= 4) {
     const result = await fetchLocation(segments.slice(1));
-    const canonical = result.status === 'ok' ? canonicalLocationPath(result.data) : null;
-    if (canonical && canonical !== `/${segments.map((s) => encodeURIComponent(s)).join('/')}`) {
-      permanentRedirect(canonical);
+    if (result.status === 'missing') notFound();
+    if (result.status === 'ok') {
+      const canonical = canonicalLocationPath(result.data) || '/locations';
+      if (canonical !== requested) permanentRedirect(canonical);
+      return <ClientApp ssrContent={<LocationServerView data={result.data as LocationViewData} />} />;
     }
+  }
+
+  // /products/c/<category>[/<subcategory>]: 404 for an unknown or empty
+  // category, the first page of its products in the first response otherwise.
+  if (isCategoryPath(segments)) {
+    const result = await resolveCategory(segments[2], segments[3]);
+    if (result.found === false || isEmptyCategory(result)) notFound();
+    if (result.found === true) {
+      const listing = await fetchCategoryProducts(result.category!, result.subcategory);
+      if (listing) {
+        return (
+          <ClientApp
+            ssrContent={(
+              <CategoryServerView
+                category={result.category!}
+                subcategory={result.subcategory}
+                subcategories={result.subcategories || []}
+                products={listing.products}
+                total={listing.total}
+              />
+            )}
+          />
+        );
+      }
+    }
+  }
+
+  // A shop, product or service: 404 when it does not exist (or no longer
+  // does), its structured data in the first response when it is public.
+  if (isDetailPath(segments)) {
+    const meta = await detailMetadata(segments[0], segments[1]);
+    if (meta === MISSING) notFound();
+    if (meta?.schema) {
+      return (
+        <>
+          <JsonLd data={meta.schema} />
+          <ClientApp />
+        </>
+      );
+    }
+  }
+
+  // The FAQ: every question and answer, and its FAQPage data, in the first response.
+  if (requested === '/faq') return <ClientApp ssrContent={<FaqServerView />} />;
+
+  // Home and the other static pages: their WebPage (and, on the home page,
+  // Organization / WebSite) structured data.
+  const staticSchema = staticPageSchema(requested);
+  if (staticSchema && isIndexablePath(requested)) {
+    return (
+      <>
+        <JsonLd data={staticSchema} />
+        <ClientApp />
+      </>
+    );
   }
 
   // A comparison: 404 when its items are not (or no longer) publicly

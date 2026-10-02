@@ -6,7 +6,8 @@ import RelatedComparisonsJs from '../../components/compare/RelatedComparisons';
 import { comparisonMeta, normalizeComparisonData } from '../../utils/comparison';
 import { categoryPath } from '../../utils/catalogUrls';
 import { cleanPlaceName } from '../../utils/locationUrls';
-import { breadcrumbSchema, itemListSchema as itemListSchemaJs } from '../../seo/schema';
+import { pageSchema as pageSchemaJs } from '../../seo/schema';
+import JsonLdJs from '../../components/seo/JsonLd';
 import { COMPARISON_TYPES } from '../../config/comparison';
 
 /**
@@ -37,7 +38,8 @@ type Comparison = {
 const ComparisonTable = ComparisonTableJs as React.ComponentType<any>;
 const ComparisonSummary = ComparisonSummaryJs as React.ComponentType<any>;
 const RelatedComparisons = RelatedComparisonsJs as React.ComponentType<any>;
-const itemListSchema = itemListSchemaJs as (items: unknown[], options: Record<string, unknown>) => unknown;
+const pageSchema = pageSchemaJs as (options: Record<string, unknown>) => unknown;
+const JsonLd = JsonLdJs as React.ComponentType<{ data: unknown }>;
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
 const nextLink = (href: string, children: ReactNode, className?: string) => (
@@ -45,9 +47,6 @@ const nextLink = (href: string, children: ReactNode, className?: string) => (
     {children}
   </Link>
 );
-
-// `<` escaped so text from the data can never close the script element.
-const jsonLd = (data: unknown) => ({ __html: JSON.stringify(data).replace(/</g, '\\u003c') });
 
 export default function CompareServerView({ comparison }: { comparison: Comparison }) {
   const meta = comparisonMeta(comparison);
@@ -61,16 +60,22 @@ export default function CompareServerView({ comparison }: { comparison: Comparis
   const categoryLink = context.subcategory && context.category
     ? categoryPath(context.category.slug, context.subcategory.slug)
     : null;
+  // Same input as the app page (ComparePage). A comparison is a WebPage listing
+  // the compared items; schema.org has no comparison type, and the items'
+  // offers are on their own pages.
+  const schema = comparison.indexable
+    ? pageSchema({
+      path: comparison.canonicalPath,
+      name: meta.heading,
+      description: meta.description,
+      breadcrumbs: crumbs,
+      itemList: { items, itemPath: (item: { href: string }) => item.href },
+    })
+    : null;
 
   return (
     <div className="min-h-screen bg-secondary-50">
-      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(breadcrumbSchema(crumbs))} />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={jsonLd(
-          itemListSchema(items, { name: meta.heading, path: comparison.canonicalPath, itemPath: (item: { href: string }) => item.href })
-        )}
-      />
+      <JsonLd data={schema} />
 
       <div className="border-b border-secondary-200 bg-white">
         <div className="container-custom flex h-14 items-center">

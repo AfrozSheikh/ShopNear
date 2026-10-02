@@ -8,7 +8,8 @@
     "start": "next start -p 3001",
     "lint": "eslint",
     "tunnel": "ngrok http 3001 --host-header=\"localhost:3001\"",
-    "content:report": "node scripts/content-report.mjs"
+    "content:report": "node scripts/content-report.mjs",
+    "schema:audit": "node scripts/schema-audit.mjs"
   },
   "dependencies": {
     "@headlessui/react": "^2.2.10",

@@ -1,6 +1,6 @@
 // @ts-nocheck
 import React, { useState, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { ChevronDownIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import { Link } from 'react-router-dom';
 import { StaticPageSeo } from '../../components/seo/Seo';
@@ -20,12 +20,18 @@ const CATEGORIES = [
 // Answers live in content/faqs.js (shared with the Contact page).
 const ALL_FAQS = Object.fromEntries(CATEGORIES.map((cat) => [cat.id, faqsByCategory(cat.id)]));
 
+// Every answer stays in the page while collapsed (so the page, and its FAQPage
+// structured data, carry the full text); `inert` keeps a closed answer's links
+// out of the tab order.
 const FAQItem = ({ faq, id }) => {
   const [open, setOpen] = useState(false);
+  const panelId = `faq-${id}`;
   return (
     <div className="border border-secondary-200 rounded-xl overflow-hidden">
       <button
         onClick={() => setOpen(!open)}
+        aria-expanded={open}
+        aria-controls={panelId}
         className="w-full px-5 py-4 text-left flex justify-between items-center hover:bg-secondary-50 transition-colors"
       >
         <span className="font-semibold text-secondary-900 text-sm pr-4">{faq.q}</span>
@@ -33,29 +39,25 @@ const FAQItem = ({ faq, id }) => {
           <ChevronDownIcon className="h-5 w-5 text-secondary-400" />
         </motion.div>
       </button>
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            className="border-t border-secondary-200"
-          >
-            <div className="px-5 py-4 bg-secondary-50">
-              <p className="text-sm text-secondary-600 leading-relaxed">{faq.a}</p>
-              {faq.link && (
-                <Link to={faq.link.to} className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-primary-600 hover:text-primary-700">
-                  {faq.link.label} <span aria-hidden="true">&rarr;</span>
-                </Link>
-              )}
-              {faq.external && (
-                <p className="mt-2 text-sm"><ExternalLink href={faq.external.href}>{faq.external.label}</ExternalLink></p>
-              )}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <div
+        id={panelId}
+        inert={!open}
+        className={`grid transition-[grid-template-rows] duration-200 ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
+      >
+        <div className="overflow-hidden">
+          <div className="px-5 py-4 bg-secondary-50 border-t border-secondary-200">
+            <p className="text-sm text-secondary-600 leading-relaxed">{faq.a}</p>
+            {faq.link && (
+              <Link to={faq.link.to} className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-primary-600 hover:text-primary-700">
+                {faq.link.label} <span aria-hidden="true">&rarr;</span>
+              </Link>
+            )}
+            {faq.external && (
+              <p className="mt-2 text-sm"><ExternalLink href={faq.external.href}>{faq.external.label}</ExternalLink></p>
+            )}
+          </div>
+        </div>
+      </div>
     </div>
   );
 };
@@ -65,11 +67,11 @@ const FAQ = () => {
   const [searchQuery, setSearchQuery] = useState('');
 
   const filteredFAQs = useMemo(() => {
-    if (!searchQuery.trim()) return ALL_FAQS[activeCategory] || [];
+    if (!searchQuery.trim()) return [];
     const q = searchQuery.toLowerCase();
     const allItems = Object.values(ALL_FAQS).flat();
     return allItems.filter((faq) => faq.q.toLowerCase().includes(q) || faq.a.toLowerCase().includes(q));
-  }, [searchQuery, activeCategory]);
+  }, [searchQuery]);
 
   const isSearching = searchQuery.trim().length > 0;
 
@@ -152,28 +154,26 @@ const FAQ = () => {
 
           {/* FAQ list */}
           <div className="max-w-3xl mx-auto space-y-3">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={isSearching ? 'search' : activeCategory}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.2 }}
-                className="space-y-3"
-              >
-                {filteredFAQs.length > 0 ? (
-                  filteredFAQs.map((faq, i) => (
-                    <FAQItem key={i} faq={faq} id={`${activeCategory}-${i}`} />
-                  ))
-                ) : (
-                  <div className="text-center py-10 sm:py-16 bg-secondary-50 rounded-2xl">
-                    <div className="flex justify-center mb-4 text-secondary-300"><MagnifyingGlassIcon className="h-14 w-14" /></div>
-                    <p className="text-secondary-600 font-semibold">No results found</p>
-                    <p className="text-secondary-400 text-sm mt-1">Try different keywords or browse by category</p>
-                  </div>
-                )}
-              </motion.div>
-            </AnimatePresence>
+            {/* Every category is in the page; the tabs show one at a time. */}
+            {isSearching ? (
+              filteredFAQs.length > 0 ? (
+                <div className="space-y-3">
+                  {filteredFAQs.map((faq, i) => <FAQItem key={`search-${i}`} faq={faq} id={`search-${i}`} />)}
+                </div>
+              ) : (
+                <div className="text-center py-10 sm:py-16 bg-secondary-50 rounded-2xl">
+                  <div className="flex justify-center mb-4 text-secondary-300"><MagnifyingGlassIcon className="h-14 w-14" /></div>
+                  <p className="text-secondary-600 font-semibold">No results found</p>
+                  <p className="text-secondary-400 text-sm mt-1">Try different keywords or browse by category</p>
+                </div>
+              )
+            ) : (
+              CATEGORIES.map((cat) => (
+                <div key={cat.id} hidden={cat.id !== activeCategory} className="space-y-3">
+                  {ALL_FAQS[cat.id].map((faq, i) => <FAQItem key={`${cat.id}-${i}`} faq={faq} id={`${cat.id}-${i}`} />)}
+                </div>
+              ))
+            )}
           </div>
 
           {/* CTA */}

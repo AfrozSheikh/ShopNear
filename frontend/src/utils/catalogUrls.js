@@ -6,7 +6,7 @@
  *   /products/c/<category>
  *   /products/c/<category>/<subcategory>
  *
- * Mirrors categoryPath() in bd/src/services/sitemapService.js — keep the two in
+ * Mirrors categoryPath() in bd/src/services/catalogSeoService.js — keep the two in
  * step so sitemap entries match the links the app renders.
  */
 export const categoryPath = (categorySlug, subcategorySlug) => {

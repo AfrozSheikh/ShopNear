@@ -24,6 +24,7 @@ import {
   getContentHealth,
 } from '../../controllers/adminController.js';
 import { getReferralReport } from '../../controllers/referralController.js';
+import { getProgrammaticSeoAudit } from '../../controllers/seoController.js';
 import { protect, restrictTo } from '../../middleware/auth.js';
 import { USER_ROLES } from '../../config/constants.js';
 import { validate, objectIdValidation } from '../../middleware/validation.js';
@@ -58,6 +59,7 @@ router.get('/analytics/overview', getAnalyticsOverview);
 router.get('/analytics/referrals', getReferralReport);
 router.get('/system/health', getSystemHealth);
 router.get('/content/health', getContentHealth);
+router.get('/seo/programmatic', getProgrammaticSeoAudit);
 
 // User management
 router.get('/users', getUsers);

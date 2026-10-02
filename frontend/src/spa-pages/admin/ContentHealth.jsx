@@ -9,6 +9,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { adminApi } from '../../api/admin';
 import registry from '../../content/content-registry.json';
+import ProgrammaticSeoReport from '../../components/admin/ProgrammaticSeoReport';
 import toast from 'react-hot-toast';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -221,6 +222,8 @@ const ContentHealth = () => {
               </table>
             </div>
           </section>
+
+          <ProgrammaticSeoReport />
 
           {isLoading && <div className="card p-6 text-secondary-500">Checking listings…</div>}
           {isError && <div className="card p-6 text-red-600">Could not load the listings report.</div>}

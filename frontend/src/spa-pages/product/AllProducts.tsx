@@ -6,7 +6,7 @@ import { isDemoItem, showDemoNotice } from '../../demo/demoNotice';
 import { hasProductOptions } from '../../utils/productOptions';
 import Seo, { StaticPageSeo } from '../../components/seo/Seo';
 import Breadcrumbs from '../../components/seo/Breadcrumbs';
-import { breadcrumbSchema, itemListSchema } from '../../seo/schema';
+import { pageSchema } from '../../seo/schema';
 import { categoryPageMeta } from '../../seo/config';
 import { useCatalogCategories, useCatalogSubcategories, catalogSubcategoriesQuery } from '../../hooks/useCatalogCategories';
 import { categoryPathFor } from '../../utils/catalogUrls';
@@ -280,11 +280,15 @@ const AllProducts = () => {
         title={pageMeta.title}
         description={pageMeta.description}
         path={pagePath}
-        noindex={!pageMeta.hasProducts}
-        jsonLd={pageMeta.hasProducts ? [
-          breadcrumbSchema(categoryCrumbs),
-          ...(products.length && !loading ? [itemListSchema(products, { name: pageHeading, path: pagePath })] : []),
-        ] : undefined}
+        noindex={!pageMeta.indexable}
+        jsonLd={pageMeta.indexable ? pageSchema({
+          path: pagePath,
+          name: pageHeading,
+          description: pageMeta.description,
+          pageType: 'CollectionPage',
+          breadcrumbs: categoryCrumbs,
+          itemList: products.length && !loading ? { items: products } : undefined,
+        }) : undefined}
       />
     ) : (
       !categorySlug && <StaticPageSeo path="/products" />

@@ -43,6 +43,11 @@ export const adminApi = {
     return response.data;
   },
 
+  getProgrammaticSeoAudit: async () => {
+    const response = await axios.get('/admin/seo/programmatic');
+    return response.data;
+  },
+
   getContentHealth: async ({ refresh = false } = {}) => {
     const response = await axios.get('/admin/content/health', { params: refresh ? { refresh: true } : {} });
     return response.data;

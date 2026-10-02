@@ -13,7 +13,7 @@ import { useCompare } from '../../context/CompareContext';
 import { COMPARISON_MIN_ITEMS, COMPARISON_TYPES, isComparisonType } from '../../config/comparison';
 import { comparisonMeta, normalizeComparisonData } from '../../utils/comparison';
 import { categoryPath } from '../../utils/catalogUrls';
-import { breadcrumbSchema, itemListSchema } from '../../seo/schema';
+import { pageSchema } from '../../seo/schema';
 import { cleanPlaceName } from '../../utils/locationUrls';
 
 const routerLink = (href, children, className) => (
@@ -230,10 +230,13 @@ const ComparisonView = ({ type, segment }) => {
         description={meta.description}
         path={data.canonicalPath}
         noindex={!data.indexable}
-        jsonLd={[
-          breadcrumbSchema(crumbs),
-          itemListSchema(items, { name: meta.heading, path: data.canonicalPath, itemPath: (item) => item.href }),
-        ]}
+        jsonLd={data.indexable ? pageSchema({
+          path: data.canonicalPath,
+          name: meta.heading,
+          description: meta.description,
+          breadcrumbs: crumbs,
+          itemList: { items, itemPath: (item) => item.href },
+        }) : undefined}
       />
       <div className="container-custom space-y-5 py-5 sm:space-y-6 sm:py-8">
         <Breadcrumbs items={crumbs} />

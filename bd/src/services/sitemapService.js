@@ -8,20 +8,20 @@
  * deliberately separate from APP_PUBLIC_URL, which defaults to the apex.
  *
  * Only pages a visitor can actually open are listed: approved, active shops;
- * their publicly visible products; approved, active services; and the product
- * category pages (/products/c/<category>[/<subcategory>]) that currently have
- * at least one of those products, and the location pages
+ * their publicly visible products; approved, active services; the product
+ * category pages (/products/c/<category>[/<subcategory>]) that clear the
+ * indexing rule in utils/seoRules.js (see catalogSeoService), the location pages
  * (/locations/<state>[/<city>[/<category>]]) that meet the indexing rules, and
  * the bounded set of indexable product comparisons (see comparisonService).
  */
 import Shop from '../models/Shop.js';
 import Product from '../models/Product.js';
 import Service from '../models/Service.js';
-import CatalogCategory from '../models/catalog/CatalogCategory.js';
-import CatalogSubcategory from '../models/catalog/CatalogSubcategory.js';
 import productProjectionService from './projections/productProjectionService.js';
 import locationService from './locationService.js';
 import comparisonService from './comparisonService.js';
+import catalogSeoService from './catalogSeoService.js';
+import { onListingsChanged } from '../utils/listingEvents.js';
 import { SHOP_STATUS, SERVICE_STATUS } from '../config/constants.js';
 
 // Read on use, not at import: app.js loads .env only after its imports run.
@@ -50,11 +50,6 @@ const STATIC_PATHS = [
 
 const SECTIONS = ['pages', 'categories', 'locations', 'shops', 'products', 'services', 'comparisons'];
 
-// Mirrors categoryPath() in frontend/src/utils/catalogUrls.js.
-export const categoryPath = (categorySlug, subcategorySlug) =>
-  `/products/c/${encodeURIComponent(categorySlug)}` +
-  (subcategorySlug ? `/${encodeURIComponent(subcategorySlug)}` : '');
-
 const escapeXml = (value) =>
   String(value)
     .replace(/&/g, '&amp;')
@@ -75,6 +70,13 @@ class SitemapService {
   constructor() {
     this.cache = null; // { builtAt, sections: { pages: [...], shops: [...], ... } }
     this.buildPromise = null;
+    // A listing was added, changed or removed: rebuild on the next request
+    // rather than serving removed pages for up to an hour.
+    this.generation = 0;
+    onListingsChanged(() => {
+      this.cache = null;
+      this.generation += 1;
+    });
   }
 
   async collect() {
@@ -104,11 +106,8 @@ class SitemapService {
         .lean(),
     ]);
 
-    const categories = await this.collectCategoryPages({
-      isActive: true,
-      shop: { $in: shopIds },
-      ...visibilityMatch,
-    });
+    // Category pages that clear the indexing rule (see catalogSeoService).
+    const categories = (await catalogSeoService.sitemapEntries()).map((e) => toEntry(e.path, e.updatedAt));
 
     // Location pages that meet the indexing rules in locationService.
     const locations = (await locationService.sitemapEntries()).map((e) => toEntry(e.path, e.updatedAt));
@@ -127,58 +126,17 @@ class SitemapService {
     };
   }
 
-  /**
-   * Category and subcategory pages that hold at least one listed product, with
-   * lastmod taken from the newest of those products.
-   */
-  async collectCategoryPages(productMatch) {
-    const rows = await Product.aggregate([
-      { $match: { ...productMatch, 'meta.catalogCategoryId': { $ne: null } } },
-      {
-        $group: {
-          _id: { category: '$meta.catalogCategoryId', subcategory: '$meta.catalogSubcategoryId' },
-          updatedAt: { $max: '$updatedAt' },
-        },
-      },
-    ]);
-    if (!rows.length) return [];
-
-    const [categories, subcategories] = await Promise.all([
-      CatalogCategory.find({
-        _id: { $in: [...new Set(rows.map((r) => String(r._id.category)))] },
-        isActive: true,
-        parentId: null,
-      }).select('slug sortOrder name').sort({ sortOrder: 1, name: 1 }).lean(),
-      CatalogSubcategory.find({
-        _id: { $in: rows.map((r) => r._id.subcategory).filter(Boolean) },
-        isActive: true,
-      }).select('slug categoryId sortOrder name').sort({ sortOrder: 1, name: 1 }).lean(),
-    ]);
-
-    const latest = (list) => list.reduce((max, r) => (!max || r.updatedAt > max ? r.updatedAt : max), null);
-    const entries = [];
-    for (const category of categories) {
-      if (!category.slug) continue;
-      const own = rows.filter((r) => String(r._id.category) === String(category._id));
-      entries.push(toEntry(categoryPath(category.slug), latest(own)));
-      for (const sub of subcategories) {
-        if (!sub.slug || String(sub.categoryId) !== String(category._id)) continue;
-        const subRows = own.filter((r) => String(r._id.subcategory) === String(sub._id));
-        if (subRows.length) entries.push(toEntry(categoryPath(category.slug, sub.slug), latest(subRows)));
-      }
-    }
-    return entries;
-  }
-
   async getSections() {
     if (this.cache && Date.now() - this.cache.builtAt < CACHE_TTL_MS) {
       return this.cache.sections;
     }
     // One build at a time; concurrent requests share it.
     if (!this.buildPromise) {
+      const generation = this.generation;
       this.buildPromise = this.collect()
         .then((sections) => {
-          this.cache = { builtAt: Date.now(), sections };
+          // Not cached if listings changed while it was being built.
+          if (generation === this.generation) this.cache = { builtAt: Date.now(), sections };
           return sections;
         })
         .finally(() => {

@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import {
   SITE_NAME,
+  SITE_URL,
   DEFAULT_DESCRIPTION,
   DEFAULT_IMAGE,
   STATIC_PAGES,
@@ -10,10 +11,10 @@ import {
   isIndexablePath,
   clampDescription,
 } from '../../seo/config';
+import { serializeJsonLd, staticPageSchema } from '../../seo/schema';
+import { validateSchemaGraph } from '../../seo/schemaValidation.mjs';
 
-// `<` is escaped so user-supplied text (a shop name, say) can never close the
-// script element the JSON-LD lives in.
-const serializeJsonLd = (data) => JSON.stringify(data).replace(/</g, '\\u003c');
+const IS_DEV = process.env.NODE_ENV !== 'production';
 
 const buildTags = ({ title, description, path, image, type = 'website', noindex, jsonLd }, routePath) => {
   const pathname = path || routePath;
@@ -27,7 +28,8 @@ const buildTags = ({ title, description, path, image, type = 'website', noindex,
     title: fullTitle,
     // A noindexed page must not also declare itself canonical.
     canonical: shouldNoindex ? null : url,
-    jsonLd: [].concat(jsonLd || []).filter(Boolean).map(serializeJsonLd),
+    // Structured data only on pages that may be indexed (seo/schema.js).
+    jsonLd: shouldNoindex ? [] : [].concat(jsonLd || []).filter(Boolean),
     meta: [
       ['name', 'description', desc],
       ['name', 'robots', shouldNoindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'],
@@ -81,12 +83,18 @@ const applyTags = (tags) => {
     tags.canonical == null ? null : (el) => el.setAttribute('href', tags.canonical),
   );
 
-  head.querySelectorAll('script[data-seo-jsonld]').forEach((el) => el.remove());
-  for (const json of tags.jsonLd) {
+  // Also the copy the server rendered into the page (<JsonLd>), so there is
+  // only ever one graph.
+  document.querySelectorAll('script[data-seo-jsonld]').forEach((el) => el.remove());
+  for (const data of tags.jsonLd) {
+    if (IS_DEV) {
+      const issues = validateSchemaGraph(data, { siteUrl: SITE_URL, canonical: tags.canonical });
+      if (issues.length) console.warn('[schema]', window.location.pathname, issues);
+    }
     const el = document.createElement('script');
     el.type = 'application/ld+json';
     el.setAttribute('data-seo-jsonld', '');
-    el.textContent = json;
+    el.textContent = serializeJsonLd(data);
     head.appendChild(el);
   }
 };
@@ -111,7 +119,7 @@ const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffec
  * @param {object}  [image]        { url, width, height, alt } — url must be absolute http(s).
  * @param {string}  [type]         og:type, e.g. "website", "product".
  * @param {boolean} [noindex]      Defaults to true for routes outside the public allowlist.
- * @param {object|object[]} [jsonLd] Structured data.
+ * @param {object}  [jsonLd]       The page's structured data: one graph from seo/schema.js pageSchema().
  */
 const Seo = ({ fallback = false, ...props }) => {
   const location = useLocation();
@@ -140,9 +148,12 @@ const Seo = ({ fallback = false, ...props }) => {
   return null;
 };
 
-/** Tags for a page listed in STATIC_PAGES (the same text the server renders). */
+/**
+ * Tags for a page listed in STATIC_PAGES (the same text the server renders),
+ * with the same structured data the server renders for it.
+ */
 export const StaticPageSeo = ({ path, ...rest }) => (
-  <Seo path={path} {...STATIC_PAGES[path]} {...rest} />
+  <Seo path={path} {...STATIC_PAGES[path]} jsonLd={staticPageSchema(path)} {...rest} />
 );
 
 export default Seo;

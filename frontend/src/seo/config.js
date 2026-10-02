@@ -108,7 +108,24 @@ export const categoryPageMeta = (category, subcategory) => {
     : '';
   const description = (!subcategory && category?.description?.trim())
     || `Shop ${name} from local stores on ${SITE_NAME}${listed}. Compare prices, check stock and order from a store near you.`;
-  return { title, description, hasProducts: Number.isFinite(count) && count > 0 };
+  const hasProducts = Number.isFinite(count) && count > 0;
+  // The API decides indexability (bd/src/services/catalogSeoService.js: enough
+  // products, and a subcategory that is not just its parent's list); an older
+  // API without the flag falls back to "has products".
+  const indexable = (subcategory || category)?.indexable ?? hasProducts;
+  return { title, description, hasProducts, indexable };
+};
+
+/**
+ * H1 for a location page. Shared by the app page and the server-rendered view
+ * so both show the same heading.
+ */
+export const locationHeading = (data, labelFor) => {
+  if (!data?.level) return 'Shops & Services by Location';
+  const { counts = {} } = data;
+  if (data.level === 'category') return `${labelFor(data.category.value)} in ${data.city.name}`;
+  if (data.level === 'city') return counts.services ? `Shops, Products & Services in ${data.city.name}` : `Shops & Products in ${data.city.name}`;
+  return `Shops & Products in ${data.state.name}`;
 };
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;

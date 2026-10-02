@@ -3,6 +3,7 @@ import Product from '../../models/Product.js';
 import MasterProduct from '../../models/catalog/MasterProduct.js';
 import productProjectionService from '../../services/projections/productProjectionService.js';
 import shopCatalogService from '../../services/catalog/shopCatalogService.js';
+import catalogSeoService from '../../services/catalogSeoService.js';
 import { buildCatalogProductMatch } from '../../utils/publicProductFilters.js';
 import { escapeRegex, parsePagination } from '../../utils/catalog.js';
 
@@ -37,9 +38,18 @@ const countVisibleProductsBy = async (metaField) => {
   return new Map(rows.map((row) => [String(row._id), row.count]));
 };
 
+// Also whether each one's page may be indexed (catalogSeoService), so the
+// page's robots tag follows the same rule as the sitemap.
 const withProductCounts = async (items, metaField) => {
-  const counts = await countVisibleProductsBy(metaField);
-  return items.map((item) => ({ ...item, productCount: counts.get(String(item._id)) || 0 }));
+  const [counts, indexable] = await Promise.all([
+    countVisibleProductsBy(metaField),
+    catalogSeoService.indexableById(),
+  ]);
+  return items.map((item) => ({
+    ...item,
+    productCount: counts.get(String(item._id)) || 0,
+    indexable: indexable.get(String(item._id)) || false,
+  }));
 };
 
 export const getPublicCatalogCategories = catchAsync(async (req, res) => {

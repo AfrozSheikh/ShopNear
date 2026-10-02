@@ -108,7 +108,8 @@ export default function RootLayout({
         </Script>
         <Providers>{children}</Providers>
         <noscript>
-          <h1>Buyntra — local shops, products and services near you</h1>
+          {/* Not an <h1>: pages rendered on the server carry their own. */}
+          <p><strong>Buyntra — local shops, products and services near you</strong></p>
           <p>Buyntra needs JavaScript to show shops near you. You can still browse:{" "}
             <a href="/shops">Shops</a>, <a href="/products">Products</a>,{" "}
             <a href="/services">Services</a>, <a href="/about">About</a>,{" "}

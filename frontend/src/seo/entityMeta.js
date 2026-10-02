@@ -6,6 +6,8 @@
  * so both always agree. Built only from the listing's own data.
  */
 
+import { categoryPath } from '../utils/catalogUrls';
+
 // Text fields are stored HTML-escaped by the API's input sanitiser; a title is
 // plain text, so turn the common entities back into characters.
 const ENTITIES = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#x27;': "'", '&#39;': "'", '&#x2F;': '/', '&#47;': '/' };
@@ -43,6 +45,50 @@ export const productPageMeta = (product, shop) => {
       || `Buy ${name}${brand ? ` by ${brand}` : ''}${shopName ? ` from ${shopName}` : ''}${city ? `, ${city}` : ''} on Buyntra.`,
   };
 };
+
+/**
+ * Home › Products › Category › Subcategory › Product, as the product page shows
+ * it. A category level links to its page only once that page is known (the
+ * catalogue entry with its slug); otherwise `path` is null and the level is
+ * plain text — and left out of the structured-data trail.
+ *
+ * @param {object} product
+ * @param {object|null} category     catalogue category matching product.meta.catalogCategoryId
+ * @param {object|null} subcategory  catalogue subcategory matching product.meta.catalogSubcategoryId
+ */
+export const productBreadcrumbs = (product, category, subcategory) => {
+  const categoryCrumb = product.meta?.catalogCategoryName
+    ? { name: product.meta.catalogCategoryName, path: category?.slug ? categoryPath(category.slug) : null }
+    : null;
+  const subcategoryCrumb = categoryCrumb && product.meta?.catalogSubcategoryName
+    ? {
+      name: product.meta.catalogSubcategoryName,
+      path: category?.slug && subcategory?.slug ? categoryPath(category.slug, subcategory.slug) : null,
+    }
+    : null;
+  return [
+    { name: 'Home', path: '/' },
+    { name: 'Products', path: '/products' },
+    categoryCrumb,
+    subcategoryCrumb,
+    { name: plainText(product.name), path: `/products/${product._id}` },
+  ].filter(Boolean);
+};
+
+export const shopBreadcrumbs = (shop) => [
+  { name: 'Home', path: '/' },
+  { name: 'Shops', path: '/shops' },
+  { name: plainText(shop.name), path: `/shops/${shop._id}` },
+];
+
+export const serviceBreadcrumbs = (service) => [
+  { name: 'Home', path: '/' },
+  { name: 'Services', path: '/services' },
+  { name: plainText(service.name), path: `/services/${service._id}` },
+];
+
+export const servicePrice = (service) =>
+  (service.discountPrice && service.discountPrice < service.basePrice ? service.discountPrice : service.basePrice);
 
 export const servicePageMeta = (service, shop) => {
   const name = plainText(service.name);

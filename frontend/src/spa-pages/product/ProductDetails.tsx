@@ -26,9 +26,8 @@ import Seo from '../../components/seo/Seo';
 import Breadcrumbs from '../../components/seo/Breadcrumbs';
 import LocationLink from '../../components/location/LocationLink';
 import { useCatalogCategories, useCatalogSubcategories } from '../../hooks/useCatalogCategories';
-import { categoryPathFor } from '../../utils/catalogUrls';
-import { breadcrumbSchema, productSchema, ogImage } from '../../seo/schema';
-import { isPublicProduct as isPublicProductListing, productPageMeta } from '../../seo/entityMeta';
+import { ogImage, productBrand, productPageSchema } from '../../seo/schema';
+import { isPublicProduct as isPublicProductListing, productBreadcrumbs, productPageMeta } from '../../seo/entityMeta';
 import { shopsApi } from '../../api/shops';
 import { useCustomerAction } from '../../hooks/useCustomerAction';
 import { useCart } from '../../context/CartContext';
@@ -226,24 +225,11 @@ const ProductDetails = () => {
   // Home › Products › Category › Subcategory › Product. The category levels
   // link to their own pages (/products/c/…) once the catalogue list has loaded;
   // until then they show as plain text, and the structured-data trail only
-  // includes levels that have a page.
-  const categoryCrumb = product.meta?.catalogCategoryName
-    ? { name: product.meta.catalogCategoryName, path: categoryPathFor(productCategory) }
-    : null;
-  const subcategoryCrumb = categoryCrumb && product.meta?.catalogSubcategoryName
-    ? {
-      name: product.meta.catalogSubcategoryName,
-      path: productCategory && productSubcategory ? categoryPathFor(productCategory, productSubcategory) : null,
-    }
-    : null;
-  const breadcrumbs = [
-    { name: 'Home', path: '/' },
-    { name: 'Products', path: '/products' },
-    categoryCrumb,
-    subcategoryCrumb,
-    { name: product.name, path: `/products/${product._id}` },
-  ].filter(Boolean);
-  const schemaCrumbs = breadcrumbs.filter((crumb) => crumb.path);
+  // includes levels that have a page (seo/entityMeta.js, shared with the server).
+  const breadcrumbs = productBreadcrumbs(product, productCategory, productSubcategory);
+  const brand = productBrand(product);
+  // Shown in the details grid unless a catalogue specification already says it.
+  const showBrandRow = Boolean(brand) && !specifications.some((spec) => spec.key.toLowerCase() === 'brand' || spec.label.toLowerCase() === 'brand');
   const moreLikeThisLabel = product.meta?.catalogCategoryName
     ? `More ${product.meta.catalogCategoryName}`
     : 'All products';
@@ -256,10 +242,7 @@ const ProductDetails = () => {
       type="product"
       image={ogImage(product, product.name)}
       noindex={!isPublicProduct}
-      jsonLd={isPublicProduct ? [
-        productSchema(product, shop),
-        breadcrumbSchema(schemaCrumbs),
-      ] : undefined}
+      jsonLd={isPublicProduct ? productPageSchema(product, shop, productCategory, productSubcategory) : undefined}
     />
     <DemoNoticeBanner item={product} />
     {/* ═══════════════════════════════════════════════════════════
@@ -468,10 +451,20 @@ const ProductDetails = () => {
       )}
 
       {/* Specifications */}
-      {(specifications.length > 0 || specificationName) && (
+      {(specifications.length > 0 || specificationName || showBrandRow || product.sku) && (
         <div className="px-4 mt-5">
           <h3 className="text-sm font-extrabold text-secondary-900 mb-2">Specifications</h3>
           <dl className="overflow-hidden rounded-2xl border border-secondary-100">
+            {[showBrandRow && ['Brand', brand], product.sku && ['SKU', product.sku]].filter(Boolean).map(([label, value]) => (
+              <div key={label} className="flex items-start gap-3 border-b border-secondary-100 bg-white px-3 py-2.5">
+                <dt className="w-2/5 shrink-0 break-words text-[11px] font-bold uppercase tracking-wide text-secondary-500">
+                  {label}
+                </dt>
+                <dd className="min-w-0 flex-1 break-words text-xs font-semibold text-secondary-900">
+                  {value}
+                </dd>
+              </div>
+            ))}
             {specificationName && (
               <div className="flex items-start gap-3 bg-secondary-50 px-3 py-2.5">
                 <dt className="w-2/5 shrink-0 break-words text-[11px] font-bold uppercase tracking-wide text-secondary-500">
@@ -719,8 +712,14 @@ const ProductDetails = () => {
             )}
 
             {/* Product details grid */}
-            {(product.quantity || product.sku || product.hsnCode || specifications.length > 0) && (
+            {(product.quantity || product.sku || product.hsnCode || showBrandRow || specifications.length > 0) && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {showBrandRow && (
+                  <div className="bg-secondary-50 rounded-xl p-3">
+                    <p className="text-xs text-secondary-400 font-medium">Brand</p>
+                    <p className="text-sm font-semibold text-secondary-900 mt-0.5">{brand}</p>
+                  </div>
+                )}
                 {product.quantity && (
                   <div className="bg-secondary-50 rounded-xl p-3">
                     <p className="text-xs text-secondary-400 font-medium">Unit Size</p>

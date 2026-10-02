@@ -10,8 +10,8 @@ import Seo from '../../components/seo/Seo';
 import Breadcrumbs from '../../components/seo/Breadcrumbs';
 import RelatedShops from '../../components/shop/RelatedShops';
 import LocationLink from '../../components/location/LocationLink';
-import { breadcrumbSchema, localBusinessSchema, ogImage } from '../../seo/schema';
-import { isPublicShop as isPublicShopListing, shopPageMeta } from '../../seo/entityMeta';
+import { ogImage, shopPageSchema } from '../../seo/schema';
+import { isPublicShop as isPublicShopListing, shopBreadcrumbs, shopPageMeta } from '../../seo/entityMeta';
 import { motion, AnimatePresence } from 'framer-motion';
 import ShopBusinessCardModal from '../../components/shop/ShopBusinessCardModal';
 import {
@@ -270,11 +270,7 @@ const ShopDetails = () => {
   const categoryLabel = BUSINESS_CATEGORIES.find(c => c.value === shop.businessCategory)?.label || shop.businessCategory;
   // Shops of this category are listed by the search page; that link is shown in
   // the visible trail only, the structured-data trail keeps to canonical URLs.
-  const schemaCrumbs = [
-    { name: 'Home', path: '/' },
-    { name: 'Shops', path: '/shops' },
-    { name: shop.name, path: `/shops/${shop._id}` },
-  ];
+  const schemaCrumbs = shopBreadcrumbs(shop);
   const breadcrumbs = shop.businessCategory && categoryLabel
     ? [
       ...schemaCrumbs.slice(0, 2),
@@ -292,10 +288,7 @@ const ShopDetails = () => {
         path={`/shops/${shop._id}`}
         image={ogImage(shop, shop.name)}
         noindex={!isPublicShop}
-        jsonLd={isPublicShop ? [
-          localBusinessSchema(shop),
-          breadcrumbSchema(schemaCrumbs),
-        ] : undefined}
+        jsonLd={isPublicShop ? shopPageSchema(shop, categoryLabel) : undefined}
       />
       <DemoNoticeBanner item={shop} />
 

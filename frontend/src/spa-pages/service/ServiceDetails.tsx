@@ -22,8 +22,8 @@ import { servicesApi } from '../../api/services';
 import Seo from '../../components/seo/Seo';
 import Breadcrumbs from '../../components/seo/Breadcrumbs';
 import LocationLink from '../../components/location/LocationLink';
-import { breadcrumbSchema, serviceSchema, ogImage } from '../../seo/schema';
-import { isPublicService as isPublicServiceListing, servicePageMeta } from '../../seo/entityMeta';
+import { ogImage, servicePageSchema } from '../../seo/schema';
+import { isPublicService as isPublicServiceListing, serviceBreadcrumbs, servicePageMeta } from '../../seo/entityMeta';
 import { useCustomerAction } from '../../hooks/useCustomerAction';
 import { useLocation } from '../../context/LocationContext';
 import { calculateDistance } from '../../utils/helpers';
@@ -156,7 +156,6 @@ const ServiceDetails = () => {
   // Contact — service's own fields take priority, then shop, then owner
   const contactNumber = service.contactNumber || shop?.contactNumber || owner?.contactNumber || owner?.phone || null;
   const contactEmail  = service.email || shop?.email || owner?.email || null;
-  const contactName   = shop?.name || owner?.fullName || 'Provider';
 
   // Location — service's own location takes priority over shop's
   const geoLocation = service.location?.coordinates?.length === 2
@@ -173,11 +172,7 @@ const ServiceDetails = () => {
   const serviceCategoryValue = service.categoryDetails?.slug || service.category;
   const serviceCategoryLabel = service.categoryDetails?.name
     || (service.category ? String(service.category).replace(/[_-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) : null);
-  const schemaCrumbs = [
-    { name: 'Home', path: '/' },
-    { name: 'Services', path: '/services' },
-    { name: service.name, path: `/services/${service._id}` },
-  ];
+  const schemaCrumbs = serviceBreadcrumbs(service);
   const breadcrumbs = serviceCategoryValue && serviceCategoryLabel
     ? [
       ...schemaCrumbs.slice(0, 2),
@@ -193,10 +188,7 @@ const ServiceDetails = () => {
         path={`/services/${service._id}`}
         image={ogImage(service, service.name)}
         noindex={!isPublicService}
-        jsonLd={isPublicService ? [
-          serviceSchema(service, { price: effectivePrice, providerName: contactName !== 'Provider' ? contactName : null }),
-          breadcrumbSchema(schemaCrumbs),
-        ] : undefined}
+        jsonLd={isPublicService ? servicePageSchema(service, shop) : undefined}
       />
       <DemoNoticeBanner item={service} />
       <div className="container-custom py-8">

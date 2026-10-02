@@ -145,6 +145,8 @@ const productSchema = new mongoose.Schema(
 productSchema.index({ name: 'text', description: 'text', tags: 'text' });
 productSchema.index({ shop: 1, category: 1 });
 productSchema.index({ shop: 1, isActive: 1 });
+// Category pages, their counts and the sitemap filter on the catalogue ids.
+productSchema.index({ 'meta.catalogCategoryId': 1, 'meta.catalogSubcategoryId': 1, isActive: 1 });
 productSchema.index({ price: 1 });
 productSchema.index({ createdAt: -1 });
 

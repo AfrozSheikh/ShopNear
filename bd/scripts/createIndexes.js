@@ -62,6 +62,7 @@ async function createIndexes() {
     await Product.collection.createIndex({ name: 'text', description: 'text', tags: 'text' });
     await Product.collection.createIndex({ shop: 1, category: 1 });
     await Product.collection.createIndex({ shop: 1, isActive: 1 });
+    await Product.collection.createIndex({ 'meta.catalogCategoryId': 1, 'meta.catalogSubcategoryId': 1, isActive: 1 });
     await Product.collection.createIndex({ price: 1 });
     await Product.collection.createIndex({ createdAt: -1 });
     console.log('✓ Product indexes created');

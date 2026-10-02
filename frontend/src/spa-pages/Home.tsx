@@ -33,7 +33,7 @@ import ServiceCard from '../components/product/ServiceCard';
 import { Skeleton, CardRowSkeleton } from '../components/ui/Skeleton';
 import Seo from '../components/seo/Seo';
 import { STATIC_PAGES } from '../seo/config';
-import { organizationSchema, websiteSchema } from '../seo/schema';
+import { staticPageSchema } from '../seo/schema';
 import { imageSrcSet, sizedImageUrl } from '../utils/imageUrl';
 import SmartImage from '../components/ui/SmartImage';
 import { takeEarlyHomeShops } from '../utils/earlyData';
@@ -453,7 +453,7 @@ export default function Home() {
       <Seo
         title={STATIC_PAGES['/'].title}
         description={STATIC_PAGES['/'].description}
-        jsonLd={[organizationSchema(), websiteSchema()]}
+        jsonLd={staticPageSchema('/')}
       />
       {/* ─── HOME PAGE MAIN SECTIONS (Layout already provides <main>) ── */}
       <div className="container-custom mt-6 space-y-5 sm:space-y-8">

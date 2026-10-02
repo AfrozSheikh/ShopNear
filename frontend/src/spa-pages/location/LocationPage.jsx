@@ -7,8 +7,8 @@ import Breadcrumbs from '../../components/seo/Breadcrumbs';
 import ShopCard from '../../components/shop/ShopCard';
 import ProductCard from '../../components/product/ProductCard';
 import ServiceCard from '../../components/product/ServiceCard';
-import { breadcrumbSchema, itemListSchema } from '../../seo/schema';
-import { locationPageMeta } from '../../seo/config';
+import { pageSchema } from '../../seo/schema';
+import { locationHeading, locationPageMeta } from '../../seo/config';
 import { locationsApi } from '../../api/locations';
 import { businessCategoryLabel } from '../../utils/locationUrls';
 import { useLocation } from '../../context/LocationContext';
@@ -104,11 +104,7 @@ const LocationPage = () => {
   const categoryLabel = category ? businessCategoryLabel(category.value) : null;
   const canonicalPath = category?.path || city?.path || state.path;
   const meta = locationPageMeta(page, businessCategoryLabel);
-  const heading = level === 'category'
-    ? `${categoryLabel} in ${city.name}`
-    : level === 'city'
-      ? (counts.services ? `Shops, Products & Services in ${city.name}` : `Shops & Products in ${city.name}`)
-      : `Shops & Products in ${state.name}`;
+  const heading = locationHeading(page, businessCategoryLabel);
   const placeName = city?.name || state.name;
 
   const crumbs = [
@@ -142,10 +138,14 @@ const LocationPage = () => {
         description={meta.description}
         path={canonicalPath}
         noindex={!page.indexable}
-        jsonLd={page.indexable ? [
-          breadcrumbSchema(crumbs),
-          itemListSchema(shops, { name: heading, path: canonicalPath, itemPath: (s) => `/shops/${s._id}` }),
-        ] : undefined}
+        jsonLd={page.indexable ? pageSchema({
+          path: canonicalPath,
+          name: heading,
+          description: meta.description,
+          pageType: 'CollectionPage',
+          breadcrumbs: crumbs,
+          itemList: { items: shops, itemPath: (s) => `/shops/${s._id}` },
+        }) : undefined}
       />
       <div className="min-h-screen bg-secondary-50">
         <div className="bg-white border-b border-secondary-100">

@@ -15,6 +15,7 @@
     "seed": "node scripts/seedData.js",
     "remove-demo-data": "node scripts/removeDemoData.js",
     "create-indexes": "node scripts/createIndexes.js",
+    "seo:audit": "node scripts/seoAudit.js",
     "test-notification": "node scripts/sendTestNotification.js",
     "test-email": "node scripts/testEmail.js",
     "preview-emails": "node scripts/previewEmails.js",

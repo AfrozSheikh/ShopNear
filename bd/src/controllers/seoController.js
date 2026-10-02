@@ -1,6 +1,7 @@
 import catchAsync from '../utils/catchAsync.js';
 import AppError from '../utils/AppError.js';
 import sitemapService from '../services/sitemapService.js';
+import pseoService from '../services/pseoService.js';
 
 const sendXml = (res, xml) => {
   res.set({
@@ -22,4 +23,9 @@ export const getSitemapFile = catchAsync(async (req, res, next) => {
   const xml = await sitemapService.renderFile(req.params.file);
   if (!xml) return next(new AppError('Sitemap not found', 404));
   sendXml(res, xml);
+});
+
+/** GET /api/v1/admin/seo/programmatic — admin only. The programmatic-SEO audit. */
+export const getProgrammaticSeoAudit = catchAsync(async (req, res) => {
+  res.status(200).json({ status: 'success', data: await pseoService.getAudit() });
 });
