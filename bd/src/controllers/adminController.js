@@ -10,6 +10,7 @@ import Payment from '../models/Payment.js';
 import AuditLog from '../models/AuditLog.js';
 import AuditService from '../services/auditService.js';
 import shopService from '../services/shopService.js';
+import contentHealthService from '../services/contentHealthService.js';
 import serviceService from '../services/serviceService.js';
 import AppError from '../utils/AppError.js';
 import { ORDER_STATUS, SHOP_STATUS, SERVICE_STATUS, APPOINTMENT_STATUS } from '../config/constants.js';
@@ -1112,4 +1113,14 @@ export const getAppointmentByIdAdmin = catchAsync(async (req, res, next) => {
     status: 'success',
     data: { appointment },
   });
+});
+
+/**
+ * GET /api/v1/admin/content/health — listings with missing, thin, duplicated
+ * or long-unedited content (read-only; cached for a few minutes, ?refresh=true
+ * rebuilds it).
+ */
+export const getContentHealth = catchAsync(async (req, res) => {
+  const report = await contentHealthService.getReport({ refresh: req.query.refresh === 'true' });
+  res.status(200).json({ status: 'success', data: report });
 });

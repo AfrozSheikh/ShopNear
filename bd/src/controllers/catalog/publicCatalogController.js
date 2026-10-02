@@ -24,8 +24,29 @@ const buildVisibleCatalogMatch = async (query = {}) => {
   return match;
 };
 
+// Visible-product counts per catalog category (or subcategory), so storefront
+// category links can leave out the ones a customer would find empty. One
+// aggregation for the whole list, using the same visibility rules as the
+// product listing.
+const countVisibleProductsBy = async (metaField) => {
+  const match = await buildVisibleCatalogMatch();
+  const rows = await Product.aggregate([
+    { $match: { ...match, [`meta.${metaField}`]: { $ne: null } } },
+    { $group: { _id: `$meta.${metaField}`, count: { $sum: 1 } } },
+  ]);
+  return new Map(rows.map((row) => [String(row._id), row.count]));
+};
+
+const withProductCounts = async (items, metaField) => {
+  const counts = await countVisibleProductsBy(metaField);
+  return items.map((item) => ({ ...item, productCount: counts.get(String(item._id)) || 0 }));
+};
+
 export const getPublicCatalogCategories = catchAsync(async (req, res) => {
-  const categories = await shopCatalogService.getCategories(req.query);
+  let categories = await shopCatalogService.getCategories(req.query);
+  if (String(req.query.withProductCounts) === 'true') {
+    categories = await withProductCounts(categories, 'catalogCategoryId');
+  }
   res.status(200).json({
     status: 'success',
     data: { categories },
@@ -33,7 +54,10 @@ export const getPublicCatalogCategories = catchAsync(async (req, res) => {
 });
 
 export const getPublicCatalogSubcategories = catchAsync(async (req, res) => {
-  const subcategories = await shopCatalogService.getSubcategories(req.query);
+  let subcategories = await shopCatalogService.getSubcategories(req.query);
+  if (String(req.query.withProductCounts) === 'true') {
+    subcategories = await withProductCounts(subcategories, 'catalogSubcategoryId');
+  }
   res.status(200).json({
     status: 'success',
     data: { subcategories },

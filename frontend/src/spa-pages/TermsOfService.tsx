@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { StaticPageSeo } from '../components/seo/Seo';
 import RelatedPages from '../components/seo/RelatedPages';
+import LastUpdated from '../components/content/LastUpdated';
 import { ScaleIcon } from '@heroicons/react/24/outline';
 import { FaHandshake, FaMoneyBill, FaArrowsRotate } from 'react-icons/fa6';
 
@@ -57,7 +58,7 @@ const TermsOfService = () => {
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
             <div className="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-white/10 border border-white/10 text-sm text-white/70 mb-4">
               <ScaleIcon className="h-4 w-4" />
-              <span>Last updated: March 2025</span>
+              <span><LastUpdated path="/terms" /></span>
             </div>
             <h1 className="text-4xl md:text-5xl font-extrabold mb-3">Terms of Service</h1>
             <p className="text-white/60 max-w-xl mx-auto">Plain language terms for using the Buyntra platform — for customers and shop owners.</p>

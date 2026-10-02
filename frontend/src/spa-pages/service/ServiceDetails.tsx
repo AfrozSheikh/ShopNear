@@ -21,6 +21,7 @@ import { StarIcon as StarIconSolid, HeartIcon as HeartSolid } from '@heroicons/r
 import { servicesApi } from '../../api/services';
 import Seo from '../../components/seo/Seo';
 import Breadcrumbs from '../../components/seo/Breadcrumbs';
+import LocationLink from '../../components/location/LocationLink';
 import { breadcrumbSchema, serviceSchema, ogImage } from '../../seo/schema';
 import { useCustomerAction } from '../../hooks/useCustomerAction';
 import { useLocation } from '../../context/LocationContext';
@@ -267,7 +268,7 @@ const ServiceDetails = () => {
 
             {/* Provider info card (desktop) */}
             <div className="hidden lg:block mt-6">
-              <ProviderCard shop={shop} owner={owner} distance={distance} contactNumber={contactNumber} contactEmail={contactEmail} displayAddress={displayAddress} geoLocation={geoLocation} onWhatsApp={handleWhatsApp} />
+              <ProviderCard shop={shop} owner={owner} distance={distance} contactNumber={contactNumber} contactEmail={contactEmail} displayAddress={displayAddress} isPublic={isPublicService} geoLocation={geoLocation} onWhatsApp={handleWhatsApp} />
             </div>
           </div>
 
@@ -419,7 +420,7 @@ const ServiceDetails = () => {
 
             {/* Provider card (mobile) */}
             <div className="lg:hidden">
-              <ProviderCard shop={shop} owner={owner} distance={distance} contactNumber={contactNumber} contactEmail={contactEmail} displayAddress={displayAddress} geoLocation={geoLocation} onWhatsApp={handleWhatsApp} />
+              <ProviderCard shop={shop} owner={owner} distance={distance} contactNumber={contactNumber} contactEmail={contactEmail} displayAddress={displayAddress} isPublic={isPublicService} geoLocation={geoLocation} onWhatsApp={handleWhatsApp} />
             </div>
           </motion.div>
         </div>
@@ -470,7 +471,7 @@ const ServiceDetails = () => {
 };
 
 // ── Provider card — shows shop OR standalone provider info ────────────────────
-const ProviderCard = ({ shop, owner, distance, contactNumber, contactEmail, displayAddress, geoLocation, onWhatsApp }) => {
+const ProviderCard = ({ shop, owner, distance, contactNumber, contactEmail, displayAddress, geoLocation, onWhatsApp, isPublic }) => {
   if (!shop && !owner) return null;
 
   return (
@@ -540,6 +541,9 @@ const ProviderCard = ({ shop, owner, distance, contactNumber, contactEmail, disp
               {[displayAddress.street, displayAddress.city, displayAddress.state, displayAddress.pincode].filter(Boolean).join(', ')}
             </span>
           </div>
+        )}
+        {isPublic && displayAddress && (
+          <LocationLink address={displayAddress} label={`More in ${displayAddress.city}`} />
         )}
         {geoLocation && !shop && (
           <a

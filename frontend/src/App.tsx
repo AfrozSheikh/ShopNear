@@ -92,6 +92,10 @@ const ServiceDetails = lazy(() => import('./spa-pages/service/ServiceDetails'));
 const AllServices = lazy(() => import('./spa-pages/service/AllServices'));
 const AllShops = lazy(() => import('./spa-pages/shop/AllShops'));
 
+// Location pages
+const LocationsIndex = lazy(() => import('./spa-pages/location/LocationsIndex'));
+const LocationPage = lazy(() => import('./spa-pages/location/LocationPage'));
+
 // Product Public Pages
 const AllProducts = lazy(() => import('./spa-pages/product/AllProducts'));
 
@@ -113,6 +117,7 @@ const ShopsVerification = lazy(() => import('./spa-pages/admin/ShopsVerification
 const ServicesVerification = lazy(() => import('./spa-pages/admin/ServicesVerification'));
 const AuditLogs = lazy(() => import('./spa-pages/admin/AuditLogs'));
 const SystemHealth = lazy(() => import('./spa-pages/admin/SystemHealth'));
+const ContentHealth = lazy(() => import('./spa-pages/admin/ContentHealth'));
 const AdminReports = lazy(() => import('./spa-pages/admin/Reports'));
 const CatalogControlCenter = lazy(() => import('./spa-pages/admin/catalog/CatalogControlCenter'));
 const CategoriesManagement = lazy(() => import('./spa-pages/admin/CategoriesManagement'));
@@ -326,6 +331,11 @@ function App() {
               <AuditLogs />
             </ProtectedRoute>
           } />
+          <Route path="content-health" element={
+            <ProtectedRoute requiredRole="admin">
+              <ContentHealth />
+            </ProtectedRoute>
+          } />
           <Route path="system-health" element={
             <ProtectedRoute requiredRole="admin">
               <SystemHealth />
@@ -382,8 +392,17 @@ function App() {
           <Route path="/shops" element={<AllShops />} />
           <Route path="/shops/:id" element={<ShopDetails />} />
           <Route path="/products" element={<AllProducts />} />
+          {/* Product category pages: /products/c/<category>[/<subcategory>] */}
+          <Route path="/products/c" element={<Navigate to="/products" replace />} />
+          <Route path="/products/c/:categorySlug" element={<AllProducts />} />
+          <Route path="/products/c/:categorySlug/:subcategorySlug" element={<AllProducts />} />
           <Route path="/products/:id" element={<ProductDetails />} />
           <Route path="/services" element={<AllServices />} />
+          {/* Location pages: /locations[/<state>[/<city>[/<business-category>]]] */}
+          <Route path="/locations" element={<LocationsIndex />} />
+          <Route path="/locations/:stateSlug" element={<LocationPage />} />
+          <Route path="/locations/:stateSlug/:citySlug" element={<LocationPage />} />
+          <Route path="/locations/:stateSlug/:citySlug/:categorySlug" element={<LocationPage />} />
           <Route path="/services/:id" element={<ServiceDetails />} />
 
           {/* Auth Routes */}

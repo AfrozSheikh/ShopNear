@@ -1,9 +1,15 @@
 // @ts-nocheck
 import React, { useState, useEffect, useCallback } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { isDemoItem, showDemoNotice } from '../../demo/demoNotice';
 import { hasProductOptions } from '../../utils/productOptions';
-import { StaticPageSeo } from '../../components/seo/Seo';
+import Seo, { StaticPageSeo } from '../../components/seo/Seo';
+import Breadcrumbs from '../../components/seo/Breadcrumbs';
+import { breadcrumbSchema, itemListSchema } from '../../seo/schema';
+import { categoryPageMeta } from '../../seo/config';
+import { useCatalogCategories, useCatalogSubcategories, catalogSubcategoriesQuery } from '../../hooks/useCatalogCategories';
+import { categoryPathFor } from '../../utils/catalogUrls';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   MagnifyingGlassIcon,
@@ -17,6 +23,7 @@ import {
 import { FaBagShopping } from 'react-icons/fa6';
 import { productsApi } from '../../api/products';
 import PublicCatalogFilters from '../../components/catalog/PublicCatalogFilters';
+import CatalogCategoryLinks from '../../components/catalog/CatalogCategoryLinks';
 import RadiusSelector from '../../components/RadiusSelector';
 import ProductCard from '../../components/product/ProductCard';
 import { useCart } from '../../context/CartContext';
@@ -47,7 +54,30 @@ const SORT_OPTIONS = [
 
 const AllProducts = () => {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
+
+  // Category pages live at /products/c/<category>[/<subcategory>]. The slugs
+  // resolve to catalogue ids through the shared (cached) category list.
+  const { categorySlug = '', subcategorySlug = '' } = useParams();
+  const { data: catalogCategories = [], isSuccess: categoriesLoaded } = useCatalogCategories();
+  const routeCategory = categorySlug ? catalogCategories.find((c) => c.slug === categorySlug) || null : null;
+  const { data: routeSubcategories = [], isSuccess: subcategoriesLoaded } = useCatalogSubcategories(
+    subcategorySlug ? routeCategory?._id : undefined
+  );
+  const routeSubcategory = subcategorySlug
+    ? routeSubcategories.find((s) => s.slug === subcategorySlug) || null
+    : null;
+  const routeNotFound = Boolean(categorySlug) && categoriesLoaded && (
+    !routeCategory || (Boolean(subcategorySlug) && subcategoriesLoaded && !routeSubcategory)
+  );
+  const routeResolved = !categorySlug || (Boolean(routeCategory) && (!subcategorySlug || Boolean(routeSubcategory)));
+
+  // Older links used ?categoryId=…&subcategoryId=…; those now move once to the
+  // category's own URL.
+  const legacyCategoryId = categorySlug ? '' : searchParams.get('categoryId') || '';
+  const legacySubcategoryId = categorySlug ? '' : searchParams.get('subcategoryId') || '';
+  const legacyPending = Boolean(legacyCategoryId) && !categoriesLoaded;
   const { addToCart } = useCart();
   const { requireCustomer } = useCustomerAction();
   const { location, getCurrentLocation } = useLocation();
@@ -65,12 +95,28 @@ const AllProducts = () => {
   const [searchInput, setSearchInput] = useState(searchParams.get('q') || '');
   const [catalogFilters, setCatalogFilters] = useState(() => {
     return {
-      categoryId: searchParams.get('categoryId') || '',
-      subcategoryId: searchParams.get('subcategoryId') || '',
+      categoryId: '',
+      subcategoryId: '',
       masterProductId: searchParams.get('masterProductId') || '',
       productVariantId: searchParams.get('productVariantId') || '',
     };
   });
+  const urlCategoryId = categorySlug ? routeCategory?._id || '' : legacyCategoryId;
+  const urlSubcategoryId = categorySlug ? routeSubcategory?._id || '' : legacySubcategoryId;
+  // Category links change the URL on this same page; follow them into the
+  // catalogue filters (adjusting state during render when the URL changes).
+  const urlCatalogKey = `${urlCategoryId}|${urlSubcategoryId}`;
+  const [syncedCatalogKey, setSyncedCatalogKey] = useState('|');
+  if (urlCatalogKey !== syncedCatalogKey) {
+    setSyncedCatalogKey(urlCatalogKey);
+    setCatalogFilters((prev) => ({
+      ...prev,
+      categoryId: urlCategoryId,
+      subcategoryId: urlSubcategoryId,
+      masterProductId: '',
+      productVariantId: '',
+    }));
+  }
   const [inStock, setInStock] = useState(false);
   const [priceRange, setPriceRange] = useState({ min: '', max: '' });
   const [sort, setSort] = useState('createdAt:-1');
@@ -118,9 +164,57 @@ const AllProducts = () => {
     }
   }, [buildParams]);
 
+  const catalogPending = !routeResolved || legacyPending || urlCatalogKey !== syncedCatalogKey;
   useEffect(() => {
+    if (catalogPending) return;
     fetchProducts(1, false);
-  }, [search, catalogFilters, inStock, priceRange, sort, location, searchRadius]);
+  }, [search, catalogFilters, inStock, priceRange, sort, location, searchRadius, catalogPending]);
+
+  useEffect(() => {
+    if (routeNotFound) navigate('/404', { replace: true });
+  }, [routeNotFound, navigate]);
+
+  // ?categoryId=… → /products/c/<slug>[/<sub>], keeping any other parameters.
+  useEffect(() => {
+    if (!legacyCategoryId || !categoriesLoaded) return undefined;
+    const category = catalogCategories.find((c) => c._id === legacyCategoryId);
+    if (!category?.slug) return undefined;
+    let cancelled = false;
+    (async () => {
+      let subcategory = null;
+      if (legacySubcategoryId) {
+        const res = await queryClient.fetchQuery(catalogSubcategoriesQuery(category._id)).catch(() => null);
+        subcategory = (res?.data?.subcategories || []).find((sub) => sub._id === legacySubcategoryId) || null;
+      }
+      if (cancelled) return;
+      const rest = new URLSearchParams(searchParams);
+      rest.delete('categoryId');
+      rest.delete('subcategoryId');
+      const query = rest.toString();
+      navigate(`${categoryPathFor(category, subcategory)}${query ? `?${query}` : ''}`, { replace: true });
+    })();
+    return () => { cancelled = true; };
+  }, [legacyCategoryId, legacySubcategoryId, categoriesLoaded, catalogCategories, queryClient, searchParams, navigate]);
+
+  // Picking a category in the filter panel opens that category's page, so the
+  // URL and the listing never disagree. Other filter changes stay in place.
+  const handleCatalogFiltersChange = async (next) => {
+    if (next.categoryId === catalogFilters.categoryId && next.subcategoryId === catalogFilters.subcategoryId) {
+      setCatalogFilters(next);
+      return;
+    }
+    const category = catalogCategories.find((c) => c._id === next.categoryId);
+    if (next.categoryId && !category?.slug) {
+      setCatalogFilters(next);
+      return;
+    }
+    let subcategory = null;
+    if (category && next.subcategoryId) {
+      const res = await queryClient.fetchQuery(catalogSubcategoriesQuery(category._id)).catch(() => null);
+      subcategory = (res?.data?.subcategories || []).find((sub) => sub._id === next.subcategoryId) || null;
+    }
+    navigate(category ? categoryPathFor(category, subcategory) : '/products');
+  };
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -140,6 +234,8 @@ const AllProducts = () => {
   };
 
   const clearFilters = () => {
+    if (categorySlug) navigate('/products');
+    else setSearchParams({}, { replace: true });
     setSearch('');
     setSearchInput('');
     setCatalogFilters({
@@ -154,15 +250,42 @@ const AllProducts = () => {
   };
 
   const hasCatalogFilters =
-    catalogFilters.categoryId ||
-    catalogFilters.subcategoryId ||
+    (!categorySlug && (catalogFilters.categoryId || catalogFilters.subcategoryId)) ||
     catalogFilters.masterProductId ||
     catalogFilters.productVariantId;
   const hasActiveFilters = search || hasCatalogFilters || inStock || priceRange.min || priceRange.max;
 
+  // Category page identity: heading, description, trail and head tags.
+  const pageCategory = routeCategory;
+  const pageSubcategory = routeSubcategory;
+  const pagePath = categoryPathFor(pageCategory, pageSubcategory);
+  const pageMeta = pageCategory ? categoryPageMeta(pageCategory, pageSubcategory) : null;
+  const pageHeading = pageSubcategory?.name || pageCategory?.name || 'All Products';
+  const categoryCrumbs = pageCategory
+    ? [
+      { name: 'Home', path: '/' },
+      { name: 'Products', path: '/products' },
+      { name: pageCategory.name, path: categoryPathFor(pageCategory) },
+      ...(pageSubcategory ? [{ name: pageSubcategory.name, path: pagePath }] : []),
+    ]
+    : null;
+
   return (
     <>
-    <StaticPageSeo path="/products" />
+    {pageCategory ? (
+      <Seo
+        title={pageMeta.title}
+        description={pageMeta.description}
+        path={pagePath}
+        noindex={!pageMeta.hasProducts}
+        jsonLd={pageMeta.hasProducts ? [
+          breadcrumbSchema(categoryCrumbs),
+          ...(products.length && !loading ? [itemListSchema(products, { name: pageHeading, path: pagePath })] : []),
+        ] : undefined}
+      />
+    ) : (
+      !categorySlug && <StaticPageSeo path="/products" />
+    )}
     <div className="min-h-screen bg-secondary-50">
       {/* ══ NAV BACK ══ */}
       <div className="bg-white border-b border-secondary-100">
@@ -181,9 +304,13 @@ const AllProducts = () => {
       {/* ── Page Header ── */}
       <div className="bg-white border-b border-secondary-100">
         <div className="container-custom py-8">
+          {categoryCrumbs && <Breadcrumbs items={categoryCrumbs} className="mb-4" />}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-2xl md:text-2xl sm:text-3xl font-extrabold text-secondary-900">All Products</h1>
+              <h1 className="text-2xl md:text-2xl sm:text-3xl font-extrabold text-secondary-900">{pageHeading}</h1>
+              {pageMeta && (
+                <p className="text-secondary-600 text-sm mt-1 max-w-2xl">{pageMeta.description}</p>
+              )}
               <p className="text-secondary-500 text-sm mt-1">
                 {location
                   ? `Products from shops within ${searchRadius} km of your location`
@@ -220,6 +347,11 @@ const AllProducts = () => {
               </div>
             )}
           </div>
+
+          <CatalogCategoryLinks
+            categoryId={catalogFilters.categoryId}
+            subcategoryId={catalogFilters.subcategoryId}
+          />
         </div>
       </div>
 
@@ -292,7 +424,7 @@ const AllProducts = () => {
               <div className="bg-white rounded-2xl border border-secondary-100 p-4 sm:p-6 shadow-sm">
                 <PublicCatalogFilters
                   value={catalogFilters}
-                  onChange={setCatalogFilters}
+                  onChange={handleCatalogFiltersChange}
                 />
 
                 <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
@@ -347,7 +479,7 @@ const AllProducts = () => {
         </AnimatePresence>
 
         {/* ── Product Grid ── */}
-        {loading ? (
+        {loading || catalogPending ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5">
             {Array.from({ length: 15 }).map((_, i) => (
               <div key={i} className="animate-pulse bg-white rounded-2xl overflow-hidden border border-secondary-100">

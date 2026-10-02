@@ -1,5 +1,7 @@
 import mongoose from 'mongoose';
 import { SHOP_STATUS, BUSINESS_TYPE, ROUTE_ACTIVATION_STATUS } from '../config/constants.js';
+import { canonicalPlace } from '../utils/locationNames.js';
+import { emitListingChanges } from '../utils/listingEvents.js';
 
 const shopSchema = new mongoose.Schema(
   {
@@ -380,6 +382,21 @@ shopSchema.methods.updateRating = async function (newRating) {
   this.rating = total / this.totalRatings;
   await this.save();
 };
+
+// Store city/state in one canonical form (tidied, official names applied —
+// see utils/locationNames.js), so location pages and search treat
+// "bangalore ", "Bangalore" and "Bengaluru" as the same place.
+shopSchema.pre('validate', function normalizeAddressPlace(next) {
+  const address = this.address;
+  if (address && (this.isNew || this.isModified('address.city') || this.isModified('address.state'))) {
+    const { state, city } = canonicalPlace(address.state, address.city);
+    if (address.state != null) address.state = state;
+    if (address.city != null) address.city = city;
+  }
+  next();
+});
+
+shopSchema.plugin(emitListingChanges, { source: 'shop' });
 
 const Shop = mongoose.model('Shop', shopSchema);
 

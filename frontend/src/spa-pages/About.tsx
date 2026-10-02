@@ -349,7 +349,7 @@ const About = () => {
                 <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-3.5 sm:p-5 sm:p-8 border border-white/10">
                   <div className="mb-4"><FaStore size={36} /></div>
                   <h3 className="text-2xl font-extrabold mb-3">I'm a Shop Owner</h3>
-                  <p className="text-white/60 text-sm leading-relaxed mb-6">Put your shop on the digital map. Reach thousands of nearby customers and grow your business effortlessly.</p>
+                  <p className="text-white/60 text-sm leading-relaxed mb-6">Put your shop on the digital map. Show customers nearby what you stock, and take orders and bookings online.</p>
                   <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}>
                     <Link to="/register?role=shop_owner" className="inline-flex items-center space-x-2 bg-white text-primary-700 px-7 py-3.5 rounded-xl font-bold shadow-xl hover:shadow-2xl transition-all duration-300">
                       <span>Register Your Shop</span>

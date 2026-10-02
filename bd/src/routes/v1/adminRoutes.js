@@ -21,6 +21,7 @@ import {
   getAllOrdersAdmin,
   getAllAppointmentsAdmin,
   getAppointmentByIdAdmin,
+  getContentHealth,
 } from '../../controllers/adminController.js';
 import { protect, restrictTo } from '../../middleware/auth.js';
 import { USER_ROLES } from '../../config/constants.js';
@@ -54,6 +55,7 @@ router.use(restrictTo(USER_ROLES.ADMIN));
 router.get('/dashboard/stats', getDashboardStats);
 router.get('/analytics/overview', getAnalyticsOverview);
 router.get('/system/health', getSystemHealth);
+router.get('/content/health', getContentHealth);
 
 // User management
 router.get('/users', getUsers);

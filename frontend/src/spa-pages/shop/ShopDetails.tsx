@@ -8,6 +8,8 @@ import { isDemoItem, showDemoNotice } from '../../demo/demoNotice';
 import { hasProductOptions } from '../../utils/productOptions';
 import Seo from '../../components/seo/Seo';
 import Breadcrumbs from '../../components/seo/Breadcrumbs';
+import RelatedShops from '../../components/shop/RelatedShops';
+import LocationLink from '../../components/location/LocationLink';
 import { breadcrumbSchema, localBusinessSchema, ogImage } from '../../seo/schema';
 import { motion, AnimatePresence } from 'framer-motion';
 import ShopBusinessCardModal from '../../components/shop/ShopBusinessCardModal';
@@ -450,6 +452,9 @@ const ShopDetails = () => {
                   <span>{shop.address?.fullAddress || `${shop.address?.street ? shop.address.street + ', ' : ''}${shop.address?.city}, ${shop.address?.state}`}</span>
                 </p>
               )}
+              {isPublicShop && (
+                <LocationLink address={shop.address} label={`More shops in ${shop.address?.city}`} className="-mt-2 mb-4" />
+              )}
 
               {/* Stats row */}
               {(shop.businessType !== 'service_center' || services.length > 0) && (
@@ -829,6 +834,8 @@ const ShopDetails = () => {
           </div>
         </div>
       </div>
+
+      <RelatedShops shop={shop} categoryLabel={categoryLabel} />
 
       {/* List Order Modal */}
       <ListOrderModal

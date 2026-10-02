@@ -18,6 +18,7 @@ import trendingRoutes from './v1/trendingRoutes.js';
 import notificationRoutes from './v1/notificationRoutes.js';
 import deliveryRoutes from './v1/deliveryRoutes.js';
 import seoRoutes from './v1/seoRoutes.js';
+import locationRoutes from './v1/locationRoutes.js';
 import trendingService from '../services/trendingService.js';
 import productProjectionService from '../services/projections/productProjectionService.js';
 
@@ -38,6 +39,7 @@ router.use('/appointments', appointmentRoutes);
 router.use('/trending', trendingRoutes);
 router.use('/notifications', notificationRoutes);
 router.use('/delivery', deliveryRoutes);
+router.use('/locations', locationRoutes);
 router.use('/seo', seoRoutes);
 
 // ── Start trending background job once DB is ready ──────────────────────────

@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { Helmet } from 'react-helmet-async';
+import { faqsById } from '../content/faqs';
 import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { Link } from 'react-router-dom';
@@ -36,22 +37,11 @@ const TABS = [
   { id: 'owners', label: 'Shop Owners', icon: BuildingStorefrontIcon },
 ];
 
+// Answers come from content/faqs.js, the same source as the FAQ page.
 const tabFAQs = {
-  general: [
-    { q: 'What is Buyntra?', a: 'Buyntra connects customers with offline shops. You can discover nearby stores, check real-time stock, and order online or visit in person.' },
-    { q: 'Which cities is Buyntra available in?', a: 'Buyntra is available wherever partner shops have joined. Share your location on the home page to see the shops near you.' },
-    { q: 'Is Buyntra free for customers?', a: 'Yes, completely free. No platform fees for customers at all.' },
-  ],
-  orders: [
-    { q: 'How do I track my order?', a: 'Go to My Orders from your profile. Each order shows real-time status updated by the shop.' },
-    { q: 'Can I cancel an order?', a: 'Yes, before the shop accepts it. Once accepted, reach out to the shop owner directly through the contact details in your order.' },
-    { q: 'How are refunds processed?', a: 'Refunds are triggered automatically if a shop rejects your order post-payment. For other cases, contact our support and we\'ll resolve it within 2 business days.' },
-  ],
-  owners: [
-    { q: 'How do I register my shop?', a: 'Click "Sell on Buyntra" and fill in your shop details. Verification takes 24–48 hours.' },
-    { q: 'What commission does Buyntra charge?', a: 'A transparent 5–10% commission only on successful orders. No monthly fees, no hidden charges.' },
-    { q: 'Can I manage multiple shops?', a: 'Yes, one account can manage multiple shop listings through the Owner Dashboard.' },
-  ],
+  general: faqsById(['what-is-buyntra', 'cities', 'free-for-customers']),
+  orders: faqsById(['track-order', 'cancel-order', 'refunds']),
+  owners: faqsById(['register-shop', 'commission', 'multiple-shops']),
 };
 
 /* ── FAQ Accordion Item ── */

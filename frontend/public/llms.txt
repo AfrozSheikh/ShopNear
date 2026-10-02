@@ -8,7 +8,7 @@ Every listing belongs to a real neighbourhood shop or an independent service pro
 
 - [Home](https://www.buyntra.in/): popular products, partner shops and services near the visitor
 - [Shops](https://www.buyntra.in/shops): all partner shops, filterable by category and distance
-- [Products](https://www.buyntra.in/products): products in stock at nearby shops
+- [Products](https://www.buyntra.in/products): products in stock at nearby shops, with a page per product category at `https://www.buyntra.in/products/c/<category>` (and `/products/c/<category>/<subcategory>`)
 - [Services](https://www.buyntra.in/services): bookable local services such as salons, repairs, cleaning and tutoring
 - [Search](https://www.buyntra.in/search): combined search across shops, products and services
 
@@ -16,10 +16,11 @@ Every listing belongs to a real neighbourhood shop or an independent service pro
 
 - [Buyntra local search skill](https://www.buyntra.in/skills/buyntra-local-search/SKILL.md): how to find nearby shops, products and services through the public read-only API
 - [Agent resource catalog](https://www.buyntra.in/.well-known/ai-catalog.json): machine-readable ARD catalog of the resources above
-- [Sitemap](https://www.buyntra.in/sitemap.xml): every public shop, product and service page
+- [Sitemap](https://www.buyntra.in/sitemap.xml): every public shop, product, service and product category page
 
 ## About
 
 - [About Buyntra](https://www.buyntra.in/about)
+- [FAQ](https://www.buyntra.in/faq): ordering, payments, delivery, pickup and selling on Buyntra
 - [Contact](https://www.buyntra.in/contact)
-- [Sell on Buyntra](https://www.buyntra.in/register?role=shop_owner): list a shop or offer a service
+- [Sell on Buyntra](https://www.buyntra.in/sell): list a shop or offer a service

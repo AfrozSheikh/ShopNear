@@ -1,0 +1,169 @@
+{
+  "$comment": "Hand-written public content and its review state. Database-driven content (shops, products, services, product categories) is tracked by the admin Content Health report instead. lastUpdated = date the page's wording last changed in substance (from git history or a recorded edit) - never bumped just to look fresh. lastReviewed = date someone last checked the content against the running app. Run `npm run content:report` for status.",
+  "reviewRules": {
+    "legal": { "reviewEveryDays": 365, "alsoReviewWhen": "a policy, fee, payment or data-handling practice changes" },
+    "policy": { "reviewEveryDays": 180, "alsoReviewWhen": "delivery, cancellation, refund or return handling changes" },
+    "help": { "reviewEveryDays": 90, "alsoReviewWhen": "a release changes ordering, payments, accounts or onboarding" },
+    "marketing": { "reviewEveryDays": 180, "alsoReviewWhen": "a feature named on the page is added, changed or removed" },
+    "company": { "reviewEveryDays": 365, "alsoReviewWhen": "contact details or support hours change" },
+    "agent-docs": { "reviewEveryDays": 90, "alsoReviewWhen": "a documented API endpoint or response shape changes" }
+  },
+  "pages": [
+    {
+      "path": "/",
+      "title": "Home",
+      "type": "marketing",
+      "files": ["src/spa-pages/Home.tsx", "src/seo/config.js"],
+      "lastUpdated": "2026-09-30",
+      "lastReviewed": "2026-10-01",
+      "issues": []
+    },
+    {
+      "path": "/about",
+      "title": "About",
+      "type": "marketing",
+      "files": ["src/spa-pages/About.tsx"],
+      "lastUpdated": "2026-10-01",
+      "lastReviewed": "2026-10-01",
+      "issues": [
+        {
+          "severity": "needs-review",
+          "text": "The 'Numbers that speak for themselves' and 'From idea to impact' sections are switched off ({false && ...}) and reference data that no longer exists (stats, milestones). Remove them, or show live figures from GET /api/v1/stats if wanted."
+        }
+      ]
+    },
+    {
+      "path": "/sell",
+      "title": "Sell on Buyntra",
+      "type": "marketing",
+      "files": ["src/spa-pages/SellOnBuyntra.tsx"],
+      "lastUpdated": "2026-09-15",
+      "lastReviewed": "2026-10-01",
+      "issues": [
+        {
+          "severity": "needs-update",
+          "text": "Commission table (Grocery 5%, Restaurant 7%, Electronics 8%, Fashion 10%; custom pricing for high volume) does not match the code: one platform-wide rate (PLATFORM_COMMISSION_PERCENT, currently 0) applied to online payments only. Decide the pricing, then align this page, the Terms and the FAQ."
+        },
+        {
+          "severity": "needs-review",
+          "text": "'24-48 hr onboarding' / 'live in less than 48 hours' and 'Dedicated support' are service commitments the code does not enforce."
+        }
+      ]
+    },
+    {
+      "path": "/faq",
+      "title": "FAQ",
+      "type": "help",
+      "files": ["src/spa-pages/shop/FAQ.tsx", "src/content/faqs.js"],
+      "lastUpdated": "2026-10-01",
+      "lastReviewed": "2026-10-01",
+      "issues": [
+        {
+          "severity": "needs-update",
+          "text": "Commission answer (5-10%) conflicts with the code (see /sell). Marked with reviewNote in src/content/faqs.js."
+        },
+        {
+          "severity": "needs-update",
+          "text": "'Our team is reachable via WhatsApp, email, or the contact form' - no Buyntra WhatsApp number exists anywhere in the project. Add the number or drop WhatsApp from the sentence."
+        }
+      ]
+    },
+    {
+      "path": "/contact",
+      "title": "Contact",
+      "type": "company",
+      "files": ["src/spa-pages/Contact.tsx", "src/content/faqs.js"],
+      "lastUpdated": "2026-10-01",
+      "lastReviewed": "2026-10-01",
+      "issues": [
+        {
+          "severity": "needs-review",
+          "text": "Two different response times: hero says 'usually within a few hours', the form says 'within 4-8 business hours'. Confirm the support commitment and use one."
+        }
+      ]
+    },
+    {
+      "path": "/shipping-returns",
+      "title": "Shipping & Returns",
+      "type": "policy",
+      "files": ["src/spa-pages/ShippingReturns.tsx"],
+      "lastUpdated": "2026-10-01",
+      "lastReviewed": "2026-10-01",
+      "issues": [
+        {
+          "severity": "needs-update",
+          "text": "'Email support@buyntra.in or WhatsApp us within 24 hours' - no WhatsApp number is published anywhere."
+        },
+        {
+          "severity": "needs-update",
+          "text": "'Order cancelled before shop acceptance' is listed as a return reason; customers can actually cancel while an order is requested, accepted or being prepared (bd/src/services/orderService.js)."
+        },
+        {
+          "severity": "needs-review",
+          "text": "Returns (24-hour window, non-returnable items) have no in-app flow; they rely on support handling them by email. Per-category delivery times (e.g. Grocery 20-45 min) are not measured or enforced. Refund timing here (5-7 business days) differs from the Terms (2 business days)."
+        }
+      ]
+    },
+    {
+      "path": "/privacy",
+      "title": "Privacy Policy",
+      "type": "legal",
+      "files": ["src/spa-pages/Privacy.tsx"],
+      "lastUpdated": "2026-07-24",
+      "lastReviewed": "2026-10-01",
+      "showLastUpdated": true,
+      "notes": "lastUpdated is the last change to the policy wording (rebrand: company name and privacy@ address). A reference link to Razorpay's security portal was added on 2026-10-01 without changing the policy. The page previously showed 'Last updated: March 2025', a date before the project existed.",
+      "issues": []
+    },
+    {
+      "path": "/terms",
+      "title": "Terms of Service",
+      "type": "legal",
+      "files": ["src/spa-pages/TermsOfService.tsx"],
+      "lastUpdated": "2026-07-24",
+      "lastReviewed": "2026-10-01",
+      "showLastUpdated": true,
+      "notes": "lastUpdated is the last change to the terms wording (rebrand). The page previously showed 'Last updated: March 2025', a date before the project existed.",
+      "issues": [
+        {
+          "severity": "needs-update",
+          "text": "Commission '5-10% depending on category and volume' does not match the code (single platform-wide rate, currently 0, online payments only)."
+        },
+        {
+          "severity": "needs-update",
+          "text": "'Customers can cancel orders before the shop accepts' - the app allows cancelling while requested, accepted or preparing."
+        },
+        {
+          "severity": "needs-update",
+          "text": "'If a shop rejects an accepted order' - shops can only reject orders that are still requested; an accepted order cannot be rejected."
+        },
+        {
+          "severity": "needs-update",
+          "text": "'Pay for orders in full at the time of checkout' - the app also offers Cash on Delivery and Pay Later (shop credit accounts)."
+        },
+        {
+          "severity": "needs-review",
+          "text": "Refund timing is stated as 2 business days in one place and 5-7 business days in another (and 5-7 on Shipping & Returns)."
+        }
+      ]
+    },
+    {
+      "path": "/llms.txt",
+      "title": "llms.txt (site summary for AI assistants)",
+      "type": "agent-docs",
+      "files": ["public/llms.txt"],
+      "lastUpdated": "2026-10-01",
+      "lastReviewed": "2026-10-01",
+      "issues": []
+    },
+    {
+      "path": "/skills/buyntra-local-search/SKILL.md",
+      "title": "Local search skill (public API guide)",
+      "type": "agent-docs",
+      "files": ["public/skills/buyntra-local-search/SKILL.md", "public/.well-known/ai-catalog.json"],
+      "lastUpdated": "2026-10-01",
+      "lastReviewed": "2026-10-01",
+      "issues": []
+    }
+  ]
+}

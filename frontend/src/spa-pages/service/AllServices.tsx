@@ -493,6 +493,14 @@ const AllServices = () => {
   // The chosen category lives in the URL (?category=salon) so it can be linked.
   const activeCategory = searchParams.get('category') || '';
 
+  const categoryHref = (value) => {
+    const next = new URLSearchParams(searchParams);
+    if (value && value !== activeCategory) next.set('category', value);
+    else next.delete('category');
+    const query = next.toString();
+    return query ? `/services?${query}` : '/services';
+  };
+
   const selectCategory = (value) => {
     const next = new URLSearchParams(searchParams);
     if (value && value !== activeCategory) next.set('category', value);
@@ -740,24 +748,26 @@ const AllServices = () => {
             ) : categoryGroups.length > 0 ? (
               <Reveal delay={0.05}>
                 <div className="flex gap-2 overflow-x-auto pb-2" style={{ scrollbarWidth: 'none' }}>
-                  <button
-                    onClick={() => selectCategory('')}
-                    aria-pressed={!activeCategory}
+                  <Link
+                    to={categoryHref('')}
+                    replace
+                    aria-current={!activeCategory ? 'page' : undefined}
                     className={`flex-shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-full text-[13px] font-semibold border transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 ${
                       !activeCategory ? 'bg-secondary-900 text-white border-secondary-900' : 'bg-white text-secondary-700 border-secondary-200'
                     }`}
                   >
                     All
-                  </button>
+                  </Link>
                   {categoryGroups.map((group) => {
                     const Icon = group.Icon;
                     const color = group.bg;
                     const isActive = group.value === activeCategory;
                     return (
-                      <button
+                      <Link
                         key={group.value}
-                        onClick={() => selectCategory(group.value)}
-                        aria-pressed={isActive}
+                        to={categoryHref(group.value)}
+                        replace
+                        aria-current={isActive ? 'page' : undefined}
                         className={`flex-shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-full text-[13px] font-semibold border transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 ${color} ${
                           isActive ? 'ring-2 ring-offset-1 ring-primary-500' : ''
                         }`}
@@ -765,7 +775,7 @@ const AllServices = () => {
                         <Icon size={13} />
                         {group.label}
                         <span className="ml-0.5 text-[11px] font-medium opacity-60">({group.services.length})</span>
-                      </button>
+                      </Link>
                     );
                   })}
                 </div>

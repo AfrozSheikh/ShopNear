@@ -28,7 +28,8 @@
     "repair-master-product-categories": "node scripts/repair-master-product-categories.js",
     "route-sweep": "node scripts/route-sweep.js",
     "import:catalogues": "node scripts/catalogueImport/index.js",
-    "tunnel": "ngrok http 3000"
+    "tunnel": "ngrok http 3000",
+    "normalize-locations": "node scripts/normalize-locations.js"
   },
   "dependencies": {
     "axios": "^1.6.0",

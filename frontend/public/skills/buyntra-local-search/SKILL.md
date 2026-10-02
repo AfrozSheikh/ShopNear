@@ -48,5 +48,5 @@ Link to the page for the result so the user can order or book there:
 
 ## Tips
 
-- Image `url` fields can be large inline `data:` URIs. Do not echo them back; link to the page instead.
+- Image `url` fields are usually paths such as `/media/<hash>.jpg` on the API host (`https://shopnear-bd.kodeneurons.in/media/...`); add `?w=480` (or 160–1200) for a smaller copy. Small icons may still arrive as inline `data:` URIs — don't echo those back; link to the page instead.
 - Stock changes quickly. Treat availability as a snapshot and let the page confirm it.

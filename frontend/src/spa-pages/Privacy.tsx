@@ -5,6 +5,7 @@ import { motion, useInView } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { StaticPageSeo } from '../components/seo/Seo';
 import RelatedPages from '../components/seo/RelatedPages';
+import LastUpdated from '../components/content/LastUpdated';
 import ExternalLink from '../components/seo/ExternalLink';
 import {
   ShieldCheckIcon,
@@ -102,7 +103,7 @@ const PrivacyPolicy = () => {
             className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-white/90 text-sm font-medium mb-6"
           >
             <LockClosedIcon className="h-4 w-4 text-emerald-400" />
-            <span>Last updated: March 2025</span>
+            <span><LastUpdated path="/privacy" /></span>
           </motion.div>
 
           <motion.h1 initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}

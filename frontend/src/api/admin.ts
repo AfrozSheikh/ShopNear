@@ -37,6 +37,12 @@ export const adminApi = {
   },
 
   // Get system health
+  // Content health: listings with missing/thin/duplicated content (admin only)
+  getContentHealth: async ({ refresh = false } = {}) => {
+    const response = await axios.get('/admin/content/health', { params: refresh ? { refresh: true } : {} });
+    return response.data;
+  },
+
   getSystemHealth: async () => {
     const response = await axios.get('/admin/system/health');
     return response.data;

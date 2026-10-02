@@ -14,6 +14,7 @@ const Footer = () => {
         { label: 'Shops Near You', to: '/shops' },
         { label: 'Products In Stock Nearby', to: '/products' },
         { label: 'Local Services', to: '/services' },
+        { label: 'Shops by City', to: '/locations' },
         { label: 'Salon & Beauty Services', to: '/services?category=salon' },
         { label: 'Repair Services', to: '/services?category=repair' },
         { label: 'Daily Essentials Shops', to: '/search?categoryGroup=essentials' },

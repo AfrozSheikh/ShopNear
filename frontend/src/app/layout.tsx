@@ -1,3 +1,6 @@
+/* The <noscript> links below are deliberately plain <a> elements: they only
+   render when JavaScript is off, where next/link has nothing to add. */
+/* eslint-disable @next/next/no-html-link-for-pages */
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import Script from "next/script";

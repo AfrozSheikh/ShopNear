@@ -5,6 +5,7 @@ import { ChevronDownIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outlin
 import { Link } from 'react-router-dom';
 import { StaticPageSeo } from '../../components/seo/Seo';
 import ExternalLink from '../../components/seo/ExternalLink';
+import { faqsByCategory } from '../../content/faqs';
 import { FaCircleQuestion, FaBagShopping, FaStore, FaCreditCard, FaTruck, FaLock } from 'react-icons/fa6';
 
 const CATEGORIES = [
@@ -16,42 +17,8 @@ const CATEGORIES = [
   { id: 'account', label: 'Account', Icon: FaLock },
 ];
 
-const ALL_FAQS = {
-  general: [
-    { q: 'What is Buyntra?', a: 'Buyntra connects customers with offline shops — so you can discover nearby stores, check real-time stock, and order online or visit in person.' },
-    { q: 'Is Buyntra free for customers?', a: 'Completely free. No platform fees or subscriptions for customers.' },
-    { q: 'Which cities is Buyntra live in?', a: 'Buyntra is available wherever partner shops have joined. Share your location to see shops near you.' },
-    { q: 'How are shops verified?', a: 'We verify each shop\'s GST number, business type, and physical location before approval — usually within 24–48 hours.', link: { to: '/shops', label: 'Browse verified shops near you' } },
-  ],
-  customers: [
-    { q: 'How do I find shops near me?', a: 'Enable location access and Buyntra shows all verified shops nearby. You can also search by pincode or city.', link: { to: '/shops', label: 'Browse shops near you' } },
-    { q: 'Can I check stock before visiting?', a: 'Yes! Every product shows real-time inventory from the shop.', link: { to: '/products', label: 'See products in stock nearby' } },
-    { q: 'Do I need an account to browse?', a: 'You can browse shops and products freely. An account is needed only to place orders.' },
-    { q: 'Can I order from multiple shops?', a: 'Yes, but orders are placed per shop since each manages their own inventory and delivery.' },
-  ],
-  'shop-owners': [
-    { q: 'How do I register my shop?', a: 'Click "Sell on Buyntra", fill your shop details, and upload documents. Verification takes 24–48 hours.', link: { to: '/sell', label: 'Sell on Buyntra' } },
-    { q: 'What documents are required?', a: 'GST certificate, a valid ID proof, and shop photos.', external: { href: 'https://www.gst.gov.in/', label: 'Official GST portal' } },
-    { q: 'What commission does Buyntra charge?', a: 'A transparent 5–10% commission only on successful orders. No monthly fees, ever.', link: { to: '/terms', label: 'Read the commission terms' } },
-    { q: 'Can I have multiple shops?', a: 'Yes — one account can manage multiple shop listings.' },
-  ],
-  orders: [
-    { q: 'How do I place an order?', a: 'Add items to cart, go to checkout, choose payment, and confirm. The shop gets notified instantly.' },
-    { q: 'What payment methods are accepted?', a: 'UPI, credit/debit cards, net banking via Razorpay, and Cash on Delivery where available.' },
-    { q: 'Can I cancel my order?', a: 'Yes, before the shop accepts it. After acceptance, contact the shop directly.' },
-    { q: 'How do refunds work?', a: 'Automatic for shop-rejected orders. For other cases, our support resolves it within 2 business days.', link: { to: '/shipping-returns', label: 'Read the refunds policy' } },
-  ],
-  delivery: [
-    { q: 'How does delivery work?', a: 'Delivery is managed by each shop within their radius. Delivery times depend on the shop and your distance.', link: { to: '/shipping-returns', label: 'Delivery and returns policy' } },
-    { q: 'Can I pick up my order?', a: 'Yes! Many shops offer in-store pickup. Choose it at checkout.' },
-    { q: 'What if my order is delayed?', a: 'Check order status in My Orders. For delays, contact the shop via the details in your order.' },
-  ],
-  account: [
-    { q: 'How do I reset my password?', a: 'Click "Forgot Password" on the login page and follow the email link.', link: { to: '/forgot-password', label: 'Reset your password' } },
-    { q: 'Is my payment info secure?', a: 'Yes. All payments go through Razorpay\'s PCI-compliant gateway. We never store card details.', external: { href: 'https://razorpay.com/security/', label: 'Razorpay security and compliance portal' } },
-    { q: 'How do I delete my account?', a: 'Contact support@buyntra.in. Account deletion is permanent.', link: { to: '/contact', label: 'Contact Buyntra support' } },
-  ],
-};
+// Answers live in content/faqs.js (shared with the Contact page).
+const ALL_FAQS = Object.fromEntries(CATEGORIES.map((cat) => [cat.id, faqsByCategory(cat.id)]));
 
 const FAQItem = ({ faq, id }) => {
   const [open, setOpen] = useState(false);

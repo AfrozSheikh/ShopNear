@@ -172,3 +172,22 @@ export const serviceSchema = (service, { price, providerName } = {}) => {
       : undefined,
   });
 };
+
+/**
+ * ItemList of the items a listing page shows (products by default, or shops
+ * via `itemPath`), in display order. Uses only each item's own URL and name, so
+ * it never claims more than the page actually lists.
+ */
+export const itemListSchema = (items, { name, path, itemPath = (item) => `/products/${item._id}` } = {}) => compact({
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name,
+  url: path ? canonicalUrl(path) : undefined,
+  numberOfItems: items.length,
+  itemListElement: items.map((item, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    url: canonicalUrl(itemPath(item)),
+    name: item.name,
+  })),
+});

@@ -24,6 +24,9 @@ import { StarIcon as StarSolid } from '@heroicons/react/24/solid';
 import { productsApi } from '../../api/products';
 import Seo from '../../components/seo/Seo';
 import Breadcrumbs from '../../components/seo/Breadcrumbs';
+import LocationLink from '../../components/location/LocationLink';
+import { useCatalogCategories, useCatalogSubcategories } from '../../hooks/useCatalogCategories';
+import { categoryPathFor } from '../../utils/catalogUrls';
 import { breadcrumbSchema, productSchema, ogImage } from '../../seo/schema';
 import { shopsApi } from '../../api/shops';
 import { useCustomerAction } from '../../hooks/useCustomerAction';
@@ -73,6 +76,18 @@ const ProductDetails = () => {
   const [selectedImage, setSelectedImage] = useState(0);
   const [distance, setDistance] = useState(null);
   const [relatedProducts, setRelatedProducts] = useState([]);
+
+  // The product's catalogue category and subcategory, for links to their pages.
+  const { data: catalogCategories = [] } = useCatalogCategories();
+  const productCategory = product?.meta?.catalogCategoryId
+    ? catalogCategories.find((c) => c._id === String(product.meta.catalogCategoryId)) || null
+    : null;
+  const { data: productSubcategories = [] } = useCatalogSubcategories(
+    product?.meta?.catalogSubcategoryId ? productCategory?._id : undefined
+  );
+  const productSubcategory = product?.meta?.catalogSubcategoryId
+    ? productSubcategories.find((sub) => sub._id === String(product.meta.catalogSubcategoryId)) || null
+    : null;
 
   useEffect(() => {
     setSelection({});
@@ -221,22 +236,27 @@ const ProductDetails = () => {
   const isPublicProduct = product.isActive !== false && shop.status === 'approved' && shop.isActive !== false
     && !isDemoItem(product);
 
-  // The catalogue category links to the filtered product list, so it appears
-  // in the visible trail only; the structured-data trail sticks to canonical URLs.
-  const categoryCrumb = product.meta?.catalogCategoryId && product.meta?.catalogCategoryName
+  // Home › Products › Category › Subcategory › Product. The category levels
+  // link to their own pages (/products/c/…) once the catalogue list has loaded;
+  // until then they show as plain text, and the structured-data trail only
+  // includes levels that have a page.
+  const categoryCrumb = product.meta?.catalogCategoryName
+    ? { name: product.meta.catalogCategoryName, path: categoryPathFor(productCategory) }
+    : null;
+  const subcategoryCrumb = categoryCrumb && product.meta?.catalogSubcategoryName
     ? {
-      name: product.meta.catalogCategoryName,
-      path: `/products?categoryId=${encodeURIComponent(product.meta.catalogCategoryId)}`,
+      name: product.meta.catalogSubcategoryName,
+      path: productCategory && productSubcategory ? categoryPathFor(productCategory, productSubcategory) : null,
     }
     : null;
-  const schemaCrumbs = [
+  const breadcrumbs = [
     { name: 'Home', path: '/' },
     { name: 'Products', path: '/products' },
+    categoryCrumb,
+    subcategoryCrumb,
     { name: product.name, path: `/products/${product._id}` },
-  ];
-  const breadcrumbs = categoryCrumb
-    ? [...schemaCrumbs.slice(0, 2), categoryCrumb, schemaCrumbs[2]]
-    : schemaCrumbs;
+  ].filter(Boolean);
+  const schemaCrumbs = breadcrumbs.filter((crumb) => crumb.path);
   const moreLikeThisLabel = product.meta?.catalogCategoryName
     ? `More ${product.meta.catalogCategoryName}`
     : 'All products';
@@ -428,6 +448,9 @@ const ProductDetails = () => {
           )}
         </div>
       </Link>
+      {isPublicProduct && (
+        <LocationLink address={shop.address} label={`More shops in ${shop.address?.city}`} className="mx-4 mt-2" />
+      )}
 
       {/* Feature pills — derived from the shop's real settings */}
       <div className="px-4 mt-4 grid grid-cols-3 gap-2">
@@ -853,6 +876,9 @@ const ProductDetails = () => {
                 </div>
               )}
             </Link>
+            {isPublicProduct && (
+              <LocationLink address={shop.address} label={`More shops in ${shop.address?.city}`} className="mt-2" />
+            )}
           </motion.div>
         </div>
 

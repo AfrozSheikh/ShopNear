@@ -82,8 +82,82 @@ export const STATIC_PAGES = {
 const INDEXABLE_PATTERNS = [
   /^\/$/,
   /^\/(shops|products|services)(\/[^/]+)?\/?$/,
+  // Product category pages: /products/c/<category>[/<subcategory>]
+  /^\/products\/c\/[^/]+(\/[^/]+)?\/?$/,
+  // Location pages: /locations[/<state>[/<city>[/<category>]]]. Whether a
+  // given one is indexed is decided from its data (see locationService).
+  /^\/locations(\/[^/]+){0,3}\/?$/,
   /^\/(about|contact|faq|sell|shipping-returns|privacy|terms)\/?$/,
 ];
+
+/**
+ * Title and description for a product category page. Shared by the
+ * server-rendered metadata (app/[[...slug]]/page.tsx) and the <Seo> tags the
+ * page sets itself, so both always agree. Built only from the category's own
+ * data: its admin-written description when there is one, otherwise a plain
+ * statement of what the page lists.
+ */
+export const categoryPageMeta = (category, subcategory) => {
+  const name = subcategory?.name || category?.name || 'Products';
+  const count = subcategory ? subcategory.productCount : category?.productCount;
+  const title = subcategory
+    ? `${subcategory.name} – ${category.name} From Shops Near You`
+    : `${name} From Shops Near You`;
+  const listed = Number.isFinite(count) && count > 0
+    ? ` (${count} ${count === 1 ? 'product' : 'products'} listed)`
+    : '';
+  const description = (!subcategory && category?.description?.trim())
+    || `Shop ${name} from local stores on ${SITE_NAME}${listed}. Compare prices, check stock and order from a store near you.`;
+  return { title, description, hasProducts: Number.isFinite(count) && count > 0 };
+};
+
+const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const listNames = (names, max = 3) =>
+  names.length <= max ? names.join(', ') : `${names.slice(0, max).join(', ')} and ${names.length - max} more`;
+
+/**
+ * Title and description for a location page, built only from what the page
+ * lists (real counts, city names and business categories) — no "best" or
+ * "top" claims. Shared by server metadata and the page's <Seo>.
+ *
+ * @param {object} data       Payload from GET /api/v1/locations[/...] (data field).
+ * @param {(value: string) => string} labelFor  Business category value → label.
+ */
+export const locationPageMeta = (data, labelFor) => {
+  if (!data?.level) {
+    const states = data?.states || [];
+    const cityCount = states.reduce((n, s) => n + s.cities.length, 0);
+    return {
+      title: 'Shops & Services by Location',
+      description: cityCount
+        ? `Find local shops, products and services on ${SITE_NAME} by state and city — ${plural(cityCount, 'city', 'cities')} across ${plural(states.length, 'state')}.`
+        : `Find local shops, products and services on ${SITE_NAME} by state and city.`,
+    };
+  }
+  const { counts = {} } = data;
+  const productsPart = counts.products ? `, with ${plural(counts.products, 'product')} listed` : '';
+  if (data.level === 'state') {
+    const cities = listNames((data.cities || []).map((c) => c.name));
+    return {
+      title: `Shops & Products in ${data.state.name}`,
+      description: `Browse ${plural(counts.shops, 'local shop')} in ${cities}, ${data.state.name} on ${SITE_NAME}${productsPart}.`,
+    };
+  }
+  if (data.level === 'city') {
+    const where = `${data.city.name}, ${data.state.name}`;
+    const categories = listNames((data.categories || []).map((c) => labelFor(c.value)));
+    const servicesPart = counts.services ? ` and ${plural(counts.services, 'service')}` : '';
+    return {
+      title: counts.services ? `Shops, Products & Services in ${where}` : `Shops & Products in ${where}`,
+      description: `${plural(counts.shops, 'local shop')} in ${data.city.name} on ${SITE_NAME}${categories ? ` (${categories})` : ''}${productsPart}${servicesPart}.`,
+    };
+  }
+  const label = labelFor(data.category.value);
+  return {
+    title: `${label} in ${data.city.name}, ${data.state.name}`,
+    description: `${plural(counts.shops, `${label} shop`)} in ${data.city.name} on ${SITE_NAME}${productsPart}.`,
+  };
+};
 
 export const isIndexablePath = (pathname) =>
   INDEXABLE_PATTERNS.some((pattern) => pattern.test(pathname));

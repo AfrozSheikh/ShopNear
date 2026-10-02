@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { emitListingChanges } from '../utils/listingEvents.js';
 
 const productSchema = new mongoose.Schema(
   {
@@ -174,6 +175,9 @@ productSchema.statics.getProductsByCategory = async function (shopId, category) 
     .sort({ name: 1 })
     .populate('inventory');
 };
+
+// Location pages and the content report count products; tell their caches.
+productSchema.plugin(emitListingChanges, { source: 'product' });
 
 const Product = mongoose.model('Product', productSchema);
 
