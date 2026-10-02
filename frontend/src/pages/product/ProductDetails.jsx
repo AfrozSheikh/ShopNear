@@ -28,7 +28,12 @@ import { useCart } from '../../context/CartContext';
 import { useLocation } from '../../context/LocationContext';
 import { formatCurrency, calculateDistance } from '../../utils/helpers';
 import { getProductSpecifications } from '../../utils/catalogInventory';
-import { missingOptionLabels } from '../../utils/productOptions';
+import {
+  findSelectedCombination,
+  getVariantCombinations,
+  lowestCombinationPrice,
+  missingOptionLabels,
+} from '../../utils/productOptions';
 import VariantSelector from '../../components/product/VariantSelector';
 import SmartImage from '../../components/ui/SmartImage';
 import toast from 'react-hot-toast';
@@ -69,6 +74,14 @@ const ProductDetails = () => {
     setQuantity(1);
     fetchProductDetails();
   }, [id]);
+
+  // A new pick can have less stock than the quantity chosen for the last one.
+  useEffect(() => {
+    const combination = product ? findSelectedCombination(product, selection) : null;
+    if (combination?.availableQuantity > 0) {
+      setQuantity((current) => Math.min(current, combination.availableQuantity));
+    }
+  }, [product, selection]);
 
   useEffect(() => {
     if (shop && userLocation) {
@@ -116,6 +129,16 @@ const ProductDetails = () => {
     if (missingOptionLabels(product, selection).length) {
       // The selector highlights what is missing; addToCart names it in a toast.
       setShowOptionErrors(true);
+    }
+    // Listings stocked per combination sell only combinations that are in stock.
+    const combination = findSelectedCombination(product, selection);
+    if (combination && (combination.isActive === false || (combination.availableQuantity || 0) <= 0)) {
+      toast.error('This combination is out of stock. Please choose another.');
+      return false;
+    }
+    if (combination && quantity > combination.availableQuantity) {
+      toast.error(`Only ${combination.availableQuantity} left in this combination`);
+      return false;
     }
     return addToCart(product, product.shop, shop?.name, quantity, selection) !== false;
   };
@@ -173,8 +196,20 @@ const ProductDetails = () => {
   // Catalog attributes with the shop's own overrides already merged in by the
   // product projection.
   const specifications = getProductSpecifications(product);
-  const discountPct = product.mrp > product.price
-    ? Math.round(((product.mrp - product.price) / product.mrp) * 100)
+  // Per-combination listings: price and stock follow the customer's pick.
+  const combinationTracked = getVariantCombinations(product).length > 0;
+  const combination = findSelectedCombination(product, selection);
+  const fromPrice = combinationTracked && !combination ? lowestCombinationPrice(product) : null;
+  const unitPrice = combination?.price ?? fromPrice ?? product.price;
+  const unitMrp = Math.max(product.mrp || 0, unitPrice);
+  const showFrom = fromPrice !== null
+    && getVariantCombinations(product).some((row) => row.isActive !== false && Number(row.price) !== fromPrice);
+  const maxQuantity = (combination ? combination.availableQuantity : product.availableQuantity) || 99;
+  const combinationSoldOut = Boolean(combination)
+    && (combination.isActive === false || (combination.availableQuantity || 0) <= 0);
+  const canBuy = product.isInStock && !combinationSoldOut;
+  const discountPct = unitMrp > unitPrice
+    ? Math.round(((unitMrp - unitPrice) / unitMrp) * 100)
     : 0;
   const isLowStock = product.isInStock && product.availableQuantity <= (product.lowStockThreshold || 5);
   const isPublicProduct = product.isActive !== false && shop.status === 'approved' && shop.isActive !== false
@@ -285,8 +320,8 @@ const ProductDetails = () => {
               <span className="text-xs text-secondary-400">({product.totalRatings || 0} Reviews)</span>
             </>
           )}
-          <span className={`ml-auto text-xs font-bold ${product.isInStock ? 'text-emerald-600' : 'text-red-500'}`}>
-            {product.isInStock ? 'In Stock' : 'Out of Stock'}
+          <span className={`ml-auto text-xs font-bold ${canBuy ? 'text-emerald-600' : 'text-red-500'}`}>
+            {combinationSoldOut ? 'Selection out of stock' : product.isInStock ? 'In Stock' : 'Out of Stock'}
           </span>
         </div>
       </div>
@@ -301,9 +336,12 @@ const ProductDetails = () => {
           </div>
         </div>
         <div className="flex items-baseline gap-2">
-          <span className="text-2xl font-extrabold text-primary-600">{formatCurrency(product.price)}</span>
-          {product.mrp > product.price && (
-            <span className="text-sm text-secondary-400 line-through">{formatCurrency(product.mrp)}</span>
+          <span className="text-2xl font-extrabold text-primary-600">
+            {showFrom && <span className="mr-1 text-sm font-semibold text-secondary-500">From</span>}
+            {formatCurrency(unitPrice)}
+          </span>
+          {unitMrp > unitPrice && (
+            <span className="text-sm text-secondary-400 line-through">{formatCurrency(unitMrp)}</span>
           )}
         </div>
       </div>
@@ -333,8 +371,8 @@ const ProductDetails = () => {
               <span className="min-w-8 text-center text-sm font-bold text-secondary-900">{quantity}</span>
               <button
                 type="button"
-                onClick={() => setQuantity(Math.min(product.availableQuantity || 99, quantity + 1))}
-                disabled={quantity >= (product.availableQuantity || 99)}
+                onClick={() => setQuantity(Math.min(maxQuantity, quantity + 1))}
+                disabled={quantity >= maxQuantity}
                 aria-label="Increase quantity"
                 className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-500 text-white disabled:opacity-40"
               >
@@ -461,17 +499,17 @@ const ProductDetails = () => {
       <div className="fixed bottom-0 inset-x-0 z-40 md:hidden bg-white/95 backdrop-blur-md border-t border-secondary-200 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center gap-2 shadow-[0_-4px_25px_-4px_rgba(0,0,0,0.12)]">
         <button
           onClick={handleAddToCart}
-          disabled={!product.isInStock}
+          disabled={!canBuy}
           className="flex-1 py-3 rounded-xl border-2 border-primary-600 text-primary-600 font-bold text-xs sm:text-sm text-center disabled:opacity-50 disabled:border-secondary-300 disabled:text-secondary-400 active:scale-95 transition-all"
         >
           Add to Cart
         </button>
         <button
           onClick={handleBuyNow}
-          disabled={!product.isInStock}
+          disabled={!canBuy}
           className="flex-1 py-3 rounded-xl bg-primary-600 text-white font-bold text-xs sm:text-sm shadow-lg shadow-primary-600/30 disabled:opacity-60 disabled:bg-secondary-400 active:scale-95 transition-all"
         >
-          {product.isInStock ? 'Buy Now' : 'Unavailable'}
+          {canBuy ? 'Buy Now' : 'Unavailable'}
         </button>
       </div>
     </div>
@@ -603,10 +641,13 @@ const ProductDetails = () => {
             {/* Price card */}
             <div className="bg-gradient-to-br from-primary-50 to-primary-50 rounded-2xl p-3.5 sm:p-5 border border-primary-100">
               <div className="flex items-baseline gap-3 mb-1">
-                <span className="text-2xl sm:text-3xl font-extrabold text-primary-600">{formatCurrency(product.price)}</span>
-                {product.mrp > product.price && (
+                <span className="text-2xl sm:text-3xl font-extrabold text-primary-600">
+                  {showFrom && <span className="mr-1 text-base font-semibold text-secondary-500">From</span>}
+                  {formatCurrency(unitPrice)}
+                </span>
+                {unitMrp > unitPrice && (
                   <>
-                    <span className="text-lg text-secondary-400 line-through">{formatCurrency(product.mrp)}</span>
+                    <span className="text-lg text-secondary-400 line-through">{formatCurrency(unitMrp)}</span>
                     <span className="px-2 py-0.5 bg-red-100 text-red-600 text-sm font-bold rounded-lg">
                       {discountPct}% OFF
                     </span>
@@ -616,11 +657,13 @@ const ProductDetails = () => {
               <p className="text-xs text-secondary-500">Inclusive of all taxes</p>
 
               {/* Stock status */}
-              <div className={`mt-3 flex items-center gap-2 text-sm font-semibold ${product.isInStock ? 'text-emerald-700' : 'text-red-600'}`}>
-                <span className={`w-2 h-2 rounded-full ${product.isInStock ? 'bg-emerald-500' : 'bg-red-500'}`} />
-                {product.isInStock
-                  ? `In Stock${product.availableQuantity ? ` (${product.availableQuantity} units)` : ''}`
-                  : 'Out of Stock'}
+              <div className={`mt-3 flex items-center gap-2 text-sm font-semibold ${canBuy ? 'text-emerald-700' : 'text-red-600'}`}>
+                <span className={`w-2 h-2 rounded-full ${canBuy ? 'bg-emerald-500' : 'bg-red-500'}`} />
+                {combinationSoldOut
+                  ? 'This combination is out of stock'
+                  : product.isInStock
+                    ? `In Stock${(combination?.availableQuantity ?? product.availableQuantity) ? ` (${combination?.availableQuantity ?? product.availableQuantity} units${combination ? ' in this combination' : ''})` : ''}`
+                    : 'Out of Stock'}
                 {isLowStock && (
                   <span className="px-2 py-0.5 bg-amber-100 text-amber-700 text-xs rounded-full font-semibold ml-1">
                     Low Stock
@@ -705,15 +748,15 @@ const ProductDetails = () => {
                     {quantity}
                   </span>
                   <button
-                    onClick={() => setQuantity(Math.min(product.availableQuantity || 99, quantity + 1))}
-                    disabled={quantity >= (product.availableQuantity || 99)}
+                    onClick={() => setQuantity(Math.min(maxQuantity, quantity + 1))}
+                    disabled={quantity >= maxQuantity}
                     className="p-2.5 hover:bg-secondary-50 disabled:opacity-40 transition-colors"
                   >
                     <PlusIcon className="h-4 w-4 text-secondary-700" />
                   </button>
                 </div>
-                {product.availableQuantity && (
-                  <span className="text-xs text-secondary-400">Max {product.availableQuantity}</span>
+                {(combination?.availableQuantity ?? product.availableQuantity) > 0 && (
+                  <span className="text-xs text-secondary-400">Max {combination?.availableQuantity ?? product.availableQuantity}</span>
                 )}
               </div>
             )}
@@ -721,14 +764,14 @@ const ProductDetails = () => {
             {/* Add to cart */}
             <motion.button
               onClick={handleAddToCart}
-              disabled={!product.isInStock}
-              whileHover={product.isInStock ? { scale: 1.02 } : {}}
-              whileTap={product.isInStock ? { scale: 0.98 } : {}}
+              disabled={!canBuy}
+              whileHover={canBuy ? { scale: 1.02 } : {}}
+              whileTap={canBuy ? { scale: 0.98 } : {}}
               className="w-full py-4 rounded-2xl font-bold text-lg flex items-center justify-center gap-3 transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-60
                 bg-gradient-to-r from-primary-600 to-primary-600 text-white shadow-lg shadow-primary-500/30 hover:shadow-xl hover:shadow-primary-500/40"
             >
               <ShoppingCartIcon className="h-6 w-6" />
-              {product.isInStock ? `Add ${quantity > 1 ? `${quantity} Items` : 'to Cart'}` : 'Out of Stock'}
+              {canBuy ? `Add ${quantity > 1 ? `${quantity} Items` : 'to Cart'}` : 'Out of Stock'}
             </motion.button>
 
             {/* Shop info card */}

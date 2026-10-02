@@ -66,7 +66,7 @@ export const FormSection = ({ title, action = null, children }) => (
   </section>
 );
 
-export const Field = ({ label, required = false, error = '', children }) => (
+export const Field = ({ label, required = false, error = '', hint = '', children }) => (
   <div>
     {label && (
       <label className="mb-1.5 block text-[12px] font-medium text-secondary-700">
@@ -75,6 +75,7 @@ export const Field = ({ label, required = false, error = '', children }) => (
       </label>
     )}
     {children}
+    {hint && !error && <p className="mt-1 text-[11px] text-secondary-500">{hint}</p>}
     {error && <p className="mt-1 text-[11px] font-medium text-red-600">{error}</p>}
   </div>
 );

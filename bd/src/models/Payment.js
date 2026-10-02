@@ -63,6 +63,16 @@ const paymentSchema = new mongoose.Schema(
       razorpayPaymentId: String,
       razorpaySignature: String,
       razorpayWebhookData: mongoose.Schema.Types.Mixed,
+      // Razorpay Route: the linked account this payment was split to, the resulting
+      // transfer, and its lifecycle (held until the order completes, then released;
+      // reversed if the order is rejected/cancelled and refunded).
+      routeAccountId: String, // acc_xxx the funds are routed to
+      routeTransferId: String, // trf_xxx created when the payment was captured
+      routeTransferAmount: Number, // amount routed to the shop, in paise
+      routeTransferStatus: {
+        type: String,
+        enum: ['pending', 'held', 'released', 'reversed', 'failed'],
+      },
     },
     referenceNumber: String,
     metadata: {

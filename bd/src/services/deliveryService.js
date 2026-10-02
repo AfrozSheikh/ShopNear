@@ -6,6 +6,7 @@ import AuditLog from '../models/AuditLog.js';
 import AppError from '../utils/AppError.js';
 import logger from '../utils/logger.js';
 import OrderService from './orderService.js';
+import RouteService from './routeService.js';
 import InvoiceService from './invoiceService.js';
 import NotificationService from './notificationService.js';
 import {
@@ -293,6 +294,16 @@ class DeliveryService {
         )
       );
     });
+
+    // Route: a delivery-driven completion releases the shop's held money just like
+    // the shop's own completion does.
+    if (newStatus === ORDER_STATUS.COMPLETED) {
+      setImmediate(() => {
+        RouteService.releaseTransfersForOrder(order._id).catch((error) =>
+          logger.error(`[DeliveryService] Route release failed: ${error.message}`)
+        );
+      });
+    }
 
     if (shouldGenerateInvoice) {
       setImmediate(() => {

@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { SHOP_STATUS, BUSINESS_TYPE } from '../config/constants.js';
+import { SHOP_STATUS, BUSINESS_TYPE, ROUTE_ACTIVATION_STATUS } from '../config/constants.js';
 
 const shopSchema = new mongoose.Schema(
   {
@@ -223,6 +223,44 @@ const shopSchema = new mongoose.Schema(
       default: true,
       index: true,
     },
+    // Razorpay Route linked account — lets a customer's payment settle straight to
+    // this shop's own bank account instead of the single platform account. A shop
+    // that never onboards simply keeps this at its defaults and is paid the old way.
+    razorpayRoute: {
+      accountId: { type: String, index: true }, // acc_xxx
+      stakeholderId: String, // sth_xxx
+      productId: String, // acc_prod_xxx (the "route" product configuration)
+      activationStatus: {
+        type: String,
+        enum: Object.values(ROUTE_ACTIVATION_STATUS),
+        default: ROUTE_ACTIVATION_STATUS.NOT_ONBOARDED,
+        index: true,
+      },
+      // What Razorpay still needs before activation (their requirements[] passthrough).
+      // Drives the "action needed" list the shopkeeper sees on the Account page.
+      requirements: { type: mongoose.Schema.Types.Mixed, default: [] },
+      // Only the last 4 digits are ever stored — never the full account number.
+      bankAccount: {
+        last4: String,
+        ifsc: String,
+        beneficiaryName: String,
+      },
+      // KYC / business documents the owner has uploaded to Razorpay.
+      documents: [
+        {
+          type: { type: String }, // ROUTE_DOCUMENT_TYPES value
+          documentId: String, // doc_xxx returned by Razorpay
+          fileName: String,
+          uploadedAt: { type: Date, default: Date.now },
+        },
+      ],
+      // Why the last onboarding step failed (e.g. stakeholder creation), shown on the
+      // Account page so the shopkeeper can fix it and resume. Cleared on success.
+      setupError: String,
+      onboardedAt: Date,
+      activatedAt: Date,
+      lastSyncedAt: Date,
+    },
     meta: {
       type: Map,
       of: mongoose.Schema.Types.Mixed,
@@ -325,6 +363,14 @@ shopSchema.methods.isOpen = function () {
   const currentTime = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
   
   return currentTime >= hours.open && currentTime <= hours.close;
+};
+
+// Whether a customer payment can be split directly to this shop's bank account.
+shopSchema.methods.canReceiveDirectPayments = function () {
+  return Boolean(
+    this.razorpayRoute?.accountId &&
+      this.razorpayRoute?.activationStatus === ROUTE_ACTIVATION_STATUS.ACTIVATED
+  );
 };
 
 // Method to update rating

@@ -559,6 +559,7 @@ class CatalogAdminService {
 
     const before = subcategory.toObject();
     const nextCategoryId = payload.categoryId || subcategory.categoryId.toString();
+    let movedToCategory = null;
 
     if (payload.categoryId) {
       const category = await CatalogCategory.findOne({
@@ -570,6 +571,9 @@ class CatalogAdminService {
         throw new AppError('Parent category not found or inactive', 404);
       }
 
+      if (subcategory.categoryId.toString() !== category._id.toString()) {
+        movedToCategory = category;
+      }
       subcategory.categoryId = payload.categoryId;
     }
 
@@ -616,6 +620,36 @@ class CatalogAdminService {
 
     subcategory.updatedBy = user._id;
     await subcategory.save();
+
+    if (movedToCategory) {
+      // Master products carry their own categoryId/categoryPath; without this they
+      // keep pointing at the old parent and drop out of category+subcategory filters.
+      const masterProductIds = await MasterProduct.find({
+        subcategoryId: subcategory._id,
+      }).distinct('_id');
+
+      if (masterProductIds.length > 0) {
+        await MasterProduct.updateMany(
+          { _id: { $in: masterProductIds } },
+          {
+            $set: {
+              categoryId: movedToCategory._id,
+              categoryPath: [
+                ...(movedToCategory.ancestors || []),
+                movedToCategory._id,
+              ],
+            },
+          }
+        );
+
+        // Legacy Product projections copy category meta from the master product.
+        for (const masterProductId of masterProductIds) {
+          await productProjectionService.syncProjectionsForMasterProduct(
+            masterProductId
+          );
+        }
+      }
+    }
 
     await AuditLog.log({
       user,

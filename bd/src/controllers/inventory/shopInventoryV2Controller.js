@@ -1,4 +1,6 @@
 import catchAsync from '../../utils/catchAsync.js';
+import AppError from '../../utils/AppError.js';
+import { imageToBase64, processImageAsJpeg } from '../../middleware/upload.js';
 import shopInventoryV2Service from '../../services/inventory/shopInventoryV2Service.js';
 
 export const listShopInventoryV2 = catchAsync(async (req, res) => {
@@ -125,5 +127,31 @@ export const bulkUpsertInventoryV2 = catchAsync(async (req, res) => {
   res.status(200).json({
     status: 'success',
     data: result,
+  });
+});
+
+// The owner's own listing photos are stored inline like catalog images, so
+// each is normalized to a modest JPEG before it is kept.
+export const addShopInventoryImagesV2 = catchAsync(async (req, res) => {
+  const files = req.files || [];
+  const images = [];
+  for (const file of files) {
+    if (!file.mimetype?.startsWith('image/')) {
+      throw new AppError('Only image uploads are supported for listing photos', 400);
+    }
+    const processed = await processImageAsJpeg(file, { width: 1000, height: 1000, quality: 80 });
+    images.push(imageToBase64(processed.buffer, processed.mimetype));
+  }
+
+  const inventory = await shopInventoryV2Service.addListingImages(
+    req.params.shopId,
+    req.params.inventoryId,
+    images,
+    req.user
+  );
+
+  res.status(200).json({
+    status: 'success',
+    data: { inventory },
   });
 });

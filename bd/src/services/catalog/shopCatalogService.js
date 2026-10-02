@@ -5,6 +5,7 @@ import Brand from '../../models/catalog/Brand.js';
 import MasterProduct from '../../models/catalog/MasterProduct.js';
 import ProductType from '../../models/catalog/ProductType.js';
 import ProductVariant from '../../models/catalog/ProductVariant.js';
+import ShopInventory from '../../models/inventory/ShopInventory.js';
 import AppError from '../../utils/AppError.js';
 import {
   escapeRegex,
@@ -12,6 +13,49 @@ import {
   parsePagination,
   toObjectId,
 } from '../../utils/catalog.js';
+
+// Name search matches every whitespace-separated token anywhere in the name, so
+// "basmati rice" finds "India Gate Basmati Rice 5 kg". SKU/barcode stay prefix
+// matches; tags/aliases/keywords are plain contains matches.
+export const buildProductSearchFilter = (query = {}) => {
+  const filter = { isActive: true };
+  if (query.categoryId) {
+    filter.categoryId = query.categoryId;
+  }
+  if (query.subcategoryId) {
+    filter.subcategoryId = query.subcategoryId;
+  }
+  if (query.brandId) {
+    filter.brandId = query.brandId;
+  }
+  if (query.masterProductId) {
+    filter._id = query.masterProductId;
+  }
+  if (query.productTypeId) {
+    filter.productTypeId = query.productTypeId;
+  }
+
+  const rawSearch = (query.q ?? '').toString().trim();
+  if (rawSearch) {
+    const tokens = normalizeName(rawSearch).split(' ').filter(Boolean);
+    const identifierRegex = new RegExp(`^${escapeRegex(rawSearch)}`, 'i');
+    const keywordRegex = new RegExp(escapeRegex(rawSearch), 'i');
+    filter.$or = [
+      {
+        $and: tokens.map((token) => ({
+          normalizedName: new RegExp(escapeRegex(token), 'i'),
+        })),
+      },
+      { 'identifiers.sku': identifierRegex },
+      { 'identifiers.barcode': identifierRegex },
+      { tags: keywordRegex },
+      { aliases: keywordRegex },
+      { searchKeywords: keywordRegex },
+    ];
+  }
+
+  return filter;
+};
 
 class ShopCatalogService {
   async getCategories(query = {}) {
@@ -104,42 +148,13 @@ class ShopCatalogService {
       .lean();
   }
 
-  async searchProducts(query = {}) {
+  async searchProducts(query = {}, { shopId } = {}) {
     const { page, limit, skip } = parsePagination(query, {
       defaultLimit: 20,
       maxLimit: 100,
     });
 
-    const filter = { isActive: true };
-    if (query.categoryId) {
-      filter.categoryId = query.categoryId;
-    }
-    if (query.subcategoryId) {
-      filter.subcategoryId = query.subcategoryId;
-    }
-    if (query.brandId) {
-      filter.brandId = query.brandId;
-    }
-    if (query.masterProductId) {
-      filter._id = query.masterProductId;
-    }
-    if (query.productTypeId) {
-      filter.productTypeId = query.productTypeId;
-    }
-    if (query.q) {
-      const normalizedSearch = normalizeName(query.q);
-      const prefixRegex = new RegExp(`^${escapeRegex(normalizedSearch)}`);
-      const identifierRegex = new RegExp(`^${escapeRegex(query.q.trim())}`, 'i');
-      const keywordRegex = new RegExp(escapeRegex(query.q.trim()), 'i');
-      filter.$or = [
-        { normalizedName: prefixRegex },
-        { 'identifiers.sku': identifierRegex },
-        { 'identifiers.barcode': identifierRegex },
-        { tags: keywordRegex },
-        { aliases: keywordRegex },
-        { searchKeywords: keywordRegex },
-      ];
-    }
+    const filter = buildProductSearchFilter(query);
 
     const [products, total] = await Promise.all([
       MasterProduct.find(filter)
@@ -154,8 +169,18 @@ class ShopCatalogService {
       MasterProduct.countDocuments(filter),
     ]);
 
+    const inShopIds = shopId
+      ? await this.getProductIdsFullyInShop(
+          shopId,
+          products.map((product) => product._id)
+        )
+      : new Set();
+
     return {
-      products,
+      products: products.map((product) => ({
+        ...product,
+        alreadyInShop: inShopIds.has(product._id.toString()),
+      })),
       pagination: {
         page,
         limit,
@@ -163,6 +188,64 @@ class ShopCatalogService {
         pages: Math.ceil(total / limit) || 1,
       },
     };
+  }
+
+  // A product counts as "in the shop" once it can't be added again without a 409:
+  // a variant-less product needs its one stock row, a product with variants needs
+  // a row for every active variant.
+  async getProductIdsFullyInShop(shopId, masterProductIds = []) {
+    if (masterProductIds.length === 0) {
+      return new Set();
+    }
+
+    const [inventoryRows, variants] = await Promise.all([
+      ShopInventory.find({
+        shopId,
+        masterProductId: { $in: masterProductIds },
+      })
+        .select('masterProductId productVariantId')
+        .lean(),
+      ProductVariant.find({
+        masterProductId: { $in: masterProductIds },
+        isActive: true,
+      })
+        .select('_id masterProductId')
+        .lean(),
+    ]);
+
+    const stockedByProduct = new Map();
+    for (const row of inventoryRows) {
+      const key = row.masterProductId.toString();
+      if (!stockedByProduct.has(key)) {
+        stockedByProduct.set(key, new Set());
+      }
+      stockedByProduct
+        .get(key)
+        .add(row.productVariantId ? row.productVariantId.toString() : 'base');
+    }
+
+    const variantsByProduct = new Map();
+    for (const variant of variants) {
+      const key = variant.masterProductId.toString();
+      variantsByProduct.set(key, [
+        ...(variantsByProduct.get(key) || []),
+        variant._id.toString(),
+      ]);
+    }
+
+    const result = new Set();
+    for (const [productId, stocked] of stockedByProduct) {
+      const productVariants = variantsByProduct.get(productId) || [];
+      const complete =
+        productVariants.length === 0
+          ? stocked.has('base')
+          : productVariants.every((variantId) => stocked.has(variantId));
+      if (complete) {
+        result.add(productId);
+      }
+    }
+
+    return result;
   }
 
   async getProductById(productId) {

@@ -45,6 +45,7 @@ import OrderDetails from './pages/order/OrderDetails';
 import ShopOrders from './pages/order/ShopOrders';
 import MyCreditAccounts from './pages/credit/MyCreditAccounts';
 import ShopCreditAccounts from './pages/credit/ShopCreditAccounts';
+import ShopAccount from './pages/account/ShopAccount';
 
 import PaymentCallback from './pages/payment/PaymentCallback';
 
@@ -117,6 +118,7 @@ export const shopOwnerRoutes = [
   { path: '/dashboard/shop/:shopId/orders', component: ShopOrders, name: 'Shop Orders' },
   { path: '/dashboard/shop/:shopId/credit-accounts', component: ShopCreditAccounts, name: 'Customer Credit Accounts' },
   { path: '/dashboard/shop/:shopId/details', component: MyShopDetails, name: 'My Shop Details' },
+  { path: '/dashboard/shop/:shopId/account', component: ShopAccount, name: 'Account & Payouts' },
 ];
 
 export const adminRoutes = [

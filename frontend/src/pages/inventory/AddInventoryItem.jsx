@@ -15,6 +15,11 @@ import PricingModeToggle from '../../components/inventory/PricingModeToggle';
 import SpecificationEditor from '../../components/inventory/SpecificationEditor';
 import { Field, FormSection } from '../../components/inventory/FormPrimitives';
 import ProductOptionsEditor from '../../components/inventory/ProductOptionsEditor';
+import VariantStockTable, {
+  tableToVariantStock,
+  validateVariantTable,
+} from '../../components/inventory/VariantStockTable';
+import ListingDetailsEditor from '../../components/inventory/ListingDetailsEditor';
 import { rowsToOptions, validateOptionRows } from '../../utils/productOptions';
 import { shopInventoryV2Api } from '../../api/shopInventoryV2';
 import { shopCatalogApi } from '../../api/shopCatalog';
@@ -60,6 +65,10 @@ const AddInventoryItem = () => {
   const [form, setForm] = useState(defaultFormState);
   const [specifications, setSpecifications] = useState([]);
   const [optionRows, setOptionRows] = useState([]);
+  const [trackVariantStock, setTrackVariantStock] = useState(false);
+  const [variantTable, setVariantTable] = useState({});
+  const [listingDescription, setListingDescription] = useState('');
+  const [listingFiles, setListingFiles] = useState([]);
   const [errors, setErrors] = useState({});
 
   useEffect(() => {
@@ -178,6 +187,9 @@ const AddInventoryItem = () => {
     const optionsError = validateOptionRows(optionRows);
     if (optionsError) {
       nextErrors.options = optionsError;
+    } else if (trackVariantStock) {
+      const variantError = validateVariantTable(optionRows, variantTable);
+      if (variantError) nextErrors.options = variantError;
     }
 
     setErrors(nextErrors);
@@ -214,13 +226,31 @@ const AddInventoryItem = () => {
         availabilityStatus: form.availabilityStatus,
         specifications: cleanedSpecifications,
         options: rowsToOptions(optionRows),
+        trackVariantStock,
+        ...(trackVariantStock
+          ? { variantStock: tableToVariantStock(optionRows, variantTable) }
+          : {}),
+        listingDescription: listingDescription.trim() || undefined,
         locationInShop: form.locationInShop || undefined,
         batchNumber: form.batchNumber || undefined,
         expiryDate: form.expiryDate || undefined,
         reason: 'Initial inventory setup',
       };
 
-      await shopInventoryV2Api.createInventoryItem(shopId, payload);
+      const created = await shopInventoryV2Api.createInventoryItem(shopId, payload);
+
+      // Photos go up once the listing exists. A failed upload keeps the
+      // listing; the owner can add photos again from the edit page.
+      const inventoryId = created?.data?.inventory?._id;
+      if (inventoryId && listingFiles.length) {
+        try {
+          await shopInventoryV2Api.uploadInventoryImages(shopId, inventoryId, listingFiles);
+        } catch (uploadError) {
+          toast.error(`Product added, but the photos failed to upload: ${parseError(uploadError)}`);
+          navigate(`/dashboard/shop/${shopId}/inventory/${inventoryId}`);
+          return;
+        }
+      }
 
       toast.success('Product added');
       navigate(`/dashboard/shop/${shopId}/inventory`);
@@ -258,6 +288,10 @@ const AddInventoryItem = () => {
     : Number(form.customPrice || 0);
   const finalPrice =
     form.discountPrice !== '' ? Number(form.discountPrice) : sellingPrice;
+  const combinationStockTotal = Object.values(variantTable).reduce(
+    (sum, entry) => sum + (Number(entry.stockQuantity) || 0),
+    0
+  );
 
   return (
     <div className="pb-28 lg:mx-auto lg:max-w-3xl lg:pb-0">
@@ -397,13 +431,19 @@ const AddInventoryItem = () => {
 
         <FormSection title="Stock">
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Opening stock" required error={errors.stockQuantity}>
+            <Field
+              label="Opening stock"
+              required
+              error={errors.stockQuantity}
+              hint={trackVariantStock ? 'Total of all combinations — set per combination below' : undefined}
+            >
               <input
                 type="number"
                 inputMode="numeric"
                 min="0"
-                value={form.stockQuantity}
+                value={trackVariantStock ? combinationStockTotal : form.stockQuantity}
                 onChange={(event) => updateForm('stockQuantity', event.target.value)}
+                disabled={trackVariantStock}
                 className={`input-field ${errors.stockQuantity ? 'border-red-500' : ''}`}
               />
             </Field>
@@ -503,19 +543,63 @@ const AddInventoryItem = () => {
           )}
         </FormSection>
 
-        <FormSection title="Customer options (Size, Color…)">
+        <FormSection title="Product attributes / variants (optional)">
           <p className="text-xs text-secondary-500">
-            Customers must pick one choice for each option when ordering. Leave empty if there is nothing to choose.
+            Add the choices a customer makes when buying this product — e.g. Size, Color, Storage or Flavour — with their values.
+            Leave empty if there is nothing to choose.
           </p>
           <ProductOptionsEditor
             rows={optionRows}
             onChange={(next) => {
               setOptionRows(next);
+              if (!next.length) setTrackVariantStock(false);
               setErrors((prev) => ({ ...prev, options: '' }));
             }}
             disabled={!selectedProduct}
+            lockRequired={trackVariantStock}
           />
+          {optionRows.length > 0 && (
+            <label className="flex items-start gap-2.5 rounded-xl border border-secondary-200 p-3 text-sm">
+              <input
+                type="checkbox"
+                checked={trackVariantStock}
+                onChange={(event) => {
+                  setTrackVariantStock(event.target.checked);
+                  setErrors((prev) => ({ ...prev, options: '' }));
+                }}
+                disabled={!selectedProduct}
+                className="mt-0.5 h-4 w-4 rounded border-secondary-300 text-primary-600 focus:ring-primary-500"
+              />
+              <span>
+                <span className="font-semibold text-secondary-800">Track stock &amp; price per combination</span>
+                <span className="block text-xs text-secondary-500">
+                  e.g. Black / L has its own stock and can cost more. Customers can only buy combinations that are in stock.
+                </span>
+              </span>
+            </label>
+          )}
+          {trackVariantStock && (
+            <VariantStockTable
+              optionRows={optionRows}
+              value={variantTable}
+              onChange={setVariantTable}
+              listingPrice={finalPrice || undefined}
+              disabled={!selectedProduct}
+            />
+          )}
           {errors.options && <p className="text-sm text-red-600">{errors.options}</p>}
+        </FormSection>
+
+        <FormSection title="Your listing details (optional)">
+          <ListingDetailsEditor
+            description={listingDescription}
+            onDescriptionChange={setListingDescription}
+            catalogDescription={selectedProduct?.description || ''}
+            newFiles={listingFiles}
+            onNewFilesChange={setListingFiles}
+            disabled={!selectedProduct}
+            onError={(message) => toast.error(message)}
+          />
         </FormSection>
 
         <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-secondary-200 bg-white/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:static lg:rounded-2xl lg:border lg:px-5 lg:pb-3 lg:backdrop-blur-none">

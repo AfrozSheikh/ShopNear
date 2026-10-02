@@ -21,6 +21,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useLocation } from '../../context/LocationContext';
 import { ordersApi } from '../../api/orders';
 import { shopsApi } from '../../api/shops';
+import LocationPickerModal from '../../components/location/LocationPickerModal';
 import { authApi } from '../../api/auth';
 import { paymentsApi } from '../../api/payments';
 import { creditAccountsApi } from '../../api/creditAccounts';

@@ -73,6 +73,9 @@ const ShopCreditAccounts = lazy(() => import('./pages/credit/ShopCreditAccounts'
 // Payment Pages
 const PaymentCallback = lazy(() => import('./pages/payment/PaymentCallback'));
 
+// Account / Payouts (Shop Owner)
+const ShopAccount = lazy(() => import('./pages/account/ShopAccount'));
+
 // Profile Pages
 const Profile = lazy(() => import('./pages/profile/Profile'));
 const ChangePassword = lazy(() => import('./pages/profile/ChangePassword'));
@@ -240,6 +243,11 @@ function App() {
           <Route path="shop/:shopId/credit-accounts" element={
             <ProtectedRoute requiredRole="shop_owner">
               <ShopCreditAccounts />
+            </ProtectedRoute>
+          } />
+          <Route path="shop/:shopId/account" element={
+            <ProtectedRoute requiredRole="shop_owner">
+              <ShopAccount />
             </ProtectedRoute>
           } />
           <Route path="shop/:shopId/orders/:id" element={
