@@ -17,7 +17,7 @@ trackAxiosInstance(api);
 // Request interceptor
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('accessToken') || (useAuthStore.getState() as any).token;
+    const token = localStorage.getItem('accessToken') || useAuthStore.getState().token;
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -38,13 +38,13 @@ api.interceptors.response.use(
       originalRequest._retry = true;
 
       try {
-        const refreshed = await (useAuthStore.getState() as any).refreshAccessToken();
+        const refreshed = await useAuthStore.getState().refreshAccessToken();
         if (refreshed) {
-          const token = (useAuthStore.getState() as any).token;
+          const token = useAuthStore.getState().token;
           originalRequest.headers.Authorization = `Bearer ${token}`;
           return api(originalRequest);
         }
-      } catch (refreshError) {
+      } catch {
         // Redirect to login
         if (typeof window !== 'undefined') {
           window.location.href = '/login';

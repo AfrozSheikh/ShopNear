@@ -39,10 +39,6 @@ const Register = () => {
   const { register: registerUser, isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
 
-  if (isAuthenticated) {
-    return <Navigate to={ROLE_HOME_PATH[user?.role] || '/'} replace />;
-  }
-  
   const {
     register,
     handleSubmit,
@@ -55,6 +51,12 @@ const Register = () => {
       role: defaultRole,
     },
   });
+
+  // After every hook: React needs the same hooks on every render, so a
+  // signed-in visitor is redirected only once all of them have run.
+  if (isAuthenticated) {
+    return <Navigate to={ROLE_HOME_PATH[user?.role] || '/'} replace />;
+  }
 
   const password = watch('password', '');
 

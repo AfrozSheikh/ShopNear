@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The old Vite production build (minified bundles), not source.
+    "dist/**",
   ]),
 ]);
 
