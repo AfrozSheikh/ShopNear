@@ -10,11 +10,63 @@ import {
 } from '@heroicons/react/24/outline';
 import { creditAccountsApi } from '../../api/creditAccounts';
 import { shopsApi } from '../../api/shops';
+import { Skeleton, SkeletonScreen } from '../../components/ui/Skeleton';
 import { formatCurrency, formatDate, parseError } from '../../utils/helpers';
 import {
   CREDIT_ACCOUNT_STATUS,
   CREDIT_ACCOUNT_STATUS_COLORS,
 } from '../../utils/constants';
+
+const CreditAccountsSkeleton = () => (
+  <SkeletonScreen label="Loading credit accounts">
+    <div className="space-y-5 sm:space-y-8">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div className="space-y-2">
+          <Skeleton className="h-7 w-64 sm:h-8 lg:h-9 lg:w-80" />
+          <Skeleton className="h-4 w-72 max-w-full" />
+        </div>
+        <div className="flex w-full max-w-xl gap-3">
+          <Skeleton rounded="rounded-2xl" className="h-12 flex-1" />
+          <Skeleton rounded="rounded-2xl" className="h-12 w-32" />
+        </div>
+      </div>
+      <div className="grid gap-4 md:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="rounded-2xl border border-secondary-200 bg-white p-3.5 shadow-sm sm:p-5">
+            <Skeleton className="h-3 w-24" />
+            <Skeleton className="mt-3 h-7 w-20" />
+          </div>
+        ))}
+      </div>
+      <div className="space-y-5">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <div key={i} className="rounded-2xl border border-secondary-200 bg-white p-4 shadow-sm sm:p-6">
+            <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+              <div className="space-y-3">
+                <div className="flex gap-2">
+                  <Skeleton rounded="rounded-full" className="h-6 w-20" />
+                  <Skeleton rounded="rounded-full" className="h-6 w-28" />
+                </div>
+                <div className="flex items-start gap-3">
+                  <Skeleton rounded="rounded-2xl" className="h-12 w-12 shrink-0" />
+                  <div className="space-y-2">
+                    <Skeleton className="h-5 w-40" />
+                    <Skeleton className="h-3.5 w-56" />
+                  </div>
+                </div>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-3 lg:min-w-[420px]">
+                {Array.from({ length: 3 }).map((__, j) => (
+                  <Skeleton key={j} rounded="rounded-2xl" className="h-[4.5rem]" />
+                ))}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </SkeletonScreen>
+);
 
 const ShopCreditAccounts = () => {
   const { shopId } = useParams();
@@ -147,18 +199,7 @@ const ShopCreditAccounts = () => {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="space-y-4 sm:space-y-6">
-        <div className="h-8 w-64 animate-pulse rounded bg-secondary-200" />
-        <div className="grid gap-4 md:grid-cols-4">
-          {[1, 2, 3, 4].map((card) => (
-            <div key={card} className="h-28 animate-pulse rounded-2xl bg-secondary-200" />
-          ))}
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <CreditAccountsSkeleton />;
 
   return (
     <div className="space-y-5 sm:space-y-8">

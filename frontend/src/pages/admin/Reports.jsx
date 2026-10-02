@@ -22,6 +22,10 @@ import {
 import toast from 'react-hot-toast';
 import { adminApi } from '../../api/admin';
 import { formatCurrency } from '../../utils/helpers';
+import { Skeleton, SkeletonScreen } from '../../components/ui/Skeleton';
+
+// .skeleton paints a light shimmer; on dark panels use a translucent block instead.
+const ON_DARK = { background: 'rgba(255, 255, 255, 0.12)', animation: 'none' };
 
 const STATUS_COLORS = ['#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#14b8a6'];
 
@@ -81,21 +85,7 @@ const Reports = () => {
     },
   ];
 
-  if (loading) {
-    return (
-      <div className="space-y-4 sm:space-y-6">
-        <div className="grid gap-3 sm:gap-6 md:grid-cols-2 xl:grid-cols-4">
-          {[1, 2, 3, 4].map((card) => (
-            <div key={card} className="h-32 animate-pulse rounded-2xl bg-white shadow-sm" />
-          ))}
-        </div>
-        <div className="grid gap-3 sm:gap-6 xl:grid-cols-2">
-          <div className="h-96 animate-pulse rounded-2xl bg-white shadow-sm" />
-          <div className="h-96 animate-pulse rounded-2xl bg-white shadow-sm" />
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <ReportsSkeleton />;
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -378,5 +368,129 @@ const Reports = () => {
     </div>
   );
 };
+
+const PANEL = 'rounded-2xl border border-secondary-100 bg-white p-4 sm:p-6 shadow-sm';
+
+const PanelHeadSkeleton = () => (
+  <div className="mb-6 flex items-center gap-3">
+    <Skeleton rounded="rounded-2xl" className="h-12 w-12 shrink-0" />
+    <div className="flex-1 space-y-1.5">
+      <Skeleton className="h-5 w-48" />
+      <Skeleton className="h-3 w-60 max-w-full" />
+    </div>
+  </div>
+);
+
+const RankRowsSkeleton = ({ rows = 4 }) => (
+  <div className="space-y-4">
+    {Array.from({ length: rows }).map((_, i) => (
+      <div key={i} className="flex items-center justify-between gap-4 rounded-2xl border border-secondary-100 p-4">
+        <div className="flex-1 space-y-2">
+          <Skeleton className="h-2.5 w-8" />
+          <Skeleton className="h-4 w-1/2" />
+          <Skeleton className="h-3 w-1/3" />
+        </div>
+        <div className="flex flex-col items-end gap-2">
+          <Skeleton className="h-5 w-20" />
+          <Skeleton className="h-3 w-24" />
+        </div>
+      </div>
+    ))}
+  </div>
+);
+
+const ReportsSkeleton = () => (
+  <SkeletonScreen label="Loading reports">
+    <div className="space-y-4 sm:space-y-6">
+      <section className="overflow-hidden rounded-2xl bg-gradient-to-br from-secondary-950 via-secondary-900 to-primary-900 p-4 sm:p-6 shadow-xl">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <Skeleton className="h-8 w-32" style={ON_DARK} />
+          <div className="grid gap-3 sm:grid-cols-3">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="space-y-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
+                <Skeleton className="h-2.5 w-24" style={ON_DARK} />
+                <Skeleton className="h-6 w-20" style={ON_DARK} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="grid gap-3 sm:gap-6 md:grid-cols-2 xl:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="flex items-start justify-between rounded-2xl border border-secondary-100 bg-white p-3.5 sm:p-5 shadow-sm">
+            <div className="space-y-3">
+              <Skeleton className="h-3 w-28" />
+              <Skeleton className="h-8 w-20" />
+            </div>
+            <Skeleton rounded="rounded-2xl" className="h-12 w-12 shrink-0" />
+          </div>
+        ))}
+      </section>
+
+      <section className="grid gap-3 sm:gap-6 xl:grid-cols-2">
+        <div className={PANEL}>
+          <PanelHeadSkeleton />
+          <div className="flex h-80 items-end gap-3">
+            {[45, 70, 55, 85, 60, 75].map((h, i) => (
+              <Skeleton key={i} rounded="rounded-t-md" className="flex-1" style={{ height: `${h}%` }} />
+            ))}
+          </div>
+        </div>
+        <div className={PANEL}>
+          <PanelHeadSkeleton />
+          <div className="flex h-80 items-center justify-center">
+            <Skeleton rounded="rounded-full" className="h-[220px] w-[220px]" />
+          </div>
+          <div className="mt-4 flex flex-wrap gap-3">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <Skeleton key={i} rounded="rounded-full" className="h-8 w-24" />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="grid gap-3 sm:gap-6 xl:grid-cols-[1.2fr_0.8fr]">
+        <div className={PANEL}>
+          <PanelHeadSkeleton />
+          <RankRowsSkeleton />
+        </div>
+        <div className={PANEL}>
+          <PanelHeadSkeleton />
+          <RankRowsSkeleton rows={3} />
+        </div>
+      </section>
+
+      <section className="grid gap-3 sm:gap-6 xl:grid-cols-2">
+        <div className={PANEL}>
+          <PanelHeadSkeleton />
+          <div className="flex h-80 flex-col justify-around">
+            {[85, 70, 55, 40, 30].map((w, i) => (
+              <Skeleton key={i} rounded="rounded-r-md" className="h-7" style={{ width: `${w}%` }} />
+            ))}
+          </div>
+        </div>
+        <div className={PANEL}>
+          <PanelHeadSkeleton />
+          <RankRowsSkeleton />
+        </div>
+      </section>
+
+      <section className={PANEL}>
+        <PanelHeadSkeleton />
+        <div className="divide-y divide-secondary-100">
+          <div className="grid grid-cols-5 gap-4 bg-secondary-50 px-4 py-3">
+            {Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-3 w-2/3" />)}
+          </div>
+          {Array.from({ length: 5 }).map((_, r) => (
+            <div key={r} className="grid grid-cols-5 gap-4 px-4 py-4">
+              {Array.from({ length: 5 }).map((__, c) => <Skeleton key={c} className="h-3.5 w-3/4" />)}
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  </SkeletonScreen>
+);
 
 export default Reports;

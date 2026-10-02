@@ -9,7 +9,6 @@ import {
   MapPinIcon,
   ShoppingBagIcon,
   WrenchScrewdriverIcon,
-  ArrowPathIcon,
   ChevronRightIcon,
   ChevronLeftIcon,
   FunnelIcon,
@@ -20,6 +19,7 @@ import {
   XCircleIcon,
   UserCircleIcon,
 } from '@heroicons/react/24/outline';
+import { Skeleton, SkeletonScreen, CardGridSkeleton } from '../../components/ui/Skeleton';
 
 const SHOP_STATUS_CONFIG = {
   approved:  { label: 'Approved',  color: 'bg-emerald-100 text-emerald-700 border-emerald-200', dot: 'bg-emerald-500' },
@@ -46,6 +46,37 @@ function ShopStatusBadge({ status }) {
     </span>
   );
 }
+
+// Mirrors the shop card rendered in the grid below.
+const AdminShopCardSkeleton = () => (
+  <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+    <div className="p-5">
+      <div className="flex items-start gap-4">
+        <Skeleton rounded="rounded-xl" className="h-12 w-12 shrink-0" />
+        <div className="flex-1 space-y-2">
+          <div className="flex items-start justify-between gap-2">
+            <Skeleton className="h-4 w-2/3" />
+            <Skeleton rounded="rounded-full" className="h-6 w-20" />
+          </div>
+          <Skeleton className="h-3 w-20" />
+        </div>
+      </div>
+      <div className="mt-4 space-y-2">
+        <Skeleton className="h-3 w-1/2" />
+        <Skeleton className="h-3 w-3/5" />
+      </div>
+      <div className="mt-4 flex items-center gap-2">
+        <Skeleton className="h-4 w-24" />
+        <Skeleton className="ml-auto h-2.5 w-24" />
+      </div>
+    </div>
+    <div className="border-t border-gray-100 px-4 py-3 bg-gray-50/70 flex items-center gap-2">
+      <Skeleton rounded="rounded-xl" className="h-8 flex-1" />
+      <Skeleton rounded="rounded-xl" className="h-8 w-24" />
+      <Skeleton rounded="rounded-xl" className="h-8 w-8" />
+    </div>
+  </div>
+);
 
 const STATUS_FILTERS = ['all', 'approved', 'pending', 'rejected', 'suspended'];
 
@@ -187,12 +218,9 @@ export default function AdminShopsList() {
 
       {/* Shops Grid */}
       {loading ? (
-        <div className="flex items-center justify-center py-20">
-          <div className="text-center space-y-3">
-            <ArrowPathIcon className="h-10 w-10 animate-spin text-primary-500 mx-auto" />
-            <p className="text-gray-500 text-sm">Loading shops…</p>
-          </div>
-        </div>
+        <SkeletonScreen label="Loading shops">
+          <CardGridSkeleton count={9} gridClassName="grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" card={AdminShopCardSkeleton} />
+        </SkeletonScreen>
       ) : shops.length === 0 ? (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
           className="text-center py-20 bg-white rounded-2xl border border-gray-100 shadow-sm"

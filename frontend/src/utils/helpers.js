@@ -135,6 +135,16 @@ export const isValidPhone = (phone) => {
 
 // Parse error message
 export const parseError = (error) => {
+  // No response at all: the request timed out or never reached the server.
+  if (!error?.response) {
+    if (error?.code === 'ECONNABORTED' || /timeout/i.test(error?.message || '')) {
+      return 'The server took too long to respond. Your changes may still have been saved, so refresh before trying again.';
+    }
+    if (error?.code === 'ERR_NETWORK') {
+      return 'Could not reach the server. Check your connection and try again.';
+    }
+  }
+
   const message = error?.response?.data?.message;
 
   if (typeof message === 'string') {

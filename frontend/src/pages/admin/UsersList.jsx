@@ -5,6 +5,7 @@ import { adminApi } from '../../api/admin';
 import { USER_ROLES } from '../../utils/constants';
 import { format } from 'date-fns';
 import toast from 'react-hot-toast';
+import { Skeleton, SkeletonScreen } from '../../components/ui/Skeleton';
 import {
   UserCircleIcon,
   ShieldCheckIcon,
@@ -112,23 +113,7 @@ const UsersList = () => {
     }
   };
 
-  if (loading && users.length === 0) {
-    return (
-      <div>
-        <div className="h-8 w-40 rounded bg-secondary-200" />
-        <div className="space-y-4 sm:space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 pb-12">
-          <div className="animate-pulse space-y-4 sm:space-y-6">
-            <div className="grid grid-cols-2 lg:grid-cols-6 gap-4">
-               {[...Array(6)].map((_, i) => (
-                  <div key={i} className="h-28 bg-white rounded-2xl shadow-sm border border-secondary-100"></div>
-               ))}
-            </div>
-            <div className="h-96 bg-white rounded-2xl shadow-sm border border-secondary-100"></div>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  if (loading && users.length === 0) return <UsersListSkeleton />;
 
   return (
     <div className="pb-8">
@@ -427,7 +412,18 @@ function UserManagementModal({ user, onClose, onAction }) {
                 Owned Shops
               </h4>
               {loadingShops ? (
-                <div className="text-sm font-medium text-secondary-500 py-6 text-center border-2 border-dashed border-secondary-200 rounded-2xl bg-secondary-50 animate-pulse">Scanning shop registry...</div>
+                <div className="space-y-3" role="status" aria-busy="true">
+                  <span className="sr-only">Loading shops</span>
+                  {[0, 1].map((i) => (
+                    <div key={i} className="flex items-center justify-between p-4 bg-white border border-secondary-200 rounded-xl shadow-sm">
+                      <div className="flex-1 space-y-2">
+                        <Skeleton className="h-4 w-40" />
+                        <Skeleton className="h-3 w-28" />
+                      </div>
+                      <Skeleton rounded="rounded-full" className="h-6 w-20" />
+                    </div>
+                  ))}
+                </div>
               ) : userShops.length === 0 ? (
                 <div className="text-sm font-bold text-secondary-500 py-6 text-center border-2 border-dashed border-secondary-200 rounded-2xl bg-secondary-50">No verified shops registered.</div>
               ) : (
@@ -556,5 +552,56 @@ function UserManagementModal({ user, onClose, onAction }) {
     </div>
   );
 }
+
+const UsersListSkeleton = () => (
+  <SkeletonScreen label="Loading users">
+    <div className="pb-8">
+      <PageHeader title="Users" />
+      <div className="space-y-4 sm:space-y-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="flex flex-col items-center gap-2 bg-white border border-secondary-100 p-3.5 sm:p-5 rounded-2xl shadow-sm">
+              <Skeleton className="h-7 w-12" />
+              <Skeleton className="h-2.5 w-20" />
+            </div>
+          ))}
+        </div>
+
+        <div className="bg-white shadow-sm rounded-2xl p-3.5 sm:p-5 border border-secondary-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex flex-wrap gap-2">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <Skeleton key={i} rounded="rounded-xl" className="h-9 w-24" />
+            ))}
+          </div>
+          <Skeleton rounded="rounded-xl" className="h-12 w-full md:w-80" />
+        </div>
+
+        <div className="bg-white shadow-sm overflow-hidden rounded-2xl border border-secondary-100">
+          <div className="hidden md:grid grid-cols-6 gap-4 bg-secondary-50/50 px-6 py-5">
+            {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-2.5 w-20" />)}
+          </div>
+          <div className="divide-y divide-secondary-100">
+            {Array.from({ length: 8 }).map((_, r) => (
+              <div key={r} className="grid grid-cols-2 md:grid-cols-6 items-center gap-4 px-6 py-4">
+                <div className="flex items-center gap-4">
+                  <Skeleton rounded="rounded-full" className="h-10 w-10 shrink-0" />
+                  <div className="flex-1 space-y-1.5">
+                    <Skeleton className="h-3.5 w-24" />
+                    <Skeleton className="h-3 w-16" />
+                  </div>
+                </div>
+                <Skeleton className="hidden md:block h-6 w-36" />
+                <Skeleton rounded="rounded-lg" className="hidden md:block h-7 w-24" />
+                <Skeleton rounded="rounded-full" className="hidden md:block h-6 w-16" />
+                <Skeleton className="hidden md:block h-3.5 w-24" />
+                <Skeleton rounded="rounded-xl" className="ml-auto h-9 w-20" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </SkeletonScreen>
+);
 
 export default UsersList;

@@ -26,6 +26,39 @@ import { useAuth } from '../../context/AuthContext';
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import toast from 'react-hot-toast';
+import { Skeleton, SkeletonScreen, FormSkeleton } from '../../components/ui/Skeleton';
+import { Spinner } from '../../components/ui/Loader';
+
+const EditShopSkeleton = () => (
+  <SkeletonScreen label="Loading shop">
+    <div className="min-h-screen bg-secondary-50 py-8 sm:py-12">
+      <div className="container-custom">
+        <div className="max-w-4xl mx-auto">
+          <div className="rounded-[2rem] border border-secondary-100 bg-white/90 p-4 shadow-xl sm:p-10">
+            <div className="mb-10 flex flex-col items-center gap-3 text-center">
+              <Skeleton rounded="rounded-2xl" className="mb-1 h-24 w-24" />
+              <Skeleton className="h-9 w-48" />
+              <Skeleton className="h-4 w-80 max-w-full" />
+              <Skeleton rounded="rounded-full" className="mt-3 h-7 w-28" />
+            </div>
+            <div className="space-y-5 sm:space-y-8">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="space-y-6">
+                  <Skeleton className="h-6 w-48" />
+                  <FormSkeleton sections={1} fields={i === 2 ? 4 : 2} columns={2} />
+                </div>
+              ))}
+              <div className="flex gap-4 pt-4">
+                <Skeleton rounded="rounded-xl" className="h-12 flex-1" />
+                <Skeleton rounded="rounded-xl" className="h-12 flex-1" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </SkeletonScreen>
+);
 
 const EditShop = () => {
   const { id } = useParams();
@@ -250,27 +283,7 @@ const EditShop = () => {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-secondary-50 py-8 sm:py-12">
-        <div className="container-custom">
-          <div className="max-w-3xl mx-auto">
-            <div className="card p-3.5 sm:p-5 sm:p-8">
-              <div className="animate-pulse space-y-4 sm:space-y-6">
-                <div className="h-8 bg-secondary-200 rounded w-1/3 mx-auto"></div>
-                <div className="h-4 bg-secondary-200 rounded w-2/3 mx-auto"></div>
-                <div className="space-y-4">
-                  <div className="h-12 bg-secondary-200 rounded"></div>
-                  <div className="h-12 bg-secondary-200 rounded"></div>
-                  <div className="h-12 bg-secondary-200 rounded"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <EditShopSkeleton />;
 
   if (!shop) return null;
 
@@ -836,7 +849,7 @@ const EditShop = () => {
                 >
                   {submitting ? (
                     <div className="flex items-center justify-center">
-                      <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
+                      <Spinner size="sm" className="mr-2" />
                       Updating...
                     </div>
                   ) : (

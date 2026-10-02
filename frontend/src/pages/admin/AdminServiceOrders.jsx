@@ -5,7 +5,6 @@ import { Link } from 'react-router-dom';
 import { adminApi } from '../../api/admin';
 import {
   MagnifyingGlassIcon,
-  ArrowPathIcon,
   XMarkIcon,
   CurrencyRupeeIcon,
   ShoppingBagIcon,
@@ -15,7 +14,9 @@ import {
   APPOINTMENT_STATUSES,
   ServiceOrdersTable,
   ServiceOrdersEmpty,
+  ServiceOrdersTableSkeleton,
 } from '../../components/admin/ServiceOrders';
+import { Spinner } from '../../components/ui/Loader';
 
 export default function AdminServiceOrders() {
   const [page, setPage] = useState(1);
@@ -135,10 +136,7 @@ export default function AdminServiceOrders() {
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
         <div className="relative bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
           {isLoading ? (
-            <div className="p-12 text-center">
-              <ArrowPathIcon className="h-8 w-8 animate-spin text-primary-500 mx-auto mb-3" />
-              <p className="text-gray-500 text-sm">Loading service orders…</p>
-            </div>
+            <ServiceOrdersTableSkeleton />
           ) : appointments.length === 0 ? (
             <ServiceOrdersEmpty />
           ) : (
@@ -152,7 +150,7 @@ export default function AdminServiceOrders() {
 
           {isFetching && !isLoading && (
             <div className="absolute top-4 right-4">
-              <ArrowPathIcon className="h-4 w-4 animate-spin text-primary-400" />
+              <Spinner size="sm" className="text-primary-400" />
             </div>
           )}
         </div>

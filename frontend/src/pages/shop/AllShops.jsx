@@ -23,6 +23,7 @@ import { useAuth } from '../../context/AuthContext';
 import { shopsApi } from '../../api/shops';
 import { BUSINESS_CATEGORIES, HOMEPAGE_CATEGORY_GROUPS } from '../../utils/constants';
 import RadiusSelector from '../../components/RadiusSelector';
+import { Skeleton, SkeletonScreen, CardRowSkeleton } from '../../components/ui/Skeleton';
 import toast from 'react-hot-toast';
 
 /* ─── Constants ─────────────────────────────────────────────── */
@@ -330,15 +331,23 @@ const CompactShopCard = ({ shop }) => (
 );
 
 /* ─── Skeleton ───────────────────────────────────────────────── */
-const SkeletonCompact = () => (
-  <div className="rounded-2xl overflow-hidden border border-secondary-100 animate-pulse bg-white flex-shrink-0" style={{ width: 200 }}>
-    <div className="h-36 bg-secondary-100" />
-    <div className="p-2.5 space-y-1.5">
-      <div className="h-3 bg-secondary-100 rounded-lg w-4/5" />
-      <div className="h-2.5 bg-secondary-100 rounded-lg w-3/5" />
-      <div className="h-2.5 bg-secondary-100 rounded-lg w-2/5" />
+// Mirrors CategorySection: icon + title header, "View All" link, a row of shop tiles.
+const CategorySectionSkeleton = () => (
+  <section aria-hidden="true" className="py-6 border-t border-secondary-100">
+    <div className="container-custom">
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center gap-3">
+          <Skeleton rounded="rounded-xl" className="w-10 h-10" />
+          <div className="space-y-1.5">
+            <Skeleton className="h-4 w-32" />
+            <Skeleton className="h-2.5 w-20" />
+          </div>
+        </div>
+        <Skeleton className="h-4 w-16" />
+      </div>
+      <CardRowSkeleton count={4} variant="shops" />
     </div>
-  </div>
+  </section>
 );
 
 /* ─── Horizontal Shop Row ───────────────────────────────────── */
@@ -348,9 +357,7 @@ const HorizontalShopRow = ({ shops, loading = false, navigate }) => {
 
   if (loading) {
     return (
-      <div className="flex gap-3 overflow-x-hidden pb-1">
-        {[1, 2, 3, 4].map((i) => <SkeletonCompact key={i} />)}
-      </div>
+      <CardRowSkeleton count={4} variant="shops" />
     );
   }
 
@@ -496,7 +503,7 @@ const AllShops = () => {
         <section className="pt-4 pb-2">
           <div className="container-custom">
             {loading && !bannerShops.length ? (
-              <div className="h-64 sm:h-80 rounded-2xl bg-secondary-100 animate-pulse" />
+              <Skeleton rounded="rounded-2xl" className="h-64 sm:h-80 w-full" />
             ) : (
               <div className="rounded-2xl overflow-hidden bg-secondary-900">
                 <BannerSlider shops={bannerShops} navigate={navigate} />
@@ -547,7 +554,7 @@ const AllShops = () => {
               <Reveal delay={0.05}>
                 <div className="flex gap-2 overflow-x-hidden pb-1">
                   {[1, 2, 3, 4, 5].map((i) => (
-                    <div key={i} className="flex-shrink-0 h-9 w-28 rounded-full bg-secondary-100 animate-pulse" />
+                    <Skeleton key={i} rounded="rounded-full" className="flex-shrink-0 h-9 w-28" />
                   ))}
                 </div>
               </Reveal>
@@ -606,6 +613,12 @@ const AllShops = () => {
       )}
 
       {/* ══ CATEGORY SECTIONS ══ */}
+      {loading && !categoryGroups.length && (
+        <SkeletonScreen label="Loading shops">
+          <CategorySectionSkeleton />
+          <CategorySectionSkeleton />
+        </SkeletonScreen>
+      )}
       {categoryGroups.map((group) => (
         <CategorySection key={group.value} group={group} shops={group.shops} navigate={navigate} />
       ))}

@@ -7,6 +7,7 @@ import ShopLayout from './components/layout/ShopLayout';
 import ProtectedRoute from './components/layout/ProtectedRoute';
 import ScrollToTop from './components/layout/ScrollToTop';
 import RouteFallback from './components/layout/RouteFallback';
+import TopProgressBar from './components/ui/TopProgressBar';
 import DemoNoticeModal from './components/demo/DemoNoticeModal';
 import Maintenance from './pages/Maintenance';
 import Home from './pages/Home';
@@ -138,6 +139,9 @@ function App() {
       {/* Route-level defaults (noindex outside the public allowlist); pages
           with their own <Seo> override these. */}
       <Seo />
+
+      {/* Thin loading bar for page loads and user actions (utils/loadingTracker). */}
+      <TopProgressBar />
 
       {/* Opened when someone tries to order or book a sample listing. */}
       <DemoNoticeModal />

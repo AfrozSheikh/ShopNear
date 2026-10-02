@@ -30,6 +30,7 @@ import {
   Cell,
 } from 'recharts';
 import toast from 'react-hot-toast';
+import { Skeleton, SkeletonScreen } from '../../components/ui/Skeleton';
 
 const Dashboard = () => {
   const [loading, setLoading] = useState(true);
@@ -82,27 +83,7 @@ const Dashboard = () => {
     }
   };
 
-  if (loading) {
-    return (
-      <div>
-        <div className="h-8 w-40 rounded bg-secondary-200" />
-        <div className="space-y-4 sm:space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 pb-12">
-          <div className="animate-pulse space-y-4 sm:space-y-6">
-            <div className="h-8 bg-white/20 rounded w-1/4"></div>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
-              {[1, 2, 3, 4].map(i => (
-                <div key={i} className="h-36 bg-white rounded-2xl border border-secondary-100 shadow-sm"></div>
-              ))}
-            </div>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-6">
-               <div className="h-96 bg-white rounded-2xl border border-secondary-100 shadow-sm"></div>
-               <div className="h-96 bg-white rounded-2xl border border-secondary-100 shadow-sm"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <DashboardSkeleton />;
 
   const statCards = [
     {
@@ -404,5 +385,93 @@ const Dashboard = () => {
     </div>
   );
 };
+
+const DashboardSkeleton = () => (
+  <SkeletonScreen label="Loading dashboard">
+    <div className="pb-8">
+      <PageHeader title="Dashboard" />
+      <div className="space-y-4 sm:space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="flex items-start justify-between bg-white p-4 sm:p-6 rounded-2xl border border-secondary-100 shadow-sm">
+              <div className="space-y-2">
+                <Skeleton className="h-3 w-24" />
+                <Skeleton className="h-8 w-20" />
+                <Skeleton className="mt-3 h-3 w-32" />
+              </div>
+              <Skeleton rounded="rounded-2xl" className="h-14 w-14 shrink-0" />
+            </div>
+          ))}
+        </div>
+
+        <div className="grid lg:grid-cols-2 gap-3 sm:gap-6">
+          {[0, 1].map((i) => (
+            <div key={i} className="bg-white p-4 sm:p-6 rounded-2xl border border-secondary-100 shadow-sm">
+              <div className="flex items-center justify-between mb-5 sm:mb-8">
+                <div className="flex items-center gap-3">
+                  <Skeleton rounded="rounded-lg" className="h-8 w-8" />
+                  <Skeleton className="h-5 w-44" />
+                </div>
+                {i === 0 && <Skeleton className="h-4 w-24" />}
+              </div>
+              {i === 0 ? (
+                <div className="flex h-72 items-end gap-2">
+                  {[40, 55, 45, 70, 60, 85].map((h, j) => (
+                    <Skeleton key={j} rounded="rounded-t-md" className="flex-1" style={{ height: `${h}%` }} />
+                  ))}
+                </div>
+              ) : (
+                <>
+                  <div className="flex h-72 items-center justify-center">
+                    <Skeleton rounded="rounded-full" className="h-[200px] w-[200px]" />
+                  </div>
+                  <div className="flex justify-center mt-6 gap-3 sm:gap-6">
+                    {Array.from({ length: 3 }).map((_, j) => (
+                      <Skeleton key={j} rounded="rounded-lg" className="h-7 w-24" />
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          ))}
+        </div>
+
+        <div className="bg-white overflow-hidden rounded-2xl border border-secondary-100 shadow-sm">
+          <div className="px-6 py-5 border-b border-secondary-100 flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <Skeleton rounded="rounded-xl" className="h-10 w-10" />
+              <div className="space-y-1.5">
+                <Skeleton className="h-5 w-44" />
+                <Skeleton className="h-3 w-56" />
+              </div>
+            </div>
+            <Skeleton rounded="rounded-xl" className="h-9 w-24" />
+          </div>
+          <div className="divide-y divide-secondary-50">
+            {Array.from({ length: 5 }).map((_, r) => (
+              <div key={r} className="grid grid-cols-6 gap-4 px-6 py-4">
+                {Array.from({ length: 6 }).map((__, c) => (
+                  <Skeleton key={c} rounded={c === 5 ? 'rounded-full' : 'rounded-md'} className={c === 5 ? 'h-5 w-20' : 'h-4 w-3/4'} />
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 pt-2">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="flex items-center p-4 sm:p-6 bg-white rounded-2xl border border-secondary-100">
+              <Skeleton rounded="rounded-xl" className="h-14 w-14 shrink-0" />
+              <div className="ml-5 flex-1 space-y-2">
+                <Skeleton className="h-5 w-32" />
+                <Skeleton className="h-3 w-40" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </SkeletonScreen>
+);
 
 export default Dashboard;

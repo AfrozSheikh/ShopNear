@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { CheckCircleIcon, XCircleIcon, ArrowPathIcon } from '@heroicons/react/24/outline';
+import { CheckCircleIcon, XCircleIcon } from '@heroicons/react/24/outline';
+import { Spinner } from '../../components/ui/Loader';
 import { paymentsApi } from '../../api/payments';
 import toast from 'react-hot-toast';
 
@@ -64,15 +65,15 @@ const PaymentCallback = () => {
             className="card p-3.5 sm:p-5 sm:p-8 text-center"
           >
             {status === 'processing' && (
-              <>
-                <div className="bg-primary-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <ArrowPathIcon className="h-10 w-10 text-primary-600 animate-spin" />
+              <div role="status" aria-live="polite">
+                <div className="bg-primary-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 text-primary-600">
+                  <Spinner size="xl" />
                 </div>
                 <h1 className="text-2xl font-bold mb-2">Verifying Payment</h1>
                 <p className="text-secondary-600">
                   Please wait while we verify your payment...
                 </p>
-              </>
+              </div>
             )}
 
             {status === 'success' && (

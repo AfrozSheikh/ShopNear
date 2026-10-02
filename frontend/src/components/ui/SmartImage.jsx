@@ -31,6 +31,11 @@ import { PLACEHOLDERS } from '../../utils/imageUrl';
  *   coverTolerance  how different the image and frame shapes may be and still
  *                fill the frame (default 1.2 ≈ at most ~8% cropped per edge);
  *                product grids use 1.5 so 3:2 and 2:3 photos fill a square card
+ *   enlarge      scale small photos up to the frame (default false). With fit
+ *                'auto' a near-same-shape photo then fills the frame however few
+ *                pixels it has, and any other photo is shown whole at the frame's
+ *                full height or width. For large hero frames such as galleries,
+ *                where a small upload would otherwise float in the middle.
  */
 
 // Aspect ratios within this factor of the frame count as "the same shape".
@@ -39,7 +44,7 @@ const COVER_TOLERANCE = 1.2;
 // small photo is never enlarged to fill a big card.
 const COVER_MIN_FILL = 0.9;
 
-const chooseFit = (fit, natural, frame, tolerance = COVER_TOLERANCE) => {
+const chooseFit = (fit, natural, frame, tolerance = COVER_TOLERANCE, enlarge = false) => {
   if (fit === 'cover' || fit === 'contain') return fit;
   if (!natural || !frame?.width || !frame?.height) return 'contain';
   const imageRatio = natural.width / natural.height;
@@ -48,7 +53,7 @@ const chooseFit = (fit, natural, frame, tolerance = COVER_TOLERANCE) => {
   const sameShape = Math.max(imageRatio / frameRatio, frameRatio / imageRatio) <= tolerance * 1.02;
   const bigEnough =
     natural.width >= frame.width * COVER_MIN_FILL && natural.height >= frame.height * COVER_MIN_FILL;
-  return sameShape && bigEnough ? 'cover' : 'contain';
+  return sameShape && (bigEnough || enlarge) ? 'cover' : 'contain';
 };
 
 const SmartImage = ({
@@ -57,6 +62,7 @@ const SmartImage = ({
   fallback = PLACEHOLDERS.product,
   fit = 'auto',
   coverTolerance = COVER_TOLERANCE,
+  enlarge = false,
   backdrop = true,
   background = 'bg-secondary-50',
   padding = '',
@@ -113,7 +119,7 @@ const SmartImage = ({
 
   const isFallback = current === fallback;
   const loaded = Boolean(loadedSrc);
-  const mode = isFallback ? 'contain' : chooseFit(fit, natural, frame, coverTolerance);
+  const mode = isFallback ? 'contain' : chooseFit(fit, natural, frame, coverTolerance, enlarge);
 
   const handleLoad = (event) => {
     const img = event.currentTarget;
@@ -131,8 +137,10 @@ const SmartImage = ({
   const fitClasses =
     mode === 'cover'
       ? 'inset-0 h-full w-full object-cover'
-      : // Centred at its own size, shrunk to fit if larger — never enlarged.
-        'inset-0 m-auto h-auto w-auto max-h-full max-w-full object-contain';
+      : enlarge
+        ? 'inset-0 h-full w-full object-contain'
+        : // Centred at its own size, shrunk to fit if larger — never enlarged.
+          'inset-0 m-auto h-auto w-auto max-h-full max-w-full object-contain';
 
   const image = (
     <img

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { PageHeader } from '../../components/ui/Page';
+import { Skeleton, SkeletonScreen, SkeletonText, PageHeaderSkeleton, PanelSkeleton } from '../../components/ui/Skeleton';
 import { QRCodeSVG } from 'qrcode.react';
 import ShopBusinessCardModal from '../../components/shop/ShopBusinessCardModal';
 import {
@@ -71,6 +72,61 @@ const getStatusConfig = (status) => {
       return { label: status, icon: ClockIcon, bg: 'bg-secondary-100', text: 'text-secondary-800', border: 'border-secondary-200', dot: 'bg-secondary-500' };
   }
 };
+
+const MyShopDetailsSkeleton = () => (
+  <SkeletonScreen label="Loading shop details">
+    <div className="pb-8">
+      <PageHeaderSkeleton back />
+      <div className="space-y-4 sm:space-y-6">
+        <div className="flex flex-wrap gap-3">
+          {['w-32', 'w-28', 'w-48', 'w-36', 'w-48', 'w-24'].map((w, i) => (
+            <Skeleton key={i} rounded="rounded-xl" className={`h-10 ${w}`} />
+          ))}
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-6">
+          <div className="lg:col-span-2 space-y-4 sm:space-y-6">
+            <div className="overflow-hidden rounded-2xl border border-secondary-100 bg-white shadow-sm">
+              <Skeleton rounded="rounded-none" className="h-72 w-full md:h-96" />
+              <div className="flex gap-2 p-4">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <Skeleton key={i} rounded="rounded-xl" className="h-16 w-16" />
+                ))}
+              </div>
+            </div>
+            <div className="rounded-2xl border border-secondary-100 bg-white p-4 shadow-sm sm:p-6">
+              <Skeleton className="mb-4 h-3.5 w-28" />
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <Skeleton key={i} rounded="rounded-xl" className="h-24" />
+                ))}
+              </div>
+            </div>
+            <div className="rounded-2xl border border-secondary-100 bg-white p-4 shadow-sm sm:p-6">
+              <Skeleton className="mb-4 h-4 w-32" />
+              <SkeletonText lines={3} />
+            </div>
+          </div>
+          <div className="space-y-4 sm:space-y-6">
+            <div className="space-y-4 rounded-2xl border border-secondary-100 bg-white p-4 shadow-sm sm:p-6">
+              <Skeleton className="h-3.5 w-36" />
+              {Array.from({ length: 5 }).map((_, i) => (
+                <div key={i} className="flex items-start gap-3">
+                  <Skeleton rounded="rounded-lg" className="h-8 w-8 shrink-0" />
+                  <div className="flex-1 space-y-1.5">
+                    <Skeleton className="h-2.5 w-16" />
+                    <Skeleton className="h-3.5 w-3/4" />
+                  </div>
+                </div>
+              ))}
+            </div>
+            <PanelSkeleton rows={2} className="shadow-sm sm:p-6" />
+            <PanelSkeleton rows={3} className="shadow-sm sm:p-6" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </SkeletonScreen>
+);
 
 const MyShopDetails = () => {
   const { shopId } = useParams();
@@ -222,28 +278,7 @@ const MyShopDetails = () => {
   };
 
   // ── Loading ────────────────────────────────────────────────────
-  if (loading) {
-    return (
-      <div>
-        <div className="h-8 w-40 rounded bg-secondary-200" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 pb-12 space-y-4 sm:space-y-6">
-          <div className="animate-pulse space-y-4 sm:space-y-6">
-            <div className="h-10 bg-white/20 rounded-xl w-1/3" />
-            <div className="grid lg:grid-cols-3 gap-3 sm:gap-6">
-              <div className="lg:col-span-2 space-y-4 sm:space-y-6">
-                <div className="h-72 bg-white rounded-2xl border border-secondary-100 shadow-sm" />
-                <div className="h-56 bg-white rounded-2xl border border-secondary-100 shadow-sm" />
-              </div>
-              <div className="space-y-4 sm:space-y-6">
-                <div className="h-48 bg-white rounded-2xl border border-secondary-100 shadow-sm" />
-                <div className="h-64 bg-white rounded-2xl border border-secondary-100 shadow-sm" />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <MyShopDetailsSkeleton />;
 
   if (!shop) return null;
 

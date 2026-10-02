@@ -8,7 +8,9 @@ const createRateLimiter = (windowMs, max, message, options = {}) => {
     message: { error: message },
     handler: (req, res) => {
       logger.warn(`Rate limit exceeded for IP: ${req.ip} on ${req.originalUrl}`);
-      res.status(429).json({ status: 'fail', error: message });
+      // `message` is what the frontend reads; without it every 429 surfaces as
+      // a generic "Something went wrong".
+      res.status(429).json({ status: 'fail', message, error: message });
     },
     standardHeaders: true,
     legacyHeaders: false,

@@ -21,6 +21,7 @@ import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
 import { searchApi } from '../../api/search';
 import PublicCatalogFilters from '../../components/catalog/PublicCatalogFilters';
 import ProductCard from '../../components/product/ProductCard';
+import { Skeleton, SkeletonScreen, ProductCardSkeleton } from '../../components/ui/Skeleton';
 import { useLocation } from '../../context/LocationContext';
 import { useDebounce } from '../../hooks/useDebounce';
 import { BUSINESS_CATEGORIES, HOMEPAGE_CATEGORY_GROUPS, SORT_OPTIONS } from '../../utils/constants';
@@ -575,40 +576,7 @@ const SearchResults = () => {
 
       <div className="container-custom py-8">
         {loading ? (
-          <div className="space-y-10">
-            {/* Shimmer skeletons for shops */}
-            <div>
-              <div className="h-5 bg-secondary-200 rounded-lg w-32 mb-5 animate-pulse" />
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
-                {[1, 2, 3].map(i => (
-                  <div key={i} className="rounded-2xl overflow-hidden border border-secondary-100 bg-white animate-pulse">
-                    <div className="h-52 bg-gradient-to-r from-secondary-100 via-secondary-200 to-secondary-100 bg-[length:200%_100%]" style={{ animation: 'shimmer 1.5s infinite' }} />
-                    <div className="p-3.5 sm:p-5 space-y-3">
-                      <div className="h-5 bg-secondary-200 rounded-lg w-3/4" />
-                      <div className="h-4 bg-secondary-200 rounded-lg w-1/2" />
-                      <div className="flex gap-2"><div className="h-6 bg-secondary-200 rounded-full w-20" /><div className="h-6 bg-secondary-200 rounded-full w-16" /></div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-            {/* Shimmer skeletons for products */}
-            <div>
-              <div className="h-5 bg-secondary-200 rounded-lg w-28 mb-5 animate-pulse" />
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
-                {[1, 2, 3, 4].map(i => (
-                  <div key={i} className="rounded-2xl overflow-hidden border border-secondary-100 bg-white animate-pulse">
-                    <div className="h-48 bg-gradient-to-r from-secondary-100 via-secondary-200 to-secondary-100 bg-[length:200%_100%]" style={{ animation: 'shimmer 1.5s infinite' }} />
-                    <div className="p-4 space-y-2">
-                      <div className="h-4 bg-secondary-200 rounded-lg w-3/4" />
-                      <div className="h-3 bg-secondary-200 rounded-lg w-1/2" />
-                      <div className="h-5 bg-secondary-200 rounded-lg w-1/3" />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
+          <DesktopResultsSkeleton />
         ) : (
           <>
             {/* Search stats */}
@@ -939,7 +907,7 @@ const MobileSearchResults = ({
       <div className="px-4 pt-4 pb-2">
         <h2 className="text-sm font-extrabold text-secondary-900">
           {loading
-            ? 'Searching…'
+            ? <span aria-hidden="true" className="skeleton inline-block h-4 w-40 rounded-md align-middle" />
             : activeTab === 'products'
               ? `${results.totalProducts} Products Near You`
               : activeTab === 'shops'
@@ -951,16 +919,21 @@ const MobileSearchResults = ({
       {/* Results list */}
       <div className="px-3 pb-6 space-y-3">
         {loading ? (
-          Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="bg-white rounded-2xl p-3 flex gap-3 animate-pulse">
-              <div className="w-16 h-16 rounded-xl bg-secondary-100" />
-              <div className="flex-1 space-y-2">
-                <div className="h-3 w-3/4 bg-secondary-100 rounded" />
-                <div className="h-3 w-1/2 bg-secondary-100 rounded" />
-                <div className="h-3 w-1/3 bg-secondary-100 rounded" />
+          <SkeletonScreen label="Searching" className="space-y-3">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} aria-hidden="true" className="bg-white rounded-2xl p-3 shadow-sm border border-secondary-100 flex items-center gap-3">
+                <Skeleton rounded="rounded-xl" className="w-16 h-16 shrink-0" />
+                <div className="flex-1 min-w-0 space-y-2">
+                  <Skeleton className="h-3.5 w-3/4" />
+                  <Skeleton className="h-2.5 w-1/3" />
+                  <div className="flex items-center gap-2">
+                    <Skeleton className="h-4 w-10" />
+                    <Skeleton className="h-2.5 w-1/3" />
+                  </div>
+                </div>
               </div>
-            </div>
-          ))
+            ))}
+          </SkeletonScreen>
         ) : (
           <>
             {(activeTab === 'all' || activeTab === 'shops') && shops.map((shop) => (
@@ -1092,3 +1065,51 @@ const NavigateArrow = () => (
 );
 
 export default SearchResults;
+
+/* ─── Loading skeleton (desktop) ──────────────────────────────
+   Mirrors the loaded results: a "Shops" section (header + 1/2/3-col shop
+   cards) followed by a "Products" section (header + product card grid). */
+const SectionHeaderSkeleton = () => (
+  <div aria-hidden="true" className="flex justify-between items-center mb-5">
+    <div className="flex items-center gap-2">
+      <Skeleton rounded="rounded-full" className="h-6 w-20" />
+      <Skeleton className="h-3 w-16" />
+    </div>
+    <Skeleton className="h-4 w-28" />
+  </div>
+);
+
+const SearchShopCardSkeleton = () => (
+  <div aria-hidden="true" className="bg-white rounded-2xl overflow-hidden border border-secondary-100 shadow-sm">
+    <Skeleton rounded="rounded-none" className="h-48 w-full" />
+    <div className="p-4">
+      <Skeleton className="h-4 w-3/4 mb-2" />
+      <Skeleton className="h-3 w-1/2 mb-3" />
+      <div className="flex items-center justify-between gap-2">
+        <Skeleton rounded="rounded-full" className="h-6 w-24" />
+        <Skeleton rounded="rounded-full" className="h-5 w-12" />
+      </div>
+    </div>
+  </div>
+);
+
+const DesktopResultsSkeleton = () => (
+  <SkeletonScreen label="Searching">
+    <div className="flex items-center gap-2 mb-6" aria-hidden="true">
+      <Skeleton className="h-4 w-4" />
+      <Skeleton className="h-4 w-56" />
+    </div>
+    <div className="mb-12">
+      <SectionHeaderSkeleton />
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
+        {Array.from({ length: 3 }).map((_, i) => <SearchShopCardSkeleton key={i} />)}
+      </div>
+    </div>
+    <div>
+      <SectionHeaderSkeleton />
+      <div aria-hidden="true" className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5">
+        {Array.from({ length: 5 }).map((_, i) => <ProductCardSkeleton key={i} />)}
+      </div>
+    </div>
+  </SkeletonScreen>
+);

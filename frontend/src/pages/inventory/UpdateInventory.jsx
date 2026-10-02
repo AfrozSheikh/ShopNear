@@ -13,6 +13,7 @@ import VariantStockTable, {
   variantStockToTable,
 } from '../../components/inventory/VariantStockTable';
 import ListingDetailsEditor from '../../components/inventory/ListingDetailsEditor';
+import { Skeleton, SkeletonScreen, PageHeaderSkeleton, FormSkeleton } from '../../components/ui/Skeleton';
 import { optionsToRows, rowsToOptions, validateOptionRows } from '../../utils/productOptions';
 import { shopInventoryV2Api } from '../../api/shopInventoryV2';
 import { formatCurrency, parseError } from '../../utils/helpers';
@@ -41,6 +42,45 @@ const ADJUSTMENT_TYPES = [
   { value: 'add', label: 'Add' },
   { value: 'remove', label: 'Remove' },
 ];
+
+const UpdateInventorySkeleton = () => (
+  <SkeletonScreen label="Loading product">
+    <div className="pb-28 lg:mx-auto lg:max-w-3xl lg:pb-0">
+      <PageHeaderSkeleton back subtitle={false} />
+      <div className="space-y-7">
+        <div className="flex gap-3 rounded-2xl border border-secondary-100 bg-white p-3">
+          <Skeleton rounded="rounded-xl" className="h-20 w-20 shrink-0" />
+          <div className="flex-1 space-y-2 py-1">
+            <Skeleton className="h-4 w-3/4" />
+            <Skeleton className="h-3 w-1/3" />
+            <Skeleton className="h-3 w-1/4" />
+          </div>
+        </div>
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <Skeleton className="h-2.5 w-16" />
+            <Skeleton rounded="rounded-full" className="h-6 w-24" />
+          </div>
+          <Skeleton rounded="rounded-xl" className="h-10 w-full" />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Skeleton rounded="rounded-xl" className="h-11" />
+            <Skeleton rounded="rounded-xl" className="h-11" />
+          </div>
+          <Skeleton rounded="rounded-xl" className="h-11 w-full" />
+        </div>
+        <FormSkeleton sections={2} fields={2} columns={2} />
+        <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-secondary-200 bg-white/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:static lg:rounded-2xl lg:border lg:px-5 lg:pb-3">
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <Skeleton className="h-2.5 w-20" />
+            <Skeleton className="h-5 w-24" />
+          </div>
+          <Skeleton rounded="rounded-xl" className="hidden h-11 w-24 sm:block" />
+          <Skeleton rounded="rounded-xl" className="h-11 w-32" />
+        </div>
+      </div>
+    </div>
+  </SkeletonScreen>
+);
 
 const UpdateInventory = () => {
   const { shopId, inventoryId, productId } = useParams();
@@ -265,15 +305,7 @@ const UpdateInventory = () => {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="animate-pulse space-y-4">
-        <div className="h-7 w-44 rounded bg-secondary-200" />
-        <div className="h-20 rounded-xl bg-secondary-200" />
-        <div className="h-40 rounded-2xl bg-secondary-200" />
-      </div>
-    );
-  }
+  if (loading) return <UpdateInventorySkeleton />;
 
   if (!inventory) return null;
 

@@ -14,6 +14,7 @@ import { authApi } from '../../api/auth';
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import toast from 'react-hot-toast';
+import { Spinner } from '../../components/ui/Loader';
 import { Link } from 'react-router-dom';
 
 const Profile = () => {
@@ -208,7 +209,12 @@ const Profile = () => {
                         disabled={loading}
                         className="flex-1 btn-primary"
                       >
-                        {loading ? 'Saving...' : 'Save Changes'}
+                        {loading ? (
+                          <span className="inline-flex items-center justify-center gap-2">
+                            <Spinner size="sm" />
+                            Saving...
+                          </span>
+                        ) : 'Save Changes'}
                       </button>
                       <button
                         type="button"

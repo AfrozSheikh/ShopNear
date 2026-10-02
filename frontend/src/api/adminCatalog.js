@@ -7,6 +7,11 @@ const v2BaseUrl = /\/api\/v1\/?$/.test(apiBaseUrl)
 
 const MAX_CATALOG_LIST_LIMIT = 100;
 
+// Saving a master product sends up to six photos of up to 5 MB each, which can
+// take well over the default 30s on a slow connection. The form shows its own
+// error, so the interceptor's generic toast is skipped to avoid two messages.
+const IMAGE_UPLOAD_CONFIG = { timeout: 120000, skipErrorToast: true };
+
 const normalizeListParams = (params = {}) => {
   if (!params.limit || Number(params.limit) <= MAX_CATALOG_LIST_LIMIT) {
     return params;
@@ -211,6 +216,7 @@ export const adminCatalogApi = {
   createMasterProduct: async (formData) => {
     const response = await axios.post(`${v2BaseUrl}/admin/catalog/products`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
+      ...IMAGE_UPLOAD_CONFIG,
     });
     return response.data;
   },
@@ -225,7 +231,7 @@ export const adminCatalogApi = {
     const response = await axios.patch(
       `${v2BaseUrl}/admin/catalog/products/${productId}`,
       formData,
-      { headers: { 'Content-Type': 'multipart/form-data' } }
+      { headers: { 'Content-Type': 'multipart/form-data' }, ...IMAGE_UPLOAD_CONFIG }
     );
     return response.data;
   },

@@ -9,6 +9,7 @@ import {
   ShieldCheckIcon,
 } from '@heroicons/react/24/outline';
 import { creditAccountsApi } from '../../api/creditAccounts';
+import { Skeleton, SkeletonScreen, SkeletonText } from '../../components/ui/Skeleton';
 import { formatCurrency, formatDate, parseError } from '../../utils/helpers';
 import {
   CREDIT_ACCOUNT_STATUS,
@@ -44,7 +45,7 @@ const MyCreditAccounts = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-secondary-50">
+      <SkeletonScreen label="Loading pay later accounts" className="min-h-screen bg-secondary-50">
         {/* ══ NAV BACK ══ */}
         <div className="bg-white border-b border-secondary-100">
           <div className="container-custom">
@@ -59,15 +60,60 @@ const MyCreditAccounts = () => {
           </div>
         </div>
 
-        <div className="container-custom py-8 sm:py-12 max-w-5xl space-y-4 sm:space-y-6">
-          <div className="h-8 w-56 animate-pulse rounded bg-secondary-200" />
+        <div className="container-custom py-8 sm:py-12 max-w-5xl space-y-5 sm:space-y-8">
+          <div className="space-y-3">
+            <Skeleton className="h-7 w-64 max-w-full sm:h-8" />
+            <Skeleton className="h-4 w-96 max-w-full" />
+          </div>
+
           <div className="grid gap-4 md:grid-cols-4">
             {[1, 2, 3, 4].map((card) => (
-              <div key={card} className="h-28 animate-pulse rounded-2xl bg-secondary-200" />
+              <div key={card} className="rounded-2xl border border-secondary-200 bg-white p-3.5 sm:p-5 shadow-sm">
+                <Skeleton className="h-2.5 w-20" />
+                <Skeleton className="mt-4 h-7 w-24" />
+              </div>
+            ))}
+          </div>
+
+          <div className="space-y-4">
+            {[1, 2].map((row) => (
+              <div key={row} className="rounded-2xl border border-secondary-200 bg-white p-4 sm:p-6 shadow-sm">
+                <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                  <div className="space-y-3">
+                    <div className="flex gap-2">
+                      <Skeleton rounded="rounded-full" className="h-6 w-20" />
+                      <Skeleton rounded="rounded-full" className="h-6 w-28" />
+                    </div>
+                    <div className="flex items-start gap-3">
+                      <Skeleton rounded="rounded-2xl" className="h-12 w-12 shrink-0" />
+                      <div className="space-y-2">
+                        <Skeleton className="h-5 w-40" />
+                        <Skeleton className="h-3.5 w-56" />
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-3 lg:min-w-[420px]">
+                    {[1, 2, 3].map((i) => (
+                      <div key={i} className="rounded-2xl bg-secondary-50 px-4 py-3">
+                        <Skeleton className="h-2.5 w-20" />
+                        <Skeleton className="mt-2.5 h-5 w-20" />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="mt-5 grid gap-4 lg:grid-cols-[1.2fr,0.8fr]">
+                  {[1, 2].map((i) => (
+                    <div key={i} className="rounded-2xl bg-secondary-50 px-4 py-4">
+                      <Skeleton className="h-3.5 w-28" />
+                      <SkeletonText lines={2} className="mt-3" />
+                    </div>
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
         </div>
-      </div>
+      </SkeletonScreen>
     );
   }
 

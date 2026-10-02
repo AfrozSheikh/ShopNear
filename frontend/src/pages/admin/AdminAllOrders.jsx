@@ -8,7 +8,6 @@ import {
   ShoppingBagIcon,
   MagnifyingGlassIcon,
   FunnelIcon,
-  ArrowPathIcon,
   XMarkIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -23,6 +22,11 @@ import {
   ArrowTopRightOnSquareIcon,
   CalendarDaysIcon,
 } from '@heroicons/react/24/outline';
+import { Skeleton, SkeletonScreen } from '../../components/ui/Skeleton';
+
+// .skeleton paints a light shimmer; on dark panels use a translucent block instead.
+const ON_DARK = { background: 'rgba(255, 255, 255, 0.12)', animation: 'none' };
+import { Spinner } from '../../components/ui/Loader';
 
 const STATUS_CONFIG = {
   requested:        { label: 'Requested',        color: 'bg-blue-100 text-blue-700 border-blue-200',     dot: 'bg-blue-500'    },
@@ -101,14 +105,7 @@ function OrderDetailDrawer({ orderId, onClose }) {
           </button>
         </div>
 
-        {isLoading && (
-          <div className="flex-1 flex items-center justify-center">
-            <div className="text-center space-y-3">
-              <ArrowPathIcon className="h-8 w-8 animate-spin text-primary-500 mx-auto" />
-              <p className="text-sm text-gray-500">Loading order details…</p>
-            </div>
-          </div>
-        )}
+        {isLoading && <OrderDrawerSkeleton />}
 
         {order && (
           <div className="flex-1 overflow-y-auto">
@@ -344,6 +341,86 @@ function OrderDetailDrawer({ orderId, onClose }) {
   );
 }
 
+// ─── Loading skeletons ──────────────────────────────────────────────────────
+function OrderDrawerSkeleton() {
+  return (
+    <SkeletonScreen label="Loading order details" className="flex-1 overflow-y-auto">
+      <div className="p-6 space-y-6">
+        <div className="flex flex-wrap items-center gap-3">
+          <Skeleton rounded="rounded-full" className="h-6 w-24" />
+          <Skeleton className="h-3 w-32" />
+          <Skeleton className="h-5 w-16" />
+          <Skeleton className="h-5 w-16" />
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {[0, 1].map((i) => (
+            <div key={i} className="border border-gray-100 rounded-2xl p-4 space-y-2">
+              <Skeleton className="h-3 w-20" />
+              <Skeleton className="h-4 w-36" />
+              <Skeleton className="h-3 w-44" />
+              <Skeleton className="h-3 w-24" />
+            </div>
+          ))}
+        </div>
+        <div>
+          <Skeleton className="mb-3 h-3 w-24" />
+          <div className="space-y-2">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="flex items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-100">
+                <div className="flex-1 space-y-1.5">
+                  <Skeleton className="h-3.5 w-1/2" />
+                  <Skeleton className="h-3 w-16" />
+                </div>
+                <div className="ml-4 flex flex-col items-end gap-1.5">
+                  <Skeleton className="h-3.5 w-14" />
+                  <Skeleton className="h-3 w-10" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="rounded-2xl bg-slate-800 p-5 space-y-3">
+          <Skeleton className="h-3 w-32" style={ON_DARK} />
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="flex justify-between">
+              <Skeleton className="h-3 w-24" style={ON_DARK} />
+              <Skeleton className="h-3 w-16" style={ON_DARK} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </SkeletonScreen>
+  );
+}
+
+function OrdersTableSkeleton({ label, columns, rows = 10 }) {
+  return (
+    <SkeletonScreen label={label}>
+      <div className="hidden md:grid gap-4 bg-gray-50 px-4 py-3" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
+        {Array.from({ length: columns }).map((_, i) => <Skeleton key={i} className="h-3 w-2/3" />)}
+      </div>
+      <div className="divide-y divide-gray-50">
+        {Array.from({ length: rows }).map((_, r) => (
+          <div key={r} className="px-4 py-3.5">
+            <div className="hidden md:grid items-center gap-4" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
+              {Array.from({ length: columns }).map((__, c) => (
+                <Skeleton key={c} className={`h-3.5 ${c === 0 ? 'w-4/5' : 'w-3/5'}`} />
+              ))}
+            </div>
+            <div className="flex items-center gap-3 md:hidden">
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-3.5 w-1/2" />
+                <Skeleton className="h-2.5 w-1/3" />
+              </div>
+              <Skeleton rounded="rounded-full" className="h-5 w-16" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </SkeletonScreen>
+  );
+}
+
 // ─── Main Page ──────────────────────────────────────────────────────────────
 const ALL_STATUSES = ['all', 'requested', 'accepted', 'preparing', 'ready_for_pickup', 'out_for_delivery', 'completed', 'cancelled', 'rejected'];
 const FULFILLMENT_OPTS = ['all', 'delivery', 'pickup'];
@@ -533,10 +610,7 @@ export default function AdminAllOrders() {
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
           {isLoading ? (
-            <div className="p-12 text-center">
-              <ArrowPathIcon className="h-8 w-8 animate-spin text-primary-500 mx-auto mb-3" />
-              <p className="text-gray-500 text-sm">Loading orders…</p>
-            </div>
+            <OrdersTableSkeleton label="Loading orders" columns={9} />
           ) : orders.length === 0 ? (
             <div className="p-16 text-center">
               <ShoppingBagIcon className="h-16 w-16 text-gray-200 mx-auto mb-4" />
@@ -636,7 +710,7 @@ export default function AdminAllOrders() {
 
           {isFetching && !isLoading && (
             <div className="absolute top-4 right-4">
-              <ArrowPathIcon className="h-4 w-4 animate-spin text-primary-400" />
+              <Spinner size="sm" className="text-primary-400" />
             </div>
           )}
         </div>

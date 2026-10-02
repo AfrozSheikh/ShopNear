@@ -10,6 +10,7 @@ import Product from '../../models/Product.js';
 import Shop from '../../models/Shop.js';
 import ShopInventory from '../../models/inventory/ShopInventory.js';
 import { INVENTORY_AVAILABILITY_STATUSES } from '../../config/catalogConstants.js';
+import logger from '../../utils/logger.js';
 import {
   humanizeSpecificationKey,
   specificationKey,
@@ -19,6 +20,28 @@ export const PROJECTION_SOURCE = 'shop_inventory_v2';
 const PROJECTION_SCHEMA_VERSION = 3;
 
 const BACKFILL_TTL_MS = 60 * 1000;
+
+// How many storefront projections are rebuilt at once when a catalog record
+// changes. Each rebuild reads the master product (whose images are stored
+// inline) and writes them into the projection, so one at a time made a
+// widely stocked product take longer to save than the client would wait.
+const SYNC_CONCURRENCY = 5;
+
+const runWithConcurrency = async (items, limit, worker) => {
+  let next = 0;
+  const lanes = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (next < items.length) {
+      const item = items[next];
+      next += 1;
+      await worker(item);
+    }
+  });
+  await Promise.all(lanes);
+};
+
+// Master products with a background resync queued or running (see
+// queueMasterProductSync).
+const backgroundMasterSyncs = new Map();
 const VISIBILITY_TTL_MS = 30 * 1000;
 
 const LEGACY_PRODUCT_UNIT_MAP = {
@@ -433,11 +456,44 @@ class ProductProjectionService {
       .select('_id')
       .lean();
 
-    for (const inventory of inventories) {
-      await this.syncProjectionForInventory(inventory._id);
-    }
+    await runWithConcurrency(inventories, SYNC_CONCURRENCY, (inventory) =>
+      this.syncProjectionForInventory(inventory._id)
+    );
 
     return inventories.length;
+  }
+
+  /**
+   * Resync a master product's projections after the response has been sent.
+   * Saves that arrive while a resync is running are folded into one more pass,
+   * so the projections always end on the latest saved record.
+   */
+  queueMasterProductSync(masterProductId) {
+    const key = String(masterProductId);
+    const queued = backgroundMasterSyncs.get(key);
+    if (queued) {
+      queued.again = true;
+      return;
+    }
+
+    const entry = { again: false };
+    backgroundMasterSyncs.set(key, entry);
+
+    setImmediate(async () => {
+      try {
+        do {
+          entry.again = false;
+          try {
+            const count = await this.syncProjectionsForMasterProduct(key);
+            logger.info(`Resynced ${count} storefront listing(s) for master product ${key}`);
+          } catch (error) {
+            logger.error(`Background resync failed for master product ${key}: ${error.message}`);
+          }
+        } while (entry.again);
+      } finally {
+        backgroundMasterSyncs.delete(key);
+      }
+    });
   }
 
   async syncProjectionsForBrand(brandId) {
@@ -454,9 +510,9 @@ class ProductProjectionService {
       .select('_id')
       .lean();
 
-    for (const inventory of inventories) {
-      await this.syncProjectionForInventory(inventory._id);
-    }
+    await runWithConcurrency(inventories, SYNC_CONCURRENCY, (inventory) =>
+      this.syncProjectionForInventory(inventory._id)
+    );
 
     return inventories.length;
   }

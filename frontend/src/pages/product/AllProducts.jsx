@@ -18,6 +18,8 @@ import { productsApi } from '../../api/products';
 import PublicCatalogFilters from '../../components/catalog/PublicCatalogFilters';
 import RadiusSelector from '../../components/RadiusSelector';
 import ProductCard from '../../components/product/ProductCard';
+import { SkeletonScreen, ProductCardSkeleton } from '../../components/ui/Skeleton';
+import { Spinner } from '../../components/ui/Loader';
 import { useCart } from '../../context/CartContext';
 import { useCustomerAction } from '../../hooks/useCustomerAction';
 import { useLocation } from '../../context/LocationContext';
@@ -227,7 +229,7 @@ const AllProducts = () => {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
           <div>
             <p className="text-secondary-500 text-sm">
-              {loading ? 'Loading...' : `Showing ${products.length} of ${total} products`}
+              {loading ? <span aria-hidden="true" className="skeleton inline-block h-3.5 w-40 rounded-md align-middle" /> : `Showing ${products.length} of ${total} products`}
               {hasActiveFilters && (
                 <button onClick={clearFilters} className="ml-2 text-primary-600 hover:underline font-medium">
                   Clear filters
@@ -347,18 +349,11 @@ const AllProducts = () => {
 
         {/* ── Product Grid ── */}
         {loading ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5">
-            {Array.from({ length: 15 }).map((_, i) => (
-              <div key={i} className="animate-pulse bg-white rounded-2xl overflow-hidden border border-secondary-100">
-                <div className="aspect-square sm:aspect-[4/3] bg-secondary-200" />
-                <div className="p-3 space-y-2">
-                  <div className="h-4 bg-secondary-200 rounded w-3/4" />
-                  <div className="h-3 bg-secondary-200 rounded w-1/2" />
-                  <div className="h-5 bg-secondary-200 rounded w-1/3" />
-                </div>
-              </div>
-            ))}
-          </div>
+          <SkeletonScreen label="Loading products">
+            <div aria-hidden="true" className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5">
+              {Array.from({ length: 15 }).map((_, i) => <ProductCardSkeleton key={i} />)}
+            </div>
+          </SkeletonScreen>
         ) : products.length === 0 ? (
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
@@ -399,10 +394,7 @@ const AllProducts = () => {
                 >
                   {loadingMore ? (
                     <span className="flex items-center gap-2">
-                      <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                      </svg>
+                      <Spinner size="sm" />
                       Loading...
                     </span>
                   ) : `Load More (${total - products.length} remaining)`}

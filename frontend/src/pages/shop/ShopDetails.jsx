@@ -42,6 +42,8 @@ import { formatCurrency, calculateDistance } from '../../utils/helpers';
 import { BUSINESS_CATEGORIES } from '../../utils/constants';
 import ListOrderModal from '../../components/shop/ListOrderModal';
 import SmartImage from '../../components/ui/SmartImage';
+import { Skeleton, SkeletonScreen } from '../../components/ui/Skeleton';
+import { Spinner } from '../../components/ui/Loader';
 import toast from 'react-hot-toast';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
@@ -247,27 +249,7 @@ const ShopDetails = () => {
 
   // ── Loading ──────────────────────────────────────────────────
   if (loading) {
-    return (
-      <div className="min-h-screen bg-secondary-50">
-        <div className="bg-white border-b h-14" />
-        <div className="bg-white border-b">
-          <div className="container-custom py-8">
-            <div className="grid lg:grid-cols-2 gap-4 sm:gap-8">
-              <div className="aspect-[4/3] bg-secondary-200 rounded-2xl animate-pulse" />
-              <div className="space-y-4">
-                <div className="h-8 bg-secondary-200 rounded-xl animate-pulse w-3/4" />
-                <div className="h-5 bg-secondary-200 rounded-xl animate-pulse w-1/2" />
-                <div className="h-5 bg-secondary-200 rounded-xl animate-pulse w-2/3" />
-                <div className="h-20 bg-secondary-200 rounded-xl animate-pulse mt-6" />
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className="container-custom py-6">
-          <div className="h-96 bg-secondary-200 rounded-2xl animate-pulse" />
-        </div>
-      </div>
-    );
+    return <ShopDetailsSkeleton onBack={() => navigate(-1)} />;
   }
 
   if (!shop) return null;
@@ -664,7 +646,7 @@ const ShopDetails = () => {
                         disabled={loadingMoreProducts}
                         className="px-6 py-2.5 rounded-xl border border-primary-200 text-primary-600 text-sm font-semibold hover:bg-primary-50 transition-colors disabled:opacity-50"
                       >
-                        {loadingMoreProducts ? 'Loading…' : 'Load more products'}
+                        {loadingMoreProducts ? <span className="inline-flex items-center gap-2"><Spinner size="sm" /> Loading…</span> : 'Load more products'}
                       </button>
                     </div>
                   )}
@@ -836,3 +818,92 @@ const ShopDetails = () => {
 };
 
 export default ShopDetails;
+
+/* ─── Loading skeleton ─────────────────────────────────────────
+   Mirrors the loaded page: sticky back bar (Back stays usable), the white
+   hero with the 4:3 gallery + shop info column, then the tabs card with the
+   2/3-column product grid. */
+const ShopDetailsSkeleton = ({ onBack }) => (
+  <SkeletonScreen label="Loading shop" className="min-h-screen bg-secondary-50">
+    <div className="bg-white/95 backdrop-blur-md border-b sticky top-16 z-30 shadow-sm w-full">
+      <div className="container-custom py-3 flex items-center justify-between">
+        <button
+          onClick={onBack}
+          className="inline-flex items-center gap-1.5 text-secondary-600 hover:text-primary-600 font-medium text-sm transition-colors"
+        >
+          <ChevronLeftIcon className="h-4 w-4" />
+          Back
+        </button>
+        <Skeleton className="h-4 w-32 hidden sm:block" />
+        <div className="flex items-center gap-2">
+          <Skeleton rounded="rounded-xl" className="h-8 w-8" />
+          <Skeleton rounded="rounded-xl" className="h-8 w-8" />
+        </div>
+      </div>
+    </div>
+
+    <div className="bg-white border-b border-secondary-100">
+      <div className="container-custom py-6 md:py-8">
+        <div aria-hidden="true" className="grid lg:grid-cols-2 gap-3 sm:gap-6 lg:gap-10">
+          <Skeleton rounded="rounded-2xl" className="aspect-[4/3] w-full" />
+          <div className="flex flex-col">
+            <div className="flex flex-wrap gap-2 mb-3">
+              <Skeleton rounded="rounded-full" className="h-6 w-24" />
+              <Skeleton rounded="rounded-full" className="h-6 w-20" />
+            </div>
+            <Skeleton className="h-8 w-3/4 mb-3" />
+            <Skeleton className="h-4 w-40 mb-3" />
+            <div className="flex flex-wrap gap-2 mb-4">
+              <Skeleton rounded="rounded-full" className="h-8 w-28" />
+              <Skeleton rounded="rounded-full" className="h-8 w-36" />
+              <Skeleton rounded="rounded-full" className="h-8 w-32" />
+            </div>
+            <Skeleton className="h-4 w-2/3 mb-4" />
+            <div className="flex gap-5 mb-5 pb-5 border-b border-secondary-100">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="space-y-1.5">
+                  <Skeleton className="h-6 w-10" />
+                  <Skeleton className="h-3 w-14" />
+                </div>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-2 mt-auto">
+              <Skeleton rounded="rounded-xl" className="h-10 w-36" />
+              <Skeleton rounded="rounded-xl" className="h-10 w-28" />
+              <Skeleton rounded="rounded-xl" className="h-10 w-28" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div className="container-custom py-6 space-y-4">
+      <div aria-hidden="true" className="bg-white rounded-2xl shadow-sm border border-secondary-100 overflow-hidden">
+        <div className="flex items-center gap-2 p-4 border-b border-secondary-100 overflow-hidden">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton key={i} rounded="rounded-xl" className="h-10 w-28 flex-shrink-0" />
+          ))}
+        </div>
+        <div className="p-4 sm:p-6">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="flex flex-col rounded-xl border border-secondary-100 bg-white overflow-hidden">
+                <Skeleton rounded="rounded-none" className="w-full h-32 sm:h-36" />
+                <div className="p-2.5 sm:p-3 flex flex-col flex-1">
+                  <Skeleton className="h-3.5 w-full mb-1.5" />
+                  <Skeleton className="h-3.5 w-2/3 mb-2" />
+                  <Skeleton className="h-3 w-16 mb-3" />
+                  <Skeleton className="h-4 w-20 mb-3 mt-auto" />
+                  <div className="flex flex-col sm:flex-row gap-1.5">
+                    <Skeleton rounded="rounded-lg" className="h-7 flex-1" />
+                    <Skeleton rounded="rounded-lg" className="h-7 flex-1" />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </SkeletonScreen>
+);

@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { useAuthStore } from '../store/authStore';
+import { trackAxiosInstance } from '../utils/loadingTracker';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api/v1';
 
@@ -9,6 +10,9 @@ const api = axios.create({
     'Content-Type': 'application/json',
   },
 });
+
+// Drive the top progress bar for user actions.
+trackAxiosInstance(api);
 
 // Request interceptor
 api.interceptors.request.use(

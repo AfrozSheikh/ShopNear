@@ -15,6 +15,7 @@ import {
 import { adminApi } from '../../api/admin';
 import { formatDate, formatRelativeTime } from '../../utils/helpers';
 import toast from 'react-hot-toast';
+import { Skeleton, SkeletonScreen } from '../../components/ui/Skeleton';
 
 const AuditLogs = () => {
   const [logs, setLogs] = useState([]);
@@ -111,23 +112,7 @@ const AuditLogs = () => {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-secondary-50 py-8 sm:py-12">
-        <div className="container-custom">
-          <div className="animate-pulse space-y-4 sm:space-y-6">
-            <div className="h-8 bg-secondary-200 rounded w-1/4"></div>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-              {[1, 2, 3].map(i => (
-                <div key={i} className="h-20 bg-secondary-200 rounded"></div>
-              ))}
-            </div>
-            <div className="h-96 bg-secondary-200 rounded"></div>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <AuditLogsSkeleton />;
 
   return (
     <div className="min-h-screen bg-secondary-50 py-8 sm:py-12">
@@ -380,5 +365,64 @@ const AuditLogs = () => {
     </div>
   );
 };
+
+const AuditLogsSkeleton = () => (
+  <SkeletonScreen label="Loading audit logs">
+    <div className="min-h-screen bg-secondary-50 py-8 sm:py-12">
+      <div className="container-custom">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex justify-between items-center mb-5 sm:mb-8">
+            <div className="space-y-2">
+              <Skeleton className="h-8 w-44" />
+              <Skeleton className="h-4 w-64 max-w-full" />
+            </div>
+            <Skeleton rounded="rounded-lg" className="h-10 w-28" />
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-5 sm:mb-8">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="card p-4">
+                <Skeleton className="h-3.5 w-24" />
+                <Skeleton className="mt-2 h-7 w-14" />
+              </div>
+            ))}
+          </div>
+
+          <div className="bg-white rounded-lg shadow-sm mb-6">
+            <div className="p-4 border-b flex gap-2">
+              <Skeleton rounded="rounded-lg" className="h-10 flex-1" />
+              <Skeleton rounded="rounded-lg" className="h-10 w-32" />
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="bg-white rounded-lg shadow-sm p-4">
+                <div className="flex items-start gap-4">
+                  <Skeleton rounded="rounded-full" className="h-5 w-5 shrink-0" />
+                  <div className="flex-1 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <Skeleton className="h-4 w-32" />
+                        <Skeleton rounded="rounded-full" className="h-5 w-14" />
+                        <Skeleton className="h-3.5 w-16" />
+                      </div>
+                      <Skeleton className="h-3 w-16" />
+                    </div>
+                    <Skeleton className="h-4 w-3/4" />
+                    <div className="flex gap-3 pt-1">
+                      <Skeleton className="h-3 w-24" />
+                      <Skeleton className="h-3 w-20" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </SkeletonScreen>
+);
 
 export default AuditLogs;

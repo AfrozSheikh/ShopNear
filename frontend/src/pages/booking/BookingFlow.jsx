@@ -16,6 +16,8 @@ import { appointmentsApi } from '../../api/appointments';
 import { useAuth } from '../../context/AuthContext';
 import { localDateString } from '../../utils/bookingHelpers';
 import toast from 'react-hot-toast';
+import { Spinner } from '../../components/ui/Loader';
+import { Skeleton, SkeletonCircle, SkeletonScreen } from '../../components/ui/Skeleton';
 import {
   FaScissors, FaWrench, FaBolt, FaDroplet, FaBroom,
   FaBook, FaHeartPulse, FaDumbbell, FaCamera, FaScrewdriverWrench, FaCheck,
@@ -31,13 +33,6 @@ const CATEGORY_ICONS = {
 
 const formatDay = (date, opts = { weekday: 'long', day: 'numeric', month: 'long' }) =>
   date ? new Date(`${date}T00:00:00`).toLocaleDateString('en-IN', opts) : '';
-
-const Spinner = () => (
-  <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
-    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-  </svg>
-);
 
 const EMPTY_ADDRESS ={ street: '', city: '', state: '', pincode: '' };
 
@@ -228,9 +223,44 @@ const BookingFlow = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-secondary-50 flex items-center justify-center">
-        <div className="animate-pulse text-secondary-400">Loading...</div>
-      </div>
+      <SkeletonScreen label="Loading booking" className="min-h-screen bg-secondary-50 py-8 px-4">
+        <div className="max-w-lg mx-auto">
+          <div className="mb-6">
+            <button onClick={() => navigate(-1)} className="flex items-center text-secondary-500 hover:text-secondary-800 mb-4 text-sm">
+              <ChevronLeftIcon className="h-4 w-4 mr-1" /> Back
+            </button>
+            <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-secondary-100 shadow-sm">
+              <div className="flex items-start gap-4">
+                <Skeleton rounded="rounded-2xl" className="w-14 h-14 flex-shrink-0" />
+                <div className="flex-1 space-y-2 pt-0.5">
+                  <Skeleton className="h-5 w-3/5" />
+                  <Skeleton className="h-3.5 w-2/5" />
+                  <Skeleton className="h-4 w-32" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between mb-5 sm:mb-8 px-2">
+            {STEPS.map((s, i) => (
+              <React.Fragment key={s}>
+                <div className="flex flex-col items-center gap-1">
+                  <SkeletonCircle className="w-8 h-8" />
+                  <Skeleton className="h-2.5 w-14" />
+                </div>
+                {i < STEPS.length - 1 && <Skeleton className="flex-1 h-0.5 mx-2" />}
+              </React.Fragment>
+            ))}
+          </div>
+
+          <div className="bg-white rounded-2xl p-4 sm:p-6 border border-secondary-100 shadow-sm">
+            <Skeleton className="h-5 w-40 mb-2" />
+            <Skeleton className="h-3.5 w-56 mb-5" />
+            <Skeleton rounded="rounded-xl" className="h-12 w-full" />
+            <Skeleton rounded="rounded-xl" className="mt-6 h-12 w-full" />
+          </div>
+        </div>
+      </SkeletonScreen>
     );
   }
 
@@ -392,7 +422,7 @@ const BookingFlow = () => {
               </p>
               {slotsLoading ? (
                 <div className="grid grid-cols-3 gap-2">
-                  {[1, 2, 3, 4, 5, 6].map((i) => <div key={i} className="h-12 bg-secondary-100 rounded-xl animate-pulse" />)}
+                  {[1, 2, 3, 4, 5, 6].map((i) => <Skeleton key={i} rounded="rounded-xl" className="h-12" />)}
                 </div>
               ) : slots.length === 0 ? (
                 <div className="text-center py-8 text-secondary-400">
@@ -561,7 +591,7 @@ const BookingFlow = () => {
                   onClick={handleBook}
                   className="flex-1 py-3 bg-primary-600 text-white rounded-xl font-medium hover:bg-primary-700 disabled:opacity-40"
                 >
-                  {booking ? 'Booking...' : 'Confirm Booking'}
+                  {booking ? <><Spinner size="sm" className="mr-2 align-[-2px]" />Booking...</> : 'Confirm Booking'}
                 </button>
               </div>
             </motion.div>

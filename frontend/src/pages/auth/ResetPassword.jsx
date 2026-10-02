@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { LockClosedIcon, EyeIcon, EyeSlashIcon, CheckCircleIcon, ShoppingBagIcon, ShieldCheckIcon } from '@heroicons/react/24/outline';
 import { authApi } from '../../api/auth';
 import toast from 'react-hot-toast';
+import { Spinner } from '../../components/ui/Loader';
 import { parseError } from '../../utils/helpers';
 
 const ResetPassword = () => {
@@ -151,10 +152,7 @@ const ResetPassword = () => {
                 >
                   {loading ? (
                     <div className="flex items-center justify-center space-x-2">
-                      <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                      </svg>
+                      <Spinner size="sm" />
                       <span>Resetting...</span>
                     </div>
                   ) : 'Reset Password'}
@@ -169,10 +167,7 @@ const ResetPassword = () => {
               <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-secondary-900 mb-2">Password Reset!</h1>
               <p className="text-secondary-500 mb-6">Your password has been successfully reset.</p>
               <div className="inline-flex items-center space-x-2 px-4 py-2 bg-primary-50 rounded-full">
-                <svg className="animate-spin h-4 w-4 text-primary-600" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                </svg>
+                <Spinner size="sm" className="text-primary-600" />
                 <span className="text-sm font-semibold text-primary-700">Redirecting to login...</span>
               </div>
             </motion.div>

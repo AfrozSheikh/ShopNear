@@ -219,24 +219,36 @@
   @apply bg-secondary-500;
 }
 
-/* Loading skeleton animation */
+/* Loading skeleton animation (components/ui/Skeleton.jsx). A light sweep
+   over the secondary-100 base; motion is dropped for people who ask for less.
+   In the components layer so utility classes on a Skeleton can override it. */
 @keyframes shimmer {
   0% {
-    background-position: -1000px 0;
+    background-position: 200% 0;
   }
 
   100% {
-    background-position: 1000px 0;
+    background-position: -200% 0;
   }
 }
 
-.skeleton {
-  animation: shimmer 2s infinite;
-  background: linear-gradient(to right,
-      #f0f0f0 4%,
-      #e0e0e0 25%,
-      #f0f0f0 36%);
-  background-size: 1000px 100%;
+@layer components {
+  .skeleton {
+    background-color: var(--color-secondary-100);
+    background-image: linear-gradient(90deg,
+        var(--color-secondary-100) 0%,
+        var(--color-secondary-200) 40%,
+        var(--color-secondary-100) 80%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s ease-in-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton {
+      animation: none;
+      background-image: none;
+    }
+  }
 }
 
 /* Glassmorphism navbar */

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '../../components/ui/Page';
+import { Skeleton, SkeletonScreen, PageHeaderSkeleton } from '../../components/ui/Skeleton';
 import { motion } from 'framer-motion';
 import {
   PlusIcon,
@@ -23,6 +24,54 @@ import { formatDate } from '../../utils/helpers';
 import toast from 'react-hot-toast';
 import SmartImage from '../../components/ui/SmartImage';
 import { PLACEHOLDERS, resolveImageUrl } from '../../utils/imageUrl';
+
+const MyShopsSkeleton = () => (
+  <SkeletonScreen label="Loading your shops">
+    <div className="pb-8">
+      <PageHeaderSkeleton subtitle={false} actions={1} />
+      <div className="space-y-4 sm:space-y-6">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="flex items-start justify-between rounded-2xl border border-secondary-100 bg-white p-4 shadow-sm sm:p-6">
+              <div className="space-y-2">
+                <Skeleton className="h-2.5 w-16" />
+                <Skeleton className="h-9 w-12" />
+              </div>
+              <Skeleton rounded="rounded-2xl" className="h-12 w-12" />
+            </div>
+          ))}
+        </div>
+        <div className="space-y-4 sm:space-y-6 pt-4">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="rounded-2xl border border-secondary-200 bg-white p-4 shadow-sm sm:p-8">
+              <div className="flex flex-col justify-between gap-4 sm:gap-8 xl:flex-row xl:items-start">
+                <div className="flex flex-1 items-start space-x-6 sm:items-center">
+                  <Skeleton rounded="rounded-2xl" className="h-24 w-24 shrink-0 sm:h-32 sm:w-32" />
+                  <div className="flex-1 space-y-3">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <Skeleton className="h-7 w-48" />
+                      <Skeleton rounded="rounded-full" className="h-6 w-20" />
+                    </div>
+                    <div className="flex flex-wrap gap-4">
+                      <Skeleton rounded="rounded-lg" className="h-8 w-36" />
+                      <Skeleton rounded="rounded-lg" className="h-8 w-48" />
+                    </div>
+                  </div>
+                </div>
+                <div className="grid w-full shrink-0 grid-cols-2 gap-3 xl:w-96 xl:border-l xl:border-secondary-100 xl:pl-8">
+                  {Array.from({ length: 4 }).map((__, j) => (
+                    <Skeleton key={j} rounded="rounded-xl" className="h-16" />
+                  ))}
+                  <Skeleton rounded="rounded-xl" className="col-span-2 h-10" />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </SkeletonScreen>
+);
 
 const MyShops = () => {
   const [shops, setShops] = useState([]);
@@ -108,31 +157,7 @@ const MyShops = () => {
     }
   };
 
-  if (loading) {
-    return (
-      <div>
-        <div className="h-8 w-40 rounded bg-secondary-200" />
-        <div className="space-y-4 sm:space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 pb-12">
-          <div className="animate-pulse space-y-4 sm:space-y-6">
-            <div className="flex justify-between items-end mb-5 sm:mb-8">
-              <div className="h-10 bg-white/20 rounded-xl w-1/3"></div>
-              <div className="h-12 bg-white/20 rounded-xl w-40"></div>
-            </div>
-            <div className="grid md:grid-cols-4 gap-3 sm:gap-6">
-              {[1, 2, 3, 4].map(i => (
-                <div key={i} className="h-32 bg-white rounded-2xl border border-secondary-100 shadow-sm"></div>
-              ))}
-            </div>
-            <div className="space-y-4">
-              {[1, 2, 3].map(i => (
-                <div key={i} className="h-44 bg-white rounded-2xl border border-secondary-100 shadow-sm"></div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <MyShopsSkeleton />;
 
   return (
     <div className="pb-8">

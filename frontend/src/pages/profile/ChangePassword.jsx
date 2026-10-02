@@ -10,6 +10,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { authApi } from '../../api/auth';
 import toast from 'react-hot-toast';
+import { Spinner } from '../../components/ui/Loader';
 
 const ChangePassword = () => {
   const navigate = useNavigate();
@@ -258,8 +259,8 @@ const ChangePassword = () => {
                 className="w-full btn-primary"
               >
                 {loading ? (
-                  <div className="flex items-center justify-center">
-                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
+                  <div className="flex items-center justify-center gap-2">
+                    <Spinner size="sm" />
                     Changing Password...
                   </div>
                 ) : (

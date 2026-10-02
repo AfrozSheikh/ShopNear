@@ -22,6 +22,7 @@ import { useLocation } from '../../context/LocationContext';
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import toast from 'react-hot-toast';
+import { Spinner } from '../../components/ui/Loader';
 
 const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 const MAX_IMAGES = 5;
@@ -529,7 +530,7 @@ const CreateService = () => {
                 >
                   {loading ? (
                     <span className="flex items-center justify-center gap-2">
-                      <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-white" />
+                      <Spinner size="sm" />
                       Creating...
                     </span>
                   ) : 'Create Service'}

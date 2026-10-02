@@ -23,6 +23,56 @@ import OrderItemDetails from '../../components/order/OrderItemDetails';
 import { getExpectedDeliveryText, getStatusMessage, hasOpenDelivery } from '../../utils/orderProgress';
 import { useCustomerOrderUpdates } from '../../hooks/useCustomerOrderUpdates';
 import SmartImage from '../../components/ui/SmartImage';
+import { Skeleton, SkeletonScreen } from '../../components/ui/Skeleton';
+
+const OrderCardSkeleton = () => (
+  <div aria-hidden="true" className="rounded-2xl border border-secondary-200 bg-white shadow-sm">
+    <div className="flex flex-col gap-4 border-b border-secondary-100 px-5 py-5 md:flex-row md:items-start md:justify-between">
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <Skeleton rounded="rounded-lg" className="h-6 w-24" />
+          <Skeleton rounded="rounded-full" className="h-6 w-20" />
+          <Skeleton rounded="rounded-full" className="h-6 w-16" />
+          <Skeleton rounded="rounded-full" className="h-6 w-20" />
+        </div>
+        <div className="space-y-1.5">
+          <Skeleton className="h-5 w-44" />
+          <Skeleton className="h-3.5 w-36" />
+        </div>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-3 md:min-w-[360px]">
+        {[1, 2, 3].map((i) => (
+          <div key={i} className="rounded-2xl bg-secondary-50 px-4 py-3">
+            <Skeleton className="h-2.5 w-16" />
+            <Skeleton className="mt-2.5 h-5 w-20" />
+          </div>
+        ))}
+      </div>
+    </div>
+    <div className="space-y-3 border-b border-secondary-100 px-5 py-4">
+      {[1, 2].map((i) => (
+        <div key={i} className="flex items-start gap-3">
+          <Skeleton rounded="rounded-lg" className="h-12 w-12 shrink-0" />
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <Skeleton className="h-3.5 w-1/2" />
+            <Skeleton className="h-3 w-1/3" />
+          </div>
+          <Skeleton className="h-3.5 w-14" />
+        </div>
+      ))}
+      <div className="grid gap-2 pt-1 sm:grid-cols-2">
+        <Skeleton rounded="rounded-xl" className="h-12 w-full" />
+      </div>
+    </div>
+    <div className="flex flex-col gap-4 px-5 py-4 md:flex-row md:items-center md:justify-between">
+      <Skeleton rounded="rounded-full" className="h-7 w-28" />
+      <div className="flex flex-wrap items-center gap-3">
+        <Skeleton rounded="rounded-xl" className="h-9 w-24" />
+        <Skeleton rounded="rounded-xl" className="h-9 w-44" />
+      </div>
+    </div>
+  </div>
+);
 
 // Cards list this many lines; the details page shows every one.
 const VISIBLE_ITEMS = 5;
@@ -143,7 +193,7 @@ const MyOrders = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-secondary-50">
+      <SkeletonScreen label="Loading orders" className="min-h-screen bg-secondary-50">
         {/* ══ NAV BACK ══ */}
         <div className="bg-white border-b border-secondary-100">
           <div className="container-custom">
@@ -158,20 +208,33 @@ const MyOrders = () => {
           </div>
         </div>
 
-        <div className="container-custom py-8 sm:py-12 max-w-5xl">
-          <div className="animate-pulse space-y-4 sm:space-y-6">
-            <div className="h-8 w-48 rounded bg-secondary-200" />
-            <div className="grid gap-4 md:grid-cols-4">
-              {[1, 2, 3, 4].map((card) => (
-                <div key={card} className="h-28 rounded-2xl bg-secondary-200" />
+        <div className="container-custom py-8 sm:py-12 max-w-5xl space-y-5 sm:space-y-8">
+          <Skeleton className="h-7 w-40 sm:h-8" />
+
+          <div className="grid gap-4 md:grid-cols-4">
+            {[1, 2, 3, 4].map((card) => (
+              <div key={card} className="rounded-2xl border border-secondary-200 bg-white p-3.5 sm:p-5 shadow-sm">
+                <Skeleton className="h-2.5 w-24" />
+                <Skeleton className="mt-4 h-7 w-20" />
+              </div>
+            ))}
+          </div>
+
+          <div className="overflow-hidden rounded-2xl border border-secondary-200 bg-white p-2 shadow-sm">
+            <div className="flex gap-2">
+              {[1, 2, 3, 4, 5].map((tab) => (
+                <Skeleton key={tab} rounded="rounded-xl" className="h-9 w-28 shrink-0" />
               ))}
             </div>
+          </div>
+
+          <div className="space-y-4">
             {[1, 2, 3].map((row) => (
-              <div key={row} className="h-44 rounded-2xl bg-secondary-200" />
+              <OrderCardSkeleton key={row} />
             ))}
           </div>
         </div>
-      </div>
+      </SkeletonScreen>
     );
   }
 
