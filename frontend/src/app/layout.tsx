@@ -5,7 +5,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import Script from "next/script";
 import Providers from "../components/Providers";
-import { SITE_URL, DEFAULT_TITLE, DEFAULT_DESCRIPTION } from "../seo/config";
+import { SITE_URL, SITE_NAME, DEFAULT_TITLE, DEFAULT_DESCRIPTION } from "../seo/config";
 import "./globals.css";
 
 const inter = Inter({
@@ -14,10 +14,18 @@ const inter = Inter({
   display: "swap",
 });
 
+// Site-wide defaults. Every route's own generateMetadata (app/[[...slug]]/page.tsx
+// via seo/metadata.ts) sets its title, description, canonical, robots, Open
+// Graph and Twitter tags; these only fill what a page does not.
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: DEFAULT_TITLE,
   description: DEFAULT_DESCRIPTION,
+  applicationName: SITE_NAME,
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  // Addresses and numbers on listings are not to be auto-linked by iOS.
+  formatDetection: { telephone: false, address: false, email: false },
   manifest: "/site.webmanifest",
   icons: {
     icon: [
@@ -101,7 +109,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="en-IN" className="h-full antialiased">
       <body className={`${inter.className} min-h-full flex flex-col bg-white text-secondary-900`}>
         <Script id="early-home-data" strategy="beforeInteractive">
           {EARLY_HOME_DATA}

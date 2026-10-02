@@ -94,6 +94,8 @@ export const SCHEMA_TYPES = {
   category: ['CollectionPage', 'BreadcrumbList', 'ItemList'],
   location: ['CollectionPage', 'BreadcrumbList', 'ItemList'],
   comparison: ['WebPage', 'BreadcrumbList', 'ItemList'],
+  research: ['WebPage', 'BreadcrumbList', 'Report', 'Dataset (the CSV download)'],
+  researchIndex: ['CollectionPage', 'ItemList'],
   // search, account, cart, admin, 404 and every noindexed page: none.
 };
 
@@ -477,6 +479,60 @@ export const servicePageSchema = (service, shop) => {
     shop,
     image: entityImageUrls(service)[0],
   });
+};
+
+/**
+ * /research/<slug>: the published report as a schema.org Report, and its
+ * downloadable figures as a Dataset. Dates are the report's own: published
+ * and modified (when the text or figures changed), and temporalCoverage is
+ * the data period — never the publication date.
+ */
+export const researchPageSchema = (report, { csvUrl } = {}) => {
+  const path = `/research/${report.slug}`;
+  const url = canonicalUrl(path);
+  const day = (d) => (d ? new Date(d).toISOString().slice(0, 10) : undefined);
+  const coverage = report.dataStart && report.dataEnd
+    ? (day(report.dataStart) === day(report.dataEnd) ? day(report.dataEnd) : `${day(report.dataStart)}/${day(report.dataEnd)}`)
+    : undefined;
+  const graph = pageSchema({
+    path,
+    name: text(report.title),
+    description: text(report.summary),
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Research', path: '/research' },
+      { name: text(report.title), path },
+    ],
+  });
+  const reportNode = compact({
+    '@type': 'Report',
+    '@id': `${url}#report`,
+    headline: text(report.title),
+    description: text(report.summary),
+    url,
+    datePublished: report.datePublished,
+    dateModified: report.dateModified,
+    temporalCoverage: coverage,
+    author: ref(ORGANIZATION_ID),
+    publisher: ref(ORGANIZATION_ID),
+    mainEntityOfPage: ref(`${url}#webpage`),
+    inLanguage: 'en-IN',
+    isBasedOn: csvUrl ? ref(`${url}#dataset`) : undefined,
+  });
+  const datasetNode = csvUrl ? compact({
+    '@type': 'Dataset',
+    '@id': `${url}#dataset`,
+    name: `${text(report.title)} (data)`,
+    description: text(report.summary) || text(report.question),
+    url,
+    temporalCoverage: coverage,
+    creator: ref(ORGANIZATION_ID),
+    isAccessibleForFree: true,
+    distribution: { '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: csvUrl },
+  }) : null;
+  graph['@graph'] = graph['@graph'].map((node) => (node['@id'] === `${url}#webpage` ? { ...node, mainEntity: ref(reportNode['@id']) } : node));
+  graph['@graph'].push(reportNode, ...(datasetNode ? [datasetNode] : []));
+  return graph;
 };
 
 // WebPage subtype for the static pages that have a more specific one.

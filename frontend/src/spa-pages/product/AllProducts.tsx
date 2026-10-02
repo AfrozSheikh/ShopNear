@@ -1,7 +1,11 @@
 // @ts-nocheck
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { researchApi } from '../../api/research';
+import AiContentBlock from '../../components/content/AiContentBlock';
+import { usePublishedContent } from '../../api/aiContent';
+import RelatedResearch from '../../components/research/RelatedResearch';
 import { isDemoItem, showDemoNotice } from '../../demo/demoNotice';
 import { hasProductOptions } from '../../utils/productOptions';
 import Seo, { StaticPageSeo } from '../../components/seo/Seo';
@@ -71,6 +75,8 @@ const AllProducts = () => {
   const routeSubcategory = subcategorySlug
     ? routeSubcategories.find((s) => s.slug === subcategorySlug) || null
     : null;
+  // Published, reviewed AI-assisted introduction for this category page.
+  const aiIntro = usePublishedContent('category', (routeSubcategory || routeCategory)?._id, 'category-intro');
   const routeNotFound = Boolean(categorySlug) && categoriesLoaded && (
     !routeCategory || (Boolean(subcategorySlug) && subcategoriesLoaded && !routeSubcategory)
   );
@@ -258,6 +264,14 @@ const AllProducts = () => {
     catalogFilters.productVariantId;
   const hasActiveFilters = search || hasCatalogFilters || inStock || priceRange.min || priceRange.max;
 
+  // Published research about this catalogue category (as the server view shows).
+  const { data: research = [] } = useQuery({
+    queryKey: ['research-about-category', routeCategory?._id || null],
+    queryFn: () => researchApi.list({ category: routeCategory._id }).then((res) => res.data.reports),
+    enabled: Boolean(routeCategory?._id),
+    staleTime: 5 * 60 * 1000,
+  });
+
   // Category page identity: heading, description, trail and head tags.
   const pageCategory = routeCategory;
   const pageSubcategory = routeSubcategory;
@@ -278,7 +292,7 @@ const AllProducts = () => {
     {pageCategory ? (
       <Seo
         title={pageMeta.title}
-        description={pageMeta.description}
+        description={aiIntro?.fields.metaDescription || pageMeta.description}
         path={pagePath}
         noindex={!pageMeta.indexable}
         jsonLd={pageMeta.indexable ? pageSchema({
@@ -318,6 +332,7 @@ const AllProducts = () => {
               {pageMeta && (
                 <p className="text-secondary-600 text-sm mt-1 max-w-2xl">{pageMeta.description}</p>
               )}
+              {aiIntro && <AiContentBlock item={aiIntro} className="mt-3 max-w-3xl" renderLink={(href, children, className) => <Link to={href} className={className}>{children}</Link>} />}
               <p className="text-secondary-500 text-sm mt-1">
                 {location
                   ? `Products from shops within ${searchRadius} km of your location`
@@ -540,6 +555,12 @@ const AllProducts = () => {
               </div>
             )}
           </>
+        )}
+
+        {routeCategory && (
+          <div className="mt-10">
+            <RelatedResearch reports={research} about={routeCategory.name} renderLink={(href, children, className) => <Link to={href} className={className}>{children}</Link>} />
+          </div>
         )}
 
         {/* Indexable comparisons within this subcategory (renders nothing if none). */}

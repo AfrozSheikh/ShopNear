@@ -4,6 +4,8 @@ import { categoryPageMeta as categoryPageMetaJs } from '../../seo/config';
 import { pageSchema as pageSchemaJs } from '../../seo/schema';
 import { categoryPathFor as categoryPathForJs } from '../../utils/catalogUrls';
 import { plainText } from '../../seo/entityMeta';
+import RelatedResearchJs from '../../components/research/RelatedResearch';
+import AiContentBlockJs from '../../components/content/AiContentBlock';
 
 /**
  * Server-rendered product category page (/products/c/<category>[/<subcategory>]):
@@ -32,6 +34,8 @@ type Product = {
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const categoryPageMeta = categoryPageMetaJs as (c: CatalogEntry, s?: CatalogEntry) => { title: string; description: string; indexable: boolean };
 const pageSchema = pageSchemaJs as (options: Record<string, any>) => unknown;
+const RelatedResearch = RelatedResearchJs as React.ComponentType<any>;
+const AiContentBlock = AiContentBlockJs as React.ComponentType<any>;
 const categoryPath = categoryPathForJs as (category: CatalogEntry, subcategory?: CatalogEntry) => string;
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
@@ -46,12 +50,16 @@ export default function CategoryServerView({
   subcategories,
   products,
   total,
+  research = [],
+  aiIntro = null,
 }: {
   category: CatalogEntry;
   subcategory?: CatalogEntry;
   subcategories: CatalogEntry[];
   products: Product[];
   total: number;
+  research?: Array<{ slug: string; title: string }>;
+  aiIntro?: unknown;
 }) {
   const meta = categoryPageMeta(category, subcategory);
   const heading = subcategory?.name || category.name;
@@ -82,6 +90,7 @@ export default function CategoryServerView({
       <header className="space-y-2">
         <h1 className="text-2xl font-extrabold text-secondary-900 sm:text-3xl">{heading}</h1>
         <p className="max-w-2xl text-sm text-secondary-600">{meta.description}</p>
+        <AiContentBlock item={aiIntro} className="max-w-3xl pt-2" renderLink={(href: string, children: React.ReactNode, className?: string) => <ServerLink href={href} className={className}>{children}</ServerLink>} />
       </header>
 
       {otherSubcategories.length > 0 && (
@@ -120,6 +129,7 @@ export default function CategoryServerView({
           <p className="text-xs text-secondary-500">Showing the {products.length} newest of {total}.</p>
         )}
       </ServerSection>
+      <RelatedResearch reports={research} about={category.name} renderLink={(href: string, children: React.ReactNode, className?: string) => <ServerLink href={href} className={className}>{children}</ServerLink>} />
     </ServerPageShell>
   );
 }

@@ -21,6 +21,7 @@ import productProjectionService from './projections/productProjectionService.js'
 import locationService from './locationService.js';
 import comparisonService from './comparisonService.js';
 import catalogSeoService from './catalogSeoService.js';
+import researchService from './research/researchService.js';
 import { onListingsChanged } from '../utils/listingEvents.js';
 import { SHOP_STATUS, SERVICE_STATUS } from '../config/constants.js';
 
@@ -48,7 +49,7 @@ const STATIC_PATHS = [
   '/terms',
 ];
 
-const SECTIONS = ['pages', 'categories', 'locations', 'shops', 'products', 'services', 'comparisons'];
+const SECTIONS = ['pages', 'categories', 'locations', 'shops', 'products', 'services', 'comparisons', 'research'];
 
 const escapeXml = (value) =>
   String(value)
@@ -115,6 +116,9 @@ class SitemapService {
     // Only the indexable comparisons, never every possible pair.
     const comparisons = (await comparisonService.sitemapEntries()).map((e) => toEntry(e.path, e.updatedAt));
 
+    // Published research reports (and /research once there is one).
+    const research = (await researchService.sitemapEntries()).map((e) => toEntry(e.path, e.updatedAt));
+
     return {
       pages: STATIC_PATHS.map((path) => toEntry(path, null)),
       categories,
@@ -123,6 +127,7 @@ class SitemapService {
       products: products.map((p) => toEntry(`/products/${p._id}`, p.updatedAt)),
       services: services.map((s) => toEntry(`/services/${s._id}`, s.updatedAt)),
       comparisons,
+      research,
     };
   }
 
@@ -181,7 +186,7 @@ class SitemapService {
    * @returns {Promise<string|null>} null when the file does not exist.
    */
   async renderFile(fileName) {
-    const match = /^(pages|categories|locations|shops|products|services|comparisons)(?:-(\d+))?\.xml$/.exec(String(fileName));
+    const match = /^(pages|categories|locations|shops|products|services|comparisons|research)(?:-(\d+))?\.xml$/.exec(String(fileName));
     if (!match) return null;
     const [, name, pageStr] = match;
     if ((name === 'pages') !== (pageStr === undefined)) return null;

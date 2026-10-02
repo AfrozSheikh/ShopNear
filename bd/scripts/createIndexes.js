@@ -13,6 +13,11 @@ import AttributeDefinition from '../src/models/catalog/AttributeDefinition.js';
 import ProductVariant from '../src/models/catalog/ProductVariant.js';
 import ShopInventory from '../src/models/inventory/ShopInventory.js';
 import ReferralStat from '../src/models/ReferralStat.js';
+import ResearchReport from '../src/models/ResearchReport.js';
+import MarketDailyStat from '../src/models/MarketDailyStat.js';
+import AiContent from '../src/models/AiContent.js';
+import AiUsage from '../src/models/AiUsage.js';
+import AiJob from '../src/models/AiJob.js';
 
 dotenv.config();
 
@@ -141,6 +146,17 @@ async function createIndexes() {
     // Referral counters (unique key + 400-day TTL, as declared on the schema)
     await ReferralStat.createIndexes();
     console.log('✓ ReferralStat indexes created');
+
+    // Original research: reports and the daily market summaries
+    await ResearchReport.createIndexes();
+    await MarketDailyStat.createIndexes();
+    console.log('✓ Research indexes created');
+
+    // AI-assisted content: content versions, usage log (1-year TTL), bulk jobs
+    await AiContent.createIndexes();
+    await AiUsage.createIndexes();
+    await AiJob.createIndexes();
+    console.log('✓ AI content indexes created');
 
     console.log('\n✅ All indexes created successfully');
     process.exit(0);

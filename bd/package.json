@@ -16,6 +16,8 @@
     "remove-demo-data": "node scripts/removeDemoData.js",
     "create-indexes": "node scripts/createIndexes.js",
     "seo:audit": "node scripts/seoAudit.js",
+    "audit:research": "node scripts/researchAudit.js",
+    "audit:ai-content": "node scripts/aiContentAudit.js",
     "test-notification": "node scripts/sendTestNotification.js",
     "test-email": "node scripts/testEmail.js",
     "preview-emails": "node scripts/previewEmails.js",
@@ -34,6 +36,7 @@
     "normalize-locations": "node scripts/normalize-locations.js"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^0.131.0",
     "axios": "^1.6.0",
     "bcryptjs": "^2.4.3",
     "compression": "^1.7.4",

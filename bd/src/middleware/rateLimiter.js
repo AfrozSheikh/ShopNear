@@ -75,6 +75,14 @@ const rateLimiters = {
     'Too many requests, please try again later'
   ),
 
+  // AI generation (calls a paid provider): per admin IP, on top of the
+  // service's per-admin and daily caps (config/ai.js).
+  aiGeneration: createRateLimiter(
+    60 * 1000, // 1 minute
+    20,
+    'Too many AI generation requests, please slow down'
+  ),
+
   // Admin endpoints - lower limits
   admin: createRateLimiter(
     60 * 1000, // 1 minute

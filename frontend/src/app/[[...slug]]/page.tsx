@@ -2,23 +2,25 @@ import type { Metadata } from 'next';
 import type { ComponentType } from 'react';
 import { notFound, permanentRedirect } from 'next/navigation';
 import ClientApp from './ClientApp';
+import { buildMetadata } from '../../seo/metadata';
 import CompareServerView from './CompareServerView';
 import LocationServerView, { type LocationData as LocationViewData } from './LocationServerView';
 import CategoryServerView from './CategoryServerView';
 import {
-  SITE_NAME,
+  DEFAULT_TITLE,
   DEFAULT_DESCRIPTION,
-  DEFAULT_IMAGE,
   STATIC_PAGES,
-  formatTitle,
-  canonicalUrl,
   isIndexablePath,
   clampDescription,
   categoryPageMeta,
+  RESEARCH_INDEX,
+  researchMeta,
+  SITE_URL,
   locationPageMeta,
 } from '../../seo/config';
 import { businessCategoryLabel } from '../../utils/locationUrls';
 import {
+  aiMetaOverride,
   isPublicProduct,
   isPublicService,
   isPublicShop,
@@ -29,10 +31,14 @@ import {
 import { ogImage, productPageSchema, servicePageSchema, shopPageSchema, staticPageSchema } from '../../seo/schema';
 import JsonLdJs from '../../components/seo/JsonLd';
 import FaqServerView from './FaqServerView';
+import { ResearchIndexServerView, ResearchReportServerView } from './ResearchServerView';
 import { comparisonMeta } from '../../utils/comparison';
 import { isComparisonType } from '../../config/comparison';
 
-type Props = { params: Promise<{ slug?: string[] }> };
+type Props = {
+  params: Promise<{ slug?: string[] }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
 // Plain-JS component: TypeScript misreads its JSDoc as prop types.
 const JsonLd = JsonLdJs as ComponentType<{ data: unknown }>;
@@ -179,6 +185,66 @@ const fetchComparison = async (type: string, segment: string): Promise<Compariso
 };
 
 /**
+ * Published research (bd/src/routes/v1/researchRoutes.js): one report by slug,
+ * and the list (optionally the reports about a place or catalogue category).
+ */
+type ResearchSummary = { slug: string; title: string; summary?: string; topicLabel?: string; datePublished?: string; dateModified?: string; scope?: { citySlug?: string } };
+type ResearchFetch = { status: 'ok'; data: ResearchSummary & { archived?: boolean; [key: string]: unknown } } | { status: 'missing' } | { status: 'unavailable' };
+
+const fetchResearch = async (slug: string): Promise<ResearchFetch> => {
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return { status: 'missing' };
+  try {
+    const res = await fetch(`${serverApiV1()}/research/${slug}`, { next: { revalidate: 300 }, signal: AbortSignal.timeout(3000) });
+    if (res.status === 404 || res.status === 400) return { status: 'missing' };
+    if (!res.ok) return { status: 'unavailable' };
+    const { data } = await res.json();
+    return data?.report ? { status: 'ok', data: data.report } : { status: 'unavailable' };
+  } catch {
+    return { status: 'unavailable' };
+  }
+};
+
+/**
+ * Published, reviewed AI-assisted content for an entity (bd/src/routes/v1/contentRoutes.js).
+ * Read-only and cached; never triggers a generation. null when there is none.
+ */
+type AiItem = { contentType: string; fields: Record<string, unknown>; aiAssisted?: boolean; humanReviewed?: boolean };
+const fetchPublishedItem = async (entityType: string, id: string, contentType: string): Promise<AiItem | null> => {
+  try {
+    const res = await fetch(`${serverApiV1()}/content/${entityType}?id=${encodeURIComponent(id)}`, { next: { revalidate: 300 }, signal: AbortSignal.timeout(3000) });
+    if (!res.ok) return null;
+    const { data } = await res.json();
+    return (data?.items || []).find((i: AiItem) => i.contentType === contentType) || null;
+  } catch {
+    return null;
+  }
+};
+
+const DETAIL_CONTENT: Record<string, { entityType: string; contentType: string }> = {
+  shops: { entityType: 'shop', contentType: 'shop-description' },
+  products: { entityType: 'product', contentType: 'product-description' },
+  services: { entityType: 'service', contentType: 'service-description' },
+};
+
+const fetchResearchList = async (params: Record<string, string>): Promise<ResearchSummary[] | null> => {
+  try {
+    const res = await fetch(`${serverApiV1()}/research?${new URLSearchParams(params)}`, { next: { revalidate: 300 }, signal: AbortSignal.timeout(3000) });
+    if (!res.ok) return null;
+    const { data } = await res.json();
+    return data?.reports || [];
+  } catch {
+    return null;
+  }
+};
+
+// The public download URL (what a reader's browser fetches), absolute for the
+// Dataset structured data. Same rule as api/research.js csvUrl.
+const researchCsvUrl = (slug: string) => {
+  const api = process.env.NEXT_PUBLIC_VITE_API_URL || '/api/v1';
+  return `${/^https?:\/\//.test(api) ? api : `${SITE_URL}${api}`}/research/${slug}/data.csv`;
+};
+
+/**
  * /shops/<id>, /products/<id>, /services/<id>: the listing's own title,
  * description and photo, so a link shared on Reddit, WhatsApp or anywhere
  * else previews as that shop or product rather than as the home page. Same
@@ -259,18 +325,19 @@ const detailMetadata = async (kind: string, id: string): Promise<EntityMeta | nu
 // JavaScript (link-preview bots) still get page-specific tags for the static
 // public pages and product category pages. Once the app loads, the <Seo>
 // component keeps them current.
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { slug } = await params;
   const segments = (slug || []).map((s) => decodeURIComponent(s));
   const pathname = `/${segments.join('/')}`;
   const page = (STATIC_PAGES as Record<string, { title: string; description: string }>)[pathname];
-  let title = formatTitle(page?.title);
+  // Titles are collected without the brand; buildMetadata appends it once.
+  let title = page?.title || DEFAULT_TITLE;
   let description = page?.description || DEFAULT_DESCRIPTION;
   let indexable = isIndexablePath(pathname);
   let canonicalPath = pathname;
 
   if (pathname === '/compare') {
-    title = formatTitle('Compare Products, Services & Shops');
+    title = 'Compare Products, Services & Shops';
     description = 'Pick products, services or shops on Buyntra and compare them side by side.';
   }
 
@@ -280,12 +347,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     indexable = false;
     if (result.status === 'ok') {
       const meta = comparisonMeta(result.data);
-      title = formatTitle(meta.title);
+      title = meta.title;
       description = meta.description;
       indexable = Boolean(result.data.indexable);
       canonicalPath = result.data.canonicalPath;
     } else {
-      title = formatTitle(result.status === 'missing' ? 'Comparison not available' : 'Compare');
+      title = result.status === 'missing' ? 'Comparison not available' : 'Compare';
     }
   }
 
@@ -295,9 +362,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const result = await resolveCategory(segments[2], segments[3]);
     if (result.found === true) {
       const meta = categoryPageMeta(result.category!, result.subcategory);
-      title = formatTitle(meta.title);
+      title = meta.title;
       description = meta.description;
       if (!meta.indexable) indexable = false;
+      const ai = await fetchPublishedItem('category', (result.subcategory || result.category)!._id, 'category-intro');
+      if (ai?.fields?.metaDescription) description = clampDescription(String(ai.fields.metaDescription));
     } else if (result.found === false) {
       indexable = false;
     }
@@ -308,9 +377,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     // (A non-canonical location URL is redirected by the page; these tags only
     // matter for canonical ones.)
     const meta = await locationMetadata(segments.slice(1));
-    if (meta.title) title = formatTitle(meta.title);
+    if (meta.title) title = meta.title;
     if (meta.description) description = meta.description;
     if (!meta.indexable) indexable = false;
+    if (segments.length >= 3) {
+      const ai = await fetchPublishedItem('location', segments.slice(1).join('/').toLowerCase(), 'location-intro');
+      if (ai?.fields?.metaDescription) description = clampDescription(String(ai.fields.metaDescription));
+    }
   }
 
   // /shops|products|services/<id>. When the API cannot be reached the route
@@ -319,46 +392,79 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (isDetailPath(segments)) {
     const meta = await detailMetadata(segments[0], segments[1]);
     if (meta) {
-      if (meta.title) title = formatTitle(meta.title);
+      if (meta.title) title = meta.title;
       if (meta.description) description = clampDescription(meta.description);
       indexable = meta.indexable;
       listingImage = meta.image;
+      // Published, reviewed AI-assisted title/description (same rule as the page's <Seo>).
+      if (meta.indexable) {
+        const kind = DETAIL_CONTENT[segments[0]];
+        const ai = await fetchPublishedItem(kind.entityType, segments[1], kind.contentType);
+        const override = aiMetaOverride(ai?.fields) as { title?: string; description?: string };
+        if (override.title) title = override.title;
+        if (override.description) description = clampDescription(override.description);
+      }
     }
   }
 
-  const url = canonicalUrl(canonicalPath);
-  const image = listingImage || {
-    url: DEFAULT_IMAGE.url,
-    width: DEFAULT_IMAGE.width,
-    height: DEFAULT_IMAGE.height,
-    alt: DEFAULT_IMAGE.alt,
-  };
+  // /research and /research/<slug>: the index is indexed once a report is
+  // published; a report while it is published (an archived one keeps its page,
+  // noindexed). Dates are the report's own, never "now".
+  let article: { publishedTime?: string; modifiedTime?: string } | null = null;
+  if (segments[0] === 'research' && segments.length <= 2) {
+    if (segments.length === 1) {
+      const reports = await fetchResearchList({});
+      title = RESEARCH_INDEX.title;
+      description = RESEARCH_INDEX.description;
+      if (!reports?.length) indexable = false;
+    } else {
+      const result = await fetchResearch(segments[1]);
+      if (result.status === 'ok') {
+        const meta = researchMeta(result.data);
+        title = meta.title;
+        description = clampDescription(meta.description);
+        if (result.data.archived) indexable = false;
+        article = { publishedTime: result.data.datePublished, modifiedTime: result.data.dateModified };
+      } else {
+        indexable = false;
+      }
+    }
+  }
 
-  return {
-    title: { absolute: title },
+  return buildMetadata({
+    title,
     description,
-    // A noindexed page must not also declare itself canonical.
-    alternates: indexable ? { canonical: url } : undefined,
-    robots: indexable
-      ? { index: true, follow: true, 'max-image-preview': 'large' }
-      : { index: false, follow: true },
-    openGraph: {
-      siteName: SITE_NAME,
-      type: 'website',
-      title,
-      description,
-      url,
-      images: [image],
-      locale: 'en_IN',
-    },
-    twitter: {
-      card: listingImage ? 'summary_large_image' : 'summary',
-      title,
-      description,
-      images: [{ url: image.url, alt: image.alt }],
-    },
-  };
+    pathname,
+    search: toSearchString(await searchParams),
+    canonicalPath,
+    indexable,
+    image: listingImage,
+    type: article ? 'article' : 'website',
+    article: article || undefined,
+  });
 }
+
+// Top-level path segments the app routes (mirrors the absolute <Route path>s
+// in src/App.tsx; nested admin/dashboard routes live under their section).
+// Add a new top-level route here too, or it answers 404 (while still
+// rendering, since not-found.tsx renders the app).
+const APP_SECTIONS = new Set([
+  '401', '404', 'about', 'admin', 'book', 'cart', 'change-password', 'checkout', 'compare', 'contact',
+  'credit-accounts', 'dashboard', 'delivery-dashboard', 'faq', 'favorites', 'forgot-password', 'locations',
+  'login', 'my-bookings', 'notifications', 'order-confirmation', 'orders', 'payment', 'privacy', 'products',
+  'profile', 'register', 'research', 'reset-password', 'search', 'sell', 'services', 'shipping-returns',
+  'shops', 'terms', 'verify-otp',
+]);
+
+/** Next's searchParams object → "?a=1&b=2" (repeated keys kept). */
+const toSearchString = (sp?: Record<string, string | string[] | undefined>) => {
+  const params = new URLSearchParams();
+  for (const [k, v] of Object.entries(sp || {})) {
+    for (const value of [].concat((v ?? []) as never[])) params.append(k, String(value));
+  }
+  const s = params.toString();
+  return s ? `?${s}` : '';
+};
 
 export default async function CatchAllPage({ params }: Props) {
   // A location URL using a former name (/locations/karnataka/bangalore) or a
@@ -367,6 +473,10 @@ export default async function CatchAllPage({ params }: Props) {
   const { slug } = await params;
   const segments = (slug || []).map((s) => decodeURIComponent(s));
   const requested = `/${segments.map((s) => encodeURIComponent(s)).join('/')}`;
+
+  // A path outside every section the app has is a real 404 (status and
+  // noindex), not an empty 200 page. The not-found page still renders the app.
+  if (segments.length && !APP_SECTIONS.has(segments[0])) notFound();
 
   // Location and category slugs are lower case: /products/c/Electricals is the
   // same page as /products/c/electricals, so it gets one URL.
@@ -382,7 +492,43 @@ export default async function CatchAllPage({ params }: Props) {
     if (result.status === 'ok') {
       const canonical = canonicalLocationPath(result.data) || '/locations';
       if (canonical !== requested) permanentRedirect(canonical);
-      return <ClientApp ssrContent={<LocationServerView data={result.data as LocationViewData} />} />;
+      // Published research about this place, linked from its page.
+      const place = result.data as LocationViewData & { city?: { slug?: string }; state?: { slug?: string } };
+      const research = place.city?.slug ? await fetchResearchList({ city: place.city.slug })
+        : place.state?.slug ? await fetchResearchList({ state: place.state.slug }) : null;
+      const aiIntro = segments.length >= 3
+        ? await fetchPublishedItem('location', canonical.replace('/locations/', ''), 'location-intro')
+        : null;
+      return <ClientApp ssrContent={<LocationServerView data={result.data as LocationViewData} research={research || []} aiIntro={aiIntro} />} />;
+    }
+  }
+
+  // /research and /research/<slug>: published research, in the first response.
+  if (segments[0] === 'research' && segments.length <= 2) {
+    if (segments.length === 1) {
+      const reports = await fetchResearchList({});
+      return <ClientApp ssrContent={<ResearchIndexServerView reports={reports || []} />} />;
+    }
+    const result = await fetchResearch(segments[1]);
+    if (result.status === 'missing') notFound();
+    if (result.status === 'ok') {
+      const others = ((await fetchResearchList({})) || []).filter((r) => r.slug !== result.data.slug);
+      const related = [
+        ...others.filter((r) => r.scope?.citySlug && r.scope.citySlug === result.data.scope?.citySlug),
+        ...others.filter((r) => !(r.scope?.citySlug && r.scope.citySlug === result.data.scope?.citySlug)),
+      ].slice(0, 3);
+      return (
+        <ClientApp
+          ssrContent={(
+            <ResearchReportServerView
+              report={result.data}
+              related={related}
+              csvUrl={researchCsvUrl(result.data.slug)}
+              aiSummary={await fetchPublishedItem('research', result.data.slug, 'research-summary')}
+            />
+          )}
+        />
+      );
     }
   }
 
@@ -393,6 +539,8 @@ export default async function CatchAllPage({ params }: Props) {
     if (result.found === false || isEmptyCategory(result)) notFound();
     if (result.found === true) {
       const listing = await fetchCategoryProducts(result.category!, result.subcategory);
+      const research = await fetchResearchList({ category: result.category!._id });
+      const aiIntro = await fetchPublishedItem('category', (result.subcategory || result.category)!._id, 'category-intro');
       if (listing) {
         return (
           <ClientApp
@@ -403,6 +551,8 @@ export default async function CatchAllPage({ params }: Props) {
                 subcategories={result.subcategories || []}
                 products={listing.products}
                 total={listing.total}
+                research={research || []}
+                aiIntro={aiIntro}
               />
             )}
           />

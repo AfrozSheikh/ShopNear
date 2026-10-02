@@ -6,7 +6,26 @@
 
 // The canonical origin. The apex (buyntra.in) 308-redirects here, so every
 // canonical/og:url points at www to avoid splitting signals across hosts.
-export const SITE_URL = 'https://www.buyntra.in';
+// NEXT_PUBLIC_SITE_URL may override it (e.g. a new domain), but only with an
+// https URL that is not local, so a dev or staging host can never end up in
+// canonical or Open Graph URLs. Staging deploys should keep the production
+// origin and set NEXT_PUBLIC_NOINDEX=true instead.
+const PRODUCTION_URL = 'https://www.buyntra.in';
+const configuredSiteUrl = () => {
+  const raw = (process.env.NEXT_PUBLIC_SITE_URL || '').trim().replace(/\/+$/, '');
+  if (!raw) return PRODUCTION_URL;
+  try {
+    const u = new URL(raw);
+    const local = /^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(u.hostname) || u.hostname.endsWith('.local');
+    return u.protocol === 'https:' && !local && u.pathname === '/' ? u.origin : PRODUCTION_URL;
+  } catch {
+    return PRODUCTION_URL;
+  }
+};
+export const SITE_URL = configuredSiteUrl();
+
+// A whole deployment kept out of search (staging, previews): every page noindex.
+export const SITE_NOINDEX = process.env.NEXT_PUBLIC_NOINDEX === 'true';
 export const SITE_NAME = 'Buyntra';
 
 export const DEFAULT_TITLE = 'Buyntra — Discover Local Shops, Products & Services Near You';
@@ -88,7 +107,31 @@ const INDEXABLE_PATTERNS = [
   // given one is indexed is decided from its data (see locationService).
   /^\/locations(\/[^/]+){0,3}\/?$/,
   /^\/(about|contact|faq|sell|shipping-returns|privacy|terms)\/?$/,
+  // Research: /research and published reports. A draft has no public page; an
+  // archived report and an empty index are noindexed from their data.
+  /^\/research(\/[a-z0-9-]+)?\/?$/,
 ];
+
+export const RESEARCH_INDEX = {
+  title: 'Buyntra Research',
+  description: 'Original research from Buyntra’s own data on local shops — listed prices, stock, shop supply and orders — with the data period, sample, method and limits of every report.',
+};
+
+/**
+ * Title and description of a research report. The description always names
+ * the data period, so a page never looks newer than the data it analyses.
+ */
+export const researchMeta = (report) => {
+  const day = (d) => (d ? new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(d)) : '');
+  const start = day(report.dataStart);
+  const end = day(report.dataEnd);
+  const period = start === end ? `Data as of ${end}.` : `Data: ${start} – ${end}.`;
+  const clean = (t) => String(t || '').replace(/&amp;/g, '&').replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').trim();
+  return {
+    title: clean(report.title),
+    description: `${period} ${clean(report.summary)}`.trim(),
+  };
+};
 
 /**
  * Title and description for a product category page. Shared by the
@@ -178,6 +221,46 @@ export const locationPageMeta = (data, labelFor) => {
 
 export const isIndexablePath = (pathname) =>
   INDEXABLE_PATTERNS.some((pattern) => pattern.test(pathname));
+
+/**
+ * Private areas: account, checkout, staff tools and sign-in screens. They are
+ * noindex AND nofollow (their links lead to more private screens), on top of
+ * being behind login and disallowed in robots.txt.
+ */
+const PRIVATE_PATTERNS = [
+  /^\/(admin|dashboard|delivery|delivery-dashboard)(\/|$)/,
+  /^\/(cart|checkout|orders|order-confirmation|payment|book|my-bookings|profile|account|favorites|notifications|credit-accounts|change-password)(\/|$)/,
+  /^\/(login|register|verify-otp|forgot-password|reset-password|unauthorized)(\/|$)/,
+];
+export const isPrivatePath = (pathname) => PRIVATE_PATTERNS.some((pattern) => pattern.test(pathname));
+
+/**
+ * Query parameters that do not change what a page shows: analytics tags and
+ * click ids. A URL carrying only these is the same page as without them (its
+ * canonical drops them). Any other parameter — search, sort, filters, price,
+ * radius, page — makes a variant of a listing that is noindexed rather than a
+ * new indexable page, so faceted navigation cannot multiply indexable URLs.
+ */
+const TRACKING_PARAM = /^(utm_[a-z]+|gclid|fbclid|msclkid|ref|source)$/i;
+export const hasFacetParams = (search) => {
+  const params = new URLSearchParams(typeof search === 'string' ? search : '');
+  for (const key of params.keys()) if (!TRACKING_PARAM.test(key)) return true;
+  return false;
+};
+
+/**
+ * The robots decision for a page, shared by the server metadata and <Seo>.
+ * @param {object} p
+ * @param {string}  p.pathname
+ * @param {string}  [p.search]     query string, e.g. "?sort=price"
+ * @param {boolean} p.indexable    what the page's own data says (thin, archived, missing → false)
+ * @returns {{ index: boolean, follow: boolean }}
+ */
+export const robotsFor = ({ pathname, search = '', indexable }) => {
+  if (isPrivatePath(pathname)) return { index: false, follow: false };
+  if (SITE_NOINDEX || !indexable || hasFacetParams(search)) return { index: false, follow: true };
+  return { index: true, follow: true };
+};
 
 /** Brand-suffixed page title, without doubling the brand. */
 export const formatTitle = (title) => {

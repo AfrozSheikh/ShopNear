@@ -4,6 +4,8 @@ import { locationHeading as locationHeadingJs, locationPageMeta as locationPageM
 import { pageSchema as pageSchemaJs } from '../../seo/schema';
 import { businessCategoryLabel as businessCategoryLabelJs } from '../../utils/locationUrls';
 import { plainText } from '../../seo/entityMeta';
+import RelatedResearchJs from '../../components/research/RelatedResearch';
+import AiContentBlockJs from '../../components/content/AiContentBlock';
 
 /**
  * Server-rendered location page (/locations[/<state>[/<city>[/<category>]]]):
@@ -40,6 +42,8 @@ const locationHeading = locationHeadingJs as (data: unknown, labelFor: (v: strin
 const locationPageMeta = locationPageMetaJs as (data: unknown, labelFor: (v: string) => string) => { title: string; description: string };
 const pageSchema = pageSchemaJs as (options: Record<string, any>) => unknown;
 const label = businessCategoryLabelJs as (value: string) => string;
+const RelatedResearch = RelatedResearchJs as React.ComponentType<any>;
+const AiContentBlock = AiContentBlockJs as React.ComponentType<any>;
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -56,7 +60,7 @@ const Chips = ({ items }: { items: Array<{ key: string; href: string; text: stri
   </ul>
 );
 
-export default function LocationServerView({ data }: { data: LocationData }) {
+export default function LocationServerView({ data, research = [], aiIntro = null }: { data: LocationData; research?: Array<{ slug: string; title: string }>; aiIntro?: unknown }) {
   const { level, state, city, category, counts = {} } = data;
   const heading = locationHeading(data, label);
   const meta = locationPageMeta(data, label);
@@ -97,6 +101,7 @@ export default function LocationServerView({ data }: { data: LocationData }) {
       <header className="space-y-2">
         <h1 className="text-2xl font-extrabold text-secondary-900 sm:text-3xl">{heading}</h1>
         <p className="max-w-2xl text-sm text-secondary-600">{meta.description}</p>
+        <AiContentBlock item={aiIntro} className="max-w-3xl pt-2" renderLink={(href: string, children: React.ReactNode, className?: string) => <ServerLink href={href} className={className}>{children}</ServerLink>} />
         {facts.length > 0 && (
           <ul className="flex flex-wrap gap-2 pt-2" aria-label="On this page">
             {facts.map((f) => <li key={f} className="rounded-full bg-secondary-100 px-3 py-1 text-xs font-semibold text-secondary-700">{f}</li>)}
@@ -164,6 +169,8 @@ export default function LocationServerView({ data }: { data: LocationData }) {
           <Chips items={data.services.map((s) => ({ key: s._id, href: `/services/${s._id}`, text: plainText(s.name) }))} />
         </ServerSection>
       ) : null}
+
+      <RelatedResearch reports={research} about={placeName} renderLink={(href: string, children: React.ReactNode, className?: string) => <ServerLink href={href} className={className}>{children}</ServerLink>} />
 
       {level === 'category' && data.relatedCategories?.length ? (
         <ServerSection title={`Other shop categories in ${city?.name}`} id="loc-related-categories">

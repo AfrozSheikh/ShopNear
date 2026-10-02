@@ -97,6 +97,8 @@ const AllShops = lazy(() => import('./spa-pages/shop/AllShops'));
 // Location pages
 const LocationsIndex = lazy(() => import('./spa-pages/location/LocationsIndex'));
 const LocationPage = lazy(() => import('./spa-pages/location/LocationPage'));
+const ResearchIndex = lazy(() => import('./spa-pages/research/ResearchIndex'));
+const ResearchReport = lazy(() => import('./spa-pages/research/ResearchReport'));
 
 // Product Public Pages
 const AllProducts = lazy(() => import('./spa-pages/product/AllProducts'));
@@ -124,6 +126,8 @@ const AuditLogs = lazy(() => import('./spa-pages/admin/AuditLogs'));
 const SystemHealth = lazy(() => import('./spa-pages/admin/SystemHealth'));
 const ContentHealth = lazy(() => import('./spa-pages/admin/ContentHealth'));
 const ReferralTraffic = lazy(() => import('./spa-pages/admin/ReferralTraffic'));
+const ResearchAdmin = lazy(() => import('./spa-pages/admin/ResearchAdmin'));
+const AiContentAdmin = lazy(() => import('./spa-pages/admin/AiContentAdmin'));
 const AdminReports = lazy(() => import('./spa-pages/admin/Reports'));
 const CatalogControlCenter = lazy(() => import('./spa-pages/admin/catalog/CatalogControlCenter'));
 const CategoriesManagement = lazy(() => import('./spa-pages/admin/CategoriesManagement'));
@@ -348,6 +352,16 @@ function App() {
               <ContentHealth />
             </ProtectedRoute>
           } />
+          <Route path="ai-content" element={
+            <ProtectedRoute requiredRole="admin">
+              <AiContentAdmin />
+            </ProtectedRoute>
+          } />
+          <Route path="research" element={
+            <ProtectedRoute requiredRole="admin">
+              <ResearchAdmin />
+            </ProtectedRoute>
+          } />
           <Route path="referrals" element={
             <ProtectedRoute requiredRole="admin">
               <ReferralTraffic />
@@ -420,6 +434,10 @@ function App() {
           <Route path="/locations/:stateSlug" element={<LocationPage />} />
           <Route path="/locations/:stateSlug/:citySlug" element={<LocationPage />} />
           <Route path="/locations/:stateSlug/:citySlug/:categorySlug" element={<LocationPage />} />
+
+          {/* Original research: /research and published reports */}
+          <Route path="/research" element={<ResearchIndex />} />
+          <Route path="/research/:slug" element={<ResearchReport />} />
           <Route path="/services/:id" element={<ServiceDetails />} />
           <Route path="/compare" element={<ComparePage />} />
           <Route path="/compare/:type/:segment" element={<ComparePage />} />

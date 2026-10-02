@@ -23,7 +23,7 @@ const SITE = option('--site') || 'https://www.buyntra.in';
 const SITEMAP = option('--sitemap') || `${BASE}/sitemap.xml`;
 const PER_SECTION = flag('--all') ? Infinity : Number(option('--per-section') || 20);
 
-const FIXED = ['/', '/about', '/contact', '/faq', '/sell', '/shops', '/products', '/services', '/locations', '/compare',
+const FIXED = ['/', '/about', '/contact', '/faq', '/sell', '/shops', '/products', '/services', '/locations', '/compare', '/research',
   '/search?q=fan', '/cart', '/this-page-does-not-exist'];
 
 const TEMPLATES = [
@@ -35,6 +35,7 @@ const TEMPLATES = [
   ['category', /^\/products\/c\//],
   ['location', /^\/locations/],
   ['comparison', /^\/compare\//],
+  ['research', /^\/research(\/|$)/],
   ['static', /^\/(about|contact|sell|shipping-returns|privacy|terms|shops|products|services|compare)$/],
 ];
 const templateOf = (path) => (TEMPLATES.find(([, re]) => re.test(path.split('?')[0])) || ['other'])[0];

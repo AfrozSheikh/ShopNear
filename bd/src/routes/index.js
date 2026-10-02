@@ -21,6 +21,10 @@ import seoRoutes from './v1/seoRoutes.js';
 import locationRoutes from './v1/locationRoutes.js';
 import compareRoutes from './v1/compareRoutes.js';
 import referralRoutes from './v1/referralRoutes.js';
+import researchRoutes from './v1/researchRoutes.js';
+import contentRoutes from './v1/contentRoutes.js';
+import { startAiBulkWorker } from '../services/ai/content/bulkService.js';
+import { startMarketStatsJob } from '../services/research/marketStatsJob.js';
 import trendingService from '../services/trendingService.js';
 import productProjectionService from '../services/projections/productProjectionService.js';
 
@@ -45,10 +49,16 @@ router.use('/locations', locationRoutes);
 router.use('/compare', compareRoutes);
 router.use('/seo', seoRoutes);
 router.use('/referrals', referralRoutes);
+router.use('/research', researchRoutes);
+router.use('/content', contentRoutes);
 
 // ── Start trending background job once DB is ready ──────────────────────────
 mongoose.connection.once('open', () => {
   trendingService.startBackgroundJob();
+  // Daily price/stock summaries: the history price-trend research needs.
+  startMarketStatsJob();
+  // Bulk AI generation jobs (idle unless AI_BULK_GENERATION_ENABLED).
+  startAiBulkWorker();
 });
 
 // Public platform stats

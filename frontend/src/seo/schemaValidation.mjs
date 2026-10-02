@@ -16,7 +16,7 @@ const AVAILABILITY = new Set(['InStock', 'OutOfStock', 'PreOrder', 'BackOrder', 
 const PAGE_TYPES = new Set(['WebPage', 'ItemPage', 'CollectionPage', 'AboutPage', 'ContactPage', 'FAQPage', 'SearchResultsPage']);
 const BUSINESS_TYPES = new Set(['LocalBusiness', 'Store', 'GroceryStore', 'ElectronicsStore', 'MobilePhoneStore', 'ClothingStore', 'ShoeStore',
   'Pharmacy', 'Restaurant', 'Bakery', 'HardwareStore', 'FurnitureStore', 'JewelryStore', 'BeautySalon']);
-const KNOWN_TYPES = new Set([...PAGE_TYPES, ...BUSINESS_TYPES, 'Organization', 'WebSite', 'BreadcrumbList', 'Product', 'Service', 'ItemList']);
+const KNOWN_TYPES = new Set([...PAGE_TYPES, ...BUSINESS_TYPES, 'Organization', 'WebSite', 'BreadcrumbList', 'Product', 'Service', 'ItemList', 'Report', 'Dataset']);
 
 const isEmpty = (v) => v === null || v === undefined || v === '' || (Array.isArray(v) && v.length === 0);
 const isPrice = (v) => typeof v === 'string' && /^\d+(\.\d{1,2})?$/.test(v) && Number(v) > 0;
@@ -143,9 +143,15 @@ export const validateSchemaGraph = (data, { siteUrl, canonical } = {}) => {
       if (!node.address) add('warning', type, 'no address');
     }
     if (type === 'Service' && !node.name) add('error', type, 'name is required');
+    if (type === 'Report') {
+      if (!node.headline) add('error', type, 'headline is required');
+      if (!node.datePublished) add('error', type, 'datePublished is required');
+      if (node.dateModified && node.datePublished && new Date(node.dateModified) < new Date(node.datePublished)) add('error', type, 'dateModified is before datePublished');
+    }
+    if (type === 'Dataset' && (!node.name || !node.description)) add('error', type, 'a Dataset needs a name and a description');
   }
 
-  for (const type of ['Product', 'Service', 'BreadcrumbList', 'ItemList', 'Organization', 'WebSite']) {
+  for (const type of ['Product', 'Service', 'BreadcrumbList', 'ItemList', 'Organization', 'WebSite', 'Report', 'Dataset']) {
     if ((countTypes.get(type) || 0) > 1) add('error', type, `${countTypes.get(type)} ${type} nodes on one page`);
   }
   const pages = [...countTypes.entries()].filter(([t]) => PAGE_TYPES.has(t)).reduce((n, [, c]) => n + c, 0);

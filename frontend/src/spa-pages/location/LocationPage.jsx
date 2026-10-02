@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useLocation as useRouterLocation } from 'react-router-dom';
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { MagnifyingGlassIcon, BuildingStorefrontIcon } from '@heroicons/react/24/outline';
 import Seo from '../../components/seo/Seo';
 import Breadcrumbs from '../../components/seo/Breadcrumbs';
@@ -10,6 +10,10 @@ import ServiceCard from '../../components/product/ServiceCard';
 import { pageSchema } from '../../seo/schema';
 import { locationHeading, locationPageMeta } from '../../seo/config';
 import { locationsApi } from '../../api/locations';
+import { researchApi } from '../../api/research';
+import RelatedResearch from '../../components/research/RelatedResearch';
+import AiContentBlock from '../../components/content/AiContentBlock';
+import { usePublishedContent } from '../../api/aiContent';
 import { businessCategoryLabel } from '../../utils/locationUrls';
 import { useLocation } from '../../context/LocationContext';
 
@@ -53,6 +57,16 @@ const LocationPage = () => {
     retry: (count, err) => err?.response?.status !== 404 && err?.response?.status !== 400 && count < 1,
     staleTime: 5 * 60 * 1000,
   });
+
+  // Published research about this place (same lookup as the server view).
+  const { data: research = [] } = useQuery({
+    queryKey: ['research-about', stateSlug, citySlug || null],
+    queryFn: () => researchApi.list(citySlug ? { city: citySlug } : { state: stateSlug }).then((res) => res.data.reports),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  // Published, reviewed AI-assisted introduction (city and city + category pages).
+  const aiIntro = usePublishedContent('location', citySlug ? [stateSlug, citySlug, categorySlug].filter(Boolean).join('/') : null, 'location-intro');
 
   const status = error?.response?.status;
   useEffect(() => {
@@ -135,7 +149,7 @@ const LocationPage = () => {
     <>
       <Seo
         title={meta.title}
-        description={meta.description}
+        description={aiIntro?.fields.metaDescription || meta.description}
         path={canonicalPath}
         noindex={!page.indexable}
         jsonLd={page.indexable ? pageSchema({
@@ -153,6 +167,7 @@ const LocationPage = () => {
             <Breadcrumbs items={crumbs} className="mb-4" />
             <h1 className="text-2xl sm:text-3xl font-extrabold text-secondary-900">{heading}</h1>
             <p className="text-secondary-600 text-sm mt-1 max-w-2xl">{meta.description}</p>
+            {aiIntro && <AiContentBlock item={aiIntro} className="mt-3 max-w-3xl" renderLink={(href, children, className) => <Link to={href} className={className}>{children}</Link>} />}
             {facts.length > 0 && (
               <ul className="flex flex-wrap gap-2 mt-4" aria-label="On this page">
                 {facts.map((f) => (
@@ -305,6 +320,8 @@ const LocationPage = () => {
               </ul>
             </Section>
           )}
+
+          <RelatedResearch reports={research} about={placeName} renderLink={(href, children, className) => <Link to={href} className={className}>{children}</Link>} />
 
           {/* Related locations / categories */}
           {level === 'category' && page.relatedCategories?.length > 0 && (

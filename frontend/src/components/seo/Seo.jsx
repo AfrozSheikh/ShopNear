@@ -10,15 +10,19 @@ import {
   canonicalUrl,
   isIndexablePath,
   clampDescription,
+  robotsFor,
 } from '../../seo/config';
 import { serializeJsonLd, staticPageSchema } from '../../seo/schema';
 import { validateSchemaGraph } from '../../seo/schemaValidation.mjs';
 
 const IS_DEV = process.env.NODE_ENV !== 'production';
 
-const buildTags = ({ title, description, path, image, type = 'website', noindex, jsonLd }, routePath) => {
+const buildTags = ({ title, description, path, image, type = 'website', noindex, jsonLd }, routePath, search = '') => {
   const pathname = path || routePath;
-  const shouldNoindex = noindex ?? !isIndexablePath(pathname);
+  // Same decision as the server metadata (seo/config.js robotsFor): private
+  // areas noindex,nofollow; thin, filtered or staging pages noindex,follow.
+  const robots = robotsFor({ pathname: routePath, search, indexable: !(noindex ?? !isIndexablePath(pathname)) });
+  const shouldNoindex = !robots.index;
   const fullTitle = formatTitle(title);
   const desc = clampDescription(description || DEFAULT_DESCRIPTION);
   const url = canonicalUrl(pathname);
@@ -32,7 +36,7 @@ const buildTags = ({ title, description, path, image, type = 'website', noindex,
     jsonLd: shouldNoindex ? [] : [].concat(jsonLd || []).filter(Boolean),
     meta: [
       ['name', 'description', desc],
-      ['name', 'robots', shouldNoindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'],
+      ['name', 'robots', shouldNoindex ? `noindex, ${robots.follow ? 'follow' : 'nofollow'}` : 'index, follow, max-image-preview:large'],
       ['property', 'og:site_name', SITE_NAME],
       ['property', 'og:type', type],
       ['property', 'og:title', fullTitle],
@@ -123,7 +127,7 @@ const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffec
  */
 const Seo = ({ fallback = false, ...props }) => {
   const location = useLocation();
-  const tags = buildTags(props, location.pathname);
+  const tags = buildTags(props, location.pathname, location.search);
   const key = JSON.stringify(tags);
 
   // Layout effects run child-first, so a page claims the head before the

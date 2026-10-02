@@ -7,11 +7,13 @@ import DemoBadge from '../../components/demo/DemoBadge';
 import { isDemoItem, showDemoNotice } from '../../demo/demoNotice';
 import { hasProductOptions } from '../../utils/productOptions';
 import Seo from '../../components/seo/Seo';
+import AiContentBlock from '../../components/content/AiContentBlock';
+import { usePublishedContent } from '../../api/aiContent';
 import Breadcrumbs from '../../components/seo/Breadcrumbs';
 import RelatedShops from '../../components/shop/RelatedShops';
 import LocationLink from '../../components/location/LocationLink';
 import { ogImage, shopPageSchema } from '../../seo/schema';
-import { isPublicShop as isPublicShopListing, shopBreadcrumbs, shopPageMeta } from '../../seo/entityMeta';
+import { aiMetaOverride, isPublicShop as isPublicShopListing, shopBreadcrumbs, shopPageMeta } from '../../seo/entityMeta';
 import { motion, AnimatePresence } from 'framer-motion';
 import ShopBusinessCardModal from '../../components/shop/ShopBusinessCardModal';
 import {
@@ -88,6 +90,7 @@ const PRODUCTS_PAGE_SIZE = 48;
 
 const ShopDetails = () => {
   const { id } = useParams();
+  const aiIntro = usePublishedContent('shop', id, 'shop-description');
   const navigate = useNavigate();
   const { user, isShopFavorited, toggleFavoriteShop } = useAuth();
   const { requireCustomer } = useCustomerAction();
@@ -285,6 +288,7 @@ const ShopDetails = () => {
     <div className="min-h-screen bg-secondary-50">
       <Seo
         {...shopPageMeta(shop, categoryLabel)}
+        {...aiMetaOverride(aiIntro?.fields)}
         path={`/shops/${shop._id}`}
         image={ogImage(shop, shop.name)}
         noindex={!isPublicShop}
@@ -750,6 +754,11 @@ const ShopDetails = () => {
               {/* About */}
               {activeTab === 'about' && (
                 <motion.div key="about" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-5">
+                  {aiIntro && (
+                    <div className="p-4 bg-secondary-50 rounded-xl">
+                      <AiContentBlock item={aiIntro} title="Overview" />
+                    </div>
+                  )}
                   {shop.description && (
                     <div className="p-4 bg-secondary-50 rounded-xl">
                       <h3 className="font-semibold text-secondary-900 mb-2">About</h3>

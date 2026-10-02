@@ -9,7 +9,8 @@
     "lint": "eslint",
     "tunnel": "ngrok http 3001 --host-header=\"localhost:3001\"",
     "content:report": "node scripts/content-report.mjs",
-    "schema:audit": "node scripts/schema-audit.mjs"
+    "schema:audit": "node scripts/schema-audit.mjs",
+    "audit:metadata": "node scripts/metadata-audit.mjs"
   },
   "dependencies": {
     "@headlessui/react": "^2.2.10",

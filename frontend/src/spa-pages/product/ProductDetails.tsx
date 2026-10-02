@@ -23,11 +23,13 @@ import {
 import { StarIcon as StarSolid } from '@heroicons/react/24/solid';
 import { productsApi } from '../../api/products';
 import Seo from '../../components/seo/Seo';
+import AiContentBlock from '../../components/content/AiContentBlock';
+import { usePublishedContent } from '../../api/aiContent';
 import Breadcrumbs from '../../components/seo/Breadcrumbs';
 import LocationLink from '../../components/location/LocationLink';
 import { useCatalogCategories, useCatalogSubcategories } from '../../hooks/useCatalogCategories';
 import { ogImage, productBrand, productPageSchema } from '../../seo/schema';
-import { isPublicProduct as isPublicProductListing, productBreadcrumbs, productPageMeta } from '../../seo/entityMeta';
+import { aiMetaOverride, isPublicProduct as isPublicProductListing, productBreadcrumbs, productPageMeta } from '../../seo/entityMeta';
 import { shopsApi } from '../../api/shops';
 import { useCustomerAction } from '../../hooks/useCustomerAction';
 import { useCart } from '../../context/CartContext';
@@ -64,6 +66,8 @@ const getImgUrl = (url) => {
 
 const ProductDetails = () => {
   const { id } = useParams();
+  // Published, reviewed AI-assisted overview (shown alongside the shop's own text).
+  const aiOverview = usePublishedContent('product', id, 'product-description');
   const navigate = useNavigate();
   const { requireCustomer } = useCustomerAction();
   const { addToCart } = useCart();
@@ -238,8 +242,8 @@ const ProductDetails = () => {
     <>
     <Seo
       {...productPageMeta(product, shop)}
+      {...aiMetaOverride(aiOverview?.fields)}
       path={`/products/${product._id}`}
-      type="product"
       image={ogImage(product, product.name)}
       noindex={!isPublicProduct}
       jsonLd={isPublicProduct ? productPageSchema(product, shop, productCategory, productSubcategory) : undefined}
@@ -450,6 +454,12 @@ const ProductDetails = () => {
         </div>
       )}
 
+      {aiOverview && (
+        <div className="px-4 mt-5">
+          <AiContentBlock item={aiOverview} title="Overview" />
+        </div>
+      )}
+
       {/* Specifications */}
       {(specifications.length > 0 || specificationName || showBrandRow || product.sku) && (
         <div className="px-4 mt-5">
@@ -578,7 +588,7 @@ const ProductDetails = () => {
               <SmartImage
                 key={selectedImage}
                 src={getImgUrl(images[selectedImage]?.url)}
-                alt={product.name}
+                alt={aiOverview?.fields.imageAlt || product.name}
                 fallback={PLACEHOLDER}
                 coverTolerance={1.5}
                 enlarge
@@ -710,6 +720,8 @@ const ProductDetails = () => {
                 <p className="text-secondary-600 text-sm leading-relaxed">{product.description}</p>
               </div>
             )}
+
+            {aiOverview && <AiContentBlock item={aiOverview} title="Overview" />}
 
             {/* Product details grid */}
             {(product.quantity || product.sku || product.hsnCode || showBrandRow || specifications.length > 0) && (

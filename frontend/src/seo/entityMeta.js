@@ -24,12 +24,30 @@ export const isPublicProduct = (product, shop) => isLive(product) && isPublicSho
 export const isPublicService = (service, shop) =>
   isLive(service) && service.status === 'approved' && (!shop || isPublicShop(shop));
 
+/**
+ * A meta description from the listing's own text: led by the listing's name
+ * when the text does not mention it (shops often reuse one description for
+ * several products, which would otherwise give identical descriptions), and
+ * completed with where it is listed when the text is very short. Nothing is
+ * added that the page does not show.
+ */
+const describe = (ownText, name, context) => {
+  let text = plainText(ownText);
+  if (!text) return '';
+  if (name && !text.toLowerCase().includes(name.toLowerCase())) text = `${name}: ${text}`;
+  if (text.length < 90 && context && !text.toLowerCase().includes(context.toLowerCase())) {
+    text = `${text.replace(/[.\s]+$/, '')}. ${context}.`;
+  }
+  return text;
+};
+
 export const shopPageMeta = (shop, categoryLabel) => {
   const name = plainText(shop.name);
   const city = plainText(shop.address?.city);
+  const where = [categoryLabel ? `${categoryLabel} shop` : 'Shop', city ? `in ${city}` : '', 'on Buyntra'].filter(Boolean).join(' ');
   return {
     title: city ? `${name} in ${city}` : name,
-    description: plainText(shop.description)
+    description: describe(shop.description, name, where)
       || `${name}${categoryLabel ? ` — ${categoryLabel}` : ''}${city ? ` in ${city}` : ''}. See products, opening hours and contact details on Buyntra.`,
   };
 };
@@ -39,9 +57,10 @@ export const productPageMeta = (product, shop) => {
   const shopName = plainText(shop?.name);
   const city = plainText(shop?.address?.city);
   const brand = plainText(product.brand);
+  const where = shopName ? `Listed by ${shopName}${city ? ` in ${city}` : ''} on Buyntra` : '';
   return {
     title: shopName ? `${name} at ${shopName}` : name,
-    description: plainText(product.description)
+    description: describe(product.description, name, where)
       || `Buy ${name}${brand ? ` by ${brand}` : ''}${shopName ? ` from ${shopName}` : ''}${city ? `, ${city}` : ''} on Buyntra.`,
   };
 };
@@ -87,6 +106,15 @@ export const serviceBreadcrumbs = (service) => [
   { name: plainText(service.name), path: `/services/${service._id}` },
 ];
 
+/**
+ * Title/description from published, reviewed AI-assisted content, when it has
+ * them; used the same way by the server metadata and the page's <Seo>.
+ */
+export const aiMetaOverride = (fields) => ({
+  ...(fields?.seoTitle?.trim() ? { title: plainText(fields.seoTitle) } : {}),
+  ...(fields?.metaDescription?.trim() ? { description: plainText(fields.metaDescription) } : {}),
+});
+
 export const servicePrice = (service) =>
   (service.discountPrice && service.discountPrice < service.basePrice ? service.discountPrice : service.basePrice);
 
@@ -96,7 +124,7 @@ export const servicePageMeta = (service, shop) => {
   const city = plainText((service.address || shop?.address)?.city);
   return {
     title: shopName ? `${name} at ${shopName}` : name,
-    description: plainText(service.description)
+    description: describe(service.description, name, `Book${shopName ? ` at ${shopName}` : ''}${city ? ` in ${city}` : ''} on Buyntra`)
       || `Book ${name}${shopName ? ` at ${shopName}` : ''}${city ? ` in ${city}` : ''} on Buyntra.`,
   };
 };

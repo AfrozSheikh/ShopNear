@@ -20,10 +20,12 @@ import {
 import { StarIcon as StarIconSolid, HeartIcon as HeartSolid } from '@heroicons/react/24/solid';
 import { servicesApi } from '../../api/services';
 import Seo from '../../components/seo/Seo';
+import AiContentBlock from '../../components/content/AiContentBlock';
+import { usePublishedContent } from '../../api/aiContent';
 import Breadcrumbs from '../../components/seo/Breadcrumbs';
 import LocationLink from '../../components/location/LocationLink';
 import { ogImage, servicePageSchema } from '../../seo/schema';
-import { isPublicService as isPublicServiceListing, serviceBreadcrumbs, servicePageMeta } from '../../seo/entityMeta';
+import { aiMetaOverride, isPublicService as isPublicServiceListing, serviceBreadcrumbs, servicePageMeta } from '../../seo/entityMeta';
 import { useCustomerAction } from '../../hooks/useCustomerAction';
 import { useLocation } from '../../context/LocationContext';
 import { calculateDistance } from '../../utils/helpers';
@@ -57,6 +59,7 @@ const img = (url) => (url && (url.startsWith('data:') || url.startsWith('http'))
 
 const ServiceDetails = () => {
   const { id } = useParams();
+  const aiOverview = usePublishedContent('service', id, 'service-description');
   const navigate = useNavigate();
   const { requireCustomer } = useCustomerAction();
   const { location: userLocation } = useLocation();
@@ -185,6 +188,7 @@ const ServiceDetails = () => {
     <div className="min-h-screen bg-secondary-50">
       <Seo
         {...servicePageMeta(service, shop)}
+        {...aiMetaOverride(aiOverview?.fields)}
         path={`/services/${service._id}`}
         image={ogImage(service, service.name)}
         noindex={!isPublicService}
@@ -322,6 +326,8 @@ const ServiceDetails = () => {
                 <p className="text-secondary-600 leading-relaxed">{service.description}</p>
               </div>
             )}
+
+            {aiOverview && <AiContentBlock item={aiOverview} title="Overview" />}
 
             {/* What's included / highlights */}
             <div className="bg-primary-50 rounded-2xl p-3.5 sm:p-5 space-y-2">
