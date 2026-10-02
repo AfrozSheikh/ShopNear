@@ -23,6 +23,7 @@ import {
   getAppointmentByIdAdmin,
   getContentHealth,
 } from '../../controllers/adminController.js';
+import { getReferralReport } from '../../controllers/referralController.js';
 import { protect, restrictTo } from '../../middleware/auth.js';
 import { USER_ROLES } from '../../config/constants.js';
 import { validate, objectIdValidation } from '../../middleware/validation.js';
@@ -54,6 +55,7 @@ router.use(restrictTo(USER_ROLES.ADMIN));
 // Dashboard
 router.get('/dashboard/stats', getDashboardStats);
 router.get('/analytics/overview', getAnalyticsOverview);
+router.get('/analytics/referrals', getReferralReport);
 router.get('/system/health', getSystemHealth);
 router.get('/content/health', getContentHealth);
 

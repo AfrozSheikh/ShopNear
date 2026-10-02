@@ -67,6 +67,14 @@ const rateLimiters = {
     'Search rate limit exceeded'
   ),
 
+  // Referral beacons - one per page view at most; anything faster is not a
+  // person browsing.
+  referral: createRateLimiter(
+    60 * 1000, // 1 minute
+    60,
+    'Too many requests, please try again later'
+  ),
+
   // Admin endpoints - lower limits
   admin: createRateLimiter(
     60 * 1000, // 1 minute

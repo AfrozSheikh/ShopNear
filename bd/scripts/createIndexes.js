@@ -12,6 +12,7 @@ import ProductType from '../src/models/catalog/ProductType.js';
 import AttributeDefinition from '../src/models/catalog/AttributeDefinition.js';
 import ProductVariant from '../src/models/catalog/ProductVariant.js';
 import ShopInventory from '../src/models/inventory/ShopInventory.js';
+import ReferralStat from '../src/models/ReferralStat.js';
 
 dotenv.config();
 
@@ -135,6 +136,10 @@ async function createIndexes() {
     await AuditLog.collection.createIndex({ user: 1, createdAt: -1 });
     await AuditLog.collection.createIndex({ entityType: 1, entityId: 1, createdAt: -1 });
     console.log('✓ AuditLog indexes created');
+
+    // Referral counters (unique key + 400-day TTL, as declared on the schema)
+    await ReferralStat.createIndexes();
+    console.log('✓ ReferralStat indexes created');
 
     console.log('\n✅ All indexes created successfully');
     process.exit(0);
