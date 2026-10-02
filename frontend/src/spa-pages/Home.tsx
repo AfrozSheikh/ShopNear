@@ -30,6 +30,7 @@ import { hasProductOptions } from '../utils/productOptions';
 import { BUSINESS_CATEGORIES, HOMEPAGE_CATEGORY_GROUPS } from '../utils/constants';
 import ProductCard from '../components/product/ProductCard';
 import ServiceCard from '../components/product/ServiceCard';
+import { Skeleton, CardRowSkeleton } from '../components/ui/Skeleton';
 import Seo from '../components/seo/Seo';
 import { STATIC_PAGES } from '../seo/config';
 import { organizationSchema, websiteSchema } from '../seo/schema';
@@ -134,11 +135,14 @@ const PosterSlider = ({ slides, navigate }) => {
   // so the page below does not jump when the banners arrive.
   if (!slides || slides.length === 0) {
     return (
-      <div className="w-full rounded-2xl overflow-hidden border border-secondary-100 animate-pulse" aria-busy="true">
-        <div className="h-80 sm:h-96 md:h-[28rem] lg:h-[32rem] bg-secondary-100 flex items-center justify-center">
-          <span className="text-secondary-500 text-xs font-semibold">Loading featured banners...</span>
+      <div className="w-full rounded-2xl overflow-hidden border border-secondary-100" role="status" aria-busy="true">
+        <span className="sr-only">Loading featured banners</span>
+        <Skeleton rounded="rounded-none" className="h-80 sm:h-96 md:h-[28rem] lg:h-[32rem] w-full" />
+        <div className="h-10 bg-white border-t border-secondary-50 flex items-center justify-center gap-1.5">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton key={i} rounded="rounded-full" className="h-1.5 w-1.5" />
+          ))}
         </div>
-        <div className="h-10 bg-white border-t border-secondary-50" />
       </div>
     );
   }
@@ -257,16 +261,10 @@ const PosterSlider = ({ slides, navigate }) => {
 };
 
 /* ─── HScroll (horizontal scroll row) ──────────────────────────── */
-const HScroll = ({ children, loading, skeletonCount = 6, emptyMsg, error, onRetry }) => {
+const HScroll = ({ children, loading, skeletonCount = 6, skeletonVariant = 'products', emptyMsg, error, onRetry }) => {
   const ref = useRef(null);
   const scroll = (d) => ref.current?.scrollBy({ left: d * 420, behavior: 'smooth' });
-  if (loading) return (
-    <div className="flex gap-3 overflow-x-hidden pb-1">
-      {Array.from({ length: skeletonCount }).map((_, i) => (
-        <div key={i} className="flex-shrink-0 w-44 h-48 rounded-2xl animate-pulse bg-secondary-100 border border-secondary-100" />
-      ))}
-    </div>
-  );
+  if (loading) return <CardRowSkeleton count={skeletonCount} variant={skeletonVariant} />;
   if (error) return (
     <div className="py-10 text-center rounded-2xl bg-secondary-50 border border-secondary-100">
       <p className="text-secondary-500 text-sm font-medium">{error}</p>
@@ -472,9 +470,9 @@ export default function Home() {
           {allShopsL ? (
             <div className="flex gap-3 sm:gap-4 overflow-x-auto pb-2 scrollbar-hide">
               {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="flex-shrink-0 flex flex-col items-center gap-2 animate-pulse w-14 sm:w-16">
-                  <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-2xl bg-secondary-100" />
-                  <div className="h-3 bg-secondary-100 rounded w-12" />
+                <div key={i} aria-hidden="true" className="flex-shrink-0 flex flex-col items-center gap-2 w-14 sm:w-16">
+                  <Skeleton rounded="rounded-2xl" className="w-11 h-11 sm:w-14 sm:h-14" />
+                  <Skeleton className="h-3 w-12" />
                 </div>
               ))}
             </div>
@@ -590,7 +588,7 @@ export default function Home() {
             </Link>
           </div>
 
-          <HScroll loading={allShopsL} skeletonCount={5} emptyMsg={location ? "No shops near you yet." : "No shops available yet."} error={shopsError} onRetry={retry}>
+          <HScroll loading={allShopsL} skeletonCount={5} skeletonVariant="services" emptyMsg={location ? "No shops near you yet." : "No shops available yet."} error={shopsError} onRetry={retry}>
             {allShops.map((shop) => {
               const hasImage = Boolean(shop.images?.[0]?.url);
               return (
@@ -610,6 +608,9 @@ export default function Home() {
                           alt={shop.name}
                           loading="lazy"
                           fallback={PLACEHOLDER}
+                          // Shopfronts are mostly portrait phone photos; fill the
+                          // banner instead of letterboxing them on a blur.
+                          fit="cover"
                           className="absolute inset-0"
                           imgClassName="group-hover:scale-105"
                         />
@@ -685,7 +686,7 @@ export default function Home() {
             </Link>
           </div>
 
-          <HScroll loading={svcsL} skeletonCount={5} emptyMsg="No services available yet." error={svcsError} onRetry={retry}>
+          <HScroll loading={svcsL} skeletonCount={5} skeletonVariant="services" emptyMsg="No services available yet." error={svcsError} onRetry={retry}>
             {services.map((service) => {
               const meta = SVC_META[service.categoryDetails?.icon || service.category] || SVC_META.other;
               return (

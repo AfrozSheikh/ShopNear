@@ -10,6 +10,8 @@ import {
 } from '@heroicons/react/24/outline';
 import toast from 'react-hot-toast';
 import { parseError } from '../../../utils/helpers';
+import { Skeleton } from '../../ui/Skeleton';
+import { Spinner } from '../../ui/Loader';
 
 const defaultPagination = {
   page: 1,
@@ -506,14 +508,22 @@ const CatalogEntityManager = ({
             </thead>
             <tbody className="divide-y divide-secondary-100 bg-white">
               {loading ? (
-                <tr>
-                  <td
-                    colSpan={columns.length + 1}
-                    className="px-6 py-8 sm:py-12 text-center text-sm text-secondary-500"
-                  >
-                    Loading {entityLabelPlural.toLowerCase()}...
-                  </td>
-                </tr>
+                Array.from({ length: 6 }).map((_, r) => (
+                  <tr key={`skeleton-${r}`} aria-hidden="true">
+                    {columns.map((column, c) => (
+                      <td key={column.key} className="px-6 py-4 align-top">
+                        <Skeleton className={`h-3.5 ${c === 0 ? 'w-3/4' : 'w-1/2'} ${column.align === 'right' ? 'ml-auto' : ''}`} />
+                        {c === 0 && <Skeleton className="mt-2 h-3 w-1/2" />}
+                      </td>
+                    ))}
+                    <td className="px-6 py-4">
+                      <div className="flex justify-end gap-2">
+                        <Skeleton rounded="rounded-xl" className="h-8 w-8" />
+                        <Skeleton rounded="rounded-xl" className="h-8 w-8" />
+                      </div>
+                    </td>
+                  </tr>
+                ))
               ) : items.length === 0 ? (
                 <tr>
                   <td
@@ -677,7 +687,7 @@ const CatalogEntityManager = ({
                   className="rounded-2xl bg-primary-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {submitting
-                    ? 'Saving...'
+                    ? <span className="inline-flex items-center gap-2"><Spinner size="sm" />Saving...</span>
                     : editingItem
                     ? `Update ${entityLabel}`
                     : `Create ${entityLabel}`}

@@ -3,6 +3,7 @@ import { Navigate, useLocation, Link } from 'react-router-dom';
 import { ShieldExclamationIcon } from '@heroicons/react/24/outline';
 import { useAuth } from '../../context/AuthContext';
 import { USER_ROLES, ROLE_HOME_PATH } from '../../utils/constants';
+import RouteFallback from './RouteFallback';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -60,12 +61,10 @@ const ProtectedRoute = ({ children, requiredRole, allowedRoles }: ProtectedRoute
   const { isAuthenticated, user, loading } = useAuth();
   const location = useLocation();
 
+  // While the session is being restored, draw the skeleton of the page being
+  // opened rather than a bare spinner.
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
-      </div>
-    );
+    return <RouteFallback />;
   }
 
   if (!isAuthenticated) {

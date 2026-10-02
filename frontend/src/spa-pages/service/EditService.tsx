@@ -10,6 +10,7 @@ import { servicesApi } from '../../api/services';
 import SmartImage from '../../components/ui/SmartImage';
 import { PLACEHOLDERS } from '../../utils/imageUrl';
 import toast from 'react-hot-toast';
+import { Skeleton, SkeletonScreen } from '../../components/ui/Skeleton';
 
 const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 const MAX_IMAGES = 5;
@@ -20,6 +21,42 @@ const DEFAULT_HOURS = DAYS.reduce((acc, day) => {
   acc[day] = { open: '09:00', close: '18:00', closed: day === 'sunday' };
   return acc;
 }, {});
+
+const EditServiceSkeleton = () => (
+  <SkeletonScreen label="Loading service">
+    <div className="p-4 sm:p-6 md:p-8 max-w-2xl mx-auto">
+      <div className="mb-5 space-y-2 sm:mb-8">
+        <Skeleton className="h-7 w-40" />
+        <Skeleton className="h-3.5 w-56" />
+      </div>
+      <div className="space-y-4 sm:space-y-6">
+        {[3, 2, 1, 2].map((fields, i) => (
+          <div key={i} className="space-y-4 rounded-2xl border border-secondary-100 bg-white p-4 sm:p-6">
+            <Skeleton className="h-4 w-32" />
+            {i === 0 && (
+              <div className="space-y-1.5">
+                <Skeleton className="h-3 w-24" />
+                <Skeleton rounded="rounded-xl" className="h-20 w-full" />
+              </div>
+            )}
+            <div className={fields > 1 ? 'grid grid-cols-2 gap-4' : ''}>
+              {Array.from({ length: Math.min(fields, 2) }).map((__, f) => (
+                <div key={f} className="space-y-1.5">
+                  <Skeleton className="h-3 w-24" />
+                  <Skeleton rounded="rounded-xl" className="h-11 w-full" />
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+        <div className="flex gap-4">
+          <Skeleton rounded="rounded-xl" className="h-12 flex-1" />
+          <Skeleton rounded="rounded-xl" className="h-12 flex-1" />
+        </div>
+      </div>
+    </div>
+  </SkeletonScreen>
+);
 
 const EditService = () => {
   const { shopId, serviceId } = useParams();
@@ -180,9 +217,7 @@ const EditService = () => {
     }
   };
 
-  if (fetchLoading) {
-    return <div className="p-3.5 sm:p-5 sm:p-8"><div className="animate-pulse h-64 bg-secondary-200 rounded-2xl" /></div>;
-  }
+  if (fetchLoading) return <EditServiceSkeleton />;
 
   return (
     <div className="p-4 sm:p-6 md:p-8 max-w-2xl mx-auto">

@@ -21,6 +21,8 @@ import {
 import { adminApi } from '../../api/admin';
 import { formatDate, formatRelativeTime } from '../../utils/helpers';
 import toast from 'react-hot-toast';
+import { Skeleton, SkeletonScreen } from '../../components/ui/Skeleton';
+
 const formatUptime = (seconds) => {
   if (!seconds && seconds !== 0) return 'N/A';
   const days = Math.floor(seconds / 86400);
@@ -104,23 +106,7 @@ const SystemHealth = () => {
     </div>
   );
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-secondary-50 py-8 sm:py-12">
-        <div className="container-custom">
-          <div className="animate-pulse space-y-4 sm:space-y-6">
-            <div className="h-8 bg-secondary-200 rounded w-1/4"></div>
-            <div className="grid md:grid-cols-2 gap-3 sm:gap-6">
-              {[1, 2, 3, 4].map(i => (
-                <div key={i} className="h-40 bg-secondary-200 rounded"></div>
-              ))}
-            </div>
-            <div className="h-80 bg-secondary-200 rounded"></div>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <SystemHealthSkeleton />;
 
   const h = health || {};
   const services = h.services || {};
@@ -344,6 +330,75 @@ const SystemHealth = () => {
     </div>
   );
 };
+
+const SystemHealthSkeleton = () => (
+  <SkeletonScreen label="Loading system health">
+    <div className="min-h-screen bg-secondary-50 py-8 sm:py-12">
+      <div className="container-custom">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex justify-between items-center mb-5 sm:mb-8">
+            <div className="space-y-2">
+              <Skeleton className="h-8 w-52" />
+              <Skeleton className="h-4 w-72 max-w-full" />
+            </div>
+            <Skeleton rounded="rounded-lg" className="h-10 w-28" />
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-5 sm:mb-8">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="card p-4 sm:p-6">
+                <div className="flex items-center justify-between mb-2">
+                  <Skeleton rounded="rounded-lg" className="h-8 w-8" />
+                  <Skeleton className="h-7 w-20" />
+                </div>
+                <Skeleton className="h-3.5 w-28" />
+                <Skeleton className="mt-3 h-3 w-40" />
+              </div>
+            ))}
+          </div>
+
+          <div className="mb-5 sm:mb-8">
+            <Skeleton className="mb-4 h-6 w-36" />
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="border rounded-lg p-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center gap-2">
+                      <Skeleton className="h-5 w-5" />
+                      <Skeleton className="h-4 w-32" />
+                    </div>
+                    <Skeleton rounded="rounded-full" className="h-5 w-16" />
+                  </div>
+                  {Array.from({ length: 2 }).map((__, j) => (
+                    <div key={j} className="flex justify-between mt-2">
+                      <Skeleton className="h-3.5 w-20" />
+                      <Skeleton className="h-3.5 w-16" />
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="card p-4 sm:p-6 mt-6">
+            <Skeleton className="mb-4 h-5 w-44" />
+            <div className="space-y-3">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <div key={i} className="flex items-center justify-between py-2">
+                  <div className="flex flex-1 items-center gap-3">
+                    <Skeleton rounded="rounded-full" className="h-4 w-4 shrink-0" />
+                    <Skeleton className="h-3.5 w-2/3" />
+                  </div>
+                  <Skeleton className="ml-4 h-3 w-16" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </SkeletonScreen>
+);
 
 export default SystemHealth;
 

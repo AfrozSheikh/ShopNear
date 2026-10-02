@@ -1,5 +1,6 @@
 import axios from 'axios';
 import toast from 'react-hot-toast';
+import { trackAxiosInstance } from '../utils/loadingTracker';
 
 const baseURL = (typeof window !== 'undefined' ? process.env.NEXT_PUBLIC_VITE_API_URL : '') || 'http://localhost:3000/api/v1';
 
@@ -10,6 +11,9 @@ const axiosInstance = axios.create({
     'Content-Type': 'application/json',
   },
 });
+
+// Drive the top progress bar for user actions.
+trackAxiosInstance(axiosInstance);
 
 // Request interceptor
 axiosInstance.interceptors.request.use(

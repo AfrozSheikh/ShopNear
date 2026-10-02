@@ -7,6 +7,7 @@ import toast from 'react-hot-toast';
 import { useNotificationFeed, useNotificationActions } from '../../hooks/useNotifications';
 import { useOrderAlerts } from '../../hooks/useOrderAlerts';
 import { formatCurrency } from '../../utils/helpers';
+import { Skeleton } from '../ui/Skeleton';
 import {
   isNotifySupported,
   getPermission,
@@ -173,8 +174,18 @@ const NotificationBell = () => {
 
               <div className="flex-1 overflow-y-auto">
                 {isLoading ? (
-                  <div className="flex justify-center py-10">
-                    <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary-600" />
+                  <div role="status" aria-busy="true">
+                    <span className="sr-only">Loading notifications</span>
+                    <div aria-hidden="true" className="divide-y divide-secondary-100">
+                      {Array.from({ length: 4 }).map((_, i) => (
+                        <div key={i} className="px-4 py-3 space-y-1.5">
+                          <Skeleton className="h-3.5 w-3/5" />
+                          <Skeleton className="h-2.5 w-full" />
+                          <Skeleton className="h-2.5 w-4/5" />
+                          <Skeleton className="h-2 w-16" />
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 ) : notifications.length === 0 ? (
                   <div className="text-center py-10 px-4">

@@ -25,8 +25,10 @@ import DeliveryEstimateEditor from '../../components/order/DeliveryEstimateEdito
 import ItemVariants from '../../components/order/ItemVariants';
 import OrderStatusTracker from '../../components/order/OrderStatusTracker';
 import { useCustomerOrderUpdates } from '../../hooks/useCustomerOrderUpdates';
-import { variantsToSelection } from '../../utils/productOptions';
+import { getOrderItemImage, variantsToSelection } from '../../utils/productOptions';
+import OrderItemDetails from '../../components/order/OrderItemDetails';
 import SmartImage from '../../components/ui/SmartImage';
+import { Skeleton, SkeletonCircle, SkeletonScreen, SkeletonText } from '../../components/ui/Skeleton';
 
 const API_BASE = (process.env.NEXT_PUBLIC_VITE_API_URL || process.env.VITE_API_URL || "https://shopnear-bd.kodeneurons.in/api/v1")?.replace('/api/v1', '') || 'http://localhost:3000';
 
@@ -48,6 +50,182 @@ const ESTIMATE_STATUSES = [
   ORDER_STATUS.READY_FOR_PICKUP,
   ORDER_STATUS.OUT_FOR_DELIVERY,
 ];
+
+
+const SkeletonCard = ({ children }) => (
+  <div className="rounded-2xl border border-secondary-200 bg-white p-4 sm:p-6 shadow-sm">{children}</div>
+);
+
+const SkeletonItemRows = ({ rows = 2 }) => (
+  <div className="space-y-3">
+    {Array.from({ length: rows }).map((_, i) => (
+      <div key={i} className="flex gap-3">
+        <Skeleton rounded="rounded-xl" className="h-14 w-14 shrink-0" />
+        <div className="min-w-0 flex-1 space-y-1.5">
+          <Skeleton className="h-3.5 w-1/2" />
+          <Skeleton className="h-3 w-1/3" />
+        </div>
+        <Skeleton className="h-4 w-14" />
+      </div>
+    ))}
+  </div>
+);
+
+/**
+ * Mirrors both renders of the loaded page — the mobile tracking view and the
+ * desktop record — which look the same for customers and for sellers in ShopLayout.
+ */
+const OrderDetailsSkeleton = ({ onBack }) => (
+  <SkeletonScreen label="Loading order">
+    {/* Mobile */}
+    <div className="md:hidden bg-secondary-50 min-h-screen pb-6">
+      <div className="bg-white sticky top-0 z-30 border-b border-secondary-100">
+        <div className="flex items-center px-3 py-3">
+          <button type="button" onClick={onBack} aria-label="Back" className="p-1.5 rounded-full hover:bg-secondary-100">
+            <ChevronLeftIcon className="h-6 w-6 text-secondary-800" />
+          </button>
+          <h1 className="flex-1 text-center text-base font-bold text-secondary-900">Order Tracking</h1>
+          <span className="p-2">
+            <ShareIcon className="h-5 w-5 text-secondary-300" />
+          </span>
+        </div>
+      </div>
+      <div className="px-4 pt-4 space-y-1.5">
+        <Skeleton className="h-4 w-44" />
+        <Skeleton className="h-3 w-32" />
+        <div className="flex gap-1.5 pt-1">
+          <Skeleton rounded="rounded-full" className="h-5 w-16" />
+          <Skeleton rounded="rounded-full" className="h-5 w-14" />
+        </div>
+      </div>
+      <div className="mx-4 mt-4 bg-white rounded-2xl border border-secondary-100 p-4">
+        <Skeleton className="mb-3 h-4 w-20" />
+        <SkeletonItemRows rows={2} />
+      </div>
+      <div className="mx-4 mt-4 bg-white rounded-2xl border border-secondary-100 p-4 space-y-2">
+        <Skeleton className="h-4 w-28" />
+        <SkeletonText lines={2} />
+      </div>
+      <div className="mx-4 mt-4 bg-white rounded-2xl border border-secondary-100 p-4 space-y-4">
+        {[1, 2, 3, 4].map((i) => (
+          <div key={i} className="flex items-center gap-3">
+            <SkeletonCircle className="h-6 w-6" />
+            <div className="flex-1 space-y-1.5">
+              <Skeleton className="h-3.5 w-2/5" />
+              <Skeleton className="h-2.5 w-1/4" />
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="mx-4 mt-4 bg-white rounded-2xl border border-secondary-100 p-3 flex items-center gap-3">
+        <SkeletonCircle className="h-11 w-11" />
+        <div className="flex-1 space-y-1.5">
+          <Skeleton className="h-3.5 w-1/2" />
+          <Skeleton className="h-2.5 w-1/3" />
+        </div>
+        <SkeletonCircle className="h-9 w-9" />
+      </div>
+      <div className="mx-4 mt-4 bg-white rounded-2xl border border-secondary-100 p-4 space-y-3">
+        {[1, 2, 3].map((i) => (
+          <div key={i} className="flex justify-between">
+            <Skeleton className="h-3 w-20" />
+            <Skeleton className="h-3 w-14" />
+          </div>
+        ))}
+      </div>
+      <div className="mx-4 mt-4">
+        <Skeleton rounded="rounded-xl" className="h-12 w-full" />
+      </div>
+    </div>
+
+    {/* Desktop */}
+    <div className="hidden md:block min-h-screen bg-secondary-50 py-8 sm:py-12">
+      <div className="container-custom max-w-6xl space-y-4 sm:space-y-6">
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex items-center gap-2 text-sm font-semibold text-secondary-600 transition-colors hover:text-primary-600"
+        >
+          <ChevronLeftIcon className="h-4 w-4" />
+          Back
+        </button>
+
+        <div className="overflow-hidden rounded-2xl border border-secondary-200 bg-white shadow-sm">
+          <div className="bg-primary-700 px-6 py-6">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+              <div className="space-y-2">
+                <div className="h-3.5 w-24 rounded-md bg-white/25" />
+                <div className="h-8 w-48 rounded-md bg-white/25" />
+                <div className="h-3.5 w-40 rounded-md bg-white/25" />
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="h-6 w-20 rounded-full bg-white/20" />
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="grid gap-4 border-b border-secondary-100 px-6 py-5 md:grid-cols-4">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="rounded-2xl bg-secondary-50 px-4 py-4">
+                <Skeleton className="h-2.5 w-20" />
+                <Skeleton className="mt-3 h-7 w-24" />
+              </div>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-3 px-6 py-4">
+            <Skeleton rounded="rounded-xl" className="h-9 w-28" />
+            <Skeleton rounded="rounded-xl" className="h-9 w-24" />
+            <Skeleton rounded="rounded-xl" className="h-9 w-24" />
+          </div>
+        </div>
+
+        <div className="grid gap-3 sm:gap-6 lg:grid-cols-[1.35fr,0.95fr]">
+          <div className="space-y-4 sm:space-y-6">
+            <SkeletonCard>
+              <Skeleton className="mb-5 h-5 w-32" />
+              <SkeletonItemRows rows={3} />
+            </SkeletonCard>
+            <SkeletonCard>
+              <Skeleton className="mb-5 h-5 w-36" />
+              <div className="grid gap-4 md:grid-cols-2">
+                <Skeleton rounded="rounded-2xl" className="h-20 w-full" />
+                <Skeleton rounded="rounded-2xl" className="h-20 w-full" />
+              </div>
+            </SkeletonCard>
+          </div>
+          <div className="space-y-4 sm:space-y-6">
+            <SkeletonCard>
+              <Skeleton className="mb-5 h-5 w-32" />
+              <div className="space-y-3">
+                {[1, 2, 3, 4].map((i) => (
+                  <div key={i} className="flex justify-between">
+                    <Skeleton className="h-3.5 w-24" />
+                    <Skeleton className="h-3.5 w-16" />
+                  </div>
+                ))}
+              </div>
+            </SkeletonCard>
+            <SkeletonCard>
+              <Skeleton className="mb-4 h-5 w-28" />
+              <SkeletonText lines={3} />
+            </SkeletonCard>
+            <SkeletonCard>
+              <Skeleton className="mb-4 h-5 w-24" />
+              <div className="flex items-center gap-3">
+                <SkeletonCircle className="h-11 w-11" />
+                <div className="flex-1 space-y-1.5">
+                  <Skeleton className="h-3.5 w-1/2" />
+                  <Skeleton className="h-2.5 w-1/3" />
+                </div>
+              </div>
+            </SkeletonCard>
+          </div>
+        </div>
+      </div>
+    </div>
+  </SkeletonScreen>
+);
 
 
 const OrderDetails = () => {
@@ -150,20 +328,7 @@ const OrderDetails = () => {
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-secondary-50 py-8 sm:py-12">
-        <div className="container-custom max-w-5xl">
-          <div className="animate-pulse space-y-4 sm:space-y-6">
-            <div className="h-8 w-40 rounded bg-secondary-200" />
-            <div className="h-44 rounded-2xl bg-secondary-200" />
-            <div className="grid gap-3 sm:gap-6 lg:grid-cols-[1.3fr,0.9fr]">
-              <div className="h-96 rounded-2xl bg-secondary-200" />
-              <div className="h-96 rounded-2xl bg-secondary-200" />
-            </div>
-          </div>
-        </div>
-      </div>
-    );
+    return <OrderDetailsSkeleton onBack={() => navigate(-1)} />;
   }
 
   if (!order) {
@@ -327,7 +492,7 @@ const OrderDetails = () => {
                     <div key={`${order._id}-${index}`} className="flex items-start justify-between gap-4 rounded-2xl border border-secondary-100 px-4 py-4">
                       <div className="flex min-w-0 items-start gap-4">
                         <SmartImage
-                          src={getImageUrl(getItemImage(item))}
+                          src={getImageUrl(getOrderItemImage(item))}
                           alt={item.name}
                           className="h-16 w-16 shrink-0 rounded-xl"
                           backdrop={false}
@@ -603,7 +768,7 @@ const MobileOrderTracking = ({
           {order.items?.map((item, index) => (
             <li key={`${order._id}-m-${index}`} className="flex gap-3 py-3 first:pt-0 last:pb-0">
               <SmartImage
-                src={getImageUrl(getItemImage(item))}
+                src={getImageUrl(getOrderItemImage(item))}
                 alt={item.name}
                 className="h-14 w-14 shrink-0 rounded-xl"
                 backdrop={false}

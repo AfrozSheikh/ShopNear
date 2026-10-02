@@ -19,6 +19,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useDebounce } from '../../hooks/useDebounce';
 import { formatCurrency } from '../../utils/helpers';
 import SmartImage from '../../components/ui/SmartImage';
+import { Skeleton, SkeletonScreen, PageHeaderSkeleton, StatGridSkeleton, TabsSkeleton } from '../../components/ui/Skeleton';
 import {
   getInventoryBasePrice,
   getInventoryDisplayPrice,
@@ -30,6 +31,52 @@ import {
 } from '../../utils/catalogInventory';
 
 const PAGE_SIZE = 50;
+
+const InventoryListSkeleton = () => (
+  <SkeletonScreen label="Loading inventory">
+    <div className="space-y-5 pb-10">
+      <PageHeaderSkeleton actions={1} />
+      <StatGridSkeleton count={5} columns={5} />
+      <div className="rounded-2xl border border-secondary-200 bg-white p-3 sm:p-4">
+        <div className="grid gap-3 lg:grid-cols-[1.4fr_1fr_1fr_auto]">
+          <Skeleton rounded="rounded-xl" className="h-12" />
+          <Skeleton rounded="rounded-xl" className="h-12" />
+          <Skeleton rounded="rounded-xl" className="h-12" />
+          <Skeleton rounded="rounded-xl" className="h-12 lg:w-20" />
+        </div>
+        <div className="mt-4">
+          <TabsSkeleton count={3} />
+        </div>
+      </div>
+      <div className="space-y-4">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="rounded-2xl border border-secondary-200 bg-white p-3.5 shadow-sm sm:p-5">
+            <div className="grid gap-5 xl:grid-cols-[1.6fr_0.8fr_0.8fr_0.7fr_auto] xl:items-center">
+              <div className="flex gap-4">
+                <Skeleton rounded="rounded-2xl" className="h-20 w-20 shrink-0" />
+                <div className="flex-1 space-y-2">
+                  <Skeleton className="h-5 w-3/4" />
+                  <Skeleton className="h-3.5 w-1/3" />
+                  <Skeleton rounded="rounded-full" className="h-5 w-20" />
+                </div>
+              </div>
+              {Array.from({ length: 3 }).map((__, j) => (
+                <div key={j} className="space-y-1.5">
+                  <Skeleton className="h-2.5 w-14" />
+                  <Skeleton className="h-5 w-20" />
+                </div>
+              ))}
+              <div className="flex gap-2">
+                <Skeleton rounded="rounded-xl" className="h-10 w-24" />
+                <Skeleton rounded="rounded-xl" className="h-10 w-10" />
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </SkeletonScreen>
+);
 
 const InventoryList = () => {
   const { shopId } = useParams();
@@ -168,26 +215,7 @@ const InventoryList = () => {
     });
   };
 
-  if (loading || shopLoading) {
-    return (
-      <div className="space-y-4 sm:space-y-6">
-        <div className="animate-pulse space-y-4 sm:space-y-6">
-          <div className="h-8 w-72 rounded bg-secondary-200" />
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
-            {[1, 2, 3, 4, 5].map((item) => (
-              <div key={item} className="h-28 rounded-2xl bg-secondary-200" />
-            ))}
-          </div>
-          <div className="h-24 rounded-2xl bg-secondary-200" />
-          <div className="space-y-4">
-            {[1, 2, 3].map((item) => (
-              <div key={item} className="h-44 rounded-2xl bg-secondary-200" />
-            ))}
-          </div>
-        </div>
-      </div>
-    );
-  }
+  if (loading || shopLoading) return <InventoryListSkeleton />;
 
   if (!isShopOwner) {
     return (

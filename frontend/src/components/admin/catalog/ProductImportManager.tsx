@@ -11,6 +11,7 @@ import toast from 'react-hot-toast';
 import { adminCatalogApi } from '../../../api/adminCatalog';
 import { downloadFile, parseError } from '../../../utils/helpers';
 import { CATALOG_UNIT_TYPES } from '../../../utils/catalogConstants';
+import { Spinner } from '../../ui/Loader';
 
 const normalizeLookupValue = (value) =>
   value?.toString().trim().toLowerCase().replace(/\s+/g, ' ') || '';
@@ -326,7 +327,7 @@ const ProductImportManager = () => {
                 disabled={importing || !validRows.length}
                 className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-primary-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <ArrowUpTrayIcon className="h-5 w-5" />
+                {importing ? <Spinner size="sm" /> : <ArrowUpTrayIcon className="h-5 w-5" />}
                 {importing ? 'Importing...' : 'Start Import'}
               </button>
             </div>

@@ -28,6 +28,7 @@ import { useLocation } from '../../context/LocationContext';
 import { calculateDistance } from '../../utils/helpers';
 import toast from 'react-hot-toast';
 import SmartImage from '../../components/ui/SmartImage';
+import { Skeleton, SkeletonScreen, SkeletonText } from '../../components/ui/Skeleton';
 import { PLACEHOLDERS } from '../../utils/imageUrl';
 import {
   FaScissors, FaWrench, FaShirt, FaBolt, FaDroplet, FaBroom,
@@ -135,21 +136,7 @@ const ServiceDetails = () => {
 
   // ── Loading ──────────────────────────────────────────────────────────────────
   if (loading) {
-    return (
-      <div className="min-h-screen bg-secondary-50 py-8 sm:py-12">
-        <div className="container-custom animate-pulse">
-          <div className="grid md:grid-cols-2 gap-4 sm:gap-8">
-            <div className="h-96 bg-secondary-200 rounded-2xl" />
-            <div className="space-y-4">
-              <div className="h-8 bg-secondary-200 rounded w-3/4" />
-              <div className="h-4 bg-secondary-200 rounded w-1/2" />
-              <div className="h-4 bg-secondary-200 rounded w-2/3" />
-              <div className="h-12 bg-secondary-200 rounded w-1/3" />
-            </div>
-          </div>
-        </div>
-      </div>
-    );
+    return <ServiceDetailsSkeleton onBack={() => navigate(-1)} />;
   }
 
   if (!service) return null;
@@ -562,3 +549,84 @@ const ProviderCard = ({ shop, owner, distance, contactNumber, contactEmail, disp
 
 export default ServiceDetails;
 
+/* ─── Loading skeleton ─────────────────────────────────────────
+   Mirrors the loaded page: Back button (usable), then the 2-column grid with
+   the 4:3 gallery + provider card on the left and the header / price /
+   highlights / CTA / action buttons on the right. */
+const ProviderCardSkeleton = () => (
+  <div className="bg-white rounded-2xl border border-secondary-100 p-3.5 sm:p-5 shadow-sm space-y-4">
+    <div className="flex items-center gap-3">
+      <Skeleton rounded="rounded-xl" className="h-12 w-12 shrink-0" />
+      <div className="flex-1 space-y-1.5">
+        <Skeleton className="h-4 w-1/2" />
+        <Skeleton className="h-3 w-1/3" />
+      </div>
+    </div>
+    <SkeletonText lines={3} />
+  </div>
+);
+
+const ServiceDetailsSkeleton = ({ onBack }) => (
+  <SkeletonScreen label="Loading service" className="min-h-screen bg-secondary-50">
+    <div className="container-custom py-8">
+      <button
+        onClick={onBack}
+        className="flex items-center text-secondary-600 hover:text-primary-600 mb-6 transition-colors font-medium"
+      >
+        <ChevronLeftIcon className="h-5 w-5 mr-1" />
+        Back
+      </button>
+
+      <div aria-hidden="true" className="grid lg:grid-cols-2 gap-10">
+        <div>
+          <Skeleton rounded="rounded-2xl" className="aspect-[4/3] w-full mb-4" />
+          <div className="grid grid-cols-4 gap-3">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <Skeleton key={i} rounded="rounded-xl" className="h-20 w-full" />
+            ))}
+          </div>
+          <div className="hidden lg:block mt-6">
+            <ProviderCardSkeleton />
+          </div>
+        </div>
+
+        <div className="space-y-4 sm:space-y-6">
+          <div>
+            <div className="flex items-center gap-2 mb-2">
+              <Skeleton className="h-5 w-5" />
+              <Skeleton rounded="rounded-full" className="h-5 w-24" />
+            </div>
+            <Skeleton className="h-7 sm:h-8 w-3/4 mb-3" />
+            <Skeleton className="h-4 w-44 mb-3" />
+            <div className="flex flex-wrap gap-2">
+              <Skeleton rounded="rounded-full" className="h-6 w-24" />
+              <Skeleton rounded="rounded-full" className="h-6 w-16" />
+            </div>
+          </div>
+          <div className="border-y border-secondary-100 py-5 space-y-2">
+            <Skeleton className="h-10 w-32" />
+            <Skeleton className="h-4 w-28" />
+          </div>
+          <div className="space-y-2">
+            <Skeleton className="h-4 w-36" />
+            <SkeletonText lines={3} />
+          </div>
+          <div className="bg-primary-50 rounded-2xl p-3.5 sm:p-5 space-y-2">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <Skeleton key={i} className="h-4 w-1/2" />
+            ))}
+          </div>
+          <Skeleton rounded="rounded-xl" className="h-14 w-full" />
+          <div className="flex flex-wrap gap-2">
+            {['w-20', 'w-28', 'w-28', 'w-20', 'w-20'].map((w, i) => (
+              <Skeleton key={i} rounded="rounded-xl" className={`h-10 ${w}`} />
+            ))}
+          </div>
+          <div className="lg:hidden">
+            <ProviderCardSkeleton />
+          </div>
+        </div>
+      </div>
+    </div>
+  </SkeletonScreen>
+);

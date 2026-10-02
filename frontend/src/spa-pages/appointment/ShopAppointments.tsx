@@ -17,6 +17,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { appointmentsApi } from '../../api/appointments';
 import { formatAddress, localDateString } from '../../utils/bookingHelpers';
 import toast from 'react-hot-toast';
+import { Skeleton, SkeletonScreen } from '../../components/ui/Skeleton';
+import { Spinner } from '../../components/ui/Loader';
 
 const STATUS_STYLES = {
   pending:   { bg: 'bg-yellow-50', border: 'border-yellow-200', badge: 'bg-yellow-100 text-yellow-700', dot: 'bg-yellow-400' },
@@ -229,9 +231,34 @@ const ShopAppointments = () => {
 
       {/* Appointments List */}
       {loading ? (
-        <div className="space-y-4">
-          {[1, 2, 3].map((i) => <div key={i} className="h-32 bg-secondary-100 rounded-2xl animate-pulse" />)}
-        </div>
+        <SkeletonScreen label="Loading bookings" className="space-y-4">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="rounded-2xl border border-secondary-100 bg-white p-3.5 sm:p-5">
+              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+                <div className="min-w-0 flex-1 space-y-2.5">
+                  <div className="flex items-center gap-2">
+                    <Skeleton rounded="rounded-full" className="h-5 w-20" />
+                    <Skeleton className="h-3 w-24" />
+                  </div>
+                  <Skeleton className="h-4 w-48" />
+                  <div className="flex flex-wrap gap-3">
+                    <Skeleton className="h-3.5 w-24" />
+                    <Skeleton className="h-3.5 w-28" />
+                    <Skeleton className="h-3.5 w-14" />
+                  </div>
+                  <div className="flex flex-wrap gap-3">
+                    <Skeleton className="h-3.5 w-28" />
+                    <Skeleton className="h-3.5 w-24" />
+                  </div>
+                </div>
+                <div className="flex gap-2 sm:flex-col">
+                  <Skeleton rounded="rounded-xl" className="h-9 w-24" />
+                  <Skeleton rounded="rounded-xl" className="h-9 w-24" />
+                </div>
+              </div>
+            </div>
+          ))}
+        </SkeletonScreen>
       ) : appointments.length === 0 ? (
         <div className="text-center py-20 bg-white rounded-2xl border border-secondary-100">
           <CalendarDaysIcon className="h-16 w-16 text-secondary-300 mx-auto mb-4" />
@@ -383,7 +410,9 @@ const ShopAppointments = () => {
                 disabled={loadingMore}
                 className="px-6 py-2.5 rounded-xl border border-secondary-200 bg-white text-sm font-medium text-secondary-700 hover:bg-secondary-50 disabled:opacity-60"
               >
-                {loadingMore ? 'Loading...' : `Load more (${total - appointments.length} left)`}
+                {loadingMore ? (
+                  <span className="inline-flex items-center gap-2"><Spinner size="sm" /> Loading...</span>
+                ) : `Load more (${total - appointments.length} left)`}
               </button>
             </div>
           )}

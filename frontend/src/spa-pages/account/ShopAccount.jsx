@@ -14,6 +14,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { accountApi } from '../../api/account';
 import { shopsApi } from '../../api/shops';
+import { Skeleton, SkeletonScreen, FormSkeleton } from '../../components/ui/Skeleton';
 import { formatCurrency, formatDate, parseError } from '../../utils/helpers';
 
 // Razorpay business types (matches their /v2/accounts `business_type` enum).
@@ -89,6 +90,40 @@ const Card = ({ children, className = '' }) => (
   <div className={`rounded-2xl border border-secondary-200 bg-white p-5 sm:p-6 shadow-sm ${className}`}>
     {children}
   </div>
+);
+
+const ShopAccountSkeleton = () => (
+  <SkeletonScreen label="Loading account">
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <Skeleton rounded="rounded-2xl" className="h-11 w-11" />
+          <div className="space-y-1.5">
+            <Skeleton className="h-5 w-44 sm:h-6" />
+            <Skeleton className="h-3.5 w-28" />
+          </div>
+        </div>
+        <Skeleton rounded="rounded-xl" className="h-9 w-36" />
+      </div>
+      <Card>
+        <div className="flex items-start gap-4">
+          <Skeleton rounded="rounded-xl" className="h-11 w-11 shrink-0" />
+          <div className="min-w-0 flex-1 space-y-2">
+            <Skeleton rounded="rounded-full" className="h-5 w-24" />
+            <Skeleton className="h-3.5 w-full max-w-md" />
+            <Skeleton className="h-3 w-32" />
+          </div>
+        </div>
+      </Card>
+      <Card>
+        <div className="mb-5 flex items-center gap-2">
+          <Skeleton rounded="rounded-full" className="h-5 w-5" />
+          <Skeleton className="h-4 w-44" />
+        </div>
+        <FormSkeleton sections={1} fields={6} columns={2} />
+      </Card>
+    </div>
+  </SkeletonScreen>
 );
 
 const Field = ({ label, children, hint }) => (
@@ -250,13 +285,7 @@ const ShopAccount = () => {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-24">
-        <ArrowPathIcon className="h-8 w-8 animate-spin text-primary-500" />
-      </div>
-    );
-  }
+  if (loading) return <ShopAccountSkeleton />;
 
   const status = account?.activationStatus || 'not_onboarded';
   const meta = STATUS_META[status] || STATUS_META.not_onboarded;

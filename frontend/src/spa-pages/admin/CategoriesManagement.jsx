@@ -11,6 +11,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { adminApi } from '../../api/admin';
 import toast from 'react-hot-toast';
+import { Skeleton, SkeletonScreen } from '../../components/ui/Skeleton';
 import {
   FaScissors, FaWrench, FaShirt, FaBolt, FaDroplet, FaBroom,
   FaBook, FaHeartPulse, FaDumbbell, FaCamera, FaScrewdriverWrench
@@ -118,19 +119,7 @@ const CategoriesManagement = () => {
     }
   };
 
-  if (loading) {
-    return (
-      <div>
-        <div className="hero-gradient h-48 animate-pulse" />
-        <div className="space-y-4 sm:space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 pb-12">
-          <div className="animate-pulse space-y-4 sm:space-y-6">
-            <div className="h-10 bg-white/20 rounded-xl w-1/3 mb-5 sm:mb-8 animate-pulse"></div>
-            <div className="h-64 bg-white rounded-2xl border border-secondary-100 shadow-sm animate-pulse"></div>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <CategoriesSkeleton />;
 
   return (
     <div className="pb-8">
@@ -349,5 +338,42 @@ const CategoriesManagement = () => {
     </div>
   );
 };
+
+const CategoriesSkeleton = () => (
+  <SkeletonScreen label="Loading categories">
+    <div className="pb-8">
+      <div className="mb-4 flex items-center gap-2 sm:mb-5">
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate text-xl font-bold text-secondary-900 sm:text-2xl">Service Categories</h1>
+        </div>
+        <Skeleton rounded="rounded-xl" className="h-10 w-20" />
+      </div>
+      <div className="max-w-7xl mx-auto">
+        <div className="bg-white rounded-2xl border border-secondary-200 shadow-xl overflow-hidden">
+          <div className="grid grid-cols-[3.5rem_1fr_auto] md:grid-cols-[4rem_1fr_1fr_1.5fr_1fr_6rem] gap-4 bg-secondary-50/70 border-b border-secondary-100 px-6 py-4">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <Skeleton key={i} className={`h-3 w-14 ${i > 1 && i < 5 ? 'hidden md:block' : ''}`} />
+            ))}
+          </div>
+          <div className="divide-y divide-secondary-100">
+            {Array.from({ length: 6 }).map((_, r) => (
+              <div key={r} className="grid grid-cols-[3.5rem_1fr_auto] md:grid-cols-[4rem_1fr_1fr_1.5fr_1fr_6rem] items-center gap-4 px-6 py-4">
+                <Skeleton rounded="rounded-xl" className="h-10 w-10" />
+                <Skeleton className="h-4 w-28" />
+                <Skeleton className="hidden md:block h-3.5 w-24" />
+                <Skeleton className="hidden md:block h-3.5 w-4/5" />
+                <Skeleton rounded="rounded-full" className="hidden md:block h-6 w-20" />
+                <div className="flex justify-end gap-2">
+                  <Skeleton rounded="rounded-xl" className="h-8 w-8" />
+                  <Skeleton rounded="rounded-xl" className="h-8 w-8" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </SkeletonScreen>
+);
 
 export default CategoriesManagement;

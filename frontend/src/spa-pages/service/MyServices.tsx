@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { PlusIcon, PencilIcon, TrashIcon } from '@heroicons/react/24/outline';
 import { servicesApi } from '../../api/services';
 import toast from 'react-hot-toast';
+import { Skeleton, SkeletonText, SkeletonScreen } from '../../components/ui/Skeleton';
 import SmartImage from '../../components/ui/SmartImage';
 import { PLACEHOLDERS, resolveImageUrl } from '../../utils/imageUrl';
 import {
@@ -17,6 +18,52 @@ const CATEGORY_ICONS = {
   plumbing: FaDroplet, cleaning: FaBroom, tutoring: FaBook, healthcare: FaHeartPulse,
   fitness: FaDumbbell, photography: FaCamera, other: FaScrewdriverWrench,
 };
+
+const ServiceTileSkeleton = () => (
+  <div className="overflow-hidden rounded-2xl border border-secondary-100 bg-white shadow-sm">
+      <Skeleton rounded="rounded-none" className="h-36 w-full" />
+    <div className="p-3.5 sm:p-5">
+      <div className="mb-3 flex items-start justify-between">
+        <div className="flex items-center gap-3">
+          <Skeleton rounded="rounded-xl" className="h-10 w-10 shrink-0" />
+          <div className="space-y-1.5">
+            <Skeleton className="h-4 w-32" />
+            <Skeleton className="h-3 w-24" />
+          </div>
+        </div>
+        <Skeleton rounded="rounded-full" className="h-6 w-14" />
+      </div>
+      <SkeletonText lines={2} className="mb-3" />
+      <div className="flex items-center justify-between border-t border-secondary-100 pt-3">
+        <div className="space-y-1.5">
+          <Skeleton className="h-4 w-16" />
+          <Skeleton className="h-3 w-20" />
+        </div>
+        <div className="flex gap-2">
+          <Skeleton rounded="rounded-lg" className="h-8 w-8" />
+          <Skeleton rounded="rounded-lg" className="h-8 w-8" />
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+const ServicesSkeleton = () => (
+  <SkeletonScreen label="Loading your services">
+    <div>
+      <div className="mb-5 flex items-center justify-between sm:mb-8">
+        <div className="space-y-2">
+          <Skeleton className="h-7 w-40" />
+          <Skeleton className="h-3.5 w-56 max-w-full" />
+        </div>
+        <Skeleton rounded="rounded-xl" className="h-10 w-20 sm:w-36" />
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+        {Array.from({ length: 6 }).map((_, i) => <ServiceTileSkeleton key={i} />)}
+      </div>
+    </div>
+  </SkeletonScreen>
+);
 
 const MyServices = () => {
   const [services, setServices] = useState([]);
@@ -53,15 +100,7 @@ const MyServices = () => {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="animate-pulse space-y-4">
-        {[1, 2, 3].map((i) => (
-          <div key={i} className="h-24 bg-secondary-200 rounded-xl" />
-        ))}
-      </div>
-    );
-  }
+  if (loading) return <ServicesSkeleton />;
 
   return (
     <div>

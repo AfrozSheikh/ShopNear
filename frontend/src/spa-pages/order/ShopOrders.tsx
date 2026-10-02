@@ -26,6 +26,7 @@ import DeliveryEstimateEditor from '../../components/order/DeliveryEstimateEdito
 import ItemVariants from '../../components/order/ItemVariants';
 import { resolveImageUrl } from '../../utils/imageUrl';
 import SmartImage from '../../components/ui/SmartImage';
+import { Skeleton, SkeletonScreen } from '../../components/ui/Skeleton';
 
 // Statuses in which the shop can still quote or revise the expected time.
 const ESTIMATE_STATUSES = [
@@ -41,6 +42,75 @@ const PAYMENT_OPTIONS = [
   { value: PAYMENT_METHODS.CARD, label: 'Card' },
   { value: PAYMENT_METHODS.BANK_TRANSFER, label: 'Bank Transfer' },
 ];
+
+const ShopOrdersSkeleton = () => (
+  <SkeletonScreen label="Loading orders">
+    <div className="space-y-5 sm:space-y-8">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div className="min-w-0 flex-1 space-y-1.5">
+          <Skeleton className="h-6 w-28 sm:h-7" />
+          <Skeleton className="h-3 w-36" />
+        </div>
+        <Skeleton rounded="rounded-2xl" className="h-12 w-full max-w-md" />
+      </div>
+      <div className="grid gap-4 md:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="rounded-2xl border border-secondary-200 bg-white p-3.5 shadow-sm sm:p-5">
+            <Skeleton className="h-3 w-24" />
+            <Skeleton className="mt-3 h-7 w-20" />
+          </div>
+        ))}
+      </div>
+      <div className="flex gap-2 overflow-hidden rounded-2xl border border-secondary-200 bg-white p-2 shadow-sm">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <Skeleton key={i} rounded="rounded-xl" className="h-9 w-24 shrink-0" />
+        ))}
+      </div>
+      <div className="space-y-5">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <div key={i} className="overflow-hidden rounded-2xl border border-secondary-200 bg-white shadow-sm">
+            <div className="border-b border-secondary-100 px-5 py-5">
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                <div className="space-y-3">
+                  <div className="flex flex-wrap gap-2">
+                    <Skeleton rounded="rounded-lg" className="h-6 w-24" />
+                    <Skeleton rounded="rounded-full" className="h-6 w-20" />
+                    <Skeleton rounded="rounded-full" className="h-6 w-20" />
+                    <Skeleton rounded="rounded-full" className="h-6 w-16" />
+                  </div>
+                  <Skeleton className="h-5 w-40" />
+                  <Skeleton className="h-3.5 w-56" />
+                  <Skeleton className="h-3.5 w-48" />
+                </div>
+                <div className="grid gap-3 sm:grid-cols-3 lg:min-w-[420px]">
+                  {Array.from({ length: 3 }).map((__, j) => (
+                    <Skeleton key={j} rounded="rounded-2xl" className="h-[4.5rem]" />
+                  ))}
+                </div>
+              </div>
+            </div>
+            <div className="grid gap-4 px-5 py-4 lg:grid-cols-[1.2fr,1.1fr,0.9fr]">
+              <div className="space-y-3">
+                {Array.from({ length: 2 }).map((__, j) => (
+                  <div key={j} className="flex gap-3">
+                    <Skeleton rounded="rounded-lg" className="h-12 w-12 shrink-0" />
+                    <div className="flex-1 space-y-1.5">
+                      <Skeleton className="h-3.5 w-3/4" />
+                      <Skeleton className="h-3 w-1/3" />
+                    </div>
+                    <Skeleton className="h-3.5 w-12" />
+                  </div>
+                ))}
+              </div>
+              <Skeleton rounded="rounded-2xl" className="h-28" />
+              <Skeleton rounded="rounded-2xl" className="h-28" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </SkeletonScreen>
+);
 
 const ShopOrders = () => {
   const { shopId } = useParams();
@@ -240,23 +310,7 @@ const ShopOrders = () => {
     return null;
   };
 
-  if (loading) {
-    return (
-      <div className="space-y-4 sm:space-y-6">
-        <div className="animate-pulse space-y-4 sm:space-y-6">
-          <div className="h-8 w-56 rounded bg-secondary-200" />
-          <div className="grid gap-4 md:grid-cols-4">
-            {[1, 2, 3, 4].map((card) => (
-              <div key={card} className="h-28 rounded-2xl bg-secondary-200" />
-            ))}
-          </div>
-          {[1, 2, 3].map((row) => (
-            <div key={row} className="h-64 rounded-2xl bg-secondary-200" />
-          ))}
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <ShopOrdersSkeleton />;
 
   return (
     <div className="space-y-5 sm:space-y-8">

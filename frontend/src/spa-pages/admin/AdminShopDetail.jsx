@@ -13,7 +13,6 @@ import {
   ShoppingBagIcon,
   WrenchScrewdriverIcon,
   ChevronLeftIcon,
-  ArrowPathIcon,
   CheckCircleIcon,
   ClockIcon,
   XCircleIcon,
@@ -31,7 +30,12 @@ import {
   APPOINTMENT_STATUS_CONFIG,
   APPOINTMENT_STATUSES,
   ServiceOrdersTable,
+  ServiceOrdersTableSkeleton,
 } from '../../components/admin/ServiceOrders';
+import { Skeleton, SkeletonScreen, CardGridSkeleton } from '../../components/ui/Skeleton';
+
+// .skeleton paints a light shimmer; on dark panels use a translucent block instead.
+const ON_DARK = { background: 'rgba(255, 255, 255, 0.12)', animation: 'none' };
 
 // ─── Shared Status Config ───────────────────────────────────────────────────
 const ORDER_STATUS_CONFIG = {
@@ -65,6 +69,186 @@ function StatusBadge({ status, configMap }) {
     <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${cfg.color}`}>
       {cfg.label}
     </span>
+  );
+}
+
+// ─── Loading skeletons ──────────────────────────────────────────────────────
+function OrderDrawerSkeleton() {
+  return (
+    <SkeletonScreen label="Loading order details" className="flex-1 overflow-y-auto p-6 space-y-6">
+      <div className="flex flex-wrap items-center gap-3">
+        <Skeleton rounded="rounded-full" className="h-6 w-24" />
+        <Skeleton className="h-3 w-32" />
+        <Skeleton className="h-5 w-16" />
+      </div>
+      <div className="border border-gray-100 rounded-2xl p-4 space-y-2">
+        <Skeleton className="h-3 w-20" />
+        <Skeleton className="h-4 w-40" />
+        <Skeleton className="h-3 w-48" />
+        <Skeleton className="h-3 w-24" />
+      </div>
+      <div>
+        <Skeleton className="mb-3 h-3 w-24" />
+        <div className="space-y-2">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="flex items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-100">
+              <div className="flex-1 space-y-1.5">
+                <Skeleton className="h-3.5 w-1/2" />
+                <Skeleton className="h-3 w-16" />
+              </div>
+              <div className="ml-4 flex flex-col items-end gap-1.5">
+                <Skeleton className="h-3.5 w-14" />
+                <Skeleton className="h-3 w-10" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="rounded-2xl bg-slate-800 p-5 space-y-3">
+        <Skeleton className="h-3 w-32" style={ON_DARK} />
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="flex justify-between">
+            <Skeleton className="h-3 w-24" style={ON_DARK} />
+            <Skeleton className="h-3 w-16" style={ON_DARK} />
+          </div>
+        ))}
+      </div>
+    </SkeletonScreen>
+  );
+}
+
+function TableRowsSkeleton({ columns, rows = 8 }) {
+  const grid = { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` };
+  return (
+    <>
+      <div className="hidden md:grid gap-4 bg-gray-50 px-4 py-3" style={grid}>
+        {Array.from({ length: columns }).map((_, i) => <Skeleton key={i} className="h-3 w-2/3" />)}
+      </div>
+      <div className="divide-y divide-gray-50">
+        {Array.from({ length: rows }).map((_, r) => (
+          <div key={r} className="px-4 py-3.5">
+            <div className="hidden md:grid items-center gap-4" style={grid}>
+              {Array.from({ length: columns }).map((__, c) => (
+                <Skeleton key={c} className={`h-3.5 ${c === 0 ? 'w-4/5' : 'w-3/5'}`} />
+              ))}
+            </div>
+            <div className="flex items-center gap-3 md:hidden">
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-3.5 w-1/2" />
+                <Skeleton className="h-2.5 w-1/3" />
+              </div>
+              <Skeleton rounded="rounded-full" className="h-5 w-16" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function ServiceTileSkeleton() {
+  return (
+    <div className="bg-white border border-gray-100 rounded-2xl p-4 shadow-sm">
+      <div className="flex items-start justify-between mb-3">
+        <div className="flex-1 space-y-2">
+          <Skeleton className="h-4 w-2/3" />
+          <Skeleton className="h-4 w-20" />
+        </div>
+        <Skeleton rounded="rounded-full" className="h-6 w-20" />
+      </div>
+      <Skeleton className="mb-3 h-3 w-full" />
+      <div className="space-y-2 border-t border-gray-100 pt-3">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <div key={i} className="flex justify-between">
+            <Skeleton className="h-3 w-14" />
+            <Skeleton className="h-3 w-16" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function InfoPanelSkeleton({ rows = 4, className = 'bg-gray-50 border-gray-100' }) {
+  return (
+    <div className={`rounded-2xl border p-5 space-y-4 ${className}`}>
+      <Skeleton className="h-3 w-28" />
+      {Array.from({ length: rows }).map((_, i) => (
+        <div key={i} className="flex justify-between gap-4">
+          <Skeleton className="h-3 w-24" />
+          <Skeleton className="h-3.5 w-28" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function AdminShopDetailSkeleton({ activeTab }) {
+  return (
+    <SkeletonScreen label="Loading shop">
+      <div className="space-y-6 pb-10">
+        <div className="flex items-center gap-2">
+          <Skeleton className="h-4 w-12" />
+          <Skeleton className="h-4 w-4" />
+          <Skeleton className="h-4 w-36" />
+        </div>
+
+        <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-700 rounded-3xl p-6">
+          <div className="flex flex-col sm:flex-row sm:items-start gap-5">
+            <Skeleton rounded="rounded-2xl" className="h-16 w-16 shrink-0" style={ON_DARK} />
+            <div className="flex-1 space-y-2">
+              <div className="flex items-center gap-3">
+                <Skeleton className="h-7 w-56 max-w-full" style={ON_DARK} />
+                <Skeleton rounded="rounded-full" className="h-6 w-20" style={ON_DARK} />
+              </div>
+              <Skeleton className="h-4 w-48" style={ON_DARK} />
+              <Skeleton className="h-3 w-32" style={ON_DARK} />
+            </div>
+            <div className="flex sm:flex-col gap-4 sm:gap-3 sm:items-end shrink-0">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="space-y-1.5 sm:flex sm:flex-col sm:items-end">
+                  <Skeleton className="h-7 w-16" style={ON_DARK} />
+                  <Skeleton className="h-2.5 w-20" style={ON_DARK} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex gap-1 bg-gray-100 p-1 rounded-2xl w-fit max-w-full overflow-hidden">
+          {TABS.map((tab) => (
+            <Skeleton key={tab.id} rounded="rounded-xl" className="h-10 w-28 shrink-0 sm:w-36" />
+          ))}
+        </div>
+
+        {activeTab === 'info' ? (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="space-y-4">
+              <InfoPanelSkeleton rows={6} />
+              <InfoPanelSkeleton rows={2} />
+            </div>
+            <div className="space-y-4">
+              <InfoPanelSkeleton rows={3} className="bg-blue-50/60 border-blue-100" />
+              <InfoPanelSkeleton rows={2} />
+              <InfoPanelSkeleton rows={7} />
+            </div>
+          </div>
+        ) : activeTab === 'services' ? (
+          <CardGridSkeleton count={6} gridClassName="grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" card={ServiceTileSkeleton} />
+        ) : (
+          <div className="space-y-4">
+            <div className="flex flex-wrap gap-2">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <Skeleton key={i} rounded="rounded-full" className="h-7 w-20" />
+              ))}
+            </div>
+            <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+              <TableRowsSkeleton columns={7} />
+            </div>
+          </div>
+        )}
+      </div>
+    </SkeletonScreen>
   );
 }
 
@@ -112,11 +296,7 @@ function OrderDetailDrawer({ orderId, onClose }) {
           </button>
         </div>
 
-        {isLoading && (
-          <div className="flex-1 flex items-center justify-center">
-            <ArrowPathIcon className="h-8 w-8 animate-spin text-primary-500" />
-          </div>
-        )}
+        {isLoading && <OrderDrawerSkeleton />}
 
         {order && (
           <div className="flex-1 overflow-y-auto p-6 space-y-6">
@@ -438,7 +618,9 @@ function ShopOrdersTab({ shopId }) {
       </div>
 
       {isLoading ? (
-        <div className="flex justify-center py-12"><ArrowPathIcon className="h-7 w-7 animate-spin text-primary-400" /></div>
+        <SkeletonScreen label="Loading orders" className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+          <TableRowsSkeleton columns={7} />
+        </SkeletonScreen>
       ) : orders.length === 0 ? (
         <div className="text-center py-16 bg-gray-50 rounded-2xl border border-gray-100">
           <ShoppingBagIcon className="h-12 w-12 text-gray-200 mx-auto mb-3" />
@@ -552,7 +734,9 @@ function ShopServiceOrdersTab({ shopId }) {
       </div>
 
       {isLoading ? (
-        <div className="flex justify-center py-12"><ArrowPathIcon className="h-7 w-7 animate-spin text-primary-400" /></div>
+        <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+          <ServiceOrdersTableSkeleton showProvider={false} rows={8} />
+        </div>
       ) : appointments.length === 0 ? (
         <div className="text-center py-16 bg-gray-50 rounded-2xl border border-gray-100">
           <CalendarDaysIcon className="h-12 w-12 text-gray-200 mx-auto mb-3" />
@@ -611,7 +795,9 @@ function ShopServicesTab({ shopId }) {
       </div>
 
       {isLoading ? (
-        <div className="flex justify-center py-12"><ArrowPathIcon className="h-7 w-7 animate-spin text-primary-400" /></div>
+        <SkeletonScreen label="Loading services">
+          <CardGridSkeleton count={6} gridClassName="grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" card={ServiceTileSkeleton} />
+        </SkeletonScreen>
       ) : services.length === 0 ? (
         <div className="text-center py-16 bg-gray-50 rounded-2xl border border-gray-100">
           <WrenchScrewdriverIcon className="h-12 w-12 text-gray-200 mx-auto mb-3" />
@@ -723,16 +909,7 @@ export default function AdminShopDetail() {
 
   const shopCfg = shop ? (SHOP_STATUS_CONFIG[shop.status] || { label: shop.status, color: 'bg-gray-100 text-gray-600 border-gray-200' }) : null;
 
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-24">
-        <div className="text-center space-y-3">
-          <ArrowPathIcon className="h-10 w-10 animate-spin text-primary-500 mx-auto" />
-          <p className="text-gray-500">Loading shop…</p>
-        </div>
-      </div>
-    );
-  }
+  if (isLoading) return <AdminShopDetailSkeleton activeTab={activeTab} />;
 
   if (!shop) {
     return (

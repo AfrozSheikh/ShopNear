@@ -23,6 +23,7 @@ import {
   getPaymentMethodLabel,
   getPaymentStatusLabel,
 } from '../../utils/orderLedger';
+import { Skeleton, SkeletonScreen } from '../../components/ui/Skeleton';
 
 // The backend has no push channel — the shop owner's own orders page keeps
 // itself current by polling the notification feed. This board does the same so
@@ -57,6 +58,46 @@ const StatTile = ({ label, value, tone = 'text-secondary-900' }) => (
   <div className="rounded-2xl border border-secondary-200 bg-white px-4 py-3">
     <div className="text-xs font-semibold uppercase tracking-wide text-secondary-500">{label}</div>
     <div className={`mt-1 text-2xl font-extrabold ${tone}`}>{value}</div>
+  </div>
+);
+
+const StatTilesSkeleton = () => (
+  <div aria-hidden="true" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+    {[1, 2, 3, 4, 5, 6].map((i) => (
+      <div key={i} className="rounded-2xl border border-secondary-200 bg-white px-4 py-3">
+        <Skeleton className="h-3 w-20" />
+        <Skeleton className="mt-2 h-7 w-12" />
+      </div>
+    ))}
+  </div>
+);
+
+const OrderCardSkeleton = () => (
+  <div aria-hidden="true" className="rounded-2xl border border-secondary-200 bg-white overflow-hidden">
+    <div className="p-4 sm:p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 flex-1 space-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <Skeleton className="h-4 w-28" />
+            <Skeleton rounded="rounded-full" className="h-5 w-20" />
+            <Skeleton rounded="rounded-full" className="h-5 w-16" />
+          </div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <Skeleton className="h-3.5 w-28" />
+            <Skeleton className="h-3.5 w-24" />
+            <Skeleton className="h-3.5 w-20" />
+          </div>
+        </div>
+        <div className="shrink-0 space-y-1.5 text-right">
+          <Skeleton className="ml-auto h-5 w-16" />
+          <Skeleton className="ml-auto h-3 w-20" />
+        </div>
+      </div>
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <Skeleton rounded="rounded-xl" className="h-9 w-36" />
+        <Skeleton className="ml-auto h-4 w-20" />
+      </div>
+    </div>
   </div>
 );
 
@@ -389,6 +430,7 @@ const DeliveryDashboard = () => {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+        {!stats && loading && <StatTilesSkeleton />}
         {stats && (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             <StatTile label="Open" value={stats.open} tone="text-primary-700" />
@@ -431,9 +473,9 @@ const DeliveryDashboard = () => {
         </div>
 
         {loading ? (
-          <div className="py-24 flex justify-center">
-            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary-600" />
-          </div>
+          <SkeletonScreen label="Loading orders" className="space-y-3">
+            {[1, 2, 3, 4].map((i) => <OrderCardSkeleton key={i} />)}
+          </SkeletonScreen>
         ) : orders.length === 0 ? (
           <div className="py-20 text-center">
             <TruckIcon className="h-12 w-12 mx-auto text-secondary-300" />

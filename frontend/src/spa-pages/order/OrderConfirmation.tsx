@@ -15,6 +15,7 @@ import { getOrderItemImage } from '../../utils/productOptions';
 import DeliveryDestination from '../../components/order/DeliveryDestination';
 import DeliveryEstimate from '../../components/order/DeliveryEstimate';
 import SmartImage from '../../components/ui/SmartImage';
+import { Skeleton, SkeletonCircle, SkeletonScreen } from '../../components/ui/Skeleton';
 
 const OrderConfirmation = () => {
   const { id } = useParams();
@@ -41,15 +42,75 @@ const OrderConfirmation = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-secondary-50 py-8 sm:py-12">
-        <div className="container-custom max-w-3xl">
-          <div className="animate-pulse space-y-4 sm:space-y-6">
-            <div className="mx-auto h-16 w-16 rounded-full bg-secondary-200" />
-            <div className="mx-auto h-8 w-64 rounded bg-secondary-200" />
-            <div className="h-72 rounded-2xl bg-secondary-200" />
+      <SkeletonScreen label="Loading order" className="min-h-screen bg-secondary-50 py-8 sm:py-12">
+        <div className="container-custom max-w-3xl space-y-5 sm:space-y-8">
+          <div className="flex flex-col items-center text-center">
+            <SkeletonCircle className="h-20 w-20" />
+            <Skeleton className="mt-5 h-7 w-72 max-w-full sm:h-8" />
+            <Skeleton className="mt-3 h-4 w-80 max-w-full" />
+          </div>
+
+          <div className="overflow-hidden rounded-2xl border border-secondary-200 bg-white shadow-sm">
+            <div className="border-b border-secondary-100 px-6 py-5">
+              <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+                <div className="space-y-2">
+                  <Skeleton className="h-3.5 w-24" />
+                  <Skeleton className="h-7 w-40" />
+                  <Skeleton className="h-3.5 w-36" />
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Skeleton rounded="rounded-full" className="h-6 w-20" />
+                  <Skeleton rounded="rounded-full" className="h-6 w-16" />
+                </div>
+              </div>
+            </div>
+
+            <div className="grid gap-4 border-b border-secondary-100 px-6 py-5 md:grid-cols-3">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="rounded-2xl bg-secondary-50 px-4 py-4">
+                  <Skeleton className="h-2.5 w-16" />
+                  <Skeleton className="mt-3 h-7 w-24" />
+                </div>
+              ))}
+            </div>
+
+            <div className="space-y-4 px-6 py-5">
+              {[1, 2].map((i) => (
+                <div key={i} className="flex justify-between">
+                  <Skeleton className="h-3.5 w-24" />
+                  <Skeleton className="h-3.5 w-32" />
+                </div>
+              ))}
+            </div>
+
+            <div className="border-t border-secondary-100 px-6 py-5">
+              <Skeleton className="h-2.5 w-16" />
+              <div className="mt-3 space-y-3">
+                {[1, 2].map((i) => (
+                  <div key={i} className="flex gap-3">
+                    <Skeleton rounded="rounded-xl" className="h-14 w-14 shrink-0" />
+                    <div className="min-w-0 flex-1 space-y-1.5">
+                      <Skeleton className="h-3.5 w-1/2" />
+                      <Skeleton className="h-3 w-1/3" />
+                    </div>
+                    <Skeleton className="h-4 w-16" />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid gap-4 border-t border-secondary-100 px-6 py-5 md:grid-cols-2">
+              <Skeleton rounded="rounded-2xl" className="h-24 w-full" />
+              <Skeleton rounded="rounded-2xl" className="h-24 w-full" />
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Skeleton rounded="rounded-xl" className="h-11 flex-1" />
+            <Skeleton rounded="rounded-xl" className="h-11 flex-1" />
           </div>
         </div>
-      </div>
+      </SkeletonScreen>
     );
   }
 

@@ -1,5 +1,5 @@
 // @ts-nocheck
-import React, { useDeferredValue, useEffect, useMemo, useState } from 'react';
+import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   CheckCircleIcon,
@@ -15,6 +15,8 @@ import { formatCurrency, formatDate, parseError } from '../../../utils/helpers';
 import { CATALOG_UNIT_TYPES } from '../../../utils/catalogConstants';
 import { resolveImageUrl } from '../../../utils/imageUrl';
 import SmartImage from '../../ui/SmartImage';
+import { Skeleton } from '../../ui/Skeleton';
+import { Spinner } from '../../ui/Loader';
 import { CATALOG_IMAGE_ACCEPT, CATALOG_IMAGE_HINT, checkCatalogImages } from '../../../utils/catalogImageRules';
 import { CatalogStatusPill } from './CatalogEntityManager';
 
@@ -55,6 +57,123 @@ const emptyForm = {
 // Matches the server's upload limit for the gallery field.
 const MAX_GALLERY_FILES = 5;
 
+const parseGalleryUrls = (value) =>
+  value
+    .split(/\r?\n|,/)
+    .map((url) => url.trim())
+    .filter(Boolean);
+
+// Object URLs for files picked in the form, released when the files change.
+const useFilePreviews = (files) => {
+  const urls = useMemo(() => files.map((file) => URL.createObjectURL(file)), [files]);
+  useEffect(() => () => urls.forEach((url) => URL.revokeObjectURL(url)), [urls]);
+  return urls;
+};
+
+const NewBadge = () => (
+  <span className="absolute left-1.5 top-1.5 rounded-full bg-primary-600 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white shadow">
+    New
+  </span>
+);
+
+const RemoveImageButton = ({ onClick, label }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    aria-label={label}
+    title={label}
+    className="absolute right-1.5 top-1.5 rounded-full bg-white/90 p-1 text-secondary-600 shadow transition hover:bg-red-50 hover:text-red-600"
+  >
+    <XMarkIcon className="h-3.5 w-3.5" />
+  </button>
+);
+
+/**
+ * What the record will look like once saved: the primary image and gallery,
+ * mixing what is already stored with files picked in this form (marked New).
+ * A newly picked primary file replaces the stored primary image on save, and
+ * newly picked gallery files replace the whole stored gallery (the server does
+ * not merge them), so stored gallery images are faded out in that case.
+ */
+const ImagePreviewPanel = ({ form, onRemovePrimaryFile, onClearPrimaryUrl, onRemoveGalleryUrl, onRemoveGalleryFile }) => {
+  const primaryFiles = useMemo(
+    () => (form.productImageFile instanceof File ? [form.productImageFile] : []),
+    [form.productImageFile]
+  );
+  const [primaryFileUrl] = useFilePreviews(primaryFiles);
+  const galleryFileUrls = useFilePreviews(form.galleryFiles);
+  const galleryUrls = parseGalleryUrls(form.galleryUrls);
+  const storedPrimary = form.primaryImageUrl.trim();
+  const primarySrc = primaryFileUrl || (storedPrimary ? resolveImageUrl(storedPrimary) : '');
+  const replacingGallery = galleryFileUrls.length > 0 && galleryUrls.length > 0;
+  const galleryCount = replacingGallery ? galleryFileUrls.length : galleryUrls.length + galleryFileUrls.length;
+
+  return (
+    <div className="rounded-2xl border border-secondary-200 bg-secondary-50 p-4">
+      <div className="flex flex-col gap-4 sm:flex-row">
+        <div className="shrink-0">
+          <p className="mb-2 text-xs font-bold uppercase tracking-wider text-secondary-500">Primary image</p>
+          <div className="relative h-44 w-full overflow-hidden rounded-2xl border border-secondary-200 bg-white sm:w-44">
+            {primarySrc ? (
+              <>
+                <SmartImage src={primarySrc} alt={form.productName || 'Primary image'} background="bg-white" className="absolute inset-0" />
+                {primaryFileUrl && <NewBadge />}
+                <RemoveImageButton
+                  onClick={primaryFileUrl ? onRemovePrimaryFile : onClearPrimaryUrl}
+                  label={primaryFileUrl ? 'Remove selected file' : 'Remove primary image'}
+                />
+              </>
+            ) : (
+              <div className="flex h-full flex-col items-center justify-center gap-1 text-secondary-400">
+                <PhotoIcon className="h-8 w-8" />
+                <span className="text-xs font-medium">No image</span>
+              </div>
+            )}
+          </div>
+          {primaryFileUrl && storedPrimary && (
+            <p className="mt-1.5 max-w-[11rem] text-[11px] text-secondary-500">Replaces the current image when saved.</p>
+          )}
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <p className="mb-2 text-xs font-bold uppercase tracking-wider text-secondary-500">
+            Gallery {galleryCount > 0 && <span className="text-secondary-400">({galleryCount})</span>}
+          </p>
+          {galleryCount > 0 ? (
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
+              {galleryUrls.map((url, index) => (
+                <div
+                  key={`url-${url}-${index}`}
+                  className={`relative aspect-square overflow-hidden rounded-xl border border-secondary-200 bg-white ${replacingGallery ? 'opacity-40 grayscale' : ''}`}
+                >
+                  <SmartImage src={resolveImageUrl(url)} alt={`Gallery image ${index + 1}`} backdrop={false} background="bg-white" className="absolute inset-0" />
+                  <RemoveImageButton onClick={() => onRemoveGalleryUrl(index)} label="Remove from gallery" />
+                </div>
+              ))}
+              {galleryFileUrls.map((url, index) => (
+                <div key={url} className="relative aspect-square overflow-hidden rounded-xl border-2 border-primary-200 bg-white">
+                  <SmartImage src={url} alt={form.galleryFiles[index]?.name || 'New gallery image'} backdrop={false} background="bg-white" className="absolute inset-0" />
+                  <NewBadge />
+                  <RemoveImageButton onClick={() => onRemoveGalleryFile(index)} label="Remove selected file" />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="flex h-44 items-center justify-center rounded-2xl border border-dashed border-secondary-300 bg-white text-xs font-medium text-secondary-400">
+              No gallery images yet
+            </div>
+          )}
+          {replacingGallery && (
+            <p className="mt-2 text-[11px] font-medium text-amber-700">
+              The new uploads replace the {galleryUrls.length} current gallery image{galleryUrls.length === 1 ? '' : 's'} (faded) when saved.
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const appendIfDefined = (formData, key, value) => {
   if (value === undefined || value === null) {
     return;
@@ -84,6 +203,8 @@ const MasterProductManager = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [errors, setErrors] = useState({});
+  const primaryFileInputRef = useRef(null);
+  const galleryFileInputRef = useRef(null);
 
   const filteredFormSubcategories = useMemo(() => {
     if (!form.categoryId) {
@@ -322,10 +443,7 @@ const MasterProductManager = () => {
     appendIfDefined(formData, 'searchKeywords', form.searchKeywords);
     appendIfDefined(formData, 'primaryImageUrl', form.primaryImageUrl);
 
-    const galleryUrls = form.galleryUrls
-      .split(/\r?\n|,/)
-      .map((value) => value.trim())
-      .filter(Boolean);
+    const galleryUrls = parseGalleryUrls(form.galleryUrls);
 
     appendIfDefined(formData, 'galleryUrls', JSON.stringify(galleryUrls));
 
@@ -605,11 +723,34 @@ const MasterProductManager = () => {
             </thead>
             <tbody className="divide-y divide-secondary-100 bg-white">
               {loading ? (
-                <tr>
-                  <td colSpan="7" className="px-6 py-8 sm:py-12 text-center text-sm text-secondary-500">
-                    Loading master products...
-                  </td>
-                </tr>
+                Array.from({ length: 6 }).map((_, r) => (
+                  <tr key={`skeleton-${r}`} aria-hidden="true">
+                    <td className="px-6 py-4 align-top">
+                      <div className="flex items-start gap-4">
+                        <Skeleton rounded="rounded-2xl" className="h-14 w-14 shrink-0" />
+                        <div className="flex-1 space-y-2 pt-1">
+                          <Skeleton className="h-4 w-40" />
+                          <Skeleton className="h-3 w-24" />
+                        </div>
+                      </div>
+                    </td>
+                    {Array.from({ length: 4 }).map((__, c) => (
+                      <td key={c} className="px-6 py-4 align-top">
+                        <Skeleton className="h-3.5 w-24" />
+                        <Skeleton className="mt-2 h-3 w-16" />
+                      </td>
+                    ))}
+                    <td className="px-6 py-4 align-top">
+                      <Skeleton className="h-3.5 w-20" />
+                    </td>
+                    <td className="px-6 py-4 align-top">
+                      <div className="flex justify-end gap-2">
+                        <Skeleton rounded="rounded-xl" className="h-8 w-8" />
+                        <Skeleton rounded="rounded-xl" className="h-8 w-8" />
+                      </div>
+                    </td>
+                  </tr>
+                ))
               ) : products.length === 0 ? (
                 <tr>
                   <td colSpan="7" className="px-6 py-8 sm:py-12 text-center text-sm text-secondary-500">
@@ -793,6 +934,29 @@ const MasterProductManager = () => {
               className="max-h-[calc(92vh-96px)] overflow-y-auto px-6 py-6"
             >
               <div className="grid gap-5 lg:grid-cols-2">
+                <div className="lg:col-span-2">
+                  <ImagePreviewPanel
+                    form={form}
+                    onRemovePrimaryFile={() => {
+                      if (primaryFileInputRef.current) primaryFileInputRef.current.value = '';
+                      handleFieldChange('productImageFile', null);
+                    }}
+                    onClearPrimaryUrl={() => handleFieldChange('primaryImageUrl', '')}
+                    onRemoveGalleryUrl={(index) =>
+                      handleFieldChange(
+                        'galleryUrls',
+                        parseGalleryUrls(form.galleryUrls).filter((_, i) => i !== index).join('\n')
+                      )
+                    }
+                    onRemoveGalleryFile={(index) => {
+                      // A file input's selection cannot be edited, so clear it;
+                      // the remaining files stay in form state and still upload.
+                      if (galleryFileInputRef.current) galleryFileInputRef.current.value = '';
+                      handleFieldChange('galleryFiles', form.galleryFiles.filter((_, i) => i !== index));
+                    }}
+                  />
+                </div>
+
                 <div className="lg:col-span-2">
                   <label className="text-sm font-bold text-secondary-800">Product name *</label>
                   <input
@@ -1081,6 +1245,7 @@ const MasterProductManager = () => {
                 <div>
                   <label className="text-sm font-bold text-secondary-800">Upload primary image</label>
                   <input
+                    ref={primaryFileInputRef}
                     type="file"
                     accept={CATALOG_IMAGE_ACCEPT}
                     onChange={async (event) => {
@@ -1116,6 +1281,7 @@ const MasterProductManager = () => {
                 <div className="lg:col-span-2">
                   <label className="text-sm font-bold text-secondary-800">Upload gallery images</label>
                   <input
+                    ref={galleryFileInputRef}
                     type="file"
                     accept={CATALOG_IMAGE_ACCEPT}
                     multiple
@@ -1160,7 +1326,7 @@ const MasterProductManager = () => {
                   className="rounded-2xl bg-primary-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {saving
-                    ? 'Saving...'
+                    ? <span className="inline-flex items-center gap-2"><Spinner size="sm" />Saving...</span>
                     : editingProduct
                     ? 'Update Master Product'
                     : 'Create Master Product'}

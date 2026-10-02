@@ -5,7 +5,6 @@ import { useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
 import {
   WrenchScrewdriverIcon,
-  ArrowPathIcon,
   XMarkIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -19,6 +18,10 @@ import {
   ArrowTopRightOnSquareIcon,
 } from '@heroicons/react/24/outline';
 import { adminApi } from '../../api/admin';
+import { Skeleton, SkeletonScreen } from '../ui/Skeleton';
+
+// .skeleton paints a light shimmer; on dark panels use a translucent block instead.
+const ON_DARK = { background: 'rgba(255, 255, 255, 0.12)', animation: 'none' };
 
 // Service orders are appointment bookings. They have their own lifecycle
 // (pending → confirmed → completed) and never share a list with product orders.
@@ -66,6 +69,92 @@ const providerOf = (appointment) =>
     ? { kind: 'shop', name: appointment.shop.name, sub: humanize(appointment.shop.businessCategory) }
     : { kind: 'provider', name: appointment?.service?.owner?.fullName || '—', sub: 'Independent provider' };
 
+// ─── Loading skeletons ───────────────────────────────────────────────────────
+function ServiceOrderDrawerSkeleton() {
+  return (
+    <SkeletonScreen label="Loading service order" className="flex-1 overflow-y-auto">
+      <div className="p-6 space-y-6">
+        <div className="flex flex-wrap items-center gap-3">
+          <Skeleton rounded="rounded-full" className="h-6 w-24" />
+          <Skeleton className="h-3 w-40" />
+          <Skeleton className="h-5 w-20" />
+        </div>
+        <div className="rounded-2xl p-4 border border-slate-100 space-y-2">
+          <Skeleton className="h-3 w-20" />
+          <Skeleton className="h-4 w-48" />
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {[0, 1].map((i) => (
+            <div key={i} className="border border-gray-100 rounded-2xl p-4 space-y-2">
+              <Skeleton className="h-3 w-20" />
+              <Skeleton className="h-4 w-36" />
+              <Skeleton className="h-3 w-44" />
+              <Skeleton className="h-3 w-24" />
+            </div>
+          ))}
+        </div>
+        <div>
+          <Skeleton className="mb-3 h-3 w-16" />
+          <div className="flex items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-100">
+            <div className="flex-1 space-y-1.5">
+              <Skeleton className="h-3.5 w-1/2" />
+              <Skeleton className="h-3 w-24" />
+            </div>
+            <Skeleton className="ml-4 h-4 w-16" />
+          </div>
+        </div>
+        <div className="rounded-2xl bg-slate-800 p-5 space-y-3">
+          <Skeleton className="h-3 w-32" style={ON_DARK} />
+          <div className="flex justify-between">
+            <Skeleton className="h-4 w-12" style={ON_DARK} />
+            <Skeleton className="h-4 w-20" style={ON_DARK} />
+          </div>
+          <div className="flex justify-between">
+            <Skeleton className="h-3 w-24" style={ON_DARK} />
+            <Skeleton className="h-3 w-14" style={ON_DARK} />
+          </div>
+        </div>
+      </div>
+    </SkeletonScreen>
+  );
+}
+
+/**
+ * Rows in the shape of ServiceOrdersTable, for the inside of its card while
+ * the first page loads.
+ */
+export function ServiceOrdersTableSkeleton({ showProvider = true, rows = 10 }) {
+  const columns = showProvider ? 8 : 7;
+  const grid = { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` };
+  return (
+    <SkeletonScreen label="Loading service orders">
+      <div className="hidden md:grid gap-4 bg-gray-50 px-4 py-3" style={grid}>
+        {Array.from({ length: columns }).map((_, i) => <Skeleton key={i} className="h-3 w-2/3" />)}
+      </div>
+      <div className="divide-y divide-gray-50">
+        {Array.from({ length: rows }).map((_, r) => (
+          <div key={r} className="px-4 py-3.5">
+            <div className="hidden md:grid items-center gap-4" style={grid}>
+              {Array.from({ length: columns }).map((__, c) => (
+                c === columns - 2
+                  ? <Skeleton key={c} rounded="rounded-full" className="h-6 w-20" />
+                  : <Skeleton key={c} className={`h-3.5 ${c === 0 ? 'w-4/5' : 'w-3/5'}`} />
+              ))}
+            </div>
+            <div className="flex items-center gap-3 md:hidden">
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-3.5 w-1/2" />
+                <Skeleton className="h-2.5 w-1/3" />
+              </div>
+              <Skeleton rounded="rounded-full" className="h-5 w-16" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </SkeletonScreen>
+  );
+}
+
 // ─── Service Order Detail Drawer ─────────────────────────────────────────────
 export function ServiceOrderDetailDrawer({ appointmentId, onClose }) {
   const { data, isLoading } = useQuery({
@@ -104,14 +193,7 @@ export function ServiceOrderDetailDrawer({ appointmentId, onClose }) {
           </button>
         </div>
 
-        {isLoading && (
-          <div className="flex-1 flex items-center justify-center">
-            <div className="text-center space-y-3">
-              <ArrowPathIcon className="h-8 w-8 animate-spin text-primary-500 mx-auto" />
-              <p className="text-sm text-gray-500">Loading service order…</p>
-            </div>
-          </div>
-        )}
+        {isLoading && <ServiceOrderDrawerSkeleton />}
 
         {appointment && (
           <div className="flex-1 overflow-y-auto">

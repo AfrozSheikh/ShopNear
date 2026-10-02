@@ -20,6 +20,24 @@ import { AUDIT_ACTIONS } from '../../config/constants.js';
 import { PRICE_MODES } from '../../config/catalogConstants.js';
 import productProjectionService from '../projections/productProjectionService.js';
 
+// Master product images are stored inline as base64 data URLs. Copying them
+// into every audit entry (twice on an update: before and after) made each save
+// write several megabytes of history, so audit entries keep a short marker.
+const withoutInlineImages = (value) => {
+  if (typeof value === 'string') {
+    return value.startsWith('data:')
+      ? `[inline image, ~${Math.round((value.length * 3) / 4 / 1024)} KB]`
+      : value;
+  }
+  if (Array.isArray(value)) return value.map(withoutInlineImages);
+  if (value && typeof value === 'object' && value.constructor === Object) {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, entry]) => [key, withoutInlineImages(entry)])
+    );
+  }
+  return value;
+};
+
 const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
 
 // Two master products are the same catalog record only when brand, name, unit,
@@ -1504,7 +1522,7 @@ class CatalogAdminService {
       action: AUDIT_ACTIONS.CREATE,
       entityType: 'MasterProduct',
       entityId: product._id,
-      changes: { after: product.toObject() },
+      changes: { after: withoutInlineImages(product.toObject()) },
       metadata: { method: 'createMasterProduct' },
       description: `Created master product ${product.productName}`,
     });
@@ -1538,7 +1556,9 @@ class CatalogAdminService {
     const nextCategoryId = payload.categoryId || product.categoryId?.toString();
     const nextSubcategoryId =
       payload.subcategoryId || product.subcategoryId?.toString();
-    const hasBrandId = hasOwn(payload, 'brandId');
+    // The controller always sets brandId (undefined when the form did not send it);
+    // only an explicit value — an id, or null/'' to clear — may change the brand.
+    const hasBrandId = hasOwn(payload, 'brandId') && payload.brandId !== undefined;
     const nextBrandId = hasBrandId ? payload.brandId : product.brandId?.toString();
 
     const category = await CatalogCategory.findOne({
@@ -1611,7 +1631,11 @@ class CatalogAdminService {
     product.categoryPath = [...(category.ancestors || []), category._id];
     product.duplicateKey = duplicateKey;
 
-    if (payload.slug || payload.productName || payload.brandId !== undefined) {
+    // The edit form always sends productName, so its presence is not a change: keep
+    // the existing slug (a public URL) unless the name or brand really changed.
+    const nameChanged = normalizeName(nextProductName) !== normalizeName(before.productName);
+    const brandChanged = String(nextBrandId || '') !== String(before.brandId || '');
+    if (payload.slug || nameChanged || brandChanged) {
       product.slug = await generateUniqueSlug(
         MasterProduct,
         payload.slug ||
@@ -1744,12 +1768,15 @@ class CatalogAdminService {
       action: AUDIT_ACTIONS.UPDATE,
       entityType: 'MasterProduct',
       entityId: product._id,
-      changes: { before, after: product.toObject() },
+      changes: withoutInlineImages({ before, after: product.toObject() }),
       metadata: { method: 'updateMasterProduct' },
       description: `Updated master product ${product.productName}`,
     });
 
-    await productProjectionService.syncProjectionsForMasterProduct(product._id);
+    // Every shop listing of this product carries a copy of it (images
+    // included), so a widely stocked product can take a while to resync.
+    // Don't hold the admin's save on it.
+    productProjectionService.queueMasterProductSync(product._id);
 
     return this.getMasterProductById(product._id);
   }
@@ -1779,7 +1806,7 @@ class CatalogAdminService {
       action: AUDIT_ACTIONS.DELETE,
       entityType: 'MasterProduct',
       entityId: productId,
-      changes: { before, after: null },
+      changes: withoutInlineImages({ before, after: null }),
       metadata: { method: 'deleteMasterProduct' },
       description: `Deleted master product ${before.productName}`,
     });
@@ -1801,7 +1828,7 @@ class CatalogAdminService {
       action: AUDIT_ACTIONS.UPDATE,
       entityType: 'MasterProduct',
       entityId: product._id,
-      changes: { before, after: product.toObject() },
+      changes: withoutInlineImages({ before, after: product.toObject() }),
       metadata: { method: 'updateMasterProductStatus' },
       description: `${isActive ? 'Activated' : 'Deactivated'} master product ${product.productName}`,
     });
@@ -1879,7 +1906,7 @@ class CatalogAdminService {
       action: AUDIT_ACTIONS.UPDATE,
       entityType: 'MasterProduct',
       entityId: sourceProduct._id,
-      changes: { before, after: sourceProduct.toObject() },
+      changes: withoutInlineImages({ before, after: sourceProduct.toObject() }),
       metadata: {
         method: 'mergeMasterProduct',
         targetProductId,

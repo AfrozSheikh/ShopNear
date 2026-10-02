@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { MapPinIcon, ViewfinderCircleIcon } from '@heroicons/react/24/outline';
 import { useLocation, searchAddress, fetchAddressFromCoords } from '../../context/LocationContext';
+import { Spinner } from '../ui/Loader';
 
 const MIN_QUERY_LENGTH = 3;
 const SEARCH_DEBOUNCE_MS = 400;
@@ -190,7 +191,7 @@ const LocationPickerModal = ({ open, onClose, onSelect, initialPlace, title = 'S
           disabled={loading || detecting}
           className="w-full flex items-center justify-center gap-2 py-4 rounded-md border border-primary-300 text-primary-700 text-base font-medium hover:bg-primary-50 transition-colors disabled:opacity-60"
         >
-          <ViewfinderCircleIcon className="h-5 w-5" />
+          {loading || detecting ? <Spinner size="sm" /> : <ViewfinderCircleIcon className="h-5 w-5" />}
           {loading || detecting ? 'Detecting…' : 'Use Current Location'}
         </button>
 

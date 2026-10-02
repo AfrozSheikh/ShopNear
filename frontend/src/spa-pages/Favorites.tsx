@@ -13,6 +13,7 @@ import { authApi } from '../api/auth';
 import { useAuth } from '../context/AuthContext';
 import { BUSINESS_CATEGORIES } from '../utils/constants';
 import SmartImage from '../components/ui/SmartImage';
+import { Skeleton, SkeletonScreen, SkeletonText } from '../components/ui/Skeleton';
 
 const API_BASE = (process.env.NEXT_PUBLIC_VITE_API_URL || process.env.VITE_API_URL || "https://shopnear-bd.kodeneurons.in/api/v1")?.replace('/api/v1', '') || 'http://localhost:3000';
 
@@ -83,18 +84,31 @@ const Favorites = () => {
 
       <div className="container-custom py-8">
         {loading ? (
-          <div className="grid gap-3 sm:gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <SkeletonScreen label="Loading favorite shops" className="grid gap-3 sm:gap-6 md:grid-cols-2 xl:grid-cols-3">
             {[1, 2, 3].map((item) => (
-              <div key={item} className="overflow-hidden rounded-2xl border border-secondary-100 bg-white shadow-sm">
-                <div className="h-52 animate-pulse bg-secondary-200" />
-                <div className="space-y-3 p-3.5 sm:p-5">
-                  <div className="h-6 w-2/3 animate-pulse rounded-full bg-secondary-200" />
-                  <div className="h-4 w-1/2 animate-pulse rounded-full bg-secondary-200" />
-                  <div className="h-10 animate-pulse rounded-2xl bg-secondary-200" />
+              <div key={item} aria-hidden="true" className="overflow-hidden rounded-2xl border border-secondary-100 bg-white shadow-sm">
+                <Skeleton rounded="rounded-none" className="h-52 w-full" />
+                <div className="p-3.5 sm:p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex-1 space-y-2">
+                      <Skeleton className="h-6 w-2/3" />
+                      <Skeleton className="h-4 w-1/2" />
+                    </div>
+                    <Skeleton rounded="rounded-2xl" className="h-12 w-12 shrink-0" />
+                  </div>
+                  <div className="mt-4 flex gap-2">
+                    <Skeleton rounded="rounded-full" className="h-6 w-24" />
+                    <Skeleton rounded="rounded-full" className="h-6 w-20" />
+                  </div>
+                  <SkeletonText lines={2} className="mt-4" />
+                  <div className="mt-5 flex gap-3">
+                    <Skeleton rounded="rounded-2xl" className="h-11 flex-1" />
+                    <Skeleton rounded="rounded-2xl" className="h-11 w-24" />
+                  </div>
                 </div>
               </div>
             ))}
-          </div>
+          </SkeletonScreen>
         ) : favoriteShops.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-secondary-200 bg-white px-6 py-10 sm:py-16 text-center shadow-sm">
             <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-rose-50">
@@ -130,6 +144,7 @@ const Favorites = () => {
                       src={getImgUrl(shop.images?.[0]?.url)}
                       alt={shop.name}
                       fallback={PLACEHOLDER}
+                      fit="cover"
                       className="absolute inset-0"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-secondary-950/70 via-secondary-950/10 to-transparent" />

@@ -13,6 +13,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { useNotifications } from '../hooks/useNotifications';
 import { formatCurrency } from '../utils/helpers';
+import { Skeleton, SkeletonScreen } from '../components/ui/Skeleton';
 
 const FILTERS = [
   { id: 'all', label: 'All' },
@@ -102,9 +103,41 @@ function Notifications() {
 
   if (isLoading) {
     return (
-      <div className="flex justify-center items-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
-      </div>
+      <SkeletonScreen label="Loading notifications" className="max-w-4xl mx-auto">
+        <div className="bg-white shadow rounded-lg">
+          <div className="px-6 py-4 border-b border-gray-200">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center">
+                <BellIcon className="h-6 w-6 text-gray-400 mr-2" />
+                <h1 className="text-2xl font-semibold text-gray-900">Notifications</h1>
+              </div>
+              <Skeleton className="h-4 w-24" />
+            </div>
+            <div className="mt-4 flex space-x-2">
+              {FILTERS.map((tab) => (
+                <Skeleton key={tab.id} className="h-7 w-16" />
+              ))}
+            </div>
+          </div>
+          <div className="divide-y divide-gray-200">
+            {[1, 2, 3, 4, 5, 6].map((row) => (
+              <div key={row} className="px-6 py-4">
+                <div className="flex items-start space-x-3">
+                  <Skeleton rounded="rounded-lg" className="h-9 w-9 flex-shrink-0" />
+                  <div className="flex-1 min-w-0 space-y-2">
+                    <div className="flex items-center justify-between gap-4">
+                      <Skeleton className="h-3.5 w-2/5" />
+                      <Skeleton className="h-3 w-16" />
+                    </div>
+                    <Skeleton className="h-3.5 w-4/5" />
+                    <Skeleton className="h-3 w-1/4" />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </SkeletonScreen>
     );
   }
 

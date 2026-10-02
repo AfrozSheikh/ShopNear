@@ -27,6 +27,7 @@ import { adminApi } from '../../api/admin';
 import { SHOP_STATUS } from '../../utils/constants';
 import { formatDate } from '../../utils/helpers';
 import toast from 'react-hot-toast';
+import { Skeleton, SkeletonScreen } from '../../components/ui/Skeleton';
 import { getShopImage, handleImageError, PLACEHOLDERS, resolveImageUrl } from '../../utils/imageUrl';
 
 const ShopsVerification = () => {
@@ -99,28 +100,7 @@ const ShopsVerification = () => {
     }
   };
 
-  if (loading) {
-    return (
-      <div>
-        <div className="h-8 w-40 rounded bg-secondary-200" />
-        <div className="space-y-4 sm:space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 pb-12">
-          <div className="animate-pulse space-y-4 sm:space-y-6">
-            <div className="h-10 bg-white/20 rounded-xl w-1/3 mb-5 sm:mb-8"></div>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6">
-               <div className="h-32 bg-white rounded-2xl border border-secondary-100 shadow-sm"></div>
-               <div className="h-32 bg-white rounded-2xl border border-secondary-100 shadow-sm"></div>
-               <div className="h-32 bg-white rounded-2xl border border-secondary-100 shadow-sm"></div>
-            </div>
-            <div className="space-y-4">
-              {[1, 2, 3].map(i => (
-                <div key={i} className="h-44 bg-white rounded-2xl border border-secondary-100 shadow-sm"></div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <ShopsVerificationSkeleton />;
 
   const filteredStats = {
      pending: shops.filter(s => s.status === 'pending').length,
@@ -737,5 +717,66 @@ const ShopsVerification = () => {
   );
 };
 
-export default ShopsVerification;
+const ShopsVerificationSkeleton = () => (
+  <SkeletonScreen label="Loading shop registrations">
+    <div className="pb-8">
+      <PageHeader title="Shop Verification" />
+      <div className="-mx-4 mb-4 flex gap-2 overflow-hidden px-4 pb-1 sm:mx-0 sm:px-0">
+        {['w-32', 'w-32', 'w-32', 'w-24'].map((w, i) => (
+          <Skeleton key={i} rounded="rounded-full" className={`h-9 shrink-0 ${w}`} />
+        ))}
+      </div>
+      <div className="space-y-4 sm:space-y-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="bg-white p-4 sm:p-6 rounded-2xl border border-secondary-100 shadow-sm flex items-start justify-between">
+              <div className="space-y-2">
+                <Skeleton className="h-2.5 w-24" />
+                <Skeleton className="h-10 w-12" />
+              </div>
+              <Skeleton rounded="rounded-2xl" className="h-14 w-14 shrink-0" />
+            </div>
+          ))}
+        </div>
+        <div className="pt-4">
+          <Skeleton className="h-6 w-52" />
+        </div>
+        <div className="space-y-4">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="bg-white rounded-2xl border border-secondary-200 shadow-sm p-4 sm:p-6">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-6">
+                <div className="flex items-start sm:items-center gap-6 flex-1">
+                  <Skeleton rounded="rounded-2xl" className="w-20 h-20 sm:w-24 sm:h-24 shrink-0" />
+                  <div className="flex-1 space-y-3">
+                    <div className="flex items-center gap-3">
+                      <Skeleton className="h-6 w-48" />
+                      <Skeleton className="h-5 w-16" />
+                    </div>
+                    <div className="flex flex-wrap gap-3">
+                      <Skeleton rounded="rounded-lg" className="h-7 w-32" />
+                      <Skeleton rounded="rounded-lg" className="h-7 w-28" />
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3 shrink-0 lg:pl-6">
+                    <Skeleton rounded="rounded-xl" className="h-12 w-full lg:w-48" />
+                    <Skeleton rounded="rounded-xl" className="hidden h-12 w-40 lg:block" />
+                </div>
+              </div>
+              <div className="mt-6 rounded-xl px-5 py-4 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6 bg-secondary-50/50 border border-secondary-100/50">
+                {Array.from({ length: 4 }).map((__, j) => (
+                  <div key={j} className="space-y-1.5">
+                    <Skeleton className="h-2.5 w-20" />
+                    <Skeleton className="h-4 w-24" />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </SkeletonScreen>
+);
 
+export default ShopsVerification;

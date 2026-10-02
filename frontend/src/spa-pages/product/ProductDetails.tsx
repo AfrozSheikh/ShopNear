@@ -42,6 +42,7 @@ import {
 } from '../../utils/productOptions';
 import VariantSelector from '../../components/product/VariantSelector';
 import SmartImage from '../../components/ui/SmartImage';
+import { Skeleton, SkeletonScreen, SkeletonText } from '../../components/ui/Skeleton';
 import toast from 'react-hot-toast';
 
 // A real <a href> so crawlers (and middle-click) can follow related-product cards.
@@ -183,27 +184,7 @@ const ProductDetails = () => {
 
   // ── Loading ───────────────────────────────────────────────────
   if (loading) {
-    return (
-      <div className="min-h-screen bg-secondary-50 py-8">
-        <div className="container-custom">
-          <div className="grid lg:grid-cols-2 gap-4 sm:gap-8 animate-pulse">
-            <div className="space-y-4">
-              <div className="h-96 bg-secondary-200 rounded-2xl" />
-              <div className="grid grid-cols-4 gap-3">
-                {[...Array(4)].map((_, i) => <div key={i} className="h-20 bg-secondary-200 rounded-xl" />)}
-              </div>
-            </div>
-            <div className="space-y-4">
-              <div className="h-8 bg-secondary-200 rounded-xl w-3/4" />
-              <div className="h-5 bg-secondary-200 rounded-xl w-1/2" />
-              <div className="h-12 bg-secondary-200 rounded-xl w-1/3" />
-              <div className="h-24 bg-secondary-200 rounded-xl" />
-              <div className="h-14 bg-secondary-200 rounded-2xl" />
-            </div>
-          </div>
-        </div>
-      </div>
-    );
+    return <ProductDetailsSkeleton onBack={() => navigate(-1)} />;
   }
 
   if (!product || !shop) return null;
@@ -314,10 +295,10 @@ const ProductDetails = () => {
                 src={getImgUrl(image.url)}
                 alt={`${product.name} ${idx + 1}`}
                 fallback={PLACEHOLDER}
-                fit="contain"
+                coverTolerance={1.5}
+                enlarge
                 background="bg-white"
                 className="w-full flex-shrink-0 h-80"
-                padding="p-4"
               />
             ))}
           </div>
@@ -596,10 +577,10 @@ const ProductDetails = () => {
                 src={getImgUrl(images[selectedImage]?.url)}
                 alt={product.name}
                 fallback={PLACEHOLDER}
-                fit="contain"
+                coverTolerance={1.5}
+                enlarge
                 background="bg-white"
                 className="w-full h-80 md:h-96"
-                padding="p-4"
               />
               {discountPct > 0 && (
                 <div className="absolute top-4 left-4 bg-red-500 text-white text-sm font-bold px-3 py-1 rounded-full shadow-lg">
@@ -941,3 +922,136 @@ const ProductDetails = () => {
 
 export default ProductDetails;
 
+/* ─── Loading skeleton ─────────────────────────────────────────
+   Mirrors both loaded layouts: the mobile view (top bar, full-width image,
+   info, "sold by" card, feature pills, sticky action bar) and the desktop view
+   (sticky back bar, gallery + thumbnails, title / price card / details / CTA /
+   shop card). The Back buttons stay usable while loading. */
+const ProductDetailsSkeleton = ({ onBack }) => (
+  <SkeletonScreen label="Loading product">
+    {/* Mobile */}
+    <div className="md:hidden bg-white min-h-screen pb-24">
+      <div className="sticky top-0 z-30 bg-white border-b border-secondary-100">
+        <div className="flex items-center justify-between px-3 py-3">
+          <button onClick={onBack} className="p-1.5 rounded-full hover:bg-secondary-100" aria-label="Back">
+            <ChevronLeftIcon className="h-6 w-6 text-secondary-800" />
+          </button>
+          <div className="flex items-center gap-2">
+            <Skeleton rounded="rounded-full" className="h-9 w-9" />
+            <Skeleton rounded="rounded-full" className="h-9 w-9" />
+          </div>
+        </div>
+      </div>
+      <div aria-hidden="true">
+        <Skeleton rounded="rounded-none" className="w-full h-80" />
+        <div className="px-4 pt-3 space-y-2">
+          <Skeleton className="h-5 w-4/5" />
+          <Skeleton className="h-3.5 w-1/3" />
+          <div className="flex items-center gap-2 pt-1">
+            <Skeleton className="h-3 w-24" />
+            <Skeleton className="ml-auto h-3 w-14" />
+          </div>
+        </div>
+        <div className="px-4 pt-4 space-y-2">
+          <Skeleton className="h-3 w-24" />
+          <Skeleton className="h-7 w-32" />
+        </div>
+        <div className="mx-4 mt-4 flex items-center gap-3 rounded-2xl border border-secondary-100 p-3">
+          <Skeleton rounded="rounded-xl" className="w-12 h-12 shrink-0" />
+          <div className="flex-1 space-y-1.5">
+            <Skeleton className="h-2.5 w-12" />
+            <Skeleton className="h-4 w-1/2" />
+          </div>
+        </div>
+        <div className="px-4 mt-4 grid grid-cols-3 gap-2">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="rounded-2xl border border-secondary-100 p-3 flex flex-col items-center gap-1.5">
+              <Skeleton className="h-5 w-5" />
+              <Skeleton className="h-3 w-14" />
+              <Skeleton className="h-2.5 w-10" />
+            </div>
+          ))}
+        </div>
+        <div className="px-4 mt-5 space-y-2">
+          <Skeleton className="h-4 w-36" />
+          <SkeletonText lines={3} />
+        </div>
+        <div className="fixed bottom-0 inset-x-0 z-40 bg-white/95 border-t border-secondary-200 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center gap-2">
+          <Skeleton rounded="rounded-xl" className="h-11 flex-1" />
+          <Skeleton rounded="rounded-xl" className="h-11 flex-1" />
+        </div>
+      </div>
+    </div>
+
+    {/* Desktop */}
+    <div className="hidden md:block min-h-screen bg-secondary-50">
+      <div className="bg-white/95 backdrop-blur-md border-b sticky top-16 z-30 shadow-sm w-full">
+        <div className="container-custom py-3 flex items-center justify-between">
+          <button
+            onClick={onBack}
+            className="inline-flex items-center gap-1.5 text-secondary-600 hover:text-primary-600 font-medium text-sm transition-colors"
+          >
+            <ChevronLeftIcon className="h-4 w-4" /> Back
+          </button>
+          <div className="flex items-center gap-2">
+            <Skeleton rounded="rounded-xl" className="h-8 w-8" />
+            <Skeleton rounded="rounded-xl" className="h-8 w-8" />
+          </div>
+        </div>
+      </div>
+      <div className="container-custom py-8">
+        <div aria-hidden="true" className="grid lg:grid-cols-2 gap-4 sm:gap-8 items-start">
+          <div className="space-y-3">
+            <div className="bg-white rounded-2xl overflow-hidden shadow-sm border border-secondary-100 p-4">
+              <Skeleton rounded="rounded-xl" className="w-full h-72 md:h-[22rem]" />
+            </div>
+            <div className="grid grid-cols-4 gap-3">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <Skeleton key={i} rounded="rounded-xl" className="h-20 w-full" />
+              ))}
+            </div>
+          </div>
+          <div className="space-y-5">
+            <div>
+              <div className="flex flex-wrap gap-2 mb-2">
+                <Skeleton rounded="rounded-full" className="h-6 w-24" />
+                <Skeleton rounded="rounded-full" className="h-6 w-16" />
+              </div>
+              <Skeleton className="h-8 w-4/5" />
+              <Skeleton className="h-4 w-1/3 mt-2" />
+            </div>
+            <Skeleton className="h-4 w-44" />
+            <div className="rounded-2xl p-3.5 sm:p-5 border border-primary-100 bg-primary-50/50 space-y-2">
+              <div className="flex items-baseline gap-3">
+                <Skeleton className="h-8 w-28" />
+                <Skeleton className="h-5 w-16" />
+              </div>
+              <Skeleton className="h-3 w-28" />
+              <Skeleton className="h-4 w-40 mt-1" />
+            </div>
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-28" />
+              <SkeletonText lines={3} />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {Array.from({ length: 2 }).map((_, i) => (
+                <div key={i} className="bg-white rounded-xl p-3 space-y-1.5">
+                  <Skeleton className="h-3 w-16" />
+                  <Skeleton className="h-4 w-24" />
+                </div>
+              ))}
+            </div>
+            <Skeleton rounded="rounded-2xl" className="h-14 w-full" />
+            <div className="bg-white rounded-2xl p-4 border border-secondary-100 shadow-sm flex items-center gap-3">
+              <Skeleton rounded="rounded-xl" className="w-12 h-12 shrink-0" />
+              <div className="flex-1 space-y-1.5">
+                <Skeleton className="h-4 w-1/2" />
+                <Skeleton className="h-3 w-1/3" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </SkeletonScreen>
+);

@@ -2,15 +2,13 @@
 
 import dynamic from 'next/dynamic';
 import React from 'react';
+import { BrandLoader } from '../../components/ui/Loader';
 
-// Dynamically import the SPA entry point with SSR disabled to avoid document/window reference errors
+// Dynamically import the SPA entry point with SSR disabled to avoid document/window reference errors.
+// The brand loader shows while the app bundle downloads (the Vite build's index.html splash).
 const App = dynamic(() => import('../../App'), {
   ssr: false,
-  loading: () => (
-    <div className="min-h-screen flex items-center justify-center bg-white">
-      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
-    </div>
-  ),
+  loading: () => <BrandLoader />,
 });
 
 export default function ClientApp() {

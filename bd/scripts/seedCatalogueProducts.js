@@ -96,6 +96,9 @@ const stats = {
 // SKUs assigned during this run (a dry run writes nothing, so the DB can't tell).
 const claimedSkus = new Set();
 
+// --refresh-images --dry-run: one entry per product whose images would be replaced.
+const refreshPreview = [];
+
 const dedupe = (values) => [...new Set(values.filter(Boolean))];
 const text = (value) => String(value ?? '').trim();
 
@@ -354,8 +357,41 @@ const refreshProductImages = async (existing, product) => {
   if (!dryRun) {
     // updateOne touches only productImage, so no other field (or save hook) is involved.
     await MasterProduct.updateOne({ _id: existing._id }, { $set: { productImage } });
+  } else {
+    await recordRefreshPreview(existing, product, productImage);
   }
   stats.products.imagesRefreshed += 1;
+};
+
+const sizeText = (size) => (size ? `${size.width}×${size.height}` : 'none');
+
+// Largest image of a list, by pixel area (the rule largestArea uses).
+const largestSize = async (urls) => {
+  const sizes = (await Promise.all(urls.filter(Boolean).map(storedImageSize))).filter(Boolean);
+  return sizes.sort((a, b) => b.width * b.height - a.width * a.height)[0] || null;
+};
+
+// Dry run only: what refreshProductImages would replace, for the preview list. Reads
+// the stored and new image sizes; never writes.
+const recordRefreshPreview = async (existing, product, productImage) => {
+  const [oldPrimary, newPrimary, oldGallery, newGallery] = await Promise.all([
+    storedImageSize(existing.productImage?.primaryUrl),
+    storedImageSize(productImage.primaryUrl),
+    largestSize((existing.productImage?.gallery || []).map((image) => image.url)),
+    largestSize(productImage.gallery.map((image) => image.url)),
+  ]);
+  const files = dedupe([product.image, ...(product.gallery || [])]).map((file) =>
+    String(file).replace(/^images\//, '')
+  );
+  refreshPreview.push({
+    sourceId: product.sourceId,
+    brand: text(product.brand),
+    model: text(product.model),
+    productName: text(product.productName),
+    primary: `${sizeText(oldPrimary)} → ${sizeText(newPrimary)}`,
+    gallery: oldGallery || newGallery ? `gallery ${sizeText(oldGallery)} → ${sizeText(newGallery)}` : '',
+    files,
+  });
 };
 
 // Printed specs plus provenance, so an admin can trace any product back to the
@@ -542,6 +578,16 @@ const run = async () => {
   }
 
   const p = stats.products;
+  if (refreshImages && dryRun) {
+    console.log('\nImage refresh preview (nothing is written):');
+    if (!refreshPreview.length) console.log('  no product would get a new image');
+    for (const entry of refreshPreview) {
+      const fields = [entry.sourceId, entry.brand, entry.model, entry.productName, entry.primary, entry.gallery, entry.files.join(', ')];
+      console.log(`[DRY RUN] ${fields.filter(Boolean).join(' | ')}`);
+    }
+    const imageFiles = new Set(refreshPreview.flatMap((entry) => entry.files));
+    console.log(`  ${refreshPreview.length} product(s) affected, using ${imageFiles.size} image file(s)`);
+  }
   console.log('');
   console.log(`  category       ${category.name}`);
   console.log(`  subcategories  ${stats.subcategories.created} created, ${stats.subcategories.unchanged} existing`);

@@ -13,6 +13,7 @@ import {
 import { StarIcon as StarSolid } from '@heroicons/react/24/solid';
 import { appointmentsApi } from '../../api/appointments';
 import toast from 'react-hot-toast';
+import { Skeleton, SkeletonScreen } from '../../components/ui/Skeleton';
 
 const STATUS_STYLES = {
   pending:   { badge: 'bg-yellow-100 text-yellow-700', label: 'Pending Confirmation' },
@@ -34,6 +35,23 @@ const bookingDetails = (apt) => {
     duration ? `${duration} min` : '',
   ].filter(Boolean).join(' · ');
 };
+
+const BookingCardSkeleton = () => (
+  <div aria-hidden="true" className="bg-white rounded-2xl border border-secondary-100 p-3.5 sm:p-5 shadow-sm">
+    <div className="flex items-center justify-between mb-3">
+      <Skeleton rounded="rounded-full" className="h-6 w-28" />
+      <Skeleton className="h-3 w-20" />
+    </div>
+    <Skeleton className="h-4 w-3/5 mb-2" />
+    <Skeleton className="h-3 w-2/5 mb-2" />
+    <Skeleton className="h-3.5 w-1/3 mb-3" />
+    <div className="flex flex-wrap items-center gap-4 border-t border-secondary-100 pt-3">
+      <Skeleton className="h-3.5 w-24" />
+      <Skeleton className="h-3.5 w-28" />
+      <Skeleton className="h-4 w-14 ml-auto" />
+    </div>
+  </div>
+);
 
 const MyBookings = () => {
   const navigate = useNavigate();
@@ -143,9 +161,9 @@ const MyBookings = () => {
 
         {/* Appointments */}
         {loading ? (
-          <div className="space-y-4">
-            {[1, 2].map((i) => <div key={i} className="h-36 bg-white rounded-2xl animate-pulse" />)}
-          </div>
+          <SkeletonScreen label="Loading bookings" className="space-y-4">
+            {[1, 2, 3].map((i) => <BookingCardSkeleton key={i} />)}
+          </SkeletonScreen>
         ) : appointments.length === 0 ? (
           <div className="text-center py-20 bg-white rounded-2xl border border-secondary-100">
             <CalendarDaysIcon className="h-16 w-16 text-secondary-300 mx-auto mb-4" />

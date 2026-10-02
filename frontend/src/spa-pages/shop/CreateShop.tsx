@@ -29,6 +29,7 @@ import PhoneInputPkg from 'react-phone-input-2';
 const PhoneInput = PhoneInputPkg.default || PhoneInputPkg;
 import 'react-phone-input-2/lib/style.css';
 import toast from 'react-hot-toast';
+import { Spinner } from '../../components/ui/Loader';
 
 const CreateShop = () => {
   const navigate = useNavigate();
@@ -734,7 +735,7 @@ const CreateShop = () => {
                 <button type="submit" disabled={loading || !userLocation} className="w-full sm:w-auto px-10 py-4 bg-gradient-to-r from-primary-600 to-primary-600 text-white font-extrabold rounded-2xl hover:shadow-xl hover:shadow-primary-500/30 hover:-translate-y-0.5 transition-all text-sm disabled:opacity-50 disabled:cursor-not-allowed border border-primary-500">
                   {loading ? (
                     <div className="flex items-center justify-center">
-                      <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-3"></div>
+                      <Spinner size="sm" className="mr-3" />
                       Executing Protocol...
                     </div>
                   ) : (

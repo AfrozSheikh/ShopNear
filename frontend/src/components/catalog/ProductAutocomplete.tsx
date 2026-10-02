@@ -6,6 +6,8 @@ import { shopCatalogApi } from '../../api/shopCatalog';
 import { useDebounce } from '../../hooks/useDebounce';
 import { formatCurrency } from '../../utils/helpers';
 import SmartImage from '../ui/SmartImage';
+import { Skeleton } from '../ui/Skeleton';
+import { Spinner } from '../ui/Loader';
 import {
   formatAttributes,
   getMasterProductImage,
@@ -163,8 +165,18 @@ const ProductAutocomplete = ({
           className="absolute z-20 mt-2 max-h-80 w-full overflow-y-auto rounded-2xl border border-secondary-200 bg-white p-2 shadow-2xl"
         >
           {isLoading ? (
-            <div className="px-4 py-6 text-center text-sm text-secondary-500">
-              Searching catalog...
+            <div role="status" aria-busy="true" className="space-y-1">
+              <span className="sr-only">Searching catalog</span>
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} aria-hidden="true" className="flex items-start gap-3 rounded-xl px-3 py-3">
+                  <Skeleton rounded="rounded-lg" className="h-12 w-12 shrink-0" />
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <Skeleton className="h-3.5 w-2/3" />
+                    <Skeleton className="h-2.5 w-1/3" />
+                    <Skeleton className="h-2.5 w-1/4" />
+                  </div>
+                </div>
+              ))}
             </div>
           ) : products.length === 0 ? (
             <div className="px-4 py-6 text-center text-sm text-secondary-500">
@@ -235,7 +247,7 @@ const ProductAutocomplete = ({
                   disabled={isFetchingNextPage}
                   className="mt-1 w-full rounded-xl px-3 py-2 text-center text-sm font-semibold text-primary-700 transition-colors hover:bg-primary-50 disabled:text-secondary-400"
                 >
-                  {isFetchingNextPage ? 'Loading...' : 'Load more'}
+                  {isFetchingNextPage ? <span className="inline-flex items-center gap-2"><Spinner size="sm" /> Loading...</span> : 'Load more'}
                 </button>
               )}
             </>

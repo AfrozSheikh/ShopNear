@@ -22,6 +22,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useLocation } from '../../context/LocationContext';
 import { ordersApi } from '../../api/orders';
 import { shopsApi } from '../../api/shops';
+import LocationPickerModal from '../../components/location/LocationPickerModal';
 import { authApi } from '../../api/auth';
 import { paymentsApi } from '../../api/payments';
 import { creditAccountsApi } from '../../api/creditAccounts';
@@ -40,6 +41,8 @@ import { getShopImage, resolveImageUrl } from '../../utils/imageUrl';
 import { formatVariants, variantsToSelection } from '../../utils/productOptions';
 import ItemVariants from '../../components/order/ItemVariants';
 import SmartImage from '../../components/ui/SmartImage';
+import { Spinner } from '../../components/ui/Loader';
+import { Skeleton } from '../../components/ui/Skeleton';
 
 const Checkout = () => {
   const navigate = useNavigate();
@@ -943,7 +946,11 @@ const Checkout = () => {
 
                 <div className="mt-4 rounded-2xl border border-secondary-200 bg-secondary-50 p-4">
                   {creditLoading ? (
-                    <p className="text-sm text-secondary-500">Checking pay later eligibility...</p>
+                    <div role="status" aria-busy="true" className="space-y-2">
+                      <span className="sr-only">Checking pay later eligibility</span>
+                      <Skeleton className="h-3.5 w-3/5" />
+                      <Skeleton className="h-3 w-4/5" />
+                    </div>
                   ) : creditAccount?.status === CREDIT_ACCOUNT_STATUS.APPROVED ? (
                     <div className="space-y-1 text-sm">
                       <p className="font-semibold text-emerald-700">Pay later is active for this shop.</p>
@@ -1080,8 +1087,8 @@ const Checkout = () => {
                 className="hidden md:block w-full btn-primary py-3"
               >
                 {loading ? (
-                  <div className="flex items-center justify-center">
-                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
+                  <div className="flex items-center justify-center gap-2">
+                    <Spinner size="sm" />
                     Processing...
                   </div>
                 ) : (
@@ -1119,7 +1126,7 @@ const Checkout = () => {
           disabled={loading || (fulfillmentType === FULFILLMENT_TYPE.DELIVERY && !deliveryAvailable)}
           className="w-full py-3.5 rounded-xl bg-primary-600 hover:bg-primary-700 active:scale-[0.98] text-white font-extrabold text-base shadow-lg shadow-primary-600/30 disabled:opacity-60 transition-all flex items-center justify-center gap-2"
         >
-          {loading ? 'Processing…' : `Place Order • ${formatCurrency(payableTotal)}`}
+          {loading ? <><Spinner size="sm" /> Processing…</> : `Place Order • ${formatCurrency(payableTotal)}`}
         </button>
       </div>
 

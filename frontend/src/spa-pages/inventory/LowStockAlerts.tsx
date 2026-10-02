@@ -11,6 +11,7 @@ import { shopInventoryV2Api } from '../../api/shopInventoryV2';
 import { shopsApi } from '../../api/shops';
 import { formatCurrency } from '../../utils/helpers';
 import SmartImage from '../../components/ui/SmartImage';
+import { Skeleton, SkeletonScreen, PageHeaderSkeleton } from '../../components/ui/Skeleton';
 import {
   formatAttributes,
   getCatalogItemImage,
@@ -18,6 +19,45 @@ import {
   getCatalogItemUnitLabel,
   getInventoryDisplayPrice,
 } from '../../utils/catalogInventory';
+
+const LowStockSkeleton = () => (
+  <SkeletonScreen label="Loading low stock alerts">
+    <div className="space-y-5 sm:space-y-8 pb-10">
+      <PageHeaderSkeleton actions={1} />
+      <div className="grid gap-4 md:grid-cols-3">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <div key={i} className="rounded-2xl border border-secondary-100 bg-white p-4 shadow-sm sm:p-6">
+            <Skeleton className="h-3 w-24" />
+            <Skeleton className="mt-3 h-8 w-14" />
+          </div>
+        ))}
+      </div>
+      <div className="space-y-4">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <div key={i} className="rounded-2xl border border-secondary-200 bg-white p-3.5 shadow-sm sm:p-5">
+            <div className="grid gap-5 xl:grid-cols-[1.6fr_0.8fr_0.8fr_auto] xl:items-center">
+              <div className="flex gap-4">
+                <Skeleton rounded="rounded-2xl" className="h-20 w-20 shrink-0" />
+                <div className="flex-1 space-y-2">
+                  <Skeleton className="h-5 w-3/4" />
+                  <Skeleton className="h-3.5 w-1/3" />
+                  <Skeleton className="h-3.5 w-1/4" />
+                </div>
+              </div>
+              {Array.from({ length: 2 }).map((__, j) => (
+                <div key={j} className="space-y-1.5">
+                  <Skeleton className="h-2.5 w-16" />
+                  <Skeleton className="h-6 w-14" />
+                </div>
+              ))}
+              <Skeleton rounded="rounded-xl" className="h-10 w-full xl:w-32" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </SkeletonScreen>
+);
 
 const LowStockAlerts = () => {
   const { shopId } = useParams();
@@ -68,25 +108,7 @@ const LowStockAlerts = () => {
     fetchData();
   }, [shopId]);
 
-  if (loading) {
-    return (
-      <div className="space-y-4 sm:space-y-6">
-        <div className="animate-pulse space-y-4 sm:space-y-6">
-          <div className="h-8 w-64 rounded bg-secondary-200" />
-          <div className="grid gap-4 md:grid-cols-3">
-            {[1, 2, 3].map((item) => (
-              <div key={item} className="h-28 rounded-2xl bg-secondary-200" />
-            ))}
-          </div>
-          <div className="space-y-4">
-            {[1, 2, 3].map((item) => (
-              <div key={item} className="h-40 rounded-2xl bg-secondary-200" />
-            ))}
-          </div>
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <LowStockSkeleton />;
 
   return (
     <div className="space-y-5 sm:space-y-8 pb-10">
