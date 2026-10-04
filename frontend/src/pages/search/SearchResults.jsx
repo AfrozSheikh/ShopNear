@@ -121,22 +121,91 @@ const SearchResults = () => {
       };
       if (activeTab === 'all') {
         const response = await searchApi.combinedSearch(baseParams);
-        setResults(response.data);
+        let data = response.data || { shops: [], products: [] };
+        if (location && (data.shops?.length || 0) < 5 && parseFloat(baseParams.radius || '10') < 200) {
+          try {
+            const fallbackRes = await searchApi.combinedSearch({ ...baseParams, radius: 200 });
+            const fbShops = fallbackRes.data?.shops || [];
+            const fbProducts = fallbackRes.data?.products || [];
+            const existingShopIds = new Set((data.shops || []).map((s) => s._id));
+            const mergedShops = [...(data.shops || [])];
+            fbShops.forEach((s) => {
+              if (!existingShopIds.has(s._id)) {
+                mergedShops.push(s);
+                existingShopIds.add(s._id);
+              }
+            });
+            const existingProdIds = new Set((data.products || []).map((p) => p._id));
+            const mergedProducts = [...(data.products || [])];
+            fbProducts.forEach((p) => {
+              if (!existingProdIds.has(p._id)) {
+                mergedProducts.push(p);
+                existingProdIds.add(p._id);
+              }
+            });
+            data = {
+              ...data,
+              shops: mergedShops,
+              products: mergedProducts,
+              totalShops: Math.max(data.totalShops || 0, mergedShops.length),
+              totalProducts: Math.max(data.totalProducts || 0, mergedProducts.length),
+            };
+          } catch {
+            // ignore fallback error
+          }
+        }
+        setResults(data);
       } else if (activeTab === 'shops') {
         const response = await searchApi.searchShops(baseParams);
+        let shops = response.data?.shops || [];
+        let total = response.data?.pagination?.total || 0;
+        if (location && shops.length < 5 && parseFloat(baseParams.radius || '10') < 200) {
+          try {
+            const fallbackRes = await searchApi.searchShops({ ...baseParams, radius: 200 });
+            const fbShops = fallbackRes.data?.shops || [];
+            const existingShopIds = new Set(shops.map((s) => s._id));
+            fbShops.forEach((s) => {
+              if (!existingShopIds.has(s._id)) {
+                shops.push(s);
+                existingShopIds.add(s._id);
+              }
+            });
+            total = Math.max(total, shops.length);
+          } catch {
+            // ignore fallback error
+          }
+        }
         setResults({
-          shops: response.data.shops,
+          shops,
           products: [],
-          totalShops: response.data.pagination.total,
+          totalShops: total,
           totalProducts: 0,
         });
       } else if (activeTab === 'products') {
         const response = await searchApi.searchProducts(baseParams);
+        let products = response.data?.products || [];
+        let total = response.data?.pagination?.total || 0;
+        if (location && products.length < 5 && parseFloat(baseParams.radius || '10') < 200) {
+          try {
+            const fallbackRes = await searchApi.searchProducts({ ...baseParams, radius: 200 });
+            const fbProducts = fallbackRes.data?.products || [];
+            const existingProdIds = new Set(products.map((p) => p._id));
+            fbProducts.forEach((p) => {
+              if (!existingProdIds.has(p._id)) {
+                products.push(p);
+                existingProdIds.add(p._id);
+              }
+            });
+            total = Math.max(total, products.length);
+          } catch {
+            // ignore fallback error
+          }
+        }
         setResults({
           shops: [],
-          products: response.data.products,
+          products,
           totalShops: 0,
-          totalProducts: response.data.pagination.total,
+          totalProducts: total,
         });
       }
       updateSearchParams();
@@ -638,11 +707,17 @@ const SearchResults = () => {
                             <MapPinIcon className="h-3 w-3 text-primary-500" /> {fmtDistance(shop.distance)}
                           </span>
                         )}
-                        {shop.isDeliveryAvailable && (
-                          <span className="absolute top-3 left-3 bg-emerald-500 text-white px-2.5 py-1 rounded-full text-xs font-semibold flex items-center gap-1">
-                            <TruckIcon className="h-3 w-3" /> Delivery
-                          </span>
-                        )}
+                        {shop.isDeliveryAvailable ? (
+                          shop.distance != null && (Number(shop.distance) > Number(shop.deliveryRadius || 25) || Number(shop.distance) > 25) ? (
+                            <span className="absolute top-3 left-3 bg-rose-600/90 backdrop-blur-sm text-white px-2.5 py-1 rounded-full text-xs font-semibold flex items-center gap-1 shadow-sm">
+                              <TruckIcon className="h-3 w-3" /> Delivery Not Available for Your Location
+                            </span>
+                          ) : (
+                            <span className="absolute top-3 left-3 bg-emerald-500 text-white px-2.5 py-1 rounded-full text-xs font-semibold flex items-center gap-1 shadow-sm">
+                              <TruckIcon className="h-3 w-3" /> Delivery
+                            </span>
+                          )
+                        ) : null}
                       </div>
                       <div className="p-4">
                         <h3 className="font-bold text-secondary-900 mb-1 group-hover:text-primary-600 transition-colors truncate">{shop.name}</h3>

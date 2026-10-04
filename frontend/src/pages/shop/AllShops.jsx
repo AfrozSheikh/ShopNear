@@ -313,8 +313,12 @@ const CompactShopCard = ({ shop }) => (
         </span>
       )}
       {shop.isDeliveryAvailable && (
-        <span className="absolute bottom-2 right-2 bg-emerald-500/85 backdrop-blur-sm text-white text-[9px] font-semibold px-1.5 py-0.5 rounded-full flex items-center gap-0.5">
-          <FaTruck size={7} /> Del
+        <span className={`absolute bottom-2 right-2 backdrop-blur-sm text-white text-[9px] font-semibold px-1.5 py-0.5 rounded-full flex items-center gap-0.5 ${
+          shop.distance != null && (Number(shop.distance) > Number(shop.deliveryRadius || 25) || Number(shop.distance) > 25)
+            ? 'bg-rose-600/90'
+            : 'bg-emerald-500/85'
+        }`}>
+          <FaTruck size={7} /> {shop.distance != null && (Number(shop.distance) > Number(shop.deliveryRadius || 25) || Number(shop.distance) > 25) ? 'No Delivery' : 'Del'}
         </span>
       )}
     </div>
@@ -455,7 +459,29 @@ const AllShops = () => {
           ? { lat: location.lat, lng: location.lng, radius: searchRadius, limit: 80 }
           : { lat: 22.9734, lng: 78.6569, radius: 5000, limit: 80 }
       );
-      setAllShops(res.data.shops || []);
+      let shops = res.data.shops || [];
+      // If location is detected and less than 5 shops found in current radius, auto-expand to 200 km
+      if (location && shops.length < 5 && searchRadius < 200) {
+        try {
+          const fallbackRes = await shopsApi.searchNearbyShops({
+            lat: location.lat,
+            lng: location.lng,
+            radius: 200,
+            limit: 80,
+          });
+          const fallbackShops = fallbackRes.data?.shops || [];
+          const existingIds = new Set(shops.map((s) => s._id));
+          fallbackShops.forEach((s) => {
+            if (!existingIds.has(s._id)) {
+              shops.push(s);
+              existingIds.add(s._id);
+            }
+          });
+        } catch {
+          // ignore fallback error
+        }
+      }
+      setAllShops(shops);
     } catch {
       setFetchError(true);
       toast.error('Failed to load shops. Please try again.');

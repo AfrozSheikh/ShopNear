@@ -588,7 +588,7 @@ const CreateShop = () => {
                              step="0.5"
                              {...register('deliveryRadius', {
                                min: { value: 1, message: 'Radius must be at least 1 km' },
-                               max: { value: 50, message: 'Radius cannot exceed 50 km' },
+                               max: { value: 25, message: 'Radius cannot exceed 25 km' },
                              })}
                              defaultValue={5}
                              className={`input-field bg-white font-bold ${errors.deliveryRadius ? 'border-red-500 ring-1 ring-red-500' : ''}`}

@@ -25,6 +25,7 @@ import { servicesApi } from '../api/services';
 import { productsApi } from '../api/products';
 import { useCart } from '../context/CartContext';
 import { hasProductOptions } from '../utils/productOptions';
+import { calculateDistance } from '../utils/helpers';
 import { BUSINESS_CATEGORIES, HOMEPAGE_CATEGORY_GROUPS } from '../utils/constants';
 import ProductCard from '../components/product/ProductCard';
 import ServiceCard from '../components/product/ServiceCard';
@@ -425,7 +426,32 @@ export default function Home() {
     // exact request (same default parameters), so use its response.
     const prefetched = !location && reloadKey === 0 ? takeEarlyHomeShops() : null;
     shopsApi.searchNearbyShops({ ...params, sortBy: 'rating', limit: 12 }, { prefetched })
-      .then((r) => setAllShops(r.data?.shops || []))
+      .then(async (r) => {
+        let shops = r.data?.shops || [];
+        // If location is provided and less than 5 shops are found within 25 km, expand search up to 200 km
+        if (location && shops.length < 5) {
+          try {
+            const fallbackRes = await shopsApi.searchNearbyShops({
+              lat: location.lat,
+              lng: location.lng,
+              radius: 200,
+              sortBy: 'distance',
+              limit: 12,
+            });
+            const fallbackShops = fallbackRes.data?.shops || [];
+            const existingIds = new Set(shops.map((s) => s._id));
+            fallbackShops.forEach((s) => {
+              if (!existingIds.has(s._id)) {
+                shops.push(s);
+                existingIds.add(s._id);
+              }
+            });
+          } catch {
+            // fallback error ignored
+          }
+        }
+        setAllShops(shops);
+      })
       .catch(() => {
         setAllShops([]);
         setShopsError('Could not load shops.');
@@ -436,8 +462,43 @@ export default function Home() {
   useEffect(() => {
     setSvcsL(true);
     setSvcsError(null);
-    servicesApi.getAllServices({ limit: 12, isActive: true })
-      .then((r) => setServices(r.data?.services || []))
+    servicesApi.getAllServices({ limit: 40, isActive: true })
+      .then((r) => {
+        let list = r.data?.services || [];
+        if (location) {
+          const within25 = list.filter((service) => {
+            const coords = service.location?.coordinates?.length === 2
+              ? { lng: service.location.coordinates[0], lat: service.location.coordinates[1] }
+              : (service.shop?.location?.coordinates?.length === 2
+                  ? { lng: service.shop.location.coordinates[0], lat: service.shop.location.coordinates[1] }
+                  : null);
+            if (coords) {
+              const d = calculateDistance(location.lat, location.lng, coords.lat, coords.lng);
+              return d <= 25;
+            }
+            return true;
+          });
+
+          // If less than 5 services found within 25 km, expand to 200 km
+          if (within25.length >= 5) {
+            list = within25;
+          } else {
+            list = list.filter((service) => {
+              const coords = service.location?.coordinates?.length === 2
+                ? { lng: service.location.coordinates[0], lat: service.location.coordinates[1] }
+                : (service.shop?.location?.coordinates?.length === 2
+                    ? { lng: service.shop.location.coordinates[0], lat: service.shop.location.coordinates[1] }
+                    : null);
+              if (coords) {
+                const d = calculateDistance(location.lat, location.lng, coords.lat, coords.lng);
+                return d <= 200;
+              }
+              return true;
+            });
+          }
+        }
+        setServices(list.slice(0, 12));
+      })
       .catch(() => {
         setServices([]);
         setSvcsError('Could not load services.');
@@ -631,10 +692,21 @@ export default function Home() {
                       </span>
                     )}
 
-                    {/* Distance */}
+                    {/* Distance & Delivery */}
                     {location && shop.distance != null && (
                       <span className="absolute top-2 right-2.5 bg-white/95 text-secondary-800 text-[9px] font-black px-2 py-0.5 rounded-full flex items-center gap-0.5 shadow-sm border border-secondary-100">
                         <MapPinIcon className="h-2.5 w-2.5 text-primary-500" />{shop.distance} km
+                      </span>
+                    )}
+                    {shop.isDeliveryAvailable && (
+                      <span className={`absolute bottom-2 right-2.5 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-md backdrop-blur-xs shadow-xs ${
+                        shop.distance != null && (Number(shop.distance) > Number(shop.deliveryRadius || 25) || Number(shop.distance) > 25)
+                          ? 'bg-rose-600/90'
+                          : 'bg-emerald-600/90'
+                      }`}>
+                        {shop.distance != null && (Number(shop.distance) > Number(shop.deliveryRadius || 25) || Number(shop.distance) > 25)
+                          ? 'Delivery Not Available'
+                          : 'Delivery'}
                       </span>
                     )}
                   </div>

@@ -8,6 +8,7 @@ import {
   ORDER_STATUS,
   SHOP_STATUS,
   USER_ROLES,
+  MAX_DISTANCE_KM,
 } from '../config/constants.js';
 import AuditLog from '../models/AuditLog.js';
 import mongoose from 'mongoose';
@@ -406,6 +407,9 @@ class ShopService {
   async searchNearbyShops(lat, lng, radius = 10, filter = {}) {
     const { category, search, page = 1, limit = 20 } = filter;
     const skip = (page - 1) * limit;
+    const parsedRadius = parseFloat(radius) || 10;
+    // Allow > 1000 km only for nationwide cold-start when user coordinates are not detected
+    const effectiveRadius = parsedRadius > 1000 ? parsedRadius : Math.min(parsedRadius, MAX_DISTANCE_KM);
 
     // Build query
     const query = {
@@ -415,7 +419,7 @@ class ShopService {
             type: 'Point',
             coordinates: [lng, lat],
           },
-          $maxDistance: radius * 1000, // Convert to meters
+          $maxDistance: effectiveRadius * 1000, // Convert to meters
         },
       },
       status: SHOP_STATUS.APPROVED,
@@ -432,7 +436,7 @@ class ShopService {
 
     const [shops, total] = await Promise.all([
       Shop.find(query)
-        .select('name address location businessCategory rating totalRatings images isDeliveryAvailable status')
+        .select('name address location businessCategory rating totalRatings images isDeliveryAvailable deliveryRadius status')
         .skip(skip)
         .limit(parseInt(limit))
         .lean(),
@@ -440,7 +444,7 @@ class ShopService {
         ...query,
         location: {
           $geoWithin: {
-            $centerSphere: [[lng, lat], radius / 6371],
+            $centerSphere: [[lng, lat], effectiveRadius / 6371],
           },
         },
       }),

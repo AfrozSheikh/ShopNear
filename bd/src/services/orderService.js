@@ -69,7 +69,7 @@ const assertWithinDeliveryArea = async (shop, address, pin) => {
   const distanceKm = calculateDistance(point.lat, point.lng, shopLat, shopLng);
   if (distanceKm > radiusKm) {
     throw new AppError(
-      `This address is outside ${shop.name}'s delivery area. The shop delivers within ${radiusKm} km and your address is ${distanceKm.toFixed(1)} km away. Choose store pickup or a different address.`,
+      `Delivery not available for your location. The shop delivers within ${radiusKm} km and your address is ${distanceKm.toFixed(1)} km away. Choose store pickup or a different address.`,
       400
     );
   }

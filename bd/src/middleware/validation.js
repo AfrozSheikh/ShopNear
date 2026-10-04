@@ -159,8 +159,8 @@ export const shopDeliveryValidation = [
     .withMessage('Delivery availability must be true or false'),
   body('deliveryRadius')
     .optional({ checkFalsy: true })
-    .isFloat({ min: 0, max: 50 })
-    .withMessage('Delivery radius must be between 0 and 50 km'),
+    .isFloat({ min: 0, max: 25 })
+    .withMessage('Delivery radius must be between 0 and 25 km'),
   body('deliveryCharge')
     .optional({ checkFalsy: true })
     .isFloat({ min: 0 })
@@ -311,8 +311,8 @@ export const searchValidation = [
     .withMessage('Invalid longitude'),
   query('radius')
     .optional()
-    .isInt({ min: 1, max: 200 })
-    .withMessage('Radius must be between 1 and 200 km'),
+    .isFloat({ min: 0.1, max: 200 })
+    .withMessage('Radius must be between 0.1 and 200 km'),
   query('category').optional().trim().escape(),
   query('categoryGroup').optional().trim().escape(),
   query('page')

@@ -604,13 +604,22 @@ const AllServices = () => {
 
   const filteredServices = useMemo(() => {
     if (!location) return searchedServices;
-    return searchedServices.filter((s) => {
+    const local = searchedServices.filter((s) => {
       if (s.distance != null) {
         return s.distance <= searchRadius;
       }
-      // Keep visible as a fallback
       return true;
     });
+    // If fewer than 5 services found in current radius, auto-expand up to 200 km
+    if (local.length < 5 && searchRadius < 200) {
+      return searchedServices.filter((s) => {
+        if (s.distance != null) {
+          return s.distance <= 200;
+        }
+        return true;
+      });
+    }
+    return local;
   }, [searchedServices, location, searchRadius]);
 
   const categoryGroups = useMemo(() => {

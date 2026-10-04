@@ -205,7 +205,7 @@ const shopSchema = new mongoose.Schema(
     deliveryRadius: {
       type: Number, // in kilometers
       min: 0,
-      max: 50,
+      max: 25,
       default: 5,
     },
     deliveryCharge: {

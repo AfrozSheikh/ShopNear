@@ -793,7 +793,7 @@ const Checkout = () => {
                       <p className={`mt-1 text-xs font-medium ${deliveryAvailable ? 'text-secondary-500' : 'text-red-600'}`}>
                         {deliveryAvailable
                           ? `${shop.name} delivers within ${shop.deliveryRadius} km`
-                          : `Outside the delivery area. ${shop.name} delivers within ${shop.deliveryRadius} km. Choose pickup or a different address.`}
+                          : `Delivery Not Available for Your Location. ${shop.name} delivers within ${shop.deliveryRadius} km. Choose pickup or a different address.`}
                       </p>
                     )}
                   </div>
@@ -1043,8 +1043,8 @@ const Checkout = () => {
                           Delivery available{deliveryDistance != null ? ` (${deliveryDistance.toFixed(1)} km away)` : ''}
                         </span>
                       ) : (
-                        <span className="text-red-600">
-                          Outside delivery area (delivers within {shop.deliveryRadius} km)
+                        <span className="text-red-600 font-semibold">
+                          Delivery Not Available for Your Location (delivers within {shop.deliveryRadius} km)
                         </span>
                       )
                     ) : (

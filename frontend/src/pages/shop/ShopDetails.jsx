@@ -404,11 +404,15 @@ const ShopDetails = () => {
                 <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-secondary-100 text-secondary-700 rounded-full text-sm">
                   <ClockIcon className="h-3.5 w-3.5" /> {getDayStatus(today) || 'Hours not set'}
                 </span>
-                {shop.isDeliveryAvailable && (
+                {distance != null && (Number(distance) > Number(shop.deliveryRadius || 25) || Number(distance) > 25) ? (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-full text-sm font-semibold">
+                    <TruckIcon className="h-3.5 w-3.5 text-rose-500" /> Delivery Not Available for Your Location
+                  </span>
+                ) : shop.isDeliveryAvailable ? (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-full text-sm font-medium">
                     <TruckIcon className="h-3.5 w-3.5" /> Delivery available
                   </span>
-                )}
+                ) : null}
               </div>
 
               {/* Address */}
@@ -765,7 +769,17 @@ const ShopDetails = () => {
                       ))}
                     </div>
                   </div>
-                  {shop.isDeliveryAvailable && (
+                  {distance != null && (Number(distance) > Number(shop.deliveryRadius || 25) || Number(distance) > 25) ? (
+                    <div className="p-4 bg-rose-50 border border-rose-200 rounded-xl">
+                      <div className="flex items-center gap-2 mb-1">
+                        <TruckIcon className="h-5 w-5 text-rose-600" />
+                        <h3 className="font-bold text-rose-900">Delivery Not Available for Your Location</h3>
+                      </div>
+                      <p className="text-sm text-rose-700">
+                        You are {distance} km away. {shop.name} delivers within {shop.deliveryRadius || 25} km. You can still order for store pickup or visit in person.
+                      </p>
+                    </div>
+                  ) : shop.isDeliveryAvailable ? (
                     <div className="p-4 bg-emerald-50 border border-emerald-100 rounded-xl">
                       <div className="flex items-center gap-2 mb-1">
                         <TruckIcon className="h-5 w-5 text-emerald-600" />
@@ -776,7 +790,7 @@ const ShopDetails = () => {
                         {shop.minOrderAmount > 0 && ` • Min order: ${formatCurrency(shop.minOrderAmount)}`}
                       </p>
                     </div>
-                  )}
+                  ) : null}
                   {shop.gstNumber && (
                     <p className="text-sm text-secondary-500 px-1">GST: {shop.gstNumber}</p>
                   )}

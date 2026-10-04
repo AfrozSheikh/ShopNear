@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { MapPinIcon } from '@heroicons/react/24/outline';
 
-const PRESET_RADII = [5, 10, 25, 50, 100];
+const PRESET_RADII = [5, 10, 25, 50, 100, 200];
 
 const RadiusSelector = ({ value = 10, onChange, className = '' }) => {
   const [showCustom, setShowCustom] = useState(false);
@@ -70,10 +70,10 @@ const RadiusSelector = ({ value = 10, onChange, className = '' }) => {
             type="number"
             min="1"
             max="200"
-            placeholder="km"
+            placeholder="1-200 km"
             value={customValue}
             onChange={(e) => setCustomValue(e.target.value)}
-            className="w-16 px-2 py-1.5 text-xs border border-secondary-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary-500 focus:border-primary-500"
+            className="w-20 px-2 py-1.5 text-xs border border-secondary-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary-500 focus:border-primary-500"
             autoFocus
           />
           <button
