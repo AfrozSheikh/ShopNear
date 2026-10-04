@@ -1,6 +1,6 @@
 import axios from './axios';
 import {
-  getDemoProducts, getDemoShopProducts, getDemoProductById, isDemoId, mergeList, withFallback,
+  getDemoProducts, getDemoShopProducts, getDemoProductById, isDemoId, mergeList, withFallback, DEMO_ENABLED,
 } from '../demo/demoData';
 
 export const productsApi = {
@@ -14,7 +14,7 @@ export const productsApi = {
 
   // Get shop products
   getShopProducts: async (shopId, params = {}) => {
-    if (isDemoId(shopId)) {
+    if (DEMO_ENABLED && isDemoId(shopId)) {
       const products = getDemoShopProducts(shopId);
       return { success: true, data: { products, pagination: { page: 1, pages: 1, total: products.length } } };
     }
@@ -24,7 +24,7 @@ export const productsApi = {
 
   // Get product by ID
   getProductById: async (id) => {
-    if (isDemoId(id)) return { success: true, data: { product: getDemoProductById(id) } };
+    if (DEMO_ENABLED && isDemoId(id)) return { success: true, data: { product: getDemoProductById(id) } };
     const response = await axios.get(`/products/${id}`);
     return response.data;
   },
@@ -55,6 +55,7 @@ export const productsApi = {
       async () => (await axios.get('/products/search', { params })).data,
       { data: { products: [] } }
     );
+    if (!DEMO_ENABLED) return res;
     return mergeList(res, 'products', getDemoProducts(params), params);
   },
 
@@ -64,6 +65,7 @@ export const productsApi = {
       async () => (await axios.get('/products', { params })).data,
       { data: { products: [] } }
     );
+    if (!DEMO_ENABLED) return res;
     return mergeList(res, 'products', getDemoProducts(params), params);
   },
 
@@ -73,6 +75,7 @@ export const productsApi = {
       async () => (await axios.get('/trending', { params })).data,
       { data: { area: [], platform: [] } }
     );
+    if (!DEMO_ENABLED) return res;
     const demo = getDemoProducts(params).filter((p) => p.isInStock).slice(0, 8);
     const data = res.data || {};
     return {

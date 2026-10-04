@@ -2,7 +2,7 @@
 // demoed without backend data. Disable with VITE_DEMO_MODE=false.
 import { HOMEPAGE_CATEGORY_GROUPS } from '../utils/constants';
 
-export const DEMO_ENABLED = import.meta.env?.VITE_DEMO_MODE !== 'false';
+export const DEMO_ENABLED = import.meta.env?.VITE_DEMO_MODE === 'true';
 
 // Business categories a listing request is limited to, or null for any.
 const requestedShopCategories = (params) => {
@@ -567,12 +567,11 @@ export const mergeList = (res, key, demoItems, params = {}) => {
   };
 };
 
-// Run the real request, but never let a backend failure hide the demo data.
+// Run the real request, safely falling back if request fails.
 export const withFallback = async (request, fallback) => {
   try {
     return await request();
   } catch (err) {
-    if (!DEMO_ENABLED) throw err;
     return fallback;
   }
 };

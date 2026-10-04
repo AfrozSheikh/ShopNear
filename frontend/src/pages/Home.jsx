@@ -1,7 +1,5 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import DemoBadge from '../components/demo/DemoBadge';
-import { isDemoItem, showDemoNotice } from '../demo/demoNotice';
 import { motion, useInView } from 'framer-motion';
 import {
   MapPinIcon, ArrowRightIcon, BuildingStorefrontIcon,
@@ -328,7 +326,7 @@ export default function Home() {
         id: `shop_${shop._id}`,
         title: shop.name,
         subtitle: shop.description || `Explore quality products and check live stock nearby.`,
-        tag: isDemoItem(shop) ? `Sample · ${catLabel || 'Shop'}` : (catLabel || 'Partner Shop'),
+        tag: catLabel || 'Partner Shop',
         cta: 'Visit Shop',
         link: `/shops/${shop._id}`,
         image: shop.images?.[0]?.url || '',
@@ -344,7 +342,7 @@ export default function Home() {
         id: `service_${service._id}`,
         title: service.name,
         subtitle: service.description || `Book a slot for ${service.name}. Base price at only ₹${service.basePrice}.`,
-        tag: isDemoItem(service) ? `Sample · ${meta.label || 'Service'}` : (meta.label || 'Professional Service'),
+        tag: meta.label || 'Professional Service',
         cta: 'Book Now',
         link: `/services/${service._id}`,
         image: service.images?.[0]?.url || '',
@@ -389,7 +387,6 @@ export default function Home() {
   }, [allShops]);
 
   const handleAddToCart = (product) => {
-    if (isDemoItem(product)) { showDemoNotice(); return; }
     if (!requireCustomer('Please login to add items to your cart')) return;
     // Size, colour etc. are chosen on the product page.
     if (hasProductOptions(product)) { navigate(`/products/${product._id}`); return; }
@@ -412,7 +409,8 @@ export default function Home() {
         const trendingItems = (location && r.data?.area?.length > 0)
           ? r.data.area
           : (r.data?.platform || []);
-        setPopularProducts(trendingItems);
+        // Guarantee no demo/sample items are ever displayed
+        setPopularProducts((trendingItems || []).filter((p) => !p.isDemo && !String(p._id).startsWith('demo-')));
       })
       .catch(() => {
         setPopularProducts([]);
@@ -427,7 +425,7 @@ export default function Home() {
     const prefetched = !location && reloadKey === 0 ? takeEarlyHomeShops() : null;
     shopsApi.searchNearbyShops({ ...params, sortBy: 'rating', limit: 12 }, { prefetched })
       .then(async (r) => {
-        let shops = r.data?.shops || [];
+        let shops = (r.data?.shops || []).filter((s) => !s.isDemo && !String(s._id).startsWith('demo-'));
         // If location is provided and less than 5 shops are found within 25 km, expand search up to 200 km
         if (location && shops.length < 5) {
           try {
@@ -438,7 +436,7 @@ export default function Home() {
               sortBy: 'distance',
               limit: 12,
             });
-            const fallbackShops = fallbackRes.data?.shops || [];
+            const fallbackShops = (fallbackRes.data?.shops || []).filter((s) => !s.isDemo && !String(s._id).startsWith('demo-'));
             const existingIds = new Set(shops.map((s) => s._id));
             fallbackShops.forEach((s) => {
               if (!existingIds.has(s._id)) {
@@ -464,7 +462,7 @@ export default function Home() {
     setSvcsError(null);
     servicesApi.getAllServices({ limit: 40, isActive: true })
       .then((r) => {
-        let list = r.data?.services || [];
+        let list = (r.data?.services || []).filter((s) => !s.isDemo && !String(s._id).startsWith('demo-'));
         if (location) {
           const within25 = list.filter((service) => {
             const coords = service.location?.coordinates?.length === 2
@@ -681,7 +679,6 @@ export default function Home() {
                       </div>
                     )}
 
-                    <DemoBadge item={shop} />
                     {/* Rating Badge */}
                     {shop.rating > 0 && (
                       <span className={`absolute bottom-2 left-2.5 px-2 py-0.5 rounded-lg flex items-center gap-0.5 border text-[10px] font-black ${

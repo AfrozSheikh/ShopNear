@@ -1,5 +1,5 @@
 import axios from './axios';
-import { getDemoShops, getDemoShopById, isDemoId, mergeList, withFallback } from '../demo/demoData';
+import { getDemoShops, getDemoShopById, isDemoId, mergeList, withFallback, DEMO_ENABLED } from '../demo/demoData';
 
 export const shopsApi = {
   // Create shop
@@ -16,7 +16,7 @@ export const shopsApi = {
 
   // Get shop by ID
   getShopById: async (id) => {
-    if (isDemoId(id)) return { success: true, data: { shop: getDemoShopById(id) } };
+    if (DEMO_ENABLED && isDemoId(id)) return { success: true, data: { shop: getDemoShopById(id) } };
     const response = await axios.get(`/shops/${id}`);
     return response.data;
   },
@@ -44,6 +44,7 @@ export const shopsApi = {
       },
       { data: { shops: [] } }
     );
+    if (!DEMO_ENABLED) return res;
     return mergeList(res, 'shops', getDemoShops(params), params);
   },
 
