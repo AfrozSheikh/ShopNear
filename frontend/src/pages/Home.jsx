@@ -27,6 +27,7 @@ import { calculateDistance } from '../utils/helpers';
 import { BUSINESS_CATEGORIES, HOMEPAGE_CATEGORY_GROUPS } from '../utils/constants';
 import ProductCard from '../components/product/ProductCard';
 import ServiceCard from '../components/product/ServiceCard';
+import DemoBadge from '../components/demo/DemoBadge';
 import { Skeleton, CardRowSkeleton } from '../components/ui/Skeleton';
 import Seo from '../components/seo/Seo';
 import { STATIC_PAGES } from '../seo/config';
@@ -393,7 +394,7 @@ export default function Home() {
     addToCart(product, product.shop?._id || product.shop);
   };
 
-  // Everything below comes from the backend only — no sample/fallback data.
+  // Everything below can include labelled sample data when demo mode is enabled.
   // The shop search API requires coordinates, so without a user location we query
   // from a reference point with a radius covering the whole country (platform-wide
   // results; distances are not shown in that case).
@@ -409,8 +410,7 @@ export default function Home() {
         const trendingItems = (location && r.data?.area?.length > 0)
           ? r.data.area
           : (r.data?.platform || []);
-        // Guarantee no demo/sample items are ever displayed
-        setPopularProducts((trendingItems || []).filter((p) => !p.isDemo && !String(p._id).startsWith('demo-')));
+        setPopularProducts(trendingItems || []);
       })
       .catch(() => {
         setPopularProducts([]);
@@ -425,7 +425,7 @@ export default function Home() {
     const prefetched = !location && reloadKey === 0 ? takeEarlyHomeShops() : null;
     shopsApi.searchNearbyShops({ ...params, sortBy: 'rating', limit: 12 }, { prefetched })
       .then(async (r) => {
-        let shops = (r.data?.shops || []).filter((s) => !s.isDemo && !String(s._id).startsWith('demo-'));
+        let shops = r.data?.shops || [];
         // If location is provided and less than 5 shops are found within 25 km, expand search up to 200 km
         if (location && shops.length < 5) {
           try {
@@ -436,7 +436,7 @@ export default function Home() {
               sortBy: 'distance',
               limit: 12,
             });
-            const fallbackShops = (fallbackRes.data?.shops || []).filter((s) => !s.isDemo && !String(s._id).startsWith('demo-'));
+            const fallbackShops = fallbackRes.data?.shops || [];
             const existingIds = new Set(shops.map((s) => s._id));
             fallbackShops.forEach((s) => {
               if (!existingIds.has(s._id)) {
@@ -462,7 +462,7 @@ export default function Home() {
     setSvcsError(null);
     servicesApi.getAllServices({ limit: 40, isActive: true })
       .then((r) => {
-        let list = (r.data?.services || []).filter((s) => !s.isDemo && !String(s._id).startsWith('demo-'));
+        let list = r.data?.services || [];
         if (location) {
           const within25 = list.filter((service) => {
             const coords = service.location?.coordinates?.length === 2
@@ -678,6 +678,8 @@ export default function Home() {
                         <BuildingStorefrontIcon className="h-10 w-10" />
                       </div>
                     )}
+
+                    <DemoBadge item={shop} />
 
                     {/* Rating Badge */}
                     {shop.rating > 0 && (
