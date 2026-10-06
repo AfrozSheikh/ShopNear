@@ -43,6 +43,10 @@ import SmartImage from '../../components/ui/SmartImage';
 import { Spinner } from '../../components/ui/Loader';
 import { Skeleton } from '../../components/ui/Skeleton';
 
+// Keep only the address parts the map lookup actually found.
+const stripEmpty = (parts) =>
+  Object.fromEntries(Object.entries(parts).filter(([, value]) => Boolean(value)));
+
 const Checkout = () => {
   const navigate = useNavigate();
   const { cart, clearCart } = useCart();
@@ -200,18 +204,30 @@ const Checkout = () => {
     setUseNewAddress(false);
   };
 
-  // A pin from the map / GPS. For a new address, its street, area, city, state
-  // and pincode fill the form so the customer only adds the house details.
+  // A pin from the map / GPS. Its street, area, city, state and pincode fill the
+  // address form so the customer only adds the house details. A pin placed while
+  // a saved address is selected is a different address, so switch to a new one.
   const handlePinPicked = ({ lat, lng, address, details }) => {
     setPickedPin({ lat, lng, address });
-    if (!details || (!useNewAddress && savedAddresses.length > 0)) return;
-    setDeliveryAddress((current) => ({
-      street: details.street || current.street,
-      area: details.area || current.area,
-      city: details.city || current.city,
-      state: details.state || current.state,
-      pincode: details.pincode || current.pincode,
-    }));
+    if (!details) {
+      toast.error('Pin set, but we could not read its address — please type it in');
+      return;
+    }
+    const fromPin = {
+      street: details.street,
+      area: details.area,
+      city: details.city,
+      state: details.state,
+      pincode: details.pincode,
+    };
+    if (!useNewAddress && savedAddresses.length > 0) {
+      setSelectedAddressId(null);
+      setUseNewAddress(true);
+      setDeliveryAddress({ street: '', area: '', city: '', state: '', pincode: '', ...stripEmpty(fromPin) });
+    } else {
+      setDeliveryAddress((current) => ({ ...current, ...stripEmpty(fromPin) }));
+    }
+    toast.success('Address filled from the pin — add your house / flat number');
   };
 
   const handleUseNewAddress = () => {

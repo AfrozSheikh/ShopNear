@@ -33,6 +33,17 @@ const FollowPin = ({ position, zoom }) => {
   return null;
 };
 
+// Inside a just-opened popup the container may not have its final size when
+// Leaflet measures it, leaving grey tiles; measure again once it is on screen.
+const FixSize = () => {
+  const map = useMap();
+  useEffect(() => {
+    const timer = setTimeout(() => map.invalidateSize(), 150);
+    return () => clearTimeout(timer);
+  }, [map]);
+  return null;
+};
+
 const ClickToMove = ({ onMove }) => {
   useMapEvents({
     click: (e) => onMove({ lat: e.latlng.lat, lng: e.latlng.lng }),
@@ -91,6 +102,7 @@ const MapPinPicker = ({ position, onChange, height = 260 }) => {
             ref={markerRef}
           />
         )}
+        <FixSize />
         <FollowPin position={position} zoom={16} />
         <ClickToMove onMove={onChange} />
       </MapContainer>

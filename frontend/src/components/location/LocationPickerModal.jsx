@@ -1,4 +1,5 @@
 import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { MapPinIcon, ViewfinderCircleIcon } from '@heroicons/react/24/outline';
 import { useLocation, searchAddress, fetchAddressDetails } from '../../context/LocationContext';
 import { Spinner } from '../ui/Loader';
@@ -34,8 +35,14 @@ const LocationPickerModal = ({ open, onClose, onSelect, initialPlace, title = 'S
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
   const inputRef = useRef(null);
+  // Callers pass inline handlers; read the latest one without re-running the
+  // open/reset effect on every parent render.
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   // Start from the last manually entered place so it can be tweaked or re-set.
+  // Runs only when the picker opens: a parent re-render (e.g. the silent GPS
+  // refresh on first tap) must not throw away the pin the customer just placed.
   useEffect(() => {
     if (!open) return undefined;
     setQuery(startPlace?.address || '');
@@ -48,11 +55,11 @@ const LocationPickerModal = ({ open, onClose, onSelect, initialPlace, title = 'S
     setError(null);
     inputRef.current?.focus();
     inputRef.current?.select();
-    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    const onKey = (e) => { if (e.key === 'Escape') onCloseRef.current(); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, onClose]);
+  }, [open]);
 
   useEffect(() => () => clearTimeout(pinTimerRef.current), []);
 
@@ -149,6 +156,9 @@ const LocationPickerModal = ({ open, onClose, onSelect, initialPlace, title = 'S
   // Use the picked suggestion, otherwise geocode whatever was typed.
   const handleSet = async (e) => {
     e.preventDefault();
+    // React bubbles submit through the portal to the page's own form (checkout,
+    // create shop…); without this, "Set" would also submit that form.
+    e.stopPropagation();
     const trimmed = query.trim();
     if (!trimmed) {
       setError('Enter a location');
@@ -183,7 +193,9 @@ const LocationPickerModal = ({ open, onClose, onSelect, initialPlace, title = 'S
     onClose();
   };
 
-  return (
+  // Portalled to <body>: callers sit inside their own <form> (nested forms are
+  // invalid) and inside animated containers that would break `position: fixed`.
+  return createPortal(
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/50" onClick={onClose} aria-hidden="true" />
       <form
@@ -280,7 +292,8 @@ const LocationPickerModal = ({ open, onClose, onSelect, initialPlace, title = 'S
           </button>
         </div>
       </form>
-    </div>
+    </div>,
+    document.body
   );
 };
 

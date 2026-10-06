@@ -41,7 +41,7 @@ export const useLocation = () => {
 export const fetchAddressFromCoords = async (lat, lng) => {
   try {
     const response = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`
+      `https://nominatim.openstreetmap.org/reverse?format=json&accept-language=en&lat=${lat}&lon=${lng}`
     );
     const data = await response.json();
     return data.display_name || null;
@@ -56,7 +56,7 @@ export const fetchAddressFromCoords = async (lat, lng) => {
 export const fetchAddressDetails = async (lat, lng) => {
   try {
     const response = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?format=json&addressdetails=1&zoom=18&lat=${lat}&lon=${lng}`
+      `https://nominatim.openstreetmap.org/reverse?format=json&addressdetails=1&zoom=18&accept-language=en&lat=${lat}&lon=${lng}`
     );
     const data = await response.json();
     const a = data.address || {};
@@ -81,7 +81,7 @@ export const fetchAddressDetails = async (lat, lng) => {
 // Forward geocoding for the manual location search box.
 export const searchAddress = async (query, signal) => {
   const response = await fetch(
-    `https://nominatim.openstreetmap.org/search?format=json&addressdetails=0&limit=6&q=${encodeURIComponent(query)}`,
+    `https://nominatim.openstreetmap.org/search?format=json&addressdetails=0&limit=6&countrycodes=in&accept-language=en&q=${encodeURIComponent(query)}`,
     { signal }
   );
   const data = await response.json();
