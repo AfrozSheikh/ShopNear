@@ -22,6 +22,7 @@ import {
   getCatalogSpecifications,
   getInventoryDisplayPrice,
   getInventoryStockStatus,
+  isInternalSpecificationKey,
   specificationKey,
 } from '../../utils/catalogInventory';
 
@@ -105,18 +106,23 @@ const UpdateInventory = () => {
   const [showMore, setShowMore] = useState(false);
   const [errors, setErrors] = useState({});
 
-  const loadInventoryItem = async () => {
+  // After a save the item is re-read quietly; only the first load shows the
+  // skeleton, so the page doesn't flash and jump back to the top.
+  const loadInventoryItem = async ({ silent = false } = {}) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       const response = await shopInventoryV2Api.getInventoryItemById(shopId, itemId);
       const item = response.data.inventory;
       setInventory(item);
       setAdjustmentQuantity(String(item.stock?.stockQuantity || 0));
       setSpecifications(
-        (item.specifications || []).map((spec) => ({
-          label: spec.label || '',
-          value: spec.value || '',
-        }))
+        (item.specifications || [])
+          .filter((spec) => !isInternalSpecificationKey(spec.key || spec.label))
+          .map((spec) => ({
+            label: spec.label || '',
+            value: spec.value || '',
+            ...(spec.hidden ? { hidden: true } : {}),
+          }))
       );
       setOptionRows(optionsToRows(item.options));
       setTrackVariantStock(Boolean(item.trackVariantStock));
@@ -241,7 +247,7 @@ const UpdateInventory = () => {
       });
 
       toast.success('Stock updated');
-      await loadInventoryItem();
+      await loadInventoryItem({ silent: true });
       setAdjustmentReason('');
     } catch (error) {
       toast.error(parseError(error));
@@ -271,6 +277,7 @@ const UpdateInventory = () => {
             key: specificationKey(spec.label),
             label: spec.label.trim(),
             value: spec.value.trim(),
+            ...(spec.hidden ? { hidden: true } : {}),
           })),
         options: rowsToOptions(optionRows),
         trackVariantStock,
@@ -291,13 +298,13 @@ const UpdateInventory = () => {
           await shopInventoryV2Api.uploadInventoryImages(shopId, itemId, listingFiles);
         } catch (uploadError) {
           toast.error(`Changes saved, but the new photos failed to upload: ${parseError(uploadError)}`);
-          await loadInventoryItem();
+          await loadInventoryItem({ silent: true });
           return;
         }
       }
 
       toast.success('Product updated');
-      await loadInventoryItem();
+      await loadInventoryItem({ silent: true });
     } catch (error) {
       toast.error(parseError(error));
     } finally {

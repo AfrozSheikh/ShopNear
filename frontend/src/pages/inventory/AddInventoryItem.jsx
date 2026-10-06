@@ -1,19 +1,14 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import {
-  ChevronDownIcon,
-  ChevronLeftIcon,
-  ExclamationTriangleIcon,
-} from '@heroicons/react/24/outline';
+import { CheckIcon, ChevronLeftIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline';
 import { useQuery } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import CategorySelect from '../../components/catalog/CategorySelect';
-import SubcategorySelect from '../../components/catalog/SubcategorySelect';
-import ProductAutocomplete from '../../components/catalog/ProductAutocomplete';
-import ProductPreviewCard from '../../components/catalog/ProductPreviewCard';
+import CatalogProductPicker from '../../components/catalog/CatalogProductPicker';
 import PricingModeToggle from '../../components/inventory/PricingModeToggle';
 import SpecificationEditor from '../../components/inventory/SpecificationEditor';
-import { Field, FormSection } from '../../components/inventory/FormPrimitives';
+import { Field } from '../../components/inventory/FormPrimitives';
+import QuantityStepper from '../../components/inventory/QuantityStepper';
+import CollapsibleCard from '../../components/inventory/CollapsibleCard';
 import ProductOptionsEditor from '../../components/inventory/ProductOptionsEditor';
 import VariantStockTable, {
   tableToVariantStock,
@@ -82,7 +77,7 @@ const AddInventoryItem = () => {
   const [shop, setShop] = useState(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [showMore, setShowMore] = useState(false);
+  const productStepRef = useRef(null);
 
   const { data: categoriesData } = useQuery({
     queryKey: ['catalog-categories', shopId],
@@ -90,8 +85,6 @@ const AddInventoryItem = () => {
     enabled: Boolean(shopId),
   });
   const catalogEmpty = !!(categoriesData && (categoriesData.data?.categories || []).length === 0);
-  const [categoryId, setCategoryId] = useState('');
-  const [subcategoryId, setSubcategoryId] = useState('');
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [selectedVariantId, setSelectedVariantId] = useState('');
   const [form, setForm] = useState(defaultFormState);
@@ -125,40 +118,39 @@ const AddInventoryItem = () => {
     setErrors((prev) => ({ ...prev, [key]: '' }));
   };
 
-  const handleCategoryChange = (value) => {
-    setCategoryId(value);
-    setSubcategoryId('');
-    setSelectedProduct(null);
+  const handleProductSelect = async (product) => {
+    setSelectedProduct(product);
     setSelectedVariantId('');
     setSpecifications([]);
-    setErrors((prev) => ({
-      ...prev,
-      categoryId: '',
-      subcategoryId: '',
-      product: '',
-      productVariantId: '',
-    }));
+    setErrors((prev) => ({ ...prev, product: '', productVariantId: '' }));
+    window.requestAnimationFrame(() =>
+      productStepRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    );
+
+    // Search results are trimmed; the full record carries variants and specs.
+    try {
+      const response = await shopCatalogApi.getProductById(shopId, product._id);
+      const fullProduct = response.data?.product;
+      if (!fullProduct) return;
+      setSelectedProduct((prev) => (prev?._id === product._id ? fullProduct : prev));
+      if (fullProduct.variants?.length === 1) {
+        setSelectedVariantId(fullProduct.variants[0]._id);
+      }
+    } catch (error) {
+      // Keep the search-result copy; it has enough to save the listing.
+    }
   };
 
-  const handleSubcategoryChange = (value) => {
-    setSubcategoryId(value);
+  const handleProductClear = () => {
     setSelectedProduct(null);
     setSelectedVariantId('');
     setSpecifications([]);
-    setErrors((prev) => ({
-      ...prev,
-      subcategoryId: '',
-      product: '',
-      productVariantId: '',
-    }));
   };
 
   const validateForm = () => {
     const nextErrors = {};
 
-    if (!categoryId) nextErrors.categoryId = 'Category is required';
-    if (!subcategoryId) nextErrors.subcategoryId = 'Subcategory is required';
-    if (!selectedProduct) nextErrors.product = 'Please select a catalog product';
+    if (!selectedProduct) nextErrors.product = 'Please choose a product from the catalog';
     if (selectedProduct?.variants?.length > 0 && !selectedVariantId) {
       nextErrors.productVariantId = 'Please select a variant';
     }
@@ -244,6 +236,7 @@ const AddInventoryItem = () => {
           key: specificationKey(spec.label),
           label: spec.label.trim(),
           value: spec.value.trim(),
+          ...(spec.hidden ? { hidden: true } : {}),
         }));
 
       const payload = {
@@ -316,8 +309,22 @@ const AddInventoryItem = () => {
     0
   );
 
+  const hasDiscount = form.discountPrice !== '' && finalPrice < sellingPrice;
+  const filledSpecCount = specifications.filter((spec) => spec.label?.trim() && spec.value?.trim()).length;
+  const extrasCount = [
+    filledSpecCount > 0,
+    optionRows.length > 0,
+    listingDescription.trim() || listingFiles.length > 0,
+  ].filter(Boolean).length;
+  const countBadge = (count, verb = 'added') =>
+    count > 0 ? (
+      <span className="rounded-full bg-primary-50 px-2 py-0.5 text-[11px] font-semibold text-primary-700">
+        {count} {verb}
+      </span>
+    ) : null;
+
   return (
-    <div className="pb-28 lg:mx-auto lg:max-w-3xl lg:pb-0">
+    <div className={`lg:mx-auto lg:max-w-3xl lg:pb-0 ${selectedProduct ? 'pb-28' : 'pb-8'}`}>
       <div className="mb-5 flex items-center gap-2">
         <button
           type="button"
@@ -350,306 +357,323 @@ const AddInventoryItem = () => {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-7">
-        <FormSection title="Product">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Category" required error={errors.categoryId}>
-              <CategorySelect
-                shopId={shopId}
-                value={categoryId}
-                onChange={handleCategoryChange}
-              />
-            </Field>
-            <Field label="Subcategory" required error={errors.subcategoryId}>
-              <SubcategorySelect
-                shopId={shopId}
-                categoryId={categoryId}
-                value={subcategoryId}
-                onChange={handleSubcategoryChange}
-              />
-            </Field>
-          </div>
-
-          <Field label="Product" required error={errors.product}>
-            <ProductAutocomplete
-              shopId={shopId}
-              categoryId={categoryId}
-              subcategoryId={subcategoryId}
-              selectedProduct={selectedProduct}
-              onSelect={async (product) => {
-                try {
-                  const response = await shopCatalogApi.getProductById(shopId, product._id);
-                  setSelectedProduct(response.data?.product || product);
-                } catch (error) {
-                  setSelectedProduct(product);
-                }
-                setSelectedVariantId('');
-                setErrors((prev) => ({
-                  ...prev,
-                  product: '',
-                  productVariantId: '',
-                }));
-              }}
-              onClear={() => {
-                setSelectedProduct(null);
-                setSelectedVariantId('');
-              }}
-            />
-          </Field>
-
-          {selectedProduct && (
-            <ProductPreviewCard product={selectedProduct} variant={selectedVariant} />
-          )}
+      <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
+        <StepCard
+          ref={productStepRef}
+          number={1}
+          title="Choose the product"
+          subtitle={selectedProduct ? null : 'Search or tap a category to browse'}
+          done={Boolean(selectedProduct)}
+        >
+          <CatalogProductPicker
+            shopId={shopId}
+            selectedProduct={selectedProduct}
+            selectedVariant={selectedVariant}
+            onSelect={handleProductSelect}
+            onClear={handleProductClear}
+            error={errors.product}
+          />
 
           {selectedProduct?.variants?.length > 0 && (
-            <Field label="Variant" required error={errors.productVariantId}>
-              <select
-                value={selectedVariantId}
-                onChange={(event) => {
-                  setSelectedVariantId(event.target.value);
-                  setErrors((prev) => ({ ...prev, productVariantId: '' }));
-                }}
-                className={`input-field ${errors.productVariantId ? 'border-red-500' : ''}`}
-              >
-                <option value="">Select variant</option>
-                {selectedProduct.variants.map((variant) => (
-                  <option key={variant._id} value={variant._id}>
-                    {variant.variantName}
-                    {variant.pricing?.defaultPrice !== undefined
-                      ? ` - ${formatCurrency(variant.pricing.defaultPrice)}`
-                      : ''}
-                  </option>
-                ))}
-              </select>
+            <Field label="Which one?" required error={errors.productVariantId}>
+              <div className="flex flex-wrap gap-2">
+                {selectedProduct.variants.map((variant) => {
+                  const active = variant._id === selectedVariantId;
+                  return (
+                    <button
+                      key={variant._id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedVariantId(variant._id);
+                        setErrors((prev) => ({ ...prev, productVariantId: '' }));
+                      }}
+                      aria-pressed={active}
+                      className={`rounded-xl border-2 px-3.5 py-2 text-left text-sm transition-colors ${
+                        active
+                          ? 'border-primary-600 bg-primary-50 text-primary-800'
+                          : errors.productVariantId
+                            ? 'border-red-300 bg-white text-secondary-700'
+                            : 'border-secondary-200 bg-white text-secondary-700 hover:border-primary-300'
+                      }`}
+                    >
+                      <span className="block font-semibold">{variant.variantName}</span>
+                      {variant.pricing?.defaultPrice !== undefined && (
+                        <span className="block text-xs text-secondary-500">
+                          {formatCurrency(variant.pricing.defaultPrice)}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             </Field>
           )}
-        </FormSection>
+        </StepCard>
 
-        <FormSection title="Price">
-          <PricingModeToggle
-            product={
-              selectedVariant
-                ? {
-                    ...selectedProduct,
-                    pricing: selectedVariant.pricing || selectedProduct?.pricing,
-                  }
-                : selectedProduct
-            }
-            useDefaultPrice={form.useDefaultPrice}
-            customPrice={form.customPrice}
-            onUseDefaultPriceChange={(value) =>
-              setForm((prev) => ({
-                ...prev,
-                useDefaultPrice: value,
-                customPrice: value ? '' : prev.customPrice,
-              }))
-            }
-            onCustomPriceChange={(value) => updateForm('customPrice', value)}
-            discountPrice={form.discountPrice}
-            onDiscountPriceChange={(value) => updateForm('discountPrice', value)}
-            customPriceError={errors.customPrice}
-            discountPriceError={errors.discountPrice}
-          />
-        </FormSection>
-
-        <FormSection title="Stock">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field
-              label="Opening stock"
-              required
-              error={errors.stockQuantity}
-              hint={trackVariantStock ? 'Total of all combinations — set per combination below' : undefined}
-            >
-              <input
-                type="number"
-                inputMode="numeric"
-                min="0"
-                value={trackVariantStock ? combinationStockTotal : form.stockQuantity}
-                onChange={(event) => updateForm('stockQuantity', event.target.value)}
-                disabled={trackVariantStock}
-                className={`input-field ${errors.stockQuantity ? 'border-red-500' : ''}`}
-              />
-            </Field>
-            <Field label="Availability">
-              <select
-                value={form.availabilityStatus}
-                onChange={(event) =>
-                  updateForm('availabilityStatus', event.target.value)
+        {selectedProduct && (
+          <>
+            <StepCard number={2} title="Price & stock">
+              <PricingModeToggle
+                product={
+                  selectedVariant
+                    ? {
+                        ...selectedProduct,
+                        pricing: selectedVariant.pricing || selectedProduct?.pricing,
+                      }
+                    : selectedProduct
                 }
-                className="input-field"
-              >
-                <option value="available">Available</option>
-                <option value="unavailable">Unavailable</option>
-                <option value="discontinued">Discontinued</option>
-              </select>
-            </Field>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setShowMore((prev) => !prev)}
-            className="flex w-full items-center justify-between rounded-xl border border-secondary-200 px-4 py-3 text-sm font-semibold text-secondary-700 transition-colors hover:bg-secondary-50"
-          >
-            More options
-            <ChevronDownIcon
-              className={`h-4 w-4 transition-transform ${showMore ? 'rotate-180' : ''}`}
-            />
-          </button>
-
-          {showMore && (
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Low stock alert at" error={errors.minimumStockAlert}>
-                <input
-                  type="number"
-                  inputMode="numeric"
-                  min="0"
-                  value={form.minimumStockAlert}
-                  onChange={(event) =>
-                    updateForm('minimumStockAlert', event.target.value)
-                  }
-                  className={`input-field ${errors.minimumStockAlert ? 'border-red-500' : ''}`}
-                />
-              </Field>
-              <Field label="Reorder point" error={errors.reorderPoint}>
-                <input
-                  type="number"
-                  inputMode="numeric"
-                  min="0"
-                  value={form.reorderPoint}
-                  onChange={(event) => updateForm('reorderPoint', event.target.value)}
-                  className={`input-field ${errors.reorderPoint ? 'border-red-500' : ''}`}
-                />
-              </Field>
-              <Field label="Shelf or location">
-                <input
-                  type="text"
-                  value={form.locationInShop}
-                  onChange={(event) =>
-                    updateForm('locationInShop', event.target.value)
-                  }
-                  className="input-field"
-                  placeholder="Aisle 2 / Rack B"
-                />
-              </Field>
-              <Field label="Batch number">
-                <input
-                  type="text"
-                  value={form.batchNumber}
-                  onChange={(event) => updateForm('batchNumber', event.target.value)}
-                  className="input-field"
-                />
-              </Field>
-              <Field label="Expiry date">
-                <input
-                  type="date"
-                  value={form.expiryDate}
-                  onChange={(event) => updateForm('expiryDate', event.target.value)}
-                  className="input-field"
-                />
-              </Field>
-            </div>
-          )}
-        </FormSection>
-
-        <FormSection title="Specifications">
-          <SpecificationEditor
-            specifications={specifications}
-            onChange={(next) => {
-              setSpecifications(next);
-              setErrors((prev) => ({ ...prev, specifications: '' }));
-            }}
-            catalogSpecifications={catalogSpecifications}
-            disabled={!selectedProduct}
-          />
-          {errors.specifications && (
-            <p className="text-sm text-red-600">{errors.specifications}</p>
-          )}
-        </FormSection>
-
-        <FormSection title="Product attributes / variants (optional)">
-          <p className="text-xs text-secondary-500">
-            Add the choices a customer makes when buying this product — e.g. Size, Color, Storage or Flavour — with their values.
-            Leave empty if there is nothing to choose.
-          </p>
-          <ProductOptionsEditor
-            rows={optionRows}
-            onChange={(next) => {
-              setOptionRows(next);
-              if (!next.length) setTrackVariantStock(false);
-              setErrors((prev) => ({ ...prev, options: '' }));
-            }}
-            disabled={!selectedProduct}
-            lockRequired={trackVariantStock}
-          />
-          {optionRows.length > 0 && (
-            <label className="flex items-start gap-2.5 rounded-xl border border-secondary-200 p-3 text-sm">
-              <input
-                type="checkbox"
-                checked={trackVariantStock}
-                onChange={(event) => {
-                  setTrackVariantStock(event.target.checked);
-                  setErrors((prev) => ({ ...prev, options: '' }));
-                }}
-                disabled={!selectedProduct}
-                className="mt-0.5 h-4 w-4 rounded border-secondary-300 text-primary-600 focus:ring-primary-500"
+                useDefaultPrice={form.useDefaultPrice}
+                customPrice={form.customPrice}
+                onUseDefaultPriceChange={(value) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    useDefaultPrice: value,
+                    customPrice: value ? '' : prev.customPrice,
+                  }))
+                }
+                onCustomPriceChange={(value) => updateForm('customPrice', value)}
+                discountPrice={form.discountPrice}
+                onDiscountPriceChange={(value) => updateForm('discountPrice', value)}
+                customPriceError={errors.customPrice}
+                discountPriceError={errors.discountPrice}
               />
-              <span>
-                <span className="font-semibold text-secondary-800">Track stock &amp; price per combination</span>
-                <span className="block text-xs text-secondary-500">
-                  e.g. Black / L has its own stock and can cost more. Customers can only buy combinations that are in stock.
-                </span>
-              </span>
-            </label>
-          )}
-          {trackVariantStock && (
-            <VariantStockTable
-              optionRows={optionRows}
-              value={variantTable}
-              onChange={setVariantTable}
-              listingPrice={finalPrice || undefined}
-              disabled={!selectedProduct}
-            />
-          )}
-          {errors.options && <p className="text-sm text-red-600">{errors.options}</p>}
-        </FormSection>
 
-        <FormSection title="Your listing details (optional)">
-          <ListingDetailsEditor
-            description={listingDescription}
-            onDescriptionChange={setListingDescription}
-            catalogDescription={selectedProduct?.description || ''}
-            newFiles={listingFiles}
-            onNewFilesChange={setListingFiles}
-            disabled={!selectedProduct}
-            onError={(message) => toast.error(message)}
-          />
-        </FormSection>
+              <div className="grid gap-3 border-t border-secondary-100 pt-4 sm:grid-cols-2">
+                <Field
+                  label="How many do you have?"
+                  required
+                  error={errors.stockQuantity}
+                  hint={trackVariantStock ? 'Total of all combinations — set per combination below' : undefined}
+                >
+                  <QuantityStepper
+                    label="Stock quantity"
+                    value={trackVariantStock ? String(combinationStockTotal) : form.stockQuantity}
+                    onChange={(value) => updateForm('stockQuantity', value)}
+                    disabled={trackVariantStock}
+                    invalid={Boolean(errors.stockQuantity)}
+                  />
+                </Field>
+                <Field label="Show to customers?">
+                  <div role="radiogroup" aria-label="Availability" className="grid grid-cols-3 gap-1 rounded-xl bg-secondary-100 p-1">
+                    {AVAILABILITY_OPTIONS.map((option) => {
+                      const active = form.availabilityStatus === option.value;
+                      return (
+                        <button
+                          key={option.value}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          onClick={() => updateForm('availabilityStatus', option.value)}
+                          className={`rounded-lg px-1 py-2.5 text-xs font-semibold transition-colors sm:text-sm ${
+                            active ? `bg-white shadow-sm ${option.activeClass}` : 'text-secondary-600 hover:text-secondary-800'
+                          }`}
+                        >
+                          {option.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </Field>
+              </div>
+            </StepCard>
 
-        <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-secondary-200 bg-white/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:static lg:rounded-2xl lg:border lg:px-5 lg:pb-3 lg:backdrop-blur-none">
-          <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-medium text-secondary-500">Customer pays</p>
-            <p className="truncate text-lg font-bold text-primary-700">
-              {formatCurrency(finalPrice || 0)}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => navigate(`/dashboard/shop/${shopId}/inventory`)}
-            className="hidden rounded-xl border border-secondary-200 px-5 py-3 text-sm font-semibold text-secondary-700 transition-colors hover:bg-secondary-50 sm:block"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            disabled={submitting}
-            className="rounded-xl bg-primary-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-700 disabled:bg-primary-300"
-          >
-            {submitting ? 'Saving...' : 'Save product'}
-          </button>
-        </div>
+            <section className="space-y-3">
+              <div className="flex items-baseline justify-between gap-3 px-1">
+                <h2 className="text-sm font-bold text-secondary-900">
+                  More details <span className="font-normal text-secondary-500">(optional)</span>
+                </h2>
+                {extrasCount === 0 && (
+                  <p className="text-xs text-secondary-500">You can skip these and save</p>
+                )}
+              </div>
+
+              <CollapsibleCard
+                title="Photos & description"
+                description="Add your own photos or notes for customers"
+                badge={countBadge((listingFiles.length > 0 ? 1 : 0) + (listingDescription.trim() ? 1 : 0))}
+              >
+                <ListingDetailsEditor
+                  description={listingDescription}
+                  onDescriptionChange={setListingDescription}
+                  catalogDescription={selectedProduct?.description || ''}
+                  newFiles={listingFiles}
+                  onNewFilesChange={setListingFiles}
+                  onError={(message) => toast.error(message)}
+                />
+              </CollapsibleCard>
+
+              <CollapsibleCard
+                title="Size, colour & other choices"
+                description="Let customers pick e.g. Size or Colour"
+                badge={countBadge(optionRows.length)}
+                forceOpen={Boolean(errors.options)}
+              >
+                <ProductOptionsEditor
+                  rows={optionRows}
+                  onChange={(next) => {
+                    setOptionRows(next);
+                    if (!next.length) setTrackVariantStock(false);
+                    setErrors((prev) => ({ ...prev, options: '' }));
+                  }}
+                  lockRequired={trackVariantStock}
+                />
+                {optionRows.length > 0 && (
+                  <label className="flex items-start gap-2.5 rounded-xl border border-secondary-200 p-3 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={trackVariantStock}
+                      onChange={(event) => {
+                        setTrackVariantStock(event.target.checked);
+                        setErrors((prev) => ({ ...prev, options: '' }));
+                      }}
+                      className="mt-0.5 h-4 w-4 rounded border-secondary-300 text-primary-600 focus:ring-primary-500"
+                    />
+                    <span>
+                      <span className="font-semibold text-secondary-800">Track stock &amp; price per combination</span>
+                      <span className="block text-xs text-secondary-500">
+                        e.g. Black / L has its own stock and can cost more. Customers can only buy combinations that are in stock.
+                      </span>
+                    </span>
+                  </label>
+                )}
+                {trackVariantStock && (
+                  <VariantStockTable
+                    optionRows={optionRows}
+                    value={variantTable}
+                    onChange={setVariantTable}
+                    listingPrice={finalPrice || undefined}
+                  />
+                )}
+                {errors.options && <p className="text-sm text-red-600">{errors.options}</p>}
+              </CollapsibleCard>
+
+              <CollapsibleCard
+                title="Specifications"
+                description="Check what customers see — edit, hide or add details"
+                badge={countBadge(filledSpecCount, 'changed')}
+                forceOpen={Boolean(errors.specifications)}
+              >
+                <SpecificationEditor
+                  specifications={specifications}
+                  onChange={(next) => {
+                    setSpecifications(next);
+                    setErrors((prev) => ({ ...prev, specifications: '' }));
+                  }}
+                  catalogSpecifications={catalogSpecifications}
+                />
+                {errors.specifications && (
+                  <p className="text-sm text-red-600">{errors.specifications}</p>
+                )}
+              </CollapsibleCard>
+
+              <CollapsibleCard
+                title="Stock alerts & storage"
+                description="Low-stock warning, shelf, batch and expiry"
+                forceOpen={Boolean(errors.minimumStockAlert || errors.reorderPoint)}
+              >
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Field label="Warn me when stock falls to" error={errors.minimumStockAlert}>
+                    <QuantityStepper
+                      label="Low stock alert"
+                      value={form.minimumStockAlert}
+                      onChange={(value) => updateForm('minimumStockAlert', value)}
+                      invalid={Boolean(errors.minimumStockAlert)}
+                    />
+                  </Field>
+                  <Field label="Reorder point" error={errors.reorderPoint}>
+                    <QuantityStepper
+                      label="Reorder point"
+                      value={form.reorderPoint}
+                      onChange={(value) => updateForm('reorderPoint', value)}
+                      invalid={Boolean(errors.reorderPoint)}
+                    />
+                  </Field>
+                  <Field label="Shelf or location">
+                    <input
+                      type="text"
+                      value={form.locationInShop}
+                      onChange={(event) => updateForm('locationInShop', event.target.value)}
+                      className="input-field"
+                      placeholder="Aisle 2 / Rack B"
+                    />
+                  </Field>
+                  <Field label="Batch number">
+                    <input
+                      type="text"
+                      value={form.batchNumber}
+                      onChange={(event) => updateForm('batchNumber', event.target.value)}
+                      className="input-field"
+                    />
+                  </Field>
+                  <Field label="Expiry date">
+                    <input
+                      type="date"
+                      value={form.expiryDate}
+                      onChange={(event) => updateForm('expiryDate', event.target.value)}
+                      className="input-field"
+                    />
+                  </Field>
+                </div>
+              </CollapsibleCard>
+            </section>
+
+            <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-secondary-200 bg-white/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(15,23,42,0.06)] backdrop-blur lg:static lg:rounded-2xl lg:border lg:px-5 lg:pb-3 lg:shadow-none lg:backdrop-blur-none">
+              <div className="min-w-0 flex-1">
+                <p className="text-[11px] font-medium text-secondary-500">Customer pays</p>
+                <p className="flex items-baseline gap-2 truncate">
+                  <span className="text-lg font-bold text-primary-700">{formatCurrency(finalPrice || 0)}</span>
+                  {hasDiscount && (
+                    <span className="text-xs text-secondary-400 line-through">{formatCurrency(sellingPrice)}</span>
+                  )}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigate(`/dashboard/shop/${shopId}/inventory`)}
+                className="hidden rounded-xl border border-secondary-200 px-5 py-3 text-sm font-semibold text-secondary-700 transition-colors hover:bg-secondary-50 sm:block"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="min-w-[9rem] rounded-xl bg-primary-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-700 disabled:bg-primary-300"
+              >
+                {submitting ? 'Saving...' : 'Add to shop'}
+              </button>
+            </div>
+          </>
+        )}
       </form>
     </div>
   );
 };
+
+const AVAILABILITY_OPTIONS = [
+  { value: 'available', label: 'Available', activeClass: 'text-emerald-700' },
+  { value: 'unavailable', label: 'Unavailable',activeClass: 'text-amber-700' },
+  { value: 'discontinued', label: 'Discontinued', activeClass: 'text-secondary-800' },
+];
+
+/** A numbered step of the form, ticked off once it is complete. */
+const StepCard = React.forwardRef(({ number, title, subtitle = null, done = false, children }, ref) => (
+  <section ref={ref} className="scroll-mt-24 space-y-4 rounded-2xl border border-secondary-200 bg-white p-4 sm:p-5">
+    <div className="flex items-center gap-3">
+      <span
+        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+          done ? 'bg-emerald-500 text-white' : 'bg-primary-600 text-white'
+        }`}
+      >
+        {done ? <CheckIcon className="h-4 w-4" /> : number}
+      </span>
+      <div className="min-w-0">
+        <h2 className="text-base font-bold text-secondary-900">{title}</h2>
+        {subtitle && <p className="text-xs text-secondary-500">{subtitle}</p>}
+      </div>
+    </div>
+    {children}
+  </section>
+));
+StepCard.displayName = 'StepCard';
 
 export default AddInventoryItem;

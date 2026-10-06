@@ -18,6 +18,12 @@ import Home from './pages/Home';
 
 // Auth Pages
 
+// The old "My Listings" page was folded into Inventory.
+const ShopListingsRedirect = () => {
+  const { shopId } = useParams();
+  return <Navigate to={`/dashboard/shop/${shopId}/inventory`} replace />;
+};
+
 // /order-confirmation/:id was replaced by the order tracking page.
 const OrderConfirmationRedirect = () => {
   const { id } = useParams();
@@ -52,7 +58,6 @@ const Notifications = lazy(() => import('./pages/Notifications'));
 const MyShopDetails = lazy(() => import('./pages/shop/MyShopDetails'));
 
 // Product Pages
-const ProductList = lazy(() => import('./pages/product/ProductList'));
 const ProductDetails = lazy(() => import('./pages/product/ProductDetails'));
 const CreateProduct = lazy(() => import('./pages/product/CreateProduct'));
 const EditProduct = lazy(() => import('./pages/product/EditProduct'));
@@ -195,11 +200,7 @@ function App() {
               <EditShop />
             </ProtectedRoute>
           } />
-          <Route path="shop/:shopId/products" element={
-            <ProtectedRoute requiredRole="shop_owner">
-              <ProductList />
-            </ProtectedRoute>
-          } />
+          <Route path="shop/:shopId/products" element={<ShopListingsRedirect />} />
           <Route path="shop/:shopId/create-product" element={
             <ProtectedRoute requiredRole="shop_owner">
               <CreateProduct />

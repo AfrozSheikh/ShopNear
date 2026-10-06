@@ -2,11 +2,11 @@ import React, { useEffect, useState, Suspense } from 'react';
 import { Link, useLocation, useNavigate, Outlet } from 'react-router-dom';
 import RouteFallback from './RouteFallback';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useQuery } from '@tanstack/react-query';
 import {
   BuildingStorefrontIcon,
   ClipboardDocumentListIcon,
   CreditCardIcon,
-  CubeTransparentIcon,
   ArrowRightOnRectangleIcon,
   Bars3Icon,
   XMarkIcon,
@@ -18,10 +18,23 @@ import {
   BanknotesIcon,
 } from '@heroicons/react/24/outline';
 import { useAuth } from '../../context/AuthContext';
+import { shopsApi } from '../../api/shops';
 import { useShopPendingSummary } from '../../hooks/useShopPendingSummary';
 import { useOwnerPendingBookings } from '../../hooks/useOwnerPendingBookings';
 import ThemeToggleButton from './ThemeToggleButton';
 import NotificationBell from '../notifications/NotificationBell';
+
+const LAST_SHOP_KEY = 'buyntra:lastShopId';
+// Every active item uses the same accent, so the sidebar reads as one system.
+const ACTIVE_GRADIENT = 'from-primary-500 to-primary-700';
+
+const readLastShopId = () => {
+  try {
+    return window.localStorage.getItem(LAST_SHOP_KEY);
+  } catch {
+    return null;
+  }
+};
 
 const ShopLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -35,7 +48,31 @@ const ShopLayout = () => {
   };
 
   const shopMatch = location.pathname.match(/\/dashboard\/shop\/([^/]+)/);
-  const shopId = shopMatch ? shopMatch[1] : null;
+  const urlShopId = shopMatch ? shopMatch[1] : null;
+
+  const { data: myShops = [] } = useQuery({
+    queryKey: ['my-shops-nav'],
+    queryFn: async () => (await shopsApi.getMyShops({ limit: 100 })).data?.shops || [],
+    staleTime: 5 * 60 * 1000,
+  });
+
+  // The shop section stays in the sidebar on every page (My Shops, Bookings...),
+  // pointing at the shop in the URL, else the one opened last, else the first.
+  useEffect(() => {
+    if (!urlShopId) return;
+    try {
+      window.localStorage.setItem(LAST_SHOP_KEY, urlShopId);
+    } catch {
+      // Storage blocked; the sidebar falls back to the first shop.
+    }
+  }, [urlShopId]);
+  const lastShopId = readLastShopId();
+  const shopId =
+    urlShopId ||
+    myShops.find((shop) => shop._id === lastShopId)?._id ||
+    myShops[0]?._id ||
+    null;
+  const currentShop = myShops.find((shop) => shop._id === shopId);
 
   const { summary } = useShopPendingSummary(shopId);
   const { pending: pendingBookings } = useOwnerPendingBookings();
@@ -52,14 +89,13 @@ const ShopLayout = () => {
 
   // Per-shop nav: always retail (inventory, orders, credit)
   const shopNavItems = shopId ? [
-    { href: `/dashboard/shop/${shopId}/inventory`, icon: ClipboardDocumentListIcon, label: 'Inventory', color: 'from-amber-500 to-orange-500' },
-    { href: `/dashboard/shop/${shopId}/products`, icon: CubeTransparentIcon, label: 'My Listings', color: 'from-sky-500 to-blue-500' },
-    { href: `/dashboard/shop/${shopId}/orders`, icon: ShoppingBagIcon, label: 'Orders', color: 'from-emerald-500 to-teal-500', badgeCount: summary.newOrders, badgeTone: 'new' },
-    { href: `/dashboard/shop/${shopId}/credit-accounts`, icon: CreditCardIcon, label: 'Customer Credit', color: 'from-primary-500 to-primary-700', badgeCount: summary.customerCredit },
-    { href: `/dashboard/shop/${shopId}/account`, icon: BanknotesIcon, label: 'Account', color: 'from-green-500 to-emerald-600' },
+    { href: `/dashboard/shop/${shopId}/inventory`, icon: ClipboardDocumentListIcon, label: 'Inventory' },
+    { href: `/dashboard/shop/${shopId}/orders`, icon: ShoppingBagIcon, label: 'Orders', badgeCount: summary.newOrders, pulse: true },
+    { href: `/dashboard/shop/${shopId}/credit-accounts`, icon: CreditCardIcon, label: 'Customer Credit', badgeCount: summary.customerCredit },
+    { href: `/dashboard/shop/${shopId}/account`, icon: BanknotesIcon, label: 'Account' },
   ] : [];
 
-  const NavLink = ({ href, icon: Icon, label, color, badgeCount, badgeTone, onClick }) => {
+  const NavLink = ({ href, icon: Icon, label, badgeCount, pulse = false, onClick }) => {
     const inventorySectionPrefixes = shopId ? [
       `/dashboard/shop/${shopId}/inventory`,
       `/dashboard/shop/${shopId}/create-product`,
@@ -85,29 +121,27 @@ const ShopLayout = () => {
         {active && (
           <motion.div
             layoutId="shop-active-indicator"
-            className={`absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 rounded-r-full bg-gradient-to-b ${color}`}
+            className={`absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 rounded-r-full bg-gradient-to-b ${ACTIVE_GRADIENT}`}
             transition={{ type: 'spring', stiffness: 380, damping: 30 }}
           />
         )}
         <div className={`p-1.5 rounded-lg transition-all duration-200 ${
           active
-            ? `bg-gradient-to-br ${color} shadow-lg`
+            ? `bg-gradient-to-br ${ACTIVE_GRADIENT} shadow-lg`
             : 'bg-white/5 group-hover:bg-white/10'
         }`}>
           <Icon className="text-white" style={{ width: '18px', height: '18px' }} />
         </div>
         <span className="text-sm flex-1">{label}</span>
         {badgeCount > 0 && (
-          // 'new' = WhatsApp-style green unread count with a live pulse.
+          // One badge style everywhere; new orders also pulse to draw the eye.
           <span className="relative inline-flex">
-            {badgeTone === 'new' && (
-              <span className="absolute inset-0 rounded-full bg-emerald-400 opacity-75 animate-ping" aria-hidden="true" />
+            {pulse && (
+              <span className="absolute inset-0 rounded-full bg-rose-400 opacity-75 animate-ping" aria-hidden="true" />
             )}
             <span
-              className={`relative inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-[11px] font-bold text-white shadow-sm ${
-                badgeTone === 'new' ? 'bg-emerald-500' : 'bg-rose-500'
-              }`}
-              aria-label={badgeTone === 'new' ? `${badgeCount} new` : undefined}
+              className="relative inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-rose-500 px-1.5 text-[11px] font-bold text-white shadow-sm"
+              aria-label={`${badgeCount} pending`}
             >
               {badgeCount > 99 ? '99+' : badgeCount}
             </span>
@@ -149,14 +183,12 @@ const ShopLayout = () => {
               href="/dashboard/my-shops"
               icon={BuildingStorefrontIcon}
               label="My Shops"
-              color="from-primary-500 to-primary-700"
               onClick={() => setSidebarOpen(false)}
             />
             <NavLink
               href="/dashboard/my-services"
               icon={WrenchScrewdriverIcon}
               label="My Services"
-              color="from-primary-400 to-primary-600"
               badgeCount={summary.services}
               onClick={() => setSidebarOpen(false)}
             />
@@ -164,7 +196,6 @@ const ShopLayout = () => {
               href="/dashboard/my-appointments"
               icon={CalendarDaysIcon}
               label="Bookings"
-              color="from-rose-500 to-red-500"
               badgeCount={pendingBookings}
               onClick={() => setSidebarOpen(false)}
             />
@@ -174,9 +205,20 @@ const ShopLayout = () => {
         {/* Shop-specific navigation */}
         {shopNavItems.length > 0 && (
           <div>
-            <h3 className="px-4 text-[10px] font-bold text-secondary-500 uppercase tracking-widest mb-2">
-              Retail Management
-            </h3>
+            <div className="mb-2 flex items-center justify-between gap-2 px-4">
+              <h3 className="min-w-0 truncate text-[10px] font-bold uppercase tracking-widest text-secondary-500">
+                {currentShop?.name || 'Your shop'}
+              </h3>
+              {myShops.length > 1 && (
+                <Link
+                  to="/dashboard/my-shops"
+                  onClick={() => setSidebarOpen(false)}
+                  className="shrink-0 text-[10px] font-bold uppercase tracking-widest text-primary-400 hover:text-primary-300"
+                >
+                  Switch
+                </Link>
+              )}
+            </div>
             <div className="space-y-1">
               {shopNavItems.map((item) => (
                 <NavLink
@@ -259,7 +301,7 @@ const ShopLayout = () => {
             >
               <Bars3Icon className="h-6 w-6" />
               {newOrders > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-500 px-1 text-[10px] font-bold text-white ring-2 ring-white">
+                <span className="absolute -top-0.5 -right-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white ring-2 ring-white">
                   {newOrders > 99 ? '99+' : newOrders}
                 </span>
               )}

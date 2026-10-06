@@ -13,6 +13,7 @@ import { INVENTORY_AVAILABILITY_STATUSES } from '../../config/catalogConstants.j
 import logger from '../../utils/logger.js';
 import {
   humanizeSpecificationKey,
+  isInternalSpecificationKey,
   specificationKey,
 } from '../../utils/catalog.js';
 
@@ -142,7 +143,9 @@ const buildPriceFields = (inventory, masterProduct, productVariant = null) => {
 
 // Catalog attributes (master, then variant) form the baseline spec sheet; the
 // shop's own specification rows override any entry whose label normalizes to
-// the same key and append the rest. `catalogAttributes` stays a flat map so the
+// the same key and append the rest. A row marked `hidden` drops that entry
+// entirely, so the customer never sees it, and importer bookkeeping
+// ("Source Page" etc.) is never projected at all. `catalogAttributes` stays a flat map so the
 // public attribute filters keep working, while `specifications` carries the
 // ordered, display-ready list the storefront renders.
 export const buildSpecificationState = ({ inventory, masterProduct, productVariant }) => {
@@ -155,7 +158,7 @@ export const buildSpecificationState = ({ inventory, masterProduct, productVaria
   const catalogAttributes = {};
 
   Object.entries(baseAttributes).forEach(([key, value]) => {
-    if (value === undefined || value === null || value === '') {
+    if (value === undefined || value === null || value === '' || isInternalSpecificationKey(key)) {
       return;
     }
 
@@ -172,7 +175,18 @@ export const buildSpecificationState = ({ inventory, masterProduct, productVaria
     const normalizedKey = spec?.key || specificationKey(spec?.label);
     const value = spec?.value;
 
-    if (!normalizedKey || !spec?.label || value === undefined || value === null || value === '') {
+    if (!normalizedKey || !spec?.label || isInternalSpecificationKey(normalizedKey)) {
+      return;
+    }
+
+    if (spec.hidden) {
+      const hiddenKey = specifications.get(normalizedKey)?.key || normalizedKey;
+      specifications.delete(normalizedKey);
+      delete catalogAttributes[hiddenKey];
+      return;
+    }
+
+    if (value === undefined || value === null || value === '') {
       return;
     }
 

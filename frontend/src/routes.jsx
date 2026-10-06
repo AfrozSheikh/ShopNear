@@ -25,7 +25,6 @@ import EditShop from './pages/shop/EditShop';
 import MyShops from './pages/shop/MyShops';
 import MyShopDetails from './pages/shop/MyShopDetails';
 
-import ProductList from './pages/product/ProductList';
 import ProductDetails from './pages/product/ProductDetails';
 import CreateProduct from './pages/product/CreateProduct';
 import EditProduct from './pages/product/EditProduct';
@@ -104,7 +103,6 @@ export const shopOwnerRoutes = [
   { path: '/dashboard/my-shops', component: MyShops, name: 'My Shops' },
   { path: '/dashboard/create-shop', component: CreateShop, name: 'Create Shop' },
   { path: '/dashboard/edit-shop/:id', component: EditShop, name: 'Edit Shop' },
-  { path: '/dashboard/shop/:shopId/products', component: ProductList, name: 'Shop Products' },
   { path: '/dashboard/shop/:shopId/create-product', component: CreateProduct, name: 'Create Product' },
   { path: '/dashboard/shop/:shopId/add-inventory', component: CreateProduct, name: 'Add Inventory' },
   { path: '/dashboard/shop/:shopId/edit-product/:productId', component: EditProduct, name: 'Edit Product' },
