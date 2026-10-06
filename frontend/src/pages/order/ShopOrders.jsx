@@ -23,6 +23,7 @@ import { getOrderStatusLabel, getPaymentMethodLabel, getPaymentStatusLabel } fro
 import { useLiveOrderEvents } from '../../hooks/useLiveOrderEvents';
 import DeliveryDestination from '../../components/order/DeliveryDestination';
 import DeliveryEstimateEditor from '../../components/order/DeliveryEstimateEditor';
+import ShareDeliveryButton from '../../components/order/ShareDeliveryButton';
 import ItemVariants from '../../components/order/ItemVariants';
 import { resolveImageUrl } from '../../utils/imageUrl';
 import SmartImage from '../../components/ui/SmartImage';
@@ -545,6 +546,9 @@ const ShopOrders = () => {
                         {nextAction.label}
                       </button>
                     )}
+
+                    {/* The list does not populate the shop, so name it for the message. */}
+                    <ShareDeliveryButton order={{ ...order, shop: { name: shopName } }} />
 
                     {order.amountDue > 0 && ![ORDER_STATUS.CANCELLED, ORDER_STATUS.REJECTED].includes(order.status) && (
                       <button

@@ -24,6 +24,7 @@ import DeliveryEstimateEditor from '../../components/order/DeliveryEstimateEdito
 import ItemVariants from '../../components/order/ItemVariants';
 import OrderStatusTracker from '../../components/order/OrderStatusTracker';
 import OrderLiveStatus from '../../components/order/OrderLiveStatus';
+import ShareDeliveryButton from '../../components/order/ShareDeliveryButton';
 import { hasOpenDelivery } from '../../utils/orderProgress';
 import { useCustomerOrderUpdates } from '../../hooks/useCustomerOrderUpdates';
 import { getOrderItemImage, variantsToSelection } from '../../utils/productOptions';
@@ -455,6 +456,7 @@ const OrderDetails = () => {
           </div>
 
           <div className="flex flex-wrap gap-3 px-6 py-5">
+            {!isCustomer && <ShareDeliveryButton order={order} />}
             {canCancel && (
               <button
                 type="button"
@@ -880,6 +882,7 @@ const MobileOrderTracking = ({
 
       {/* Actions */}
       <div className="mx-4 mt-4 space-y-2">
+        {!isCustomer && <ShareDeliveryButton order={order} block />}
         {isDelivered && isCustomer && (
           <button
             onClick={handleReorder}
