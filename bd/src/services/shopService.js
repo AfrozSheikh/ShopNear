@@ -9,7 +9,9 @@ import {
   SHOP_STATUS,
   USER_ROLES,
   MAX_DISTANCE_KM,
+  MAX_PAGE_SIZE,
 } from '../config/constants.js';
+import { escapeRegex } from '../utils/catalog.js';
 import AuditLog from '../models/AuditLog.js';
 import mongoose from 'mongoose';
 import productProjectionService from './projections/productProjectionService.js';
@@ -405,23 +407,23 @@ class ShopService {
 
   // Search nearby shops
   async searchNearbyShops(lat, lng, radius = 10, filter = {}) {
-    const { category, search, page = 1, limit = 20 } = filter;
+    const { category, search, sortBy } = filter;
+    const page = Math.max(parseInt(filter.page, 10) || 1, 1);
+    const limit = Math.min(Math.max(parseInt(filter.limit, 10) || 20, 1), MAX_PAGE_SIZE);
     const skip = (page - 1) * limit;
     const parsedRadius = parseFloat(radius) || 10;
-    // Allow > 1000 km only for nationwide cold-start when user coordinates are not detected
-    const effectiveRadius = parsedRadius > 1000 ? parsedRadius : Math.min(parsedRadius, MAX_DISTANCE_KM);
+    // > 1000 km is the nationwide cold-start used when the visitor has no location;
+    // the reference point is then arbitrary, so no distance is reported.
+    const isNationwide = parsedRadius > 1000;
+    const effectiveRadius = isNationwide ? parsedRadius : Math.min(parsedRadius, MAX_DISTANCE_KM);
 
-    // Build query
-    const query = {
-      location: {
-        $near: {
-          $geometry: {
-            type: 'Point',
-            coordinates: [lng, lat],
-          },
-          $maxDistance: effectiveRadius * 1000, // Convert to meters
-        },
+    const within = {
+      $geoWithin: {
+        $centerSphere: [[lng, lat], effectiveRadius / 6371],
       },
+    };
+
+    const query = {
       status: SHOP_STATUS.APPROVED,
       isActive: true,
     };
@@ -430,37 +432,46 @@ class ShopService {
       query.businessCategory = category;
     }
 
+    // $text cannot be combined with $near, so match the name instead.
     if (search) {
-      query.$text = { $search: search };
+      query.name = new RegExp(escapeRegex(String(search).trim()), 'i');
     }
 
-    const [shops, total] = await Promise.all([
-      Shop.find(query)
-        .select('name address location businessCategory rating totalRatings images isDeliveryAvailable deliveryRadius status')
-        .skip(skip)
-        .limit(parseInt(limit))
-        .lean(),
-      Shop.countDocuments({
+    // $near always orders by distance; any other order needs $geoWithin + sort.
+    const byRating = sortBy === 'rating';
+    const finder = byRating
+      ? Shop.find({ ...query, location: within }).sort({ rating: -1, totalRatings: -1, _id: 1 })
+      : Shop.find({
         ...query,
         location: {
-          $geoWithin: {
-            $centerSphere: [[lng, lat], effectiveRadius / 6371],
+          $near: {
+            $geometry: { type: 'Point', coordinates: [lng, lat] },
+            $maxDistance: effectiveRadius * 1000, // Convert to meters
           },
         },
-      }),
+      });
+
+    const [shops, total] = await Promise.all([
+      finder
+        .select('name address location businessCategory rating totalRatings images isDeliveryAvailable deliveryRadius status businessHours')
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      Shop.countDocuments({ ...query, location: within }),
     ]);
 
-    // Calculate distance for each shop
-    shops.forEach(shop => {
-      const [shopLng, shopLat] = shop.location.coordinates;
-      shop.distance = this.calculateDistance(lat, lng, shopLat, shopLng);
-    });
+    if (!isNationwide) {
+      shops.forEach(shop => {
+        const [shopLng, shopLat] = shop.location.coordinates;
+        shop.distance = this.calculateDistance(lat, lng, shopLat, shopLng);
+      });
+    }
 
     return {
       shops,
       pagination: {
-        page: parseInt(page),
-        limit: parseInt(limit),
+        page,
+        limit,
         total,
         pages: Math.ceil(total / limit),
       },
@@ -537,10 +548,14 @@ class ShopService {
     const CreditAccount = (await import('../models/CreditAccount.js')).default;
     const Service = (await import('../models/Service.js')).default;
 
-    const [pendingOrders, pendingAppointments, pendingCreditAccounts, pendingServices] =
+    // Checkouts still waiting on Razorpay are not orders the shop can act on yet.
+    const placed = { checkoutStage: { $ne: 'awaiting_payment' } };
+
+    const [pendingOrders, newOrders, pendingAppointments, pendingCreditAccounts, pendingServices] =
       await Promise.all([
         Order.countDocuments({
           shop: shopId,
+          ...placed,
           status: {
             $in: [
               ORDER_STATUS.REQUESTED,
@@ -551,6 +566,8 @@ class ShopService {
             ],
           },
         }),
+        // Not yet accepted or rejected: what the owner still has to look at.
+        Order.countDocuments({ shop: shopId, ...placed, status: ORDER_STATUS.REQUESTED }),
         Appointment.countDocuments({
           shop: shopId,
           status: {
@@ -569,6 +586,7 @@ class ShopService {
 
     return {
       orders: pendingOrders,
+      newOrders,
       appointments: pendingAppointments,
       customerCredit: pendingCreditAccounts,
       services: pendingServices,

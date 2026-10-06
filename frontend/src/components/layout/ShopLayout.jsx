@@ -1,4 +1,4 @@
-import React, { useState, Suspense } from 'react';
+import React, { useEffect, useState, Suspense } from 'react';
 import { Link, useLocation, useNavigate, Outlet } from 'react-router-dom';
 import RouteFallback from './RouteFallback';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -39,17 +39,27 @@ const ShopLayout = () => {
 
   const { summary } = useShopPendingSummary(shopId);
   const { pending: pendingBookings } = useOwnerPendingBookings();
+  const newOrders = shopId ? summary.newOrders : 0;
+
+  // Like a chat app: "(2) Buyntra" in the tab while orders wait to be seen.
+  useEffect(() => {
+    const base = document.title.replace(/^\(\d+\+?\)\s*/, '');
+    document.title = newOrders > 0 ? `(${newOrders > 99 ? '99+' : newOrders}) ${base}` : base;
+    return () => {
+      document.title = document.title.replace(/^\(\d+\+?\)\s*/, '');
+    };
+  }, [newOrders, location.pathname]);
 
   // Per-shop nav: always retail (inventory, orders, credit)
   const shopNavItems = shopId ? [
     { href: `/dashboard/shop/${shopId}/inventory`, icon: ClipboardDocumentListIcon, label: 'Inventory', color: 'from-amber-500 to-orange-500' },
     { href: `/dashboard/shop/${shopId}/products`, icon: CubeTransparentIcon, label: 'My Listings', color: 'from-sky-500 to-blue-500' },
-    { href: `/dashboard/shop/${shopId}/orders`, icon: ShoppingBagIcon, label: 'Orders', color: 'from-emerald-500 to-teal-500', badgeCount: summary.orders },
+    { href: `/dashboard/shop/${shopId}/orders`, icon: ShoppingBagIcon, label: 'Orders', color: 'from-emerald-500 to-teal-500', badgeCount: summary.newOrders, badgeTone: 'new' },
     { href: `/dashboard/shop/${shopId}/credit-accounts`, icon: CreditCardIcon, label: 'Customer Credit', color: 'from-primary-500 to-primary-700', badgeCount: summary.customerCredit },
     { href: `/dashboard/shop/${shopId}/account`, icon: BanknotesIcon, label: 'Account', color: 'from-green-500 to-emerald-600' },
   ] : [];
 
-  const NavLink = ({ href, icon: Icon, label, color, badgeCount, onClick }) => {
+  const NavLink = ({ href, icon: Icon, label, color, badgeCount, badgeTone, onClick }) => {
     const inventorySectionPrefixes = shopId ? [
       `/dashboard/shop/${shopId}/inventory`,
       `/dashboard/shop/${shopId}/create-product`,
@@ -88,8 +98,19 @@ const ShopLayout = () => {
         </div>
         <span className="text-sm flex-1">{label}</span>
         {badgeCount > 0 && (
-          <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-rose-500 px-1.5 text-[11px] font-bold text-white shadow-sm">
-            {badgeCount > 99 ? '99+' : badgeCount}
+          // 'new' = WhatsApp-style green unread count with a live pulse.
+          <span className="relative inline-flex">
+            {badgeTone === 'new' && (
+              <span className="absolute inset-0 rounded-full bg-emerald-400 opacity-75 animate-ping" aria-hidden="true" />
+            )}
+            <span
+              className={`relative inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-[11px] font-bold text-white shadow-sm ${
+                badgeTone === 'new' ? 'bg-emerald-500' : 'bg-rose-500'
+              }`}
+              aria-label={badgeTone === 'new' ? `${badgeCount} new` : undefined}
+            >
+              {badgeCount > 99 ? '99+' : badgeCount}
+            </span>
           </span>
         )}
       </Link>
@@ -234,9 +255,14 @@ const ShopLayout = () => {
           <div className="flex min-w-0 flex-1 items-center">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-2 -ml-2 mr-2 text-secondary-500 hover:bg-secondary-100 rounded-xl transition-colors shrink-0"
+              className="relative lg:hidden p-2 -ml-2 mr-2 text-secondary-500 hover:bg-secondary-100 rounded-xl transition-colors shrink-0"
             >
               <Bars3Icon className="h-6 w-6" />
+              {newOrders > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-500 px-1 text-[10px] font-bold text-white ring-2 ring-white">
+                  {newOrders > 99 ? '99+' : newOrders}
+                </span>
+              )}
             </button>
             <div className="min-w-0">
               <h1 className="truncate text-base font-bold text-secondary-900 sm:text-lg">

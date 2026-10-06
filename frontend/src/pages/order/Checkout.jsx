@@ -15,6 +15,7 @@ import {
   PlusIcon,
   ClipboardDocumentListIcon,
   ShoppingBagIcon,
+  MapIcon,
 } from '@heroicons/react/24/outline';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
@@ -199,6 +200,20 @@ const Checkout = () => {
     setUseNewAddress(false);
   };
 
+  // A pin from the map / GPS. For a new address, its street, area, city, state
+  // and pincode fill the form so the customer only adds the house details.
+  const handlePinPicked = ({ lat, lng, address, details }) => {
+    setPickedPin({ lat, lng, address });
+    if (!details || (!useNewAddress && savedAddresses.length > 0)) return;
+    setDeliveryAddress((current) => ({
+      street: details.street || current.street,
+      area: details.area || current.area,
+      city: details.city || current.city,
+      state: details.state || current.state,
+      pincode: details.pincode || current.pincode,
+    }));
+  };
+
   const handleUseNewAddress = () => {
     setPickedPin(null);
     setSelectedAddressId(null);
@@ -331,8 +346,9 @@ const Checkout = () => {
 
           checkoutClosed = true;
           toast.success('Payment successful!');
-          clearCart();
-          navigate(`/order-confirmation/${orderData.order._id}`);
+          clearCart({ silent: true });
+          // Straight to live tracking for the new order.
+          navigate(`/orders/${orderData.order._id}`, { replace: true, state: { justPlaced: true } });
         } catch (error) {
           await finalizeFailedCheckout(
             'Payment verification failed after checkout completion',
@@ -428,8 +444,9 @@ const Checkout = () => {
         await handleRazorpayPayment(response.data);
       } else {
         toast.success('Order placed successfully!');
-        clearCart();
-        navigate(`/order-confirmation/${response.data.order._id}`);
+        clearCart({ silent: true });
+        // Straight to live tracking for the new order.
+        navigate(`/orders/${response.data.order._id}`, { replace: true, state: { justPlaced: true } });
       }
     } catch (error) {
       toast.error(parseError(error) || 'Failed to place order');
@@ -678,9 +695,19 @@ const Checkout = () => {
                 {/* Manual Address Form (shown when no saved addresses or "use new" selected) */}
                 {(useNewAddress || savedAddresses.length === 0) && (
                   <div className="space-y-4">
-                    {savedAddresses.length > 0 && (
-                      <p className="text-sm font-medium text-secondary-600">Enter new address</p>
-                    )}
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      {savedAddresses.length > 0 && (
+                        <p className="text-sm font-medium text-secondary-600">Enter new address</p>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setPinPickerOpen(true)}
+                        className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-primary-200 bg-primary-50 px-3 py-2 text-sm font-semibold text-primary-700 hover:bg-primary-100"
+                      >
+                        <MapIcon className="h-4 w-4" />
+                        Detect / pick on map
+                      </button>
+                    </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                       <div className="sm:col-span-2">
                         <label className="block text-sm font-medium text-secondary-700 mb-2">
@@ -808,7 +835,7 @@ const Checkout = () => {
                 <LocationPickerModal
                   open={pinPickerOpen}
                   onClose={() => setPinPickerOpen(false)}
-                  onSelect={setPickedPin}
+                  onSelect={handlePinPicked}
                   initialPlace={pickedPin}
                   title="Set Delivery Pin"
                 />

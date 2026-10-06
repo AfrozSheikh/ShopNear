@@ -35,6 +35,7 @@ import { organizationSchema, websiteSchema } from '../seo/schema';
 import { imageSrcSet, sizedImageUrl } from '../utils/imageUrl';
 import SmartImage from '../components/ui/SmartImage';
 import { takeEarlyHomeShops } from '../utils/earlyData';
+import LocationPickerModal from '../components/location/LocationPickerModal';
 
 // A real <a href> so crawlers can follow cards to shop pages.
 const MotionLink = motion.create(Link);
@@ -299,7 +300,9 @@ const HScroll = ({ children, loading, skeletonCount = 6, skeletonVariant = 'prod
    HOME PAGE
    ════════════════════════════════════════════════════════════════ */
 export default function Home() {
-  const { location } = useLocation();
+  const { location, radius, loading: locationLoading } = useLocation();
+  const [locationPickerOpen, setLocationPickerOpen] = useState(false);
+  const closeLocationPicker = useCallback(() => setLocationPickerOpen(false), []);
   const { user } = useAuth();
   const { requireCustomer } = useCustomerAction();
   const { addToCart } = useCart();
@@ -400,7 +403,7 @@ export default function Home() {
   // results; distances are not shown in that case).
   useEffect(() => {
     const params = location
-      ? { lat: location.lat, lng: location.lng, radius: 15 }
+      ? { lat: location.lat, lng: location.lng, radius }
       : { lat: 22.9734, lng: 78.6569, radius: 5000 };
 
     setPopularProductsL(true);
@@ -423,11 +426,15 @@ export default function Home() {
     // First visit without a location: index.html has already started this
     // exact request (same default parameters), so use its response.
     const prefetched = !location && reloadKey === 0 ? takeEarlyHomeShops() : null;
-    shopsApi.searchNearbyShops({ ...params, sortBy: 'rating', limit: 12 }, { prefetched })
+    // Nearest first when we know where the visitor is; top-rated platform-wide otherwise.
+    shopsApi.searchNearbyShops({ ...params, sortBy: location ? 'distance' : 'rating', limit: 12 }, { prefetched })
       .then(async (r) => {
-        let shops = r.data?.shops || [];
-        // If location is provided and less than 5 shops are found within 25 km, expand search up to 200 km
-        if (location && shops.length < 5) {
+        const shops = r.data?.shops || [];
+        // Demo samples are always appended, so only real shops decide whether to look further.
+        let real = shops.filter((s) => !s.isDemo);
+        const demo = shops.filter((s) => s.isDemo);
+        // Fewer than 5 real shops within the chosen radius: widen to 200 km.
+        if (location && real.length < 5 && radius < 200) {
           try {
             const fallbackRes = await shopsApi.searchNearbyShops({
               lat: location.lat,
@@ -436,26 +443,21 @@ export default function Home() {
               sortBy: 'distance',
               limit: 12,
             });
-            const fallbackShops = fallbackRes.data?.shops || [];
-            const existingIds = new Set(shops.map((s) => s._id));
-            fallbackShops.forEach((s) => {
-              if (!existingIds.has(s._id)) {
-                shops.push(s);
-                existingIds.add(s._id);
-              }
-            });
+            const existingIds = new Set(real.map((s) => s._id));
+            const wider = (fallbackRes.data?.shops || []).filter((s) => !s.isDemo && !existingIds.has(s._id));
+            real = [...real, ...wider];
           } catch {
             // fallback error ignored
           }
         }
-        setAllShops(shops);
+        setAllShops([...real, ...demo]);
       })
       .catch(() => {
         setAllShops([]);
         setShopsError('Could not load shops.');
       })
       .finally(() => setAllShopsL(false));
-  }, [location, reloadKey]);
+  }, [location, radius, reloadKey]);
 
   useEffect(() => {
     setSvcsL(true);
@@ -464,7 +466,7 @@ export default function Home() {
       .then((r) => {
         let list = r.data?.services || [];
         if (location) {
-          const within25 = list.filter((service) => {
+          const withinRadius = list.filter((service) => {
             const coords = service.location?.coordinates?.length === 2
               ? { lng: service.location.coordinates[0], lat: service.location.coordinates[1] }
               : (service.shop?.location?.coordinates?.length === 2
@@ -472,14 +474,14 @@ export default function Home() {
                   : null);
             if (coords) {
               const d = calculateDistance(location.lat, location.lng, coords.lat, coords.lng);
-              return d <= 25;
+              return d <= radius;
             }
             return true;
           });
 
-          // If less than 5 services found within 25 km, expand to 200 km
-          if (within25.length >= 5) {
-            list = within25;
+          // If less than 5 services found within the radius, expand to 200 km
+          if (withinRadius.length >= 5) {
+            list = withinRadius;
           } else {
             list = list.filter((service) => {
               const coords = service.location?.coordinates?.length === 2
@@ -502,7 +504,7 @@ export default function Home() {
         setSvcsError('Could not load services.');
       })
       .finally(() => setSvcsL(false));
-  }, [location, reloadKey]);
+  }, [location, radius, reloadKey]);
 
 
   return (
@@ -514,6 +516,35 @@ export default function Home() {
       />
       {/* ─── HOME PAGE MAIN SECTIONS (Layout already provides <main>) ── */}
       <div className="container-custom mt-6 space-y-5 sm:space-y-8">
+
+        {/* ─── LOCATION BAR: where results are measured from ───────── */}
+        <button
+          type="button"
+          onClick={() => setLocationPickerOpen(true)}
+          className="w-full flex items-center gap-2.5 rounded-xl border border-secondary-200 bg-white px-3.5 py-2.5 text-left shadow-xs hover:border-primary-300 transition-colors"
+        >
+          <MapPinIcon className={`h-5 w-5 shrink-0 ${location ? 'text-primary-500' : 'text-secondary-400'}`} />
+          <span className="min-w-0 flex-1">
+            {location ? (
+              <>
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-secondary-500">
+                  Showing shops within {radius} km of
+                </span>
+                <span className="block truncate text-sm font-semibold text-secondary-800">
+                  {location.address || 'Your current location'}
+                </span>
+              </>
+            ) : (
+              <span className="block text-sm font-semibold text-secondary-700">
+                {locationLoading ? 'Detecting your location…' : 'Set your location to see shops near you'}
+              </span>
+            )}
+          </span>
+          <span className="shrink-0 text-xs font-extrabold uppercase tracking-wider text-primary-700">
+            {location ? 'Change' : 'Set'}
+          </span>
+        </button>
+        <LocationPickerModal open={locationPickerOpen} onClose={closeLocationPicker} />
 
         {/* ─── SECTION 1: CATEGORIES ROW ───────────────────────────── */}
         <section>
@@ -697,7 +728,7 @@ export default function Home() {
                         <MapPinIcon className="h-2.5 w-2.5 text-primary-500" />{shop.distance} km
                       </span>
                     )}
-                    {shop.isDeliveryAvailable && (
+                    {location && shop.isDeliveryAvailable && (
                       <span className={`absolute bottom-2 right-2.5 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-md backdrop-blur-xs shadow-xs ${
                         shop.distance != null && (Number(shop.distance) > Number(shop.deliveryRadius || 25) || Number(shop.distance) > 25)
                           ? 'bg-rose-600/90'

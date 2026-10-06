@@ -178,9 +178,10 @@ export const CartProvider = ({ children }) => {
     });
   };
 
-  const clearCart = () => {
+  // `silent` after a placed order, which already shows its own confirmation.
+  const clearCart = ({ silent = false } = {}) => {
     setCart(EMPTY_CART);
-    toast.success('Cart cleared');
+    if (!silent) toast.success('Cart cleared');
   };
 
   const getCartCount = () =>

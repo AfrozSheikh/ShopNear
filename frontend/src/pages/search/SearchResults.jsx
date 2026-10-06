@@ -38,16 +38,19 @@ const PRODUCT_PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(
 const getCategoryLabel = (value) =>
   BUSINESS_CATEGORIES.find((c) => c.value === value)?.label || value;
 
+// Shop and product search both report distance in km.
 const fmtDistance = (d) => {
   const n = parseFloat(d);
-  if (!n || isNaN(n)) return null;
-  return `${(n / 1000).toFixed(1)} km`;
+  if (Number.isNaN(n)) return null;
+  return `${n.toFixed(1)} km`;
 };
 
 const SearchResults = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { location, getCurrentLocation } = useLocation();
+  const { location, getCurrentLocation, radius: sharedRadius } = useLocation();
+  // Without ?radius, search uses the app-wide radius picked in the header.
+  const defaultRadius = String(sharedRadius);
 
   const [activeTab, setActiveTab] = useState('all');
   const [loading, setLoading] = useState(true);
@@ -69,7 +72,7 @@ const SearchResults = () => {
     productVariantId: searchParams.get('productVariantId') || '',
     minPrice: searchParams.get('minPrice') || '',
     maxPrice: searchParams.get('maxPrice') || '',
-    radius: searchParams.get('radius') || '10',
+    radius: searchParams.get('radius') || defaultRadius,
     sortBy: searchParams.get('sortBy') || 'relevance',
     inStock: searchParams.get('inStock') || '',
   });
@@ -264,7 +267,7 @@ const SearchResults = () => {
       productVariantId: '',
       minPrice: '',
       maxPrice: '',
-      radius: '10',
+      radius: defaultRadius,
       sortBy: 'relevance',
       inStock: '',
     };
@@ -592,6 +595,10 @@ const SearchResults = () => {
                         <option value="25">25 km</option>
                         <option value="50">50 km</option>
                         <option value="100">100 km</option>
+                        <option value="200">200 km</option>
+                        {!['5', '10', '25', '50', '100', '200'].includes(String(tempFilters.radius)) && (
+                          <option value={tempFilters.radius}>{tempFilters.radius} km</option>
+                        )}
                       </select>
                     </div>
 
@@ -868,7 +875,7 @@ const MobileSearchResults = ({
       if (chip.key === 'inStock') {
         setFilters({ ...filters, inStock: filters.inStock ? '' : 'true' });
       } else if (chip.key === 'nearby') {
-        setFilters({ ...filters, radius: filters.radius === '2' ? '10' : '2' });
+        setFilters({ ...filters, radius: filters.radius === '2' ? defaultRadius : '2' });
       }
     } else {
       setActiveTab(chip.key);
@@ -1035,7 +1042,7 @@ const MobileSearchResults = ({
                           {shop.rating.toFixed(1)}
                         </span>
                       )}
-                      {shop.distance && (
+                      {fmtDistance(shop.distance) && (
                         <span className="text-[11px] text-secondary-500">• {fmtDistance(shop.distance)}</span>
                       )}
                     </div>

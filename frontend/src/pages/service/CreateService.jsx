@@ -18,7 +18,8 @@ import {
 import { servicesApi } from '../../api/services';
 import SmartImage from '../../components/ui/SmartImage';
 import { PLACEHOLDERS } from '../../utils/imageUrl';
-import { useLocation } from '../../context/LocationContext';
+import { useAddressPin } from '../../hooks/useAddressPin';
+import LocationPickerModal from '../../components/location/LocationPickerModal';
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import toast from 'react-hot-toast';
@@ -32,7 +33,6 @@ const MAX_TOTAL_IMAGE_BYTES = 12 * 1024 * 1024;
 const CreateService = () => {
   const navigate = useNavigate();
   const { shopId } = useParams(); // set when creating a shop-linked service
-  const { location: userLocation, loading: gpsLoading, getCurrentLocation } = useLocation();
 
   const [loading, setLoading] = useState(false);
   const [categories, setCategories] = useState([]);
@@ -45,10 +45,7 @@ const CreateService = () => {
   const [phone, setPhone] = useState('');
   const [phoneDialCode, setPhoneDialCode] = useState('91');
   const [phoneError, setPhoneError] = useState('');
-  // Only attach a location the owner explicitly detected on this page, never a
-  // stale one left in LocationContext from browsing as a customer.
-  const [gpsRequestedAt, setGpsRequestedAt] = useState(null);
-  const [pinnedLocation, setPinnedLocation] = useState(null);
+  const [mapOpen, setMapOpen] = useState(false);
   const [availabilityHours, setAvailabilityHours] = useState({
     monday:    { open: '09:00', close: '18:00', closed: false },
     tuesday:   { open: '09:00', close: '18:00', closed: false },
@@ -76,21 +73,6 @@ const CreateService = () => {
   // Revoke preview URLs when leaving the page.
   useEffect(() => () => imagesRef.current.forEach(img => URL.revokeObjectURL(img.preview)), []);
 
-  useEffect(() => {
-    if (gpsRequestedAt && userLocation?.timestamp && userLocation.timestamp >= gpsRequestedAt) {
-      setPinnedLocation({ lat: userLocation.lat, lng: userLocation.lng });
-    }
-  }, [userLocation, gpsRequestedAt]);
-
-  const detectLocation = () => {
-    setGpsRequestedAt(Date.now());
-    getCurrentLocation();
-  };
-
-  const clearPinnedLocation = () => {
-    setGpsRequestedAt(null);
-    setPinnedLocation(null);
-  };
 
   const validatePhone = (value, dialCode = phoneDialCode) => {
     const digits = (value || '').replace(/\D/g, '');
@@ -101,9 +83,23 @@ const CreateService = () => {
     return '';
   };
 
-  const { register, handleSubmit, watch, getValues, formState: { errors } } = useForm({
+  const { register, handleSubmit, watch, getValues, setValue, formState: { errors } } = useForm({
     defaultValues: { serviceType: 'visit_shop', isActive: true },
   });
+
+  // Only attach a location the owner explicitly detected or pinned on this page,
+  // never a stale one left in LocationContext from browsing as a customer.
+  const {
+    pin: pinnedLocation,
+    setPin: setPinnedLocation,
+    detecting: gpsDetecting,
+    detect: detectLocation,
+    applyPlace,
+  } = useAddressPin({
+    fillField: (name, value) => setValue(`address.${name}`, value, { shouldValidate: true, shouldDirty: true }),
+  });
+
+  const clearPinnedLocation = () => setPinnedLocation(null);
 
   const handleHoursChange = (day, field, value) => {
     setAvailabilityHours(prev => ({ ...prev, [day]: { ...prev[day], [field]: value } }));
@@ -372,17 +368,31 @@ const CreateService = () => {
                   <button
                     type="button"
                     onClick={detectLocation}
-                    disabled={gpsLoading && !!gpsRequestedAt}
+                    disabled={gpsDetecting}
                     className="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl text-sm flex items-center gap-2 transition-colors shrink-0 disabled:opacity-60"
                   >
-                    <MapPinIcon className="h-4 w-4" /> {gpsLoading && gpsRequestedAt ? 'Detecting...' : 'Detect GPS'}
+                    <MapPinIcon className="h-4 w-4" /> {gpsDetecting ? 'Detecting...' : 'Detect Location'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMapOpen(true)}
+                    className="px-4 py-2.5 bg-white border border-amber-300 hover:bg-amber-50 text-amber-800 font-bold rounded-xl text-sm transition-colors shrink-0"
+                  >
+                    Pick on map
                   </button>
                 </div>
+                <LocationPickerModal
+                  open={mapOpen}
+                  onClose={() => setMapOpen(false)}
+                  onSelect={applyPlace}
+                  initialPlace={pinnedLocation}
+                  title="Pin Service Location"
+                />
 
                 {pinnedLocation && (
                   <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs font-bold text-emerald-700 flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                    Location pinned: {pinnedLocation.lat.toFixed(5)}, {pinnedLocation.lng.toFixed(5)}
+                    <span className="font-semibold">Location pinned: {pinnedLocation.address || 'Pinned location'}</span>
                     <button type="button" onClick={clearPinnedLocation} className="ml-auto text-emerald-800 underline">
                       Clear
                     </button>

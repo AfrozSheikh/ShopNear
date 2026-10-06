@@ -39,7 +39,6 @@ import SearchResults from './pages/search/SearchResults';
 
 import Cart from './pages/order/Cart';
 import Checkout from './pages/order/Checkout';
-import OrderConfirmation from './pages/order/OrderConfirmation';
 import MyOrders from './pages/order/MyOrders';
 import OrderDetails from './pages/order/OrderDetails';
 import ShopOrders from './pages/order/ShopOrders';
@@ -92,7 +91,6 @@ export const authRoutes = [
 export const customerRoutes = [
   { path: '/cart', component: Cart, name: 'Cart' },
   { path: '/checkout', component: Checkout, name: 'Checkout' },
-  { path: '/order-confirmation/:id', component: OrderConfirmation, name: 'Order Confirmation' },
   { path: '/orders', component: MyOrders, name: 'My Orders' },
   { path: '/credit-accounts', component: MyCreditAccounts, name: 'My Credit Accounts' },
   { path: '/orders/:id', component: OrderDetails, name: 'Order Details' },

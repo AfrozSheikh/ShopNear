@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import {
@@ -23,6 +23,8 @@ import DeliveryEstimate from '../../components/order/DeliveryEstimate';
 import DeliveryEstimateEditor from '../../components/order/DeliveryEstimateEditor';
 import ItemVariants from '../../components/order/ItemVariants';
 import OrderStatusTracker from '../../components/order/OrderStatusTracker';
+import OrderLiveStatus from '../../components/order/OrderLiveStatus';
+import { hasOpenDelivery } from '../../utils/orderProgress';
 import { useCustomerOrderUpdates } from '../../hooks/useCustomerOrderUpdates';
 import { getOrderItemImage, variantsToSelection } from '../../utils/productOptions';
 import OrderItemDetails from '../../components/order/OrderItemDetails';
@@ -41,6 +43,9 @@ const getImageUrl = (url) => {
   if (url.startsWith('http')) return url;
   return `${API_BASE}${url.startsWith('/') ? '' : '/'}${url}`;
 };
+
+// How often an open order re-checks its status while the page is visible.
+const ORDER_REFRESH_MS = 30000;
 
 // Statuses in which the shop can still quote or revise the expected time.
 const ESTIMATE_STATUSES = [
@@ -231,6 +236,8 @@ const OrderDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
+  // Set by checkout when it lands here straight after placing the order.
+  const justPlaced = Boolean(useLocation().state?.justPlaced);
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [cancelling, setCancelling] = useState(false);
@@ -257,6 +264,23 @@ const OrderDetails = () => {
 
   // Status or delivery-time changes by the shop reach this page via the polled notification feed.
   useCustomerOrderUpdates(() => fetchOrder({ silent: true }), id);
+
+  // Not every status change produces a notification, so an open order also
+  // re-checks itself every 30 s (and when the tab comes back into view).
+  const orderIsOpen = hasOpenDelivery(order);
+  useEffect(() => {
+    if (!orderIsOpen) return undefined;
+    const refresh = () => {
+      if (document.visibilityState === 'visible') fetchOrder({ silent: true });
+    };
+    const timer = setInterval(refresh, ORDER_REFRESH_MS);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, orderIsOpen]);
 
   const handleCancel = async () => {
     const reason = window.prompt('Why do you want to cancel this order?');
@@ -366,6 +390,7 @@ const OrderDetails = () => {
       downloadingInvoice={downloadingInvoice}
       canSetEstimate={canSetEstimate}
       onEstimateUpdated={handleEstimateUpdated}
+      justPlaced={justPlaced}
     />
 
     <div className="hidden md:block min-h-screen bg-secondary-50 py-8 sm:py-12">
@@ -378,6 +403,8 @@ const OrderDetails = () => {
           <ChevronLeftIcon className="h-4 w-4" />
           Back
         </button>
+
+        {isCustomer && <OrderLiveStatus order={order} justPlaced={justPlaced} />}
 
         <motion.div
           initial={{ opacity: 0, y: 16 }}
@@ -726,6 +753,7 @@ const MobileOrderTracking = ({
   downloadingInvoice,
   canSetEstimate,
   onEstimateUpdated,
+  justPlaced,
 }) => {
   const isDelivered = order.status === ORDER_STATUS.COMPLETED;
 
@@ -743,6 +771,8 @@ const MobileOrderTracking = ({
           </button>
         </div>
       </div>
+
+      {isCustomer && <OrderLiveStatus order={order} justPlaced={justPlaced} className="mx-4 mt-4" />}
 
       {/* Order ID card */}
       <div className="px-4 pt-4">
@@ -810,35 +840,8 @@ const MobileOrderTracking = ({
         </div>
       </div>
 
-      {/* Delivery partner / Shop card */}
-      {!isPickup && order.deliveryPartner ? (
-        <div className="mx-4 mt-4 bg-white rounded-2xl border border-secondary-100 p-3">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-full bg-primary-100 flex items-center justify-center text-primary-600 font-bold">
-              {order.deliveryPartner.name?.charAt(0)?.toUpperCase() || 'D'}
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-[10px] uppercase tracking-wider text-secondary-400 font-bold">Delivery Partner</p>
-              <p className="text-sm font-extrabold text-secondary-900 truncate">{order.deliveryPartner.name || 'Assigned soon'}</p>
-            </div>
-            {order.deliveryPartner.phone && (
-              <>
-                <a href={`tel:${order.deliveryPartner.phone}`} className="w-9 h-9 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                  <PhoneIcon className="h-4 w-4" />
-                </a>
-                <a
-                  href={`https://wa.me/${order.deliveryPartner.phone.replace(/\D/g, '')}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="w-9 h-9 rounded-full bg-emerald-500 text-white flex items-center justify-center"
-                >
-                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M20.52 3.48A11.93 11.93 0 0012.04 0C5.4 0 .08 5.32.08 11.96c0 2.1.55 4.14 1.6 5.95L0 24l6.27-1.64a11.94 11.94 0 005.77 1.46h.01c6.63 0 11.95-5.32 11.95-11.96 0-3.19-1.25-6.19-3.48-8.38zM12.04 21.8h-.01a9.86 9.86 0 01-5.03-1.38l-.36-.21-3.72.97.99-3.63-.24-.37a9.83 9.83 0 01-1.51-5.22c0-5.43 4.42-9.85 9.86-9.85 2.63 0 5.1 1.03 6.96 2.89a9.78 9.78 0 012.88 6.96c0 5.43-4.42 9.84-9.85 9.84z"/></svg>
-                </a>
-              </>
-            )}
-          </div>
-        </div>
-      ) : order.shop && (
+      {/* Shop card */}
+      {order.shop && (
         <div className="mx-4 mt-4 bg-white rounded-2xl border border-secondary-100 p-3">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-xl bg-primary-50 flex items-center justify-center">
@@ -877,10 +880,6 @@ const MobileOrderTracking = ({
 
       {/* Actions */}
       <div className="mx-4 mt-4 space-y-2">
-        <button
-          onClick={() => navigate(`/orders/${order._id}`)}
-          className="hidden"
-        />
         {isDelivered && isCustomer && (
           <button
             onClick={handleReorder}

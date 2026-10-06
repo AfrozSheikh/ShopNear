@@ -21,6 +21,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useLocation } from '../../context/LocationContext';
 import { USER_ROLES, ROLE_HOME_PATH } from '../../utils/constants';
+import RadiusDropdown from '../location/RadiusDropdown';
 import LocationPickerModal from '../location/LocationPickerModal';
 import { Spinner } from '../ui/Loader';
 
@@ -132,7 +133,6 @@ const Navbar = () => {
 
             <motion.button
               onClick={handleLocationClick}
-              disabled={locationLoading}
               className={`flex items-center space-x-2 px-3.5 py-2 rounded-full text-sm font-medium transition-all duration-300 border ${
                 location
                   ? 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100'
@@ -155,6 +155,8 @@ const Navbar = () => {
               </span>
               <ChevronDownIcon className={`h-3.5 w-3.5 ${location ? 'text-emerald-500' : 'text-secondary-400'}`} />
             </motion.button>
+
+            <RadiusDropdown />
 
             <div className="flex-1" />
 

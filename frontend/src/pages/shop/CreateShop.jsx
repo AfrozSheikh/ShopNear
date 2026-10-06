@@ -24,6 +24,8 @@ import { BUSINESS_CATEGORIES } from '../../utils/constants';
 
 import { FaBagShopping } from 'react-icons/fa6';
 import { useLocation } from '../../context/LocationContext';
+import { useAddressPin } from '../../hooks/useAddressPin';
+import LocationPickerModal from '../../components/location/LocationPickerModal';
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import toast from 'react-hot-toast';
@@ -31,8 +33,9 @@ import { Spinner } from '../../components/ui/Loader';
 
 const CreateShop = () => {
   const navigate = useNavigate();
-  const { location: userLocation, getCurrentLocation } = useLocation();
+  const { location: userLocation } = useLocation();
   const [loading, setLoading] = useState(false);
+  const [mapOpen, setMapOpen] = useState(false);
   const [images, setImages] = useState([]);
   const [imagePreviews, setImagePreviews] = useState([]);
   const [phone, setPhone] = useState('');
@@ -65,6 +68,13 @@ const CreateShop = () => {
     watch,
     formState: { errors },
   } = useForm({ defaultValues: { businessType: 'retail_store' } });
+
+  // The shop's own pin (starts at the owner's current location); detecting or
+  // pinning it fills the address fields below.
+  const { pin: shopPin, detecting, detect, applyPlace } = useAddressPin({
+    initialPin: userLocation ? { lat: userLocation.lat, lng: userLocation.lng, address: userLocation.address } : null,
+    fillField: (name, value) => setValue(`address.${name}`, value, { shouldValidate: true, shouldDirty: true }),
+  });
 
   /* Dimensions are intentionally relaxed — we accept anything reasonable. */
   const MIN_W = 200;
@@ -138,7 +148,7 @@ const CreateShop = () => {
   };
 
   const handleLocationDetect = () => {
-    getCurrentLocation();
+    detect();
   };
 
   const onSubmit = async (data) => {
@@ -146,7 +156,7 @@ const CreateShop = () => {
       setLoading(true);
 
       // Validate location
-      if (!userLocation) {
+      if (!shopPin) {
         toast.error('Please detect your shop location first');
         return;
       }
@@ -187,8 +197,8 @@ const CreateShop = () => {
       });
 
       // Append location
-      formData.append('location[lat]', userLocation.lat);
-      formData.append('location[lng]', userLocation.lng);
+      formData.append('location[lat]', shopPin.lat);
+      formData.append('location[lng]', shopPin.lng);
 
       // Append phone numbers
       formData.append('contactNumber', phone);
@@ -386,7 +396,7 @@ const CreateShop = () => {
                    <div className="bg-amber-100 p-2.5 rounded-xl mr-4 shadow-inner">
                      <MapPinIcon className="h-6 w-6 text-amber-600" />
                    </div>
-                   Geographical Coordinates
+                   Shop Location
                  </h2>
                  <div className="pt-2 pl-1 lg:pl-4">
                    <div className="mb-6 bg-amber-50/50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between">
@@ -394,15 +404,31 @@ const CreateShop = () => {
                        <p className="font-extrabold text-amber-900 text-sm mb-1">GPS Synchronization</p>
                        <p className="text-xs font-medium text-amber-700 max-w-sm">Tap the detector to lock your precise geographical node to the map grid.</p>
                      </div>
-                     <button type="button" onClick={handleLocationDetect} className="px-6 py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-extrabold rounded-xl shadow-sm transition-colors text-sm flex items-center">
-                        <MapPinIcon className="h-4 w-4 mr-2" /> Assign GPS Node
-                     </button>
+                     <div className="flex flex-wrap gap-2">
+                       <button type="button" onClick={handleLocationDetect} disabled={detecting} className="px-6 py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-extrabold rounded-xl shadow-sm transition-colors text-sm flex items-center disabled:opacity-60">
+                          {detecting ? <Spinner size="xs" /> : <MapPinIcon className="h-4 w-4 mr-2" />} {detecting ? 'Detecting…' : 'Detect Location'}
+                       </button>
+                       <button type="button" onClick={() => setMapOpen(true)} className="px-4 py-2.5 bg-white border border-amber-300 hover:bg-amber-50 text-amber-800 font-extrabold rounded-xl transition-colors text-sm">
+                          Adjust on map
+                       </button>
+                     </div>
                    </div>
-                   {userLocation && (
-                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mb-6 p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs font-black text-emerald-700 flex items-center uppercase tracking-widest">
-                       Coordinates Locked: [{userLocation.lat}, {userLocation.lng}]
+                   {shopPin && (
+                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mb-6 p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-sm font-semibold text-emerald-800 flex items-start gap-2">
+                       <MapPinIcon className="h-4 w-4 mt-0.5 shrink-0" />
+                       <span>
+                         <span className="block text-[10px] font-black uppercase tracking-widest text-emerald-700">Shop location pinned</span>
+                         {shopPin.address || 'Pinned location'}
+                       </span>
                      </motion.div>
                    )}
+                   <LocationPickerModal
+                     open={mapOpen}
+                     onClose={() => setMapOpen(false)}
+                     onSelect={applyPlace}
+                     initialPlace={shopPin}
+                     title="Pin Your Shop"
+                   />
 
                    <div className="grid md:grid-cols-2 gap-3 sm:gap-6 bg-secondary-50 border border-secondary-100 rounded-2xl p-4 sm:p-6 shadow-inner">
                       <div className="col-span-1 md:col-span-2">
@@ -730,7 +756,7 @@ const CreateShop = () => {
                 <button type="button" onClick={() => navigate(-1)} className="w-full sm:w-auto px-8 py-4 bg-white border-2 border-secondary-200 text-secondary-600 font-extrabold rounded-2xl hover:bg-secondary-50 transition-colors shadow-sm text-sm">
                   Abandon Registry
                 </button>
-                <button type="submit" disabled={loading || !userLocation} className="w-full sm:w-auto px-10 py-4 bg-gradient-to-r from-primary-600 to-primary-600 text-white font-extrabold rounded-2xl hover:shadow-xl hover:shadow-primary-500/30 hover:-translate-y-0.5 transition-all text-sm disabled:opacity-50 disabled:cursor-not-allowed border border-primary-500">
+                <button type="submit" disabled={loading || !shopPin} className="w-full sm:w-auto px-10 py-4 bg-gradient-to-r from-primary-600 to-primary-600 text-white font-extrabold rounded-2xl hover:shadow-xl hover:shadow-primary-500/30 hover:-translate-y-0.5 transition-all text-sm disabled:opacity-50 disabled:cursor-not-allowed border border-primary-500">
                   {loading ? (
                     <div className="flex items-center justify-center">
                       <Spinner size="sm" className="mr-3" />

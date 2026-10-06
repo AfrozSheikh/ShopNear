@@ -21,7 +21,8 @@ import { shopsApi } from '../../api/shops';
 import SmartImage from '../../components/ui/SmartImage';
 import { PLACEHOLDERS, resolveImageUrl } from '../../utils/imageUrl';
 import { BUSINESS_CATEGORIES, SHOP_STATUS } from '../../utils/constants';
-import { useLocation } from '../../context/LocationContext';
+import { useAddressPin } from '../../hooks/useAddressPin';
+import LocationPickerModal from '../../components/location/LocationPickerModal';
 import { useAuth } from '../../context/AuthContext';
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
@@ -64,7 +65,6 @@ const EditShop = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { location: userLocation, getCurrentLocation } = useLocation();
   
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -74,7 +74,7 @@ const EditShop = () => {
   const [imagePreviews, setImagePreviews] = useState([]);
   const [phone, setPhone] = useState('');
   const [alternatePhone, setAlternatePhone] = useState('');
-  const [useNewLocation, setUseNewLocation] = useState(false);
+  const [mapOpen, setMapOpen] = useState(false);
   const [businessHours, setBusinessHours] = useState({
     monday:    { open: '09:00', close: '21:00', closed: false },
     tuesday:   { open: '09:00', close: '21:00', closed: false },
@@ -100,6 +100,13 @@ const EditShop = () => {
     formState: { errors },
     reset,
   } = useForm();
+
+  // A new pin for the shop, only sent when the owner detects or re-pins it;
+  // either way the address fields below are filled from it.
+  const { pin: newPin, detecting, detect, applyPlace } = useAddressPin({
+    fillField: (name, value) => setValue(`address.${name}`, value, { shouldValidate: true, shouldDirty: true }),
+  });
+  const useNewLocation = Boolean(newPin);
 
   useEffect(() => {
     fetchShopDetails();
@@ -205,8 +212,7 @@ const EditShop = () => {
   };
 
   const handleLocationDetect = () => {
-    getCurrentLocation();
-    setUseNewLocation(true);
+    detect();
   };
 
   const getStatusBadge = (status) => {
@@ -244,9 +250,9 @@ const EditShop = () => {
       });
 
       // Append location if using new location
-      if (useNewLocation && userLocation) {
-        formData.append('location[lat]', userLocation.lat);
-        formData.append('location[lng]', userLocation.lng);
+      if (newPin) {
+        formData.append('location[lat]', newPin.lat);
+        formData.append('location[lng]', newPin.lng);
       }
 
       // Append phone numbers
@@ -491,26 +497,54 @@ const EditShop = () => {
                   <div className="mb-4 p-4 bg-secondary-50 rounded-lg">
                     <p className="text-sm font-medium mb-2">Current Location:</p>
                     <p className="text-sm text-secondary-600">
-                      Lat: {shop.location.coordinates[1]}, Lng: {shop.location.coordinates[0]}
+                      {[shop.address?.street, shop.address?.city, shop.address?.state, shop.address?.pincode]
+                        .filter(Boolean)
+                        .join(', ') || 'Pinned on the map'}
                     </p>
                   </div>
                 )}
 
                 {/* Location Detection */}
                 <div className="mb-4">
-                  <button
-                    type="button"
-                    onClick={handleLocationDetect}
-                    className="flex items-center space-x-2 text-primary-600 hover:text-primary-700"
-                  >
-                    <MapPinIcon className="h-5 w-5" />
-                    <span>Update Shop Location</span>
-                  </button>
-                  {useNewLocation && userLocation && (
-                    <p className="mt-2 text-sm text-green-600">
-                      New location detected: {userLocation.lat}, {userLocation.lng}
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                    <button
+                      type="button"
+                      onClick={handleLocationDetect}
+                      disabled={detecting}
+                      className="flex items-center space-x-2 text-primary-600 hover:text-primary-700 disabled:opacity-60"
+                    >
+                      {detecting ? <Spinner size="xs" /> : <MapPinIcon className="h-5 w-5" />}
+                      <span>{detecting ? 'Detecting…' : 'Detect Current Location'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMapOpen(true)}
+                      className="text-sm font-semibold text-primary-600 hover:text-primary-700"
+                    >
+                      Pick on map
+                    </button>
+                  </div>
+                  {newPin && (
+                    <p className="mt-2 text-sm text-green-700">
+                      New location: {newPin.address || 'Pinned location'}
                     </p>
                   )}
+                  <LocationPickerModal
+                    open={mapOpen}
+                    onClose={() => setMapOpen(false)}
+                    onSelect={applyPlace}
+                    initialPlace={
+                      newPin
+                      || (shop.location?.coordinates?.length === 2
+                        ? {
+                          lat: shop.location.coordinates[1],
+                          lng: shop.location.coordinates[0],
+                          address: [shop.address?.street, shop.address?.city].filter(Boolean).join(', '),
+                        }
+                        : null)
+                    }
+                    title="Pin Your Shop"
+                  />
                 </div>
 
                 {/* Address Fields */}

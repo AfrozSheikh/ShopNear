@@ -2,19 +2,7 @@ import React from 'react';
 import { CheckIcon, XMarkIcon } from '@heroicons/react/24/solid';
 import { FULFILLMENT_TYPE, ORDER_STATUS } from '../../utils/constants';
 import { formatDate } from '../../utils/helpers';
-import { getStatusMessage } from '../../utils/orderProgress';
-
-// The existing order lifecycle, drawn as the steps this order will actually
-// pass through: delivery orders go out for delivery, pickup orders become ready.
-const buildSteps = (isPickup) => [
-  { status: ORDER_STATUS.REQUESTED, label: 'Order Placed' },
-  { status: ORDER_STATUS.ACCEPTED, label: 'Order Accepted' },
-  { status: ORDER_STATUS.PREPARING, label: 'Preparing' },
-  isPickup
-    ? { status: ORDER_STATUS.READY_FOR_PICKUP, label: 'Ready for Pickup' }
-    : { status: ORDER_STATUS.OUT_FOR_DELIVERY, label: 'Out for Delivery' },
-  { status: ORDER_STATUS.COMPLETED, label: isPickup ? 'Picked Up' : 'Delivered' },
-];
+import { getOrderSteps, getStatusMessage } from '../../utils/orderProgress';
 
 const lastTimeFor = (history, status) => {
   const entries = (history || []).filter((entry) => entry.status === status);
@@ -28,7 +16,7 @@ const lastTimeFor = (history, status) => {
  */
 const OrderStatusTracker = ({ order, compact = false }) => {
   const isPickup = order.fulfillmentType === FULFILLMENT_TYPE.PICKUP;
-  const steps = buildSteps(isPickup);
+  const steps = getOrderSteps(isPickup);
   const isClosed = [ORDER_STATUS.REJECTED, ORDER_STATUS.CANCELLED].includes(order.status);
 
   // For a closed order, the furthest step it reached before being stopped.

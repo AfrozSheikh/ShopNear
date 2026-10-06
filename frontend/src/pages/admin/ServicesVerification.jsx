@@ -514,8 +514,15 @@ const ServicesVerification = () => {
                               )}
                               {selectedService.location?.coordinates && (
                                 <div className="bg-secondary-50 p-3 rounded-xl border border-secondary-100">
-                                  <p className="text-[10px] font-bold text-secondary-400 uppercase tracking-widest mb-1">GPS Coordinates</p>
-                                  <p className="text-xs font-mono font-bold text-secondary-700">Lat: {selectedService.location.coordinates[1]}, Lng: {selectedService.location.coordinates[0]}</p>
+                                  <p className="text-[10px] font-bold text-secondary-400 uppercase tracking-widest mb-1">Pinned Location</p>
+                                  <a
+                                    href={`https://www.google.com/maps/search/?api=1&query=${selectedService.location.coordinates[1]},${selectedService.location.coordinates[0]}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-xs font-bold text-primary-700 underline hover:text-primary-800"
+                                  >
+                                    Open service pin in Maps
+                                  </a>
                                 </div>
                               )}
                             </div>

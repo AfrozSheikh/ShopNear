@@ -435,14 +435,14 @@ const CategorySection = ({ group, shops, navigate }) => {
    ALL SHOPS PAGE
    ════════════════════════════════════════════════════════════════ */
 const AllShops = () => {
-  const { location, getCurrentLocation } = useLocation();
+  // The radius is shared with the header picker and the other listing pages.
+  const { location, getCurrentLocation, radius: searchRadius, setRadius: setSearchRadius } = useLocation();
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
 
   const [allShops, setAllShops]         = useState([]);
   const [loading, setLoading]           = useState(false);
   const [fetchError, setFetchError]     = useState(false);
-  const [searchRadius, setSearchRadius] = useState(10);
 
   useEffect(() => {
     fetchShops();
@@ -459,9 +459,12 @@ const AllShops = () => {
           ? { lat: location.lat, lng: location.lng, radius: searchRadius, limit: 80 }
           : { lat: 22.9734, lng: 78.6569, radius: 5000, limit: 80 }
       );
-      let shops = res.data.shops || [];
-      // If location is detected and less than 5 shops found in current radius, auto-expand to 200 km
-      if (location && shops.length < 5 && searchRadius < 200) {
+      const shops = res.data.shops || [];
+      // Demo samples are always appended, so only real shops decide whether to look further.
+      let real = shops.filter((s) => !s.isDemo);
+      const demo = shops.filter((s) => s.isDemo);
+      // Fewer than 5 real shops in the current radius: auto-expand to 200 km
+      if (location && real.length < 5 && searchRadius < 200) {
         try {
           const fallbackRes = await shopsApi.searchNearbyShops({
             lat: location.lat,
@@ -469,19 +472,14 @@ const AllShops = () => {
             radius: 200,
             limit: 80,
           });
-          const fallbackShops = fallbackRes.data?.shops || [];
-          const existingIds = new Set(shops.map((s) => s._id));
-          fallbackShops.forEach((s) => {
-            if (!existingIds.has(s._id)) {
-              shops.push(s);
-              existingIds.add(s._id);
-            }
-          });
+          const existingIds = new Set(real.map((s) => s._id));
+          const wider = (fallbackRes.data?.shops || []).filter((s) => !s.isDemo && !existingIds.has(s._id));
+          real = [...real, ...wider];
         } catch {
           // ignore fallback error
         }
       }
-      setAllShops(shops);
+      setAllShops([...real, ...demo]);
     } catch {
       setFetchError(true);
       toast.error('Failed to load shops. Please try again.');

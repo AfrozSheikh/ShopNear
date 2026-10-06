@@ -493,7 +493,8 @@ const CategorySection = ({ group, services, navigate, showViewAll = true }) => {
    ALL SERVICES PAGE
    ════════════════════════════════════════════════════════════════ */
 const AllServices = () => {
-  const { location, getCurrentLocation } = useLocation();
+  // The radius is shared with the header picker and the other listing pages.
+  const { location, getCurrentLocation, radius: searchRadius, setRadius: setSearchRadius } = useLocation();
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -511,7 +512,6 @@ const AllServices = () => {
   const [nearbyShops, setNearbyShops] = useState([]);
   const [loading, setLoading]         = useState(false);
   const [fetchError, setFetchError]   = useState(false);
-  const [searchRadius, setSearchRadius] = useState(10);
   const [search, setSearch]           = useState('');
   const [searchInput, setSearchInput] = useState('');
 

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import {
   ArrowDownTrayIcon,
@@ -138,6 +139,8 @@ const ShopOrders = () => {
     fetchShop();
   }, [shopId]);
 
+  const queryClient = useQueryClient();
+
   // A new order for this shop refreshes the list in place, no reload needed.
   useLiveOrderEvents(shopId, () => {
     fetchOrders({ silent: true });
@@ -242,6 +245,8 @@ const ShopOrders = () => {
       }
 
       fetchOrders();
+      // Accepting/rejecting clears the "new orders" badge in the sidebar.
+      queryClient.invalidateQueries({ queryKey: ['shop-pending-summary'] });
     } catch (error) {
       toast.error(parseError(error) || 'Failed to update order');
     } finally {

@@ -72,6 +72,7 @@ class SearchService {
         $geoNear: {
           near: { type: 'Point', coordinates: [lng, lat] },
           distanceField: 'distance',
+          distanceMultiplier: 0.001, // meters -> km, like product search
           maxDistance: effectiveRadius * 1000,
           spherical: true,
           query: {
@@ -172,6 +173,7 @@ class SearchService {
           rating: 1,
           images: 1,
           isDeliveryAvailable: 1,
+          deliveryRadius: 1,
           distance: 1,
           businessHours: 1,
         },
