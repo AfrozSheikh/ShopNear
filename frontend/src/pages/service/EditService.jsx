@@ -10,6 +10,12 @@ import SmartImage from '../../components/ui/SmartImage';
 import { PLACEHOLDERS } from '../../utils/imageUrl';
 import toast from 'react-hot-toast';
 import { Skeleton, SkeletonScreen } from '../../components/ui/Skeleton';
+import ServiceItemsEditor, {
+  validateServiceItems, serializeServiceItems, toEditableItems,
+} from '../../components/service/ServiceItemsEditor';
+import BookingClosedDatesEditor, {
+  serializeClosedDates, toEditableClosedDates,
+} from '../../components/service/BookingClosedDatesEditor';
 
 const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 const MAX_IMAGES = 5;
@@ -71,6 +77,9 @@ const EditService = () => {
   const [phoneDialCode, setPhoneDialCode] = useState('91');
   const [phoneError, setPhoneError] = useState('');
   const [availabilityHours, setAvailabilityHours] = useState(DEFAULT_HOURS);
+  const [serviceItems, setServiceItems] = useState([]);
+  const [closedDates, setClosedDates] = useState([]);
+  const hasMenu = serviceItems.length > 0;
 
   const { register, handleSubmit, watch, reset, getValues, formState: { errors } } = useForm();
 
@@ -93,6 +102,8 @@ const EditService = () => {
         setCategories([...current, ...active]);
 
         setExistingImageCount(s.images?.length || 0);
+        setServiceItems(toEditableItems(s.items));
+        setClosedDates(toEditableClosedDates(s.bookingClosedDates));
         setPhone(s.contactNumber || '');
         setAvailabilityHours(
           DAYS.reduce((acc, day) => {
@@ -181,15 +192,20 @@ const EditService = () => {
   const onSubmit = async (data) => {
     const phoneErr = validatePhone(phone);
     if (phoneErr) { setPhoneError(phoneErr); toast.error(phoneErr); return; }
+    const itemsErr = validateServiceItems(serviceItems);
+    if (itemsErr) { toast.error(itemsErr); return; }
     try {
       setLoading(true);
       const formData = new FormData();
-      const skip = new Set(['address', 'discountPrice', 'email']);
+      // With a menu, duration and price are derived from its options.
+      const skip = new Set(['address', 'discountPrice', 'email', ...(hasMenu ? ['durationMinutes', 'basePrice'] : [])]);
       Object.keys(data).forEach((key) => {
         if (!skip.has(key) && data[key] !== '') formData.append(key, data[key]);
       });
       // Always sent, even when empty: an empty value clears it on the server.
-      formData.append('discountPrice', data.discountPrice ?? '');
+      if (!hasMenu) formData.append('discountPrice', data.discountPrice ?? '');
+      formData.append('items', hasMenu ? serializeServiceItems(serviceItems) : '');
+      formData.append('bookingClosedDates', serializeClosedDates(closedDates));
       formData.append('email', (data.email || '').trim());
       const cleanPhone = phone.replace(/\D/g, '');
       formData.append('contactNumber', cleanPhone.length > phoneDialCode.length ? cleanPhone : '');
@@ -256,7 +272,7 @@ const EditService = () => {
             />
             <p className="mt-1 text-right text-xs text-secondary-400">{(watch('description') || '').length}/500</p>
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className={`grid gap-4 ${hasMenu ? '' : 'grid-cols-2'}`}>
             <div>
               <label className="block text-sm font-medium text-secondary-700 mb-1.5">Category *</label>
               <select {...register('category', { required: 'Required' })} className={`input-field ${errors.category ? 'border-red-500' : ''}`}>
@@ -265,12 +281,12 @@ const EditService = () => {
               </select>
               {errors.category && <p className="text-red-500 text-xs mt-1">{errors.category.message}</p>}
             </div>
-            <div>
+            {!hasMenu && <div>
               <label className="block text-sm font-medium text-secondary-700 mb-1.5">Duration (minutes) *</label>
               <input
                 type="number"
                 {...register('durationMinutes', {
-                  required: 'Required',
+                  required: hasMenu ? false : 'Required',
                   min: { value: 5, message: 'Min 5 minutes' },
                   max: { value: 480, message: 'Max 480 minutes' },
                 })}
@@ -279,16 +295,26 @@ const EditService = () => {
                 max="480"
               />
               {errors.durationMinutes && <p className="text-red-500 text-xs mt-1">{errors.durationMinutes.message}</p>}
-            </div>
+            </div>}
           </div>
         </div>
 
         <div className="bg-white rounded-2xl border border-secondary-100 p-4 sm:p-6 space-y-4">
+          <div>
+            <h2 className="font-semibold text-secondary-800">Multiple Services</h2>
+            <p className="text-xs text-secondary-500 mt-1">
+              Optional — offer several related services in this listing. Customers can pick one or more and book them together.
+            </p>
+          </div>
+          <ServiceItemsEditor items={serviceItems} onChange={setServiceItems} />
+        </div>
+
+        {!hasMenu && <div className="bg-white rounded-2xl border border-secondary-100 p-4 sm:p-6 space-y-4">
           <h2 className="font-semibold text-secondary-800">Pricing</h2>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-secondary-700 mb-1.5">Base Price (₹) *</label>
-              <input type="number" {...register('basePrice', { required: 'Required', min: 0 })} className="input-field" min="0" />
+              <input type="number" {...register('basePrice', { required: hasMenu ? false : 'Required', min: 0 })} className="input-field" min="0" />
             </div>
             <div>
               <label className="block text-sm font-medium text-secondary-700 mb-1.5">Discount Price (₹)</label>
@@ -309,7 +335,7 @@ const EditService = () => {
               {errors.discountPrice && <p className="text-red-500 text-xs mt-1">{errors.discountPrice.message}</p>}
             </div>
           </div>
-        </div>
+        </div>}
 
         <div className="bg-white rounded-2xl border border-secondary-100 p-4 sm:p-6 space-y-4">
           <h2 className="font-semibold text-secondary-800">Service Type</h2>
@@ -422,6 +448,17 @@ const EditService = () => {
               </div>
             );
           })}
+        </div>
+
+        {/* Days with bookings closed */}
+        <div className="bg-white rounded-2xl border border-secondary-100 p-4 sm:p-6 space-y-3">
+          <div>
+            <h2 className="font-semibold text-secondary-800">Close Bookings on Specific Days</h2>
+            <p className="text-xs text-secondary-500 mt-1">
+              You stay open as usual, but customers can&apos;t book this service on these days.
+            </p>
+          </div>
+          <BookingClosedDatesEditor dates={closedDates} onChange={setClosedDates} />
         </div>
 
         {/* New Images */}

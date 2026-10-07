@@ -702,7 +702,7 @@ const ShopDetails = () => {
                             <div className="flex items-center gap-3 mb-3 mt-auto">
                               <div>
                                 <div className="flex items-center gap-1.5">
-                                  <span className="text-primary-600 font-bold">₹{effectivePrice.toLocaleString('en-IN')}</span>
+                                  <span className="text-primary-600 font-bold">{service.items?.length > 1 && "from "}₹{effectivePrice.toLocaleString('en-IN')}</span>
                                   {hasDiscount && (
                                     <span className="text-xs text-secondary-400 line-through">₹{service.basePrice.toLocaleString('en-IN')}</span>
                                   )}

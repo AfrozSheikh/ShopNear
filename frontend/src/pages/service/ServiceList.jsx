@@ -189,7 +189,7 @@ const ServiceList = () => {
               <div className="flex justify-between items-center pt-3 border-t border-secondary-100">
                 <div>
                   <span className="font-bold text-primary-600">
-                    ₹{(service.discountPrice && service.discountPrice < service.basePrice ? service.discountPrice : service.basePrice).toLocaleString('en-IN')}
+                    {service.items?.length > 1 && "from "}₹{(service.discountPrice && service.discountPrice < service.basePrice ? service.discountPrice : service.basePrice).toLocaleString('en-IN')}
                   </span>
                   {service.discountPrice && service.discountPrice < service.basePrice && (
                     <span className="text-xs text-secondary-400 line-through ml-2">₹{service.basePrice.toLocaleString('en-IN')}</span>

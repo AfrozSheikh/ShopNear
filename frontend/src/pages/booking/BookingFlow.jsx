@@ -55,6 +55,7 @@ const BookingFlow = () => {
   const [loading, setLoading] = useState(true);
   const [slots, setSlots] = useState([]);
   const [slotsLoading, setSlotsLoading] = useState(false);
+  const [slotsMessage, setSlotsMessage] = useState('');
   const [booking, setBooking] = useState(false);
   const [confirmed, setConfirmed] = useState(null);
   const [navigatingTo, setNavigatingTo] = useState(null);
@@ -64,6 +65,8 @@ const BookingFlow = () => {
   const [notes, setNotes] = useState('');
   const [customerPhone, setCustomerPhone] = useState(user?.phone || '');
   const [address, setAddress] = useState(EMPTY_ADDRESS);
+  // Options picked from the service's menu, when it has one
+  const [selectedItemIds, setSelectedItemIds] = useState([]);
 
   const shopId = routeShopId || service?.shop?._id || null;
 
@@ -105,10 +108,12 @@ const BookingFlow = () => {
     try {
       setSlotsLoading(true);
       setSelectedSlot(null);
-      const res = await servicesApi.getAvailableSlots(shopId, serviceId, date);
+      const res = await servicesApi.getAvailableSlots(shopId, serviceId, date, selectedItemIds);
       setSlots(res.data.slots || []);
+      setSlotsMessage(res.data.message || '');
     } catch {
       setSlots([]);
+      setSlotsMessage('');
     } finally {
       setSlotsLoading(false);
     }
@@ -118,7 +123,7 @@ const BookingFlow = () => {
   // turn red, and a chosen slot that was taken is dropped.
   const refreshSlots = async (date) => {
     try {
-      const res = await servicesApi.getAvailableSlots(shopId, serviceId, date);
+      const res = await servicesApi.getAvailableSlots(shopId, serviceId, date, selectedItemIds);
       const fresh = res.data.slots || [];
       setSlots(fresh);
       const chosen = selectedSlotRef.current;
@@ -145,7 +150,7 @@ const BookingFlow = () => {
       document.removeEventListener('visibilitychange', onVisible);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, selectedDate, shopId, serviceId]);
+  }, [step, selectedDate, shopId, serviceId, selectedItemIds]);
 
   // Warm up the lazy My Bookings chunk while the customer reads the confirmation.
   useEffect(() => {
@@ -159,9 +164,16 @@ const BookingFlow = () => {
     navigate(path);
   };
 
-  const handleDateChange = (date) => {
-    setSelectedDate(date);
-    if (date) fetchSlots(date);
+  // Slots are fetched on leaving this step, so they always match the length of
+  // the services picked above the date.
+  const handleDateChange = (date) => setSelectedDate(date);
+
+  const toggleItem = (id) =>
+    setSelectedItemIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+
+  const goToTimeStep = () => {
+    fetchSlots(selectedDate);
+    setStep(1);
   };
 
   const needsAddress = service?.serviceType === 'home_service';
@@ -187,6 +199,7 @@ const BookingFlow = () => {
         notes: notes.trim() || undefined,
         customerPhone: phoneDigits,
       };
+      if (hasMenu) payload.itemIds = selectedItemIds;
       if (shopId) payload.shopId = shopId;
       if (offersHomeVisit && addressFilled) {
         payload.serviceAddress = Object.fromEntries(
@@ -216,6 +229,20 @@ const BookingFlow = () => {
   const effectivePrice = service
     ? (service.discountPrice && service.discountPrice < service.basePrice ? service.discountPrice : service.basePrice)
     : 0;
+
+  // A day the provider has closed for bookings, though normally open
+  const closedDay = (service?.bookingClosedDates || []).find((d) => d.date === selectedDate) || null;
+
+  const menu = service?.items || [];
+  const hasMenu = menu.length > 0;
+  const itemPrice = (it) =>
+    it.discountPrice !== undefined && it.discountPrice !== null && it.discountPrice < it.basePrice ? it.discountPrice : it.basePrice;
+  const selectedItems = menu.filter((it) => selectedItemIds.includes(it._id));
+  // What this booking costs and how long it takes: the picked options added up.
+  const bookingPrice = hasMenu ? selectedItems.reduce((sum, it) => sum + itemPrice(it), 0) : effectivePrice;
+  const bookingDuration = hasMenu
+    ? selectedItems.reduce((sum, it) => sum + it.durationMinutes, 0)
+    : service?.durationMinutes;
 
   const CatIcon = service
     ? (CATEGORY_ICONS[service.categoryDetails?.icon || service.category] || FaScrewdriverWrench)
@@ -285,10 +312,16 @@ const BookingFlow = () => {
               <span className="text-secondary-500">Booking</span>
               <span className="font-medium">{confirmed.appointmentNumber}</span>
             </div>
-            <div className="flex justify-between">
+            <div className="flex justify-between gap-4">
               <span className="text-secondary-500">Service</span>
-              <span className="font-medium">{service.name}</span>
+              <span className="font-medium text-right">{service.name}</span>
             </div>
+            {selectedItems.length > 0 && (
+              <div className="flex justify-between gap-4">
+                <span className="text-secondary-500">Includes</span>
+                <span className="font-medium text-right">{selectedItems.map((it) => it.name).join(', ')}</span>
+              </div>
+            )}
             <div className="flex justify-between">
               <span className="text-secondary-500">Date</span>
               <span className="font-medium">{formatDay(selectedDate)}</span>
@@ -301,7 +334,7 @@ const BookingFlow = () => {
             </div>
             <div className="flex justify-between border-t border-secondary-100 pt-2">
               <span className="font-semibold text-secondary-800">Total</span>
-              <span className="font-bold text-primary-600">₹{effectivePrice.toLocaleString('en-IN')}</span>
+              <span className="font-bold text-primary-600">₹{(confirmed.totalAmount ?? bookingPrice).toLocaleString('en-IN')}</span>
             </div>
           </div>
           <div className="flex gap-3">
@@ -348,11 +381,17 @@ const BookingFlow = () => {
                 <h1 className="font-bold text-secondary-900 text-lg">{service?.name}</h1>
                 <p className="text-sm text-secondary-500">{shop?.name || 'Independent Provider'}</p>
                 <div className="flex items-center gap-3 mt-2 text-sm">
-                  <span className="text-primary-600 font-bold">₹{effectivePrice.toLocaleString('en-IN')}</span>
-                  <span className="text-secondary-400">•</span>
-                  <span className="flex items-center gap-1 text-secondary-500">
-                    <ClockIcon className="h-3.5 w-3.5" /> {service?.durationMinutes} min
-                  </span>
+                  {hasMenu && selectedItems.length === 0 ? (
+                    <span className="text-secondary-500">{menu.length} service{menu.length > 1 ? 's' : ''} · from ₹{effectivePrice.toLocaleString('en-IN')}</span>
+                  ) : (
+                    <>
+                      <span className="text-primary-600 font-bold">₹{bookingPrice.toLocaleString('en-IN')}</span>
+                      <span className="text-secondary-400">•</span>
+                      <span className="flex items-center gap-1 text-secondary-500">
+                        <ClockIcon className="h-3.5 w-3.5" /> {bookingDuration} min
+                      </span>
+                    </>
+                  )}
                 </div>
               </div>
             </div>
@@ -383,6 +422,41 @@ const BookingFlow = () => {
           {step === 0 && (
             <motion.div key="date" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}
               className="bg-white rounded-2xl p-4 sm:p-6 border border-secondary-100 shadow-sm">
+              {hasMenu && (
+                <div className="mb-6">
+                  <h2 className="font-bold text-secondary-900 text-lg mb-1">Choose Services</h2>
+                  <p className="text-sm text-secondary-500 mb-3">Pick one or more. They will be done in one appointment.</p>
+                  <div className="space-y-2">
+                    {menu.map((it) => {
+                      const checked = selectedItemIds.includes(it._id);
+                      return (
+                        <label
+                          key={it._id}
+                          className={`flex items-center gap-3 rounded-xl border-2 p-3 cursor-pointer transition-all ${checked ? 'border-primary-500 bg-primary-50' : 'border-secondary-200 hover:border-primary-300'}`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleItem(it._id)}
+                            className="h-4 w-4 rounded text-primary-600"
+                          />
+                          <div className="flex-1 min-w-0">
+                            <p className="font-medium text-secondary-900 text-sm">{it.name}</p>
+                            {it.description && <p className="text-xs text-secondary-500">{it.description}</p>}
+                            <p className="text-xs text-secondary-400">{it.durationMinutes} min</p>
+                          </div>
+                          <span className="font-bold text-primary-600 text-sm">₹{itemPrice(it).toLocaleString('en-IN')}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                  {selectedItems.length > 0 && (
+                    <p className="mt-3 text-sm text-secondary-600">
+                      {selectedItems.length} selected · <strong>{bookingDuration} min</strong> · <strong className="text-primary-600">₹{bookingPrice.toLocaleString('en-IN')}</strong>
+                    </p>
+                  )}
+                </div>
+              )}
               <h2 className="font-bold text-secondary-900 text-lg mb-1 flex items-center gap-2">
                 <CalendarDaysIcon className="h-5 w-5 text-primary-600" /> Select a Date
               </h2>
@@ -400,9 +474,14 @@ const BookingFlow = () => {
                   Selected: <strong>{formatDay(selectedDate)}</strong>
                 </p>
               )}
+              {closedDay && (
+                <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm font-medium text-red-600">
+                  The provider isn&apos;t taking bookings on this day{closedDay.reason ? ` (${closedDay.reason})` : ''}. Please choose another date.
+                </p>
+              )}
               <button
-                disabled={!selectedDate || selectedDate < today || selectedDate > maxDateStr}
-                onClick={() => setStep(1)}
+                disabled={!selectedDate || selectedDate < today || selectedDate > maxDateStr || Boolean(closedDay) || (hasMenu && selectedItems.length === 0)}
+                onClick={goToTimeStep}
                 className="mt-6 w-full py-3 bg-primary-600 text-white rounded-xl font-medium hover:bg-primary-700 disabled:opacity-40 flex items-center justify-center gap-2"
               >
                 Next <ChevronRightIcon className="h-4 w-4" />
@@ -428,7 +507,7 @@ const BookingFlow = () => {
                 <div className="text-center py-8 text-secondary-400">
                   <ClockIcon className="h-12 w-12 mx-auto mb-2 opacity-40" />
                   <p className="font-medium">No slots available for this date.</p>
-                  <p className="text-sm mt-1">The provider may be closed or fully booked.</p>
+                  <p className="text-sm mt-1">{slotsMessage || 'The provider may be closed or fully booked.'}</p>
                   <button onClick={() => setStep(0)} className="mt-3 text-primary-600 text-sm hover:underline">Choose another date</button>
                 </div>
               ) : (
@@ -496,10 +575,16 @@ const BookingFlow = () => {
               <h2 className="font-bold text-secondary-900 text-lg mb-5">Confirm Booking</h2>
 
               <div className="bg-secondary-50 rounded-2xl p-4 space-y-3 mb-5 text-sm">
-                <div className="flex justify-between">
+                <div className="flex justify-between gap-4">
                   <span className="text-secondary-500">Service</span>
-                  <span className="font-medium">{service?.name}</span>
+                  <span className="font-medium text-right">{service?.name}</span>
                 </div>
+                {selectedItems.map((it) => (
+                  <div key={it._id} className="flex justify-between gap-4 pl-3 text-secondary-600">
+                    <span>• {it.name} <span className="text-secondary-400">({it.durationMinutes} min)</span></span>
+                    <span>₹{itemPrice(it).toLocaleString('en-IN')}</span>
+                  </div>
+                ))}
                 <div className="flex justify-between">
                   <span className="text-secondary-500">Date</span>
                   <span className="font-medium">{formatDay(selectedDate, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
@@ -510,11 +595,11 @@ const BookingFlow = () => {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-secondary-500">Duration</span>
-                  <span className="font-medium">{service?.durationMinutes} minutes</span>
+                  <span className="font-medium">{bookingDuration} minutes</span>
                 </div>
                 <div className="flex justify-between border-t border-secondary-200 pt-3">
                   <span className="font-semibold text-secondary-800">Total</span>
-                  <span className="font-bold text-primary-600 text-base">₹{effectivePrice.toLocaleString('en-IN')}</span>
+                  <span className="font-bold text-primary-600 text-base">₹{bookingPrice.toLocaleString('en-IN')}</span>
                 </div>
               </div>
 

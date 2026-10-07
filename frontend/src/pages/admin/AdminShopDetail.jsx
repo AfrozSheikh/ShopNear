@@ -829,11 +829,15 @@ function ShopServicesTab({ shopId }) {
                 <div className="space-y-1.5 text-xs border-t border-gray-100 pt-3">
                   <div className="flex justify-between">
                     <span className="text-gray-400">Price</span>
-                    <span className="font-bold text-gray-900">₹{service.price?.toLocaleString('en-IN')}</span>
+                    <span className="font-bold text-gray-900">
+                      {service.items?.length > 1 && 'from '}₹{(service.discountPrice && service.discountPrice < service.basePrice ? service.discountPrice : service.basePrice)?.toLocaleString('en-IN')}
+                    </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-400">Duration</span>
-                    <span className="font-semibold text-gray-700">{service.durationMinutes} min</span>
+                    <span className="font-semibold text-gray-700">
+                      {service.items?.length ? `${service.items.length} services · from ${service.durationMinutes} min` : `${service.durationMinutes} min`}
+                    </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-400">Type</span>

@@ -34,12 +34,15 @@ export const servicesApi = {
   },
 
   // Get available time slots for a service on a date
-  getAvailableSlots: async (shopId, serviceId, date) => {
+  // itemIds: options picked from the service's menu (their total length sets the slot size)
+  getAvailableSlots: async (shopId, serviceId, date, itemIds = []) => {
     if (DEMO_ENABLED && isDemoId(serviceId)) return { success: true, data: { slots: getDemoSlots() } };
     const url = shopId
       ? `/services/shop/${shopId}/available-slots/${serviceId}`
       : `/services/available-slots/${serviceId}`;
-    const response = await axios.get(url, { params: { date } });
+    const params = { date };
+    if (itemIds.length) params.items = itemIds.join(',');
+    const response = await axios.get(url, { params });
     return response.data;
   },
 

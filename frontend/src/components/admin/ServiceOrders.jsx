@@ -291,6 +291,16 @@ export function ServiceOrderDetailDrawer({ appointmentId, onClose }) {
                   </div>
                   <p className="text-sm font-bold text-gray-900 shrink-0 ml-4">₹{appointment.totalAmount?.toLocaleString('en-IN')}</p>
                 </div>
+                {service.items?.length > 0 && (
+                  <ul className="mt-2 space-y-1 rounded-xl border border-gray-100 p-3 text-xs">
+                    {service.items.map((it) => (
+                      <li key={it.itemId || it.name} className="flex justify-between gap-3 text-gray-600">
+                        <span>{it.name} <span className="text-gray-400">({it.durationMinutes} min)</span></span>
+                        <span className="font-semibold text-gray-800">₹{it.price?.toLocaleString('en-IN')}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 {appointment.notes && (
                   <p className="text-xs text-amber-700 mt-2 italic">"{appointment.notes}"</p>
                 )}

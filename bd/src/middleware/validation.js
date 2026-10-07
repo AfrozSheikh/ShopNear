@@ -172,6 +172,17 @@ export const shopDeliveryValidation = [
 ];
 
 // Service validations
+const hasServiceItems = (items) => {
+  if (Array.isArray(items)) return items.length > 0;
+  if (typeof items !== 'string' || !items.trim()) return false;
+  try {
+    const parsed = JSON.parse(items);
+    return Array.isArray(parsed) && parsed.length > 0;
+  } catch {
+    return false;
+  }
+};
+
 export const createServiceValidation = [
   body('name')
     .isLength({ min: 3, max: 100 })
@@ -185,10 +196,13 @@ export const createServiceValidation = [
     .optional({ checkFalsy: true })
     .isIn(['visit_shop', 'home_service', 'both'])
     .withMessage('Service type must be visit_shop, home_service, or both'),
+  // A service with a menu of options takes its duration/price from them.
   body('durationMinutes')
+    .if((value, { req }) => !hasServiceItems(req.body.items))
     .isFloat({ min: 5, max: 480 })
     .withMessage('Duration must be between 5 and 480 minutes'),
   body('basePrice')
+    .if((value, { req }) => !hasServiceItems(req.body.items))
     .isFloat({ min: 0 })
     .withMessage('Base price must be a non-negative number'),
   body('discountPrice')

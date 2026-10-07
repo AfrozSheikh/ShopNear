@@ -259,7 +259,7 @@ const BannerSlider = ({ services, navigate }) => {
                         </p>
                       </div>
                       <div className="flex flex-col items-end gap-2 flex-shrink-0">
-                        <span className="text-white font-black text-base md:text-xl">₹{sEp?.toLocaleString('en-IN')}</span>
+                        <span className="text-white font-black text-base md:text-xl">{service.items?.length > 1 && <span className="text-xs font-semibold">from </span>}₹{sEp?.toLocaleString('en-IN')}</span>
                         {service.rating > 0 && (
                           <div className="flex items-center gap-1 bg-black/55 backdrop-blur-md px-2.5 py-1.5 rounded-full shadow">
                             <StarSolid className="h-3.5 w-3.5 text-amber-400" />
@@ -379,7 +379,7 @@ const CompactServiceCard = ({ service }) => {
         ) : null}
 
         <div className="flex items-baseline gap-1 mt-auto pt-1.5 border-t border-secondary-50">
-          <span className="text-secondary-950 font-black text-xs">₹{ep?.toLocaleString('en-IN')}</span>
+          <span className="text-secondary-950 font-black text-xs">{service.items?.length > 1 && "from "}₹{ep?.toLocaleString('en-IN')}</span>
           {discount > 0 && (
             <span className="text-secondary-400 text-[10px] line-through">₹{service.basePrice?.toLocaleString('en-IN')}</span>
           )}

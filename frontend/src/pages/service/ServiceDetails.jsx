@@ -144,6 +144,8 @@ const ServiceDetails = () => {
   const effectivePrice = service.discountPrice && service.discountPrice < service.basePrice
     ? service.discountPrice : service.basePrice;
   const hasDiscount = service.discountPrice && service.discountPrice < service.basePrice;
+  const menu = service.items || [];
+  const hasMenu = menu.length > 0;
   const typeBadge = SERVICE_TYPE_BADGE[service.serviceType] || SERVICE_TYPE_BADGE.visit_shop;
   const categoryIconKey = service.categoryDetails?.icon || service.category;
   const CatIcon = CATEGORY_ICONS[categoryIconKey] || FaScrewdriverWrench;
@@ -294,6 +296,7 @@ const ServiceDetails = () => {
             {/* Price & Duration */}
             <div className="border-y border-secondary-100 py-5">
               <div className="flex items-end gap-3 mb-2">
+                {hasMenu && <span className="text-sm font-semibold text-secondary-500 mb-1.5">from</span>}
                 <span className="text-4xl font-extrabold text-primary-600">₹{effectivePrice.toLocaleString('en-IN')}</span>
                 {hasDiscount && (
                   <>
@@ -306,9 +309,37 @@ const ServiceDetails = () => {
               </div>
               <div className="flex items-center gap-1 text-sm text-secondary-500">
                 <ClockIcon className="h-4 w-4" />
-                <span>{service.durationMinutes} min duration</span>
+                <span>{hasMenu ? `${menu.length} service${menu.length > 1 ? 's' : ''} · from ${service.durationMinutes} min` : `${service.durationMinutes} min duration`}</span>
               </div>
             </div>
+
+            {/* Menu of services bookable together */}
+            {hasMenu && (
+              <div>
+                <h3 className="font-semibold text-secondary-900 mb-1">Services offered</h3>
+                <p className="text-xs text-secondary-500 mb-3">Pick one or more when booking — they&apos;re done in a single appointment.</p>
+                <ul className="divide-y divide-secondary-100 rounded-2xl border border-secondary-100">
+                  {menu.map((it) => {
+                    const itemDiscount = it.discountPrice !== undefined && it.discountPrice !== null && it.discountPrice < it.basePrice;
+                    return (
+                      <li key={it._id} className="flex items-start justify-between gap-3 p-3 sm:p-4">
+                        <div className="min-w-0">
+                          <p className="font-medium text-secondary-900">{it.name}</p>
+                          {it.description && <p className="text-xs text-secondary-500 mt-0.5">{it.description}</p>}
+                          <p className="text-xs text-secondary-400 mt-0.5 flex items-center gap-1">
+                            <ClockIcon className="h-3.5 w-3.5" /> {it.durationMinutes} min
+                          </p>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <p className="font-bold text-primary-600">₹{(itemDiscount ? it.discountPrice : it.basePrice).toLocaleString('en-IN')}</p>
+                          {itemDiscount && <p className="text-xs text-secondary-400 line-through">₹{it.basePrice.toLocaleString('en-IN')}</p>}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
 
             {/* Description */}
             {service.description && (
@@ -321,7 +352,7 @@ const ServiceDetails = () => {
             {/* What's included / highlights */}
             <div className="bg-primary-50 rounded-2xl p-3.5 sm:p-5 space-y-2">
               {[
-                { icon: CheckBadgeIcon, text: `${service.durationMinutes}-minute session` },
+                { icon: CheckBadgeIcon, text: hasMenu ? `Book ${menu.length > 1 ? 'any combination' : 'it'} in one appointment` : `${service.durationMinutes}-minute session` },
                 { icon: CheckBadgeIcon, text: typeBadge.label },
                 service.totalBookings > 0 && { icon: CheckBadgeIcon, text: `${service.totalBookings} happy customers` },
               ].filter(Boolean).map((item, i) => (

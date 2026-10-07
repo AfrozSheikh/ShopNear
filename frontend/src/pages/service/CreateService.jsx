@@ -14,6 +14,7 @@ import {
   InformationCircleIcon,
   CurrencyRupeeIcon,
   WrenchScrewdriverIcon,
+  Squares2X2Icon,
 } from '@heroicons/react/24/outline';
 import { servicesApi } from '../../api/services';
 import SmartImage from '../../components/ui/SmartImage';
@@ -24,6 +25,8 @@ import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import toast from 'react-hot-toast';
 import { Spinner } from '../../components/ui/Loader';
+import ServiceItemsEditor, { validateServiceItems, serializeServiceItems } from '../../components/service/ServiceItemsEditor';
+import BookingClosedDatesEditor, { serializeClosedDates } from '../../components/service/BookingClosedDatesEditor';
 
 const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 const MAX_IMAGES = 5;
@@ -46,6 +49,11 @@ const CreateService = () => {
   const [phoneDialCode, setPhoneDialCode] = useState('91');
   const [phoneError, setPhoneError] = useState('');
   const [mapOpen, setMapOpen] = useState(false);
+  // Optional menu of related services booked together (e.g. Haircut + Massage).
+  const [serviceItems, setServiceItems] = useState([]);
+  // Days bookings are closed although the provider is normally open
+  const [closedDates, setClosedDates] = useState([]);
+  const hasMenu = serviceItems.length > 0;
   const [availabilityHours, setAvailabilityHours] = useState({
     monday:    { open: '09:00', close: '18:00', closed: false },
     tuesday:   { open: '09:00', close: '18:00', closed: false },
@@ -135,13 +143,15 @@ const CreateService = () => {
   const onSubmit = async (data) => {
     const phoneErr = validatePhone(phone);
     if (phoneErr) { setPhoneError(phoneErr); toast.error(phoneErr); return; }
+    const itemsErr = validateServiceItems(serviceItems);
+    if (itemsErr) { toast.error(itemsErr); return; }
     try {
       setLoading(true);
 
       const formData = new FormData();
 
-      // Simple fields
-      const skip = new Set(['address']);
+      // Simple fields. With a menu, duration and price come from its options.
+      const skip = new Set(hasMenu ? ['address', 'durationMinutes', 'basePrice', 'discountPrice'] : ['address']);
       Object.keys(data).forEach(key => {
         if (!skip.has(key)) formData.append(key, data[key]);
       });
@@ -168,6 +178,9 @@ const CreateService = () => {
         formData.append(`availabilityHours[${day}][close]`, availabilityHours[day].close);
         formData.append(`availabilityHours[${day}][closed]`, availabilityHours[day].closed);
       });
+
+      if (hasMenu) formData.append('items', serializeServiceItems(serviceItems));
+      if (closedDates.length) formData.append('bookingClosedDates', serializeClosedDates(closedDates));
 
       // Images
       images.forEach(img => formData.append('images', img.file));
@@ -233,7 +246,7 @@ const CreateService = () => {
                   {errors.description && <Err>{errors.description.message}</Err>}
                 </div>
 
-                <div className="grid md:grid-cols-2 gap-3 sm:gap-6">
+                <div className={`grid gap-3 sm:gap-6 ${hasMenu ? '' : 'md:grid-cols-2'}`}>
                   <div>
                     <Label>Category <Req /></Label>
                     <select
@@ -248,12 +261,12 @@ const CreateService = () => {
                       <Err>No categories available right now — please contact support.</Err>
                     )}
                   </div>
-                  <div>
+                  {!hasMenu && <div>
                     <Label>Duration (minutes) <Req /></Label>
                     <input
                       type="number"
                       {...register('durationMinutes', {
-                        required: 'Duration is required',
+                        required: hasMenu ? false : 'Duration is required',
                         min: { value: 5, message: 'Min 5 minutes' },
                         max: { value: 480, message: 'Max 480 minutes (8 hours)' },
                       })}
@@ -262,7 +275,7 @@ const CreateService = () => {
                       min="5" max="480"
                     />
                     {errors.durationMinutes && <Err>{errors.durationMinutes.message}</Err>}
-                  </div>
+                  </div>}
                 </div>
 
                 {/* Service Type */}
@@ -287,14 +300,25 @@ const CreateService = () => {
                 </div>
               </Section>
 
-              {/* 2 — Pricing */}
-              <Section color="from-emerald-400 to-teal-500" icon={<CurrencyRupeeIcon className="h-6 w-6 text-emerald-600" />} iconBg="bg-emerald-100" title="Pricing">
+              {/* 2 — Multiple services */}
+              <Section
+                color="from-violet-400 to-primary-500"
+                icon={<Squares2X2Icon className="h-6 w-6 text-violet-600" />}
+                iconBg="bg-violet-100"
+                title="Multiple Services"
+                subtitle="Optional — offer several related services in this one listing (e.g. Haircut, Beard Trim, Head Massage). Customers can pick one or more and book them together in a single appointment."
+              >
+                <ServiceItemsEditor items={serviceItems} onChange={setServiceItems} />
+              </Section>
+
+              {/* 3 — Pricing */}
+              {!hasMenu && <Section color="from-emerald-400 to-teal-500" icon={<CurrencyRupeeIcon className="h-6 w-6 text-emerald-600" />} iconBg="bg-emerald-100" title="Pricing">
                 <div className="grid md:grid-cols-2 gap-3 sm:gap-6">
                   <div>
                     <Label>Base Price (₹) <Req /></Label>
                     <input
                       type="number"
-                      {...register('basePrice', { required: 'Price is required', min: { value: 0, message: 'Cannot be negative' } })}
+                      {...register('basePrice', { required: hasMenu ? false : 'Price is required', min: { value: 0, message: 'Cannot be negative' } })}
                       className={`input-field bg-secondary-50 border-secondary-200 focus:bg-white ${errors.basePrice ? 'border-red-500' : ''}`}
                       placeholder="0" min="0"
                     />
@@ -318,7 +342,7 @@ const CreateService = () => {
                     {errors.discountPrice && <Err>{errors.discountPrice.message}</Err>}
                   </div>
                 </div>
-              </Section>
+              </Section>}
 
               {/* 3 — Contact Info */}
               <Section color="from-primary-400 to-primary-500" icon={<PhoneIcon className="h-6 w-6 text-primary-600" />} iconBg="bg-primary-100" title="Contact Information" subtitle="Customers will use these details to reach you">
@@ -468,6 +492,17 @@ const CreateService = () => {
                     );
                   })}
                 </div>
+              </Section>
+
+              {/* Days with bookings closed */}
+              <Section
+                color="from-red-400 to-rose-500"
+                icon={<CalendarDaysIcon className="h-6 w-6 text-red-600" />}
+                iconBg="bg-red-100"
+                title="Close Bookings on Specific Days"
+                subtitle="Optional — you stay open as usual, but customers can't book on these days"
+              >
+                <BookingClosedDatesEditor dates={closedDates} onChange={setClosedDates} />
               </Section>
 
               {/* 6 — Images */}
