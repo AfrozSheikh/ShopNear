@@ -1,22 +1,33 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { MapPinIcon, ViewfinderCircleIcon } from '@heroicons/react/24/outline';
-import { useLocation, searchAddress, fetchAddressFromCoords } from '../../context/LocationContext';
+import { useLocation, searchAddress, fetchAddressDetails } from '../../context/LocationContext';
 import { Spinner } from '../ui/Loader';
+
+// Leaflet is only downloaded when a picker is actually opened.
+const MapPinPicker = lazy(() => import('./MapPinPicker'));
 
 const MIN_QUERY_LENGTH = 3;
 const SEARCH_DEBOUNCE_MS = 400;
+const PIN_GEOCODE_DEBOUNCE_MS = 600;
 
 /**
- * "Set Location" popup: type a place (with suggestions) and press Set, or use
- * the device GPS. Both results are saved separately (see LocationContext).
+ * "Set Location" popup: type a place (with suggestions), drop/drag a pin on the
+ * map, or use the device GPS. Both results are saved separately (see LocationContext).
  *
- * With `onSelect`, the picked place is handed back as `{ lat, lng, address }`
+ * With `onSelect`, the picked place is handed back as
+ * `{ lat, lng, address, details }` (details = street/area/city/state/pincode)
  * instead of becoming the app-wide location (e.g. a checkout delivery pin).
  */
 const LocationPickerModal = ({ open, onClose, onSelect, initialPlace, title = 'Set Location' }) => {
-  const { manualLocation, loading, getCurrentLocation, setManualLocation } = useLocation();
+  const { location, manualLocation, loading, getCurrentLocation, setManualLocation } = useLocation();
   const [detecting, setDetecting] = useState(false);
   const startPlace = onSelect ? initialPlace : manualLocation;
+  // Where the map pin sits; the address box follows it.
+  const [pin, setPin] = useState(null);
+  const [resolvingPin, setResolvingPin] = useState(false);
+  const pinRequestRef = useRef(0);
+  const pinTimerRef = useRef(null);
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState(null);
   const [suggestions, setSuggestions] = useState([]);
@@ -24,22 +35,52 @@ const LocationPickerModal = ({ open, onClose, onSelect, initialPlace, title = 'S
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
   const inputRef = useRef(null);
+  // Callers pass inline handlers; read the latest one without re-running the
+  // open/reset effect on every parent render.
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   // Start from the last manually entered place so it can be tweaked or re-set.
+  // Runs only when the picker opens: a parent re-render (e.g. the silent GPS
+  // refresh on first tap) must not throw away the pin the customer just placed.
   useEffect(() => {
     if (!open) return undefined;
     setQuery(startPlace?.address || '');
     setSelected(startPlace ? { ...startPlace } : null);
+    const around = startPlace || location;
+    setPin(around?.lat != null && around?.lng != null ? { lat: around.lat, lng: around.lng } : null);
+    setResolvingPin(false);
     setSuggestions([]);
     setShowSuggestions(false);
     setError(null);
     inputRef.current?.focus();
     inputRef.current?.select();
-    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    const onKey = (e) => { if (e.key === 'Escape') onCloseRef.current(); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, onClose]);
+  }, [open]);
+
+  useEffect(() => () => clearTimeout(pinTimerRef.current), []);
+
+  // Pin dragged or the map tapped: keep the exact spot, then show its address.
+  const handlePinMove = useCallback((point) => {
+    setPin(point);
+    setSelected({ lat: point.lat, lng: point.lng, address: '' });
+    setShowSuggestions(false);
+    setError(null);
+    setResolvingPin(true);
+    clearTimeout(pinTimerRef.current);
+    const request = ++pinRequestRef.current;
+    pinTimerRef.current = setTimeout(async () => {
+      const details = await fetchAddressDetails(point.lat, point.lng);
+      if (request !== pinRequestRef.current) return;
+      const address = details?.address || 'Pinned location';
+      setQuery(address);
+      setSelected({ lat: point.lat, lng: point.lng, address, details });
+      setResolvingPin(false);
+    }, PIN_GEOCODE_DEBOUNCE_MS);
+  }, []);
 
   // Debounced suggestions; aborts the previous request when the query changes.
   useEffect(() => {
@@ -72,8 +113,11 @@ const LocationPickerModal = ({ open, onClose, onSelect, initialPlace, title = 'S
   };
 
   const handlePick = (place) => {
+    pinRequestRef.current += 1;
+    setResolvingPin(false);
     setQuery(place.address);
     setSelected(place);
+    setPin({ lat: place.lat, lng: place.lng });
     setShowSuggestions(false);
     setError(null);
   };
@@ -91,9 +135,14 @@ const LocationPickerModal = ({ open, onClose, onSelect, initialPlace, title = 'S
     setDetecting(true);
     navigator.geolocation.getCurrentPosition(
       async ({ coords }) => {
-        const address = await fetchAddressFromCoords(coords.latitude, coords.longitude);
+        const details = await fetchAddressDetails(coords.latitude, coords.longitude);
         setDetecting(false);
-        onSelect({ lat: coords.latitude, lng: coords.longitude, address: address || 'Current location' });
+        onSelect({
+          lat: coords.latitude,
+          lng: coords.longitude,
+          address: details?.address || 'Current location',
+          details,
+        });
         onClose();
       },
       () => {
@@ -107,6 +156,9 @@ const LocationPickerModal = ({ open, onClose, onSelect, initialPlace, title = 'S
   // Use the picked suggestion, otherwise geocode whatever was typed.
   const handleSet = async (e) => {
     e.preventDefault();
+    // React bubbles submit through the portal to the page's own form (checkout,
+    // create shop…); without this, "Set" would also submit that form.
+    e.stopPropagation();
     const trimmed = query.trim();
     if (!trimmed) {
       setError('Enter a location');
@@ -127,12 +179,23 @@ const LocationPickerModal = ({ open, onClose, onSelect, initialPlace, title = 'S
       setError('Location not found — try a nearby area or city');
       return;
     }
-    if (onSelect) onSelect({ lat: place.lat, lng: place.lng, address: place.address });
-    else setManualLocation(place.lat, place.lng, place.address);
+    if (onSelect) {
+      let details = place.details;
+      if (!details) {
+        setSubmitting(true);
+        details = await fetchAddressDetails(place.lat, place.lng);
+        setSubmitting(false);
+      }
+      onSelect({ lat: place.lat, lng: place.lng, address: place.address || details?.address || 'Pinned location', details });
+    } else {
+      setManualLocation(place.lat, place.lng, place.address || 'Pinned location');
+    }
     onClose();
   };
 
-  return (
+  // Portalled to <body>: callers sit inside their own <form> (nested forms are
+  // invalid) and inside animated containers that would break `position: fixed`.
+  return createPortal(
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/50" onClick={onClose} aria-hidden="true" />
       <form
@@ -140,7 +203,7 @@ const LocationPickerModal = ({ open, onClose, onSelect, initialPlace, title = 'S
         role="dialog"
         aria-modal="true"
         aria-labelledby="location-picker-title"
-        className="relative w-full max-w-md bg-white rounded-xl shadow-2xl px-6 sm:px-8 pt-7 pb-7"
+        className="relative w-full max-w-lg max-h-[calc(100vh-2rem)] overflow-y-auto bg-white rounded-xl shadow-2xl px-5 sm:px-8 pt-6 pb-6"
       >
         <h2 id="location-picker-title" className="text-2xl font-semibold text-primary-700 text-center">
           {title}
@@ -179,7 +242,24 @@ const LocationPickerModal = ({ open, onClose, onSelect, initialPlace, title = 'S
         </div>
         {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
 
-        <div className="flex items-center gap-3 my-6" aria-hidden="true">
+        <div className="mt-4">
+          <Suspense
+            fallback={(
+              <div className="flex h-[240px] items-center justify-center rounded-md border border-secondary-200 bg-secondary-50">
+                <Spinner size="sm" />
+              </div>
+            )}
+          >
+            <MapPinPicker position={pin} onChange={handlePinMove} height={240} />
+          </Suspense>
+          <p className="mt-1.5 text-xs text-secondary-500">
+            {resolvingPin
+              ? 'Finding the address for this pin…'
+              : 'Drag the pin or tap the map to mark the exact spot.'}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-3 my-5" aria-hidden="true">
           <span className="flex-1 h-px bg-secondary-200" />
           <span className="text-sm text-secondary-400">Or</span>
           <span className="flex-1 h-px bg-secondary-200" />
@@ -205,14 +285,15 @@ const LocationPickerModal = ({ open, onClose, onSelect, initialPlace, title = 'S
           </button>
           <button
             type="submit"
-            disabled={submitting}
+            disabled={submitting || resolvingPin}
             className="py-3.5 rounded-md bg-primary-700 text-white text-base font-semibold shadow-md hover:bg-primary-800 transition-colors disabled:opacity-60"
           >
             {submitting ? 'Setting…' : 'Set'}
           </button>
         </div>
       </form>
-    </div>
+    </div>,
+    document.body
   );
 };
 

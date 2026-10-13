@@ -665,6 +665,11 @@ const shopSpecificationsValidation = [
     .withMessage('Every specification needs a value')
     .isLength({ max: 200 })
     .withMessage('Specification value cannot exceed 200 characters'),
+  body('specifications.*.hidden')
+    .optional({ nullable: true })
+    .isBoolean()
+    .withMessage('Specification hidden must be true or false')
+    .toBoolean(),
   body('options')
     .optional({ nullable: true })
     .isArray({ max: MAX_PRODUCT_OPTIONS })

@@ -64,6 +64,7 @@ class SearchService {
     } = filters;
 
     const skip = (page - 1) * limit;
+    const effectiveRadius = Math.min(parseFloat(radius) || MAX_DISTANCE_KM, MAX_DISTANCE_KM);
 
     // Build pipeline
     const pipeline = [
@@ -71,7 +72,8 @@ class SearchService {
         $geoNear: {
           near: { type: 'Point', coordinates: [lng, lat] },
           distanceField: 'distance',
-          maxDistance: radius * 1000,
+          distanceMultiplier: 0.001, // meters -> km, like product search
+          maxDistance: effectiveRadius * 1000,
           spherical: true,
           query: {
             status: SHOP_STATUS.APPROVED,
@@ -171,6 +173,7 @@ class SearchService {
           rating: 1,
           images: 1,
           isDeliveryAvailable: 1,
+          deliveryRadius: 1,
           distance: 1,
           businessHours: 1,
         },
@@ -301,14 +304,13 @@ class SearchService {
         },
       });
 
-      // Filter by radius
-      if (radius) {
-        pipeline.push({
-          $match: {
-            distance: { $lte: parseFloat(radius) },
-          },
-        });
-      }
+      // Filter by radius (strictly capped at MAX_DISTANCE_KM)
+      const effectiveRadius = Math.min(parseFloat(radius) || MAX_DISTANCE_KM, MAX_DISTANCE_KM);
+      pipeline.push({
+        $match: {
+          distance: { $lte: effectiveRadius },
+        },
+      });
     }
 
     // Lookup inventory
@@ -424,6 +426,7 @@ class SearchService {
 
   // Get autocomplete suggestions
   async getSuggestions(query, lat, lng, limit = 5, radius = 10) {
+    const effectiveRadius = Math.min(parseFloat(radius) || 10, MAX_DISTANCE_KM);
     await productProjectionService.ensureBackfillCoverage();
     const visibilityMatch =
       await productProjectionService.getPublicProductVisibilityMatch();
@@ -459,7 +462,7 @@ class SearchService {
           $geoNear: {
             near: { type: 'Point', coordinates: [lng, lat] },
             distanceField: 'distance',
-            maxDistance: radius * 1000,
+            maxDistance: effectiveRadius * 1000,
             spherical: true,
             query: {
               status: SHOP_STATUS.APPROVED,

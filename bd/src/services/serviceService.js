@@ -6,7 +6,7 @@ import AuditLog from '../models/AuditLog.js';
 import mongoose from 'mongoose';
 import ServiceCategory from '../models/ServiceCategory.js';
 import { DEFAULT_SERVICE_CATEGORIES } from '../config/serviceCategories.js';
-import { todayInAppTz, nowMinutesInAppTz } from '../utils/appTime.js';
+import { todayInAppTz, nowMinutesInAppTz, isValidDateString } from '../utils/appTime.js';
 
 // Fields a shop owner is allowed to set/change on a service. Verification state
 // (status, verifiedBy), aggregates (rating, totalRatings, totalBookings) and
@@ -19,6 +19,8 @@ const OWNER_EDITABLE_SERVICE_FIELDS = [
   'durationMinutes',
   'basePrice',
   'discountPrice',
+  'items',
+  'bookingClosedDates',
   'images',
   'isActive',
   'contactNumber',
@@ -94,6 +96,114 @@ const normalizeServiceInput = (data, { isUpdate = false } = {}) => {
   return cleaned;
 };
 
+const MAX_SERVICE_ITEMS = 20;
+const itemEffectivePrice = (item) =>
+  item.discountPrice !== undefined && item.discountPrice !== null && item.discountPrice < item.basePrice
+    ? item.discountPrice
+    : item.basePrice;
+
+// The menu arrives as a JSON string from multipart forms (or as an array from
+// JSON clients). Returns undefined when the request didn't touch it, [] to
+// clear it, or a cleaned array of options.
+const normalizeServiceItems = (raw) => {
+  if (raw === undefined) return undefined;
+  let list = raw;
+  if (typeof raw === 'string') {
+    if (!raw.trim()) return [];
+    try {
+      list = JSON.parse(raw);
+    } catch {
+      throw new AppError('Service options are not in a valid format', 400);
+    }
+  }
+  if (!Array.isArray(list)) throw new AppError('Service options are not in a valid format', 400);
+  if (list.length > MAX_SERVICE_ITEMS) {
+    throw new AppError(`A service can have at most ${MAX_SERVICE_ITEMS} options`, 400);
+  }
+
+  const seen = new Set();
+  return list.map((entry, i) => {
+    const label = `Service option ${i + 1}`;
+    const name = String(entry?.name ?? '').trim();
+    if (name.length < 2 || name.length > 100) {
+      throw new AppError(`${label}: name must be 2–100 characters`, 400);
+    }
+    const key = name.toLowerCase();
+    if (seen.has(key)) throw new AppError(`"${name}" is listed twice`, 400);
+    seen.add(key);
+
+    const durationMinutes = Number(entry.durationMinutes);
+    if (!Number.isFinite(durationMinutes) || durationMinutes < 5 || durationMinutes > 480) {
+      throw new AppError(`${name}: duration must be between 5 and 480 minutes`, 400);
+    }
+    const basePrice = Number(entry.basePrice);
+    if (!Number.isFinite(basePrice) || basePrice < 0) {
+      throw new AppError(`${name}: price must be a non-negative number`, 400);
+    }
+    const hasDiscount = entry.discountPrice !== undefined && entry.discountPrice !== null && entry.discountPrice !== '';
+    const discountPrice = hasDiscount ? Number(entry.discountPrice) : undefined;
+    if (hasDiscount && (!Number.isFinite(discountPrice) || discountPrice < 0 || discountPrice >= basePrice)) {
+      throw new AppError(`${name}: discount price must be less than the price`, 400);
+    }
+
+    const item = { name, durationMinutes, basePrice };
+    if (hasDiscount) item.discountPrice = discountPrice;
+    const description = String(entry.description ?? '').trim();
+    if (description) item.description = description.slice(0, 200);
+    // Keep the id of an existing option so bookings that reference it stay linked.
+    if (entry._id && mongoose.Types.ObjectId.isValid(entry._id)) item._id = entry._id;
+    return item;
+  });
+};
+
+const MAX_CLOSED_DATES = 60;
+
+// Closed-for-booking days arrive as a JSON string from multipart forms (or an
+// array from JSON clients), each either "YYYY-MM-DD" or { date, reason }.
+// Past days are dropped, duplicates merged, and the list is kept sorted.
+const normalizeClosedDates = (raw) => {
+  if (raw === undefined) return undefined;
+  let list = raw;
+  if (typeof raw === 'string') {
+    if (!raw.trim()) return [];
+    try {
+      list = JSON.parse(raw);
+    } catch {
+      throw new AppError('Closed booking dates are not in a valid format', 400);
+    }
+  }
+  if (!Array.isArray(list)) throw new AppError('Closed booking dates are not in a valid format', 400);
+
+  const today = todayInAppTz();
+  const byDate = new Map();
+  for (const entry of list) {
+    const date = typeof entry === 'string' ? entry : entry?.date;
+    if (!isValidDateString(date)) throw new AppError(`"${date}" is not a valid date`, 400);
+    if (date < today) continue;
+    const reason = typeof entry === 'object' ? String(entry.reason ?? '').trim().slice(0, 120) : '';
+    byDate.set(date, reason ? { date, reason } : { date });
+  }
+  if (byDate.size > MAX_CLOSED_DATES) {
+    throw new AppError(`You can close bookings on at most ${MAX_CLOSED_DATES} upcoming days`, 400);
+  }
+  return [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
+};
+
+export const findClosedDate = (service, date) =>
+  (service.bookingClosedDates || []).find((d) => d.date === date) || null;
+
+const closedDateMessage = (closed) =>
+  `Bookings are closed on this day${closed.reason ? ` (${closed.reason})` : ''}. Please choose another date.`;
+
+// With a menu, the service-level duration/price summarise it: the shortest
+// option and the cheapest price, shown on listing cards as "from ₹X".
+const applyItemSummary = (target, items) => {
+  if (!items?.length) return;
+  target.durationMinutes = Math.min(...items.map((it) => it.durationMinutes));
+  target.basePrice = Math.min(...items.map(itemEffectivePrice));
+  target.discountPrice = undefined;
+};
+
 const assertDiscountBelowBase = (discountPrice, basePrice) => {
   if (discountPrice !== undefined && discountPrice !== null && basePrice !== undefined &&
       discountPrice >= basePrice) {
@@ -118,6 +228,13 @@ class ServiceService {
     }
 
     const cleaned = normalizeServiceInput(serviceData);
+    cleaned.items = normalizeServiceItems(cleaned.items) || [];
+    cleaned.bookingClosedDates = normalizeClosedDates(cleaned.bookingClosedDates) || [];
+    if (cleaned.items.length) {
+      applyItemSummary(cleaned, cleaned.items);
+    } else if (cleaned.durationMinutes === undefined || cleaned.basePrice === undefined) {
+      throw new AppError('Please enter a duration and price, or add at least one service option', 400);
+    }
     assertDiscountBelowBase(cleaned.discountPrice, cleaned.basePrice);
     await assertActiveCategory(cleaned.category);
 
@@ -236,6 +353,29 @@ class ServiceService {
 
     updateData = normalizeServiceInput(updateData, { isUpdate: true });
 
+    const closedDates = normalizeClosedDates(updateData.bookingClosedDates);
+    if (closedDates === undefined) delete updateData.bookingClosedDates;
+    else updateData.bookingClosedDates = closedDates;
+
+    const items = normalizeServiceItems(updateData.items);
+    if (items === undefined) {
+      delete updateData.items;
+      // Price/duration of a menu-based service always follow its options.
+      if (service.items?.length) {
+        delete updateData.durationMinutes;
+        delete updateData.basePrice;
+        delete updateData.discountPrice;
+      }
+    } else {
+      updateData.items = items;
+      if (items.length) {
+        applyItemSummary(updateData, items);
+      } else if (service.items?.length &&
+        (updateData.durationMinutes === undefined || updateData.basePrice === undefined)) {
+        throw new AppError('Please enter a duration and price for this service', 400);
+      }
+    }
+
     const nextBase = updateData.basePrice ?? service.basePrice;
     const nextDiscount = Object.prototype.hasOwnProperty.call(updateData, 'discountPrice')
       ? updateData.discountPrice
@@ -338,7 +478,47 @@ class ServiceService {
     }
   }
 
-  async getAvailableSlots(shopId, serviceId, date) {
+  // Resolve the menu options a customer picked into what gets booked: the
+  // options themselves plus the summed duration and price. A service without a
+  // menu books as a single unit.
+  resolveSelection(service, itemIds) {
+    const ids = (Array.isArray(itemIds) ? itemIds : String(itemIds || '').split(','))
+      .map((id) => String(id || '').trim())
+      .filter(Boolean);
+    const menu = service.items || [];
+
+    if (!menu.length) {
+      const price = service.discountPrice && service.discountPrice < service.basePrice
+        ? service.discountPrice
+        : service.basePrice;
+      return { items: [], durationMinutes: service.durationMinutes, price };
+    }
+
+    const unique = [...new Set(ids)];
+    if (!unique.length) throw new AppError('Please choose at least one service', 400);
+    const items = unique.map((id) => {
+      const item = menu.find((it) => it._id.toString() === id);
+      if (!item) throw new AppError('One of the selected services is no longer offered. Please refresh and try again.', 400);
+      return item;
+    });
+
+    const durationMinutes = items.reduce((sum, it) => sum + it.durationMinutes, 0);
+    if (durationMinutes > 720) {
+      throw new AppError('The selected services take too long for a single booking. Please book them separately.', 400);
+    }
+    return {
+      items: items.map((it) => ({
+        itemId: it._id,
+        name: it.name,
+        durationMinutes: it.durationMinutes,
+        price: itemEffectivePrice(it),
+      })),
+      durationMinutes,
+      price: items.reduce((sum, it) => sum + itemEffectivePrice(it), 0),
+    };
+  }
+
+  async getAvailableSlots(shopId, serviceId, date, itemIds) {
     const [shop, service] = await Promise.all([
       shopId ? Shop.findById(shopId) : null,
       Service.findById(serviceId),
@@ -380,8 +560,19 @@ class ServiceService {
       return { slots: [], message: 'Not available on this day' };
     }
 
+    // Open as usual, but the provider has stopped taking bookings for this day.
+    const closedDay = findClosedDate(service, date);
+    if (closedDay) {
+      return { slots: [], bookingsClosed: true, message: closedDateMessage(closedDay) };
+    }
+
     const { slotDurationMinutes = 30, breakTime } = bookingSettings;
-    const duration = service.durationMinutes;
+    // A booking of several menu options needs one continuous block long
+    // enough for all of them. Without a selection, fall back to the shortest.
+    const hasSelection = service.items?.length && String(itemIds || '').trim();
+    const duration = hasSelection
+      ? this.resolveSelection(service, itemIds).durationMinutes
+      : service.durationMinutes;
 
     const slots = generateTimeSlots(
       dayHours.open,

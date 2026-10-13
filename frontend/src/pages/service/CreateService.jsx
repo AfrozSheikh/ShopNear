@@ -14,15 +14,19 @@ import {
   InformationCircleIcon,
   CurrencyRupeeIcon,
   WrenchScrewdriverIcon,
+  Squares2X2Icon,
 } from '@heroicons/react/24/outline';
 import { servicesApi } from '../../api/services';
 import SmartImage from '../../components/ui/SmartImage';
 import { PLACEHOLDERS } from '../../utils/imageUrl';
-import { useLocation } from '../../context/LocationContext';
+import { useAddressPin } from '../../hooks/useAddressPin';
+import LocationPickerModal from '../../components/location/LocationPickerModal';
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import toast from 'react-hot-toast';
 import { Spinner } from '../../components/ui/Loader';
+import ServiceItemsEditor, { validateServiceItems, serializeServiceItems } from '../../components/service/ServiceItemsEditor';
+import BookingClosedDatesEditor, { serializeClosedDates } from '../../components/service/BookingClosedDatesEditor';
 
 const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 const MAX_IMAGES = 5;
@@ -32,7 +36,6 @@ const MAX_TOTAL_IMAGE_BYTES = 12 * 1024 * 1024;
 const CreateService = () => {
   const navigate = useNavigate();
   const { shopId } = useParams(); // set when creating a shop-linked service
-  const { location: userLocation, loading: gpsLoading, getCurrentLocation } = useLocation();
 
   const [loading, setLoading] = useState(false);
   const [categories, setCategories] = useState([]);
@@ -45,10 +48,12 @@ const CreateService = () => {
   const [phone, setPhone] = useState('');
   const [phoneDialCode, setPhoneDialCode] = useState('91');
   const [phoneError, setPhoneError] = useState('');
-  // Only attach a location the owner explicitly detected on this page, never a
-  // stale one left in LocationContext from browsing as a customer.
-  const [gpsRequestedAt, setGpsRequestedAt] = useState(null);
-  const [pinnedLocation, setPinnedLocation] = useState(null);
+  const [mapOpen, setMapOpen] = useState(false);
+  // Optional menu of related services booked together (e.g. Haircut + Massage).
+  const [serviceItems, setServiceItems] = useState([]);
+  // Days bookings are closed although the provider is normally open
+  const [closedDates, setClosedDates] = useState([]);
+  const hasMenu = serviceItems.length > 0;
   const [availabilityHours, setAvailabilityHours] = useState({
     monday:    { open: '09:00', close: '18:00', closed: false },
     tuesday:   { open: '09:00', close: '18:00', closed: false },
@@ -76,21 +81,6 @@ const CreateService = () => {
   // Revoke preview URLs when leaving the page.
   useEffect(() => () => imagesRef.current.forEach(img => URL.revokeObjectURL(img.preview)), []);
 
-  useEffect(() => {
-    if (gpsRequestedAt && userLocation?.timestamp && userLocation.timestamp >= gpsRequestedAt) {
-      setPinnedLocation({ lat: userLocation.lat, lng: userLocation.lng });
-    }
-  }, [userLocation, gpsRequestedAt]);
-
-  const detectLocation = () => {
-    setGpsRequestedAt(Date.now());
-    getCurrentLocation();
-  };
-
-  const clearPinnedLocation = () => {
-    setGpsRequestedAt(null);
-    setPinnedLocation(null);
-  };
 
   const validatePhone = (value, dialCode = phoneDialCode) => {
     const digits = (value || '').replace(/\D/g, '');
@@ -101,9 +91,23 @@ const CreateService = () => {
     return '';
   };
 
-  const { register, handleSubmit, watch, getValues, formState: { errors } } = useForm({
+  const { register, handleSubmit, watch, getValues, setValue, formState: { errors } } = useForm({
     defaultValues: { serviceType: 'visit_shop', isActive: true },
   });
+
+  // Only attach a location the owner explicitly detected or pinned on this page,
+  // never a stale one left in LocationContext from browsing as a customer.
+  const {
+    pin: pinnedLocation,
+    setPin: setPinnedLocation,
+    detecting: gpsDetecting,
+    detect: detectLocation,
+    applyPlace,
+  } = useAddressPin({
+    fillField: (name, value) => setValue(`address.${name}`, value, { shouldValidate: true, shouldDirty: true }),
+  });
+
+  const clearPinnedLocation = () => setPinnedLocation(null);
 
   const handleHoursChange = (day, field, value) => {
     setAvailabilityHours(prev => ({ ...prev, [day]: { ...prev[day], [field]: value } }));
@@ -139,13 +143,15 @@ const CreateService = () => {
   const onSubmit = async (data) => {
     const phoneErr = validatePhone(phone);
     if (phoneErr) { setPhoneError(phoneErr); toast.error(phoneErr); return; }
+    const itemsErr = validateServiceItems(serviceItems);
+    if (itemsErr) { toast.error(itemsErr); return; }
     try {
       setLoading(true);
 
       const formData = new FormData();
 
-      // Simple fields
-      const skip = new Set(['address']);
+      // Simple fields. With a menu, duration and price come from its options.
+      const skip = new Set(hasMenu ? ['address', 'durationMinutes', 'basePrice', 'discountPrice'] : ['address']);
       Object.keys(data).forEach(key => {
         if (!skip.has(key)) formData.append(key, data[key]);
       });
@@ -172,6 +178,9 @@ const CreateService = () => {
         formData.append(`availabilityHours[${day}][close]`, availabilityHours[day].close);
         formData.append(`availabilityHours[${day}][closed]`, availabilityHours[day].closed);
       });
+
+      if (hasMenu) formData.append('items', serializeServiceItems(serviceItems));
+      if (closedDates.length) formData.append('bookingClosedDates', serializeClosedDates(closedDates));
 
       // Images
       images.forEach(img => formData.append('images', img.file));
@@ -237,7 +246,7 @@ const CreateService = () => {
                   {errors.description && <Err>{errors.description.message}</Err>}
                 </div>
 
-                <div className="grid md:grid-cols-2 gap-3 sm:gap-6">
+                <div className={`grid gap-3 sm:gap-6 ${hasMenu ? '' : 'md:grid-cols-2'}`}>
                   <div>
                     <Label>Category <Req /></Label>
                     <select
@@ -252,12 +261,12 @@ const CreateService = () => {
                       <Err>No categories available right now — please contact support.</Err>
                     )}
                   </div>
-                  <div>
+                  {!hasMenu && <div>
                     <Label>Duration (minutes) <Req /></Label>
                     <input
                       type="number"
                       {...register('durationMinutes', {
-                        required: 'Duration is required',
+                        required: hasMenu ? false : 'Duration is required',
                         min: { value: 5, message: 'Min 5 minutes' },
                         max: { value: 480, message: 'Max 480 minutes (8 hours)' },
                       })}
@@ -266,7 +275,7 @@ const CreateService = () => {
                       min="5" max="480"
                     />
                     {errors.durationMinutes && <Err>{errors.durationMinutes.message}</Err>}
-                  </div>
+                  </div>}
                 </div>
 
                 {/* Service Type */}
@@ -291,14 +300,25 @@ const CreateService = () => {
                 </div>
               </Section>
 
-              {/* 2 — Pricing */}
-              <Section color="from-emerald-400 to-teal-500" icon={<CurrencyRupeeIcon className="h-6 w-6 text-emerald-600" />} iconBg="bg-emerald-100" title="Pricing">
+              {/* 2 — Multiple services */}
+              <Section
+                color="from-violet-400 to-primary-500"
+                icon={<Squares2X2Icon className="h-6 w-6 text-violet-600" />}
+                iconBg="bg-violet-100"
+                title="Multiple Services"
+                subtitle="Optional — offer several related services in this one listing (e.g. Haircut, Beard Trim, Head Massage). Customers can pick one or more and book them together in a single appointment."
+              >
+                <ServiceItemsEditor items={serviceItems} onChange={setServiceItems} />
+              </Section>
+
+              {/* 3 — Pricing */}
+              {!hasMenu && <Section color="from-emerald-400 to-teal-500" icon={<CurrencyRupeeIcon className="h-6 w-6 text-emerald-600" />} iconBg="bg-emerald-100" title="Pricing">
                 <div className="grid md:grid-cols-2 gap-3 sm:gap-6">
                   <div>
                     <Label>Base Price (₹) <Req /></Label>
                     <input
                       type="number"
-                      {...register('basePrice', { required: 'Price is required', min: { value: 0, message: 'Cannot be negative' } })}
+                      {...register('basePrice', { required: hasMenu ? false : 'Price is required', min: { value: 0, message: 'Cannot be negative' } })}
                       className={`input-field bg-secondary-50 border-secondary-200 focus:bg-white ${errors.basePrice ? 'border-red-500' : ''}`}
                       placeholder="0" min="0"
                     />
@@ -322,7 +342,7 @@ const CreateService = () => {
                     {errors.discountPrice && <Err>{errors.discountPrice.message}</Err>}
                   </div>
                 </div>
-              </Section>
+              </Section>}
 
               {/* 3 — Contact Info */}
               <Section color="from-primary-400 to-primary-500" icon={<PhoneIcon className="h-6 w-6 text-primary-600" />} iconBg="bg-primary-100" title="Contact Information" subtitle="Customers will use these details to reach you">
@@ -372,17 +392,31 @@ const CreateService = () => {
                   <button
                     type="button"
                     onClick={detectLocation}
-                    disabled={gpsLoading && !!gpsRequestedAt}
+                    disabled={gpsDetecting}
                     className="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl text-sm flex items-center gap-2 transition-colors shrink-0 disabled:opacity-60"
                   >
-                    <MapPinIcon className="h-4 w-4" /> {gpsLoading && gpsRequestedAt ? 'Detecting...' : 'Detect GPS'}
+                    <MapPinIcon className="h-4 w-4" /> {gpsDetecting ? 'Detecting...' : 'Detect Location'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMapOpen(true)}
+                    className="px-4 py-2.5 bg-white border border-amber-300 hover:bg-amber-50 text-amber-800 font-bold rounded-xl text-sm transition-colors shrink-0"
+                  >
+                    Pick on map
                   </button>
                 </div>
+                <LocationPickerModal
+                  open={mapOpen}
+                  onClose={() => setMapOpen(false)}
+                  onSelect={applyPlace}
+                  initialPlace={pinnedLocation}
+                  title="Pin Service Location"
+                />
 
                 {pinnedLocation && (
                   <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs font-bold text-emerald-700 flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                    Location pinned: {pinnedLocation.lat.toFixed(5)}, {pinnedLocation.lng.toFixed(5)}
+                    <span className="font-semibold">Location pinned: {pinnedLocation.address || 'Pinned location'}</span>
                     <button type="button" onClick={clearPinnedLocation} className="ml-auto text-emerald-800 underline">
                       Clear
                     </button>
@@ -458,6 +492,17 @@ const CreateService = () => {
                     );
                   })}
                 </div>
+              </Section>
+
+              {/* Days with bookings closed */}
+              <Section
+                color="from-red-400 to-rose-500"
+                icon={<CalendarDaysIcon className="h-6 w-6 text-red-600" />}
+                iconBg="bg-red-100"
+                title="Close Bookings on Specific Days"
+                subtitle="Optional — you stay open as usual, but customers can't book on these days"
+              >
+                <BookingClosedDatesEditor dates={closedDates} onChange={setClosedDates} />
               </Section>
 
               {/* 6 — Images */}

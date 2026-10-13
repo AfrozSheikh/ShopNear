@@ -13,6 +13,21 @@ const STORAGE_KEYS = {
   manual: 'manualLocation',
   mode: 'locationMode',
   legacy: 'userLocation',
+  radius: 'searchRadius',
+};
+
+// Default search radius: the furthest any shop delivers.
+export const DEFAULT_RADIUS_KM = 25;
+export const RADIUS_OPTIONS_KM = [5, 10, 25, 50, 100, 200];
+
+const readStoredRadius = () => {
+  try {
+    const value = Number(localStorage.getItem(STORAGE_KEYS.radius));
+    if (value >= 1 && value <= 200) return value;
+  } catch {
+    // Storage blocked — fall back to the default.
+  }
+  return DEFAULT_RADIUS_KM;
 };
 
 export const useLocation = () => {
@@ -26,7 +41,7 @@ export const useLocation = () => {
 export const fetchAddressFromCoords = async (lat, lng) => {
   try {
     const response = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`
+      `https://nominatim.openstreetmap.org/reverse?format=json&accept-language=en&lat=${lat}&lon=${lng}`
     );
     const data = await response.json();
     return data.display_name || null;
@@ -36,10 +51,37 @@ export const fetchAddressFromCoords = async (lat, lng) => {
   }
 };
 
+// Reverse geocoding split into address-form fields, so "Detect" / a map pin can
+// fill street, area, city, state and pincode instead of showing raw lat/lng.
+export const fetchAddressDetails = async (lat, lng) => {
+  try {
+    const response = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?format=json&addressdetails=1&zoom=18&accept-language=en&lat=${lat}&lon=${lng}`
+    );
+    const data = await response.json();
+    const a = data.address || {};
+    const street = [a.house_number, a.road || a.pedestrian || a.footway]
+      .filter(Boolean)
+      .join(' ') || a.building || a.amenity || '';
+    const pincode = String(a.postcode || '').replace(/\s/g, '');
+    return {
+      street,
+      area: a.suburb || a.neighbourhood || a.quarter || a.residential || a.city_district || '',
+      city: a.city || a.town || a.village || a.municipality || a.county || a.state_district || '',
+      state: a.state || '',
+      pincode: /^[0-9]{6}$/.test(pincode) ? pincode : '',
+      address: data.display_name || null,
+    };
+  } catch (error) {
+    console.error('Reverse geocoding failed:', error);
+    return null;
+  }
+};
+
 // Forward geocoding for the manual location search box.
 export const searchAddress = async (query, signal) => {
   const response = await fetch(
-    `https://nominatim.openstreetmap.org/search?format=json&addressdetails=0&limit=6&q=${encodeURIComponent(query)}`,
+    `https://nominatim.openstreetmap.org/search?format=json&addressdetails=0&limit=6&countrycodes=in&accept-language=en&q=${encodeURIComponent(query)}`,
     { signal }
   );
   const data = await response.json();
@@ -95,6 +137,8 @@ export const LocationProvider = ({ children }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [permissionDenied, setPermissionDenied] = useState(false);
+  // One search radius for the whole app (header, home, /shops, /products, /services).
+  const [radius, setRadiusState] = useState(readStoredRadius);
 
   // The location the rest of the app uses: the typed address when the visitor
   // picked one, otherwise the GPS fix (or the other one if the preferred is missing).
@@ -104,6 +148,18 @@ export const LocationProvider = ({ children }) => {
   useEffect(() => writeStoredLocation(STORAGE_KEYS.auto, autoLocation), [autoLocation]);
   useEffect(() => writeStoredLocation(STORAGE_KEYS.manual, manualLocation), [manualLocation]);
   useEffect(() => localStorage.setItem(STORAGE_KEYS.mode, mode), [mode]);
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.radius, String(radius));
+    } catch {
+      // Not persisted this session; the in-memory value still applies.
+    }
+  }, [radius]);
+
+  const setRadius = (value) => {
+    const next = Number(value);
+    if (next >= 1 && next <= 200) setRadiusState(next);
+  };
 
   // Resolve a human-readable address for the GPS fix, so the header label
   // actually changes instead of showing raw lat/lng forever.
@@ -280,6 +336,8 @@ export const LocationProvider = ({ children }) => {
     setManualLocation,
     selectSavedLocation,
     clearLocation,
+    radius,
+    setRadius,
   };
 
   return <LocationContext.Provider value={value}>{children}</LocationContext.Provider>;

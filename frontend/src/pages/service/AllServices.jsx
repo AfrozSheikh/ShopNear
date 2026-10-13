@@ -259,7 +259,7 @@ const BannerSlider = ({ services, navigate }) => {
                         </p>
                       </div>
                       <div className="flex flex-col items-end gap-2 flex-shrink-0">
-                        <span className="text-white font-black text-base md:text-xl">₹{sEp?.toLocaleString('en-IN')}</span>
+                        <span className="text-white font-black text-base md:text-xl">{service.items?.length > 1 && <span className="text-xs font-semibold">from </span>}₹{sEp?.toLocaleString('en-IN')}</span>
                         {service.rating > 0 && (
                           <div className="flex items-center gap-1 bg-black/55 backdrop-blur-md px-2.5 py-1.5 rounded-full shadow">
                             <StarSolid className="h-3.5 w-3.5 text-amber-400" />
@@ -379,7 +379,7 @@ const CompactServiceCard = ({ service }) => {
         ) : null}
 
         <div className="flex items-baseline gap-1 mt-auto pt-1.5 border-t border-secondary-50">
-          <span className="text-secondary-950 font-black text-xs">₹{ep?.toLocaleString('en-IN')}</span>
+          <span className="text-secondary-950 font-black text-xs">{service.items?.length > 1 && "from "}₹{ep?.toLocaleString('en-IN')}</span>
           {discount > 0 && (
             <span className="text-secondary-400 text-[10px] line-through">₹{service.basePrice?.toLocaleString('en-IN')}</span>
           )}
@@ -493,7 +493,8 @@ const CategorySection = ({ group, services, navigate, showViewAll = true }) => {
    ALL SERVICES PAGE
    ════════════════════════════════════════════════════════════════ */
 const AllServices = () => {
-  const { location, getCurrentLocation } = useLocation();
+  // The radius is shared with the header picker and the other listing pages.
+  const { location, getCurrentLocation, radius: searchRadius, setRadius: setSearchRadius } = useLocation();
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -511,7 +512,6 @@ const AllServices = () => {
   const [nearbyShops, setNearbyShops] = useState([]);
   const [loading, setLoading]         = useState(false);
   const [fetchError, setFetchError]   = useState(false);
-  const [searchRadius, setSearchRadius] = useState(10);
   const [search, setSearch]           = useState('');
   const [searchInput, setSearchInput] = useState('');
 
@@ -604,13 +604,22 @@ const AllServices = () => {
 
   const filteredServices = useMemo(() => {
     if (!location) return searchedServices;
-    return searchedServices.filter((s) => {
+    const local = searchedServices.filter((s) => {
       if (s.distance != null) {
         return s.distance <= searchRadius;
       }
-      // Keep visible as a fallback
       return true;
     });
+    // If fewer than 5 services found in current radius, auto-expand up to 200 km
+    if (local.length < 5 && searchRadius < 200) {
+      return searchedServices.filter((s) => {
+        if (s.distance != null) {
+          return s.distance <= 200;
+        }
+        return true;
+      });
+    }
+    return local;
   }, [searchedServices, location, searchRadius]);
 
   const categoryGroups = useMemo(() => {

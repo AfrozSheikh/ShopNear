@@ -394,13 +394,19 @@ const ProductDetails = () => {
           <p className="text-[11px] font-bold text-secondary-900 mt-1.5">Store Pickup</p>
           <p className="text-[10px] text-secondary-500">Available</p>
         </div>
-        {shop.isDeliveryAvailable && (
+        {distance != null && (Number(distance) > Number(shop.deliveryRadius || 25) || Number(distance) > 25) ? (
+          <div className="bg-rose-50 border border-rose-200 rounded-2xl p-3 text-center">
+            <TruckIcon className="h-5 w-5 text-rose-500 mx-auto" />
+            <p className="text-[11px] font-bold text-rose-900 mt-1.5 leading-tight">No Delivery</p>
+            <p className="text-[10px] text-rose-600">To your location</p>
+          </div>
+        ) : shop.isDeliveryAvailable ? (
           <div className="bg-white border border-secondary-100 rounded-2xl p-3 text-center">
             <TruckIcon className="h-5 w-5 text-primary-500 mx-auto" />
             <p className="text-[11px] font-bold text-secondary-900 mt-1.5">Delivery</p>
             <p className="text-[10px] text-secondary-500">{shop.deliveryRadius ? `Within ${shop.deliveryRadius} km` : 'Available'}</p>
           </div>
-        )}
+        ) : null}
         {shop.status === 'approved' && (
           <div className="bg-white border border-secondary-100 rounded-2xl p-3 text-center">
             <CheckBadgeIcon className="h-5 w-5 text-primary-500 mx-auto" />
@@ -799,7 +805,12 @@ const ProductDetails = () => {
               </div>
 
               {/* Delivery info */}
-              {shop.isDeliveryAvailable && (
+              {distance != null && (Number(distance) > Number(shop.deliveryRadius || 25) || Number(distance) > 25) ? (
+                <div className="mt-3 pt-3 border-t border-secondary-100 flex items-center gap-2 text-xs text-rose-600 font-semibold">
+                  <TruckIcon className="h-3.5 w-3.5 text-rose-500 shrink-0" />
+                  <span>Delivery Not Available for Your Location ({distance} km away • delivers within {shop.deliveryRadius || 25} km)</span>
+                </div>
+              ) : shop.isDeliveryAvailable ? (
                 <div className="mt-3 pt-3 border-t border-secondary-100 flex items-center gap-4 text-xs text-secondary-500">
                   <span className="flex items-center gap-1 text-emerald-600 font-medium">
                     <TruckIcon className="h-3.5 w-3.5" /> Delivery within {shop.deliveryRadius} km
@@ -808,7 +819,7 @@ const ProductDetails = () => {
                     <span>Min. {formatCurrency(shop.minOrderAmount)}</span>
                   )}
                 </div>
-              )}
+              ) : null}
             </Link>
           </motion.div>
         </div>

@@ -4,7 +4,7 @@
  * real shops, products and services, and cannot be ordered or booked — trying
  * to shows DEMO_NOTICE instead.
  */
-import { isDemoId } from './demoData';
+import { isDemoId, DEMO_ENABLED } from './demoData';
 
 export const DEMO_NOTICE = {
   badge: 'Sample',
@@ -16,6 +16,7 @@ export const DEMO_NOTICE = {
 
 /** True for a demo shop, product or service (or its id). */
 export const isDemoItem = (item) => {
+  if (!DEMO_ENABLED) return false;
   if (!item) return false;
   if (typeof item === 'string') return isDemoId(item);
   return item.isDemo === true || isDemoId(item._id) || isDemoId(item.id);

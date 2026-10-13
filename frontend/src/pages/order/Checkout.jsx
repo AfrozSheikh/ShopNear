@@ -15,6 +15,7 @@ import {
   PlusIcon,
   ClipboardDocumentListIcon,
   ShoppingBagIcon,
+  MapIcon,
 } from '@heroicons/react/24/outline';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
@@ -41,6 +42,10 @@ import ItemVariants from '../../components/order/ItemVariants';
 import SmartImage from '../../components/ui/SmartImage';
 import { Spinner } from '../../components/ui/Loader';
 import { Skeleton } from '../../components/ui/Skeleton';
+
+// Keep only the address parts the map lookup actually found.
+const stripEmpty = (parts) =>
+  Object.fromEntries(Object.entries(parts).filter(([, value]) => Boolean(value)));
 
 const Checkout = () => {
   const navigate = useNavigate();
@@ -199,6 +204,32 @@ const Checkout = () => {
     setUseNewAddress(false);
   };
 
+  // A pin from the map / GPS. Its street, area, city, state and pincode fill the
+  // address form so the customer only adds the house details. A pin placed while
+  // a saved address is selected is a different address, so switch to a new one.
+  const handlePinPicked = ({ lat, lng, address, details }) => {
+    setPickedPin({ lat, lng, address });
+    if (!details) {
+      toast.error('Pin set, but we could not read its address — please type it in');
+      return;
+    }
+    const fromPin = {
+      street: details.street,
+      area: details.area,
+      city: details.city,
+      state: details.state,
+      pincode: details.pincode,
+    };
+    if (!useNewAddress && savedAddresses.length > 0) {
+      setSelectedAddressId(null);
+      setUseNewAddress(true);
+      setDeliveryAddress({ street: '', area: '', city: '', state: '', pincode: '', ...stripEmpty(fromPin) });
+    } else {
+      setDeliveryAddress((current) => ({ ...current, ...stripEmpty(fromPin) }));
+    }
+    toast.success('Address filled from the pin — add your house / flat number');
+  };
+
   const handleUseNewAddress = () => {
     setPickedPin(null);
     setSelectedAddressId(null);
@@ -331,8 +362,9 @@ const Checkout = () => {
 
           checkoutClosed = true;
           toast.success('Payment successful!');
-          clearCart();
-          navigate(`/order-confirmation/${orderData.order._id}`);
+          clearCart({ silent: true });
+          // Straight to live tracking for the new order.
+          navigate(`/orders/${orderData.order._id}`, { replace: true, state: { justPlaced: true } });
         } catch (error) {
           await finalizeFailedCheckout(
             'Payment verification failed after checkout completion',
@@ -428,8 +460,9 @@ const Checkout = () => {
         await handleRazorpayPayment(response.data);
       } else {
         toast.success('Order placed successfully!');
-        clearCart();
-        navigate(`/order-confirmation/${response.data.order._id}`);
+        clearCart({ silent: true });
+        // Straight to live tracking for the new order.
+        navigate(`/orders/${response.data.order._id}`, { replace: true, state: { justPlaced: true } });
       }
     } catch (error) {
       toast.error(parseError(error) || 'Failed to place order');
@@ -678,9 +711,19 @@ const Checkout = () => {
                 {/* Manual Address Form (shown when no saved addresses or "use new" selected) */}
                 {(useNewAddress || savedAddresses.length === 0) && (
                   <div className="space-y-4">
-                    {savedAddresses.length > 0 && (
-                      <p className="text-sm font-medium text-secondary-600">Enter new address</p>
-                    )}
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      {savedAddresses.length > 0 && (
+                        <p className="text-sm font-medium text-secondary-600">Enter new address</p>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setPinPickerOpen(true)}
+                        className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-primary-200 bg-primary-50 px-3 py-2 text-sm font-semibold text-primary-700 hover:bg-primary-100"
+                      >
+                        <MapIcon className="h-4 w-4" />
+                        Detect / pick on map
+                      </button>
+                    </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                       <div className="sm:col-span-2">
                         <label className="block text-sm font-medium text-secondary-700 mb-2">
@@ -793,7 +836,7 @@ const Checkout = () => {
                       <p className={`mt-1 text-xs font-medium ${deliveryAvailable ? 'text-secondary-500' : 'text-red-600'}`}>
                         {deliveryAvailable
                           ? `${shop.name} delivers within ${shop.deliveryRadius} km`
-                          : `Outside the delivery area. ${shop.name} delivers within ${shop.deliveryRadius} km. Choose pickup or a different address.`}
+                          : `Delivery Not Available for Your Location. ${shop.name} delivers within ${shop.deliveryRadius} km. Choose pickup or a different address.`}
                       </p>
                     )}
                   </div>
@@ -808,7 +851,7 @@ const Checkout = () => {
                 <LocationPickerModal
                   open={pinPickerOpen}
                   onClose={() => setPinPickerOpen(false)}
-                  onSelect={setPickedPin}
+                  onSelect={handlePinPicked}
                   initialPlace={pickedPin}
                   title="Set Delivery Pin"
                 />
@@ -1043,8 +1086,8 @@ const Checkout = () => {
                           Delivery available{deliveryDistance != null ? ` (${deliveryDistance.toFixed(1)} km away)` : ''}
                         </span>
                       ) : (
-                        <span className="text-red-600">
-                          Outside delivery area (delivers within {shop.deliveryRadius} km)
+                        <span className="text-red-600 font-semibold">
+                          Delivery Not Available for Your Location (delivers within {shop.deliveryRadius} km)
                         </span>
                       )
                     ) : (

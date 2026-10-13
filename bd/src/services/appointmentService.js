@@ -3,7 +3,7 @@ import Service from '../models/Service.js';
 import Shop from '../models/Shop.js';
 import AppError from '../utils/AppError.js';
 import { APPOINTMENT_STATUS, DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, SERVICE_STATUS } from '../config/constants.js';
-import ServiceService from './serviceService.js';
+import ServiceService, { findClosedDate } from './serviceService.js';
 import AppointmentNotificationService from './appointmentNotificationService.js';
 import { isValidDateString, isValidTimeString, timeToMinutes, todayInAppTz } from '../utils/appTime.js';
 
@@ -49,7 +49,7 @@ const listSort = (query) =>
 
 class AppointmentService {
   async createAppointment(customerId, data) {
-    const { serviceId, scheduledDate, scheduledTime, notes, serviceAddress, customerPhone } = data;
+    const { serviceId, scheduledDate, scheduledTime, notes, serviceAddress, customerPhone, itemIds } = data;
 
     if (!serviceId) throw new AppError('Please choose a service', 400);
     if (!isValidDateString(scheduledDate)) throw new AppError('Please choose a valid date', 400);
@@ -60,6 +60,13 @@ class AppointmentService {
     if (!service) throw new AppError('Service not found', 404);
     if (!service.isActive || service.status !== SERVICE_STATUS.APPROVED) {
       throw new AppError('Service is not currently available or approved', 400);
+    }
+    const closedDay = findClosedDate(service, scheduledDate);
+    if (closedDay) {
+      throw new AppError(
+        `The provider is not taking bookings on this day${closedDay.reason ? ` (${closedDay.reason})` : ''}. Please choose another date.`,
+        409
+      );
     }
 
     // A shop-linked service always books against its shop, even when the
@@ -95,7 +102,11 @@ class AppointmentService {
 
     // The requested time must be one of the slots the booking screen offered:
     // inside opening hours, not already taken, not in the past.
-    const { slots } = await ServiceService.getAvailableSlots(shopId, serviceId, scheduledDate);
+    // Several options from the service's menu are booked as one continuous
+    // appointment: durations and prices add up.
+    const selection = ServiceService.resolveSelection(service, itemIds);
+    const selectedIds = selection.items.map((it) => it.itemId.toString());
+    const { slots } = await ServiceService.getAvailableSlots(shopId, serviceId, scheduledDate, selectedIds);
     const slot = (slots || []).find((s) => s.start === scheduledTime && s.available !== false);
     if (!slot) {
       throw new AppError('This time slot is no longer available. Please choose another slot.', 409);
@@ -107,20 +118,21 @@ class AppointmentService {
       throw new AppError('Please enter the address where the service is needed', 400);
     }
 
-    const effectivePrice = service.discountPrice && service.discountPrice < service.basePrice
-      ? service.discountPrice
-      : service.basePrice;
-
     const appointment = await Appointment.create({
       customer: customerId,
       shop: shopId || null,
       service: serviceId,
       serviceSnapshot: {
-        name: service.name,
-        durationMinutes: service.durationMinutes,
-        price: effectivePrice,
+        // Including the picked options in the name keeps every booking list,
+        // notification and email informative without special handling.
+        name: selection.items.length
+          ? `${service.name} (${selection.items.map((it) => it.name).join(', ')})`
+          : service.name,
+        durationMinutes: selection.durationMinutes,
+        price: selection.price,
         serviceType: service.serviceType,
         category: service.category,
+        items: selection.items,
       },
       scheduledDate,
       scheduledTime,
@@ -128,7 +140,7 @@ class AppointmentService {
       notes,
       serviceAddress: hasAddress ? serviceAddress : undefined,
       customerPhone,
-      totalAmount: effectivePrice,
+      totalAmount: selection.price,
     });
 
     // The slot check above and the insert are not atomic, so two customers can

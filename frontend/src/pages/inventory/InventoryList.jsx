@@ -4,8 +4,10 @@ import { motion } from 'framer-motion';
 import {
   ArchiveBoxArrowDownIcon,
   ExclamationTriangleIcon,
+  ListBulletIcon,
   MagnifyingGlassIcon,
   PencilIcon,
+  Squares2X2Icon,
   PlusIcon,
   TrashIcon,
 } from '@heroicons/react/24/outline';
@@ -14,6 +16,8 @@ import { shopInventoryV2Api } from '../../api/shopInventoryV2';
 import { shopsApi } from '../../api/shops';
 import CategorySelect from '../../components/catalog/CategorySelect';
 import SubcategorySelect from '../../components/catalog/SubcategorySelect';
+import InventoryCategoryChips from '../../components/inventory/InventoryCategoryChips';
+import InventoryGridCard from '../../components/inventory/InventoryGridCard';
 import { useAuth } from '../../context/AuthContext';
 import { useDebounce } from '../../hooks/useDebounce';
 import { formatCurrency } from '../../utils/helpers';
@@ -30,6 +34,15 @@ import {
 } from '../../utils/catalogInventory';
 
 const PAGE_SIZE = 50;
+const VIEW_STORAGE_KEY = 'buyntra:inventory-view';
+
+const readStoredView = () => {
+  try {
+    return localStorage.getItem(VIEW_STORAGE_KEY) === 'list' ? 'list' : 'grid';
+  } catch {
+    return 'grid';
+  }
+};
 
 const InventoryListSkeleton = () => (
   <SkeletonScreen label="Loading inventory">
@@ -107,6 +120,17 @@ const InventoryList = () => {
 
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState({ total: 0, pages: 1 });
+  // Grid looks like the storefront; list keeps the full stock/pricing detail.
+  const [view, setView] = useState(readStoredView);
+
+  const changeView = (next) => {
+    setView(next);
+    try {
+      localStorage.setItem(VIEW_STORAGE_KEY, next);
+    } catch {
+      // Remembered for this visit only.
+    }
+  };
 
   const debouncedSearch = useDebounce(searchTerm, 400);
 
@@ -299,6 +323,14 @@ const InventoryList = () => {
         </div>
       </div>
 
+      <InventoryCategoryChips
+        shopId={shopId}
+        value={filters.categoryId}
+        onChange={(value) =>
+          setFilters((prev) => ({ ...prev, categoryId: value, subcategoryId: '' }))
+        }
+      />
+
       <div className="rounded-2xl border border-secondary-200 bg-white p-3 sm:p-4">
         <div className="grid gap-3 lg:grid-cols-[1.4fr_1fr_1fr_auto]">
           <div className="relative">
@@ -376,6 +408,25 @@ const InventoryList = () => {
             <ExclamationTriangleIcon className="mr-2 h-4 w-4" />
             View low stock alerts
           </Link>
+          <div className="ml-auto inline-flex rounded-full bg-secondary-100 p-1" role="group" aria-label="Layout">
+            {[
+              { id: 'grid', label: 'Grid', Icon: Squares2X2Icon },
+              { id: 'list', label: 'List', Icon: ListBulletIcon },
+            ].map(({ id, label, Icon }) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => changeView(id)}
+                aria-pressed={view === id}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold transition-colors ${
+                  view === id ? 'bg-white text-primary-700 shadow-sm' : 'text-secondary-600 hover:text-secondary-900'
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -416,7 +467,18 @@ const InventoryList = () => {
         </motion.div>
       ) : (
         <div className="space-y-4">
-          {inventory.map((item, index) => {
+          {view === 'grid' ? (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
+              {inventory.map((item) => (
+                <InventoryGridCard
+                  key={item._id}
+                  item={item}
+                  onUpdate={() => navigate(`/dashboard/shop/${shopId}/inventory/${item._id}`)}
+                  onRemove={() => setRemovingItem(item)}
+                />
+              ))}
+            </div>
+          ) : inventory.map((item, index) => {
             const stockStatus = getInventoryStockStatus(item);
             const displayPrice = getInventoryDisplayPrice(item);
             const basePrice = getInventoryBasePrice(item);

@@ -132,6 +132,12 @@ export const generateUniqueSlug = async (
 
 export const MAX_SHOP_SPECIFICATIONS = 25;
 
+// The catalogue importer records where each product came from ("Source
+// Catalogue", "Source Page", "Source ID") in its attributes. That is admin
+// bookkeeping, never something a customer should read on the spec sheet.
+export const isInternalSpecificationKey = (keyOrLabel) =>
+  /^source(_|$)/.test(specificationKey(keyOrLabel));
+
 // Specification labels are free text typed by shop owners, so "Screen Size",
 // "screen size" and "screen-size" all have to collapse onto the same key for a
 // shop override to replace the matching catalog attribute.
@@ -184,6 +190,7 @@ export const normalizeSpecifications = (
       key,
       label: label.slice(0, 60),
       value: value.slice(0, 200),
+      ...(entry.hidden === true || entry.hidden === 'true' ? { hidden: true } : {}),
     });
   });
 

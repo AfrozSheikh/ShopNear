@@ -1,5 +1,5 @@
 import React, { Suspense, lazy } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useParams } from 'react-router-dom';
 import Seo from './components/seo/Seo';
 import Layout from './components/layout/Layout';
 import AdminLayout from './components/layout/AdminLayout';
@@ -17,6 +17,19 @@ import Home from './pages/Home';
 // charting libraries no longer ship to someone landing on the home page.
 
 // Auth Pages
+
+// The old "My Listings" page was folded into Inventory.
+const ShopListingsRedirect = () => {
+  const { shopId } = useParams();
+  return <Navigate to={`/dashboard/shop/${shopId}/inventory`} replace />;
+};
+
+// /order-confirmation/:id was replaced by the order tracking page.
+const OrderConfirmationRedirect = () => {
+  const { id } = useParams();
+  return <Navigate to={`/orders/${id}`} replace />;
+};
+
 const Login = lazy(() => import('./pages/auth/Login'));
 const Register = lazy(() => import('./pages/auth/Register'));
 const VerifyOTP = lazy(() => import('./pages/auth/VerifyOTP'));
@@ -45,7 +58,6 @@ const Notifications = lazy(() => import('./pages/Notifications'));
 const MyShopDetails = lazy(() => import('./pages/shop/MyShopDetails'));
 
 // Product Pages
-const ProductList = lazy(() => import('./pages/product/ProductList'));
 const ProductDetails = lazy(() => import('./pages/product/ProductDetails'));
 const CreateProduct = lazy(() => import('./pages/product/CreateProduct'));
 const EditProduct = lazy(() => import('./pages/product/EditProduct'));
@@ -64,7 +76,6 @@ const SearchResults = lazy(() => import('./pages/search/SearchResults'));
 // Order Pages
 const Cart = lazy(() => import('./pages/order/Cart'));
 const Checkout = lazy(() => import('./pages/order/Checkout'));
-const OrderConfirmation = lazy(() => import('./pages/order/OrderConfirmation'));
 const MyOrders = lazy(() => import('./pages/order/MyOrders'));
 const OrderDetails = lazy(() => import('./pages/order/OrderDetails'));
 const ShopOrders = lazy(() => import('./pages/order/ShopOrders'));
@@ -189,11 +200,7 @@ function App() {
               <EditShop />
             </ProtectedRoute>
           } />
-          <Route path="shop/:shopId/products" element={
-            <ProtectedRoute requiredRole="shop_owner">
-              <ProductList />
-            </ProtectedRoute>
-          } />
+          <Route path="shop/:shopId/products" element={<ShopListingsRedirect />} />
           <Route path="shop/:shopId/create-product" element={
             <ProtectedRoute requiredRole="shop_owner">
               <CreateProduct />
@@ -408,11 +415,8 @@ function App() {
               <Checkout />
             </ProtectedRoute>
           } />
-          <Route path="/order-confirmation/:id" element={
-            <ProtectedRoute requiredRole="customer">
-              <OrderConfirmation />
-            </ProtectedRoute>
-          } />
+          {/* Old confirmation links now land on the order's tracking page. */}
+          <Route path="/order-confirmation/:id" element={<OrderConfirmationRedirect />} />
           <Route path="/orders" element={
             <ProtectedRoute requiredRole="customer">
               <MyOrders />

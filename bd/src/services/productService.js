@@ -8,6 +8,7 @@ import { imageToBase64 } from '../middleware/upload.js';
 import productProjectionService from './projections/productProjectionService.js';
 import { buildCatalogProductMatch } from '../utils/publicProductFilters.js';
 import { normalizeProductOptions } from '../utils/productOptions.js';
+import { MAX_DISTANCE_KM } from '../config/constants.js';
 
 class ProductService {
   // Create product
@@ -535,7 +536,7 @@ class ProductService {
       },
       {
         $match: {
-          distance: { $lte: parseFloat(radius) },
+          distance: { $lte: Math.min(parseFloat(radius) || 10, MAX_DISTANCE_KM) },
         },
       },
     );

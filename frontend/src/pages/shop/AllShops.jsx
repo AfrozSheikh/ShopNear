@@ -313,8 +313,12 @@ const CompactShopCard = ({ shop }) => (
         </span>
       )}
       {shop.isDeliveryAvailable && (
-        <span className="absolute bottom-2 right-2 bg-emerald-500/85 backdrop-blur-sm text-white text-[9px] font-semibold px-1.5 py-0.5 rounded-full flex items-center gap-0.5">
-          <FaTruck size={7} /> Del
+        <span className={`absolute bottom-2 right-2 backdrop-blur-sm text-white text-[9px] font-semibold px-1.5 py-0.5 rounded-full flex items-center gap-0.5 ${
+          shop.distance != null && (Number(shop.distance) > Number(shop.deliveryRadius || 25) || Number(shop.distance) > 25)
+            ? 'bg-rose-600/90'
+            : 'bg-emerald-500/85'
+        }`}>
+          <FaTruck size={7} /> {shop.distance != null && (Number(shop.distance) > Number(shop.deliveryRadius || 25) || Number(shop.distance) > 25) ? 'No Delivery' : 'Del'}
         </span>
       )}
     </div>
@@ -431,14 +435,14 @@ const CategorySection = ({ group, shops, navigate }) => {
    ALL SHOPS PAGE
    ════════════════════════════════════════════════════════════════ */
 const AllShops = () => {
-  const { location, getCurrentLocation } = useLocation();
+  // The radius is shared with the header picker and the other listing pages.
+  const { location, getCurrentLocation, radius: searchRadius, setRadius: setSearchRadius } = useLocation();
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
 
   const [allShops, setAllShops]         = useState([]);
   const [loading, setLoading]           = useState(false);
   const [fetchError, setFetchError]     = useState(false);
-  const [searchRadius, setSearchRadius] = useState(10);
 
   useEffect(() => {
     fetchShops();
@@ -455,7 +459,27 @@ const AllShops = () => {
           ? { lat: location.lat, lng: location.lng, radius: searchRadius, limit: 80 }
           : { lat: 22.9734, lng: 78.6569, radius: 5000, limit: 80 }
       );
-      setAllShops(res.data.shops || []);
+      const shops = res.data.shops || [];
+      // Demo samples are always appended, so only real shops decide whether to look further.
+      let real = shops.filter((s) => !s.isDemo);
+      const demo = shops.filter((s) => s.isDemo);
+      // Fewer than 5 real shops in the current radius: auto-expand to 200 km
+      if (location && real.length < 5 && searchRadius < 200) {
+        try {
+          const fallbackRes = await shopsApi.searchNearbyShops({
+            lat: location.lat,
+            lng: location.lng,
+            radius: 200,
+            limit: 80,
+          });
+          const existingIds = new Set(real.map((s) => s._id));
+          const wider = (fallbackRes.data?.shops || []).filter((s) => !s.isDemo && !existingIds.has(s._id));
+          real = [...real, ...wider];
+        } catch {
+          // ignore fallback error
+        }
+      }
+      setAllShops([...real, ...demo]);
     } catch {
       setFetchError(true);
       toast.error('Failed to load shops. Please try again.');

@@ -19,6 +19,7 @@ import {
 import { useLocation } from '../../context/LocationContext';
 import { useAuth } from '../../context/AuthContext';
 import { USER_ROLES, ROLE_HOME_PATH } from '../../utils/constants';
+import RadiusDropdown from '../location/RadiusDropdown';
 import LocationPickerModal from '../location/LocationPickerModal';
 
 const MobileHeader = () => {
@@ -88,13 +89,14 @@ const MobileHeader = () => {
 
           <button
             onClick={() => setLocationPickerOpen(true)}
-            disabled={locationLoading}
             className="flex items-center gap-1 min-w-0 flex-1 text-secondary-700 font-semibold"
           >
             <MapPinIcon className={`h-4 w-4 shrink-0 ${location ? 'text-primary-500' : 'text-secondary-400'}`} />
             <span className="truncate text-xs sm:text-sm">{locationLabel}</span>
             <ChevronDownIcon className="h-3.5 w-3.5 text-secondary-400 shrink-0" />
           </button>
+
+          <RadiusDropdown compact />
 
           <Link
             to="/services"

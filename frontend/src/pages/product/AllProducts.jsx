@@ -51,8 +51,8 @@ const AllProducts = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { addToCart } = useCart();
   const { requireCustomer } = useCustomerAction();
-  const { location, getCurrentLocation } = useLocation();
-  const [searchRadius, setSearchRadius] = useState(10);
+  // The radius is shared with the header picker and the other listing pages.
+  const { location, getCurrentLocation, radius: searchRadius, setRadius: setSearchRadius } = useLocation();
 
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);

@@ -417,8 +417,15 @@ const ShopsVerification = () => {
                             </div>
                             {selectedShop.location?.coordinates && (
                               <div className="mt-3 pt-3 border-t border-amber-200/50">
-                                <p className="text-[10px] font-bold text-amber-600 uppercase tracking-widest mb-1">GPS Coordinates</p>
-                                <p className="text-xs font-mono font-bold text-amber-800">Lat: {selectedShop.location.coordinates[1]}, Lng: {selectedShop.location.coordinates[0]}</p>
+                                <p className="text-[10px] font-bold text-amber-600 uppercase tracking-widest mb-1">Pinned Location</p>
+                                <a
+                                  href={`https://www.google.com/maps/search/?api=1&query=${selectedShop.location.coordinates[1]},${selectedShop.location.coordinates[0]}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-xs font-bold text-amber-800 underline hover:text-amber-900"
+                                >
+                                  Open shop pin in Maps
+                                </a>
                               </div>
                             )}
                          </div>

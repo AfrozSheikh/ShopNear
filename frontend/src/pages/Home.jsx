@@ -1,7 +1,5 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import DemoBadge from '../components/demo/DemoBadge';
-import { isDemoItem, showDemoNotice } from '../demo/demoNotice';
 import { motion, useInView } from 'framer-motion';
 import {
   MapPinIcon, ArrowRightIcon, BuildingStorefrontIcon,
@@ -25,9 +23,11 @@ import { servicesApi } from '../api/services';
 import { productsApi } from '../api/products';
 import { useCart } from '../context/CartContext';
 import { hasProductOptions } from '../utils/productOptions';
+import { calculateDistance } from '../utils/helpers';
 import { BUSINESS_CATEGORIES, HOMEPAGE_CATEGORY_GROUPS } from '../utils/constants';
 import ProductCard from '../components/product/ProductCard';
 import ServiceCard from '../components/product/ServiceCard';
+import DemoBadge from '../components/demo/DemoBadge';
 import { Skeleton, CardRowSkeleton } from '../components/ui/Skeleton';
 import Seo from '../components/seo/Seo';
 import { STATIC_PAGES } from '../seo/config';
@@ -35,6 +35,7 @@ import { organizationSchema, websiteSchema } from '../seo/schema';
 import { imageSrcSet, sizedImageUrl } from '../utils/imageUrl';
 import SmartImage from '../components/ui/SmartImage';
 import { takeEarlyHomeShops } from '../utils/earlyData';
+import LocationPickerModal from '../components/location/LocationPickerModal';
 
 // A real <a href> so crawlers can follow cards to shop pages.
 const MotionLink = motion.create(Link);
@@ -299,7 +300,9 @@ const HScroll = ({ children, loading, skeletonCount = 6, skeletonVariant = 'prod
    HOME PAGE
    ════════════════════════════════════════════════════════════════ */
 export default function Home() {
-  const { location } = useLocation();
+  const { location, radius, loading: locationLoading } = useLocation();
+  const [locationPickerOpen, setLocationPickerOpen] = useState(false);
+  const closeLocationPicker = useCallback(() => setLocationPickerOpen(false), []);
   const { user } = useAuth();
   const { requireCustomer } = useCustomerAction();
   const { addToCart } = useCart();
@@ -327,7 +330,7 @@ export default function Home() {
         id: `shop_${shop._id}`,
         title: shop.name,
         subtitle: shop.description || `Explore quality products and check live stock nearby.`,
-        tag: isDemoItem(shop) ? `Sample · ${catLabel || 'Shop'}` : (catLabel || 'Partner Shop'),
+        tag: catLabel || 'Partner Shop',
         cta: 'Visit Shop',
         link: `/shops/${shop._id}`,
         image: shop.images?.[0]?.url || '',
@@ -343,7 +346,7 @@ export default function Home() {
         id: `service_${service._id}`,
         title: service.name,
         subtitle: service.description || `Book a slot for ${service.name}. Base price at only ₹${service.basePrice}.`,
-        tag: isDemoItem(service) ? `Sample · ${meta.label || 'Service'}` : (meta.label || 'Professional Service'),
+        tag: meta.label || 'Professional Service',
         cta: 'Book Now',
         link: `/services/${service._id}`,
         image: service.images?.[0]?.url || '',
@@ -388,20 +391,19 @@ export default function Home() {
   }, [allShops]);
 
   const handleAddToCart = (product) => {
-    if (isDemoItem(product)) { showDemoNotice(); return; }
     if (!requireCustomer('Please login to add items to your cart')) return;
     // Size, colour etc. are chosen on the product page.
     if (hasProductOptions(product)) { navigate(`/products/${product._id}`); return; }
     addToCart(product, product.shop?._id || product.shop);
   };
 
-  // Everything below comes from the backend only — no sample/fallback data.
+  // Everything below can include labelled sample data when demo mode is enabled.
   // The shop search API requires coordinates, so without a user location we query
   // from a reference point with a radius covering the whole country (platform-wide
   // results; distances are not shown in that case).
   useEffect(() => {
     const params = location
-      ? { lat: location.lat, lng: location.lng, radius: 15 }
+      ? { lat: location.lat, lng: location.lng, radius }
       : { lat: 22.9734, lng: 78.6569, radius: 5000 };
 
     setPopularProductsL(true);
@@ -411,7 +413,7 @@ export default function Home() {
         const trendingItems = (location && r.data?.area?.length > 0)
           ? r.data.area
           : (r.data?.platform || []);
-        setPopularProducts(trendingItems);
+        setPopularProducts(trendingItems || []);
       })
       .catch(() => {
         setPopularProducts([]);
@@ -424,26 +426,85 @@ export default function Home() {
     // First visit without a location: index.html has already started this
     // exact request (same default parameters), so use its response.
     const prefetched = !location && reloadKey === 0 ? takeEarlyHomeShops() : null;
-    shopsApi.searchNearbyShops({ ...params, sortBy: 'rating', limit: 12 }, { prefetched })
-      .then((r) => setAllShops(r.data?.shops || []))
+    // Nearest first when we know where the visitor is; top-rated platform-wide otherwise.
+    shopsApi.searchNearbyShops({ ...params, sortBy: location ? 'distance' : 'rating', limit: 12 }, { prefetched })
+      .then(async (r) => {
+        const shops = r.data?.shops || [];
+        // Demo samples are always appended, so only real shops decide whether to look further.
+        let real = shops.filter((s) => !s.isDemo);
+        const demo = shops.filter((s) => s.isDemo);
+        // Fewer than 5 real shops within the chosen radius: widen to 200 km.
+        if (location && real.length < 5 && radius < 200) {
+          try {
+            const fallbackRes = await shopsApi.searchNearbyShops({
+              lat: location.lat,
+              lng: location.lng,
+              radius: 200,
+              sortBy: 'distance',
+              limit: 12,
+            });
+            const existingIds = new Set(real.map((s) => s._id));
+            const wider = (fallbackRes.data?.shops || []).filter((s) => !s.isDemo && !existingIds.has(s._id));
+            real = [...real, ...wider];
+          } catch {
+            // fallback error ignored
+          }
+        }
+        setAllShops([...real, ...demo]);
+      })
       .catch(() => {
         setAllShops([]);
         setShopsError('Could not load shops.');
       })
       .finally(() => setAllShopsL(false));
-  }, [location, reloadKey]);
+  }, [location, radius, reloadKey]);
 
   useEffect(() => {
     setSvcsL(true);
     setSvcsError(null);
-    servicesApi.getAllServices({ limit: 12, isActive: true })
-      .then((r) => setServices(r.data?.services || []))
+    servicesApi.getAllServices({ limit: 40, isActive: true })
+      .then((r) => {
+        let list = r.data?.services || [];
+        if (location) {
+          const withinRadius = list.filter((service) => {
+            const coords = service.location?.coordinates?.length === 2
+              ? { lng: service.location.coordinates[0], lat: service.location.coordinates[1] }
+              : (service.shop?.location?.coordinates?.length === 2
+                  ? { lng: service.shop.location.coordinates[0], lat: service.shop.location.coordinates[1] }
+                  : null);
+            if (coords) {
+              const d = calculateDistance(location.lat, location.lng, coords.lat, coords.lng);
+              return d <= radius;
+            }
+            return true;
+          });
+
+          // If less than 5 services found within the radius, expand to 200 km
+          if (withinRadius.length >= 5) {
+            list = withinRadius;
+          } else {
+            list = list.filter((service) => {
+              const coords = service.location?.coordinates?.length === 2
+                ? { lng: service.location.coordinates[0], lat: service.location.coordinates[1] }
+                : (service.shop?.location?.coordinates?.length === 2
+                    ? { lng: service.shop.location.coordinates[0], lat: service.shop.location.coordinates[1] }
+                    : null);
+              if (coords) {
+                const d = calculateDistance(location.lat, location.lng, coords.lat, coords.lng);
+                return d <= 200;
+              }
+              return true;
+            });
+          }
+        }
+        setServices(list.slice(0, 12));
+      })
       .catch(() => {
         setServices([]);
         setSvcsError('Could not load services.');
       })
       .finally(() => setSvcsL(false));
-  }, [location, reloadKey]);
+  }, [location, radius, reloadKey]);
 
 
   return (
@@ -455,6 +516,35 @@ export default function Home() {
       />
       {/* ─── HOME PAGE MAIN SECTIONS (Layout already provides <main>) ── */}
       <div className="container-custom mt-6 space-y-5 sm:space-y-8">
+
+        {/* ─── LOCATION BAR: where results are measured from ───────── */}
+        <button
+          type="button"
+          onClick={() => setLocationPickerOpen(true)}
+          className="w-full flex items-center gap-2.5 rounded-xl border border-secondary-200 bg-white px-3.5 py-2.5 text-left shadow-xs hover:border-primary-300 transition-colors"
+        >
+          <MapPinIcon className={`h-5 w-5 shrink-0 ${location ? 'text-primary-500' : 'text-secondary-400'}`} />
+          <span className="min-w-0 flex-1">
+            {location ? (
+              <>
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-secondary-500">
+                  Showing shops within {radius} km of
+                </span>
+                <span className="block truncate text-sm font-semibold text-secondary-800">
+                  {location.address || 'Your current location'}
+                </span>
+              </>
+            ) : (
+              <span className="block text-sm font-semibold text-secondary-700">
+                {locationLoading ? 'Detecting your location…' : 'Set your location to see shops near you'}
+              </span>
+            )}
+          </span>
+          <span className="shrink-0 text-xs font-extrabold uppercase tracking-wider text-primary-700">
+            {location ? 'Change' : 'Set'}
+          </span>
+        </button>
+        <LocationPickerModal open={locationPickerOpen} onClose={closeLocationPicker} />
 
         {/* ─── SECTION 1: CATEGORIES ROW ───────────────────────────── */}
         <section>
@@ -621,6 +711,7 @@ export default function Home() {
                     )}
 
                     <DemoBadge item={shop} />
+
                     {/* Rating Badge */}
                     {shop.rating > 0 && (
                       <span className={`absolute bottom-2 left-2.5 px-2 py-0.5 rounded-lg flex items-center gap-0.5 border text-[10px] font-black ${
@@ -631,10 +722,21 @@ export default function Home() {
                       </span>
                     )}
 
-                    {/* Distance */}
+                    {/* Distance & Delivery */}
                     {location && shop.distance != null && (
                       <span className="absolute top-2 right-2.5 bg-white/95 text-secondary-800 text-[9px] font-black px-2 py-0.5 rounded-full flex items-center gap-0.5 shadow-sm border border-secondary-100">
                         <MapPinIcon className="h-2.5 w-2.5 text-primary-500" />{shop.distance} km
+                      </span>
+                    )}
+                    {location && shop.isDeliveryAvailable && (
+                      <span className={`absolute bottom-2 right-2.5 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-md backdrop-blur-xs shadow-xs ${
+                        shop.distance != null && (Number(shop.distance) > Number(shop.deliveryRadius || 25) || Number(shop.distance) > 25)
+                          ? 'bg-rose-600/90'
+                          : 'bg-emerald-600/90'
+                      }`}>
+                        {shop.distance != null && (Number(shop.distance) > Number(shop.deliveryRadius || 25) || Number(shop.distance) > 25)
+                          ? 'Delivery Not Available'
+                          : 'Delivery'}
                       </span>
                     )}
                   </div>

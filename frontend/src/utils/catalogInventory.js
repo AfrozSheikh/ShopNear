@@ -119,8 +119,15 @@ export const specificationKey = (label) =>
     .toString()
     .trim()
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '_')
+    // Letters and digits of any script, so "रंग" or "Größe" keep a key.
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, '_')
     .replace(/^_+|_+$/g, '');
+
+// Importer bookkeeping ("Source Catalogue", "Source Page", "Source ID") lives
+// in catalog attributes but is not part of the product's spec sheet. Mirrors
+// the backend rule; also applied on read so older projections stay clean.
+export const isInternalSpecificationKey = (keyOrLabel) =>
+  /^source(_|$)/.test(specificationKey(keyOrLabel));
 
 export const humanizeSpecificationKey = (key = '') =>
   key
@@ -138,7 +145,7 @@ export const getCatalogSpecifications = (product, variant = null) => {
   };
 
   return Object.entries(merged)
-    .filter(([, value]) => value !== undefined && value !== null && value !== '')
+    .filter(([key, value]) => value !== undefined && value !== null && value !== '' && !isInternalSpecificationKey(key))
     .map(([key, value]) => ({
       key: specificationKey(key) || key,
       label: humanizeSpecificationKey(key),
@@ -154,6 +161,7 @@ export const getProductSpecifications = (product) => {
   if (Array.isArray(specifications) && specifications.length > 0) {
     return specifications
       .filter((spec) => spec?.label && spec?.value !== undefined && spec?.value !== null && spec?.value !== '')
+      .filter((spec) => !isInternalSpecificationKey(spec.key || spec.label))
       .map((spec) => ({
         key: spec.key || specificationKey(spec.label),
         label: spec.label,
@@ -163,7 +171,7 @@ export const getProductSpecifications = (product) => {
   }
 
   return Object.entries(product?.meta?.catalogAttributes || {})
-    .filter(([, value]) => value !== undefined && value !== null && value !== '')
+    .filter(([key, value]) => value !== undefined && value !== null && value !== '' && !isInternalSpecificationKey(key))
     .map(([key, value]) => ({
       key: specificationKey(key) || key,
       label: humanizeSpecificationKey(key),

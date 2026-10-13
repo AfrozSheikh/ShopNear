@@ -194,6 +194,6 @@ export const NOTIFICATION_RETENTION_DAYS = 7;
 
 export const OTP_EXPIRY = 10 * 60 * 1000; // 10 minutes
 export const REFRESH_TOKEN_EXPIRY = 7 * 24 * 60 * 60 * 1000; // 7 days
-export const MAX_DISTANCE_KM = 50;
+export const MAX_DISTANCE_KM = 200;
 export const DEFAULT_PAGE_SIZE = 20;
 export const MAX_PAGE_SIZE = 100;

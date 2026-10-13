@@ -33,6 +33,16 @@ const appointmentSchema = new mongoose.Schema(
       price: Number,
       serviceType: String,
       category: String,
+      // Options picked from the service's menu, when it has one
+      items: [
+        {
+          itemId: mongoose.Schema.Types.ObjectId,
+          name: String,
+          durationMinutes: Number,
+          price: Number,
+          _id: false,
+        },
+      ],
     },
     status: {
       type: String,

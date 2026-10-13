@@ -262,9 +262,11 @@ const ServicesVerification = () => {
                     </div>
                     <div>
                       <p className="text-secondary-400 uppercase tracking-widest text-[10px] font-bold mb-1 flex items-center">
-                         <DocumentTextIcon className="h-3 w-3 mr-1" /> Base Price
+                         <DocumentTextIcon className="h-3 w-3 mr-1" /> {service.items?.length ? 'Price' : 'Base Price'}
                       </p>
-                      <p className="font-extrabold text-secondary-900 truncate">₹{service.basePrice}</p>
+                      <p className="font-extrabold text-secondary-900 truncate">
+                        {service.items?.length ? `from ₹${service.basePrice} · ${service.items.length} services` : `₹${service.basePrice}`}
+                      </p>
                     </div>
                     <div>
                       <p className="text-secondary-400 uppercase tracking-widest text-[10px] font-bold mb-1 flex items-center">
@@ -392,6 +394,41 @@ const ServicesVerification = () => {
                                 <p className="text-sm font-extrabold text-secondary-900">{selectedService.discountPrice ? `₹${selectedService.discountPrice}` : 'None'}</p>
                               </div>
                            </div>
+                           {selectedService.items?.length > 0 && (
+                             <div>
+                               <p className="text-[10px] font-bold text-secondary-400 uppercase tracking-widest mb-1.5">
+                                 Services Offered ({selectedService.items.length}) — bookable together
+                               </p>
+                               <ul className="divide-y divide-secondary-100 rounded-xl border border-secondary-100 bg-secondary-50">
+                                 {selectedService.items.map((it) => (
+                                   <li key={it._id} className="flex items-start justify-between gap-3 px-4 py-2.5">
+                                     <div className="min-w-0">
+                                       <p className="text-sm font-bold text-secondary-900">{it.name}</p>
+                                       {it.description && <p className="text-xs text-secondary-500">{it.description}</p>}
+                                       <p className="text-xs text-secondary-400">{it.durationMinutes} min</p>
+                                     </div>
+                                     <p className="text-sm font-extrabold text-secondary-900 shrink-0">
+                                       {it.discountPrice !== undefined && it.discountPrice !== null && it.discountPrice < it.basePrice ? (
+                                         <>₹{it.discountPrice} <span className="text-xs font-semibold text-secondary-400 line-through">₹{it.basePrice}</span></>
+                                       ) : `₹${it.basePrice}`}
+                                     </p>
+                                   </li>
+                                 ))}
+                               </ul>
+                             </div>
+                           )}
+                           {selectedService.bookingClosedDates?.length > 0 && (
+                             <div>
+                               <p className="text-[10px] font-bold text-secondary-400 uppercase tracking-widest mb-1.5">Bookings Closed On</p>
+                               <div className="flex flex-wrap gap-2">
+                                 {selectedService.bookingClosedDates.map((d) => (
+                                   <span key={d.date} className="bg-red-50 text-red-700 text-xs px-2.5 py-1 rounded-full font-bold border border-red-100">
+                                     {d.date}{d.reason ? ` · ${d.reason}` : ''}
+                                   </span>
+                                 ))}
+                               </div>
+                             </div>
+                           )}
                            {selectedService.description && (
                              <div>
                                <p className="text-[10px] font-bold text-secondary-400 uppercase tracking-widest mb-1.5">Description Summary</p>
@@ -514,8 +551,15 @@ const ServicesVerification = () => {
                               )}
                               {selectedService.location?.coordinates && (
                                 <div className="bg-secondary-50 p-3 rounded-xl border border-secondary-100">
-                                  <p className="text-[10px] font-bold text-secondary-400 uppercase tracking-widest mb-1">GPS Coordinates</p>
-                                  <p className="text-xs font-mono font-bold text-secondary-700">Lat: {selectedService.location.coordinates[1]}, Lng: {selectedService.location.coordinates[0]}</p>
+                                  <p className="text-[10px] font-bold text-secondary-400 uppercase tracking-widest mb-1">Pinned Location</p>
+                                  <a
+                                    href={`https://www.google.com/maps/search/?api=1&query=${selectedService.location.coordinates[1]},${selectedService.location.coordinates[0]}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-xs font-bold text-primary-700 underline hover:text-primary-800"
+                                  >
+                                    Open service pin in Maps
+                                  </a>
                                 </div>
                               )}
                             </div>

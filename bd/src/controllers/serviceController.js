@@ -189,7 +189,8 @@ export const getAvailableSlots = catchAsync(async (req, res, next) => {
   const result = await ServiceService.getAvailableSlots(
     req.params.shopId || null,
     req.params.serviceId,
-    date
+    date,
+    req.query.items
   );
   res.status(200).json({ status: 'success', data: result });
 });

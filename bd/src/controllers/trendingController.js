@@ -11,7 +11,7 @@ import trendingService from '../services/trendingService.js';
 export const getTrending = catchAsync(async (req, res) => {
   const { lat, lng, radius = 25, limit = 4 } = req.query;
   const parsedLimit  = Math.min(Math.max(parseInt(limit) || 4, 1), 20);
-  const parsedRadius = parseFloat(radius) || 25;
+  const parsedRadius = Math.min(parseFloat(radius) || 25, 25);
 
   const hasLocation = lat && lng && !isNaN(parseFloat(lat)) && !isNaN(parseFloat(lng));
 

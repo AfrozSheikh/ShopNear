@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { localDateString } from '../../utils/bookingHelpers';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { PlusIcon, PencilIcon, TrashIcon } from '@heroicons/react/24/outline';
@@ -174,7 +175,8 @@ const MyServices = () => {
                     <div>
                       <h3 className="font-semibold text-secondary-900">{service.name}</h3>
                       <span className="text-xs text-secondary-500">
-                        {service.categoryDetails?.name || service.category} • {service.durationMinutes} min
+                        {service.categoryDetails?.name || service.category} •{' '}
+                        {service.items?.length ? `${service.items.length} services` : `${service.durationMinutes} min`}
                       </span>
                     </div>
                   </div>
@@ -211,6 +213,20 @@ const MyServices = () => {
                   </div>
                 )}
 
+                {(() => {
+                  const today = localDateString();
+                  const upcoming = (service.bookingClosedDates || []).filter((d) => d.date >= today);
+                  if (!upcoming.length) return null;
+                  const closedToday = upcoming.some((d) => d.date === today);
+                  return (
+                    <p className="mb-3 rounded-lg bg-red-50 px-2.5 py-1.5 text-xs font-semibold text-red-700">
+                      {closedToday ? 'Bookings closed today' : 'Bookings closed'}
+                      {upcoming.length > (closedToday ? 1 : 0) &&
+                        ` · ${upcoming.length} upcoming day${upcoming.length > 1 ? 's' : ''}`}
+                    </p>
+                  );
+                })()}
+
                 {/* Shop tag or Standalone badge */}
                 <div className="mb-3">
                   {service.shop ? (
@@ -227,7 +243,7 @@ const MyServices = () => {
                 <div className="flex justify-between items-center pt-3 border-t border-secondary-100">
                   <div>
                     <span className="font-bold text-primary-600">
-                      ₹{price.toLocaleString('en-IN')}
+                      {service.items?.length > 1 && <span className="text-xs font-semibold">from </span>}₹{price.toLocaleString('en-IN')}
                     </span>
                     {service.discountPrice && service.discountPrice < service.basePrice && (
                       <span className="text-xs text-secondary-400 line-through ml-2">

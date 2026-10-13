@@ -1,6 +1,6 @@
 import axios from './axios';
 import {
-  getDemoServices, getDemoShopServices, getDemoServiceById, getDemoSlots, isDemoId, mergeList, withFallback,
+  getDemoServices, getDemoShopServices, getDemoServiceById, getDemoSlots, isDemoId, mergeList, withFallback, DEMO_ENABLED,
 } from '../demo/demoData';
 
 export const servicesApi = {
@@ -18,7 +18,7 @@ export const servicesApi = {
 
   // Get services for a shop (public)
   getShopServices: async (shopId, params = {}) => {
-    if (isDemoId(shopId)) {
+    if (DEMO_ENABLED && isDemoId(shopId)) {
       const services = getDemoShopServices(shopId);
       return { success: true, data: { services, pagination: { page: 1, pages: 1, total: services.length } } };
     }
@@ -28,18 +28,21 @@ export const servicesApi = {
 
   // Get a single service (public)
   getService: async (id) => {
-    if (isDemoId(id)) return { success: true, data: { service: getDemoServiceById(id) } };
+    if (DEMO_ENABLED && isDemoId(id)) return { success: true, data: { service: getDemoServiceById(id) } };
     const response = await axios.get(`/services/${id}`);
     return response.data;
   },
 
   // Get available time slots for a service on a date
-  getAvailableSlots: async (shopId, serviceId, date) => {
-    if (isDemoId(serviceId)) return { success: true, data: { slots: getDemoSlots() } };
+  // itemIds: options picked from the service's menu (their total length sets the slot size)
+  getAvailableSlots: async (shopId, serviceId, date, itemIds = []) => {
+    if (DEMO_ENABLED && isDemoId(serviceId)) return { success: true, data: { slots: getDemoSlots() } };
     const url = shopId
       ? `/services/shop/${shopId}/available-slots/${serviceId}`
       : `/services/available-slots/${serviceId}`;
-    const response = await axios.get(url, { params: { date } });
+    const params = { date };
+    if (itemIds.length) params.items = itemIds.join(',');
+    const response = await axios.get(url, { params });
     return response.data;
   },
 
@@ -67,6 +70,7 @@ export const servicesApi = {
       async () => (await axios.get('/services', { params })).data,
       { data: { services: [] } }
     );
+    if (!DEMO_ENABLED) return res;
     return mergeList(res, 'services', getDemoServices(params), params);
   },
 

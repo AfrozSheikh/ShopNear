@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import {
   ArrowDownTrayIcon,
@@ -22,6 +23,7 @@ import { getOrderStatusLabel, getPaymentMethodLabel, getPaymentStatusLabel } fro
 import { useLiveOrderEvents } from '../../hooks/useLiveOrderEvents';
 import DeliveryDestination from '../../components/order/DeliveryDestination';
 import DeliveryEstimateEditor from '../../components/order/DeliveryEstimateEditor';
+import ShareDeliveryButton from '../../components/order/ShareDeliveryButton';
 import ItemVariants from '../../components/order/ItemVariants';
 import { resolveImageUrl } from '../../utils/imageUrl';
 import SmartImage from '../../components/ui/SmartImage';
@@ -138,6 +140,8 @@ const ShopOrders = () => {
     fetchShop();
   }, [shopId]);
 
+  const queryClient = useQueryClient();
+
   // A new order for this shop refreshes the list in place, no reload needed.
   useLiveOrderEvents(shopId, () => {
     fetchOrders({ silent: true });
@@ -242,6 +246,8 @@ const ShopOrders = () => {
       }
 
       fetchOrders();
+      // Accepting/rejecting clears the "new orders" badge in the sidebar.
+      queryClient.invalidateQueries({ queryKey: ['shop-pending-summary'] });
     } catch (error) {
       toast.error(parseError(error) || 'Failed to update order');
     } finally {
@@ -540,6 +546,9 @@ const ShopOrders = () => {
                         {nextAction.label}
                       </button>
                     )}
+
+                    {/* The list does not populate the shop, so name it for the message. */}
+                    <ShareDeliveryButton order={{ ...order, shop: { name: shopName } }} />
 
                     {order.amountDue > 0 && ![ORDER_STATUS.CANCELLED, ORDER_STATUS.REJECTED].includes(order.status) && (
                       <button

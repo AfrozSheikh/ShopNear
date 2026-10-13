@@ -40,9 +40,9 @@ const PaymentCallback = () => {
         setMessage('Payment verified successfully!');
         toast.success('Payment successful!');
         
-        // Redirect to order confirmation after 3 seconds
+        // Redirect to the order's tracking page after 3 seconds
         setTimeout(() => {
-          navigate(`/order-confirmation/${response.data.payment.order}`);
+          navigate(`/orders/${response.data.payment.order}`, { replace: true, state: { justPlaced: true } });
         }, 3000);
       } else {
         setStatus('failed');

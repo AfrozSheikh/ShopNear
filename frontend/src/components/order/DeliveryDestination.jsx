@@ -7,15 +7,7 @@ import {
   UserIcon,
 } from '@heroicons/react/24/outline';
 import { FULFILLMENT_TYPE } from '../../utils/constants';
-
-// Orders placed before the address was always stored whole may only carry the
-// parts, so rebuild the one-line form from them.
-const formatAddress = (address) => {
-  if (!address) return '';
-  if (address.fullAddress) return address.fullAddress;
-  const line = [address.street, address.area, address.city, address.state].filter(Boolean).join(', ');
-  return address.pincode ? `${line}${line ? ' - ' : ''}${address.pincode}` : line;
-};
+import { formatDeliveryAddress as formatAddress } from '../../utils/deliveryShare';
 
 const telHref = (number) => `tel:${String(number).replace(/[^\d+]/g, '')}`;
 

@@ -53,8 +53,10 @@ const SORT_OPTIONS = [
 const RADIUS_OPTIONS = [
   { value: '5', label: '5 km' },
   { value: '10', label: '10 km' },
-  { value: '20', label: '20 km' },
+  { value: '25', label: '25 km' },
   { value: '50', label: '50 km' },
+  { value: '100', label: '100 km' },
+  { value: '200', label: '200 km' },
 ];
 
 const ShopList = () => {
@@ -99,12 +101,36 @@ const ShopList = () => {
       };
 
       const res = await shopsApi.searchNearbyShops(params);
-      const newShops = res.data.shops || [];
-      const pagination = res.data.pagination;
+      let newShops = res.data.shops || [];
+      let totalCount = res.data.pagination?.total || 0;
+
+      // If on first page and fewer than 5 shops found in current radius, auto-expand to 200 km
+      if (pg === 1 && newShops.length < 5 && parseFloat(radius) < 200) {
+        try {
+          const fallbackRes = await shopsApi.searchNearbyShops({
+            ...params,
+            radius: 200,
+            limit: LIMIT,
+          });
+          const fallbackShops = fallbackRes.data?.shops || [];
+          const existingIds = new Set(newShops.map((s) => s._id));
+          const merged = [...newShops];
+          fallbackShops.forEach((s) => {
+            if (!existingIds.has(s._id)) {
+              merged.push(s);
+              existingIds.add(s._id);
+            }
+          });
+          newShops = merged;
+          totalCount = Math.max(totalCount, merged.length);
+        } catch {
+          // ignore fallback error
+        }
+      }
 
       setShops(prev => append ? [...prev, ...newShops] : newShops);
-      setTotal(pagination?.total || 0);
-      setHasMore(pg < (pagination?.pages || 1));
+      setTotal(totalCount);
+      setHasMore(pg < (res.data.pagination?.pages || 1));
       setPage(pg);
     } catch {
       toast.error('Failed to load shops');
@@ -381,7 +407,7 @@ const ShopList = () => {
             <h3 className="text-xl font-bold text-secondary-700 mb-2">No shops found</h3>
             <p className="text-secondary-500 mb-6">Try adjusting your filters or expanding the search radius.</p>
             <button
-              onClick={() => { setCategory(''); setRating(''); setRadius('20'); setSearch(''); setSearchInput(''); }}
+              onClick={() => { setCategory(''); setRating(''); setRadius('25'); setSearch(''); setSearchInput(''); }}
               className="btn-primary"
             >
               Clear Filters
@@ -430,9 +456,19 @@ const ShopList = () => {
                         <HeartIcon className="h-4.5 w-4.5" />
                       )}
                     </button>
-                    {shop.isDeliveryAvailable && (
-                      <span className="absolute top-3 left-3 bg-emerald-500 text-white px-2.5 py-1 rounded-full text-xs font-semibold flex items-center gap-1">
-                        <TruckIcon className="h-3 w-3" /> Delivery
+                    {shop.isDeliveryAvailable ? (
+                      shop.distance != null && (Number(shop.distance) > Number(shop.deliveryRadius || 25) || Number(shop.distance) > 25) ? (
+                        <span className="absolute top-3 left-3 bg-rose-600/90 backdrop-blur-sm text-white px-2.5 py-1 rounded-full text-xs font-semibold flex items-center gap-1 shadow-sm">
+                          <TruckIcon className="h-3 w-3" /> Delivery Not Available for Your Location
+                        </span>
+                      ) : (
+                        <span className="absolute top-3 left-3 bg-emerald-500 text-white px-2.5 py-1 rounded-full text-xs font-semibold flex items-center gap-1 shadow-sm">
+                          <TruckIcon className="h-3 w-3" /> Delivery
+                        </span>
+                      )
+                    ) : (
+                      <span className="absolute top-3 left-3 bg-secondary-800/80 backdrop-blur-sm text-white px-2.5 py-1 rounded-full text-xs font-semibold flex items-center gap-1 shadow-sm">
+                        Store Pickup Only
                       </span>
                     )}
                     {shop.status === 'approved' && (

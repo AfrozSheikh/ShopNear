@@ -336,14 +336,63 @@ const Register = () => {
               {errors.confirmPassword && <p className="mt-1.5 text-sm text-red-500 font-medium">{errors.confirmPassword.message}</p>}
             </div>
 
-            {/* Terms */}
-            <div className="flex items-start">
-              <input type="checkbox" {...register('terms', { required: 'You must accept the terms and conditions' })} className="mt-1 w-4 h-4 rounded border-secondary-300 text-primary-600 focus:ring-primary-500 focus:ring-offset-0" />
-              <label className="ml-3 text-sm text-secondary-600">
-                I agree to the <Link to="/terms" className="text-primary-600 hover:text-primary-700 font-semibold">Terms of Service</Link> and <Link to="/privacy" className="text-primary-600 hover:text-primary-700 font-semibold">Privacy Policy</Link>
-              </label>
+            {/* DPDP-Compliant Consent Section */}
+            <div className="space-y-3 bg-secondary-50 border border-secondary-200 rounded-xl p-4">
+              <p className="text-xs font-bold text-secondary-500 uppercase tracking-widest mb-1">Consent &amp; Privacy (as required under DPDP Act, 2023)</p>
+
+              {/* Consent 1: T&C + Privacy Policy — MANDATORY */}
+              <div className="flex items-start gap-3">
+                <input
+                  id="consent-terms"
+                  type="checkbox"
+                  {...register('consentTerms', { required: 'You must accept the Terms & Conditions and Privacy Policy to continue.' })}
+                  className="mt-0.5 w-4 h-4 rounded border-secondary-300 text-primary-600 focus:ring-primary-500 focus:ring-offset-0 shrink-0"
+                />
+                <label htmlFor="consent-terms" className="text-sm text-secondary-700 leading-snug cursor-pointer">
+                  I have read and agree to the{' '}
+                  <Link to="/terms" target="_blank" className="text-primary-600 hover:text-primary-700 font-semibold underline">Terms &amp; Conditions</Link>{' '}
+                  and{' '}
+                  <Link to="/privacy" target="_blank" className="text-primary-600 hover:text-primary-700 font-semibold underline">Privacy Policy</Link>.{' '}
+                  <span className="text-red-500 font-semibold">*</span>
+                </label>
+              </div>
+              {errors.consentTerms && <p className="text-xs text-red-500 font-medium pl-7">{errors.consentTerms.message}</p>}
+
+              {/* Consent 2: Data Processing — MANDATORY (DPDP Notice) */}
+              <div className="flex items-start gap-3">
+                <input
+                  id="consent-data"
+                  type="checkbox"
+                  {...register('consentData', { required: 'Your consent to process personal data is required to create your account.' })}
+                  className="mt-0.5 w-4 h-4 rounded border-secondary-300 text-primary-600 focus:ring-primary-500 focus:ring-offset-0 shrink-0"
+                />
+                <label htmlFor="consent-data" className="text-sm text-secondary-700 leading-snug cursor-pointer">
+                  I consent to Buyntra collecting and processing my personal data (name, email, phone, location) for the purpose of{' '}
+                  <span className="font-medium text-secondary-800">account creation, order management, and providing Platform services</span>.
+                  I understand I can withdraw this consent at any time by contacting{' '}
+                  <a href="mailto:contact@buyntra.in" className="text-primary-600 underline font-medium">contact@buyntra.in</a>.{' '}
+                  <span className="text-red-500 font-semibold">*</span>
+                </label>
+              </div>
+              {errors.consentData && <p className="text-xs text-red-500 font-medium pl-7">{errors.consentData.message}</p>}
+
+              {/* Consent 3: Marketing — OPTIONAL */}
+              <div className="flex items-start gap-3">
+                <input
+                  id="consent-marketing"
+                  type="checkbox"
+                  {...register('consentMarketing')}
+                  className="mt-0.5 w-4 h-4 rounded border-secondary-300 text-primary-600 focus:ring-primary-500 focus:ring-offset-0 shrink-0"
+                />
+                <label htmlFor="consent-marketing" className="text-sm text-secondary-600 leading-snug cursor-pointer">
+                  <span className="font-medium text-secondary-700">(Optional)</span> I would like to receive promotional communications, offers, and updates from Buyntra via email/SMS. I can unsubscribe at any time.
+                </label>
+              </div>
+
+              <p className="text-xs text-secondary-400 pt-1">
+                Fields marked <span className="text-red-500 font-bold">*</span> are mandatory. By creating an account you acknowledge the above consents in accordance with the Digital Personal Data Protection Act, 2023.
+              </p>
             </div>
-            {errors.terms && <p className="text-sm text-red-500 font-medium">{errors.terms.message}</p>}
 
             {/* Submit */}
             <motion.button
