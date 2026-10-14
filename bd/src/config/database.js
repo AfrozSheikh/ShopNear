@@ -1,5 +1,13 @@
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
+import dns from 'dns';
+
+// Fix for Windows querySrv ENOTFOUND on MongoDB Atlas with local ISP DNS
+try {
+  dns.setServers(['8.8.8.8', '8.8.4.4']);
+} catch (e) {
+  // fallback if restricted
+}
 
 dotenv.config();
 
