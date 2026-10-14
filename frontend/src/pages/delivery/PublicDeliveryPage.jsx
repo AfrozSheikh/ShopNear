@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import {
@@ -6,35 +6,44 @@ import {
   ExclamationTriangleIcon,
   MapPinIcon,
   PhoneIcon,
-  TruckIcon,
   BuildingStorefrontIcon,
   CurrencyRupeeIcon,
   ArrowTopRightOnSquareIcon,
   ShieldCheckIcon,
   ShoppingBagIcon,
-  ClockIcon,
+  LockClosedIcon,
 } from '@heroicons/react/24/outline';
 import { CheckBadgeIcon } from '@heroicons/react/24/solid';
 import { ordersApi } from '../../api/orders';
 import { formatCurrency } from '../../utils/helpers';
-import { formatDeliveryAddress, getDeliveryMapsUrl } from '../../utils/deliveryShare';
+import { DELIVERY_OTP_STATUSES, ORDER_STATUS, PAYMENT_METHODS } from '../../utils/constants';
+import { getPaymentMethodLabel } from '../../utils/orderLedger';
+import { collectLine, formatDeliveryAddress, getDeliveryMapsUrl } from '../../utils/deliveryShare';
 
+// Why a link whose order is no longer out for delivery has nothing to do.
+const CLOSED_MESSAGES = {
+  [ORDER_STATUS.REQUESTED]: 'The shop has not accepted this order yet. Check back once it has.',
+  [ORDER_STATUS.REJECTED]: 'The shop rejected this order — there is nothing to deliver.',
+  [ORDER_STATUS.CANCELLED]: 'This order was cancelled — there is nothing to deliver.',
+};
+
+/**
+ * The delivery boy's page, opened from the WhatsApp link without logging in:
+ * where to go, what to collect, and the box for the customer's OTP that marks
+ * the order delivered.
+ */
 export default function PublicDeliveryPage() {
   const { token } = useParams();
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // OTP Verification state
   const [otp, setOtp] = useState('');
   const [verifying, setVerifying] = useState(false);
   const [verifyError, setVerifyError] = useState(null);
-  const [verifySuccess, setVerifySuccess] = useState(false);
 
-  const fetchOrder = async () => {
-    if (!token) return;
+  const fetchOrder = useCallback(async () => {
     try {
-      setLoading(true);
       setError(null);
       const res = await ordersApi.getPublicDeliveryOrder(token);
       setOrder(res.data?.order);
@@ -43,28 +52,29 @@ export default function PublicDeliveryPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [token]);
 
   useEffect(() => {
     fetchOrder();
-  }, [token]);
+  }, [fetchOrder]);
 
   const handleVerify = async (e) => {
     e.preventDefault();
-    if (!otp || otp.trim().length !== 6) {
-      setVerifyError('Please enter a valid 6-digit OTP provided by the customer.');
+    if (otp.length !== 6) {
+      setVerifyError('Enter the 6-digit OTP the customer gives you.');
       return;
     }
 
     try {
       setVerifying(true);
       setVerifyError(null);
-      const res = await ordersApi.verifyPublicDeliveryOtp(token, otp.trim());
-      setVerifySuccess(true);
+      const res = await ordersApi.verifyPublicDeliveryOtp(token, otp);
       setOrder(res.data?.order);
     } catch (err) {
-      const msg = err?.response?.data?.message || 'Invalid OTP. Please ask the customer again.';
-      setVerifyError(msg);
+      setVerifyError(err?.response?.data?.message || 'Could not verify the OTP. Please try again.');
+      setOtp('');
+      // The order may have moved on (cancelled, delivered, locked) — show that.
+      fetchOrder();
     } finally {
       setVerifying(false);
     }
@@ -91,10 +101,7 @@ export default function PublicDeliveryPage() {
           <h2 className="text-xl font-bold text-slate-900">Delivery Link Not Found</h2>
           <p className="text-sm text-slate-600">{error || 'This delivery link is either invalid or has expired.'}</p>
           <div className="pt-2">
-            <Link
-              to="/"
-              className="inline-flex items-center text-sm font-semibold text-indigo-600 hover:text-indigo-700"
-            >
+            <Link to="/" className="inline-flex items-center text-sm font-semibold text-indigo-600 hover:text-indigo-700">
               Go to Buyntra Home
             </Link>
           </div>
@@ -103,20 +110,17 @@ export default function PublicDeliveryPage() {
     );
   }
 
-  const isDelivered = order.status === 'completed' || order.deliveryVerification?.verified;
-  const mapsUrl = getDeliveryMapsUrl(order);
-  const addressText = formatDeliveryAddress(order?.deliveryDetails?.address);
-  const customerPhone = order?.deliveryDetails?.contactNumber || order?.customer?.phone;
-  const isCollectCash = order?.amountDue > 0;
+  const isDelivered = order.status === ORDER_STATUS.COMPLETED || order.deliveryVerification?.verified;
+  const isActive = DELIVERY_OTP_STATUSES.includes(order.status) && !isDelivered;
+  const lockedUntil = order.deliveryVerification?.lockedUntil;
 
-  return (
-    <div className="min-h-screen bg-slate-100 text-slate-800 pb-16 font-sans">
+  const header = (
+    <>
       <Helmet>
-        <title>Order #{order.orderNumber} - Delivery Verification | Buyntra</title>
+        <title>Order #{order.orderNumber} - Delivery | Buyntra</title>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
 
-      {/* Header bar */}
       <header className="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-xs">
         <div className="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center space-x-2">
@@ -125,64 +129,110 @@ export default function PublicDeliveryPage() {
             </div>
             <div>
               <span className="font-bold text-slate-900 tracking-tight text-base">Buyntra Delivery</span>
-              <span className="block text-[11px] text-slate-500 font-medium">Safe OTP Verification</span>
+              <span className="block text-[11px] text-slate-500 font-medium">Order #{order.orderNumber}</span>
             </div>
           </div>
           <span
             className={`px-2.5 py-1 rounded-full text-xs font-semibold capitalize ${
-              isDelivered
-                ? 'bg-emerald-100 text-emerald-800'
-                : 'bg-amber-100 text-amber-800'
+              isDelivered ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
             }`}
           >
             {isDelivered ? 'Delivered' : order.status.replace(/_/g, ' ')}
           </span>
         </div>
       </header>
+    </>
+  );
+
+  // Delivered, cancelled, rejected or not yet accepted: the backend no longer
+  // sends the customer's details, so there is only the outcome to show.
+  if (!isActive) {
+    return (
+      <div className="min-h-screen bg-slate-100 text-slate-800 pb-16 font-sans">
+        {header}
+        <main className="max-w-lg mx-auto px-4 pt-4">
+          {isDelivered ? (
+            <div className="bg-gradient-to-br from-emerald-500 to-teal-600 text-white rounded-2xl p-6 shadow-md text-center space-y-2">
+              <CheckBadgeIcon className="w-16 h-16 mx-auto text-emerald-100" />
+              <h2 className="text-xl font-extrabold tracking-tight">Delivery Successfully Verified!</h2>
+              <p className="text-emerald-50 text-sm">This order has been delivered and marked as completed.</p>
+              {order.deliveryVerification?.verifiedAt && (
+                <p className="text-emerald-100 text-xs pt-1 font-mono">
+                  Verified at:{' '}
+                  {new Date(order.deliveryVerification.verifiedAt).toLocaleTimeString([], {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: true,
+                  })}
+                </p>
+              )}
+            </div>
+          ) : (
+            <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 text-center space-y-2">
+              <ExclamationTriangleIcon className="w-10 h-10 mx-auto text-amber-500" />
+              <h2 className="text-base font-bold text-slate-900">Nothing to deliver right now</h2>
+              <p className="text-sm text-slate-600">
+                {CLOSED_MESSAGES[order.status] || 'This order cannot be delivered at its current stage.'}
+              </p>
+            </div>
+          )}
+        </main>
+      </div>
+    );
+  }
+
+  const mapsUrl = getDeliveryMapsUrl(order);
+  const addressText = formatDeliveryAddress(order.deliveryDetails?.address);
+  const customerPhone = order.deliveryDetails?.contactNumber || order.customer?.phone;
+  const isCollectCash = order.paymentMethod !== PAYMENT_METHODS.PAY_LATER && order.amountDue > 0;
+  const isLocked = lockedUntil && new Date(lockedUntil) > new Date();
+
+  return (
+    <div className="min-h-screen bg-slate-100 text-slate-800 pb-16 font-sans">
+      {header}
 
       <main className="max-w-lg mx-auto px-4 pt-4 space-y-4">
-        {/* Verification Success or Verification Card */}
-        {isDelivered ? (
-          <div className="bg-gradient-to-br from-emerald-500 to-teal-600 text-white rounded-2xl p-6 shadow-md text-center space-y-2">
-            <CheckBadgeIcon className="w-16 h-16 mx-auto text-emerald-100" />
-            <h2 className="text-xl font-extrabold tracking-tight">Delivery Successfully Verified!</h2>
-            <p className="text-emerald-50 text-sm">
-              This order has been verified with customer OTP and marked as completed.
-            </p>
-            {order.deliveryVerification?.verifiedAt && (
-              <p className="text-emerald-100 text-xs pt-1 font-mono">
-                Verified at: {new Date(order.deliveryVerification.verifiedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true })}
-              </p>
-            )}
-          </div>
-        ) : (
-          <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
-                <ShieldCheckIcon className="w-6 h-6" />
-              </div>
-              <div>
-                <h2 className="text-base font-bold text-slate-900">OTP Verification Required</h2>
-                <p className="text-xs text-slate-500">Ask the customer for their 6-digit delivery OTP</p>
-              </div>
+        <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+          <div className="flex items-center space-x-3">
+            <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+              <ShieldCheckIcon className="w-6 h-6" />
             </div>
+            <div>
+              <h2 className="text-base font-bold text-slate-900">OTP Verification Required</h2>
+              <p className="text-xs text-slate-500">Ask the customer for their 6-digit delivery OTP</p>
+            </div>
+          </div>
 
-            {verifyError && (
-              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 flex items-start space-x-2 text-rose-700 text-xs">
-                <ExclamationTriangleIcon className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>{verifyError}</span>
-              </div>
-            )}
+          {verifyError && (
+            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 flex items-start space-x-2 text-rose-700 text-xs">
+              <ExclamationTriangleIcon className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{verifyError}</span>
+            </div>
+          )}
 
+          {isLocked ? (
+            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 flex items-start space-x-2 text-amber-800 text-xs">
+              <LockClosedIcon className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>
+                Too many wrong OTPs. You can try again after{' '}
+                {new Date(lockedUntil).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true })}.
+              </span>
+            </div>
+          ) : (
             <form onSubmit={handleVerify} className="space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                <label
+                  htmlFor="delivery-otp"
+                  className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5"
+                >
                   Customer 6-Digit OTP
                 </label>
                 <input
+                  id="delivery-otp"
                   type="text"
                   maxLength={6}
                   inputMode="numeric"
+                  autoComplete="one-time-code"
                   pattern="[0-9]*"
                   value={otp}
                   onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
@@ -211,15 +261,13 @@ export default function PublicDeliveryPage() {
                 )}
               </button>
             </form>
-          </div>
-        )}
+          )}
+        </div>
 
-        {/* Payment Collect Notice Banner */}
+        {/* Payment to collect */}
         <div
-          className={`rounded-2xl p-4 border flex items-center justify-between ${
-            isCollectCash
-              ? 'bg-amber-50 border-amber-200 text-amber-900'
-              : 'bg-emerald-50 border-emerald-200 text-emerald-900'
+          className={`rounded-2xl p-4 border flex items-center justify-between gap-3 ${
+            isCollectCash ? 'bg-amber-50 border-amber-200 text-amber-900' : 'bg-emerald-50 border-emerald-200 text-emerald-900'
           }`}
         >
           <div className="flex items-center space-x-3">
@@ -231,37 +279,25 @@ export default function PublicDeliveryPage() {
               <CurrencyRupeeIcon className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Payment Collection
-              </p>
-              <p className="text-sm font-bold">
-                {isCollectCash ? (
-                  <span className="text-amber-800 font-extrabold text-base">
-                    Collect {formatCurrency(order.amountDue)} (Cash)
-                  </span>
-                ) : (
-                  <span className="text-emerald-800 font-bold">
-                    Prepaid / Nothing to Collect
-                  </span>
-                )}
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Payment Collection</p>
+              <p className={`text-sm font-bold ${isCollectCash ? 'text-amber-800' : 'text-emerald-800'}`}>
+                {collectLine(order)}
               </p>
             </div>
           </div>
-          <span className="text-xs font-medium px-2 py-1 bg-white rounded-lg border border-slate-200 shadow-2xs">
-            {order.paymentMethod || 'Online'}
-          </span>
+          {order.paymentMethod && (
+            <span className="shrink-0 text-xs font-medium px-2 py-1 bg-white rounded-lg border border-slate-200 shadow-2xs">
+              {getPaymentMethodLabel(order.paymentMethod)}
+            </span>
+          )}
         </div>
 
-        {/* Customer & Delivery Address Card */}
+        {/* Customer & delivery address */}
         <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
-          <div className="flex items-start justify-between">
+          <div className="flex items-start justify-between gap-3">
             <div>
-              <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                Order #{order.orderNumber}
-              </span>
-              <h3 className="text-base font-bold text-slate-900 mt-0.5">
-                {order.customer?.fullName || 'Customer'}
-              </h3>
+              <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Deliver To</span>
+              <h3 className="text-base font-bold text-slate-900 mt-0.5">{order.customer?.fullName || 'Customer'}</h3>
             </div>
             {customerPhone && (
               <a
@@ -274,13 +310,12 @@ export default function PublicDeliveryPage() {
             )}
           </div>
 
-          {/* Delivery Address */}
           <div className="pt-2 border-t border-slate-100 space-y-2">
             <div className="flex items-start space-x-2 text-slate-600 text-sm">
               <MapPinIcon className="w-5 h-5 text-indigo-500 shrink-0 mt-0.5" />
               <div>
-                <p className="font-medium text-slate-800">{addressText || 'Address not specified'}</p>
-                {order?.deliveryDetails?.instructions && (
+                <p className="font-medium text-slate-800">{addressText || 'Address not given — call the customer'}</p>
+                {order.deliveryDetails?.instructions && (
                   <p className="text-xs text-amber-700 mt-1 bg-amber-50 p-2 rounded-lg border border-amber-100">
                     <span className="font-semibold">Note:</span> {order.deliveryDetails.instructions}
                   </p>
@@ -302,9 +337,9 @@ export default function PublicDeliveryPage() {
           </div>
         </div>
 
-        {/* Shop Info Card */}
+        {/* Shop */}
         {order.shop && (
-          <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
+          <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between gap-3">
             <div className="flex items-center space-x-3">
               <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
                 <BuildingStorefrontIcon className="w-5 h-5" />
@@ -312,23 +347,18 @@ export default function PublicDeliveryPage() {
               <div>
                 <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Pickup From Shop</p>
                 <p className="text-sm font-bold text-slate-800">{order.shop.name}</p>
-                {order.shop.address?.city && (
-                  <p className="text-xs text-slate-500">{order.shop.address.city}</p>
-                )}
+                {order.shop.address?.city && <p className="text-xs text-slate-500">{order.shop.address.city}</p>}
               </div>
             </div>
-            {order.shop.phone && (
-              <a
-                href={`tel:${order.shop.phone}`}
-                className="text-xs font-semibold text-indigo-600 hover:underline"
-              >
+            {order.shop.contactNumber && (
+              <a href={`tel:${order.shop.contactNumber}`} className="shrink-0 text-xs font-semibold text-indigo-600 hover:underline">
                 Call Shop
               </a>
             )}
           </div>
         )}
 
-        {/* Order Items */}
+        {/* Items */}
         <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
           <div className="flex items-center space-x-2 pb-2 border-b border-slate-100">
             <ShoppingBagIcon className="w-5 h-5 text-slate-400" />
@@ -339,13 +369,13 @@ export default function PublicDeliveryPage() {
 
           <div className="divide-y divide-slate-100">
             {(order.items || []).map((item, idx) => (
-              <div key={item._id || idx} className="py-2.5 flex items-center justify-between text-sm">
+              <div key={item._id || idx} className="py-2.5 flex items-center justify-between gap-3 text-sm">
                 <div>
                   <span className="font-semibold text-slate-800">{item.name}</span>
                   <span className="text-xs text-slate-500 block">Qty: {item.quantity}</span>
                 </div>
                 <span className="font-medium text-slate-700">
-                  {formatCurrency(item.price * item.quantity)}
+                  {formatCurrency(item.totalPrice ?? item.price * item.quantity)}
                 </span>
               </div>
             ))}
@@ -353,7 +383,7 @@ export default function PublicDeliveryPage() {
 
           <div className="pt-3 border-t border-slate-100 flex items-center justify-between font-bold text-slate-900 text-base">
             <span>Total Bill</span>
-            <span>{formatCurrency(order.totalAmount || order.pricing?.total)}</span>
+            <span>{formatCurrency(order.totalAmount)}</span>
           </div>
         </div>
       </main>

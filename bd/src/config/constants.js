@@ -18,6 +18,10 @@ export const DELIVERY_ALLOWED_TRANSITIONS = {
   out_for_delivery: ['completed'],
 };
 
+// While a delivery order is in one of these, the customer's OTP is live: it is
+// shown to them and the delivery boy can enter it on the public delivery page.
+export const DELIVERY_OTP_STATUSES = ['accepted', 'preparing', 'out_for_delivery'];
+
 export const BUSINESS_TYPE = {
   RETAIL_STORE: 'retail_store',
   SERVICE_CENTER: 'service_center',

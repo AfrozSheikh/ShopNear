@@ -30,7 +30,9 @@ import {
   PAYMENT_STATUS,
   NOTIFICATION_TYPES,
   NOTIFICATION_CATEGORY,
+  DELIVERY_OTP_STATUSES,
 } from '../config/constants.js';
+import { requiresDeliveryOtp } from '../utils/deliveryOtp.js';
 
 const MAX_ORDER_LINES = 50;
 const ORDER_ITEM_DESCRIPTION_LENGTH = 300;
@@ -598,6 +600,8 @@ class OrderService {
 
     const [orders, total, summary] = await Promise.all([
       Order.find(filter)
+        // The customer holds the OTP; the link token is the delivery boy's half.
+        .select('-deliveryToken')
         .populate('shop', 'name address images')
         // One image per product, for items whose own snapshot has none.
         .populate({ path: 'items.product', select: { name: 1, images: { $slice: 1 } } })
@@ -698,6 +702,7 @@ class OrderService {
     }
 
     const order = await Order.findById(orderId)
+      .select('+deliveryOtp')
       .populate('customer', 'fullName email phone')
       .populate('shop', 'name address contactNumber owner images')
       .populate('items.product', 'name price unit category brand description images')
@@ -715,6 +720,17 @@ class OrderService {
 
     if (!isCustomer && !isShopOwner && !isAdmin) {
       throw new AppError('You are not authorized to view this order', 403);
+    }
+
+    // The delivery OTP proves the customer received the order, so only the
+    // customer sees it, and only while there is still a delivery to prove. The
+    // link token goes the other way: anyone holding both could complete the
+    // order without a delivery happening.
+    if (!isCustomer || !DELIVERY_OTP_STATUSES.includes(order.status)) {
+      delete order.deliveryOtp;
+    }
+    if (isCustomer && !isShopOwner && !isAdmin) {
+      delete order.deliveryToken;
     }
 
     const [payments, customerShopSummary] = await Promise.all([
@@ -908,7 +924,9 @@ class OrderService {
         entityType: 'Order',
         entityId: order._id,
         changes: { before: { status: previousStatus }, after: { status: ORDER_STATUS.COMPLETED } },
-        metadata: { method: 'completeOrder' },
+        // The shop may still complete a delivery order itself (the customer's
+        // phone is dead, say) — but the log records the OTP was never entered.
+        metadata: { method: 'completeOrder', otpBypassed: requiresDeliveryOtp(order) },
         shop: shopId,
       }, session);
 
@@ -1135,7 +1153,11 @@ class OrderService {
         entityType: 'Order',
         entityId: order._id,
         changes: { before: { status: previousStatus }, after: { status: newStatus } },
-        metadata: { method: 'updateFulfillmentStatus', newStatus },
+        metadata: {
+          method: 'updateFulfillmentStatus',
+          newStatus,
+          ...(newStatus === ORDER_STATUS.COMPLETED && { otpBypassed: requiresDeliveryOtp(order) }),
+        },
         shop: shopId,
       }, session);
 

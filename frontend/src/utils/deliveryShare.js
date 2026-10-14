@@ -33,7 +33,7 @@ const SHAREABLE_STATUSES = [
 export const canShareDelivery = (order) =>
   order?.fulfillmentType !== FULFILLMENT_TYPE.PICKUP && SHAREABLE_STATUSES.includes(order?.status);
 
-const collectLine = (order) => {
+export const collectLine = (order) => {
   if (order.paymentMethod === PAYMENT_METHODS.PAY_LATER) {
     return 'Nothing to collect (customer credit account)';
   }
@@ -43,11 +43,10 @@ const collectLine = (order) => {
   return 'Already paid — nothing to collect';
 };
 
-export const getPublicDeliveryUrl = (order) => {
-  if (!order?.deliveryToken) return null;
-  const origin = typeof window !== 'undefined' ? window.location.origin : '';
-  return `${origin}/delivery/${order.deliveryToken}`;
-};
+// The page the delivery boy opens to enter the customer's OTP; only orders
+// placed since OTP verification shipped have one.
+export const getPublicDeliveryUrl = (order) =>
+  order?.deliveryToken ? `${window.location.origin}/delivery/${order.deliveryToken}` : null;
 
 /** The plain-text job card a delivery boy needs to reach the customer. */
 export const buildDeliveryMessage = (order) => {
@@ -75,10 +74,9 @@ export const buildDeliveryMessage = (order) => {
     '',
     `Payment: ${collectLine(order)}`,
     deliverBy ? `Deliver by: ${deliverBy}` : null,
-    '',
-    deliveryLink ? `*Delivery Verification Link:*` : null,
-    deliveryLink ? deliveryLink : null,
-    deliveryLink ? `(Ask customer for OTP upon delivery to complete)` : null,
+    ...(deliveryLink
+      ? ['', '*On delivery:* ask the customer for their OTP and enter it here', deliveryLink]
+      : []),
   ];
 
   return lines.filter((line) => line !== null).join('\n');

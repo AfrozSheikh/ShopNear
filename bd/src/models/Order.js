@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import mongoose from 'mongoose';
 import { ORDER_STATUS, FULFILLMENT_TYPE, ORDER_TYPE, PAYMENT_METHODS } from '../config/constants.js';
 import { nanoid } from 'nanoid';
@@ -248,13 +249,16 @@ const orderSchema = new mongoose.Schema(
       estimatedTimeSetAt: Date,
       deliveredAt: Date,
     },
-    // Public Delivery & OTP Verification
+    // Public delivery link + customer OTP. The token is the unguessable key in
+    // the link the delivery boy gets on WhatsApp; the OTP is shown only to the
+    // customer, so the delivery boy can't complete the order without them.
+    // select: false keeps the OTP out of every query that doesn't ask for it.
     deliveryToken: {
       type: String,
-      sparse: true,
     },
     deliveryOtp: {
       type: String,
+      select: false,
     },
     deliveryVerification: {
       verified: {
@@ -266,6 +270,8 @@ const orderSchema = new mongoose.Schema(
         type: Number,
         default: 0,
       },
+      // Set after too many wrong OTPs; entry is refused until it passes.
+      lockedUntil: Date,
     },
     cancellationReason: String,
     rejectionReason: String,
@@ -314,18 +320,16 @@ orderSchema.index({ shop: 1, status: 1, createdAt: -1 });
 
 orderSchema.index({ 'paymentDetails.razorpayOrderId': 1 }, { sparse: true });
 orderSchema.index({ status: 1, createdAt: 1 });
-orderSchema.index({ deliveryToken: 1 }, { sparse: true });
+orderSchema.index({ deliveryToken: 1 }, { unique: true, sparse: true });
 
 // Pre-save middleware
 orderSchema.pre('save', function (next) {
-  // Auto-generate deliveryToken and deliveryOtp for Home Delivery orders
-  if (this.fulfillmentType === FULFILLMENT_TYPE.DELIVERY) {
-    if (!this.deliveryToken) {
-      this.deliveryToken = nanoid(24);
-    }
-    if (!this.deliveryOtp && !this.deliveryVerification?.verified) {
-      this.deliveryOtp = Math.floor(100000 + Math.random() * 900000).toString();
-    }
+  // Only on creation: deliveryOtp is select: false, so on a later save it reads
+  // as empty even when set, and regenerating here would silently replace the
+  // code the customer was shown.
+  if (this.isNew && this.fulfillmentType === FULFILLMENT_TYPE.DELIVERY) {
+    this.deliveryToken = nanoid(24);
+    this.deliveryOtp = crypto.randomInt(100000, 1000000).toString();
   }
 
   // Add to status history when status changes
@@ -458,46 +462,6 @@ orderSchema.methods.updatePaymentStatus = async function (status, paymentDetails
   }
   await this.save();
   
-  return this;
-};
-
-// Method to verify delivery OTP and complete delivery (Single-use)
-orderSchema.methods.verifyDeliveryOtp = async function (enteredOtp) {
-  if (this.deliveryVerification?.verified || this.status === ORDER_STATUS.COMPLETED) {
-    throw new Error('This order has already been verified and delivered');
-  }
-
-  if (this.fulfillmentType !== FULFILLMENT_TYPE.DELIVERY) {
-    throw new Error('OTP verification is only valid for home delivery orders');
-  }
-
-  if (this.deliveryVerification?.otpAttempts >= 5) {
-    throw new Error('Too many invalid attempts. Delivery verification locked for this order.');
-  }
-
-  if (!this.deliveryOtp || String(enteredOtp).trim() !== String(this.deliveryOtp).trim()) {
-    if (!this.deliveryVerification) {
-      this.deliveryVerification = { verified: false, otpAttempts: 0 };
-    }
-    this.deliveryVerification.otpAttempts = (this.deliveryVerification.otpAttempts || 0) + 1;
-    await this.save();
-    throw new Error('Invalid OTP. Please check the code with the customer.');
-  }
-
-  this.status = ORDER_STATUS.COMPLETED;
-  this.completedAt = new Date();
-  if (!this.deliveryDetails) this.deliveryDetails = {};
-  this.deliveryDetails.deliveredAt = new Date();
-
-  this.deliveryVerification = {
-    verified: true,
-    verifiedAt: new Date(),
-    otpAttempts: this.deliveryVerification?.otpAttempts || 0,
-  };
-
-  this.deliveryOtp = undefined;
-
-  await this.save();
   return this;
 };
 

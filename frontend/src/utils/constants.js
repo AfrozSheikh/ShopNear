@@ -49,6 +49,10 @@ export const PAYMENT_STATUS = {
   REFUNDED: 'refunded',
 };
 
+// While a delivery order is in one of these, the customer's delivery OTP is
+// live. Mirrors DELIVERY_OTP_STATUSES in the backend constants.
+export const DELIVERY_OTP_STATUSES = ['accepted', 'preparing', 'out_for_delivery'];
+
 export const PAYMENT_METHODS = {
   RAZORPAY: 'razorpay',
   CASH: 'cash',

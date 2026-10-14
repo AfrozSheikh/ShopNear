@@ -17,7 +17,7 @@ import {
 import { deliveryApi } from '../../api/delivery';
 import { useAuth } from '../../context/AuthContext';
 import { formatCurrency, formatRelativeTime, parseError } from '../../utils/helpers';
-import { ORDER_STATUS, ORDER_STATUS_COLORS } from '../../utils/constants';
+import { DELIVERY_OTP_STATUSES, ORDER_STATUS, ORDER_STATUS_COLORS } from '../../utils/constants';
 import {
   getOrderStatusLabel,
   getPaymentMethodLabel,
@@ -113,6 +113,12 @@ const OrderCard = ({ order, onAdvance, busy }) => {
   const deliveryAddress = formatAddress(order.deliveryDetails?.address);
   const contact = order.deliveryDetails?.contactNumber || order.customer?.phone;
   const transitions = order.allowedTransitions || [];
+  // Delivery orders with an OTP are completed on their public delivery page,
+  // so that page stands in for the "Delivered" button while the OTP is pending.
+  const otpPending =
+    Boolean(order.deliveryToken) &&
+    !order.deliveryVerification?.verified &&
+    DELIVERY_OTP_STATUSES.includes(order.status);
 
   return (
     <div className="rounded-2xl border border-secondary-200 bg-white overflow-hidden">
@@ -173,18 +179,18 @@ const OrderCard = ({ order, onAdvance, busy }) => {
             </button>
           ))}
 
-          {order.deliveryToken && (
+          {otpPending && (
             <a
               href={`/delivery/${order.deliveryToken}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-3.5 py-2 rounded-xl text-sm font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 transition-colors inline-flex items-center gap-1.5"
+              className="px-3.5 py-2 rounded-xl text-sm font-semibold text-primary-700 bg-primary-50 border border-primary-200 hover:bg-primary-100 transition-colors"
             >
-              <span>Public OTP Page ↗</span>
+              Enter delivery OTP ↗
             </a>
           )}
 
-          {!transitions.length && !order.deliveryToken && (
+          {!transitions.length && !otpPending && (
             <span className="text-sm text-secondary-500">
               {order.status === ORDER_STATUS.REQUESTED
                 ? 'Waiting for the shop to accept or reject this order.'

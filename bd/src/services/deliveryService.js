@@ -17,7 +17,12 @@ import {
   MAX_PAGE_SIZE,
   NOTIFICATION_TYPES,
   NOTIFICATION_CATEGORY,
+  DELIVERY_OTP_STATUSES,
 } from '../config/constants.js';
+import { requiresDeliveryOtp } from '../utils/deliveryOtp.js';
+
+const MAX_OTP_ATTEMPTS = 5;
+const OTP_LOCK_MS = 15 * 60 * 1000;
 
 // Orders still waiting on someone — what the delivery console exists to work
 // through. Requested is included so an order stuck unanswered by its shop is
@@ -191,6 +196,11 @@ class DeliveryService {
     const fulfillment = order.fulfillmentType || FULFILLMENT_TYPE.DELIVERY;
 
     return allowed.filter((next) => {
+      // A delivery order with an OTP is completed by entering the customer's
+      // code on the public delivery page, not by a button here.
+      if (next === ORDER_STATUS.COMPLETED) {
+        return !requiresDeliveryOtp(order);
+      }
       if (next === ORDER_STATUS.READY_FOR_PICKUP) {
         return fulfillment === FULFILLMENT_TYPE.PICKUP;
       }
@@ -222,6 +232,13 @@ class DeliveryService {
 
     if (!allowed.includes(newStatus)) {
       const permitted = DELIVERY_ALLOWED_TRANSITIONS[order.status] || [];
+
+      if (newStatus === ORDER_STATUS.COMPLETED && permitted.includes(newStatus) && requiresDeliveryOtp(order)) {
+        throw new AppError(
+          "This order is completed by entering the customer's OTP on its delivery page.",
+          400
+        );
+      }
 
       // Say which of the reasons it was, so the operator knows whether to wait
       // for the shop, whether the order is already finished, or whether they
@@ -354,89 +371,191 @@ class DeliveryService {
   }
 
   /**
-   * Public Delivery: Get order details by unique token (No login required).
-   * Excludes the secret deliveryOtp so the delivery partner cannot see it.
+   * The public delivery page, opened from the WhatsApp link with no login.
+   *
+   * Only what the delivery boy needs to reach the customer and collect payment
+   * is returned — never the OTP, payment gateway ids or history. Once the order
+   * is closed the link stops revealing the customer's address and phone.
    */
   async getOrderByDeliveryToken(token) {
-    if (!token) {
-      throw new AppError('Delivery token is required', 400);
-    }
-
     const order = await Order.findOne({ deliveryToken: token })
       .populate('customer', 'fullName phone')
       .populate('shop', 'name contactNumber address')
-      .populate('items.product', 'name price unit images')
       .lean();
 
     if (!order) {
       throw new AppError('Order not found or invalid delivery link', 404);
     }
 
-    delete order.deliveryOtp;
-    return order;
+    const lockedUntil = order.deliveryVerification?.lockedUntil;
+    const summary = {
+      orderNumber: order.orderNumber,
+      status: order.status,
+      deliveryVerification: {
+        verified: Boolean(order.deliveryVerification?.verified),
+        verifiedAt: order.deliveryVerification?.verifiedAt,
+        lockedUntil: lockedUntil > new Date() ? lockedUntil : undefined,
+      },
+    };
+
+    if (!DELIVERY_OTP_STATUSES.includes(order.status)) {
+      return summary;
+    }
+
+    const details = order.deliveryDetails || {};
+    return {
+      ...summary,
+      fulfillmentType: order.fulfillmentType,
+      customer: { fullName: order.customer?.fullName, phone: order.customer?.phone },
+      shop: order.shop && {
+        name: order.shop.name,
+        contactNumber: order.shop.contactNumber,
+        address: { city: order.shop.address?.city },
+      },
+      deliveryDetails: {
+        address: details.address,
+        contactNumber: details.contactNumber,
+        alternateNumber: details.alternateNumber,
+        instructions: details.instructions,
+        estimatedTime: details.estimatedTime,
+      },
+      items: (order.items || []).map((item) => ({
+        _id: item._id,
+        name: item.name,
+        quantity: item.quantity,
+        price: item.price,
+        totalPrice: item.totalPrice,
+      })),
+      totalAmount: order.totalAmount,
+      amountDue: order.amountDue,
+      paymentMethod: order.paymentMethod,
+      paymentStatus: order.paymentStatus,
+    };
   }
 
   /**
-   * Public Delivery: Verify customer's OTP entered by delivery partner.
-   * On match: marks as completed, records deliveredAt, invalidates OTP (single use).
+   * The delivery boy enters the customer's OTP. A match completes the order
+   * exactly as a completion from the dashboard would: cash settles, the shop
+   * and customer are told, held money is released and the invoice goes out.
    */
   async verifyDeliveryOtpByToken(token, enteredOtp) {
-    if (!token || !enteredOtp) {
-      throw new AppError('Delivery token and OTP are required', 400);
-    }
-
-    const order = await Order.findOne({ deliveryToken: token });
+    const order = await Order.findOne({ deliveryToken: token }).select('+deliveryOtp');
     if (!order) {
       throw new AppError('Order not found or invalid delivery link', 404);
     }
 
-    const previousStatus = order.status;
-
-    try {
-      await order.verifyDeliveryOtp(enteredOtp);
-    } catch (error) {
-      throw new AppError(error.message, 400);
+    if (order.deliveryVerification?.verified || order.status === ORDER_STATUS.COMPLETED) {
+      throw new AppError('This order has already been delivered', 400);
     }
+    if (order.fulfillmentType !== FULFILLMENT_TYPE.DELIVERY || !order.deliveryOtp) {
+      throw new AppError('This order does not use OTP delivery verification', 400);
+    }
+    // Requested, rejected and cancelled orders were never handed over — a
+    // matching OTP must not turn them into completed, settled, invoiced orders.
+    if (!DELIVERY_OTP_STATUSES.includes(order.status)) {
+      throw new AppError(`This order is ${order.status.replace(/_/g, ' ')} and cannot be delivered`, 400);
+    }
+
+    const lockedUntil = order.deliveryVerification?.lockedUntil;
+    if (lockedUntil && lockedUntil > new Date()) {
+      const minutes = Math.ceil((lockedUntil - Date.now()) / 60000);
+      throw new AppError(`Too many wrong OTPs. Try again in ${minutes} minute${minutes === 1 ? '' : 's'}.`, 429);
+    }
+
+    if (String(enteredOtp).trim() !== order.deliveryOtp) {
+      // Counted atomically so parallel guesses can't each see a fresh count.
+      const updated = await Order.findOneAndUpdate(
+        { _id: order._id },
+        { $inc: { 'deliveryVerification.otpAttempts': 1 } },
+        { new: true }
+      );
+      if (updated.deliveryVerification.otpAttempts >= MAX_OTP_ATTEMPTS) {
+        await Order.updateOne(
+          { _id: order._id },
+          {
+            $set: {
+              'deliveryVerification.otpAttempts': 0,
+              'deliveryVerification.lockedUntil': new Date(Date.now() + OTP_LOCK_MS),
+            },
+          }
+        );
+        throw new AppError('Too many wrong OTPs. Entry is locked for 15 minutes.', 429);
+      }
+      const left = MAX_OTP_ATTEMPTS - updated.deliveryVerification.otpAttempts;
+      throw new AppError(`Wrong OTP. Check the code with the customer (${left} attempt${left === 1 ? '' : 's'} left).`, 400);
+    }
+
+    // Claim the OTP before acting on it, so two submissions of the right code
+    // can't both complete, settle and invoice the order.
+    const verifiedAt = new Date();
+    const claim = await Order.updateOne(
+      {
+        _id: order._id,
+        status: { $in: DELIVERY_OTP_STATUSES },
+        'deliveryVerification.verified': { $ne: true },
+      },
+      {
+        $set: { 'deliveryVerification.verified': true, 'deliveryVerification.verifiedAt': verifiedAt },
+        $unset: { deliveryOtp: 1, 'deliveryVerification.lockedUntil': 1 },
+      }
+    );
+    if (!claim.modifiedCount) {
+      throw new AppError('This order has already been delivered', 400);
+    }
+
+    const completed = await Order.findById(order._id);
+    const previousStatus = completed.status;
+    completed.set('deliveryDetails.deliveredAt', verifiedAt);
+    await completed.complete();
 
     let shouldGenerateInvoice = false;
     try {
-      shouldGenerateInvoice = await OrderService.autoSettleCashOnCompletion(order, null, null);
-    } catch (err) {
-      logger.error(`[DeliveryService] autoSettleCashOnCompletion error: ${err.message}`);
+      shouldGenerateInvoice = await OrderService.autoSettleCashOnCompletion(completed, null, null);
+    } catch (error) {
+      logger.error(`[DeliveryService] Cash settlement failed for ${completed.orderNumber}: ${error.message}`);
     }
 
+    // No one is logged in here; the customer's OTP is what authorised it.
+    await AuditLog.log({
+      user: { _id: completed.customer },
+      action: 'order_status_change',
+      entityType: 'Order',
+      entityId: completed._id,
+      changes: { before: { status: previousStatus }, after: { status: ORDER_STATUS.COMPLETED } },
+      metadata: { method: 'deliveryOtp' },
+      shop: completed.shop,
+    });
+
     setImmediate(() => {
-      this.notifyShopOfDeliveryUpdate(order._id, previousStatus, ORDER_STATUS.COMPLETED).catch((error) =>
+      this.notifyShopOfDeliveryUpdate(completed._id, previousStatus, ORDER_STATUS.COMPLETED).catch((error) =>
         logger.error(
-          `[DeliveryService] Failed to notify shop on OTP verification for ${order.orderNumber}: ${error.message}`
+          `[DeliveryService] Failed to notify shop on OTP verification for ${completed.orderNumber}: ${error.message}`
         )
       );
     });
 
     setImmediate(() => {
-      if (order.customer) {
-        NotificationService.create(order.customer, {
-          type: NOTIFICATION_TYPES.ORDER_DELIVERED,
-          category: NOTIFICATION_CATEGORY.ORDER,
-          title: 'Order delivered',
-          message: `Your order #${order.orderNumber} has been delivered successfully.`,
-          link: `/orders/${order._id}`,
-          data: { orderId: order._id, orderNumber: order.orderNumber, shopId: order.shop },
-        }).catch((err) =>
-          logger.error(`[DeliveryService] Customer delivery notification failed: ${err.message}`)
-        );
-      }
+      NotificationService.create(completed.customer, {
+        type: NOTIFICATION_TYPES.ORDER_DELIVERED,
+        category: NOTIFICATION_CATEGORY.ORDER,
+        title: 'Order delivered',
+        message: `Your order #${completed.orderNumber} has been delivered.`,
+        link: `/orders/${completed._id}`,
+        data: { orderId: completed._id, orderNumber: completed.orderNumber, shopId: completed.shop },
+      }).catch((error) =>
+        logger.error(`[DeliveryService] Customer delivery notification failed: ${error.message}`)
+      );
     });
 
     setImmediate(() => {
-      RouteService.releaseTransfersForOrder(order._id).catch((error) =>
+      RouteService.releaseTransfersForOrder(completed._id).catch((error) =>
         logger.error(`[DeliveryService] Route release failed: ${error.message}`)
       );
     });
 
     if (shouldGenerateInvoice) {
       setImmediate(() => {
-        InvoiceService.generateAndDeliverInvoice(order._id).catch((error) =>
+        InvoiceService.generateAndDeliverInvoice(completed._id).catch((error) =>
           logger.error(`[DeliveryService] Invoice generation failed: ${error.message}`)
         );
       });
