@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { StaticPageSeo } from '../components/seo/Seo';
+import RelatedPages from '../components/seo/RelatedPages';
 import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import {
@@ -16,6 +17,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { FaLightbulb, FaGlobe } from 'react-icons/fa6';
 import { Spinner } from '../components/ui/Loader';
+import { pickFaqs } from '../content/faqs';
 
 /* ── Scroll-reveal ── */
 const Reveal = ({ children, delay = 0, className = '' }) => {
@@ -34,22 +36,11 @@ const TABS = [
   { id: 'owners', label: 'Shop Owners', icon: BuildingStorefrontIcon },
 ];
 
+// A short pick per tab from the shared FAQ answers (content/faqs.js).
 const tabFAQs = {
-  general: [
-    { q: 'What is Buyntra?', a: 'Buyntra connects customers with offline shops. You can discover nearby stores, check real-time stock, and order online or visit in person.' },
-    { q: 'Which cities is Buyntra available in?', a: 'Buyntra is available wherever partner shops have joined. Share your location on the home page to see the shops near you.' },
-    { q: 'Is Buyntra free for customers?', a: 'Yes, completely free. No platform fees for customers at all.' },
-  ],
-  orders: [
-    { q: 'How do I track my order?', a: 'Go to My Orders from your profile. Each order shows real-time status updated by the shop.' },
-    { q: 'Can I cancel an order?', a: 'Yes, before the shop accepts it. Once accepted, reach out to the shop owner directly through the contact details in your order.' },
-    { q: 'How are refunds processed?', a: 'Refunds are triggered automatically if a shop rejects your order post-payment. For other cases, contact our support and we\'ll resolve it within 2 business days.' },
-  ],
-  owners: [
-    { q: 'How do I register my shop?', a: 'Click "Sell on Buyntra" and fill in your shop details. Verification takes 24–48 hours.' },
-    { q: 'What commission does Buyntra charge?', a: 'A transparent 5–10% commission only on successful orders. No monthly fees, no hidden charges.' },
-    { q: 'Can I manage multiple shops?', a: 'Yes, one account can manage multiple shop listings through the Owner Dashboard.' },
-  ],
+  general: pickFaqs(['what-is-buyntra', 'cities', 'free-for-customers']),
+  orders: pickFaqs(['track-order', 'cancel-order', 'refunds']),
+  owners: pickFaqs(['register-shop', 'commission', 'multiple-shops-owner']),
 };
 
 /* ── FAQ Accordion Item ── */
@@ -148,7 +139,7 @@ const Contact = () => {
           <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}
             className="text-lg text-white/55 max-w-xl mx-auto leading-relaxed"
           >
-            Real people, real answers. Reach out and we'll get back to you — usually within a few hours.
+            Real people, real answers. Reach out by email and we'll get back to you.
           </motion.p>
         </div>
 
@@ -260,7 +251,7 @@ const Contact = () => {
                   <EnvelopeIcon className="h-3.5 w-3.5 mr-1" /> Get in Touch
                 </span>
                 <h2 className="text-2xl font-extrabold text-secondary-900 mb-1">Send us a message</h2>
-                <p className="text-sm text-secondary-500 mb-5 sm:mb-8">We respond within 4–8 business hours.</p>
+                <p className="text-sm text-secondary-500 mb-5 sm:mb-8">Sending opens your email app with the message addressed to support@buyntra.in.</p>
 
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
                   <div className="grid sm:grid-cols-2 gap-4">
@@ -349,10 +340,13 @@ const Contact = () => {
               </div>
               <h3 className="text-xl font-extrabold text-secondary-900 mb-2">We're a remote-first team</h3>
               <p className="text-secondary-500 text-sm leading-relaxed mb-6">Our team works remotely across India. We don't have a single office, but we're always reachable at support@buyntra.in.</p>
+              <p className="text-secondary-500 text-sm leading-relaxed">For privacy requests or formal grievances, write to <a className="text-primary-600 underline" href="mailto:contact@buyntra.in">contact@buyntra.in</a>, as described in our <Link to="/privacy" className="text-primary-600 underline">Privacy Policy</Link> and <Link to="/terms" className="text-primary-600 underline">Terms</Link>.</p>
             </div>
           </Reveal>
         </div>
       </section>
+
+      <RelatedPages page="/contact" />
     </div>
     </>
   );

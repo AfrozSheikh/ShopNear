@@ -7,6 +7,13 @@ import Inventory from '../src/models/Inventory.js';
 import Order from '../src/models/Order.js';
 import Payment from '../src/models/Payment.js';
 import AuditLog from '../src/models/AuditLog.js';
+import ReferralStat from '../src/models/ReferralStat.js';
+import ResearchReport from '../src/models/ResearchReport.js';
+import ResearchSnapshot from '../src/models/ResearchSnapshot.js';
+import AiContent from '../src/models/AiContent.js';
+import AiContentVersion from '../src/models/AiContentVersion.js';
+import AiJob from '../src/models/AiJob.js';
+import AiUsage from '../src/models/AiUsage.js';
 import CatalogCategory from '../src/models/catalog/CatalogCategory.js';
 import ProductType from '../src/models/catalog/ProductType.js';
 import AttributeDefinition from '../src/models/catalog/AttributeDefinition.js';
@@ -135,6 +142,17 @@ async function createIndexes() {
     await AuditLog.collection.createIndex({ user: 1, createdAt: -1 });
     await AuditLog.collection.createIndex({ entityType: 1, entityId: 1, createdAt: -1 });
     console.log('✓ AuditLog indexes created');
+
+    // Referral counters (unique key + 400-day TTL, as declared on the schema)
+    await ReferralStat.createIndexes();
+    console.log('✓ ReferralStat indexes created');
+
+    await ResearchReport.createIndexes();
+    await ResearchSnapshot.createIndexes();
+    console.log('✓ Research indexes created');
+
+    await Promise.all([AiContent.createIndexes(), AiContentVersion.createIndexes(), AiJob.createIndexes(), AiUsage.createIndexes()]);
+    console.log('✓ AI content indexes created');
 
     console.log('\n✅ All indexes created successfully');
     process.exit(0);

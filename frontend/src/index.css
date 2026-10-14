@@ -350,3 +350,10 @@
   background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,255,255,0.7));
   backdrop-filter: blur(10px);
 }
+
+/* Printing (research reports offer "Print or save as PDF"): only the page
+   content — no navigation, footers, trays or floating bars. */
+@media print {
+  .print-shell > :not(main) { display: none !important; }
+  .print-shell { background: #fff; }
+}

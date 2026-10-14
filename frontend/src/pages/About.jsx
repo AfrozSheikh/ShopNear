@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { StaticPageSeo } from '../components/seo/Seo';
+import RelatedPages from '../components/seo/RelatedPages';
 import { useAuth } from '../context/AuthContext';
 import {
   CubeIcon,
@@ -14,7 +15,7 @@ import {
   ArrowRightIcon,
   CheckBadgeIcon,
 } from '@heroicons/react/24/outline';
-import { FaBullseye, FaFaceFrown, FaCircleCheck, FaChartBar, FaBagShopping, FaStore } from 'react-icons/fa6';
+import { FaBullseye, FaFaceFrown, FaCircleCheck, FaBagShopping, FaStore } from 'react-icons/fa6';
 
 /* ── Scroll-reveal ── */
 const Reveal = ({ children, delay = 0, direction = 'up', className = '' }) => {
@@ -29,7 +30,6 @@ const Reveal = ({ children, delay = 0, direction = 'up', className = '' }) => {
   );
 };
 
-/* ── Animated counter ── */
 const team = [
   'Pavan Jadhav',
   'Nachiket Shinde',
@@ -110,7 +110,7 @@ const About = () => {
           <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}
             className="text-lg md:text-xl text-white/55 max-w-3xl mx-auto leading-relaxed"
           >
-            Buyntra bridges the gap between offline shops and online customers — so your kirana store, pharmacy, or fashion boutique is visible, discoverable, and open 24/7.
+            Buyntra bridges the gap between offline shops and online customers — so your kirana store, pharmacy, or fashion boutique is visible and discoverable online, even outside opening hours.
           </motion.p>
 
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }}
@@ -171,10 +171,10 @@ const About = () => {
                 <h3 className="text-xl font-bold text-emerald-700 mb-4">The Buyntra Way</h3>
                 <ul className="space-y-3 text-secondary-600 text-sm">
                   {[
-                    'Every shop gets an online storefront in minutes',
+                    'Every approved shop gets its own online storefront',
                     'Real-time inventory so customers know before they go',
                     'Delivery or pickup from nearby shops',
-                    'Shop owners get orders, analytics & tools to grow',
+                    'Shop owners get online orders, stock management and shop statistics',
                   ].map((item, i) => (
                     <li key={i} className="flex items-start space-x-3">
                       <span className="flex-shrink-0 w-5 h-5 mt-0.5 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600"><FaCircleCheck size={12} /></span>
@@ -187,79 +187,6 @@ const About = () => {
           </div>
         </div>
       </section>
-
-      {false && (
-      <section className="py-20 hero-gradient text-white relative overflow-hidden">
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-10 left-[20%] w-72 h-72 bg-primary-400/10 rounded-full blur-3xl animate-float" />
-          <div className="absolute bottom-10 right-[20%] w-96 h-96 bg-primary-400/10 rounded-full blur-3xl animate-float-slow" />
-          <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '28px 28px' }} />
-        </div>
-        <div className="container-custom relative z-10">
-          <Reveal className="text-center mb-12">
-            <span className="inline-flex items-center px-3 py-1 rounded-full bg-white/10 text-white/80 text-xs font-bold uppercase tracking-wider mb-3 border border-white/10">
-              <FaChartBar size={12} className="mr-1" /> Our Impact
-            </span>
-            <h2 className="text-3xl md:text-4xl font-extrabold">Numbers that speak for themselves</h2>
-          </Reveal>
-
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6 max-w-5xl mx-auto">
-            {stats.map((stat, i) => (
-              <Reveal key={i} delay={i * 0.1}>
-                <div className="text-center bg-white/5 backdrop-blur-sm rounded-2xl p-4 sm:p-6 border border-white/10 hover:bg-white/10 transition-colors duration-300">
-                  <div className={`w-12 h-12 mx-auto mb-4 rounded-xl bg-gradient-to-br ${stat.color} flex items-center justify-center shadow-lg`}>
-                    <stat.icon className="h-6 w-6 text-white" />
-                  </div>
-                  <div className="text-3xl md:text-4xl font-extrabold mb-1">
-                    <Counter target={stat.value} suffix={stat.suffix} />
-                  </div>
-                  <p className="text-white/50 text-sm font-medium">{stat.label}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-      )}
-
-      {false && (
-      <section className="py-24 bg-white relative">
-        <div className="container-custom">
-          <Reveal className="text-center mb-16">
-            <span className="inline-flex items-center px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-bold uppercase tracking-wider mb-3">
-              <RocketLaunchIcon className="h-3.5 w-3.5 mr-1" /> Our Journey
-            </span>
-            <h2 className="text-3xl md:text-4xl font-extrabold text-secondary-900">From idea to impact</h2>
-            <p className="text-secondary-500 mt-2 max-w-lg mx-auto">Key milestones in our mission to digitise retail commerce.</p>
-          </Reveal>
-
-          <div className="max-w-4xl mx-auto relative">
-            {/* Timeline connector */}
-            <div className="hidden md:block absolute top-0 bottom-0 left-1/2 w-0.5 bg-gradient-to-b from-amber-200 via-blue-200 via-emerald-200 to-primary-200 -translate-x-1/2" />
-
-            <div className="space-y-12">
-              {milestones.map((m, i) => (
-                <Reveal key={i} delay={i * 0.15} direction={i % 2 === 0 ? 'left' : 'right'}>
-                  <div className={`flex flex-col md:flex-row items-center gap-3 sm:gap-6 ${i % 2 !== 0 ? 'md:flex-row-reverse' : ''}`}>
-                    <div className={`flex-1 ${i % 2 !== 0 ? 'md:text-left' : 'md:text-right'}`}>
-                      <motion.div whileHover={{ y: -4 }} className="bg-white rounded-2xl p-4 sm:p-6 border border-secondary-100 shadow-sm hover:shadow-xl transition-all duration-300">
-                        <span className="text-xs font-bold text-primary-600 uppercase tracking-wider">{m.year}</span>
-                        <h3 className="text-lg font-bold text-secondary-900 mt-1 mb-2">{m.title}</h3>
-                        <p className="text-sm text-secondary-500 leading-relaxed">{m.desc}</p>
-                      </motion.div>
-                    </div>
-                    <div className={`relative z-10 w-14 h-14 rounded-2xl bg-gradient-to-br ${m.gradient} flex items-center justify-center shadow-lg flex-shrink-0`}>
-                      <m.icon className="h-7 w-7 text-white" />
-                    </div>
-                    <div className="flex-1 hidden md:block" />
-                  </div>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-      )}
 
       <section className="py-24 bg-gradient-to-br from-secondary-50 via-primary-50/30 to-primary-50/30 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-96 h-96 bg-primary-500/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
@@ -346,7 +273,7 @@ const About = () => {
                 <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-3.5 sm:p-5 sm:p-8 border border-white/10">
                   <div className="mb-4"><FaStore size={36} /></div>
                   <h3 className="text-2xl font-extrabold mb-3">I'm a Shop Owner</h3>
-                  <p className="text-white/60 text-sm leading-relaxed mb-6">Put your shop on the digital map. Reach thousands of nearby customers and grow your business effortlessly.</p>
+                  <p className="text-white/60 text-sm leading-relaxed mb-6">Put your shop on the digital map. Reach customers near your shop and take orders online.</p>
                   <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}>
                     <Link to="/register?role=shop_owner" className="inline-flex items-center space-x-2 bg-white text-primary-700 px-7 py-3.5 rounded-xl font-bold shadow-xl hover:shadow-2xl transition-all duration-300">
                       <span>Register Your Shop</span>
@@ -359,6 +286,8 @@ const About = () => {
           </Reveal>
         </div>
       </section>}
+
+      <RelatedPages page="/about" />
     </div>
     </>
   );

@@ -16,6 +16,7 @@ import {
 import { FaBagShopping } from 'react-icons/fa6';
 import { productsApi } from '../../api/products';
 import PublicCatalogFilters from '../../components/catalog/PublicCatalogFilters';
+import CatalogCategoryLinks from '../../components/seo/CatalogCategoryLinks';
 import RadiusSelector from '../../components/RadiusSelector';
 import ProductCard from '../../components/product/ProductCard';
 import { SkeletonScreen, ProductCardSkeleton } from '../../components/ui/Skeleton';
@@ -72,6 +73,32 @@ const AllProducts = () => {
       productVariantId: searchParams.get('productVariantId') || '',
     };
   });
+  // The catalog filters live in the URL so category links (breadcrumbs, the
+  // category chips, the footer) land on the right view. Follow the URL when a
+  // link changes it while this page is already open...
+  const urlCatalog = ['categoryId', 'subcategoryId', 'masterProductId', 'productVariantId']
+    .map((key) => searchParams.get(key) || '');
+  useEffect(() => {
+    const [categoryId, subcategoryId, masterProductId, productVariantId] = urlCatalog;
+    setCatalogFilters((prev) => (
+      prev.categoryId === categoryId && prev.subcategoryId === subcategoryId
+        && prev.masterProductId === masterProductId && prev.productVariantId === productVariantId
+        ? prev
+        : { categoryId, subcategoryId, masterProductId, productVariantId }
+    ));
+  }, urlCatalog); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ...and write filter-panel changes back to it, so the URL always matches.
+  const updateCatalogFilters = (next) => {
+    setCatalogFilters(next);
+    const params = new URLSearchParams(searchParams);
+    Object.entries(next).forEach(([key, value]) => {
+      if (value) params.set(key, value);
+      else params.delete(key);
+    });
+    setSearchParams(params, { replace: true });
+  };
+
   const [inStock, setInStock] = useState(false);
   const [priceRange, setPriceRange] = useState({ min: '', max: '' });
   const [sort, setSort] = useState('createdAt:-1');
@@ -143,7 +170,7 @@ const AllProducts = () => {
   const clearFilters = () => {
     setSearch('');
     setSearchInput('');
-    setCatalogFilters({
+    updateCatalogFilters({
       categoryId: '',
       subcategoryId: '',
       masterProductId: '',
@@ -225,6 +252,9 @@ const AllProducts = () => {
       </div>
 
       <div className="container-custom py-8">
+        {/* ── Category → subcategory links ── */}
+        <CatalogCategoryLinks categoryId={catalogFilters.categoryId} subcategoryId={catalogFilters.subcategoryId} />
+
         {/* ── Toolbar ── */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
           <div>
@@ -293,7 +323,7 @@ const AllProducts = () => {
               <div className="bg-white rounded-2xl border border-secondary-100 p-4 sm:p-6 shadow-sm">
                 <PublicCatalogFilters
                   value={catalogFilters}
-                  onChange={setCatalogFilters}
+                  onChange={updateCatalogFilters}
                 />
 
                 <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">

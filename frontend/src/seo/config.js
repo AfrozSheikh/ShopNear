@@ -45,7 +45,7 @@ export const STATIC_PAGES = {
     description: 'Find and book local services on Buyntra — salons, repairs, home services and more from providers in your area.',
   },
   '/about': {
-    title: 'About Buyntra',
+    title: 'About Buyntra — Local Shops, Online',
     description: 'Buyntra bridges the gap between offline shops and online customers, so neighbourhood stores are visible and discoverable online.',
   },
   '/contact': {
@@ -66,7 +66,7 @@ export const STATIC_PAGES = {
   },
   '/privacy': {
     title: 'Privacy Policy',
-    description: 'How Buyntra collects, uses and protects your personal data.',
+    description: 'What personal data Buyntra collects and why, how it is shared with sellers and service providers, how long it is kept, and your rights under the DPDP Act.',
   },
   '/terms': {
     title: 'Terms of Service',
@@ -83,15 +83,69 @@ const INDEXABLE_PATTERNS = [
   /^\/$/,
   /^\/(shops|products|services)(\/[^/]+)?\/?$/,
   /^\/(about|contact|faq|sell|shipping-returns|privacy|terms)\/?$/,
+  // Location pages decide per page (thin pages pass noindex themselves).
+  /^\/locations(\/[a-z0-9-]+){0,3}\/?$/,
+  // Programmatic catalog pages; thin ones pass noindex themselves.
+  /^\/products\/c\/[a-z0-9-]+(\/[a-z0-9-]+)?\/?$/,
+  /^\/brands\/[a-z0-9-]+\/?$/,
+  // Published research; archived or below-minimum reports pass noindex themselves.
+  /^\/research(\/[a-z0-9-]+)?\/?$/,
 ];
 
 export const isIndexablePath = (pathname) =>
   INDEXABLE_PATTERNS.some((pattern) => pattern.test(pathname));
 
-/** Brand-suffixed page title, without doubling the brand. */
+/**
+ * Signed-in, transactional and back-office areas: `noindex, nofollow`. They are
+ * also disallowed in robots.txt, but robots.txt alone does not keep a URL out of
+ * the index, so the tag is set too.
+ */
+const PRIVATE_PATTERNS = [
+  /^\/(admin|dashboard|delivery-dashboard)(\/|$)/,
+  /^\/(cart|checkout|order-confirmation|orders|payment|profile|favorites|change-password|my-bookings|notifications|credit-accounts|book|account)(\/|$)/,
+];
+export const isPrivatePath = (pathname) => PRIVATE_PATTERNS.some((p) => p.test(pathname));
+
+/**
+ * Query parameters.
+ *  - Tracking parameters are ignored: the page stays indexable and its
+ *    canonical is the clean URL.
+ *  - Everything else on a public page — search (q), filters (category,
+ *    categoryId, subcategoryId, minPrice, maxPrice, inStock, radius…), sorting
+ *    (sortBy), tabs and pagination — makes that URL `noindex, follow`. Filtered
+ *    views that deserve to rank already have their own clean URLs (catalogue,
+ *    brand and location pages), so facets cannot multiply indexable URLs.
+ *    Listings load more results in place; there are no ?page= URLs to index.
+ */
+export const TRACKING_PARAMS = /^(utm_[a-z_]+|gclid|fbclid|msclkid|dclid|mc_cid|mc_eid|ref|ref_src|igshid)$/i;
+export const nonTrackingParams = (search = '') =>
+  [...new URLSearchParams(search).keys()].filter((k) => !TRACKING_PARAMS.test(k));
+
+/**
+ * Robots directive for a URL.
+ * @param {string} pathname
+ * @param {string} [search]   location.search
+ * @param {boolean} [noindex] the page's own decision (thin, unavailable…)
+ */
+export const robotsFor = (pathname, search = '', noindex = false) => {
+  if (isPrivatePath(pathname)) return { index: false, follow: false, content: 'noindex, nofollow', reason: 'private area' };
+  const params = nonTrackingParams(search);
+  if (!isIndexablePath(pathname)) return { index: false, follow: true, content: 'noindex, follow', reason: 'not a public landing page' };
+  if (params.length) return { index: false, follow: true, content: 'noindex, follow', reason: `query parameters: ${params.join(', ')}` };
+  if (noindex) return { index: false, follow: true, content: 'noindex, follow', reason: 'page says noindex' };
+  return { index: true, follow: true, content: 'index, follow, max-image-preview:large', reason: null };
+};
+
+/**
+ * Brand-suffixed page title, without doubling the brand. The brand is left off
+ * when adding it would push a title past ~60 characters (where results are
+ * cut off); og:site_name still carries it.
+ */
 export const formatTitle = (title) => {
   if (!title) return DEFAULT_TITLE;
-  return title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
+  if (title.includes(SITE_NAME)) return title;
+  const full = `${title} | ${SITE_NAME}`;
+  return full.length <= 60 ? full : title;
 };
 
 /** Absolute canonical URL for a path; drops query strings and trailing slashes. */

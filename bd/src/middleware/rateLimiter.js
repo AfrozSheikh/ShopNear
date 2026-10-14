@@ -67,6 +67,31 @@ const rateLimiters = {
     'Search rate limit exceeded'
   ),
 
+  // Referral beacons - one per page view at most; anything faster is not a
+  // person browsing.
+  referral: createRateLimiter(
+    60 * 1000, // 1 minute
+    60,
+    'Too many requests, please try again later'
+  ),
+
+  // Research calculations aggregate orders/bookings; on top of the admin limit,
+  // a handful in a row is all a reviewer needs.
+  researchGenerate: createRateLimiter(
+    10 * 60 * 1000, // 10 minutes
+    20,
+    'Too many research calculations, please wait a few minutes'
+  ),
+
+  // AI generation (each call costs money): per admin, AI_RATE_LIMIT per 10
+  // minutes (read per request, since .env loads after this module).
+  aiGenerate: createRateLimiter(
+    10 * 60 * 1000,
+    () => Number.parseInt(process.env.AI_RATE_LIMIT, 10) || 20,
+    'AI generation limit reached, please wait a few minutes',
+    { keyGenerator: (req) => (req.user?._id ? `user:${req.user._id}` : req.ip) }
+  ),
+
   // Admin endpoints - lower limits
   admin: createRateLimiter(
     60 * 1000, // 1 minute

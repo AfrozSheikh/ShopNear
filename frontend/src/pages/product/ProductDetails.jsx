@@ -21,7 +21,16 @@ import {
 import { StarIcon as StarSolid } from '@heroicons/react/24/solid';
 import { productsApi } from '../../api/products';
 import Seo from '../../components/seo/Seo';
-import { breadcrumbSchema, productSchema, ogImage } from '../../seo/schema';
+import { breadcrumbSchema, productSchema } from '../../seo/schema';
+import { productMeta } from '../../seo/metadata';
+import { productCategoryLink, productBrandLink } from '../../seo/links';
+import { useCatalogPages } from '../../hooks/useCatalogPages';
+import Breadcrumbs from '../../components/seo/Breadcrumbs';
+import { useCityPage } from '../../hooks/useCityPage';
+import CompareButton from '../../components/compare/CompareButton';
+import AiContentSection, { useAiContent } from '../../components/ai/AiContentSection';
+import { comparisonPath } from '../../config/comparison';
+import { getProductImage } from '../../utils/imageUrl';
 import { shopsApi } from '../../api/shops';
 import { useCustomerAction } from '../../hooks/useCustomerAction';
 import { useCart } from '../../context/CartContext';
@@ -38,6 +47,7 @@ import VariantSelector from '../../components/product/VariantSelector';
 import SmartImage from '../../components/ui/SmartImage';
 import { Skeleton, SkeletonScreen, SkeletonText } from '../../components/ui/Skeleton';
 import toast from 'react-hot-toast';
+import ItemUnavailable from '../../components/seo/ItemUnavailable';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
 
@@ -51,8 +61,12 @@ const getImgUrl = (url) => {
   return `${API_BASE}${url.startsWith('/') ? '' : '/'}${url}`;
 };
 
+const MotionLink = motion.create(Link);
+
 const ProductDetails = () => {
   const { id } = useParams();
+  // Reviewed, published AI-assisted content (stored; never generated on view).
+  const ai = useAiContent('product', id);
   const navigate = useNavigate();
   const { requireCustomer } = useCustomerAction();
   const { addToCart } = useCart();
@@ -61,6 +75,7 @@ const ProductDetails = () => {
   const [product, setProduct] = useState(null);
   const [shop, setShop] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
   const [quantity, setQuantity] = useState(1);
   // Customer's picks for this product's options, e.g. { size: 'XL', color: 'White' }.
   const [selection, setSelection] = useState({});
@@ -97,6 +112,7 @@ const ProductDetails = () => {
   const fetchProductDetails = async () => {
     try {
       setLoading(true);
+      setLoadError(null);
       const response = await productsApi.getProductById(id);
       const productData = response.data.product;
       setProduct(productData);
@@ -111,9 +127,9 @@ const ProductDetails = () => {
       ]);
       setShop(shopRes.data.shop);
       setRelatedProducts(relatedRes.data.products.filter(p => p._id !== id).slice(0, 4));
-    } catch {
-      toast.error('Failed to load product details');
-      navigate('/products');
+    } catch (error) {
+      // Shown as "no longer available" (noindex) instead of redirecting.
+      setLoadError(error);
     } finally {
       setLoading(false);
     }
@@ -162,10 +178,16 @@ const ProductDetails = () => {
   };
 
   // ── Loading ───────────────────────────────────────────────────
+  // The seller's city page, only when that page exists.
+  const cityPage = useCityPage(shop?.address);
+  // Clean catalog URLs (/products/c/…, /brands/…) for pages that exist.
+  const catalogPath = useCatalogPages();
+
   if (loading) {
     return <ProductDetailsSkeleton onBack={() => navigate(-1)} />;
   }
 
+  if (loadError) return <ItemUnavailable kind="product" error={loadError} onRetry={fetchProductDetails} />;
   if (!product || !shop) return null;
 
   const images = product.images?.length > 0 ? product.images : [{ url: null }];
@@ -173,6 +195,18 @@ const ProductDetails = () => {
     product.meta?.catalogCategoryName,
     product.meta?.catalogSubcategoryName,
   ].filter(Boolean);
+  // Links back up the catalog: the product's category, then its subcategory.
+  const categoryLink = productCategoryLink(product, { pathFor: catalogPath });
+  const subcategoryLink = productCategoryLink(product, { withSubcategory: true, pathFor: catalogPath });
+  const brandLink = productBrandLink(product, { pathFor: catalogPath });
+  const breadcrumbs = [
+    { name: 'Home', to: '/' },
+    { name: 'Products', to: '/products' },
+    categoryLink,
+    subcategoryLink && subcategoryLink.to !== categoryLink?.to ? subcategoryLink : null,
+    { name: product.name },
+  ].filter(Boolean);
+  const compareItem = { id: product._id, name: product.name, image: getProductImage(product) };
   const specificationName = product.meta?.productVariantName;
   // Catalog attributes with the shop's own overrides already merged in by the
   // product projection.
@@ -199,22 +233,11 @@ const ProductDetails = () => {
   return (
     <>
     <Seo
-      title={shop.name ? `${product.name} at ${shop.name}` : product.name}
-      description={
-        product.description ||
-        `Buy ${product.name}${product.brand ? ` by ${product.brand}` : ''} from ${shop.name}${shop.address?.city ? `, ${shop.address.city}` : ''} on Buyntra.`
-      }
-      path={`/products/${product._id}`}
-      type="product"
-      image={ogImage(product, product.name)}
-      noindex={!isPublicProduct}
+      {...productMeta({ product, shop, indexable: isPublicProduct, ai: ai.data })}
       jsonLd={isPublicProduct ? [
         productSchema(product, shop),
-        breadcrumbSchema([
-          { name: 'Home', path: '/' },
-          { name: 'Products', path: '/products' },
-          { name: product.name, path: `/products/${product._id}` },
-        ]),
+        // Same steps as the visible breadcrumb trail.
+        breadcrumbSchema(breadcrumbs, `/products/${product._id}`),
       ] : undefined}
     />
     <DemoNoticeBanner item={product} />
@@ -238,6 +261,7 @@ const ProductDetails = () => {
           </div>
         </div>
       </div>
+      <Breadcrumbs items={breadcrumbs} className="px-4 pt-3" />
 
       {/* Image carousel */}
       <div className="relative bg-secondary-50">
@@ -415,6 +439,19 @@ const ProductDetails = () => {
           </div>
         )}
       </div>
+      <div className="mx-4 mt-2 flex flex-wrap gap-x-4 gap-y-1">
+        <Link to="/shipping-returns" className="text-xs font-semibold text-primary-600">
+          How delivery, pickup and returns work →
+        </Link>
+        {cityPage && (
+          <Link to={cityPage.path} className="text-xs font-semibold text-primary-600">
+            More shops in {cityPage.name} →
+          </Link>
+        )}
+      </div>
+      <div className="mx-4 mt-3">
+        <CompareButton type="products" item={compareItem} className="w-full justify-center" />
+      </div>
 
       {/* Description */}
       {product.description && (
@@ -458,12 +495,16 @@ const ProductDetails = () => {
         </div>
       )}
 
+      <AiContentSection data={ai.data} title="Product overview" className="mt-6 px-4" />
+
       {/* Related */}
       {relatedProducts.length > 0 && (
         <div className="mt-6">
           <div className="flex items-center justify-between px-4 mb-2">
             <h3 className="text-sm font-extrabold text-secondary-900">You might also like</h3>
-            <Link to="/products" className="text-xs font-bold text-primary-500">See All</Link>
+            <Link to={categoryLink?.to || '/products'} className="text-xs font-bold text-primary-500">
+              {categoryLink ? `More ${categoryLink.name}` : 'All products'}
+            </Link>
           </div>
           <div className="flex gap-3 overflow-x-auto px-4 pb-2 scrollbar-hide">
             {relatedProducts.map((r) => (
@@ -511,6 +552,7 @@ const ProductDetails = () => {
           >
             <ChevronLeftIcon className="h-4 w-4" /> Back
           </button>
+          <Breadcrumbs items={breadcrumbs} className="hidden lg:block flex-1 mx-6" />
           <div className="flex items-center gap-2">
             <button onClick={handleShare} className="p-2 rounded-xl bg-secondary-100 hover:bg-secondary-200 transition-colors">
               <ShareIcon className="h-4 w-4 text-secondary-600" />
@@ -590,9 +632,26 @@ const ProductDetails = () => {
             {/* Title */}
             <div>
               <div className="flex flex-wrap gap-2 mb-2">
-                <span className="px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-semibold capitalize">
-                  {catalogLabels[0] || product.category}
-                </span>
+                {categoryLink ? (
+                  <Link
+                    to={categoryLink.to}
+                    className="px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-semibold capitalize hover:bg-primary-100 transition-colors"
+                  >
+                    {categoryLink.name}
+                  </Link>
+                ) : (
+                  <span className="px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-semibold capitalize">
+                    {catalogLabels[0] || product.category}
+                  </span>
+                )}
+                {brandLink && (
+                  <Link
+                    to={brandLink.to}
+                    className="px-3 py-1 rounded-full bg-secondary-100 text-secondary-700 text-xs font-semibold hover:bg-secondary-200 transition-colors"
+                  >
+                    More from {brandLink.name}
+                  </Link>
+                )}
                 {specificationName && (
                   <span className="px-3 py-1 rounded-full bg-secondary-100 text-secondary-700 text-xs font-semibold">
                     {specificationName}
@@ -761,6 +820,8 @@ const ProductDetails = () => {
               {canBuy ? `Add ${quantity > 1 ? `${quantity} Items` : 'to Cart'}` : 'Out of Stock'}
             </motion.button>
 
+            <CompareButton type="products" item={compareItem} />
+
             {/* Shop info card */}
             <Link
               to={`/shops/${shop._id}`}
@@ -821,35 +882,52 @@ const ProductDetails = () => {
                 </div>
               ) : null}
             </Link>
+            <Link to="/shipping-returns" className="inline-flex items-center gap-1.5 text-sm text-secondary-500 hover:text-primary-600 transition-colors">
+              <TruckIcon className="h-4 w-4" /> How delivery, pickup and returns work
+            </Link>
+            {cityPage && (
+              <Link to={cityPage.path} className="ml-5 inline-flex items-center gap-1.5 text-sm text-secondary-500 hover:text-primary-600 transition-colors">
+                <MapPinIcon className="h-4 w-4" /> More shops in {cityPage.name}
+              </Link>
+            )}
           </motion.div>
         </div>
+
+        <AiContentSection data={ai.data} title="Product overview" className="mt-16 max-w-3xl" />
 
         {/* Related products */}
         {relatedProducts.length > 0 && (
           <div className="mt-16">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-2xl font-extrabold text-secondary-900">You might also like</h2>
+              <div className="flex flex-wrap items-center justify-end gap-x-5 gap-y-1">
+              {/* Same shop, same catalog category: a like-for-like comparison. */}
               <Link
-                to={
-                  product.meta?.catalogCategoryId
-                    ? `/products?categoryId=${product.meta.catalogCategoryId}`
-                    : '/products'
-                }
+                to={comparisonPath('products', [product._id, relatedProducts[0]._id])}
+                className="text-sm text-primary-600 hover:text-primary-700 font-semibold"
+              >
+                Compare with {relatedProducts[0].name}
+              </Link>
+              <Link
+                to={categoryLink?.to || '/products'}
                 className="text-sm text-primary-600 hover:text-primary-700 font-semibold flex items-center gap-1 group"
               >
-                View all <ArrowRightIcon className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                {categoryLink ? `View all ${categoryLink.name}` : 'View all products'}
+                <ArrowRightIcon className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
               </Link>
+              </div>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {relatedProducts.map((related, i) => (
-                <motion.div
+                // A real link (not an onClick) so crawlers can follow it too.
+                <MotionLink
                   key={related._id}
+                  to={`/products/${related._id}`}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.08 }}
                   whileHover={{ y: -5 }}
-                  className="bg-white rounded-2xl overflow-hidden shadow-sm border border-secondary-100 hover:shadow-xl transition-all duration-300 cursor-pointer group"
-                  onClick={() => navigate(`/products/${related._id}`)}
+                  className="block bg-white rounded-2xl overflow-hidden shadow-sm border border-secondary-100 hover:shadow-xl transition-all duration-300 group"
                 >
                   <div className="relative h-40 overflow-hidden">
                     <SmartImage
@@ -874,7 +952,7 @@ const ProductDetails = () => {
                       <p className="text-xs text-secondary-400 line-through">{formatCurrency(related.mrp)}</p>
                     )}
                   </div>
-                </motion.div>
+                </MotionLink>
               ))}
             </div>
           </div>

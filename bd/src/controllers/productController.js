@@ -23,6 +23,7 @@ export const getAllProducts = catchAsync(async (req, res, next) => {
     masterProductId,
     productVariantId,
     productTypeId,
+    brandId,
     attributes,
     sortBy = 'createdAt',
     sortOrder = '-1',
@@ -45,6 +46,7 @@ export const getAllProducts = catchAsync(async (req, res, next) => {
       masterProductId,
       productVariantId,
       productTypeId,
+      brandId,
       attributes,
     }),
   };

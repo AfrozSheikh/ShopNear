@@ -331,7 +331,7 @@ class ServiceService {
 
   async getServiceById(serviceId) {
     const service = await Service.findById(serviceId)
-      .populate('shop', 'owner name contactNumber businessHours businessType isActive status location address rating')
+      .populate('shop', 'owner name contactNumber businessHours businessType businessCategory isActive status location address rating')
       .populate('owner', 'fullName email contactNumber phone')
       .populate('categoryDetails');
     if (!service) throw new AppError('Service not found', 404);

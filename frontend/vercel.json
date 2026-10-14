@@ -9,6 +9,94 @@
       "destination": "https://shopnear-bd.kodeneurons.in/api/v1/seo/sitemaps/:file"
     },
     {
+      "source": "/shops/:id",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(redditbot|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|WhatsApp|Slackbot|TelegramBot|Discordbot|SkypeUriPreview|Embedly).*"
+        }
+      ],
+      "destination": "/api/link-preview?path=/shops/:id"
+    },
+    {
+      "source": "/products/c/:path*",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(redditbot|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|WhatsApp|Slackbot|TelegramBot|Discordbot|SkypeUriPreview|Embedly).*"
+        }
+      ],
+      "destination": "/api/link-preview?path=/products/c/:path*"
+    },
+    {
+      "source": "/brands/:brand",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(redditbot|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|WhatsApp|Slackbot|TelegramBot|Discordbot|SkypeUriPreview|Embedly).*"
+        }
+      ],
+      "destination": "/api/link-preview?path=/brands/:brand"
+    },
+    {
+      "source": "/products/:id",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(redditbot|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|WhatsApp|Slackbot|TelegramBot|Discordbot|SkypeUriPreview|Embedly).*"
+        }
+      ],
+      "destination": "/api/link-preview?path=/products/:id"
+    },
+    {
+      "source": "/services/:id",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(redditbot|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|WhatsApp|Slackbot|TelegramBot|Discordbot|SkypeUriPreview|Embedly).*"
+        }
+      ],
+      "destination": "/api/link-preview?path=/services/:id"
+    },
+    {
+      "source": "/locations/:path*",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(redditbot|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|WhatsApp|Slackbot|TelegramBot|Discordbot|SkypeUriPreview|Embedly).*"
+        }
+      ],
+      "destination": "/api/link-preview?path=/locations/:path*"
+    },
+    {
+      "source": "/research/:slug",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(redditbot|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|WhatsApp|Slackbot|TelegramBot|Discordbot|SkypeUriPreview|Embedly).*"
+        }
+      ],
+      "destination": "/api/link-preview?path=/research/:slug"
+    },
+    {
+      "source": "/compare/:path*",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(redditbot|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|WhatsApp|Slackbot|TelegramBot|Discordbot|SkypeUriPreview|Embedly).*"
+        }
+      ],
+      "destination": "/api/link-preview?path=/compare/:path*"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
@@ -17,7 +105,10 @@
     {
       "source": "/assets/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
       ]
     }
   ]

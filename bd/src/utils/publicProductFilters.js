@@ -51,6 +51,11 @@ export const buildCatalogProductMatch = (query = {}) => {
   if (productVariantId) {
     match['meta.productVariantId'] = productVariantId;
   }
+  // Catalog brand (set on products sold from the master catalog).
+  const brandId = toObjectId(query.brandId);
+  if (brandId) {
+    match['meta.brandId'] = brandId;
+  }
 
   const attributes = parseAttributeFilters(query.attributes || query.attributeFilters);
   Object.entries(attributes).forEach(([rawKey, rawValue]) => {

@@ -161,6 +161,20 @@ export const AUDIT_ACTIONS = {
   INVENTORY_UPDATE: 'inventory_update',
 };
 
+// Side-by-side comparisons (products, services, shops). Mirrored in
+// frontend/src/config/comparison.js — keep the two in step.
+export const COMPARISON = {
+  TYPES: ['products', 'services', 'shops'],
+  MIN_ITEMS: 2,
+  MAX_ITEMS: 4,
+};
+
+// Review state an admin records for a hand-written public page.
+export const CONTENT_REVIEW_STATUS = {
+  FRESH: 'fresh',               // checked and still accurate
+  NEEDS_UPDATE: 'needs_update', // checked and found wrong or out of date
+};
+
 // Notification type values match the ones the notifications UI already switches
 // on for icons/colours, so the existing page renders them without changes.
 export const NOTIFICATION_TYPES = {

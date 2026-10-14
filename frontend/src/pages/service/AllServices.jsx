@@ -479,7 +479,7 @@ const CategorySection = ({ group, services, navigate, showViewAll = true }) => {
           </div>
           {showViewAll && (
             <Link to={`/services?category=${encodeURIComponent(group.value)}`} className="inline-flex items-center gap-1 text-sm text-primary-600 font-semibold hover:text-primary-700 group/link">
-              View All <ArrowRightIcon className="h-3.5 w-3.5 group-hover/link:translate-x-0.5 transition-transform" />
+              View All<span className="sr-only"> {group.label} services</span> <ArrowRightIcon className="h-3.5 w-3.5 group-hover/link:translate-x-0.5 transition-transform" />
             </Link>
           )}
         </div>

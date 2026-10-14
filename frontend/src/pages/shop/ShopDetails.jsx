@@ -5,7 +5,15 @@ import DemoBadge from '../../components/demo/DemoBadge';
 import { isDemoItem, showDemoNotice } from '../../demo/demoNotice';
 import { hasProductOptions } from '../../utils/productOptions';
 import Seo from '../../components/seo/Seo';
-import { breadcrumbSchema, localBusinessSchema, ogImage } from '../../seo/schema';
+import { breadcrumbSchema, localBusinessSchema } from '../../seo/schema';
+import { shopMeta } from '../../seo/metadata';
+import { shopCategoryLink } from '../../seo/links';
+import Breadcrumbs from '../../components/seo/Breadcrumbs';
+import RelatedShops from '../../components/seo/RelatedShops';
+import AiContentSection, { useAiContent } from '../../components/ai/AiContentSection';
+import { useCityPage } from '../../hooks/useCityPage';
+import CompareButton from '../../components/compare/CompareButton';
+import { getShopImage } from '../../utils/imageUrl';
 import { motion, AnimatePresence } from 'framer-motion';
 import ShopBusinessCardModal from '../../components/shop/ShopBusinessCardModal';
 import {
@@ -45,6 +53,7 @@ import SmartImage from '../../components/ui/SmartImage';
 import { Skeleton, SkeletonScreen } from '../../components/ui/Skeleton';
 import { Spinner } from '../../components/ui/Loader';
 import toast from 'react-hot-toast';
+import ItemUnavailable from '../../components/seo/ItemUnavailable';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
 
@@ -81,6 +90,7 @@ const PRODUCTS_PAGE_SIZE = 48;
 
 const ShopDetails = () => {
   const { id } = useParams();
+  const ai = useAiContent('shop', id);
   const navigate = useNavigate();
   const { user, isShopFavorited, toggleFavoriteShop } = useAuth();
   const { requireCustomer } = useCustomerAction();
@@ -95,6 +105,7 @@ const ShopDetails = () => {
   const [loadingMoreProducts, setLoadingMoreProducts] = useState(false);
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
   const [activeTab, setActiveTab] = useState('products');
   const [selectedImage, setSelectedImage] = useState(0);
   const [distance, setDistance] = useState(null);
@@ -116,6 +127,7 @@ const ShopDetails = () => {
   const fetchShopDetails = async () => {
     try {
       setLoading(true);
+      setLoadError(null);
       const [shopRes, productsRes] = await Promise.all([
         shopsApi.getShopById(id),
         productsApi.getShopProducts(id, { limit: PRODUCTS_PAGE_SIZE, page: 1 }),
@@ -135,9 +147,9 @@ const ShopDetails = () => {
         setServices(svcRes.data.services || []);
         if (shopData.businessType === 'service_center') setActiveTab('services');
       } catch {}
-    } catch {
-      toast.error('Failed to load shop details');
-      navigate('/');
+    } catch (error) {
+      // Shown as "no longer available" (noindex) instead of redirecting.
+      setLoadError(error);
     } finally {
       setLoading(false);
     }
@@ -248,10 +260,14 @@ const ShopDetails = () => {
   const today = days[new Date().getDay() === 0 ? 6 : new Date().getDay() - 1];
 
   // ── Loading ──────────────────────────────────────────────────
+  // Link to this shop's city page, only when that page exists.
+  const cityPage = useCityPage(shop?.address);
+
   if (loading) {
     return <ShopDetailsSkeleton onBack={() => navigate(-1)} />;
   }
 
+  if (loadError) return <ItemUnavailable kind="shop" error={loadError} onRetry={fetchShopDetails} />;
   if (!shop) return null;
 
   const visibleTabs = TABS.filter(t => {
@@ -264,25 +280,21 @@ const ShopDetails = () => {
   const city = shop.address?.city;
   // Only verified, live shops belong in search results.
   const isPublicShop = shop.status === 'approved' && shop.isActive !== false && !isDemoItem(shop);
+  // One trail for the visible breadcrumbs and the structured data.
+  const shopCrumbs = [
+    { name: 'Home', to: '/' },
+    { name: 'Shops', to: '/shops' },
+    shopCategoryLink(shop),
+    { name: shop.name },
+  ].filter(Boolean);
 
   return (
     <div className="min-h-screen bg-secondary-50">
       <Seo
-        title={city ? `${shop.name} in ${city}` : shop.name}
-        description={
-          shop.description ||
-          `${shop.name}${categoryLabel ? ` — ${categoryLabel}` : ''}${city ? ` in ${city}` : ''}. See products, opening hours and contact details on Buyntra.`
-        }
-        path={`/shops/${shop._id}`}
-        image={ogImage(shop, shop.name)}
-        noindex={!isPublicShop}
+        {...shopMeta({ shop, indexable: isPublicShop, ai: ai.data })}
         jsonLd={isPublicShop ? [
           localBusinessSchema(shop),
-          breadcrumbSchema([
-            { name: 'Home', path: '/' },
-            { name: 'Shops', path: '/shops' },
-            { name: shop.name, path: `/shops/${shop._id}` },
-          ]),
+          breadcrumbSchema(shopCrumbs, `/shops/${shop._id}`),
         ] : undefined}
       />
       <DemoNoticeBanner item={shop} />
@@ -297,7 +309,10 @@ const ShopDetails = () => {
             <ChevronLeftIcon className="h-4 w-4" />
             Back
           </button>
-          <p className="text-sm font-semibold text-secondary-800 truncate max-w-[200px] hidden sm:block">{shop.name}</p>
+          <Breadcrumbs
+            items={shopCrumbs}
+            className="hidden sm:block flex-1 mx-4 max-w-xl"
+          />
           <div className="flex items-center gap-2">
             <button
               onClick={handleShare}
@@ -419,7 +434,17 @@ const ShopDetails = () => {
               {(shop.address?.city || shop.address?.fullAddress) && (
                 <p className="flex items-start gap-1.5 text-sm text-secondary-600 mb-4">
                   <MapPinIcon className="h-4 w-4 text-secondary-400 flex-shrink-0 mt-0.5" />
-                  <span>{shop.address?.fullAddress || `${shop.address?.street ? shop.address.street + ', ' : ''}${shop.address?.city}, ${shop.address?.state}`}</span>
+                  <span>
+                    {shop.address?.fullAddress || `${shop.address?.street ? shop.address.street + ', ' : ''}${shop.address?.city}, ${shop.address?.state}`}
+                    {cityPage && (
+                      <>
+                        {' · '}
+                        <Link to={cityPage.path} className="text-primary-600 font-medium hover:underline whitespace-nowrap">
+                          More in {cityPage.name}
+                        </Link>
+                      </>
+                    )}
+                  </span>
                 </p>
               )}
 
@@ -465,7 +490,7 @@ const ShopDetails = () => {
                   <PhoneIcon className="h-4 w-4" /> Call
                 </a>
                 <a
-                  href={`https://maps.google.com/?q=${shop.location.coordinates[1]},${shop.location.coordinates[0]}`}
+                  href={`https://www.google.com/maps/search/?api=1&query=${shop.location.coordinates[1]},${shop.location.coordinates[0]}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-4 py-2.5 border-2 border-secondary-200 text-secondary-700 rounded-xl font-semibold text-sm hover:border-primary-300 hover:text-primary-600 hover:bg-primary-50 transition-all"
@@ -493,6 +518,9 @@ const ShopDetails = () => {
                 >
                   <ArrowUpOnSquareIcon className="h-4 w-4" /> Share
                 </button>
+                {isPublicShop && (
+                  <CompareButton type="shops" item={{ id: shop._id, name: shop.name, image: getShopImage(shop) }} />
+                )}
                 {shop.businessType !== 'service_center' && products.length > 0 && (
                   <button
                     onClick={handleOpenListModal}
@@ -810,6 +838,11 @@ const ShopDetails = () => {
             </AnimatePresence>
           </div>
         </div>
+
+        {isPublicShop && <AiContentSection data={ai.data} title="Shop overview" className="container-custom max-w-3xl py-8" />}
+
+        {/* Similar shops nearby — only for live shops, like the rest of the SEO */}
+        {isPublicShop && <RelatedShops shop={shop} />}
       </div>
 
       {/* List Order Modal */}

@@ -6,7 +6,8 @@ import { useAuth } from '../../context/AuthContext';
 import { authApi } from '../../api/auth';
 import toast from 'react-hot-toast';
 import { Spinner } from '../../components/ui/Loader';
-import { parseError } from '../../utils/helpers';
+import { parseError } from '../../utils/helpers';
+import { trackConversion } from '../../utils/referral';
 
 const VerifyOTP = () => {
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
@@ -108,6 +109,7 @@ const VerifyOTP = () => {
         });
       } else {
         await verifyEmail(email, otpString);
+        trackConversion('signup');
         navigate('/login', {
           replace: true,
           state: { message: 'Email verified successfully! Please login.' },

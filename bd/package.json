@@ -28,7 +28,11 @@
     "reconcile-razorpay": "node scripts/reconcile-razorpay-orders.js",
     "repair-master-product-categories": "node scripts/repair-master-product-categories.js",
     "route-sweep": "node scripts/route-sweep.js",
-    "import:catalogues": "node scripts/catalogueImport/index.js"
+    "import:catalogues": "node scripts/catalogueImport/index.js",
+    "locations:report": "node scripts/location-report.js",
+    "seo:audit": "node scripts/seo-audit.js",
+    "audit:research": "node scripts/research-audit.js",
+    "audit:ai-content": "node scripts/ai-content-audit.js"
   },
   "dependencies": {
     "axios": "^1.6.0",

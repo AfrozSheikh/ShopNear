@@ -18,15 +18,22 @@ import {
 } from '@heroicons/react/24/outline';
 import { StarIcon as StarIconSolid, HeartIcon as HeartSolid } from '@heroicons/react/24/solid';
 import { servicesApi } from '../../api/services';
+import AiContentSection, { useAiContent } from '../../components/ai/AiContentSection';
 import Seo from '../../components/seo/Seo';
-import { breadcrumbSchema, serviceSchema, ogImage } from '../../seo/schema';
+import { breadcrumbSchema, serviceSchema } from '../../seo/schema';
+import { serviceMeta } from '../../seo/metadata';
+import { serviceCategoryLink } from '../../seo/links';
+import Breadcrumbs from '../../components/seo/Breadcrumbs';
+import { useCityPage } from '../../hooks/useCityPage';
+import CompareButton from '../../components/compare/CompareButton';
 import { useCustomerAction } from '../../hooks/useCustomerAction';
 import { useLocation } from '../../context/LocationContext';
 import { calculateDistance } from '../../utils/helpers';
 import toast from 'react-hot-toast';
 import SmartImage from '../../components/ui/SmartImage';
 import { Skeleton, SkeletonScreen, SkeletonText } from '../../components/ui/Skeleton';
-import { PLACEHOLDERS } from '../../utils/imageUrl';
+import { PLACEHOLDERS, getServiceImage } from '../../utils/imageUrl';
+import ItemUnavailable from '../../components/seo/ItemUnavailable';
 import {
   FaScissors, FaWrench, FaShirt, FaBolt, FaDroplet, FaBroom,
   FaBook, FaHeartPulse, FaDumbbell, FaCamera, FaScrewdriverWrench, FaWhatsapp,
@@ -52,6 +59,7 @@ const img = (url) => (url && (url.startsWith('data:') || url.startsWith('http'))
 
 const ServiceDetails = () => {
   const { id } = useParams();
+  const ai = useAiContent('service', id);
   const navigate = useNavigate();
   const { requireCustomer } = useCustomerAction();
   const { location: userLocation } = useLocation();
@@ -59,6 +67,7 @@ const ServiceDetails = () => {
   const [service, setService] = useState(null);
   const [relatedServices, setRelatedServices] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
   const [selectedImage, setSelectedImage] = useState(0);
   const [distance, setDistance] = useState(null);
   const [isSaved, setIsSaved] = useState(false);
@@ -78,6 +87,7 @@ const ServiceDetails = () => {
   const fetchService = async () => {
     try {
       setLoading(true);
+      setLoadError(null);
       const res = await servicesApi.getService(id);
       const svc = res.data.service;
       setService(svc);
@@ -92,9 +102,9 @@ const ServiceDetails = () => {
           setRelatedServices((rel.data?.services || []).filter(s => s._id !== id).slice(0, 4));
         }
       } catch { /* non-critical */ }
-    } catch {
-      toast.error('Failed to load service details');
-      navigate('/services');
+    } catch (error) {
+      // Shown as "no longer available" (noindex) instead of redirecting.
+      setLoadError(error);
     } finally {
       setLoading(false);
     }
@@ -136,6 +146,7 @@ const ServiceDetails = () => {
     return <ServiceDetailsSkeleton onBack={() => navigate(-1)} />;
   }
 
+  if (loadError) return <ItemUnavailable kind="service" error={loadError} onRetry={fetchService} />;
   if (!service) return null;
 
   const shop    = service.shop   || null;   // may be null for standalone services
@@ -167,38 +178,55 @@ const ServiceDetails = () => {
   const isPublicService = service.isActive !== false && service.status === 'approved'
     && (!shop || (shop.status === 'approved' && shop.isActive !== false)) && !isDemoItem(service);
   const serviceCity = displayAddress?.city;
+  // One trail for the visible breadcrumbs and the structured data.
+  const serviceCrumbs = [
+    { name: 'Home', to: '/' },
+    { name: 'Services', to: '/services' },
+    serviceCategoryLink(service),
+    shop?._id && { name: shop.name, to: `/shops/${shop._id}` },
+    { name: service.name },
+  ].filter(Boolean);
 
   return (
     <div className="min-h-screen bg-secondary-50">
       <Seo
-        title={shop?.name ? `${service.name} at ${shop.name}` : service.name}
-        description={
-          service.description ||
-          `Book ${service.name}${shop?.name ? ` at ${shop.name}` : ''}${serviceCity ? ` in ${serviceCity}` : ''} on Buyntra.`
-        }
-        path={`/services/${service._id}`}
-        image={ogImage(service, service.name)}
-        noindex={!isPublicService}
+        {...serviceMeta({
+          service,
+          shop,
+          providerName: !shop && owner?.fullName ? owner.fullName : null,
+          city: serviceCity,
+          price: effectivePrice,
+          categoryName: service.categoryDetails?.name,
+          indexable: isPublicService,
+          ai: ai.data,
+        })}
         jsonLd={isPublicService ? [
-          serviceSchema(service, { price: effectivePrice, providerName: contactName !== 'Provider' ? contactName : null }),
-          breadcrumbSchema([
-            { name: 'Home', path: '/' },
-            { name: 'Services', path: '/services' },
-            { name: service.name, path: `/services/${service._id}` },
-          ]),
+          serviceSchema(service, {
+            price: effectivePrice,
+            shop,
+            providerName: !shop && owner?.fullName ? owner.fullName : null,
+            city: serviceCity,
+          }),
+          breadcrumbSchema(serviceCrumbs, `/services/${service._id}`),
         ] : undefined}
       />
       <DemoNoticeBanner item={service} />
       <div className="container-custom py-8">
 
-        {/* Back */}
-        <button
-          onClick={() => navigate(-1)}
-          className="flex items-center text-secondary-600 hover:text-primary-600 mb-6 transition-colors font-medium"
-        >
-          <ChevronLeftIcon className="h-5 w-5 mr-1" />
-          Back
-        </button>
+        {/* Back + breadcrumb trail */}
+        <div className="flex items-center gap-4 mb-6 min-w-0">
+          <button
+            onClick={() => navigate(-1)}
+            className="flex items-center shrink-0 text-secondary-600 hover:text-primary-600 transition-colors font-medium"
+          >
+            <ChevronLeftIcon className="h-5 w-5 mr-1" />
+            Back
+          </button>
+          <Breadcrumbs
+            items={serviceCrumbs}
+            className="hidden sm:block flex-1"
+          />
+        </div>
 
         <div className="grid lg:grid-cols-2 gap-10">
 
@@ -230,6 +258,8 @@ const ServiceDetails = () => {
                   <button
                     key={i}
                     onClick={() => setSelectedImage(i)}
+                    aria-label={`Show photo ${i + 1} of ${service.name}`}
+                    aria-pressed={selectedImage === i}
                     className={`border-2 rounded-xl overflow-hidden transition-all ${selectedImage === i ? 'border-primary-600 shadow-md' : 'border-transparent'}`}
                   >
                     <SmartImage src={img(image.url)} alt="" fallback={PLACEHOLDER} backdrop={false} className="w-full h-20" />
@@ -372,8 +402,11 @@ const ServiceDetails = () => {
               Book Appointment
             </button>
 
-            {/* Action buttons — Call, Directions, WhatsApp, Save, Share */}
+            {/* Action buttons — Call, Directions, WhatsApp, Save, Share, Compare */}
             <div className="flex flex-wrap gap-2">
+              {isPublicService && (
+                <CompareButton type="services" item={{ id: service._id, name: service.name, image: getServiceImage(service) }} />
+              )}
               {contactNumber && (
                 <a
                   href={`tel:${contactNumber}`}
@@ -384,7 +417,7 @@ const ServiceDetails = () => {
               )}
               {geoLocation && (
                 <a
-                  href={`https://maps.google.com/?q=${geoLocation[1]},${geoLocation[0]}`}
+                  href={`https://www.google.com/maps/search/?api=1&query=${geoLocation[1]},${geoLocation[0]}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-4 py-2.5 border-2 border-secondary-200 text-secondary-700 rounded-xl font-semibold text-sm hover:border-primary-300 hover:text-primary-600 hover:bg-primary-50 transition-all"
@@ -426,11 +459,13 @@ const ServiceDetails = () => {
           </motion.div>
         </div>
 
+        {isPublicService && <AiContentSection data={ai.data} title="Service overview" className="mt-16 max-w-3xl" />}
+
         {/* Related services */}
         {relatedServices.length > 0 && (
           <div className="mt-16">
             <h2 className="text-2xl font-bold text-secondary-900 mb-6">
-              {shop ? 'More from this shop' : 'Similar services'}
+              {shop ? `More services at ${shop.name}` : 'Similar services'}
             </h2>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
               {relatedServices.map(s => {
@@ -446,11 +481,13 @@ const ServiceDetails = () => {
                       }
                     </div>
                     <div className="p-4">
-                      <h3 className="font-bold text-secondary-900 truncate">{s.name}</h3>
+                      <h3 className="font-bold text-secondary-900 truncate">
+                        <Link to={`/services/${s._id}`} className="hover:text-primary-600 transition-colors">{s.name}</Link>
+                      </h3>
                       <p className="text-xs text-secondary-400 mt-0.5">{s.categoryDetails?.name || s.category} · {s.durationMinutes} min</p>
                       <div className="flex items-center justify-between mt-3 mb-3">
                         <span className="text-primary-600 font-extrabold">₹{ep.toLocaleString('en-IN')}</span>
-                        <Link to={`/services/${s._id}`} className="text-xs font-semibold text-secondary-500 hover:text-primary-600 transition-colors">Details →</Link>
+                        <Link to={`/services/${s._id}`} aria-label={`${s.name} details`} className="text-xs font-semibold text-secondary-500 hover:text-primary-600 transition-colors">Details →</Link>
                       </div>
                       <button
                         onClick={() => handleBookRelated(s)}
@@ -473,6 +510,9 @@ const ServiceDetails = () => {
 
 // ── Provider card — shows shop OR standalone provider info ────────────────────
 const ProviderCard = ({ shop, owner, distance, contactNumber, contactEmail, displayAddress, geoLocation, onWhatsApp }) => {
+  // A shop's services are listed under the shop's city; a standalone
+  // service under its own address. Only linked when that page exists.
+  const cityPage = useCityPage(shop ? shop.address : displayAddress);
   if (!shop && !owner) return null;
 
   return (
@@ -521,6 +561,12 @@ const ProviderCard = ({ shop, owner, distance, contactNumber, contactEmail, disp
         </div>
       )}
 
+      {cityPage && (
+        <Link to={cityPage.path} className="inline-flex items-center gap-1.5 text-sm font-medium text-primary-600 hover:underline">
+          <MapPinIcon className="h-4 w-4" /> More shops and services in {cityPage.name}
+        </Link>
+      )}
+
       {/* Contact & address details */}
       <div className="pt-1 border-t border-secondary-100 space-y-2">
         {contactNumber && (
@@ -545,7 +591,7 @@ const ProviderCard = ({ shop, owner, distance, contactNumber, contactEmail, disp
         )}
         {geoLocation && !shop && (
           <a
-            href={`https://maps.google.com/?q=${geoLocation[1]},${geoLocation[0]}`}
+            href={`https://www.google.com/maps/search/?api=1&query=${geoLocation[1]},${geoLocation[0]}`}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-600 hover:underline mt-1"

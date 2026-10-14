@@ -422,7 +422,7 @@ const CategorySection = ({ group, shops, navigate }) => {
             </div>
           </div>
           <Link to={`/search?categoryGroup=${group.value}`} className="inline-flex items-center gap-1 text-sm text-primary-600 font-semibold hover:text-primary-700 group/link">
-            View All <ArrowRightIcon className="h-3.5 w-3.5 group-hover/link:translate-x-0.5 transition-transform" />
+            View All<span className="sr-only"> {group.label} shops</span> <ArrowRightIcon className="h-3.5 w-3.5 group-hover/link:translate-x-0.5 transition-transform" />
           </Link>
         </div>
         <HorizontalShopRow shops={shops} navigate={navigate} />
@@ -517,6 +517,9 @@ const AllShops = () => {
             </Link>
             <Link to="/services" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-primary-50 hover:text-primary-600 transition-all">
               Services →
+            </Link>
+            <Link to="/locations" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium text-secondary-600 hover:bg-primary-50 hover:text-primary-600 transition-all">
+              Shops by city →
             </Link>
           </div>
         </div>

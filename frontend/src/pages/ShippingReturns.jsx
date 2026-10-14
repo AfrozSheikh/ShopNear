@@ -2,6 +2,8 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { StaticPageSeo } from '../components/seo/Seo';
+import RelatedPages from '../components/seo/RelatedPages';
+import LastUpdated from '../components/content/LastUpdated';
 import {
   TruckIcon,
   ArrowPathIcon,
@@ -50,6 +52,7 @@ const ShippingReturns = () => {
             <p className="text-white/60 max-w-xl mx-auto">
               How store delivery works on Buyntra, and what to do if something isn't right.
             </p>
+            <LastUpdated page="/shipping-returns" className="text-white/50 mt-4" />
           </motion.div>
         </div>
       </section>
@@ -66,8 +69,8 @@ const ShippingReturns = () => {
           <div className="grid md:grid-cols-3 gap-3 sm:gap-6 mb-12">
             {[
               { icon: ClockIcon, title: 'Local Delivery', desc: 'Delivery times depend on the shop and your distance from it.', gradient: 'from-primary-500 to-primary-600' },
-              { icon: TruckIcon, title: 'Shop Manages Delivery', desc: 'Each shop sets their own delivery radius and fee. You\'ll see it clearly at checkout.', gradient: 'from-emerald-500 to-teal-600' },
-              { icon: ShoppingBagIcon, title: 'Or Pick Up In-Store', desc: 'Many shops offer free in-store pickup. Choose it at checkout and collect when ready.', gradient: 'from-primary-500 to-pink-600' },
+              { icon: TruckIcon, title: 'Shop Manages Delivery', desc: 'Shops that deliver set their own delivery radius (up to 25 km) and fee, both shown at checkout. Some shops are pickup only.', gradient: 'from-emerald-500 to-teal-600' },
+              { icon: ShoppingBagIcon, title: 'Or Pick Up In-Store', desc: 'Every shop offers free in-store pickup. Choose it at checkout and collect when it\'s ready.', gradient: 'from-primary-500 to-pink-600' },
             ].map((item, i) => (
               <Reveal key={i} delay={i * 0.1}>
                 <motion.div whileHover={{ y: -4 }} className="rounded-2xl p-4 sm:p-6 border border-secondary-100 shadow-sm hover:shadow-lg transition-all text-center">
@@ -80,25 +83,6 @@ const ShippingReturns = () => {
               </Reveal>
             ))}
           </div>
-
-          {/* Additional delivery notes */}
-          <Reveal>
-            <div className="bg-primary-50 border border-primary-100 rounded-2xl p-4 sm:p-6">
-              <h3 className="font-bold text-primary-800 mb-3 flex items-center space-x-2">
-                <ClockIcon className="h-5 w-5" /><span>Delivery Timelines</span>
-              </h3>
-              <ul className="space-y-2 text-sm text-primary-700">
-                {[
-                  'Grocery & Pharmacy: 20–45 minutes (within 3–5 km)',
-                  'Electronics & Fashion: 1–3 hours or next-day delivery',
-                  'Restaurant & Bakery: 20–40 minutes',
-                  'Furniture & Hardware: Scheduled delivery (shop confirms date)',
-                ].map((item, i) => (
-                  <li key={i} className="flex items-start space-x-2"><CheckCircleIcon className="h-4 w-4 mt-0.5 shrink-0 text-primary-500" /><span>{item}</span></li>
-                ))}
-              </ul>
-            </div>
-          </Reveal>
         </div>
       </section>
 
@@ -122,7 +106,7 @@ const ShippingReturns = () => {
                     'Item received is damaged or defective',
                     'Wrong item delivered',
                     'Item significantly different from listing',
-                    'Order cancelled before shop acceptance',
+                    'Order cancelled before it is out for delivery or ready for pickup',
                   ].map((item, i) => (
                     <li key={i} className="flex items-start space-x-2"><CheckCircleIcon className="h-4 w-4 text-emerald-500 mt-0.5 shrink-0" /><span>{item}</span></li>
                   ))}
@@ -155,9 +139,9 @@ const ShippingReturns = () => {
               <h3 className="font-bold text-secondary-900 mb-4">How to Raise a Return</h3>
               <div className="grid sm:grid-cols-3 gap-4">
                 {[
-                  { step: '1', title: 'Contact Support', desc: 'Email support@buyntra.in or WhatsApp us within 24 hours of receiving your order.' },
-                  { step: '2', title: 'We Investigate', desc: 'Our team contacts the shop and reviews your case. Usually resolved within 24 hours.' },
-                  { step: '3', title: 'Refund Processed', desc: 'Refunds are credited to your original payment method within 5–7 business days.' },
+                  { step: '1', title: 'Contact Support', desc: 'Email support@buyntra.in within 24 hours of receiving your order.' },
+                  { step: '2', title: 'We Investigate', desc: 'Our team contacts the shop and reviews your case.' },
+                  { step: '3', title: 'Refund Processed', desc: 'Approved refunds for online payments go back to your original payment method. Cancelled online payments are refunded automatically.' },
                 ].map((s, i) => (
                   <div key={i} className="text-center">
                     <div className="w-8 h-8 rounded-full bg-primary-100 text-primary-700 text-sm font-bold flex items-center justify-center mx-auto mb-2">{s.step}</div>
@@ -175,13 +159,27 @@ const ShippingReturns = () => {
       <section className="py-14 bg-white">
         <div className="container-custom text-center max-w-xl mx-auto">
           <h3 className="text-2xl font-bold text-secondary-900 mb-3">Need help with an order?</h3>
-          <p className="text-secondary-500 text-sm mb-6">Our support team responds within a few hours on business days.</p>
+          <p className="text-secondary-500 text-sm mb-6">Email our support team and we'll follow it up with the shop.</p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link to="/contact" className="btn-primary">Contact Support</Link>
             <a href="mailto:support@buyntra.in" className="btn-outline">Email Us</a>
           </div>
+          <p className="text-secondary-500 text-xs mt-6 leading-relaxed">
+            If a complaint is still not resolved after you have contacted us and the shop, you can also approach the{' '}
+            <a
+              href="https://consumerhelpline.gov.in/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary-600 underline hover:text-primary-700"
+            >
+              National Consumer Helpline
+            </a>
+            , run by the Department of Consumer Affairs, Government of India.
+          </p>
         </div>
       </section>
+
+      <RelatedPages page="/shipping-returns" />
     </div>
     </>
   );

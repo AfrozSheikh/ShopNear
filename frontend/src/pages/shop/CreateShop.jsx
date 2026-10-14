@@ -29,7 +29,8 @@ import LocationPickerModal from '../../components/location/LocationPickerModal';
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import toast from 'react-hot-toast';
-import { Spinner } from '../../components/ui/Loader';
+import { Spinner } from '../../components/ui/Loader';
+import { trackConversion } from '../../utils/referral';
 
 const CreateShop = () => {
   const navigate = useNavigate();
@@ -231,6 +232,7 @@ const CreateShop = () => {
       }
 
       const response = await shopsApi.createShop(formData);
+      trackConversion('shop_listed');
       
       toast.success('Shop created successfully! Pending admin approval.');
       navigate(`/dashboard/my-shops`);

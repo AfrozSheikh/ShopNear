@@ -42,6 +42,7 @@ import ItemVariants from '../../components/order/ItemVariants';
 import SmartImage from '../../components/ui/SmartImage';
 import { Spinner } from '../../components/ui/Loader';
 import { Skeleton } from '../../components/ui/Skeleton';
+import { trackConversion } from '../../utils/referral';
 
 // Keep only the address parts the map lookup actually found.
 const stripEmpty = (parts) =>
@@ -455,6 +456,7 @@ const Checkout = () => {
       };
 
       const response = await ordersApi.createOrder(orderData);
+      trackConversion('order');
 
       if (paymentMethod === PAYMENT_METHODS.RAZORPAY) {
         await handleRazorpayPayment(response.data);

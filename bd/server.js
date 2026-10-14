@@ -2,6 +2,7 @@ import dotenv from 'dotenv';
 import app from './src/app.js';
 import logger from './src/utils/logger.js';
 import EmailService from './src/services/emailService.js';
+import aiJobRunner from './src/services/ai/aiJobRunner.js';
 
 dotenv.config();
 
@@ -15,6 +16,10 @@ const server = app.listen(PORT, () => {
   EmailService.verifyConnection().catch((error) => {
     logger.warn(`[Email] SMTP verification could not run: ${error.message}`);
   });
+
+  // Resumes queued AI bulk jobs and re-checks published AI content for
+  // freshness. Idle (no provider calls) unless AI_CONTENT_ENABLED=true.
+  aiJobRunner.start();
 });
 
 // Graceful shutdown

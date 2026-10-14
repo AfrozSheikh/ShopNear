@@ -1071,7 +1071,7 @@ const MobileSearchResults = ({
                         e.stopPropagation();
                         if (shop.location?.coordinates) {
                           const [lng, lat] = shop.location.coordinates;
-                          window.open(`https://maps.google.com/?q=${lat},${lng}`, '_blank');
+                          window.open(`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`, '_blank', 'noopener,noreferrer');
                         }
                       }}
                       className="w-9 h-9 rounded-full bg-white border border-primary-200 text-primary-600 flex items-center justify-center"

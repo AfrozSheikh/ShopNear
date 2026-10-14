@@ -1,6 +1,7 @@
 import React, { Suspense, lazy } from 'react';
 import { Routes, Route, Navigate, useParams } from 'react-router-dom';
 import Seo from './components/seo/Seo';
+import ReferralTracker from './components/seo/ReferralTracker';
 import Layout from './components/layout/Layout';
 import AdminLayout from './components/layout/AdminLayout';
 import ShopLayout from './components/layout/ShopLayout';
@@ -107,6 +108,21 @@ const AllShops = lazy(() => import('./pages/shop/AllShops'));
 // Product Public Pages
 const AllProducts = lazy(() => import('./pages/product/AllProducts'));
 
+// Location Pages (built from approved shop and service addresses)
+const LocationsIndex = lazy(() => import('./pages/location/LocationsIndex'));
+const StateLocation = lazy(() => import('./pages/location/StateLocation'));
+const CityLocation = lazy(() => import('./pages/location/CityLocation'));
+
+// Side-by-side comparisons
+const ComparePage = lazy(() => import('./pages/compare/ComparePage'));
+
+// Programmatic catalog pages (categories, subcategories, brands)
+const CatalogPage = lazy(() => import('./pages/catalog/CatalogPage'));
+
+// Original research (published snapshots of Buyntra data)
+const ResearchIndex = lazy(() => import('./pages/research/ResearchIndex'));
+const ResearchReport = lazy(() => import('./pages/research/ResearchReport'));
+
 // Appointment Pages (Shop Owner)
 const ShopAppointments = lazy(() => import('./pages/appointment/ShopAppointments'));
 
@@ -132,6 +148,13 @@ const AdminAllOrders = lazy(() => import('./pages/admin/AdminAllOrders'));
 const AdminServiceOrders = lazy(() => import('./pages/admin/AdminServiceOrders'));
 const AdminShopDetail = lazy(() => import('./pages/admin/AdminShopDetail'));
 const AdminShopsList = lazy(() => import('./pages/admin/AdminShopsList'));
+const ContentReview = lazy(() => import('./pages/admin/ContentReview'));
+const ReferralTraffic = lazy(() => import('./pages/admin/ReferralTraffic'));
+const ProgrammaticSeo = lazy(() => import('./pages/admin/ProgrammaticSeo'));
+const AdminResearch = lazy(() => import('./pages/admin/Research'));
+const AdminResearchEditor = lazy(() => import('./pages/admin/ResearchEditor'));
+const AdminAiContent = lazy(() => import('./pages/admin/AiContent'));
+const AdminAiContentEditor = lazy(() => import('./pages/admin/AiContentEditor'));
 
 // MAINTENANCE MODE TOGGLE
 // Off by default — the site is live. Set VITE_MAINTENANCE_MODE=true (in Vercel's
@@ -149,7 +172,10 @@ function App() {
     <>
       {/* Route-level defaults (noindex outside the public allowlist); pages
           with their own <Seo> override these. */}
-      <Seo />
+      <Seo fallback />
+
+      {/* First-party referral counters (how visits arrive; utils/referral.js). */}
+      <ReferralTracker />
 
       {/* Thin loading bar for page loads and user actions (utils/loadingTracker). */}
       <TopProgressBar />
@@ -332,6 +358,41 @@ function App() {
               <CategoriesManagement />
             </ProtectedRoute>
           } />
+          <Route path="seo" element={
+            <ProtectedRoute requiredRole="admin">
+              <ProgrammaticSeo />
+            </ProtectedRoute>
+          } />
+          <Route path="referrals" element={
+            <ProtectedRoute requiredRole="admin">
+              <ReferralTraffic />
+            </ProtectedRoute>
+          } />
+          <Route path="research" element={
+            <ProtectedRoute requiredRole="admin">
+              <AdminResearch />
+            </ProtectedRoute>
+          } />
+          <Route path="research/:id" element={
+            <ProtectedRoute requiredRole="admin">
+              <AdminResearchEditor />
+            </ProtectedRoute>
+          } />
+          <Route path="ai-content" element={
+            <ProtectedRoute requiredRole="admin">
+              <AdminAiContent />
+            </ProtectedRoute>
+          } />
+          <Route path="ai-content/:id" element={
+            <ProtectedRoute requiredRole="admin">
+              <AdminAiContentEditor />
+            </ProtectedRoute>
+          } />
+          <Route path="content" element={
+            <ProtectedRoute requiredRole="admin">
+              <ContentReview />
+            </ProtectedRoute>
+          } />
           <Route path="audit-logs" element={
             <ProtectedRoute requiredRole="admin">
               <AuditLogs />
@@ -393,9 +454,20 @@ function App() {
           <Route path="/shops" element={<AllShops />} />
           <Route path="/shops/:id" element={<ShopDetails />} />
           <Route path="/products" element={<AllProducts />} />
+          <Route path="/products/c/:category" element={<CatalogPage kind="catalogCategory" />} />
+          <Route path="/products/c/:category/:subcategory" element={<CatalogPage kind="catalogSubcategory" />} />
           <Route path="/products/:id" element={<ProductDetails />} />
+          <Route path="/brands/:brand" element={<CatalogPage kind="brand" />} />
           <Route path="/services" element={<AllServices />} />
           <Route path="/services/:id" element={<ServiceDetails />} />
+          <Route path="/locations" element={<LocationsIndex />} />
+          <Route path="/locations/:state" element={<StateLocation />} />
+          <Route path="/locations/:state/:city" element={<CityLocation />} />
+          <Route path="/locations/:state/:city/:category" element={<CityLocation />} />
+          <Route path="/research" element={<ResearchIndex />} />
+          <Route path="/research/:slug" element={<ResearchReport />} />
+          <Route path="/compare" element={<ComparePage />} />
+          <Route path="/compare/:type/:ids" element={<ComparePage />} />
 
           {/* Auth Routes */}
           <Route path="/login" element={<Login />} />

@@ -7,7 +7,12 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "content:check": "node scripts/content-check.js",
+    "schema:audit": "node scripts/schema-audit.js",
+    "test:schema": "node --test scripts/schema.test.js",
+    "audit:metadata": "node scripts/metadata-audit.js",
+    "test:metadata": "node --test scripts/metadata.test.js"
   },
   "dependencies": {
     "@headlessui/react": "^2.1.0",

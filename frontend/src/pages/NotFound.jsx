@@ -89,6 +89,22 @@ const NotFound = () => {
             <MagnifyingGlassIcon className="h-4 w-4" />
             <span>Or try searching for what you need</span>
           </Link>
+          <nav aria-label="Popular pages" className="mt-6">
+            <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm">
+              {[
+                { to: '/shops', label: 'Shops near you' },
+                { to: '/products', label: 'Products near you' },
+                { to: '/services', label: 'Local services' },
+                { to: '/faq', label: 'Help & FAQs' },
+              ].map((link) => (
+                <li key={link.to}>
+                  <Link to={link.to} className="font-medium text-primary-600 hover:text-primary-700">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </motion.div>
       </div>
     </div>

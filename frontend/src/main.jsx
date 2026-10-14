@@ -7,6 +7,7 @@ import { HelmetProvider } from 'react-helmet-async'
 import App from './App.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'
 import { CartProvider } from './context/CartContext.jsx'
+import { CompareProvider } from './context/CompareContext.jsx'
 import { LocationProvider } from './context/LocationContext.jsx'
 import { ThemeProvider } from './context/ThemeContext.jsx'
 import './index.css'
@@ -44,7 +45,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
             <AuthProvider>
               <LocationProvider>
                 <CartProvider>
+                  <CompareProvider>
                   <App />
+                  </CompareProvider>
                   <Toaster 
                     position="top-right"
                     toastOptions={{

@@ -18,6 +18,11 @@ import trendingRoutes from './v1/trendingRoutes.js';
 import notificationRoutes from './v1/notificationRoutes.js';
 import deliveryRoutes from './v1/deliveryRoutes.js';
 import seoRoutes from './v1/seoRoutes.js';
+import locationRoutes from './v1/locationRoutes.js';
+import compareRoutes from './v1/compareRoutes.js';
+import referralRoutes from './v1/referralRoutes.js';
+import researchRoutes from './v1/researchRoutes.js';
+import aiContentRoutes from './v1/aiContentRoutes.js';
 import trendingService from '../services/trendingService.js';
 import productProjectionService from '../services/projections/productProjectionService.js';
 
@@ -39,6 +44,11 @@ router.use('/trending', trendingRoutes);
 router.use('/notifications', notificationRoutes);
 router.use('/delivery', deliveryRoutes);
 router.use('/seo', seoRoutes);
+router.use('/locations', locationRoutes);
+router.use('/compare', compareRoutes);
+router.use('/referrals', referralRoutes);
+router.use('/research', researchRoutes);
+router.use('/ai-content', aiContentRoutes);
 
 // ── Start trending background job once DB is ready ──────────────────────────
 mongoose.connection.once('open', () => {

@@ -148,7 +148,7 @@ const PrivacyPolicy = () => {
                 <p className="mb-2">For personal data processing undertaken by Buyntra for its own Platform operations, Buyntra may act as the applicable Data Fiduciary under the DPDP framework, depending on the specific processing activity.</p>
                 <div className="bg-secondary-50 border border-secondary-100 rounded-xl p-4 space-y-1 text-sm mt-3">
                   <p className="font-bold text-secondary-800 mb-1">BUYNTRA</p>
-                  <p>🌐 Website: <a className="text-primary-600 underline" href="https://www.buyntra.in" target="_blank" rel="noopener noreferrer">www.buyntra.in</a></p>
+                  <p>🌐 Website: <Link className="text-primary-600 underline" to="/">www.buyntra.in</Link></p>
                   <p>📧 Email: <a className="text-primary-600 underline" href="mailto:contact@buyntra.in">contact@buyntra.in</a></p>
                   <p>📞 Phone: <a className="text-primary-600 underline" href="tel:9075588610">9075588610</a></p>
                   <p>📍 Address: Chhatrapati Sambhajinagar, Maharashtra, India</p>
@@ -414,7 +414,7 @@ const PrivacyPolicy = () => {
               {/* 14 */}
               <section ref={(el) => (sectionRefs.current['rights'] = el)} id="rights">
                 <h2 className="text-xl font-bold text-secondary-900 mb-3">14. Your Rights</h2>
-                <p className="mb-3">Subject to the DPDP Act and applicable rules, a Data Principal may have rights including:</p>
+                <p className="mb-3">Subject to the <a className="text-primary-600 underline" href="https://www.meity.gov.in/data-protection-framework" target="_blank" rel="noopener noreferrer">Digital Personal Data Protection Act, 2023</a> and applicable rules, a Data Principal may have rights including:</p>
                 <div className="space-y-3">
                   {[
                     { right: 'Right to access information', desc: 'You may request information regarding personal data processing as provided by applicable law.' },
@@ -503,7 +503,7 @@ const PrivacyPolicy = () => {
                 <h2 className="text-xl font-bold text-secondary-900 mb-3">22. Contact Us</h2>
                 <div className="bg-secondary-50 border border-secondary-100 rounded-xl p-4 space-y-1 text-sm">
                   <p className="font-bold text-secondary-800 mb-2">BUYNTRA</p>
-                  <p>🌐 Website: <a className="text-primary-600 underline" href="https://www.buyntra.in" target="_blank" rel="noopener noreferrer">www.buyntra.in</a></p>
+                  <p>🌐 Website: <Link className="text-primary-600 underline" to="/">www.buyntra.in</Link></p>
                   <p>📧 Email: <a className="text-primary-600 underline" href="mailto:contact@buyntra.in">contact@buyntra.in</a></p>
                   <p>📞 Phone: <a className="text-primary-600 underline" href="tel:9075588610">9075588610</a></p>
                   <p>📍 Registered Office: Chhatrapati Sambhajinagar, Maharashtra, India</p>

@@ -14,6 +14,9 @@ import Shop from '../models/Shop.js';
 import Product from '../models/Product.js';
 import Service from '../models/Service.js';
 import productProjectionService from './projections/productProjectionService.js';
+import locationService from './locationService.js';
+import programmaticSeoService from './programmaticSeoService.js';
+import researchService from './researchService.js';
 import { SHOP_STATUS, SERVICE_STATUS } from '../config/constants.js';
 
 // Read on use, not at import: app.js loads .env only after its imports run.
@@ -40,7 +43,11 @@ const STATIC_PATHS = [
   '/terms',
 ];
 
-const SECTIONS = ['pages', 'shops', 'products', 'services'];
+// 'locations' holds only the location pages that meet the indexing thresholds
+// in utils/locations.js — never every possible place or category combination.
+// 'research' holds published research that meets its sample minimums (and
+// /research itself once there is any).
+const SECTIONS = ['pages', 'shops', 'products', 'services', 'locations', 'catalog', 'research'];
 
 const escapeXml = (value) =>
   String(value)
@@ -91,8 +98,16 @@ class SitemapService {
         .lean(),
     ]);
 
+    const locationEntries = await locationService.getSitemapEntries();
+    // Catalog category/subcategory/brand pages that pass utils/programmaticSeo.js.
+    const catalogEntries = await programmaticSeoService.getSitemapEntries();
+    const researchEntries = await researchService.getSitemapEntries();
+
     return {
       pages: STATIC_PATHS.map((path) => toEntry(path, null)),
+      locations: locationEntries.map((e) => toEntry(e.path, e.lastmod)),
+      catalog: catalogEntries.map((e) => toEntry(e.path, e.lastmod)),
+      research: researchEntries.map((e) => toEntry(e.path, e.lastmod)),
       shops: shops.map((s) => toEntry(`/shops/${s._id}`, s.updatedAt)),
       products: products.map((p) => toEntry(`/products/${p._id}`, p.updatedAt)),
       services: services.map((s) => toEntry(`/services/${s._id}`, s.updatedAt)),
@@ -152,7 +167,7 @@ class SitemapService {
    * @returns {Promise<string|null>} null when the file does not exist.
    */
   async renderFile(fileName) {
-    const match = /^(pages|shops|products|services)(?:-(\d+))?\.xml$/.exec(String(fileName));
+    const match = /^(pages|shops|products|services|locations|catalog|research)(?:-(\d+))?\.xml$/.exec(String(fileName));
     if (!match) return null;
     const [, name, pageStr] = match;
     if ((name === 'pages') !== (pageStr === undefined)) return null;

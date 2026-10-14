@@ -31,7 +31,6 @@ import DemoBadge from '../components/demo/DemoBadge';
 import { Skeleton, CardRowSkeleton } from '../components/ui/Skeleton';
 import Seo from '../components/seo/Seo';
 import { STATIC_PAGES } from '../seo/config';
-import { organizationSchema, websiteSchema } from '../seo/schema';
 import { imageSrcSet, sizedImageUrl } from '../utils/imageUrl';
 import SmartImage from '../components/ui/SmartImage';
 import { takeEarlyHomeShops } from '../utils/earlyData';
@@ -512,7 +511,7 @@ export default function Home() {
       <Seo
         title={STATIC_PAGES['/'].title}
         description={STATIC_PAGES['/'].description}
-        jsonLd={[organizationSchema(), websiteSchema()]}
+        path="/"
       />
       {/* ─── HOME PAGE MAIN SECTIONS (Layout already provides <main>) ── */}
       <div className="container-custom mt-6 space-y-5 sm:space-y-8">
@@ -830,7 +829,7 @@ export default function Home() {
             <div className="relative z-10 max-w-2xl">
               <h2 className="text-xl md:text-2xl font-black mb-2">Are you a Business Owner?</h2>
               <p className="text-secondary-300 text-xs leading-relaxed mb-6 font-medium">
-                Put your local shop on the map or start booking client appointments directly through our automated calendar console.
+                Put your local shop on the map, or list services that customers can book as appointments online.
               </p>
               <div className="flex flex-wrap gap-3">
                 <Link
@@ -840,7 +839,7 @@ export default function Home() {
                   List Your Shop
                 </Link>
                 <Link
-                  to={user?.role === 'shop_owner' ? '/dashboard/my-shops' : '/register?role=shop_owner'}
+                  to={user?.role === 'shop_owner' ? '/dashboard/create-service' : '/register?role=shop_owner'}
                   className="px-5 py-2.5 bg-white/10 hover:bg-white/15 text-white rounded-xl text-xs font-bold border border-white/10 active:scale-98 transition-all"
                 >
                   Offer a Service

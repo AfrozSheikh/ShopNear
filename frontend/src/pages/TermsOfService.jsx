@@ -323,7 +323,7 @@ const TermsOfService = () => {
                   <p>Email: <a className="text-primary-600 underline" href="mailto:contact@buyntra.in">contact@buyntra.in</a></p>
                   <p>Phone: <a className="text-primary-600 underline" href="tel:9075588610">9075588610</a></p>
                   <p>Address: Chhatrapati Sambhajinagar, Maharashtra, India</p>
-                  <p>Website: <a className="text-primary-600 underline" href="https://www.buyntra.in" target="_blank" rel="noopener noreferrer">www.buyntra.in</a></p>
+                  <p>Website: <Link className="text-primary-600 underline" to="/">www.buyntra.in</Link></p>
                 </div>
               </section>
 
@@ -351,7 +351,7 @@ const TermsOfService = () => {
                 <h2 className="text-xl font-bold text-secondary-900 mb-3">24. Contact</h2>
                 <div className="bg-secondary-50 border border-secondary-100 rounded-xl p-4 space-y-1 text-sm">
                   <p className="font-bold text-secondary-800 mb-2">BUYNTRA</p>
-                  <p>Website: <a className="text-primary-600 underline" href="https://www.buyntra.in" target="_blank" rel="noopener noreferrer">www.buyntra.in</a></p>
+                  <p>Website: <Link className="text-primary-600 underline" to="/">www.buyntra.in</Link></p>
                   <p>Email: <a className="text-primary-600 underline" href="mailto:contact@buyntra.in">contact@buyntra.in</a></p>
                   <p>Phone: <a className="text-primary-600 underline" href="tel:9075588610">9075588610</a></p>
                   <p>Registered Office: Chhatrapati Sambhajinagar, Maharashtra, India</p>

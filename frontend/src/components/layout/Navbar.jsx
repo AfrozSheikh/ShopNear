@@ -160,6 +160,26 @@ const Navbar = () => {
 
             <div className="flex-1" />
 
+            {/* The browse pages, so they are one click from anywhere on the site. */}
+            <nav aria-label="Browse" className="hidden lg:flex items-center gap-1 shrink-0">
+              {[
+                { to: '/shops', label: 'Shops' },
+                { to: '/products', label: 'Products' },
+              ].map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className={`px-3 py-2 rounded-full text-sm font-semibold transition-colors ${
+                    routerLocation.pathname === item.to
+                      ? 'text-primary-700 bg-primary-50'
+                      : 'text-secondary-700 hover:text-primary-700 hover:bg-secondary-50'
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+
             <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}>
               <Link
                 to="/services"

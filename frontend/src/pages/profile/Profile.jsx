@@ -306,12 +306,6 @@ const Profile = () => {
                     >
                       Favorite Shops →
                     </Link>
-                    <Link
-                      to="/addresses"
-                      className="block text-sm text-secondary-600 hover:text-primary-600"
-                    >
-                      Saved Addresses →
-                    </Link>
                     {user?.role === 'shop_owner' && (
                       <Link
                         to="/dashboard/my-shops"

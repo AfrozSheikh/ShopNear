@@ -17,7 +17,8 @@ import { useAuth } from '../../context/AuthContext';
 import { localDateString } from '../../utils/bookingHelpers';
 import toast from 'react-hot-toast';
 import { Spinner } from '../../components/ui/Loader';
-import { Skeleton, SkeletonCircle, SkeletonScreen } from '../../components/ui/Skeleton';
+import { Skeleton, SkeletonCircle, SkeletonScreen } from '../../components/ui/Skeleton';
+import { trackConversion } from '../../utils/referral';
 import {
   FaScissors, FaWrench, FaBolt, FaDroplet, FaBroom,
   FaBook, FaHeartPulse, FaDumbbell, FaCamera, FaScrewdriverWrench, FaCheck,
@@ -207,6 +208,7 @@ const BookingFlow = () => {
         );
       }
       const res = await appointmentsApi.createAppointment(payload);
+      trackConversion('booking');
       setConfirmed(res.data.appointment);
       setStep(3); // success screen
     } catch (e) {

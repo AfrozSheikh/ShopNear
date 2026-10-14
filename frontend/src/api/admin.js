@@ -42,6 +42,36 @@ export const adminApi = {
     return response.data;
   },
 
+  // Content review: recorded reviews of the hand-written pages
+  getContentReviews: async () => {
+    const response = await axios.get('/admin/content/reviews');
+    return response.data;
+  },
+
+  // Record a review: { pageKey, status: 'fresh' | 'needs_update', notes, nextReviewAt }
+  saveContentReview: async (review) => {
+    const response = await axios.put('/admin/content/reviews', review);
+    return response.data;
+  },
+
+  // Quality report for shop / product / service listings
+  getContentHealth: async () => {
+    const response = await axios.get('/admin/content/health');
+    return response.data;
+  },
+
+  // Referral traffic: anonymous daily counters (bd/src/services/referralService.js)
+  getReferralReport: async ({ days = 30, source = 'reddit' } = {}) => {
+    const response = await axios.get('/admin/analytics/referrals', { params: { days, source } });
+    return response.data;
+  },
+
+  // Programmatic SEO registry (templates, candidate pages, index decisions)
+  getProgrammaticSeo: async () => {
+    const response = await axios.get('/admin/seo/programmatic');
+    return response.data;
+  },
+
   // Cleanup old logs
   cleanupOldLogs: async (days = 90) => {
     const response = await axios.post('/admin/audit/cleanup', { days });

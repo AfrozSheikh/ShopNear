@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { StaticPageSeo } from '../components/seo/Seo';
+import RelatedPages from '../components/seo/RelatedPages';
 import { useAuth } from '../context/AuthContext';
 import {
   MapPinIcon,
@@ -283,6 +284,8 @@ const SellOnBuyntra = () => {
           </Reveal>
         </div>
       </section>
+
+      <RelatedPages page="/sell" />
     </div>
     </>
   );

@@ -16,6 +16,10 @@ import {
   WrenchScrewdriverIcon,
   ShoppingBagIcon,
   CalendarDaysIcon,
+  DocumentCheckIcon,
+  ArrowTrendingUpIcon,
+  PresentationChartLineIcon,
+  SparklesIcon,
 } from '@heroicons/react/24/outline';
 import { useAuth } from '../../context/AuthContext';
 import ThemeToggleButton from './ThemeToggleButton';
@@ -37,6 +41,11 @@ const AdminLayout = () => {
     { name: 'Shop Verification', href: '/admin/shops-verification', icon: BuildingStorefrontIcon, color: 'from-emerald-500 to-teal-500', matchPaths: ['/admin/shops-verification'] },
     { name: 'Service Verification', href: '/admin/services-verification', icon: WrenchScrewdriverIcon, color: 'from-blue-500 to-indigo-500', matchPaths: ['/admin/services-verification'] },
     { name: 'Service Categories', href: '/admin/categories', icon: Squares2X2Icon, color: 'from-fuchsia-500 to-purple-500', matchPaths: ['/admin/categories'] },
+    { name: 'Programmatic SEO', href: '/admin/seo', icon: GlobeAltIcon, color: 'from-emerald-500 to-sky-500', matchPaths: ['/admin/seo'] },
+    { name: 'Referral Traffic', href: '/admin/referrals', icon: ArrowTrendingUpIcon, color: 'from-orange-500 to-red-500', matchPaths: ['/admin/referrals'] },
+    { name: 'Research', href: '/admin/research', icon: PresentationChartLineIcon, color: 'from-indigo-500 to-blue-500', matchPaths: ['/admin/research'] },
+    { name: 'AI Content', href: '/admin/ai-content', icon: SparklesIcon, color: 'from-violet-500 to-fuchsia-500', matchPaths: ['/admin/ai-content'] },
+    { name: 'Content Review', href: '/admin/content', icon: DocumentCheckIcon, color: 'from-sky-500 to-cyan-500', matchPaths: ['/admin/content'] },
     { name: 'Audit Logs', href: '/admin/audit-logs', icon: ClipboardDocumentListIcon, color: 'from-amber-500 to-orange-500', matchPaths: ['/admin/audit-logs'] },
     { name: 'System Health', href: '/admin/system-health', icon: ChartBarIcon, color: 'from-rose-500 to-red-500', matchPaths: ['/admin/system-health'] },
   ];
