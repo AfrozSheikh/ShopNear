@@ -113,6 +113,8 @@ test('robots policy', () => {
   assert.equal(robotsFor('/products/abc').content, 'index, follow, max-image-preview:large');
   assert.equal(robotsFor('/admin/ai-content').content, 'noindex, nofollow');
   assert.equal(robotsFor('/checkout').content, 'noindex, nofollow');
+  assert.equal(robotsFor('/delivery/3f9c2a7b').content, 'noindex, nofollow', 'token delivery links are private');
+  assert.equal(robotsFor('/delivery-dashboard').content, 'noindex, nofollow');
   assert.equal(robotsFor('/login').content, 'noindex, follow');
   assert.equal(robotsFor('/search', '?q=rice').content, 'noindex, follow');
   assert.equal(robotsFor('/products', '?categoryId=1&sortBy=price').reason, 'query parameters: categoryId, sortBy');

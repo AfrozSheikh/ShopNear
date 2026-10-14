@@ -84,6 +84,28 @@ const OrderLiveStatus = ({ order, justPlaced = false, className = '' }) => {
           {getNextStepMessage(order)}
         </p>
 
+        {/* Customer Delivery OTP card */}
+        {order.fulfillmentType === FULFILLMENT_TYPE.DELIVERY && order.deliveryOtp && !order.deliveryVerification?.verified && (
+          <div className="mt-4 rounded-2xl bg-gradient-to-r from-indigo-50 to-purple-50 border-2 border-indigo-200 p-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-indigo-700">Delivery Verification Code (OTP)</p>
+                <p className="text-xs text-secondary-600 mt-0.5">Share this 6-digit code with the delivery partner upon arrival</p>
+              </div>
+              <div className="inline-flex self-start sm:self-auto bg-white px-3.5 py-1.5 rounded-xl border-2 border-indigo-300 shadow-xs font-mono text-xl font-black tracking-widest text-indigo-900">
+                {order.deliveryOtp}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {order.fulfillmentType === FULFILLMENT_TYPE.DELIVERY && order.deliveryVerification?.verified && (
+          <div className="mt-4 rounded-xl bg-emerald-50 border border-emerald-200 p-3 flex items-center gap-2 text-emerald-800 text-xs font-semibold">
+            <CheckCircleIcon className="h-4 w-4 shrink-0 text-emerald-600" />
+            <span>Delivery verified with OTP and successfully completed</span>
+          </div>
+        )}
+
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-secondary-100 pt-3">
           <p className="text-xs text-secondary-500">
             {lastChange ? `Updated ${formatRelativeTime(lastChange)}` : ''}

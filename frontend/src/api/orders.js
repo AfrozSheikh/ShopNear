@@ -79,4 +79,16 @@ export const ordersApi = {
     const response = await axios.post(`/orders/${orderId}/shop/${shopId}/payments`, paymentData);
     return response.data;
   },
+
+  // Get public order by delivery token (no auth required)
+  getPublicDeliveryOrder: async (token) => {
+    const response = await axios.get(`/delivery/public/${token}`);
+    return response.data;
+  },
+
+  // Verify delivery OTP using token (no auth required)
+  verifyPublicDeliveryOtp: async (token, otp) => {
+    const response = await axios.post(`/delivery/public/${token}/verify`, { otp });
+    return response.data;
+  },
 };

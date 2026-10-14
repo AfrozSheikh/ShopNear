@@ -112,7 +112,7 @@ for (const [value, list] of dupes('canonical').filter(([v]) => v)) issues.push({
 // Robots policy for URLs that must never be indexed (and must not be in the sitemap).
 const MUST_NOT_INDEX = [
   ['/admin', 'nofollow'], ['/admin/ai-content', 'nofollow'], ['/dashboard/products', 'nofollow'], ['/cart', 'nofollow'], ['/checkout', 'nofollow'],
-  ['/orders/123', 'nofollow'], ['/profile', 'nofollow'], ['/my-bookings', 'nofollow'], ['/payment/callback', 'nofollow'],
+  ['/orders/123', 'nofollow'], ['/delivery/3f9c2a7b', 'nofollow'], ['/profile', 'nofollow'], ['/my-bookings', 'nofollow'], ['/payment/callback', 'nofollow'],
   ['/login', 'follow'], ['/register', 'follow'], ['/forgot-password', 'follow'], ['/search?q=rice', 'follow'], ['/compare/products/a-vs-b', 'follow'],
   ['/products?categoryId=abc', 'follow'], ['/shops?category=grocery', 'follow'], ['/services?sortBy=price', 'follow'], ['/no-such-page', 'follow'],
 ];

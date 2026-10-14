@@ -45,6 +45,14 @@ const rateLimiters = {
     { keyGenerator: authKey }
   ),
 
+  // Public delivery-page OTP entry. Each order also locks itself after 5 wrong
+  // codes; this caps one IP working across many delivery links.
+  deliveryOtp: createRateLimiter(
+    15 * 60 * 1000, // 15 minutes
+    30,
+    'Too many verification attempts, please try again later'
+  ),
+
   // API endpoints - generous per-IP ceiling so normal browsing (a page can fire
   // many calls) is never throttled, while runaway scraping/abuse is still capped.
   api: createRateLimiter(

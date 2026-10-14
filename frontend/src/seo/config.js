@@ -103,6 +103,9 @@ export const isIndexablePath = (pathname) =>
 const PRIVATE_PATTERNS = [
   /^\/(admin|dashboard|delivery-dashboard)(\/|$)/,
   /^\/(cart|checkout|order-confirmation|orders|payment|profile|favorites|change-password|my-bookings|notifications|credit-accounts|book|account)(\/|$)/,
+  // Public delivery links (/delivery/:token) carry a secret token and show the
+  // customer's name, phone and address: never indexed or followed.
+  /^\/delivery\//,
 ];
 export const isPrivatePath = (pathname) => PRIVATE_PATTERNS.some((p) => p.test(pathname));
 

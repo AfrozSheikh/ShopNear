@@ -133,6 +133,7 @@ const MyBookings = lazy(() => import('./pages/booking/MyBookings'));
 
 // Delivery Operations (standalone console, its own chrome)
 const DeliveryDashboard = lazy(() => import('./pages/delivery/DeliveryDashboard'));
+const PublicDeliveryPage = lazy(() => import('./pages/delivery/PublicDeliveryPage'));
 
 // Admin Pages
 const AdminDashboard = lazy(() => import('./pages/admin/Dashboard'));
@@ -439,6 +440,8 @@ function App() {
             <DeliveryDashboard />
           </ProtectedRoute>
         } />
+        {/* Public delivery verification — opened by delivery boys from the WhatsApp link, no login */}
+        <Route path="/delivery/:token" element={<PublicDeliveryPage />} />
 
         {/* PUBLIC & CUSTOMER ROUTES (uses default Layout) */}
         <Route element={<Layout />}>

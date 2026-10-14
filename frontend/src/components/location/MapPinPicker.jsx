@@ -82,10 +82,12 @@ const MapPinPicker = ({ position, onChange, height = 260 }) => {
   };
 
   return (
-    <div className="relative overflow-hidden rounded-md border border-secondary-200" style={{ height }}>
+    <div className="relative touch-none overflow-hidden overscroll-contain rounded-md border border-secondary-200" style={{ height }}>
       <MapContainer
         center={[start.lat, start.lng]}
         zoom={zoom}
+        dragging
+        touchZoom
         scrollWheelZoom
         className="h-full w-full z-0"
       >

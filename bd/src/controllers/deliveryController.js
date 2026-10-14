@@ -66,3 +66,28 @@ export const updateOrderStatus = catchAsync(async (req, res, next) => {
     },
   });
 });
+
+export const getPublicOrder = catchAsync(async (req, res) => {
+  const order = await DeliveryService.getOrderByDeliveryToken(req.params.token);
+
+  res.status(200).json({
+    status: 'success',
+    data: { order },
+  });
+});
+
+export const verifyPublicDeliveryOtp = catchAsync(async (req, res, next) => {
+  const { otp } = req.body;
+
+  if (!otp) {
+    return next(new AppError('OTP is required to verify delivery', 400));
+  }
+
+  const order = await DeliveryService.verifyDeliveryOtpByToken(req.params.token, otp);
+
+  res.status(200).json({
+    status: 'success',
+    message: 'Delivery verified and completed successfully',
+    data: { order },
+  });
+});

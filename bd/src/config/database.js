@@ -1,7 +1,16 @@
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
+import dns from 'dns';
 
 dotenv.config();
+
+// Some ISP resolvers (seen on Windows dev machines) can't answer the SRV
+// lookup behind a mongodb+srv:// URI and fail with querySrv ENOTFOUND. Opt in
+// with e.g. MONGODB_DNS_SERVERS=8.8.8.8,8.8.4.4 — never forced, since a server
+// whose network blocks outside DNS would lose its database connection.
+if (process.env.MONGODB_DNS_SERVERS) {
+  dns.setServers(process.env.MONGODB_DNS_SERVERS.split(',').map((server) => server.trim()).filter(Boolean));
+}
 
 const connectDB = async () => {
   console.log(process.env.MONGODB_URI);

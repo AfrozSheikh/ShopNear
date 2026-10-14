@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import mongoose from 'mongoose';
 import { ORDER_STATUS, FULFILLMENT_TYPE, ORDER_TYPE, PAYMENT_METHODS } from '../config/constants.js';
 import { nanoid } from 'nanoid';
@@ -248,6 +249,30 @@ const orderSchema = new mongoose.Schema(
       estimatedTimeSetAt: Date,
       deliveredAt: Date,
     },
+    // Public delivery link + customer OTP. The token is the unguessable key in
+    // the link the delivery boy gets on WhatsApp; the OTP is shown only to the
+    // customer, so the delivery boy can't complete the order without them.
+    // select: false keeps the OTP out of every query that doesn't ask for it.
+    deliveryToken: {
+      type: String,
+    },
+    deliveryOtp: {
+      type: String,
+      select: false,
+    },
+    deliveryVerification: {
+      verified: {
+        type: Boolean,
+        default: false,
+      },
+      verifiedAt: Date,
+      otpAttempts: {
+        type: Number,
+        default: 0,
+      },
+      // Set after too many wrong OTPs; entry is refused until it passes.
+      lockedUntil: Date,
+    },
     cancellationReason: String,
     rejectionReason: String,
     notes: String,
@@ -295,9 +320,18 @@ orderSchema.index({ shop: 1, status: 1, createdAt: -1 });
 
 orderSchema.index({ 'paymentDetails.razorpayOrderId': 1 }, { sparse: true });
 orderSchema.index({ status: 1, createdAt: 1 });
+orderSchema.index({ deliveryToken: 1 }, { unique: true, sparse: true });
 
 // Pre-save middleware
 orderSchema.pre('save', function (next) {
+  // Only on creation: deliveryOtp is select: false, so on a later save it reads
+  // as empty even when set, and regenerating here would silently replace the
+  // code the customer was shown.
+  if (this.isNew && this.fulfillmentType === FULFILLMENT_TYPE.DELIVERY) {
+    this.deliveryToken = nanoid(24);
+    this.deliveryOtp = crypto.randomInt(100000, 1000000).toString();
+  }
+
   // Add to status history when status changes
   if (this.isModified('status')) {
     this.statusHistory.push({
