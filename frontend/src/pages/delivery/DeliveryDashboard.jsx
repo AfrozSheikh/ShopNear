@@ -173,7 +173,18 @@ const OrderCard = ({ order, onAdvance, busy }) => {
             </button>
           ))}
 
-          {!transitions.length && (
+          {order.deliveryToken && (
+            <a
+              href={`/delivery/${order.deliveryToken}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-3.5 py-2 rounded-xl text-sm font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 transition-colors inline-flex items-center gap-1.5"
+            >
+              <span>Public OTP Page ↗</span>
+            </a>
+          )}
+
+          {!transitions.length && !order.deliveryToken && (
             <span className="text-sm text-secondary-500">
               {order.status === ORDER_STATUS.REQUESTED
                 ? 'Waiting for the shop to accept or reject this order.'

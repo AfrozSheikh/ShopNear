@@ -43,11 +43,18 @@ const collectLine = (order) => {
   return 'Already paid — nothing to collect';
 };
 
+export const getPublicDeliveryUrl = (order) => {
+  if (!order?.deliveryToken) return null;
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  return `${origin}/delivery/${order.deliveryToken}`;
+};
+
 /** The plain-text job card a delivery boy needs to reach the customer. */
 export const buildDeliveryMessage = (order) => {
   const details = order.deliveryDetails || {};
   const address = formatDeliveryAddress(details.address);
   const mapsUrl = getDeliveryMapsUrl(order);
+  const deliveryLink = getPublicDeliveryUrl(order);
   const phone = details.contactNumber || order.customer?.phone;
   const deliverBy = formatExpectedDelivery(details.estimatedTime);
 
@@ -68,6 +75,10 @@ export const buildDeliveryMessage = (order) => {
     '',
     `Payment: ${collectLine(order)}`,
     deliverBy ? `Deliver by: ${deliverBy}` : null,
+    '',
+    deliveryLink ? `*Delivery Verification Link:*` : null,
+    deliveryLink ? deliveryLink : null,
+    deliveryLink ? `(Ask customer for OTP upon delivery to complete)` : null,
   ];
 
   return lines.filter((line) => line !== null).join('\n');
@@ -77,3 +88,4 @@ export const buildDeliveryMessage = (order) => {
 // chooses which delivery boy to send it to.
 export const getWhatsAppShareUrl = (order) =>
   `https://wa.me/?text=${encodeURIComponent(buildDeliveryMessage(order))}`;
+

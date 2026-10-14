@@ -53,8 +53,10 @@ const LocationPickerModal = ({ open, onClose, onSelect, initialPlace, title = 'S
     setSuggestions([]);
     setShowSuggestions(false);
     setError(null);
-    inputRef.current?.focus();
-    inputRef.current?.select();
+    if (window.matchMedia('(pointer: fine)').matches) {
+      inputRef.current?.focus();
+      inputRef.current?.select();
+    }
     const onKey = (e) => { if (e.key === 'Escape') onCloseRef.current(); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -203,7 +205,7 @@ const LocationPickerModal = ({ open, onClose, onSelect, initialPlace, title = 'S
         role="dialog"
         aria-modal="true"
         aria-labelledby="location-picker-title"
-        className="relative w-full max-w-lg max-h-[calc(100vh-2rem)] overflow-y-auto bg-white rounded-xl shadow-2xl px-5 sm:px-8 pt-6 pb-6"
+        className="relative w-full max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto bg-white rounded-xl shadow-2xl px-5 sm:px-8 pt-6 pb-6"
       >
         <h2 id="location-picker-title" className="text-2xl font-semibold text-primary-700 text-center">
           {title}

@@ -4,3 +4,8 @@ bd/google-chrome-stable_current_amd64.deb
 /catalogues/*.pdf
 /catalogues/catalogue-manifest.json
 bd/reports/
+
+.env
+.env.*
+bd/.env
+frontend/.env

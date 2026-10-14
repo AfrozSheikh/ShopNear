@@ -117,6 +117,7 @@ const MyBookings = lazy(() => import('./pages/booking/MyBookings'));
 
 // Delivery Operations (standalone console, its own chrome)
 const DeliveryDashboard = lazy(() => import('./pages/delivery/DeliveryDashboard'));
+const PublicDeliveryPage = lazy(() => import('./pages/delivery/PublicDeliveryPage'));
 
 // Admin Pages
 const AdminDashboard = lazy(() => import('./pages/admin/Dashboard'));
@@ -160,322 +161,323 @@ function App() {
       <ScrollToTop />
 
       <Suspense fallback={<RouteFallback fullScreen />}>
-      <Routes>
-        {/* SHOP OWNER ROUTES (uses ShopLayout) */}
-        <Route path="/dashboard" element={<ShopLayout />}>
-          <Route index element={<Navigate to="my-shops" replace />} />
-          <Route path="my-shops" element={
-            <ProtectedRoute requiredRole="shop_owner">
-              <MyShops />
-            </ProtectedRoute>
-          } />
-          {/* Top-level service management — no shop needed */}
-          <Route path="my-services" element={
-            <ProtectedRoute requiredRole="shop_owner">
-              <MyServices />
-            </ProtectedRoute>
-          } />
-          <Route path="create-service" element={
-            <ProtectedRoute requiredRole="shop_owner">
-              <CreateService />
-            </ProtectedRoute>
-          } />
-          <Route path="edit-service/:serviceId" element={
-            <ProtectedRoute requiredRole="shop_owner">
-              <EditService />
-            </ProtectedRoute>
-          } />
-          <Route path="my-appointments" element={
-            <ProtectedRoute requiredRole="shop_owner">
-              <ShopAppointments />
-            </ProtectedRoute>
-          } />
-          <Route path="create-shop" element={
-            <ProtectedRoute requiredRole="shop_owner">
-              <CreateShop />
-            </ProtectedRoute>
-          } />
-          <Route path="edit-shop/:id" element={
-            <ProtectedRoute requiredRole="shop_owner">
-              <EditShop />
-            </ProtectedRoute>
-          } />
-          <Route path="shop/:shopId/products" element={<ShopListingsRedirect />} />
-          <Route path="shop/:shopId/create-product" element={
-            <ProtectedRoute requiredRole="shop_owner">
-              <CreateProduct />
-            </ProtectedRoute>
-          } />
-          <Route path="shop/:shopId/add-inventory" element={
-            <ProtectedRoute requiredRole="shop_owner">
-              <AddInventoryItem />
-            </ProtectedRoute>
-          } />
-          <Route path="shop/:shopId/edit-product/:productId" element={
-            <ProtectedRoute requiredRole="shop_owner">
-              <EditProduct />
-            </ProtectedRoute>
-          } />
-          <Route path="shop/:shopId/bulk-upload" element={
-            <ProtectedRoute requiredRole="shop_owner">
-              <BulkUpload />
-            </ProtectedRoute>
-          } />
-          <Route path="shop/:shopId/inventory" element={
-            <ProtectedRoute requiredRole="shop_owner">
-              <InventoryList />
-            </ProtectedRoute>
-          } />
-          <Route path="shop/:shopId/update-inventory/:productId" element={
-            <ProtectedRoute requiredRole="shop_owner">
-              <UpdateInventory />
-            </ProtectedRoute>
-          } />
-          <Route path="shop/:shopId/inventory/:inventoryId" element={
-            <ProtectedRoute requiredRole="shop_owner">
-              <UpdateInventory />
-            </ProtectedRoute>
-          } />
-          <Route path="shop/:shopId/low-stock" element={
-            <ProtectedRoute requiredRole="shop_owner">
-              <LowStockAlerts />
-            </ProtectedRoute>
-          } />
-          <Route path="shop/:shopId/bulk-update-inventory" element={
-            <ProtectedRoute requiredRole="shop_owner">
-              <BulkUpdateInventory />
-            </ProtectedRoute>
-          } />
-          <Route path="shop/:shopId/orders" element={
-            <ProtectedRoute requiredRole="shop_owner">
-              <ShopOrders />
-            </ProtectedRoute>
-          } />
-          <Route path="shop/:shopId/credit-accounts" element={
-            <ProtectedRoute requiredRole="shop_owner">
-              <ShopCreditAccounts />
-            </ProtectedRoute>
-          } />
-          <Route path="shop/:shopId/account" element={
-            <ProtectedRoute requiredRole="shop_owner">
-              <ShopAccount />
-            </ProtectedRoute>
-          } />
-          <Route path="shop/:shopId/orders/:id" element={
-            <ProtectedRoute requiredRole="shop_owner">
-              <OrderDetails />
-            </ProtectedRoute>
-          } />
-          <Route path="shop/:shopId/details" element={
-            <ProtectedRoute requiredRole="shop_owner">
-              <MyShopDetails />
-            </ProtectedRoute>
-          } />
-          <Route path="shop/:shopId/services" element={
-            <ProtectedRoute requiredRole="shop_owner">
-              <ServiceList />
-            </ProtectedRoute>
-          } />
-          <Route path="shop/:shopId/create-service" element={
-            <ProtectedRoute requiredRole="shop_owner">
-              <CreateService />
-            </ProtectedRoute>
-          } />
-          <Route path="shop/:shopId/edit-service/:serviceId" element={
-            <ProtectedRoute requiredRole="shop_owner">
-              <EditService />
-            </ProtectedRoute>
-          } />
-          <Route path="shop/:shopId/appointments" element={
-            <ProtectedRoute requiredRole="shop_owner">
-              <ShopAppointments />
-            </ProtectedRoute>
-          } />
-          <Route path="notifications" element={
-            <ProtectedRoute requiredRole="shop_owner">
-              <Notifications />
-            </ProtectedRoute>
-          } />
-          <Route path="*" element={<Navigate to="my-shops" replace />} />
-        </Route>
+        <Routes>
+          {/* SHOP OWNER ROUTES (uses ShopLayout) */}
+          <Route path="/dashboard" element={<ShopLayout />}>
+            <Route index element={<Navigate to="my-shops" replace />} />
+            <Route path="my-shops" element={
+              <ProtectedRoute requiredRole="shop_owner">
+                <MyShops />
+              </ProtectedRoute>
+            } />
+            {/* Top-level service management — no shop needed */}
+            <Route path="my-services" element={
+              <ProtectedRoute requiredRole="shop_owner">
+                <MyServices />
+              </ProtectedRoute>
+            } />
+            <Route path="create-service" element={
+              <ProtectedRoute requiredRole="shop_owner">
+                <CreateService />
+              </ProtectedRoute>
+            } />
+            <Route path="edit-service/:serviceId" element={
+              <ProtectedRoute requiredRole="shop_owner">
+                <EditService />
+              </ProtectedRoute>
+            } />
+            <Route path="my-appointments" element={
+              <ProtectedRoute requiredRole="shop_owner">
+                <ShopAppointments />
+              </ProtectedRoute>
+            } />
+            <Route path="create-shop" element={
+              <ProtectedRoute requiredRole="shop_owner">
+                <CreateShop />
+              </ProtectedRoute>
+            } />
+            <Route path="edit-shop/:id" element={
+              <ProtectedRoute requiredRole="shop_owner">
+                <EditShop />
+              </ProtectedRoute>
+            } />
+            <Route path="shop/:shopId/products" element={<ShopListingsRedirect />} />
+            <Route path="shop/:shopId/create-product" element={
+              <ProtectedRoute requiredRole="shop_owner">
+                <CreateProduct />
+              </ProtectedRoute>
+            } />
+            <Route path="shop/:shopId/add-inventory" element={
+              <ProtectedRoute requiredRole="shop_owner">
+                <AddInventoryItem />
+              </ProtectedRoute>
+            } />
+            <Route path="shop/:shopId/edit-product/:productId" element={
+              <ProtectedRoute requiredRole="shop_owner">
+                <EditProduct />
+              </ProtectedRoute>
+            } />
+            <Route path="shop/:shopId/bulk-upload" element={
+              <ProtectedRoute requiredRole="shop_owner">
+                <BulkUpload />
+              </ProtectedRoute>
+            } />
+            <Route path="shop/:shopId/inventory" element={
+              <ProtectedRoute requiredRole="shop_owner">
+                <InventoryList />
+              </ProtectedRoute>
+            } />
+            <Route path="shop/:shopId/update-inventory/:productId" element={
+              <ProtectedRoute requiredRole="shop_owner">
+                <UpdateInventory />
+              </ProtectedRoute>
+            } />
+            <Route path="shop/:shopId/inventory/:inventoryId" element={
+              <ProtectedRoute requiredRole="shop_owner">
+                <UpdateInventory />
+              </ProtectedRoute>
+            } />
+            <Route path="shop/:shopId/low-stock" element={
+              <ProtectedRoute requiredRole="shop_owner">
+                <LowStockAlerts />
+              </ProtectedRoute>
+            } />
+            <Route path="shop/:shopId/bulk-update-inventory" element={
+              <ProtectedRoute requiredRole="shop_owner">
+                <BulkUpdateInventory />
+              </ProtectedRoute>
+            } />
+            <Route path="shop/:shopId/orders" element={
+              <ProtectedRoute requiredRole="shop_owner">
+                <ShopOrders />
+              </ProtectedRoute>
+            } />
+            <Route path="shop/:shopId/credit-accounts" element={
+              <ProtectedRoute requiredRole="shop_owner">
+                <ShopCreditAccounts />
+              </ProtectedRoute>
+            } />
+            <Route path="shop/:shopId/account" element={
+              <ProtectedRoute requiredRole="shop_owner">
+                <ShopAccount />
+              </ProtectedRoute>
+            } />
+            <Route path="shop/:shopId/orders/:id" element={
+              <ProtectedRoute requiredRole="shop_owner">
+                <OrderDetails />
+              </ProtectedRoute>
+            } />
+            <Route path="shop/:shopId/details" element={
+              <ProtectedRoute requiredRole="shop_owner">
+                <MyShopDetails />
+              </ProtectedRoute>
+            } />
+            <Route path="shop/:shopId/services" element={
+              <ProtectedRoute requiredRole="shop_owner">
+                <ServiceList />
+              </ProtectedRoute>
+            } />
+            <Route path="shop/:shopId/create-service" element={
+              <ProtectedRoute requiredRole="shop_owner">
+                <CreateService />
+              </ProtectedRoute>
+            } />
+            <Route path="shop/:shopId/edit-service/:serviceId" element={
+              <ProtectedRoute requiredRole="shop_owner">
+                <EditService />
+              </ProtectedRoute>
+            } />
+            <Route path="shop/:shopId/appointments" element={
+              <ProtectedRoute requiredRole="shop_owner">
+                <ShopAppointments />
+              </ProtectedRoute>
+            } />
+            <Route path="notifications" element={
+              <ProtectedRoute requiredRole="shop_owner">
+                <Notifications />
+              </ProtectedRoute>
+            } />
+            <Route path="*" element={<Navigate to="my-shops" replace />} />
+          </Route>
 
-        {/* ADMIN ROUTES (uses AdminLayout) */}
-        <Route path="/admin" element={<AdminLayout />}>
-          <Route index element={<Navigate to="dashboard" replace />} />
-          <Route path="dashboard" element={
-            <ProtectedRoute requiredRole="admin">
-              <AdminDashboard />
-            </ProtectedRoute>
-          } />
-          <Route path="users" element={
-            <ProtectedRoute requiredRole="admin">
-              <UsersList />
-            </ProtectedRoute>
-          } />
-          <Route path="catalog" element={
-            <ProtectedRoute requiredRole="admin">
-              <CatalogControlCenter />
-            </ProtectedRoute>
-          } />
-          <Route path="shops-verification" element={
-            <ProtectedRoute requiredRole="admin">
-              <ShopsVerification />
-            </ProtectedRoute>
-          } />
-          <Route path="services-verification" element={
-            <ProtectedRoute requiredRole="admin">
-              <ServicesVerification />
-            </ProtectedRoute>
-          } />
-          <Route path="categories" element={
-            <ProtectedRoute requiredRole="admin">
-              <CategoriesManagement />
-            </ProtectedRoute>
-          } />
-          <Route path="audit-logs" element={
-            <ProtectedRoute requiredRole="admin">
-              <AuditLogs />
-            </ProtectedRoute>
-          } />
-          <Route path="system-health" element={
-            <ProtectedRoute requiredRole="admin">
-              <SystemHealth />
-            </ProtectedRoute>
-          } />
-          <Route path="analytics" element={
-            <ProtectedRoute requiredRole="admin">
-              <AdminReports />
-            </ProtectedRoute>
-          } />
-          <Route path="orders" element={
-            <ProtectedRoute requiredRole="admin">
-              <AdminAllOrders />
-            </ProtectedRoute>
-          } />
-          <Route path="service-orders" element={
-            <ProtectedRoute requiredRole="admin">
-              <AdminServiceOrders />
-            </ProtectedRoute>
-          } />
-          <Route path="shops" element={
-            <ProtectedRoute requiredRole="admin">
-              <AdminShopsList />
-            </ProtectedRoute>
-          } />
-          <Route path="shops/:shopId" element={
-            <ProtectedRoute requiredRole="admin">
-              <AdminShopDetail />
-            </ProtectedRoute>
-          } />
-          <Route path="*" element={<Navigate to="dashboard" replace />} />
-        </Route>
+          {/* ADMIN ROUTES (uses AdminLayout) */}
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<Navigate to="dashboard" replace />} />
+            <Route path="dashboard" element={
+              <ProtectedRoute requiredRole="admin">
+                <AdminDashboard />
+              </ProtectedRoute>
+            } />
+            <Route path="users" element={
+              <ProtectedRoute requiredRole="admin">
+                <UsersList />
+              </ProtectedRoute>
+            } />
+            <Route path="catalog" element={
+              <ProtectedRoute requiredRole="admin">
+                <CatalogControlCenter />
+              </ProtectedRoute>
+            } />
+            <Route path="shops-verification" element={
+              <ProtectedRoute requiredRole="admin">
+                <ShopsVerification />
+              </ProtectedRoute>
+            } />
+            <Route path="services-verification" element={
+              <ProtectedRoute requiredRole="admin">
+                <ServicesVerification />
+              </ProtectedRoute>
+            } />
+            <Route path="categories" element={
+              <ProtectedRoute requiredRole="admin">
+                <CategoriesManagement />
+              </ProtectedRoute>
+            } />
+            <Route path="audit-logs" element={
+              <ProtectedRoute requiredRole="admin">
+                <AuditLogs />
+              </ProtectedRoute>
+            } />
+            <Route path="system-health" element={
+              <ProtectedRoute requiredRole="admin">
+                <SystemHealth />
+              </ProtectedRoute>
+            } />
+            <Route path="analytics" element={
+              <ProtectedRoute requiredRole="admin">
+                <AdminReports />
+              </ProtectedRoute>
+            } />
+            <Route path="orders" element={
+              <ProtectedRoute requiredRole="admin">
+                <AdminAllOrders />
+              </ProtectedRoute>
+            } />
+            <Route path="service-orders" element={
+              <ProtectedRoute requiredRole="admin">
+                <AdminServiceOrders />
+              </ProtectedRoute>
+            } />
+            <Route path="shops" element={
+              <ProtectedRoute requiredRole="admin">
+                <AdminShopsList />
+              </ProtectedRoute>
+            } />
+            <Route path="shops/:shopId" element={
+              <ProtectedRoute requiredRole="admin">
+                <AdminShopDetail />
+              </ProtectedRoute>
+            } />
+            <Route path="*" element={<Navigate to="dashboard" replace />} />
+          </Route>
 
-        {/* DELIVERY OPERATIONS (standalone — deliberately outside every layout
+          {/* DELIVERY OPERATIONS (standalone — deliberately outside every layout
             shell, so the console fills the screen and carries no customer or
             seller navigation) */}
-        <Route path="/delivery-dashboard" element={
-          <ProtectedRoute allowedRoles={['delivery', 'admin']}>
-            <DeliveryDashboard />
-          </ProtectedRoute>
-        } />
+          <Route path="/delivery-dashboard" element={
+            <ProtectedRoute allowedRoles={['delivery', 'admin']}>
+              <DeliveryDashboard />
+            </ProtectedRoute>
+          } />
+          <Route path="/delivery/:token" element={<PublicDeliveryPage />} />
 
-        {/* PUBLIC & CUSTOMER ROUTES (uses default Layout) */}
-        <Route element={<Layout />}>
-          <Route path="/" element={<Home />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/faq" element={<FAQ />} />
-          <Route path="/privacy" element={<PrivacyPolicy />} />
-          <Route path="/terms" element={<TermsOfService />} />
-          <Route path="/shipping-returns" element={<ShippingReturns />} />
-          <Route path="/sell" element={<SellOnBuyntra />} />
-          <Route path="/search" element={<SearchResults />} />
-          <Route path="/shops" element={<AllShops />} />
-          <Route path="/shops/:id" element={<ShopDetails />} />
-          <Route path="/products" element={<AllProducts />} />
-          <Route path="/products/:id" element={<ProductDetails />} />
-          <Route path="/services" element={<AllServices />} />
-          <Route path="/services/:id" element={<ServiceDetails />} />
+          {/* PUBLIC & CUSTOMER ROUTES (uses default Layout) */}
+          <Route element={<Layout />}>
+            <Route path="/" element={<Home />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/faq" element={<FAQ />} />
+            <Route path="/privacy" element={<PrivacyPolicy />} />
+            <Route path="/terms" element={<TermsOfService />} />
+            <Route path="/shipping-returns" element={<ShippingReturns />} />
+            <Route path="/sell" element={<SellOnBuyntra />} />
+            <Route path="/search" element={<SearchResults />} />
+            <Route path="/shops" element={<AllShops />} />
+            <Route path="/shops/:id" element={<ShopDetails />} />
+            <Route path="/products" element={<AllProducts />} />
+            <Route path="/products/:id" element={<ProductDetails />} />
+            <Route path="/services" element={<AllServices />} />
+            <Route path="/services/:id" element={<ServiceDetails />} />
 
-          {/* Auth Routes */}
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="/verify-otp" element={<VerifyOTP />} />
-          <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/reset-password" element={<ResetPassword />} />
+            {/* Auth Routes */}
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/verify-otp" element={<VerifyOTP />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
 
-          {/* Protected Customer Routes */}
-          <Route path="/cart" element={
-            <ProtectedRoute requiredRole="customer">
-              <Cart />
-            </ProtectedRoute>
-          } />
-          <Route path="/checkout" element={
-            <ProtectedRoute requiredRole="customer">
-              <Checkout />
-            </ProtectedRoute>
-          } />
-          {/* Old confirmation links now land on the order's tracking page. */}
-          <Route path="/order-confirmation/:id" element={<OrderConfirmationRedirect />} />
-          <Route path="/orders" element={
-            <ProtectedRoute requiredRole="customer">
-              <MyOrders />
-            </ProtectedRoute>
-          } />
-          <Route path="/credit-accounts" element={
-            <ProtectedRoute requiredRole="customer">
-              <MyCreditAccounts />
-            </ProtectedRoute>
-          } />
-          <Route path="/orders/:id" element={
-            <ProtectedRoute>
-              <OrderDetails />
-            </ProtectedRoute>
-          } />
-          <Route path="/profile" element={
-            <ProtectedRoute>
-              <Profile />
-            </ProtectedRoute>
-          } />
-          <Route path="/favorites" element={
-            <ProtectedRoute requiredRole="customer">
-              <Favorites />
-            </ProtectedRoute>
-          } />
-          <Route path="/change-password" element={
-            <ProtectedRoute>
-              <ChangePassword />
-            </ProtectedRoute>
-          } />
-          <Route path="/payment/callback" element={
-            <ProtectedRoute requiredRole="customer">
-              <PaymentCallback />
-            </ProtectedRoute>
-          } />
-          <Route path="/book/:shopId/:serviceId" element={
-            <ProtectedRoute requiredRole="customer">
-              <BookingFlow />
-            </ProtectedRoute>
-          } />
-          <Route path="/book/service/:serviceId" element={
-            <ProtectedRoute requiredRole="customer">
-              <StandaloneBookingFlow />
-            </ProtectedRoute>
-          } />
-          <Route path="/my-bookings" element={
-            <ProtectedRoute requiredRole="customer">
-              <MyBookings />
-            </ProtectedRoute>
-          } />
+            {/* Protected Customer Routes */}
+            <Route path="/cart" element={
+              <ProtectedRoute requiredRole="customer">
+                <Cart />
+              </ProtectedRoute>
+            } />
+            <Route path="/checkout" element={
+              <ProtectedRoute requiredRole="customer">
+                <Checkout />
+              </ProtectedRoute>
+            } />
+            {/* Old confirmation links now land on the order's tracking page. */}
+            <Route path="/order-confirmation/:id" element={<OrderConfirmationRedirect />} />
+            <Route path="/orders" element={
+              <ProtectedRoute requiredRole="customer">
+                <MyOrders />
+              </ProtectedRoute>
+            } />
+            <Route path="/credit-accounts" element={
+              <ProtectedRoute requiredRole="customer">
+                <MyCreditAccounts />
+              </ProtectedRoute>
+            } />
+            <Route path="/orders/:id" element={
+              <ProtectedRoute>
+                <OrderDetails />
+              </ProtectedRoute>
+            } />
+            <Route path="/profile" element={
+              <ProtectedRoute>
+                <Profile />
+              </ProtectedRoute>
+            } />
+            <Route path="/favorites" element={
+              <ProtectedRoute requiredRole="customer">
+                <Favorites />
+              </ProtectedRoute>
+            } />
+            <Route path="/change-password" element={
+              <ProtectedRoute>
+                <ChangePassword />
+              </ProtectedRoute>
+            } />
+            <Route path="/payment/callback" element={
+              <ProtectedRoute requiredRole="customer">
+                <PaymentCallback />
+              </ProtectedRoute>
+            } />
+            <Route path="/book/:shopId/:serviceId" element={
+              <ProtectedRoute requiredRole="customer">
+                <BookingFlow />
+              </ProtectedRoute>
+            } />
+            <Route path="/book/service/:serviceId" element={
+              <ProtectedRoute requiredRole="customer">
+                <StandaloneBookingFlow />
+              </ProtectedRoute>
+            } />
+            <Route path="/my-bookings" element={
+              <ProtectedRoute requiredRole="customer">
+                <MyBookings />
+              </ProtectedRoute>
+            } />
 
-          {/* Error Routes */}
-          <Route path="/401" element={<Unauthorized />} />
-          <Route path="/404" element={<NotFound />} />
-        </Route>
+            {/* Error Routes */}
+            <Route path="/401" element={<Unauthorized />} />
+            <Route path="/404" element={<NotFound />} />
+          </Route>
 
-        {/* Global Catch-all */}
-        <Route path="*" element={<Navigate to="/404" replace />} />
-      </Routes>
+          {/* Global Catch-all */}
+          <Route path="*" element={<Navigate to="/404" replace />} />
+        </Routes>
       </Suspense>
     </>
   );

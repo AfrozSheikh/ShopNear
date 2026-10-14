@@ -352,6 +352,98 @@ class DeliveryService {
       },
     });
   }
+
+  /**
+   * Public Delivery: Get order details by unique token (No login required).
+   * Excludes the secret deliveryOtp so the delivery partner cannot see it.
+   */
+  async getOrderByDeliveryToken(token) {
+    if (!token) {
+      throw new AppError('Delivery token is required', 400);
+    }
+
+    const order = await Order.findOne({ deliveryToken: token })
+      .populate('customer', 'fullName phone')
+      .populate('shop', 'name contactNumber address')
+      .populate('items.product', 'name price unit images')
+      .lean();
+
+    if (!order) {
+      throw new AppError('Order not found or invalid delivery link', 404);
+    }
+
+    delete order.deliveryOtp;
+    return order;
+  }
+
+  /**
+   * Public Delivery: Verify customer's OTP entered by delivery partner.
+   * On match: marks as completed, records deliveredAt, invalidates OTP (single use).
+   */
+  async verifyDeliveryOtpByToken(token, enteredOtp) {
+    if (!token || !enteredOtp) {
+      throw new AppError('Delivery token and OTP are required', 400);
+    }
+
+    const order = await Order.findOne({ deliveryToken: token });
+    if (!order) {
+      throw new AppError('Order not found or invalid delivery link', 404);
+    }
+
+    const previousStatus = order.status;
+
+    try {
+      await order.verifyDeliveryOtp(enteredOtp);
+    } catch (error) {
+      throw new AppError(error.message, 400);
+    }
+
+    let shouldGenerateInvoice = false;
+    try {
+      shouldGenerateInvoice = await OrderService.autoSettleCashOnCompletion(order, null, null);
+    } catch (err) {
+      logger.error(`[DeliveryService] autoSettleCashOnCompletion error: ${err.message}`);
+    }
+
+    setImmediate(() => {
+      this.notifyShopOfDeliveryUpdate(order._id, previousStatus, ORDER_STATUS.COMPLETED).catch((error) =>
+        logger.error(
+          `[DeliveryService] Failed to notify shop on OTP verification for ${order.orderNumber}: ${error.message}`
+        )
+      );
+    });
+
+    setImmediate(() => {
+      if (order.customer) {
+        NotificationService.create(order.customer, {
+          type: NOTIFICATION_TYPES.ORDER_DELIVERED,
+          category: NOTIFICATION_CATEGORY.ORDER,
+          title: 'Order delivered',
+          message: `Your order #${order.orderNumber} has been delivered successfully.`,
+          link: `/orders/${order._id}`,
+          data: { orderId: order._id, orderNumber: order.orderNumber, shopId: order.shop },
+        }).catch((err) =>
+          logger.error(`[DeliveryService] Customer delivery notification failed: ${err.message}`)
+        );
+      }
+    });
+
+    setImmediate(() => {
+      RouteService.releaseTransfersForOrder(order._id).catch((error) =>
+        logger.error(`[DeliveryService] Route release failed: ${error.message}`)
+      );
+    });
+
+    if (shouldGenerateInvoice) {
+      setImmediate(() => {
+        InvoiceService.generateAndDeliverInvoice(order._id).catch((error) =>
+          logger.error(`[DeliveryService] Invoice generation failed: ${error.message}`)
+        );
+      });
+    }
+
+    return this.getOrderByDeliveryToken(token);
+  }
 }
 
 export default new DeliveryService();
