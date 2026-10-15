@@ -24,6 +24,7 @@
     "add-electronics-images": "node scripts/addElectronicsImages.js",
     "seed-catalogue-products": "node scripts/seedCatalogueProducts.js",
     "seed-clothing-catalog": "node scripts/seedClothingCatalog.js",
+    "seed-food-catalog": "node scripts/seedFoodCatalog.js",
     "audit-catalogue-images": "node scripts/auditCatalogueImages.js",
     "reconcile-razorpay": "node scripts/reconcile-razorpay-orders.js",
     "repair-master-product-categories": "node scripts/repair-master-product-categories.js",

@@ -70,6 +70,17 @@ const connectDB = async () => {
       }
     }
 
+    // Same for the food catalog in scripts/data/food-products/.
+    // SEED_FOOD_CATALOG=false turns it off.
+    if (process.env.NODE_ENV !== 'test' && process.env.SEED_FOOD_CATALOG !== 'false') {
+      try {
+        const { seedFoodCatalog } = await import('../seeds/foodCatalog.js');
+        await seedFoodCatalog();
+      } catch (seedError) {
+        console.warn('⚠️ Food catalog seed skipped:', seedError.message);
+      }
+    }
+
     // Handle connection events
     mongoose.connection.on('error', (err) => {
       console.error('MongoDB connection error:', err);

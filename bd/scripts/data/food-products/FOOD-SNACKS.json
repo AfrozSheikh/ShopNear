@@ -1,0 +1,1135 @@
+{
+  "source": "Shree Sai Swapnapurti menu card (photo)",
+  "code": "FOOD-SNACKS",
+  "category": "Food & Snacks",
+  "notes": "Transcribed from the Shree Sai Swapnapurti menu card. Obvious misspellings on the card are corrected (Mongerita -> Margherita, Bargar -> Burger, Bombe -> Bombay, Chees -> Cheese, Fry -> Fried, Jambo -> Jumbo) and the card spelling is kept in \"aliases\" so it is still searchable. Grill items are suffixed \"Sandwich\" so they read clearly in a shared catalog. Pizzas are one product each with Small / Large variants. Images are the five food photos cropped from the card and are shared by every item in their section; the card has no pizza photo, so pizzas have no image. \"Extra Cheese 20 to 30\" is an add-on, not a product, and is not seeded. The menu is pure veg.",
+  "products": [
+    {
+      "sourceId": "SANDWICH-01",
+      "productName": "Kachha Sandwich",
+      "description": "Kachha Sandwich (3-layer). Pure veg.",
+      "subcategory": "Sandwiches",
+      "productType": "Sandwich",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "sku": "BYN-FOOD-KACHHA-SANDWICH",
+      "attributes": {
+        "Diet": "Veg",
+        "Layers": "3"
+      },
+      "price": 70,
+      "image": "images/sandwich.jpg"
+    },
+    {
+      "sourceId": "SANDWICH-02",
+      "productName": "Veg Cold Cheese Sandwich",
+      "description": "Veg Cold Cheese Sandwich (3-layer). Pure veg.",
+      "subcategory": "Sandwiches",
+      "productType": "Sandwich",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "sku": "BYN-FOOD-VEG-COLD-CHEESE-SANDWICH",
+      "attributes": {
+        "Diet": "Veg",
+        "Layers": "3"
+      },
+      "aliases": [
+        "Veg Sandwich Cold Cheese"
+      ],
+      "price": 80,
+      "image": "images/sandwich.jpg"
+    },
+    {
+      "sourceId": "SANDWICH-03",
+      "productName": "Butter Veg Grill Sandwich",
+      "description": "Butter Veg Grill Sandwich (3-layer). Pure veg.",
+      "subcategory": "Sandwiches",
+      "productType": "Sandwich",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "sku": "BYN-FOOD-BUTTER-VEG-GRILL-SANDWICH",
+      "attributes": {
+        "Diet": "Veg",
+        "Layers": "3"
+      },
+      "aliases": [
+        "Butter Veg Grill"
+      ],
+      "price": 70,
+      "image": "images/sandwich.jpg"
+    },
+    {
+      "sourceId": "SANDWICH-04",
+      "productName": "Veg Cheese Grill Sandwich",
+      "description": "Veg Cheese Grill Sandwich (3-layer). Pure veg.",
+      "subcategory": "Sandwiches",
+      "productType": "Sandwich",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "sku": "BYN-FOOD-VEG-CHEESE-GRILL-SANDWICH",
+      "attributes": {
+        "Diet": "Veg",
+        "Layers": "3"
+      },
+      "aliases": [
+        "Veg Cheese Grill"
+      ],
+      "price": 80,
+      "image": "images/sandwich.jpg"
+    },
+    {
+      "sourceId": "SANDWICH-05",
+      "productName": "Corn Veg Cheese Grill Sandwich",
+      "description": "Corn Veg Cheese Grill Sandwich (3-layer). Pure veg.",
+      "subcategory": "Sandwiches",
+      "productType": "Sandwich",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "sku": "BYN-FOOD-CORN-VEG-CHEESE-GRILL-SANDWICH",
+      "attributes": {
+        "Diet": "Veg",
+        "Layers": "3"
+      },
+      "aliases": [
+        "Corn Veg Cheese Grill"
+      ],
+      "price": 90,
+      "image": "images/sandwich.jpg"
+    },
+    {
+      "sourceId": "SANDWICH-06",
+      "productName": "Corn Tandoori Masala Grill Sandwich",
+      "description": "Corn Tandoori Masala Grill Sandwich (3-layer). Pure veg.",
+      "subcategory": "Sandwiches",
+      "productType": "Sandwich",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "sku": "BYN-FOOD-CORN-TANDOORI-MASALA-GRILL-SANDWICH",
+      "attributes": {
+        "Diet": "Veg",
+        "Layers": "3"
+      },
+      "aliases": [
+        "Corn Tandoori Masala Grill"
+      ],
+      "price": 100,
+      "image": "images/sandwich.jpg"
+    },
+    {
+      "sourceId": "SANDWICH-07",
+      "productName": "Corn Chilli Cheese Grill Sandwich",
+      "description": "Corn Chilli Cheese Grill Sandwich (3-layer). Pure veg.",
+      "subcategory": "Sandwiches",
+      "productType": "Sandwich",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "sku": "BYN-FOOD-CORN-CHILLI-CHEESE-GRILL-SANDWICH",
+      "attributes": {
+        "Diet": "Veg",
+        "Layers": "3"
+      },
+      "aliases": [
+        "Corn Chilli Cheese Grill"
+      ],
+      "price": 90,
+      "image": "images/sandwich.jpg"
+    },
+    {
+      "sourceId": "SANDWICH-08",
+      "productName": "Paneer Cheese Grill Sandwich",
+      "description": "Paneer Cheese Grill Sandwich (3-layer). Pure veg.",
+      "subcategory": "Sandwiches",
+      "productType": "Sandwich",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "sku": "BYN-FOOD-PANEER-CHEESE-GRILL-SANDWICH",
+      "attributes": {
+        "Diet": "Veg",
+        "Layers": "3"
+      },
+      "aliases": [
+        "Paneer Cheese Grill"
+      ],
+      "price": 100,
+      "image": "images/sandwich.jpg"
+    },
+    {
+      "sourceId": "SANDWICH-09",
+      "productName": "Paneer Tandoori Masala Grill Sandwich",
+      "description": "Paneer Tandoori Masala Grill Sandwich (3-layer). Pure veg.",
+      "subcategory": "Sandwiches",
+      "productType": "Sandwich",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "sku": "BYN-FOOD-PANEER-TANDOORI-MASALA-GRILL-SANDWICH",
+      "attributes": {
+        "Diet": "Veg",
+        "Layers": "3"
+      },
+      "aliases": [
+        "Paneer Tandoori Masala Grill"
+      ],
+      "price": 110,
+      "image": "images/sandwich.jpg"
+    },
+    {
+      "sourceId": "SANDWICH-10",
+      "productName": "Chocolate Grill Sandwich",
+      "description": "Chocolate Grill Sandwich (3-layer). Pure veg.",
+      "subcategory": "Sandwiches",
+      "productType": "Sandwich",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "sku": "BYN-FOOD-CHOCOLATE-GRILL-SANDWICH",
+      "attributes": {
+        "Diet": "Veg",
+        "Layers": "3"
+      },
+      "aliases": [
+        "Chocolate Grill"
+      ],
+      "price": 80,
+      "image": "images/sandwich.jpg"
+    },
+    {
+      "sourceId": "SANDWICH-11",
+      "productName": "Chocolate Cheese Grill Sandwich",
+      "description": "Chocolate Cheese Grill Sandwich (3-layer). Pure veg.",
+      "subcategory": "Sandwiches",
+      "productType": "Sandwich",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "sku": "BYN-FOOD-CHOCOLATE-CHEESE-GRILL-SANDWICH",
+      "attributes": {
+        "Diet": "Veg",
+        "Layers": "3"
+      },
+      "aliases": [
+        "Chocolate Cheese Grill"
+      ],
+      "price": 90,
+      "image": "images/sandwich.jpg"
+    },
+    {
+      "sourceId": "SANDWICH-12",
+      "productName": "Chilli Cheese Grill Sandwich",
+      "description": "Chilli Cheese Grill Sandwich (3-layer). Pure veg.",
+      "subcategory": "Sandwiches",
+      "productType": "Sandwich",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "sku": "BYN-FOOD-CHILLI-CHEESE-GRILL-SANDWICH",
+      "attributes": {
+        "Diet": "Veg",
+        "Layers": "3"
+      },
+      "aliases": [
+        "Chilli Cheese Grill"
+      ],
+      "price": 100,
+      "image": "images/sandwich.jpg"
+    },
+    {
+      "sourceId": "SANDWICH-13",
+      "productName": "Corn Paneer Cheese Grill Sandwich",
+      "description": "Corn Paneer Cheese Grill Sandwich (3-layer). Pure veg.",
+      "subcategory": "Sandwiches",
+      "productType": "Sandwich",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "sku": "BYN-FOOD-CORN-PANEER-CHEESE-GRILL-SANDWICH",
+      "attributes": {
+        "Diet": "Veg",
+        "Layers": "3"
+      },
+      "aliases": [
+        "Corn Paneer Cheese Grill"
+      ],
+      "price": 110,
+      "image": "images/sandwich.jpg"
+    },
+    {
+      "sourceId": "SANDWICH-14",
+      "productName": "Veg Tandoori Cheese Grill Sandwich",
+      "description": "Veg Tandoori Cheese Grill Sandwich (3-layer). Pure veg.",
+      "subcategory": "Sandwiches",
+      "productType": "Sandwich",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "sku": "BYN-FOOD-VEG-TANDOORI-CHEESE-GRILL-SANDWICH",
+      "attributes": {
+        "Diet": "Veg",
+        "Layers": "3"
+      },
+      "aliases": [
+        "Veg Tandoori Cheese Grill"
+      ],
+      "price": 90,
+      "image": "images/sandwich.jpg"
+    },
+    {
+      "sourceId": "SANDWICH-15",
+      "productName": "Peri Peri Cheese Grill Sandwich",
+      "description": "Peri Peri Cheese Grill Sandwich (3-layer). Pure veg.",
+      "subcategory": "Sandwiches",
+      "productType": "Sandwich",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "sku": "BYN-FOOD-PERI-PERI-CHEESE-GRILL-SANDWICH",
+      "attributes": {
+        "Diet": "Veg",
+        "Layers": "3"
+      },
+      "aliases": [
+        "Peri Peri Cheese Grill"
+      ],
+      "price": 100,
+      "image": "images/sandwich.jpg"
+    },
+    {
+      "sourceId": "SANDWICH-16",
+      "productName": "Bombay Cheese Grill Sandwich",
+      "description": "Bombay Cheese Grill Sandwich (4-layer). Pure veg.",
+      "subcategory": "Sandwiches",
+      "productType": "Sandwich",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "sku": "BYN-FOOD-BOMBAY-CHEESE-GRILL-SANDWICH",
+      "attributes": {
+        "Diet": "Veg",
+        "Layers": "4"
+      },
+      "aliases": [
+        "Bombe Cheese Grill"
+      ],
+      "price": 110,
+      "image": "images/sandwich.jpg"
+    },
+    {
+      "sourceId": "SANDWICH-17",
+      "productName": "Corn Paneer Tandoori Cheese Grill Sandwich",
+      "description": "Corn Paneer Tandoori Cheese Grill Sandwich (3-layer). Pure veg.",
+      "subcategory": "Sandwiches",
+      "productType": "Sandwich",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "sku": "BYN-FOOD-CORN-PANEER-TANDOORI-CHEESE-GRILL-SANDWICH",
+      "attributes": {
+        "Diet": "Veg",
+        "Layers": "3"
+      },
+      "aliases": [
+        "Corn Paneer Tandoori Chees Grill"
+      ],
+      "price": 130,
+      "image": "images/sandwich.jpg"
+    },
+    {
+      "sourceId": "SANDWICH-18",
+      "productName": "Paneer Makhani Cheese Sandwich",
+      "description": "Paneer Makhani Cheese Sandwich (3-layer). Pure veg.",
+      "subcategory": "Sandwiches",
+      "productType": "Sandwich",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "sku": "BYN-FOOD-PANEER-MAKHANI-CHEESE-SANDWICH",
+      "attributes": {
+        "Diet": "Veg",
+        "Layers": "3"
+      },
+      "price": 120,
+      "image": "images/sandwich.jpg"
+    },
+    {
+      "sourceId": "SANDWICH-19",
+      "productName": "Corn Makhani Cheese Sandwich",
+      "description": "Corn Makhani Cheese Sandwich (3-layer). Pure veg.",
+      "subcategory": "Sandwiches",
+      "productType": "Sandwich",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "sku": "BYN-FOOD-CORN-MAKHANI-CHEESE-SANDWICH",
+      "attributes": {
+        "Diet": "Veg",
+        "Layers": "3"
+      },
+      "price": 110,
+      "image": "images/sandwich.jpg"
+    },
+    {
+      "sourceId": "SANDWICH-20",
+      "productName": "Special Jumbo Bread Sandwich",
+      "description": "Special sandwich made with jumbo bread, served as 4 pieces. Pure veg.",
+      "subcategory": "Sandwiches",
+      "productType": "Sandwich",
+      "unit": {
+        "type": "piece",
+        "value": 1,
+        "label": "1 plate (4 pieces)"
+      },
+      "sku": "BYN-FOOD-SPECIAL-JUMBO-BREAD-SANDWICH",
+      "attributes": {
+        "Diet": "Veg",
+        "Pieces": "4",
+        "Bread": "Jumbo"
+      },
+      "aliases": [
+        "Shree Sai Swapnapurti Special Sandwich"
+      ],
+      "price": 150,
+      "image": "images/sandwich.jpg"
+    },
+    {
+      "sourceId": "PIZZA-01",
+      "productName": "Margherita Cheese Pizza",
+      "description": "Margherita Cheese Pizza, available in small and large sizes. Pure veg.",
+      "subcategory": "Pizzas",
+      "productType": "Pizza",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "sku": "BYN-FOOD-MARGHERITA-CHEESE-PIZZA",
+      "attributes": {
+        "Diet": "Veg"
+      },
+      "aliases": [
+        "Mongerita Cheese Pizza"
+      ],
+      "variants": [
+        {
+          "name": "Small",
+          "sku": "BYN-FOOD-MARGHERITA-CHEESE-PIZZA-S",
+          "price": 110,
+          "attributes": {
+            "Size": "Small"
+          }
+        },
+        {
+          "name": "Large",
+          "sku": "BYN-FOOD-MARGHERITA-CHEESE-PIZZA-L",
+          "price": 140,
+          "attributes": {
+            "Size": "Large"
+          }
+        }
+      ]
+    },
+    {
+      "sourceId": "PIZZA-02",
+      "productName": "Onion Cheese Pizza",
+      "description": "Onion Cheese Pizza, available in small and large sizes. Pure veg.",
+      "subcategory": "Pizzas",
+      "productType": "Pizza",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "sku": "BYN-FOOD-ONION-CHEESE-PIZZA",
+      "attributes": {
+        "Diet": "Veg"
+      },
+      "variants": [
+        {
+          "name": "Small",
+          "sku": "BYN-FOOD-ONION-CHEESE-PIZZA-S",
+          "price": 120,
+          "attributes": {
+            "Size": "Small"
+          }
+        },
+        {
+          "name": "Large",
+          "sku": "BYN-FOOD-ONION-CHEESE-PIZZA-L",
+          "price": 150,
+          "attributes": {
+            "Size": "Large"
+          }
+        }
+      ]
+    },
+    {
+      "sourceId": "PIZZA-03",
+      "productName": "Mix Cheese Pizza",
+      "description": "Mix Cheese Pizza, available in small and large sizes. Pure veg.",
+      "subcategory": "Pizzas",
+      "productType": "Pizza",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "sku": "BYN-FOOD-MIX-CHEESE-PIZZA",
+      "attributes": {
+        "Diet": "Veg"
+      },
+      "variants": [
+        {
+          "name": "Small",
+          "sku": "BYN-FOOD-MIX-CHEESE-PIZZA-S",
+          "price": 130,
+          "attributes": {
+            "Size": "Small"
+          }
+        },
+        {
+          "name": "Large",
+          "sku": "BYN-FOOD-MIX-CHEESE-PIZZA-L",
+          "price": 160,
+          "attributes": {
+            "Size": "Large"
+          }
+        }
+      ]
+    },
+    {
+      "sourceId": "PIZZA-04",
+      "productName": "Corn Cheese Pizza",
+      "description": "Corn Cheese Pizza, available in small and large sizes. Pure veg.",
+      "subcategory": "Pizzas",
+      "productType": "Pizza",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "sku": "BYN-FOOD-CORN-CHEESE-PIZZA",
+      "attributes": {
+        "Diet": "Veg"
+      },
+      "variants": [
+        {
+          "name": "Small",
+          "sku": "BYN-FOOD-CORN-CHEESE-PIZZA-S",
+          "price": 140,
+          "attributes": {
+            "Size": "Small"
+          }
+        },
+        {
+          "name": "Large",
+          "sku": "BYN-FOOD-CORN-CHEESE-PIZZA-L",
+          "price": 170,
+          "attributes": {
+            "Size": "Large"
+          }
+        }
+      ]
+    },
+    {
+      "sourceId": "PIZZA-05",
+      "productName": "Paneer Cheese Pizza",
+      "description": "Paneer Cheese Pizza, available in small and large sizes. Pure veg.",
+      "subcategory": "Pizzas",
+      "productType": "Pizza",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "sku": "BYN-FOOD-PANEER-CHEESE-PIZZA",
+      "attributes": {
+        "Diet": "Veg"
+      },
+      "variants": [
+        {
+          "name": "Small",
+          "sku": "BYN-FOOD-PANEER-CHEESE-PIZZA-S",
+          "price": 160,
+          "attributes": {
+            "Size": "Small"
+          }
+        },
+        {
+          "name": "Large",
+          "sku": "BYN-FOOD-PANEER-CHEESE-PIZZA-L",
+          "price": 190,
+          "attributes": {
+            "Size": "Large"
+          }
+        }
+      ]
+    },
+    {
+      "sourceId": "PIZZA-06",
+      "productName": "Corn Paneer Cheese Pizza",
+      "description": "Corn Paneer Cheese Pizza, available in small and large sizes. Pure veg.",
+      "subcategory": "Pizzas",
+      "productType": "Pizza",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "sku": "BYN-FOOD-CORN-PANEER-CHEESE-PIZZA",
+      "attributes": {
+        "Diet": "Veg"
+      },
+      "variants": [
+        {
+          "name": "Small",
+          "sku": "BYN-FOOD-CORN-PANEER-CHEESE-PIZZA-S",
+          "price": 170,
+          "attributes": {
+            "Size": "Small"
+          }
+        },
+        {
+          "name": "Large",
+          "sku": "BYN-FOOD-CORN-PANEER-CHEESE-PIZZA-L",
+          "price": 200,
+          "attributes": {
+            "Size": "Large"
+          }
+        }
+      ]
+    },
+    {
+      "sourceId": "PIZZA-07",
+      "productName": "Schezwan Paneer Cheese Pizza",
+      "description": "Schezwan Paneer Cheese Pizza, available in small and large sizes. Pure veg.",
+      "subcategory": "Pizzas",
+      "productType": "Pizza",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "sku": "BYN-FOOD-SCHEZWAN-PANEER-CHEESE-PIZZA",
+      "attributes": {
+        "Diet": "Veg"
+      },
+      "variants": [
+        {
+          "name": "Small",
+          "sku": "BYN-FOOD-SCHEZWAN-PANEER-CHEESE-PIZZA-S",
+          "price": 180,
+          "attributes": {
+            "Size": "Small"
+          }
+        },
+        {
+          "name": "Large",
+          "sku": "BYN-FOOD-SCHEZWAN-PANEER-CHEESE-PIZZA-L",
+          "price": 210,
+          "attributes": {
+            "Size": "Large"
+          }
+        }
+      ]
+    },
+    {
+      "sourceId": "PIZZA-08",
+      "productName": "Corn Tandoori Cheese Pizza",
+      "description": "Corn Tandoori Cheese Pizza, available in small and large sizes. Pure veg.",
+      "subcategory": "Pizzas",
+      "productType": "Pizza",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "sku": "BYN-FOOD-CORN-TANDOORI-CHEESE-PIZZA",
+      "attributes": {
+        "Diet": "Veg"
+      },
+      "variants": [
+        {
+          "name": "Small",
+          "sku": "BYN-FOOD-CORN-TANDOORI-CHEESE-PIZZA-S",
+          "price": 170,
+          "attributes": {
+            "Size": "Small"
+          }
+        },
+        {
+          "name": "Large",
+          "sku": "BYN-FOOD-CORN-TANDOORI-CHEESE-PIZZA-L",
+          "price": 200,
+          "attributes": {
+            "Size": "Large"
+          }
+        }
+      ]
+    },
+    {
+      "sourceId": "PIZZA-09",
+      "productName": "Tandoori Paneer Cheese Pizza",
+      "description": "Tandoori Paneer Cheese Pizza, available in small and large sizes. Pure veg.",
+      "subcategory": "Pizzas",
+      "productType": "Pizza",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "sku": "BYN-FOOD-TANDOORI-PANEER-CHEESE-PIZZA",
+      "attributes": {
+        "Diet": "Veg"
+      },
+      "variants": [
+        {
+          "name": "Small",
+          "sku": "BYN-FOOD-TANDOORI-PANEER-CHEESE-PIZZA-S",
+          "price": 180,
+          "attributes": {
+            "Size": "Small"
+          }
+        },
+        {
+          "name": "Large",
+          "sku": "BYN-FOOD-TANDOORI-PANEER-CHEESE-PIZZA-L",
+          "price": 210,
+          "attributes": {
+            "Size": "Large"
+          }
+        }
+      ]
+    },
+    {
+      "sourceId": "PIZZA-10",
+      "productName": "Paneer Chilli Cheese Pizza",
+      "description": "Paneer Chilli Cheese Pizza, available in small and large sizes. Pure veg.",
+      "subcategory": "Pizzas",
+      "productType": "Pizza",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "sku": "BYN-FOOD-PANEER-CHILLI-CHEESE-PIZZA",
+      "attributes": {
+        "Diet": "Veg"
+      },
+      "variants": [
+        {
+          "name": "Small",
+          "sku": "BYN-FOOD-PANEER-CHILLI-CHEESE-PIZZA-S",
+          "price": 180,
+          "attributes": {
+            "Size": "Small"
+          }
+        },
+        {
+          "name": "Large",
+          "sku": "BYN-FOOD-PANEER-CHILLI-CHEESE-PIZZA-L",
+          "price": 210,
+          "attributes": {
+            "Size": "Large"
+          }
+        }
+      ]
+    },
+    {
+      "sourceId": "PIZZA-11",
+      "productName": "Corn Chilli Cheese Pizza",
+      "description": "Corn Chilli Cheese Pizza, available in small and large sizes. Pure veg.",
+      "subcategory": "Pizzas",
+      "productType": "Pizza",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "sku": "BYN-FOOD-CORN-CHILLI-CHEESE-PIZZA",
+      "attributes": {
+        "Diet": "Veg"
+      },
+      "variants": [
+        {
+          "name": "Small",
+          "sku": "BYN-FOOD-CORN-CHILLI-CHEESE-PIZZA-S",
+          "price": 190,
+          "attributes": {
+            "Size": "Small"
+          }
+        },
+        {
+          "name": "Large",
+          "sku": "BYN-FOOD-CORN-CHILLI-CHEESE-PIZZA-L",
+          "price": 220,
+          "attributes": {
+            "Size": "Large"
+          }
+        }
+      ]
+    },
+    {
+      "sourceId": "MOMOS-01",
+      "productName": "Veg Steam Momos",
+      "description": "One plate of veg steam momos. Pure veg.",
+      "subcategory": "Momos",
+      "productType": "Momos",
+      "unit": {
+        "type": "piece",
+        "value": 1,
+        "label": "1 plate"
+      },
+      "sku": "BYN-FOOD-VEG-STEAM-MOMOS",
+      "attributes": {
+        "Diet": "Veg"
+      },
+      "price": 90,
+      "image": "images/momos.jpg"
+    },
+    {
+      "sourceId": "MOMOS-02",
+      "productName": "Veg Fried Momos",
+      "description": "One plate of veg fried momos. Pure veg.",
+      "subcategory": "Momos",
+      "productType": "Momos",
+      "unit": {
+        "type": "piece",
+        "value": 1,
+        "label": "1 plate"
+      },
+      "sku": "BYN-FOOD-VEG-FRIED-MOMOS",
+      "attributes": {
+        "Diet": "Veg"
+      },
+      "price": 100,
+      "image": "images/momos.jpg"
+    },
+    {
+      "sourceId": "MOMOS-03",
+      "productName": "Veg Kurkure Momos",
+      "description": "One plate of veg kurkure momos. Pure veg.",
+      "subcategory": "Momos",
+      "productType": "Momos",
+      "unit": {
+        "type": "piece",
+        "value": 1,
+        "label": "1 plate"
+      },
+      "sku": "BYN-FOOD-VEG-KURKURE-MOMOS",
+      "attributes": {
+        "Diet": "Veg"
+      },
+      "price": 110,
+      "image": "images/momos.jpg"
+    },
+    {
+      "sourceId": "MOMOS-04",
+      "productName": "Paneer Steam Momos",
+      "description": "One plate of paneer steam momos. Pure veg.",
+      "subcategory": "Momos",
+      "productType": "Momos",
+      "unit": {
+        "type": "piece",
+        "value": 1,
+        "label": "1 plate"
+      },
+      "sku": "BYN-FOOD-PANEER-STEAM-MOMOS",
+      "attributes": {
+        "Diet": "Veg"
+      },
+      "price": 110,
+      "image": "images/momos.jpg"
+    },
+    {
+      "sourceId": "MOMOS-05",
+      "productName": "Paneer Fried Momos",
+      "description": "One plate of paneer fried momos. Pure veg.",
+      "subcategory": "Momos",
+      "productType": "Momos",
+      "unit": {
+        "type": "piece",
+        "value": 1,
+        "label": "1 plate"
+      },
+      "sku": "BYN-FOOD-PANEER-FRIED-MOMOS",
+      "attributes": {
+        "Diet": "Veg"
+      },
+      "aliases": [
+        "Paneer Fry Momos"
+      ],
+      "price": 100,
+      "image": "images/momos.jpg"
+    },
+    {
+      "sourceId": "MOMOS-06",
+      "productName": "Paneer Kurkure Momos",
+      "description": "One plate of paneer kurkure momos. Pure veg.",
+      "subcategory": "Momos",
+      "productType": "Momos",
+      "unit": {
+        "type": "piece",
+        "value": 1,
+        "label": "1 plate"
+      },
+      "sku": "BYN-FOOD-PANEER-KURKURE-MOMOS",
+      "attributes": {
+        "Diet": "Veg"
+      },
+      "price": 120,
+      "image": "images/momos.jpg"
+    },
+    {
+      "sourceId": "SPRING-POTATO-01",
+      "productName": "Salted Spring Potato",
+      "description": "Salted Spring Potato — a spiral-cut potato fried on a stick. Pure veg.",
+      "subcategory": "Spring Potatoes",
+      "productType": "Spring Potato",
+      "unit": {
+        "type": "piece",
+        "value": 1,
+        "label": "1 stick"
+      },
+      "sku": "BYN-FOOD-SALTED-SPRING-POTATO",
+      "attributes": {
+        "Diet": "Veg"
+      },
+      "price": 50,
+      "image": "images/spring-potato.jpg"
+    },
+    {
+      "sourceId": "SPRING-POTATO-02",
+      "productName": "Chatpata Spring Potato",
+      "description": "Chatpata Spring Potato — a spiral-cut potato fried on a stick. Pure veg.",
+      "subcategory": "Spring Potatoes",
+      "productType": "Spring Potato",
+      "unit": {
+        "type": "piece",
+        "value": 1,
+        "label": "1 stick"
+      },
+      "sku": "BYN-FOOD-CHATPATA-SPRING-POTATO",
+      "attributes": {
+        "Diet": "Veg"
+      },
+      "price": 70,
+      "image": "images/spring-potato.jpg"
+    },
+    {
+      "sourceId": "SPRING-POTATO-03",
+      "productName": "Tandoori Spring Potato",
+      "description": "Tandoori Spring Potato — a spiral-cut potato fried on a stick. Pure veg.",
+      "subcategory": "Spring Potatoes",
+      "productType": "Spring Potato",
+      "unit": {
+        "type": "piece",
+        "value": 1,
+        "label": "1 stick"
+      },
+      "sku": "BYN-FOOD-TANDOORI-SPRING-POTATO",
+      "attributes": {
+        "Diet": "Veg"
+      },
+      "price": 70,
+      "image": "images/spring-potato.jpg"
+    },
+    {
+      "sourceId": "SPRING-POTATO-04",
+      "productName": "Mouni Spring Potato",
+      "description": "Mouni Spring Potato — a spiral-cut potato fried on a stick. Pure veg.",
+      "subcategory": "Spring Potatoes",
+      "productType": "Spring Potato",
+      "unit": {
+        "type": "piece",
+        "value": 1,
+        "label": "1 stick"
+      },
+      "sku": "BYN-FOOD-MOUNI-SPRING-POTATO",
+      "attributes": {
+        "Diet": "Veg"
+      },
+      "price": 70,
+      "image": "images/spring-potato.jpg"
+    },
+    {
+      "sourceId": "SPRING-POTATO-05",
+      "productName": "Cheese Spring Potato",
+      "description": "Cheese Spring Potato — a spiral-cut potato fried on a stick. Pure veg.",
+      "subcategory": "Spring Potatoes",
+      "productType": "Spring Potato",
+      "unit": {
+        "type": "piece",
+        "value": 1,
+        "label": "1 stick"
+      },
+      "sku": "BYN-FOOD-CHEESE-SPRING-POTATO",
+      "attributes": {
+        "Diet": "Veg"
+      },
+      "price": 80,
+      "image": "images/spring-potato.jpg"
+    },
+    {
+      "sourceId": "SPRING-POTATO-06",
+      "productName": "Peri Peri Spring Potato",
+      "description": "Peri Peri Spring Potato — a spiral-cut potato fried on a stick. Pure veg.",
+      "subcategory": "Spring Potatoes",
+      "productType": "Spring Potato",
+      "unit": {
+        "type": "piece",
+        "value": 1,
+        "label": "1 stick"
+      },
+      "sku": "BYN-FOOD-PERI-PERI-SPRING-POTATO",
+      "attributes": {
+        "Diet": "Veg"
+      },
+      "price": 90,
+      "image": "images/spring-potato.jpg"
+    },
+    {
+      "sourceId": "FINGER-CHIPS-01",
+      "productName": "Finger Chips",
+      "description": "One plate of finger chips (french fries). Pure veg.",
+      "subcategory": "Finger Chips",
+      "productType": "Finger Chips",
+      "unit": {
+        "type": "piece",
+        "value": 1,
+        "label": "1 plate"
+      },
+      "sku": "BYN-FOOD-FINGER-CHIPS",
+      "attributes": {
+        "Diet": "Veg"
+      },
+      "price": 70,
+      "image": "images/finger-chips.jpg"
+    },
+    {
+      "sourceId": "FINGER-CHIPS-02",
+      "productName": "Chatpata Finger Chips",
+      "description": "One plate of chatpata finger chips (french fries). Pure veg.",
+      "subcategory": "Finger Chips",
+      "productType": "Finger Chips",
+      "unit": {
+        "type": "piece",
+        "value": 1,
+        "label": "1 plate"
+      },
+      "sku": "BYN-FOOD-CHATPATA-FINGER-CHIPS",
+      "attributes": {
+        "Diet": "Veg"
+      },
+      "price": 90,
+      "image": "images/finger-chips.jpg"
+    },
+    {
+      "sourceId": "FINGER-CHIPS-03",
+      "productName": "Peri Peri Finger Chips",
+      "description": "One plate of peri peri finger chips (french fries). Pure veg.",
+      "subcategory": "Finger Chips",
+      "productType": "Finger Chips",
+      "unit": {
+        "type": "piece",
+        "value": 1,
+        "label": "1 plate"
+      },
+      "sku": "BYN-FOOD-PERI-PERI-FINGER-CHIPS",
+      "attributes": {
+        "Diet": "Veg"
+      },
+      "price": 110,
+      "image": "images/finger-chips.jpg"
+    },
+    {
+      "sourceId": "FINGER-CHIPS-04",
+      "productName": "Tandoori Finger Chips",
+      "description": "One plate of tandoori finger chips (french fries). Pure veg.",
+      "subcategory": "Finger Chips",
+      "productType": "Finger Chips",
+      "unit": {
+        "type": "piece",
+        "value": 1,
+        "label": "1 plate"
+      },
+      "sku": "BYN-FOOD-TANDOORI-FINGER-CHIPS",
+      "attributes": {
+        "Diet": "Veg"
+      },
+      "price": 90,
+      "image": "images/finger-chips.jpg"
+    },
+    {
+      "sourceId": "BURGER-01",
+      "productName": "Veg Aloo Tikki Burger",
+      "description": "Veg Aloo Tikki Burger. Pure veg.",
+      "subcategory": "Burgers",
+      "productType": "Burger",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "sku": "BYN-FOOD-VEG-ALOO-TIKKI-BURGER",
+      "attributes": {
+        "Diet": "Veg"
+      },
+      "price": 70,
+      "image": "images/burger.jpg"
+    },
+    {
+      "sourceId": "BURGER-02",
+      "productName": "Veg Aloo Tikki Cheese Kripa Se Burger",
+      "description": "Veg Aloo Tikki Cheese Kripa Se Burger. Pure veg.",
+      "subcategory": "Burgers",
+      "productType": "Burger",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "sku": "BYN-FOOD-VEG-ALOO-TIKKI-CHEESE-KRIPA-SE-BURGER",
+      "attributes": {
+        "Diet": "Veg"
+      },
+      "aliases": [
+        "Veg Aloo Tikki Cheese Kripa Se Barger"
+      ],
+      "price": 90,
+      "image": "images/burger.jpg"
+    },
+    {
+      "sourceId": "BURGER-03",
+      "productName": "Schezwan Cheese Kripa Se Burger",
+      "description": "Schezwan Cheese Kripa Se Burger. Pure veg.",
+      "subcategory": "Burgers",
+      "productType": "Burger",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "sku": "BYN-FOOD-SCHEZWAN-CHEESE-KRIPA-SE-BURGER",
+      "attributes": {
+        "Diet": "Veg"
+      },
+      "aliases": [
+        "Schezwan Cheese Kripa Se Barger"
+      ],
+      "price": 110,
+      "image": "images/burger.jpg"
+    }
+  ]
+}
