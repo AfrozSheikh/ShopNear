@@ -29,7 +29,8 @@ import LocationPickerModal from '../../components/location/LocationPickerModal';
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import toast from 'react-hot-toast';
-import { Spinner } from '../../components/ui/Loader';
+import { Spinner } from '../../components/ui/Loader';
+import DeliveryPricingFields from '../../components/shop/DeliveryPricingFields';
 import { trackConversion } from '../../utils/referral';
 
 const CreateShop = () => {
@@ -68,7 +69,7 @@ const CreateShop = () => {
     setValue,
     watch,
     formState: { errors },
-  } = useForm({ defaultValues: { businessType: 'retail_store' } });
+  } = useForm({ defaultValues: { businessType: 'retail_store', deliveryRadius: 5, deliveryCharge: 0, deliveryBaseDistance: 2, deliveryChargePerKm: 0 } });
 
   // The shop's own pin (starts at the owner's current location); detecting or
   // pinning it fills the address fields below.
@@ -606,7 +607,7 @@ const CreateShop = () => {
                        animate={{ opacity: 1, height: 'auto' }}
                        className="bg-secondary-50 border border-secondary-100 rounded-2xl p-4 sm:p-6 shadow-inner"
                      >
-                       <div className="grid md:grid-cols-3 gap-3 sm:gap-6">
+                       <div className="grid md:grid-cols-2 gap-3 sm:gap-6">
                          <div>
                            <label className="block text-xs font-extrabold text-secondary-500 uppercase tracking-widest mb-2">
                              Delivery Area Radius (km) <span className="text-red-500">*</span>
@@ -627,21 +628,6 @@ const CreateShop = () => {
                          </div>
                          <div>
                            <label className="block text-xs font-extrabold text-secondary-500 uppercase tracking-widest mb-2">
-                             Delivery Charge (₹)
-                           </label>
-                           <input
-                             type="number"
-                             {...register('deliveryCharge', {
-                               min: { value: 0, message: 'Charge cannot be negative' },
-                             })}
-                             defaultValue={0}
-                             className={`input-field bg-white font-bold ${errors.deliveryCharge ? 'border-red-500 ring-1 ring-red-500' : ''}`}
-                             placeholder="e.g. 30"
-                           />
-                           {errors.deliveryCharge && <p className="mt-1.5 text-xs font-bold text-red-600">{errors.deliveryCharge.message}</p>}
-                         </div>
-                         <div>
-                           <label className="block text-xs font-extrabold text-secondary-500 uppercase tracking-widest mb-2">
                              Minimum Order Amount (₹)
                            </label>
                            <input
@@ -656,6 +642,7 @@ const CreateShop = () => {
                            {errors.minOrderAmount && <p className="mt-1.5 text-xs font-bold text-red-600">{errors.minOrderAmount.message}</p>}
                          </div>
                        </div>
+                       <DeliveryPricingFields register={register} errors={errors} watch={watch} />
                      </motion.div>
                    )}
                  </div>

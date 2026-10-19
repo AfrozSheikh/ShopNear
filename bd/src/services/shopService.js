@@ -46,9 +46,20 @@ const OWNER_EDITABLE_SHOP_FIELDS = [
   'isDeliveryAvailable',
   'deliveryRadius',
   'deliveryCharge',
+  'deliveryBaseDistance',
+  'deliveryChargePerKm',
+  'maxDeliveryCharge',
+  'freeDeliveryAbove',
   'minOrderAmount',
   'isHomeServiceAvailable',
 ];
+
+// A cleared "base covers first (km)" input means 0 km, not "use the default":
+// store 0 so a stored null is never read as the 2 km default.
+const normalizeDeliveryPricing = (data) => {
+  if (data.deliveryBaseDistance === '' || data.deliveryBaseDistance === null) data.deliveryBaseDistance = 0;
+  return data;
+};
 
 const pickFields = (source = {}, allowed) => {
   const out = {};
@@ -61,7 +72,7 @@ const pickFields = (source = {}, allowed) => {
 class ShopService {
   // Create a new shop
   async createShop(ownerId, rawShopData) {
-    const shopData = pickFields(rawShopData, OWNER_EDITABLE_SHOP_FIELDS);
+    const shopData = normalizeDeliveryPricing(pickFields(rawShopData, OWNER_EDITABLE_SHOP_FIELDS));
     const useTransaction = process.env.ENABLE_TRANSACTIONS === 'true';
     const session = useTransaction ? await mongoose.startSession() : null;
     if (session) session.startTransaction();
@@ -193,9 +204,9 @@ class ShopService {
       // Owners may only change whitelisted fields. Admins may additionally set
       // verification status. This blocks a shop owner from self-approving,
       // reassigning ownership, or forging ratings via the request body.
-      const updateData = isAdmin
+      const updateData = normalizeDeliveryPricing(isAdmin
         ? rawUpdateData
-        : pickFields(rawUpdateData, OWNER_EDITABLE_SHOP_FIELDS);
+        : pickFields(rawUpdateData, OWNER_EDITABLE_SHOP_FIELDS));
 
       const before = shop.toObject();
 

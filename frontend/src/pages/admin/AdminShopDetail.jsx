@@ -33,6 +33,7 @@ import {
   ServiceOrdersTableSkeleton,
 } from '../../components/admin/ServiceOrders';
 import { Skeleton, SkeletonScreen, CardGridSkeleton } from '../../components/ui/Skeleton';
+import { describeDeliveryPricing } from '../../utils/deliveryCharge';
 
 // .skeleton paints a light shimmer; on dark panels use a translucent block instead.
 const ON_DARK = { background: 'rgba(255, 255, 255, 0.12)', animation: 'none' };
@@ -483,7 +484,7 @@ function ShopInfoTab({ shop, stats }) {
           {shop.isDeliveryAvailable && (
             <>
               <InfoRow label="Delivery Radius" value={`${shop.deliveryRadius} km`} />
-              <InfoRow label="Delivery Charge" value={`₹${shop.deliveryCharge}`} />
+              <InfoRow label="Delivery Charge" value={describeDeliveryPricing(shop)} />
               <InfoRow label="Min Order Amount" value={`₹${shop.minOrderAmount || 0}`} />
             </>
           )}

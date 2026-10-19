@@ -27,6 +27,7 @@ import { authApi } from '../../api/auth';
 import { paymentsApi } from '../../api/payments';
 import { creditAccountsApi } from '../../api/creditAccounts';
 import { formatCurrency, calculateDistance, parseError } from '../../utils/helpers';
+import { computeDeliveryCharge, describeDeliveryPricing, isDistanceBased } from '../../utils/deliveryCharge';
 import {
   CREDIT_ACCOUNT_STATUS,
   FULFILLMENT_TYPE,
@@ -77,13 +78,31 @@ const Checkout = () => {
   const [contactNumber, setContactNumber] = useState(user?.phone || '');
   const [paymentMethod, setPaymentMethod] = useState(PAYMENT_METHODS.RAZORPAY);
   const [fulfillmentType, setFulfillmentType] = useState(FULFILLMENT_TYPE.DELIVERY);
-  const [deliveryCharge, setDeliveryCharge] = useState(0);
   const [deliveryAvailable, setDeliveryAvailable] = useState(true);
   const [deliveryDistance, setDeliveryDistance] = useState(null);
   // A pin the customer placed for this address; cleared when the address changes.
   const [pickedPin, setPickedPin] = useState(null);
   const [pinPickerOpen, setPinPickerOpen] = useState(false);
-  const payableTotal = cart.total + (fulfillmentType === FULFILLMENT_TYPE.PICKUP ? 0 : deliveryCharge);
+  // Preview of the distance-based delivery charge; the server prices it again
+  // from the same settings when the order is placed.
+  const deliveryQuote = useMemo(
+    () => (shop?.isDeliveryAvailable ? computeDeliveryCharge(shop, { distanceKm: deliveryDistance, subtotal: cart.total }) : null),
+    [shop, deliveryDistance, cart.total]
+  );
+  const quotedDeliveryCharge = deliveryQuote?.charge || 0;
+  const deliveryCharge = fulfillmentType === FULFILLMENT_TYPE.DELIVERY && deliveryAvailable ? quotedDeliveryCharge : 0;
+  // Per-km pricing with no pin yet: the server locates the address, so the
+  // final charge may be above the base shown here. A shop without a map
+  // location is always charged its base, so that is exact.
+  const shopHasLocation = Boolean(shop?.location?.coordinates?.[0] && shop?.location?.coordinates?.[1]);
+  const deliveryChargeIsEstimate = deliveryDistance == null && shopHasLocation && isDistanceBased(shop) && !deliveryQuote?.freeDelivery;
+  const payableTotal = cart.total + deliveryCharge;
+  const deliveryChargeLabel = quotedDeliveryCharge > 0
+    ? `${deliveryChargeIsEstimate ? 'from ' : ''}${formatCurrency(quotedDeliveryCharge)}`
+    : 'Free';
+  const freeDeliveryGap = deliveryQuote && deliveryQuote.freeAbove > 0 && !deliveryQuote.freeDelivery && deliveryQuote.chargeBeforeWaiver > 0
+    ? deliveryQuote.freeAbove - cart.total
+    : 0;
   const canUsePayLater =
     creditAccount?.status === CREDIT_ACCOUNT_STATUS.APPROVED &&
     (creditAccount?.availableCredit || 0) >= payableTotal;
@@ -134,7 +153,6 @@ const Checkout = () => {
     }
     if (fulfillmentType === FULFILLMENT_TYPE.PICKUP) {
       setDeliveryAvailable(true);
-      setDeliveryCharge(0);
     }
   }, [shop, deliveryPin?.lat, deliveryPin?.lng, fulfillmentType]);
 
@@ -255,12 +273,10 @@ const Checkout = () => {
       const withinRadius = distance <= shop.deliveryRadius;
       setDeliveryDistance(distance);
       setDeliveryAvailable(withinRadius);
-      setDeliveryCharge(withinRadius ? (shop.deliveryCharge || 0) : 0);
     } else {
       // No pin yet — the server locates the address when the order is placed.
       setDeliveryDistance(null);
       setDeliveryAvailable(true);
-      setDeliveryCharge(shop.deliveryCharge || 0);
     }
   };
 
@@ -442,7 +458,6 @@ const Checkout = () => {
         paymentMethod,
         fulfillmentType,
         orderType: cart.orderType || ORDER_TYPE.SINGLE,
-        deliveryCharge: fulfillmentType === FULFILLMENT_TYPE.PICKUP ? 0 : deliveryCharge,
         deliveryDetails: fulfillmentType === FULFILLMENT_TYPE.DELIVERY ? {
           address: {
             ...deliveryAddress,
@@ -591,10 +606,10 @@ const Checkout = () => {
                       {!shop.isDeliveryAvailable && (
                         <span className="text-[11px] text-secondary-400 mt-0.5">Not available</span>
                       )}
-                      {shop.isDeliveryAvailable && shop.deliveryCharge > 0 && (
-                        <span className="text-[11px] text-secondary-500 mt-0.5">+{formatCurrency(shop.deliveryCharge)}</span>
+                      {shop.isDeliveryAvailable && quotedDeliveryCharge > 0 && (
+                        <span className="text-[11px] text-secondary-500 mt-0.5">+{deliveryChargeLabel}</span>
                       )}
-                      {shop.isDeliveryAvailable && shop.deliveryCharge === 0 && (
+                      {shop.isDeliveryAvailable && quotedDeliveryCharge === 0 && (
                         <span className="text-[11px] text-emerald-600 font-medium mt-0.5">Free delivery</span>
                       )}
                     </label>
@@ -837,7 +852,7 @@ const Checkout = () => {
                     {shop?.isDeliveryAvailable && (
                       <p className={`mt-1 text-xs font-medium ${deliveryAvailable ? 'text-secondary-500' : 'text-red-600'}`}>
                         {deliveryAvailable
-                          ? `${shop.name} delivers within ${shop.deliveryRadius} km`
+                          ? `${shop.name} delivers within ${shop.deliveryRadius} km · Delivery: ${describeDeliveryPricing(shop)}`
                           : `Delivery Not Available for Your Location. ${shop.name} delivers within ${shop.deliveryRadius} km. Choose pickup or a different address.`}
                       </p>
                     )}
@@ -1112,9 +1127,20 @@ const Checkout = () => {
                   <span>{formatCurrency(cart.total)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-secondary-600">Delivery Charge</span>
-                  <span>{fulfillmentType === FULFILLMENT_TYPE.PICKUP ? <span className="text-emerald-600 font-medium">Pickup (Free)</span> : deliveryCharge > 0 ? formatCurrency(deliveryCharge) : 'Free'}</span>
+                  <span className="text-secondary-600">
+                    Delivery Charge
+                    {fulfillmentType === FULFILLMENT_TYPE.DELIVERY && deliveryDistance != null && (
+                      <span className="text-xs text-secondary-400"> ({deliveryDistance.toFixed(1)} km)</span>
+                    )}
+                  </span>
+                  <span>{fulfillmentType === FULFILLMENT_TYPE.PICKUP ? <span className="text-emerald-600 font-medium">Pickup (Free)</span> : deliveryChargeLabel}</span>
                 </div>
+                {fulfillmentType === FULFILLMENT_TYPE.DELIVERY && freeDeliveryGap > 0 && (
+                  <p className="text-xs text-emerald-700">Add {formatCurrency(freeDeliveryGap)} more for free delivery</p>
+                )}
+                {fulfillmentType === FULFILLMENT_TYPE.DELIVERY && deliveryChargeIsEstimate && (
+                  <p className="text-xs text-secondary-500">Set a delivery pin to see the exact charge. It depends on distance.</p>
+                )}
                 <div className="flex justify-between font-bold text-lg pt-2">
                   <span>Total</span>
                   <span className="text-primary-600">
@@ -1227,7 +1253,7 @@ const Checkout = () => {
                 </div>
                 <div className="flex justify-between text-secondary-600">
                   <span>Fulfillment</span>
-                  <span>{fulfillmentType === FULFILLMENT_TYPE.PICKUP ? 'Store Pickup (Free)' : deliveryCharge > 0 ? formatCurrency(deliveryCharge) : 'Free'}</span>
+                  <span>{fulfillmentType === FULFILLMENT_TYPE.PICKUP ? 'Store Pickup (Free)' : deliveryChargeLabel}</span>
                 </div>
                 <div className="flex justify-between font-extrabold text-sm sm:text-base pt-2 border-t text-secondary-900">
                   <span>Total Payable</span>

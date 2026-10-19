@@ -20,6 +20,7 @@
  *   sensitive    health/medicine/baby categories: always reviewed by a person
  */
 import mongoose from 'mongoose';
+import { describeDeliveryPricing, isDistanceBased } from '../../utils/deliveryCharge.js';
 import Product from '../../models/Product.js';
 import Shop from '../../models/Shop.js';
 import Service from '../../models/Service.js';
@@ -158,7 +159,7 @@ const productSheet = async (id) => {
 const shopSheet = async (id) => {
   if (!mongoose.isValidObjectId(id)) throw new AppError('Shop not found', 404);
   const shop = await Shop.findOne({ _id: id, status: SHOP_STATUS.APPROVED, isActive: true })
-    .select('name description businessCategory businessType address.city address.state isDeliveryAvailable deliveryRadius deliveryCharge minOrderAmount isHomeServiceAvailable businessHours images updatedAt')
+    .select('name description businessCategory businessType address.city address.state isDeliveryAvailable deliveryRadius deliveryCharge deliveryBaseDistance deliveryChargePerKm maxDeliveryCharge freeDeliveryAbove minOrderAmount isHomeServiceAvailable businessHours images updatedAt')
     .lean();
   if (!shop) throw new AppError('Shop not found', 404);
   const { match } = await programmaticSeoService.publicProductMatch();
@@ -179,7 +180,7 @@ const shopSheet = async (id) => {
     productCategories: categoryRows.filter((c) => c._id).map((c) => `${c._id} (${c.n} products)`),
     services: services.map((s) => s.name),
     homeDelivery: shop.isDeliveryAvailable
-      ? compact({ offered: 'yes', radius: shop.deliveryRadius ? `${shop.deliveryRadius} km` : undefined, charge: Number(shop.deliveryCharge) === 0 ? '₹0 (free delivery)' : shop.deliveryCharge ? inr(shop.deliveryCharge) : undefined, minimumOrder: shop.minOrderAmount ? inr(shop.minOrderAmount) : undefined })
+      ? compact({ offered: 'yes', radius: shop.deliveryRadius ? `${shop.deliveryRadius} km` : undefined, charge: isDistanceBased(shop) ? describeDeliveryPricing(shop) : Number(shop.deliveryCharge) === 0 ? '₹0 (free delivery)' : shop.deliveryCharge ? inr(shop.deliveryCharge) : undefined, minimumOrder: shop.minOrderAmount ? inr(shop.minOrderAmount) : undefined })
       : 'not offered',
     serviceAtHome: shop.isHomeServiceAvailable ? 'offered' : undefined,
     openingHours: hoursOf(shop.businessHours),

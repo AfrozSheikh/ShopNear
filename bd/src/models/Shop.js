@@ -208,8 +208,33 @@ const shopSchema = new mongoose.Schema(
       max: 25,
       default: 5,
     },
+    // Distance-based delivery pricing (see utils/deliveryCharge.js). deliveryCharge
+    // is the base charge covering the first deliveryBaseDistance km; each started
+    // km beyond that adds deliveryChargePerKm. With a zero per-km rate the base
+    // charge is a flat fee, which is how shops created before this behave.
     deliveryCharge: {
       type: Number,
+      min: 0,
+      default: 0,
+    },
+    deliveryBaseDistance: {
+      type: Number, // km included in the base charge
+      min: 0,
+      max: 25,
+      default: 2,
+    },
+    deliveryChargePerKm: {
+      type: Number,
+      min: 0,
+      default: 0,
+    },
+    maxDeliveryCharge: {
+      type: Number, // 0 = no cap
+      min: 0,
+      default: 0,
+    },
+    freeDeliveryAbove: {
+      type: Number, // order subtotal that waives delivery; 0 = never
       min: 0,
       default: 0,
     },

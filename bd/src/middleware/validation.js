@@ -165,6 +165,22 @@ export const shopDeliveryValidation = [
     .optional({ checkFalsy: true })
     .isFloat({ min: 0 })
     .withMessage('Delivery charge cannot be negative'),
+  body('deliveryBaseDistance')
+    .optional({ checkFalsy: true })
+    .isFloat({ min: 0, max: 25 })
+    .withMessage('Distance covered by the base charge must be between 0 and 25 km'),
+  body('deliveryChargePerKm')
+    .optional({ checkFalsy: true })
+    .isFloat({ min: 0 })
+    .withMessage('Charge per km cannot be negative'),
+  body('maxDeliveryCharge')
+    .optional({ checkFalsy: true })
+    .isFloat({ min: 0 })
+    .withMessage('Maximum delivery charge cannot be negative'),
+  body('freeDeliveryAbove')
+    .optional({ checkFalsy: true })
+    .isFloat({ min: 0 })
+    .withMessage('Free delivery threshold cannot be negative'),
   body('minOrderAmount')
     .optional({ checkFalsy: true })
     .isFloat({ min: 0 })

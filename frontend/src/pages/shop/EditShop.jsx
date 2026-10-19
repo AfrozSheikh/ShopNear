@@ -29,6 +29,8 @@ import 'react-phone-input-2/lib/style.css';
 import toast from 'react-hot-toast';
 import { Skeleton, SkeletonScreen, FormSkeleton } from '../../components/ui/Skeleton';
 import { Spinner } from '../../components/ui/Loader';
+import DeliveryPricingFields from '../../components/shop/DeliveryPricingFields';
+import { DEFAULT_BASE_DISTANCE_KM } from '../../utils/deliveryCharge';
 
 const EditShopSkeleton = () => (
   <SkeletonScreen label="Loading shop">
@@ -144,6 +146,10 @@ const EditShop = () => {
         isDeliveryAvailable: shopData.isDeliveryAvailable || false,
         deliveryRadius: shopData.deliveryRadius || 5,
         deliveryCharge: shopData.deliveryCharge || 0,
+        deliveryBaseDistance: shopData.deliveryBaseDistance ?? DEFAULT_BASE_DISTANCE_KM,
+        deliveryChargePerKm: shopData.deliveryChargePerKm || 0,
+        maxDeliveryCharge: shopData.maxDeliveryCharge || '',
+        freeDeliveryAbove: shopData.freeDeliveryAbove || '',
         minOrderAmount: shopData.minOrderAmount || 0,
       });
 
@@ -667,7 +673,7 @@ const EditShop = () => {
 
                 {watch('isDeliveryAvailable') && (
                   <div className="bg-secondary-50 border border-secondary-100 rounded-2xl p-4 sm:p-6 shadow-inner">
-                    <div className="grid md:grid-cols-3 gap-3 sm:gap-6">
+                    <div className="grid md:grid-cols-2 gap-3 sm:gap-6">
                       <div>
                         <label className="block text-xs font-extrabold text-secondary-500 uppercase tracking-widest mb-2">
                           Delivery Area Radius (km) <span className="text-red-500">*</span>
@@ -687,20 +693,6 @@ const EditShop = () => {
                       </div>
                       <div>
                         <label className="block text-xs font-extrabold text-secondary-500 uppercase tracking-widest mb-2">
-                          Delivery Charge (₹)
-                        </label>
-                        <input
-                          type="number"
-                          {...register('deliveryCharge', {
-                            min: { value: 0, message: 'Charge cannot be negative' },
-                          })}
-                          className={`input-field bg-white font-bold ${errors.deliveryCharge ? 'border-red-500 ring-1 ring-red-500' : ''}`}
-                          placeholder="e.g. 30"
-                        />
-                        {errors.deliveryCharge && <p className="mt-1.5 text-xs font-bold text-red-600">{errors.deliveryCharge.message}</p>}
-                      </div>
-                      <div>
-                        <label className="block text-xs font-extrabold text-secondary-500 uppercase tracking-widest mb-2">
                           Minimum Order Amount (₹)
                         </label>
                         <input
@@ -714,6 +706,7 @@ const EditShop = () => {
                         {errors.minOrderAmount && <p className="mt-1.5 text-xs font-bold text-red-600">{errors.minOrderAmount.message}</p>}
                       </div>
                     </div>
+                    <DeliveryPricingFields register={register} errors={errors} watch={watch} />
                   </div>
                 )}
               </div>}

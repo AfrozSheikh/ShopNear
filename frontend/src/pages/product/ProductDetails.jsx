@@ -30,6 +30,7 @@ import { useCityPage } from '../../hooks/useCityPage';
 import CompareButton from '../../components/compare/CompareButton';
 import AiContentSection, { useAiContent } from '../../components/ai/AiContentSection';
 import { comparisonPath } from '../../config/comparison';
+import { customerDeliveryLabel } from '../../utils/deliveryCharge';
 import { getProductImage } from '../../utils/imageUrl';
 import { shopsApi } from '../../api/shops';
 import { useCustomerAction } from '../../hooks/useCustomerAction';
@@ -876,6 +877,7 @@ const ProductDetails = () => {
                   <span className="flex items-center gap-1 text-emerald-600 font-medium">
                     <TruckIcon className="h-3.5 w-3.5" /> Delivery within {shop.deliveryRadius} km
                   </span>
+                  <span>{customerDeliveryLabel(shop, distance)}</span>
                   {shop.minOrderAmount > 0 && (
                     <span>Min. {formatCurrency(shop.minOrderAmount)}</span>
                   )}

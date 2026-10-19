@@ -33,6 +33,7 @@ import {
   DELIVERY_OTP_STATUSES,
 } from '../config/constants.js';
 import { requiresDeliveryOtp } from '../utils/deliveryOtp.js';
+import { computeDeliveryCharge, roundDistanceKm } from '../utils/deliveryCharge.js';
 
 const MAX_ORDER_LINES = 50;
 const ORDER_ITEM_DESCRIPTION_LENGTH = 300;
@@ -40,12 +41,13 @@ const MAX_LINE_QUANTITY = 999;
 
 // Delivery orders must land inside the shop's delivery radius. The point is the
 // customer's pin when they sent one, otherwise the address is geocoded. Returns
-// the point that was checked so the order records where it is going.
+// the point that was checked, so the order records where it is going, and its
+// distance from the shop, which the delivery charge is priced on.
 const assertWithinDeliveryArea = async (shop, address, pin) => {
   const [shopLng, shopLat] = shop.location?.coordinates || [];
   if (!Number.isFinite(shopLat) || !Number.isFinite(shopLng) || (shopLat === 0 && shopLng === 0)) {
     logger.warn(`[OrderService] Shop ${shop._id} has no coordinates; skipping delivery radius check`);
-    return pin;
+    return { point: pin, distanceKm: null };
   }
 
   let point = pin;
@@ -68,14 +70,16 @@ const assertWithinDeliveryArea = async (shop, address, pin) => {
   }
 
   const radiusKm = Number(shop.deliveryRadius) || 0;
-  const distanceKm = calculateDistance(point.lat, point.lng, shopLat, shopLng);
+  // Rounded to 0.1 km like the checkout preview, so a pin the checkout shows as
+  // inside the radius is not refused here by a few metres.
+  const distanceKm = roundDistanceKm(calculateDistance(point.lat, point.lng, shopLat, shopLng));
   if (distanceKm > radiusKm) {
     throw new AppError(
       `Delivery not available for your location. The shop delivers within ${radiusKm} km and your address is ${distanceKm.toFixed(1)} km away. Choose store pickup or a different address.`,
       400
     );
   }
-  return point;
+  return { point, distanceKm };
 };
 
 // Statuses in which the shop can still quote or revise when the order arrives.
@@ -259,6 +263,7 @@ class OrderService {
       // this must not depend on the client sending it.
       const isPickupOrder = fulfillmentType === FULFILLMENT_TYPE.PICKUP;
       let resolvedDeliveryDetails = { contactNumber: deliveryDetails?.contactNumber };
+      let deliveryDistanceKm = null;
 
       if (!isPickupOrder) {
         if (!shop.isDeliveryAvailable) {
@@ -299,7 +304,7 @@ class OrderService {
           throw new AppError('Please provide a complete delivery address (street, city and pincode)', 400);
         }
 
-        location = await assertWithinDeliveryArea(shop, address, location);
+        ({ point: location, distanceKm: deliveryDistanceKm } = await assertWithinDeliveryArea(shop, address, location));
 
         resolvedDeliveryDetails = {
           ...resolvedDeliveryDetails,
@@ -465,9 +470,11 @@ class OrderService {
         );
       }
 
-      // Delivery charge is authoritative from the shop, never trusted from the
-      // client, so a caller cannot tamper with the amount they owe.
-      const effectiveDeliveryCharge = isPickup ? 0 : toMoney(shop.deliveryCharge);
+      // Delivery charge is priced from the shop's settings and the distance
+      // measured above, never trusted from the client, so a caller cannot
+      // tamper with the amount they owe.
+      const deliveryQuote = isPickup ? null : computeDeliveryCharge(shop, { distanceKm: deliveryDistanceKm, subtotal });
+      const effectiveDeliveryCharge = deliveryQuote ? deliveryQuote.charge : 0;
       const totalAmount = toMoney(subtotal + taxTotal + effectiveDeliveryCharge);
       let creditAccount = null;
 
@@ -496,6 +503,7 @@ class OrderService {
           subtotal,
           taxTotal,
           deliveryCharge: effectiveDeliveryCharge,
+          deliveryDistanceKm: deliveryQuote?.distanceKm ?? undefined,
           totalAmount,
           paymentMethod,
           paymentStatus: PAYMENT_STATUS.PENDING,

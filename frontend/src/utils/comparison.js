@@ -7,6 +7,7 @@
  * per item, in item order. `text: null` means the item has no value.
  */
 import { formatCurrency } from './helpers';
+import { describeDeliveryPricing } from './deliveryCharge';
 import { BUSINESS_CATEGORIES } from './constants';
 import { getProductSpecifications } from './catalogInventory';
 import { getProductOptions, getVariantCombinations, lowestCombinationPrice } from './productOptions';
@@ -156,7 +157,7 @@ export const shopRows = (shops) =>
     { key: 'type', label: 'Business type', get: (s) => label(BUSINESS_TYPES, s.businessType) },
     { key: 'city', label: 'City', get: (s) => [s.address?.city, s.address?.state].filter(Boolean).join(', ') || null },
     { key: 'delivery', label: 'Delivery', group: 'Ordering', get: (s) => (s.isDeliveryAvailable ? `Within ${s.deliveryRadius} km` : 'Pickup only') },
-    { key: 'deliveryCharge', label: 'Delivery charge', group: 'Ordering', get: (s) => (s.isDeliveryAvailable ? (Number(s.deliveryCharge) > 0 ? formatCurrency(Number(s.deliveryCharge)) : 'Free') : null) },
+    { key: 'deliveryCharge', label: 'Delivery charge', group: 'Ordering', get: (s) => (s.isDeliveryAvailable ? describeDeliveryPricing(s) : null) },
     { key: 'minOrder', label: 'Minimum order', group: 'Ordering', get: (s) => (Number(s.minOrderAmount) > 0 ? formatCurrency(Number(s.minOrderAmount)) : null) },
     { key: 'days', label: 'Open days', group: 'Ordering', get: (s) => openDays(s.businessHours) },
     { key: 'products', label: 'Products listed', group: 'On Buyntra', get: (s) => plural(s.productCount || 0, 'product') },

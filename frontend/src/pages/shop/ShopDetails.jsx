@@ -47,6 +47,7 @@ import { useCustomerAction } from '../../hooks/useCustomerAction';
 import { useCart } from '../../context/CartContext';
 import { useLocation } from '../../context/LocationContext';
 import { formatCurrency, calculateDistance } from '../../utils/helpers';
+import { customerDeliveryLabel } from '../../utils/deliveryCharge';
 import { BUSINESS_CATEGORIES } from '../../utils/constants';
 import ListOrderModal from '../../components/shop/ListOrderModal';
 import SmartImage from '../../components/ui/SmartImage';
@@ -814,7 +815,7 @@ const ShopDetails = () => {
                         <h3 className="font-semibold text-emerald-800">Delivery Available</h3>
                       </div>
                       <p className="text-sm text-emerald-700">
-                        Within {shop.deliveryRadius} km
+                        Within {shop.deliveryRadius} km • {customerDeliveryLabel(shop, distance)}
                         {shop.minOrderAmount > 0 && ` • Min order: ${formatCurrency(shop.minOrderAmount)}`}
                       </p>
                     </div>

@@ -39,6 +39,7 @@ import { shopsApi } from '../../api/shops';
 import { shopInventoryV2Api } from '../../api/shopInventoryV2';
 import { SHOP_STATUS, BUSINESS_CATEGORIES } from '../../utils/constants';
 import { formatDate, formatCurrency } from '../../utils/helpers';
+import { describeDeliveryPricing } from '../../utils/deliveryCharge';
 import { mapInventoryItemToSnapshotProduct } from '../../utils/catalogInventory';
 import { useShopPendingSummary } from '../../hooks/useShopPendingSummary';
 import SmartImage from '../../components/ui/SmartImage';
@@ -638,8 +639,16 @@ const MyShopDetails = () => {
                     <div className="bg-emerald-50 rounded-xl p-3 border border-emerald-100 text-center">
                       <p className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider mb-0.5">Min Order</p>
                       <p className="text-sm font-bold text-emerald-800">{formatCurrency(shop.minOrderAmount)}</p>
-                    </div>
+                      <div className="col-span-2 bg-emerald-50 rounded-xl p-3 border border-emerald-100 text-center">
+                    <p className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider mb-0.5">Delivery Charge</p>
+                    <p className="text-sm font-bold text-emerald-800">{describeDeliveryPricing(shop)}</p>
+                  </div>
+                </div>
                   )}
+                  <div className="col-span-2 bg-emerald-50 rounded-xl p-3 border border-emerald-100 text-center">
+                    <p className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider mb-0.5">Delivery Charge</p>
+                    <p className="text-sm font-bold text-emerald-800">{describeDeliveryPricing(shop)}</p>
+                  </div>
                 </div>
               </motion.div>
             )}

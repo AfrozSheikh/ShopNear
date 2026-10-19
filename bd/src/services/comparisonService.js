@@ -105,7 +105,7 @@ class ComparisonService {
 
   async shops(ids) {
     const docs = await Shop.find({ _id: { $in: toObjectIds(ids) }, status: SHOP_STATUS.APPROVED, isActive: true })
-      .select('name businessCategory businessType address.city address.state isDeliveryAvailable deliveryRadius deliveryCharge minOrderAmount businessHours images')
+      .select('name businessCategory businessType address.city address.state isDeliveryAvailable deliveryRadius deliveryCharge deliveryBaseDistance deliveryChargePerKm maxDeliveryCharge freeDeliveryAbove minOrderAmount businessHours images')
       .lean();
     const shopIds = docs.map((d) => d._id);
 

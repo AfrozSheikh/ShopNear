@@ -155,6 +155,11 @@ const orderSchema = new mongoose.Schema(
       default: 0,
       min: 0,
     },
+    // Straight-line distance the delivery charge was priced on, when known.
+    deliveryDistanceKm: {
+      type: Number,
+      min: 0,
+    },
     discountAmount: {
       type: Number,
       default: 0,

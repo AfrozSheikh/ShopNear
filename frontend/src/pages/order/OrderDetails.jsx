@@ -718,7 +718,10 @@ const OrderDetails = () => {
                   <span className="font-semibold text-secondary-900">{formatCurrency(order.taxTotal)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-secondary-600">Delivery Charge</span>
+                  <span className="text-secondary-600">
+                    Delivery Charge
+                    {order.deliveryDistanceKm != null && <span className="text-xs text-secondary-400"> ({order.deliveryDistanceKm} km)</span>}
+                  </span>
                   <span className="font-semibold text-secondary-900">
                     {order.deliveryCharge > 0 ? formatCurrency(order.deliveryCharge) : 'Free'}
                   </span>
