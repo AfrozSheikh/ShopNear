@@ -168,7 +168,8 @@ export const shopDeliveryValidation = [
   body('minOrderAmount')
     .optional({ checkFalsy: true })
     .isFloat({ min: 0 })
-    .withMessage('Minimum order amount cannot be negative'),
+    .withMessage('Minimum order amount cannot be negative')
+    .toFloat(),
 ];
 
 // Service validations
@@ -341,6 +342,10 @@ export const searchValidation = [
 
 // Order validations
 export const createOrderValidation = [
+  body('fulfillmentType')
+    .optional()
+    .isIn(['delivery', 'pickup'])
+    .withMessage('Fulfillment type must be either delivery or pickup'),
   body('shopId')
     .isMongoId()
     .withMessage('Invalid shop ID'),

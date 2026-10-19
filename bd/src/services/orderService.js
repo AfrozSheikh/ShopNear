@@ -250,6 +250,17 @@ class OrderService {
       if (!shop) {
         throw new AppError('Shop not found or inactive', 404);
       }
+      // 1. Enforce shop operating hours: reject order if shop is currently closed
+      if (typeof shop.isOpen === 'function' && !shop.isOpen()) {
+        const todayHours = typeof shop.getTodayHours === 'function' ? shop.getTodayHours() : null;
+        const timingInfo = todayHours && !todayHours.closed && todayHours.open && todayHours.close
+          ? ` Operating hours today are ${todayHours.open} to ${todayHours.close}.`
+          : ' The shop is closed today.';
+        throw new AppError(
+          `This shop is currently closed.${timingInfo} Orders cannot be placed outside operating hours.`,
+          400
+        );
+      }
 
       // Where a delivery order goes. The shop needs a complete address to deliver
       // to, so fall back to the customer's saved default address and refuse the
@@ -453,15 +464,18 @@ class OrderService {
       subtotal = toMoney(subtotal);
       const taxTotal = toMoney(orderItems.reduce((sum, item) => sum + item.taxAmount, 0));
 
-      // Enforce the shop's minimum order value on delivery orders. Pickups are
-      // exempt because there is no delivery leg.
+      // Enforce the shop's minimum order value on home delivery orders.
+      // Pickups are exempt because there is no delivery leg.
       const isPickup = fulfillmentType === FULFILLMENT_TYPE.PICKUP;
-      if (!isPickup && shop.minOrderAmount > 0 && subtotal < shop.minOrderAmount) {
+      const minOrderAmount = Number(shop.minOrderAmount) || 0;
+
+      if (!isPickup && minOrderAmount > 0 && subtotal < minOrderAmount) {
         throw new AppError(
-          `Minimum order amount for this shop is ${shop.minOrderAmount}`,
+          `Minimum order amount for home delivery is ₹${minOrderAmount}. Your current items total is ₹${subtotal}. Please add more items or choose Store Pickup.`,
           400
         );
       }
+
 
       // Delivery charge is authoritative from the shop, never trusted from the
       // client, so a caller cannot tamper with the amount they owe.

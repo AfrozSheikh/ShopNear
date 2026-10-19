@@ -47,6 +47,26 @@ import { Skeleton } from '../../components/ui/Skeleton';
 const stripEmpty = (parts) =>
   Object.fromEntries(Object.entries(parts).filter(([, value]) => Boolean(value)));
 
+const DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+
+const checkIsShopOpen = (shop) => {
+  if (!shop?.businessHours) return true;
+  const now = new Date();
+  const dayName = DAYS[now.getDay()];
+  const todayHours = shop.businessHours[dayName];
+  if (!todayHours) return true;
+  if (todayHours.closed) return false;
+  if (!todayHours.open || !todayHours.close) return true;
+
+  const currentMinutes = now.getHours() * 60 + now.getMinutes();
+  const [openH, openM] = todayHours.open.split(':').map(Number);
+  const [closeH, closeM] = todayHours.close.split(':').map(Number);
+  const openMinutes = openH * 60 + (openM || 0);
+  const closeMinutes = closeH * 60 + (closeM || 0);
+
+  return currentMinutes >= openMinutes && currentMinutes <= closeMinutes;
+};
+
 const Checkout = () => {
   const navigate = useNavigate();
   const { cart, clearCart } = useCart();
@@ -86,6 +106,10 @@ const Checkout = () => {
   const canUsePayLater =
     creditAccount?.status === CREDIT_ACCOUNT_STATUS.APPROVED &&
     (creditAccount?.availableCredit || 0) >= payableTotal;
+  const shopOpen = useMemo(() => checkIsShopOpen(shop), [shop]);
+  const minOrderAmount = Number(shop?.minOrderAmount) || 0;
+  const isDelivery = fulfillmentType === FULFILLMENT_TYPE.DELIVERY;
+  const isBelowMinOrder = isDelivery && minOrderAmount > 0 && cart.total < minOrderAmount;
 
   const {
     register,
@@ -399,10 +423,24 @@ const Checkout = () => {
   };
 
   const onSubmit = async (data) => {
+    // Check shop operating hours
+    if (!shopOpen) {
+      toast.error('This shop is currently closed. Orders cannot be placed outside operating hours.');
+      return;
+    }
+
+    // Check minimum order amount for home delivery
+    if (isDelivery && isBelowMinOrder) {
+      toast.error(`Minimum order amount for home delivery is ${formatCurrency(minOrderAmount)}. Add more items or choose Store Pickup.`);
+      return;
+    }
+
     if (!contactNumber) {
       toast.error('Please provide contact number');
       return;
     }
+
+
 
     // Address is only required for delivery orders
     if (fulfillmentType === FULFILLMENT_TYPE.DELIVERY) {
@@ -491,7 +529,7 @@ const Checkout = () => {
       <div className="md:hidden sticky top-0 z-30 bg-white border-b border-secondary-100">
         <div className="flex items-center px-3 py-3">
           <button onClick={() => navigate(-1)} className="p-1.5 rounded-full hover:bg-secondary-100">
-            <svg className="h-6 w-6 text-secondary-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            <svg className="h-6 w-6 text-secondary-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" /></svg>
           </button>
           <h1 className="flex-1 text-center text-base font-bold text-secondary-900">Checkout</h1>
           <div className="w-9" />
@@ -565,13 +603,11 @@ const Checkout = () => {
                   </h2>
                   <div className="grid grid-cols-2 gap-3 sm:gap-4">
                     <label
-                      className={`flex flex-col items-center justify-center p-3 sm:p-5 border-2 rounded-2xl cursor-pointer transition-all text-center ${
-                        fulfillmentType === FULFILLMENT_TYPE.DELIVERY
+                      className={`flex flex-col items-center justify-center p-3 sm:p-5 border-2 rounded-2xl cursor-pointer transition-all text-center ${fulfillmentType === FULFILLMENT_TYPE.DELIVERY
                           ? 'border-primary-500 bg-primary-50 ring-2 ring-primary-200'
                           : 'border-secondary-200 hover:border-secondary-300'
-                      } ${
-                        !shop.isDeliveryAvailable ? 'opacity-40 cursor-not-allowed' : ''
-                      }`}
+                        } ${!shop.isDeliveryAvailable ? 'opacity-40 cursor-not-allowed' : ''
+                        }`}
                     >
                       <input
                         type="radio"
@@ -598,11 +634,10 @@ const Checkout = () => {
                     </label>
 
                     <label
-                      className={`flex flex-col items-center justify-center p-3 sm:p-5 border-2 rounded-2xl cursor-pointer transition-all text-center ${
-                        fulfillmentType === FULFILLMENT_TYPE.PICKUP
+                      className={`flex flex-col items-center justify-center p-3 sm:p-5 border-2 rounded-2xl cursor-pointer transition-all text-center ${fulfillmentType === FULFILLMENT_TYPE.PICKUP
                           ? 'border-primary-500 bg-primary-50 ring-2 ring-primary-200'
                           : 'border-secondary-200 hover:border-secondary-300'
-                      }`}
+                        }`}
                     >
                       <input
                         type="radio"
@@ -635,227 +670,224 @@ const Checkout = () => {
               )}
               {/* Delivery Address — only shown for delivery orders */}
               {fulfillmentType === FULFILLMENT_TYPE.DELIVERY && (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="bg-white rounded-lg shadow-sm p-4 sm:p-6"
-              >
-                <h2 className="text-xl font-semibold mb-4 flex items-center">
-                  <MapPinIcon className="h-5 w-5 mr-2 text-primary-600" />
-                  Delivery Address
-                </h2>
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="bg-white rounded-lg shadow-sm p-4 sm:p-6"
+                >
+                  <h2 className="text-xl font-semibold mb-4 flex items-center">
+                    <MapPinIcon className="h-5 w-5 mr-2 text-primary-600" />
+                    Delivery Address
+                  </h2>
 
-                {/* Saved Addresses */}
-                {savedAddresses.length > 0 && (
-                  <div className="mb-6">
-                    <p className="text-sm font-medium text-secondary-600 mb-3">Select a saved address</p>
-                    <div className="space-y-3">
-                      {savedAddresses.map((addr) => (
+                  {/* Saved Addresses */}
+                  {savedAddresses.length > 0 && (
+                    <div className="mb-6">
+                      <p className="text-sm font-medium text-secondary-600 mb-3">Select a saved address</p>
+                      <div className="space-y-3">
+                        {savedAddresses.map((addr) => (
+                          <label
+                            key={addr._id}
+                            className={`flex items-start p-4 border rounded-lg cursor-pointer transition-all ${selectedAddressId === addr._id && !useNewAddress
+                                ? 'border-primary-500 bg-primary-50 ring-1 ring-primary-500'
+                                : 'border-secondary-200 hover:border-secondary-300'
+                              }`}
+                          >
+                            <input
+                              type="radio"
+                              name="savedAddress"
+                              checked={selectedAddressId === addr._id && !useNewAddress}
+                              onChange={() => handleSelectAddress(addr)}
+                              className="mt-1 mr-3 text-primary-600"
+                            />
+                            <div className="flex-1">
+                              <div className="flex items-center space-x-2 mb-1">
+                                <span className="flex items-center text-sm font-semibold text-secondary-800">
+                                  {getLabelIcon(addr.label)}
+                                  <span className="ml-1">{addr.label}</span>
+                                </span>
+                                {addr.isDefault && (
+                                  <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-primary-100 text-primary-700">
+                                    Default
+                                  </span>
+                                )}
+                              </div>
+                              <p className="text-sm text-secondary-700">{addr.street}{addr.area ? `, ${addr.area}` : ''}</p>
+                              <p className="text-sm text-secondary-500">
+                                {addr.city}, {addr.state} - {addr.pincode}
+                              </p>
+                            </div>
+                          </label>
+                        ))}
+
+                        {/* Use New Address option */}
                         <label
-                          key={addr._id}
-                          className={`flex items-start p-4 border rounded-lg cursor-pointer transition-all ${
-                            selectedAddressId === addr._id && !useNewAddress
+                          className={`flex items-center p-4 border rounded-lg cursor-pointer transition-all ${useNewAddress
                               ? 'border-primary-500 bg-primary-50 ring-1 ring-primary-500'
                               : 'border-secondary-200 hover:border-secondary-300'
-                          }`}
+                            }`}
                         >
                           <input
                             type="radio"
                             name="savedAddress"
-                            checked={selectedAddressId === addr._id && !useNewAddress}
-                            onChange={() => handleSelectAddress(addr)}
-                            className="mt-1 mr-3 text-primary-600"
+                            checked={useNewAddress}
+                            onChange={handleUseNewAddress}
+                            className="mr-3 text-primary-600"
                           />
-                          <div className="flex-1">
-                            <div className="flex items-center space-x-2 mb-1">
-                              <span className="flex items-center text-sm font-semibold text-secondary-800">
-                                {getLabelIcon(addr.label)}
-                                <span className="ml-1">{addr.label}</span>
-                              </span>
-                              {addr.isDefault && (
-                                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-primary-100 text-primary-700">
-                                  Default
-                                </span>
-                              )}
-                            </div>
-                            <p className="text-sm text-secondary-700">{addr.street}{addr.area ? `, ${addr.area}` : ''}</p>
-                            <p className="text-sm text-secondary-500">
-                              {addr.city}, {addr.state} - {addr.pincode}
-                            </p>
-                          </div>
+                          <PlusIcon className="h-4 w-4 mr-2 text-secondary-500" />
+                          <span className="text-sm font-medium text-secondary-700">Use a different address</span>
                         </label>
-                      ))}
+                      </div>
+                    </div>
+                  )}
 
-                      {/* Use New Address option */}
-                      <label
-                        className={`flex items-center p-4 border rounded-lg cursor-pointer transition-all ${
-                          useNewAddress
-                            ? 'border-primary-500 bg-primary-50 ring-1 ring-primary-500'
-                            : 'border-secondary-200 hover:border-secondary-300'
-                        }`}
-                      >
+                  {/* Manual Address Form (shown when no saved addresses or "use new" selected) */}
+                  {(useNewAddress || savedAddresses.length === 0) && (
+                    <div className="space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        {savedAddresses.length > 0 && (
+                          <p className="text-sm font-medium text-secondary-600">Enter new address</p>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => setPinPickerOpen(true)}
+                          className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-primary-200 bg-primary-50 px-3 py-2 text-sm font-semibold text-primary-700 hover:bg-primary-100"
+                        >
+                          <MapIcon className="h-4 w-4" />
+                          Detect / pick on map
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                        <div className="sm:col-span-2">
+                          <label className="block text-sm font-medium text-secondary-700 mb-2">
+                            Street Address *
+                          </label>
+                          <input
+                            type="text"
+                            value={deliveryAddress.street}
+                            onChange={(e) => setDeliveryAddress({ ...deliveryAddress, street: e.target.value })}
+                            className="input-field"
+                            placeholder="House No., Building, Street"
+                            required
+                          />
+                        </div>
+
+                        <div className="sm:col-span-2">
+                          <label className="block text-sm font-medium text-secondary-700 mb-2">
+                            Area / Locality
+                          </label>
+                          <input
+                            type="text"
+                            value={deliveryAddress.area}
+                            onChange={(e) => setDeliveryAddress({ ...deliveryAddress, area: e.target.value })}
+                            className="input-field"
+                            placeholder="e.g. CIDCO"
+                            maxLength={200}
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-sm font-medium text-secondary-700 mb-2">
+                            City *
+                          </label>
+                          <input
+                            type="text"
+                            value={deliveryAddress.city}
+                            onChange={(e) => setDeliveryAddress({ ...deliveryAddress, city: e.target.value })}
+                            className="input-field"
+                            placeholder="City"
+                            required
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-sm font-medium text-secondary-700 mb-2">
+                            State *
+                          </label>
+                          <input
+                            type="text"
+                            value={deliveryAddress.state}
+                            onChange={(e) => setDeliveryAddress({ ...deliveryAddress, state: e.target.value })}
+                            className="input-field"
+                            placeholder="State"
+                            required
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-sm font-medium text-secondary-700 mb-2">
+                            Pincode *
+                          </label>
+                          <input
+                            type="text"
+                            value={deliveryAddress.pincode}
+                            onChange={(e) => setDeliveryAddress({ ...deliveryAddress, pincode: e.target.value })}
+                            className="input-field"
+                            placeholder="6-digit pincode"
+                            required
+                            pattern="[0-9]{6}"
+                          />
+                        </div>
+                      </div>
+
+                      {/* Save to profile checkbox */}
+                      <label className="flex items-center space-x-2">
                         <input
-                          type="radio"
-                          name="savedAddress"
-                          checked={useNewAddress}
-                          onChange={handleUseNewAddress}
-                          className="mr-3 text-primary-600"
+                          type="checkbox"
+                          checked={saveNewAddress}
+                          onChange={(e) => setSaveNewAddress(e.target.checked)}
+                          className="h-4 w-4 text-primary-600 focus:ring-primary-500 border-secondary-300 rounded"
                         />
-                        <PlusIcon className="h-4 w-4 mr-2 text-secondary-500" />
-                        <span className="text-sm font-medium text-secondary-700">Use a different address</span>
+                        <span className="text-sm text-secondary-700">Save this address to my profile</span>
                       </label>
                     </div>
-                  </div>
-                )}
+                  )}
 
-                {/* Manual Address Form (shown when no saved addresses or "use new" selected) */}
-                {(useNewAddress || savedAddresses.length === 0) && (
-                  <div className="space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      {savedAddresses.length > 0 && (
-                        <p className="text-sm font-medium text-secondary-600">Enter new address</p>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => setPinPickerOpen(true)}
-                        className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-primary-200 bg-primary-50 px-3 py-2 text-sm font-semibold text-primary-700 hover:bg-primary-100"
-                      >
-                        <MapIcon className="h-4 w-4" />
-                        Detect / pick on map
-                      </button>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-                      <div className="sm:col-span-2">
-                        <label className="block text-sm font-medium text-secondary-700 mb-2">
-                          Street Address *
-                        </label>
-                        <input
-                          type="text"
-                          value={deliveryAddress.street}
-                          onChange={(e) => setDeliveryAddress({ ...deliveryAddress, street: e.target.value })}
-                          className="input-field"
-                          placeholder="House No., Building, Street"
-                          required
-                        />
-                      </div>
-
-                      <div className="sm:col-span-2">
-                        <label className="block text-sm font-medium text-secondary-700 mb-2">
-                          Area / Locality
-                        </label>
-                        <input
-                          type="text"
-                          value={deliveryAddress.area}
-                          onChange={(e) => setDeliveryAddress({ ...deliveryAddress, area: e.target.value })}
-                          className="input-field"
-                          placeholder="e.g. CIDCO"
-                          maxLength={200}
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-sm font-medium text-secondary-700 mb-2">
-                          City *
-                        </label>
-                        <input
-                          type="text"
-                          value={deliveryAddress.city}
-                          onChange={(e) => setDeliveryAddress({ ...deliveryAddress, city: e.target.value })}
-                          className="input-field"
-                          placeholder="City"
-                          required
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-sm font-medium text-secondary-700 mb-2">
-                          State *
-                        </label>
-                        <input
-                          type="text"
-                          value={deliveryAddress.state}
-                          onChange={(e) => setDeliveryAddress({ ...deliveryAddress, state: e.target.value })}
-                          className="input-field"
-                          placeholder="State"
-                          required
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-sm font-medium text-secondary-700 mb-2">
-                          Pincode *
-                        </label>
-                        <input
-                          type="text"
-                          value={deliveryAddress.pincode}
-                          onChange={(e) => setDeliveryAddress({ ...deliveryAddress, pincode: e.target.value })}
-                          className="input-field"
-                          placeholder="6-digit pincode"
-                          required
-                          pattern="[0-9]{6}"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Save to profile checkbox */}
-                    <label className="flex items-center space-x-2">
-                      <input
-                        type="checkbox"
-                        checked={saveNewAddress}
-                        onChange={(e) => setSaveNewAddress(e.target.checked)}
-                        className="h-4 w-4 text-primary-600 focus:ring-primary-500 border-secondary-300 rounded"
-                      />
-                      <span className="text-sm text-secondary-700">Save this address to my profile</span>
-                    </label>
-                  </div>
-                )}
-
-                {/* Delivery pin — what the shop's delivery radius is measured from */}
-                <div className={`mt-4 flex items-start gap-3 rounded-lg border p-3 sm:p-4 ${
-                  deliveryAvailable ? 'border-secondary-200 bg-secondary-50' : 'border-red-200 bg-red-50'
-                }`}>
-                  <MapPinIcon className={`mt-0.5 h-5 w-5 shrink-0 ${deliveryAvailable ? 'text-primary-600' : 'text-red-600'}`} />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-secondary-800">Delivery pin</p>
-                    {deliveryPin ? (
-                      <>
-                        <p className="text-sm text-secondary-600 line-clamp-2">
-                          {deliveryPin.source === 'current' ? 'Your current location' : deliveryPin.address || 'Pinned location'}
-                          {deliveryDistance != null && ` · ${deliveryDistance.toFixed(1)} km from ${shop?.name || 'the shop'}`}
+                  {/* Delivery pin — what the shop's delivery radius is measured from */}
+                  <div className={`mt-4 flex items-start gap-3 rounded-lg border p-3 sm:p-4 ${deliveryAvailable ? 'border-secondary-200 bg-secondary-50' : 'border-red-200 bg-red-50'
+                    }`}>
+                    <MapPinIcon className={`mt-0.5 h-5 w-5 shrink-0 ${deliveryAvailable ? 'text-primary-600' : 'text-red-600'}`} />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold text-secondary-800">Delivery pin</p>
+                      {deliveryPin ? (
+                        <>
+                          <p className="text-sm text-secondary-600 line-clamp-2">
+                            {deliveryPin.source === 'current' ? 'Your current location' : deliveryPin.address || 'Pinned location'}
+                            {deliveryDistance != null && ` · ${deliveryDistance.toFixed(1)} km from ${shop?.name || 'the shop'}`}
+                          </p>
+                          {deliveryPin.source === 'current' && (
+                            <p className="mt-0.5 text-xs text-secondary-500">Delivering somewhere else? Set the pin at that address.</p>
+                          )}
+                        </>
+                      ) : (
+                        <p className="text-sm text-secondary-600">
+                          No pin set. We&apos;ll locate the address above when you place the order.
                         </p>
-                        {deliveryPin.source === 'current' && (
-                          <p className="mt-0.5 text-xs text-secondary-500">Delivering somewhere else? Set the pin at that address.</p>
-                        )}
-                      </>
-                    ) : (
-                      <p className="text-sm text-secondary-600">
-                        No pin set. We&apos;ll locate the address above when you place the order.
-                      </p>
-                    )}
-                    {shop?.isDeliveryAvailable && (
-                      <p className={`mt-1 text-xs font-medium ${deliveryAvailable ? 'text-secondary-500' : 'text-red-600'}`}>
-                        {deliveryAvailable
-                          ? `${shop.name} delivers within ${shop.deliveryRadius} km`
-                          : `Delivery Not Available for Your Location. ${shop.name} delivers within ${shop.deliveryRadius} km. Choose pickup or a different address.`}
-                      </p>
-                    )}
+                      )}
+                      {shop?.isDeliveryAvailable && (
+                        <p className={`mt-1 text-xs font-medium ${deliveryAvailable ? 'text-secondary-500' : 'text-red-600'}`}>
+                          {deliveryAvailable
+                            ? `${shop.name} delivers within ${shop.deliveryRadius} km`
+                            : `Delivery Not Available for Your Location. ${shop.name} delivers within ${shop.deliveryRadius} km. Choose pickup or a different address.`}
+                        </p>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setPinPickerOpen(true)}
+                      className="shrink-0 text-sm font-semibold text-primary-600 hover:text-primary-700"
+                    >
+                      {deliveryPin ? 'Change pin' : 'Set pin'}
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setPinPickerOpen(true)}
-                    className="shrink-0 text-sm font-semibold text-primary-600 hover:text-primary-700"
-                  >
-                    {deliveryPin ? 'Change pin' : 'Set pin'}
-                  </button>
-                </div>
-                <LocationPickerModal
-                  open={pinPickerOpen}
-                  onClose={() => setPinPickerOpen(false)}
-                  onSelect={handlePinPicked}
-                  initialPlace={pickedPin}
-                  title="Set Delivery Pin"
-                />
-              </motion.div>
+                  <LocationPickerModal
+                    open={pinPickerOpen}
+                    onClose={() => setPinPickerOpen(false)}
+                    onSelect={handlePinPicked}
+                    initialPlace={pickedPin}
+                    title="Set Delivery Pin"
+                  />
+                </motion.div>
               )}
 
               {/* Contact Information */}
@@ -958,9 +990,8 @@ const Checkout = () => {
                   </label>
 
                   <label
-                    className={`flex items-center p-4 border rounded-lg transition-colors ${
-                      canUsePayLater ? 'cursor-pointer hover:bg-secondary-50' : 'opacity-60'
-                    }`}
+                    className={`flex items-center p-4 border rounded-lg transition-colors ${canUsePayLater ? 'cursor-pointer hover:bg-secondary-50' : 'opacity-60'
+                      }`}
                   >
                     <input
                       type="radio"
@@ -1121,7 +1152,7 @@ const Checkout = () => {
                 </div>
               </div>
 
-              {/* Place Order Button — desktop only */}
+              {/* Place Order Button — desktop only
               <button
                 onClick={handleSubmit(onSubmit)}
                 disabled={loading || (fulfillmentType === FULFILLMENT_TYPE.DELIVERY && !deliveryAvailable)}
@@ -1135,10 +1166,48 @@ const Checkout = () => {
                 ) : (
                   `Place Order • ${formatCurrency(payableTotal)}`
                 )}
+              </button> */}
+
+              {/* Place Order Button — desktop only */}
+              <button
+                onClick={handleSubmit(onSubmit)}
+                disabled={
+                  loading ||
+                  !shopOpen ||
+                  (isDelivery && (!deliveryAvailable || isBelowMinOrder))
+                }
+                className="hidden md:block w-full btn-primary py-3 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {loading ? (
+                  <div className="flex items-center justify-center gap-2">
+                    <Spinner size="sm" />
+                    Processing...
+                  </div>
+                ) : !shopOpen ? (
+                  'Shop is Currently Closed'
+                ) : isDelivery && isBelowMinOrder ? (
+                  `Min. Order ${formatCurrency(minOrderAmount)} Required`
+                ) : (
+                  `Place Order • ${formatCurrency(payableTotal)}`
+                )}
               </button>
 
-              {!deliveryAvailable && (
-                <p className="text-xs text-center text-red-600">
+              {/* Closed Shop Warning */}
+              {!shopOpen && (
+                <div className="mt-3 p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800 text-center font-medium">
+                  ⚠️ This shop is currently closed. Orders cannot be placed outside operating hours.
+                </div>
+              )}
+
+              {/* Minimum Order Amount Warning */}
+              {isDelivery && isBelowMinOrder && (
+                <div className="mt-3 p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-800 text-center font-medium">
+                  ⚠️ Minimum order for home delivery is <strong>{formatCurrency(minOrderAmount)}</strong>. Add <strong>{formatCurrency(minOrderAmount - cart.total)}</strong> more, or switch to <strong>Store Pickup</strong>.
+                </div>
+              )}
+
+              {!deliveryAvailable && isDelivery && shopOpen && !isBelowMinOrder && (
+                <p className="text-xs text-center text-red-600 mt-2">
                   Your delivery pin is outside this shop&apos;s {shop?.deliveryRadius} km delivery area. Choose pickup or change the address or pin.
                 </p>
               )}
@@ -1164,11 +1233,24 @@ const Checkout = () => {
         </div>
         <button
           onClick={handleSubmit(onSubmit)}
-          disabled={loading || (fulfillmentType === FULFILLMENT_TYPE.DELIVERY && !deliveryAvailable)}
-          className="w-full py-3.5 rounded-xl bg-primary-600 hover:bg-primary-700 active:scale-[0.98] text-white font-extrabold text-base shadow-lg shadow-primary-600/30 disabled:opacity-60 transition-all flex items-center justify-center gap-2"
+          disabled={
+            loading ||
+            !shopOpen ||
+            (isDelivery && (!deliveryAvailable || isBelowMinOrder))
+          }
+          className="w-full py-3.5 rounded-xl bg-primary-600 hover:bg-primary-700 active:scale-[0.98] text-white font-extrabold text-base shadow-lg shadow-primary-600/30 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
         >
-          {loading ? <><Spinner size="sm" /> Processing…</> : `Place Order • ${formatCurrency(payableTotal)}`}
+          {loading ? (
+            <><Spinner size="sm" /> Processing…</>
+          ) : !shopOpen ? (
+            'Shop Closed'
+          ) : isDelivery && isBelowMinOrder ? (
+            `Min. Order ${formatCurrency(minOrderAmount)} Required`
+          ) : (
+            `Place Order • ${formatCurrency(payableTotal)}`
+          )}
         </button>
+
       </div>
 
       {/* Mobile Order Summary Sheet */}

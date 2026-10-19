@@ -13,7 +13,7 @@ dotenv.config();
 
 const connectDB = async () => {
   console.log(process.env.MONGODB_URI);
-  
+
   try {
     const mongoURI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/shopnear';
     if (!process.env.MONGODB_URI) {

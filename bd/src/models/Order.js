@@ -356,12 +356,12 @@ orderSchema.methods.accept = async function (userId) {
   if (this.status !== ORDER_STATUS.REQUESTED) {
     throw new Error('Order cannot be accepted in current status');
   }
-  
+
   this.status = ORDER_STATUS.ACCEPTED;
   this.acceptedBy = userId;
   this.acceptedAt = new Date();
   await this.save();
-  
+
   return this;
 };
 
@@ -370,13 +370,13 @@ orderSchema.methods.reject = async function (userId, reason) {
   if (this.status !== ORDER_STATUS.REQUESTED) {
     throw new Error('Order cannot be rejected in current status');
   }
-  
+
   this.status = ORDER_STATUS.REJECTED;
   this.rejectionReason = reason;
   this.rejectedBy = userId;
   this.rejectedAt = new Date();
   await this.save();
-  
+
   return this;
 };
 
@@ -422,11 +422,11 @@ orderSchema.methods.complete = async function () {
   if (!validStatuses.includes(this.status)) {
     throw new Error('Order cannot be completed in current status');
   }
-  
+
   this.status = ORDER_STATUS.COMPLETED;
   this.completedAt = new Date();
   await this.save();
-  
+
   return this;
 };
 
@@ -440,13 +440,13 @@ orderSchema.methods.cancel = async function (userId, reason) {
   if (!cancellableStatuses.includes(this.status)) {
     throw new Error('Order cannot be cancelled in current status');
   }
-  
+
   this.status = ORDER_STATUS.CANCELLED;
   this.cancellationReason = reason;
   this.cancelledBy = userId;
   this.cancelledAt = new Date();
   await this.save();
-  
+
   return this;
 };
 
@@ -457,7 +457,7 @@ orderSchema.methods.updatePaymentStatus = async function (status, paymentDetails
     this.paymentDetails = { ...this.paymentDetails, ...paymentDetails };
   }
   await this.save();
-  
+
   return this;
 };
 
