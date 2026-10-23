@@ -45,6 +45,22 @@ const fmtDistance = (d) => {
   return `${n.toFixed(1)} km`;
 };
 
+// Why a shop is in the results for a product search: the matching items it sells.
+const MatchingProducts = ({ match, className = '' }) => {
+  if (!match?.count) return null;
+  const more = match.count - match.names.length;
+  return (
+    <p className={`flex items-start gap-1 text-xs text-emerald-700 ${className}`}>
+      <ShoppingBagIcon className="h-3.5 w-3.5 mt-px shrink-0" />
+      <span className="line-clamp-2">
+        Sells {match.names.join(', ')}
+        {more > 0 && ` +${more} more`}
+        {match.minPrice > 0 && ` · from ${formatCurrency(match.minPrice)}`}
+      </span>
+    </p>
+  );
+};
+
 const SearchResults = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -732,6 +748,7 @@ const SearchResults = () => {
                           <MapPinIcon className="h-3 w-3 flex-shrink-0" />
                           <span className="truncate">{shop.address?.city}{shop.address?.state ? `, ${shop.address.state}` : ''}</span>
                         </p>
+                        <MatchingProducts match={shop.matchingProducts} className="-mt-1.5 mb-3" />
                         <div className="flex items-center justify-between gap-2">
                           <span className="px-2.5 py-1 rounded-full bg-secondary-100 text-secondary-600 text-xs font-medium truncate">
                             {getCategoryLabel(shop.businessCategory)}
@@ -1054,6 +1071,7 @@ const MobileSearchResults = ({
                         {getCategoryLabel(shop.businessCategory || shop.category)}
                       </span>
                     </div>
+                    <MatchingProducts match={shop.matchingProducts} className="mt-1" />
                   </div>
                   <div className="flex flex-col gap-1.5 flex-shrink-0">
                     {shop.phone && (

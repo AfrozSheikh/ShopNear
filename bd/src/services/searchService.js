@@ -4,6 +4,7 @@ import Product from '../models/Product.js';
 import { SHOP_STATUS, MAX_DISTANCE_KM } from '../config/constants.js';
 import productProjectionService from './projections/productProjectionService.js';
 import { buildCatalogProductMatch } from '../utils/publicProductFilters.js';
+import { escapeRegex } from '../utils/catalog.js';
 
 const SEARCH_CATEGORY_GROUPS = {
   essentials: ['grocery', 'dairy', 'vegetables_fruits', 'meat_seafood'],
@@ -83,14 +84,25 @@ class SearchService {
       },
     ];
 
-    // Text search if query provided
-    if (query && typeof query === 'string' && query.trim() !== '') {
+    // Text search: a shop matches on its own name / description / city, or
+    // because it sells a product matching the query (searching "milk" lists
+    // the shops that stock milk). The product match is the same one product
+    // search uses, so the Shops tab agrees with the Products tab.
+    const trimmedQuery = typeof query === 'string' ? query.trim() : '';
+    let productMatch = null;
+    if (trimmedQuery) {
+      const pattern = escapeRegex(trimmedQuery);
+      await productProjectionService.ensureBackfillCoverage();
+      const visibilityMatch = await productProjectionService.getPublicProductVisibilityMatch();
+      productMatch = { isActive: true, ...visibilityMatch, $text: { $search: trimmedQuery } };
+      const sellingShopIds = await Product.distinct('shop', productMatch);
       pipeline.push({
         $match: {
           $or: [
-            { name: { $regex: query, $options: 'i' } },
-            { description: { $regex: query, $options: 'i' } },
-            { 'address.city': { $regex: query, $options: 'i' } },
+            { name: { $regex: pattern, $options: 'i' } },
+            { description: { $regex: pattern, $options: 'i' } },
+            { 'address.city': { $regex: pattern, $options: 'i' } },
+            { _id: { $in: sellingShopIds } },
           ],
         },
       });
@@ -181,6 +193,35 @@ class SearchService {
     );
 
     const shops = await Shop.aggregate(pipeline);
+
+    // For a text search, say which matching products each shop sells, so the
+    // results explain why a shop is listed.
+    if (productMatch && shops.length > 0) {
+      const matches = await Product.aggregate([
+        { $match: { ...productMatch, shop: { $in: shops.map((shop) => shop._id) } } },
+        { $addFields: { score: { $meta: 'textScore' } } },
+        { $sort: { score: -1 } },
+        {
+          $group: {
+            _id: '$shop',
+            count: { $sum: 1 },
+            names: { $push: '$name' },
+            minPrice: { $min: '$price' },
+          },
+        },
+      ]);
+      const byShop = new Map(matches.map((m) => [String(m._id), m]));
+      shops.forEach((shop) => {
+        const match = byShop.get(String(shop._id));
+        if (match) {
+          shop.matchingProducts = {
+            count: match.count,
+            names: [...new Set(match.names)].slice(0, 3),
+            minPrice: match.minPrice,
+          };
+        }
+      });
+    }
 
     // Get total count
     const countPipeline = [...pipeline];
