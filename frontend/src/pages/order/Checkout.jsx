@@ -27,6 +27,7 @@ import { authApi } from '../../api/auth';
 import { paymentsApi } from '../../api/payments';
 import { creditAccountsApi } from '../../api/creditAccounts';
 import { formatCurrency, calculateDistance, parseError } from '../../utils/helpers';
+import { isPreciseLocation } from '../../utils/geo';
 import { computeDeliveryCharge, describeDeliveryPricing, isDistanceBased } from '../../utils/deliveryCharge';
 import {
   CREDIT_ACCOUNT_STATUS,
@@ -131,7 +132,10 @@ const Checkout = () => {
   }, [cart.shopId]);
 
   // Where the delivery radius is measured from: the pin the customer placed,
-  // else the saved address's own pin, else their current location.
+  // else the saved address's own pin, else — only for a new address — their
+  // current location when it is exact (a GPS fix or a map pin, not a searched
+  // area). A saved address without a pin is located by the server instead of
+  // being measured from wherever the customer happens to be browsing.
   const selectedSavedAddress = !useNewAddress
     ? savedAddresses.find((addr) => addr._id === selectedAddressId)
     : null;
@@ -141,11 +145,11 @@ const Checkout = () => {
     if (saved?.lat != null && saved?.lng != null) {
       return { lat: saved.lat, lng: saved.lng, address: 'Saved pin for this address', source: 'saved' };
     }
-    if (userLocation?.lat && userLocation?.lng) {
+    if (useNewAddress && isPreciseLocation(userLocation)) {
       return { lat: userLocation.lat, lng: userLocation.lng, address: userLocation.address, source: 'current' };
     }
     return null;
-  }, [pickedPin, selectedSavedAddress, userLocation]);
+  }, [pickedPin, selectedSavedAddress, useNewAddress, userLocation]);
 
   useEffect(() => {
     if (shop && fulfillmentType === FULFILLMENT_TYPE.DELIVERY) {
@@ -438,7 +442,8 @@ const Checkout = () => {
           await authApi.addAddress({
             label: 'Home',
             ...deliveryAddress,
-            ...(deliveryPin ? { location: { lat: deliveryPin.lat, lng: deliveryPin.lng } } : {}),
+            // Only a pin placed for this address; the browsing location may be elsewhere.
+            ...(pickedPin ? { location: { lat: pickedPin.lat, lng: pickedPin.lng } } : {}),
             isDefault: savedAddresses.length === 0,
           });
         } catch (err) {

@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import { authApi } from '../api/auth';
 import toast from 'react-hot-toast';
+import LocationPickerModal from '../components/location/LocationPickerModal';
 import {
   UserCircleIcon,
   EnvelopeIcon,
@@ -37,12 +38,15 @@ function Profile() {
   const [addressLoading, setAddressLoading] = useState(true);
   const [showAddressModal, setShowAddressModal] = useState(false);
   const [editingAddress, setEditingAddress] = useState(null);
+  const [pinPickerOpen, setPinPickerOpen] = useState(false);
   const [addressForm, setAddressForm] = useState({
     label: 'Home',
     street: '',
+    area: '',
     city: '',
     state: '',
     pincode: '',
+    location: null,
     isDefault: false,
   });
 
@@ -74,12 +78,35 @@ function Profile() {
   const openAddressModal = (address = null) => {
     if (address) {
       setEditingAddress(address);
-      setAddressForm({ label: address.label || 'Home', street: address.street || '', city: address.city || '', state: address.state || '', pincode: address.pincode || '', isDefault: address.isDefault || false });
+      setAddressForm({
+        label: address.label || 'Home',
+        street: address.street || '',
+        area: address.area || '',
+        city: address.city || '',
+        state: address.state || '',
+        pincode: address.pincode || '',
+        location: address.location?.lat != null && address.location?.lng != null ? { lat: address.location.lat, lng: address.location.lng } : null,
+        isDefault: address.isDefault || false,
+      });
     } else {
       setEditingAddress(null);
-      setAddressForm({ label: 'Home', street: '', city: '', state: '', pincode: '', isDefault: addresses.length === 0 });
+      setAddressForm({ label: 'Home', street: '', area: '', city: '', state: '', pincode: '', location: null, isDefault: addresses.length === 0 });
     }
     setShowAddressModal(true);
+  };
+
+  // A map pin for the address: makes delivery-radius and delivery-charge checks
+  // exact, and fills the fields the customer has not typed yet.
+  const handleAddressPinned = ({ lat, lng, address, details }) => {
+    setAddressForm((current) => ({
+      ...current,
+      location: { lat, lng, address },
+      street: current.street || details?.street || '',
+      area: current.area || details?.area || '',
+      city: details?.city || current.city,
+      state: details?.state || current.state,
+      pincode: details?.pincode || current.pincode,
+    }));
   };
 
   const handleAddressSubmit = async (e) => {
@@ -373,9 +400,36 @@ function Profile() {
                   </div>
                 </div>
 
+                <div className="flex items-start gap-3 rounded-xl border border-secondary-200 bg-secondary-50 p-3">
+                  <MapPinIcon className={`h-5 w-5 mt-0.5 shrink-0 ${addressForm.location ? 'text-primary-600' : 'text-secondary-400'}`} />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-secondary-800">Map pin</p>
+                    <p className="text-xs text-secondary-500 line-clamp-2">
+                      {addressForm.location
+                        ? addressForm.location.address || 'Pinned on the map'
+                        : 'Pin this address on the map for accurate delivery distance and charges.'}
+                    </p>
+                  </div>
+                  <button type="button" onClick={() => setPinPickerOpen(true)} className="shrink-0 text-sm font-semibold text-primary-600 hover:text-primary-700">
+                    {addressForm.location ? 'Change' : 'Set pin'}
+                  </button>
+                </div>
+                <LocationPickerModal
+                  open={pinPickerOpen}
+                  onClose={() => setPinPickerOpen(false)}
+                  onSelect={handleAddressPinned}
+                  initialPlace={addressForm.location}
+                  title="Pin This Address"
+                />
+
                 <div>
                   <label className="block text-sm font-semibold text-secondary-700 mb-2">Street Address</label>
                   <input type="text" value={addressForm.street} onChange={(e) => setAddressForm({ ...addressForm, street: e.target.value })} required placeholder="House No., Building, Street, Area" className={inputClass} />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-semibold text-secondary-700 mb-2">Area / Locality <span className="font-normal text-secondary-400">(optional)</span></label>
+                  <input type="text" value={addressForm.area} onChange={(e) => setAddressForm({ ...addressForm, area: e.target.value })} placeholder="Area, locality or landmark" className={inputClass} />
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">

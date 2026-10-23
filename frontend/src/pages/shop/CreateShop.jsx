@@ -23,7 +23,6 @@ import { shopsApi } from '../../api/shops';
 import { BUSINESS_CATEGORIES } from '../../utils/constants';
 
 import { FaBagShopping } from 'react-icons/fa6';
-import { useLocation } from '../../context/LocationContext';
 import { useAddressPin } from '../../hooks/useAddressPin';
 import LocationPickerModal from '../../components/location/LocationPickerModal';
 import PhoneInput from 'react-phone-input-2';
@@ -35,7 +34,6 @@ import { trackConversion } from '../../utils/referral';
 
 const CreateShop = () => {
   const navigate = useNavigate();
-  const { location: userLocation } = useLocation();
   const [loading, setLoading] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
   const [images, setImages] = useState([]);
@@ -71,10 +69,10 @@ const CreateShop = () => {
     formState: { errors },
   } = useForm({ defaultValues: { businessType: 'retail_store', deliveryRadius: 5, deliveryCharge: 0, deliveryBaseDistance: 2, deliveryChargePerKm: 0 } });
 
-  // The shop's own pin (starts at the owner's current location); detecting or
-  // pinning it fills the address fields below.
+  // The shop's own pin; detecting or pinning it fills the address fields below.
+  // Not pre-filled from the browsing location (often just a searched area or
+  // where the owner happens to be) — the owner must detect or pin it here.
   const { pin: shopPin, detecting, detect, applyPlace } = useAddressPin({
-    initialPin: userLocation ? { lat: userLocation.lat, lng: userLocation.lng, address: userLocation.address } : null,
     fillField: (name, value) => setValue(`address.${name}`, value, { shouldValidate: true, shouldDirty: true }),
   });
 
@@ -159,7 +157,7 @@ const CreateShop = () => {
 
       // Validate location
       if (!shopPin) {
-        toast.error('Please detect your shop location first');
+        toast.error('Please detect your shop location or pin it on the map first');
         return;
       }
 

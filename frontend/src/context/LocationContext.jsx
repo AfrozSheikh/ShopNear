@@ -1,5 +1,13 @@
-import React, { createContext, useState, useContext, useEffect } from 'react';
+import React, { createContext, useState, useContext, useEffect, useRef } from 'react';
 import toast from 'react-hot-toast';
+import {
+  getPrecisePosition,
+  reverseGeocode,
+  searchPlaces,
+  distanceMeters,
+  GOOD_ACCURACY_M,
+  formatAccuracy,
+} from '../utils/geo';
 
 const LocationContext = createContext();
 
@@ -14,20 +22,37 @@ const STORAGE_KEYS = {
   mode: 'locationMode',
   legacy: 'userLocation',
   radius: 'searchRadius',
+  // When the GPS fix was last re-checked. Kept apart from the fix itself so a
+  // re-check that finds the device has not moved does not change the location
+  // object (which would refetch every list keyed on it).
+  checkedAt: 'autoLocationCheckedAt',
 };
 
 // Default search radius: the furthest any shop delivers.
 export const DEFAULT_RADIUS_KM = 25;
 export const RADIUS_OPTIONS_KM = [5, 10, 25, 50, 100, 200];
 
+const storage = {
+  get: (key) => {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  },
+  set: (key, value) => {
+    try {
+      if (value == null) localStorage.removeItem(key);
+      else localStorage.setItem(key, value);
+    } catch {
+      // Storage blocked — the in-memory value still applies this session.
+    }
+  },
+};
+
 const readStoredRadius = () => {
-  try {
-    const value = Number(localStorage.getItem(STORAGE_KEYS.radius));
-    if (value >= 1 && value <= 200) return value;
-  } catch {
-    // Storage blocked — fall back to the default.
-  }
-  return DEFAULT_RADIUS_KM;
+  const value = Number(storage.get(STORAGE_KEYS.radius));
+  return value >= 1 && value <= 200 ? value : DEFAULT_RADIUS_KM;
 };
 
 export const useLocation = () => {
@@ -38,91 +63,47 @@ export const useLocation = () => {
   return context;
 };
 
-export const fetchAddressFromCoords = async (lat, lng) => {
-  try {
-    const response = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?format=json&accept-language=en&lat=${lat}&lon=${lng}`
-    );
-    const data = await response.json();
-    return data.display_name || null;
-  } catch (error) {
-    console.error('Reverse geocoding failed:', error);
-    return null;
-  }
-};
-
-// Reverse geocoding split into address-form fields, so "Detect" / a map pin can
-// fill street, area, city, state and pincode instead of showing raw lat/lng.
-export const fetchAddressDetails = async (lat, lng) => {
-  try {
-    const response = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?format=json&addressdetails=1&zoom=18&accept-language=en&lat=${lat}&lon=${lng}`
-    );
-    const data = await response.json();
-    const a = data.address || {};
-    const street = [a.house_number, a.road || a.pedestrian || a.footway]
-      .filter(Boolean)
-      .join(' ') || a.building || a.amenity || '';
-    const pincode = String(a.postcode || '').replace(/\s/g, '');
-    return {
-      street,
-      area: a.suburb || a.neighbourhood || a.quarter || a.residential || a.city_district || '',
-      city: a.city || a.town || a.village || a.municipality || a.county || a.state_district || '',
-      state: a.state || '',
-      pincode: /^[0-9]{6}$/.test(pincode) ? pincode : '',
-      address: data.display_name || null,
-    };
-  } catch (error) {
-    console.error('Reverse geocoding failed:', error);
-    return null;
-  }
-};
-
-// Forward geocoding for the manual location search box.
-export const searchAddress = async (query, signal) => {
-  const response = await fetch(
-    `https://nominatim.openstreetmap.org/search?format=json&addressdetails=0&limit=6&countrycodes=in&accept-language=en&q=${encodeURIComponent(query)}`,
-    { signal }
-  );
-  const data = await response.json();
-  return (Array.isArray(data) ? data : []).map((place) => ({
-    id: place.place_id,
-    lat: parseFloat(place.lat),
-    lng: parseFloat(place.lon),
-    address: place.display_name,
-  }));
-};
+// Kept for existing callers; see utils/geo.js for the implementations.
+export const fetchAddressFromCoords = async (lat, lng) => (await reverseGeocode(lat, lng))?.address || null;
+export const fetchAddressDetails = (lat, lng) => reverseGeocode(lat, lng);
+export const searchAddress = (query, signal, near) => searchPlaces(query, { signal, near });
 
 // Only trust a saved value shaped like { lat, lng }; anything else is discarded
 // instead of crashing.
 const readStoredLocation = (key) => {
   try {
-    const saved = JSON.parse(localStorage.getItem(key));
-    if (saved && typeof saved === 'object' && saved.lat != null && saved.lng != null) {
+    const saved = JSON.parse(storage.get(key));
+    if (saved && typeof saved === 'object' && Number.isFinite(saved.lat) && Number.isFinite(saved.lng)) {
       return saved;
     }
   } catch {
     // Malformed JSON — fall through and clear it.
   }
-  localStorage.removeItem(key);
+  storage.set(key, null);
   return null;
 };
 
-const writeStoredLocation = (key, value) => {
-  if (value) localStorage.setItem(key, JSON.stringify(value));
-  else localStorage.removeItem(key);
-};
+const writeStoredLocation = (key, value) => storage.set(key, value ? JSON.stringify(value) : null);
 
 // Older builds kept a single `userLocation`; move it into the matching slot once.
 const migrateLegacyLocation = () => {
   const legacy = readStoredLocation(STORAGE_KEYS.legacy);
   if (!legacy) return;
   const key = legacy.isManual ? STORAGE_KEYS.manual : STORAGE_KEYS.auto;
-  if (!localStorage.getItem(key)) writeStoredLocation(key, legacy);
-  if (legacy.isManual && !localStorage.getItem(STORAGE_KEYS.mode)) {
-    localStorage.setItem(STORAGE_KEYS.mode, 'manual');
-  }
-  localStorage.removeItem(STORAGE_KEYS.legacy);
+  if (!storage.get(key)) writeStoredLocation(key, legacy);
+  if (legacy.isManual && !storage.get(STORAGE_KEYS.mode)) storage.set(STORAGE_KEYS.mode, 'manual');
+  storage.set(STORAGE_KEYS.legacy, null);
+};
+
+// A new fix replaces the stored one only when the device really moved, or the
+// new fix is clearly more accurate — GPS jitter of a few metres must not
+// refetch every shop list or flicker the header address.
+const isMeaningfulMove = (prev, fix) => {
+  if (!prev) return true;
+  const moved = distanceMeters(prev, fix);
+  const noise = Math.max(30, Math.min(fix.accuracy || 0, prev.accuracy || Infinity));
+  if (moved > noise) return true;
+  return Boolean(fix.accuracy && prev.accuracy && fix.accuracy < prev.accuracy / 2);
 };
 
 export const LocationProvider = ({ children }) => {
@@ -131,14 +112,15 @@ export const LocationProvider = ({ children }) => {
     return readStoredLocation(STORAGE_KEYS.auto);
   });
   const [manualLocation, setManualLocationState] = useState(() => readStoredLocation(STORAGE_KEYS.manual));
-  const [mode, setMode] = useState(() =>
-    localStorage.getItem(STORAGE_KEYS.mode) === 'manual' ? 'manual' : 'auto'
-  );
+  const [mode, setMode] = useState(() => (storage.get(STORAGE_KEYS.mode) === 'manual' ? 'manual' : 'auto'));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [permissionDenied, setPermissionDenied] = useState(false);
   // One search radius for the whole app (header, home, /shops, /products, /services).
   const [radius, setRadiusState] = useState(readStoredRadius);
+  const autoRef = useRef(autoLocation);
+  autoRef.current = autoLocation;
+  const inFlightRef = useRef(null);
 
   // The location the rest of the app uses: the typed address when the visitor
   // picked one, otherwise the GPS fix (or the other one if the preferred is missing).
@@ -147,135 +129,135 @@ export const LocationProvider = ({ children }) => {
 
   useEffect(() => writeStoredLocation(STORAGE_KEYS.auto, autoLocation), [autoLocation]);
   useEffect(() => writeStoredLocation(STORAGE_KEYS.manual, manualLocation), [manualLocation]);
-  useEffect(() => localStorage.setItem(STORAGE_KEYS.mode, mode), [mode]);
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEYS.radius, String(radius));
-    } catch {
-      // Not persisted this session; the in-memory value still applies.
-    }
-  }, [radius]);
+  useEffect(() => storage.set(STORAGE_KEYS.mode, mode), [mode]);
+  useEffect(() => storage.set(STORAGE_KEYS.radius, String(radius)), [radius]);
 
   const setRadius = (value) => {
     const next = Number(value);
     if (next >= 1 && next <= 200) setRadiusState(next);
   };
 
-  // Resolve a human-readable address for the GPS fix, so the header label
-  // actually changes instead of showing raw lat/lng forever.
+  // A fix saved by an older build without an address: resolve it once.
   useEffect(() => {
-    if (autoLocation?.lat && autoLocation?.lng && !autoLocation.address) {
-      let cancelled = false;
-      fetchAddressFromCoords(autoLocation.lat, autoLocation.lng).then((address) => {
-        if (!cancelled && address) {
-          setAutoLocation((prev) =>
-            prev && prev.lat === autoLocation.lat && prev.lng === autoLocation.lng
-              ? { ...prev, address }
-              : prev
-          );
-        }
-      });
-      return () => {
-        cancelled = true;
-      };
-    }
-  }, [autoLocation?.lat, autoLocation?.lng]);
+    if (!autoLocation || autoLocation.address) return undefined;
+    let cancelled = false;
+    reverseGeocode(autoLocation.lat, autoLocation.lng)
+      .then((details) => {
+        if (cancelled || !details?.address) return;
+        setAutoLocation((prev) =>
+          prev && prev.lat === autoLocation.lat && prev.lng === autoLocation.lng
+            ? { ...prev, address: details.address }
+            : prev
+        );
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [autoLocation]);
 
-  // `silent` refreshes only update the stored GPS fix; an explicit request also
-  // makes it the active location, replacing a manually entered one.
-  const getCurrentLocation = (silent = false) => {
+  /**
+   * Store a GPS fix as the device location. The address is resolved before the
+   * state changes, so lists keyed on `location` refetch once, not twice.
+   * `activate` also makes it the active location (over a typed one).
+   */
+  const commitGpsFix = async (fix, { activate = true, details } = {}) => {
+    storage.set(STORAGE_KEYS.checkedAt, String(Date.now()));
+    const prev = autoRef.current;
+    let next = prev;
+    if (isMeaningfulMove(prev, fix) || !prev?.address) {
+      const resolved = details !== undefined ? details : await reverseGeocode(fix.lat, fix.lng).catch(() => null);
+      next = {
+        lat: fix.lat,
+        lng: fix.lng,
+        accuracy: fix.accuracy || null,
+        address: resolved?.address || prev?.address || null,
+        source: 'gps',
+        timestamp: Date.now(),
+        isManual: false,
+      };
+      setAutoLocation(next);
+    }
+    if (activate) setMode('auto');
+    return next;
+  };
+
+  /**
+   * Detect the device location. Explicit requests show progress and errors and
+   * make the fix the active location; `{ silent: true }` only refreshes the
+   * stored fix. Resolves with the stored fix, or null.
+   *
+   * Also safe as an `onClick` handler (the event object is not "silent").
+   */
+  const getCurrentLocation = async (options) => {
+    const silent = options === true || options?.silent === true;
     if (!silent) {
       setLoading(true);
       setError(null);
     }
-
-    if (!navigator.geolocation) {
+    try {
+      // Share one GPS session between overlapping calls (header + page button).
+      inFlightRef.current = inFlightRef.current || getPrecisePosition({
+        targetAccuracy: silent ? 50 : 20,
+        maxWait: silent ? 8000 : 12000,
+      });
+      const fix = await inFlightRef.current;
+      setPermissionDenied(false);
+      const stored = await commitGpsFix(fix, { activate: !silent });
       if (!silent) {
-        setError('Geolocation is not supported by your browser');
-        setLoading(false);
-        toast.error('Geolocation is not supported by your browser');
-      }
-      return;
-    }
-
-    if (!window.isSecureContext) {
-      if (!silent) {
-        setError('Location requires a secure (HTTPS) connection');
-        setLoading(false);
-        toast.error('Location requires a secure (HTTPS) connection');
-      }
-      return;
-    }
-
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const lat = position.coords.latitude;
-        const lng = position.coords.longitude;
-        setAutoLocation((prev) => ({
-          lat,
-          lng,
-          // Keep the resolved address if the device hasn't really moved.
-          address: prev && prev.lat === lat && prev.lng === lng ? prev.address : undefined,
-          timestamp: Date.now(),
-          isManual: false,
-        }));
-        setPermissionDenied(false);
-        if (!silent) {
-          setMode('auto');
-          setLoading(false);
-          toast.success('Location detected successfully');
+        if (fix.accuracy && fix.accuracy > GOOD_ACCURACY_M * 4) {
+          toast(`Location found, but only approximately (${formatAccuracy(fix.accuracy)}). Tap the location bar to fine-tune the pin.`, { icon: '📍', duration: 5000 });
+        } else {
+          toast.success('Location detected');
         }
-      },
-      (error) => {
-        if (!silent) {
-          setLoading(false);
-          setPermissionDenied(true);
-          let message;
-          switch (error.code) {
-            case error.PERMISSION_DENIED:
-              message = 'Location access is blocked — allow it in your browser/site settings and try again';
-              break;
-            case error.POSITION_UNAVAILABLE:
-              message = 'Location information is unavailable right now';
-              break;
-            case error.TIMEOUT:
-              message = 'Location request timed out — try again';
-              break;
-            default:
-              message = 'Could not detect your location';
-          }
-          setError(message);
-          toast.error(message);
-        }
-      },
-      {
-        enableHighAccuracy: true,
-        timeout: 10000,
-        maximumAge: 0,
       }
-    );
+      return stored;
+    } catch (err) {
+      if (err.code === 'denied') setPermissionDenied(true);
+      if (!silent && err.code !== 'aborted') {
+        setError(err.message);
+        toast.error(err.message, { duration: 6000 });
+      }
+      return null;
+    } finally {
+      inFlightRef.current = null;
+      if (!silent) setLoading(false);
+    }
   };
 
-  // Auto-refresh on app load: fetch quietly if we have no cached fix, or the
-  // cached one is stale — otherwise the home screen keeps using an old GPS fix
-  // indefinitely, which reads as "location never updates". A manually chosen
-  // location stays active; only the stored GPS fix is refreshed.
-  //
-  // A permission prompt must not appear before the visitor has done anything
-  // (browsers and Lighthouse treat that as hostile). If permission is already
-  // granted the refresh is silent and happens right away; otherwise it waits for
-  // the visitor's first tap or key press.
+  // Keep `permissionDenied` in sync when the visitor changes the site setting.
   useEffect(() => {
-    const isStale = !autoLocation?.timestamp || Date.now() - autoLocation.timestamp > STALE_LOCATION_MS;
+    let status;
+    const sync = () => setPermissionDenied(status?.state === 'denied');
+    navigator.permissions?.query?.({ name: 'geolocation' })
+      .then((result) => {
+        status = result;
+        sync();
+        status.addEventListener?.('change', sync);
+      })
+      .catch(() => {});
+    return () => status?.removeEventListener?.('change', sync);
+  }, []);
+
+  // Refresh a stale GPS fix on app load so the home screen does not keep using
+  // an old position. If permission is already granted this is silent and runs
+  // right away. Otherwise the browser would show its permission prompt, which
+  // must not appear before the visitor has done anything — so it waits for the
+  // first tap, and only when there is no location at all (a visitor who typed
+  // an address is not prompted out of the blue).
+  useEffect(() => {
+    const checkedAt = Number(storage.get(STORAGE_KEYS.checkedAt)) || autoLocation?.timestamp || 0;
+    const isStale = !autoLocation || Date.now() - checkedAt > STALE_LOCATION_MS;
     if (!isStale || !navigator.geolocation) return undefined;
 
     let cancelled = false;
     const events = ['pointerdown', 'keydown'];
     const onFirstInteraction = () => {
       events.forEach((type) => window.removeEventListener(type, onFirstInteraction));
-      if (!cancelled) getCurrentLocation(true);
+      if (!cancelled) getCurrentLocation({ silent: true });
     };
     const waitForInteraction = () => {
+      if (manualLocation && mode === 'manual') return;
       events.forEach((type) => window.addEventListener(type, onFirstInteraction, { once: true, passive: true }));
     };
 
@@ -284,7 +266,7 @@ export const LocationProvider = ({ children }) => {
         .query({ name: 'geolocation' })
         .then((status) => {
           if (cancelled || status.state === 'denied') return;
-          if (status.state === 'granted') getCurrentLocation(true);
+          if (status.state === 'granted') getCurrentLocation({ silent: true });
           else waitForInteraction();
         })
         .catch(waitForInteraction);
@@ -299,15 +281,28 @@ export const LocationProvider = ({ children }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const setManualLocation = (lat, lng, address) => {
+  /**
+   * Make a place the active location.
+   * `meta.source`: 'pin' (placed on the map) or 'search' (a searched area).
+   */
+  const setManualLocation = (lat, lng, address, meta = {}) => {
     setManualLocationState({
       lat,
       lng,
       address,
+      source: meta.source || 'search',
+      accuracy: meta.accuracy || null,
       timestamp: Date.now(),
       isManual: true,
     });
     setMode('manual');
+    toast.success('Location updated');
+  };
+
+  // A fix the location picker already detected (and the customer confirmed).
+  const applyDetectedLocation = async (fix, details) => {
+    setPermissionDenied(false);
+    await commitGpsFix(fix, { activate: true, details });
     toast.success('Location updated');
   };
 
@@ -320,6 +315,7 @@ export const LocationProvider = ({ children }) => {
   const clearLocation = () => {
     setAutoLocation(null);
     setManualLocationState(null);
+    storage.set(STORAGE_KEYS.checkedAt, null);
     setMode('auto');
     toast.success('Location cleared');
   };
@@ -334,6 +330,7 @@ export const LocationProvider = ({ children }) => {
     permissionDenied,
     getCurrentLocation,
     setManualLocation,
+    applyDetectedLocation,
     selectSavedLocation,
     clearLocation,
     radius,
