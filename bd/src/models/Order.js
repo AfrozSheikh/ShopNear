@@ -160,6 +160,11 @@ const orderSchema = new mongoose.Schema(
       type: Number,
       min: 0,
     },
+    // Placed outside the shop's hours: a pre-order the shop handles when it opens.
+    placedWhileShopClosed: {
+      type: Boolean,
+      default: false,
+    },
     discountAmount: {
       type: Number,
       default: 0,

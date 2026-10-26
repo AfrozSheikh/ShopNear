@@ -1,6 +1,7 @@
 import express from 'express';
 import {
   createOrder,
+  quoteOrder,
   getMyOrders,
   getShopOrders,
   getOrder,
@@ -17,8 +18,10 @@ import {
 import { downloadInvoice } from '../../controllers/invoiceController.js';
 import { protect, restrictTo, checkShopOwnership } from '../../middleware/auth.js';
 import { USER_ROLES } from '../../config/constants.js';
+import rateLimiters from '../../middleware/rateLimiter.js';
 import {
   createOrderValidation,
+  quoteOrderValidation,
   recordOrderPaymentValidation,
   deliveryEstimateValidation,
   validate,
@@ -34,6 +37,13 @@ router.use(protect);
 
 // Customer-only routes (admin & shop_owner cannot buy)
 router.post('/', restrictTo(USER_ROLES.CUSTOMER), validate(createOrderValidation), createOrder);
+router.post(
+  '/quote',
+  rateLimiters.orderQuote,
+  restrictTo(USER_ROLES.CUSTOMER),
+  validate(quoteOrderValidation),
+  quoteOrder
+);
 router.get('/my-orders', restrictTo(USER_ROLES.CUSTOMER), getMyOrders);
 router.patch('/:orderId/cancel', restrictTo(USER_ROLES.CUSTOMER), cancelOrder);
 router.post('/:id/rate', restrictTo(USER_ROLES.CUSTOMER), validate(objectIdValidation), rateOrder);

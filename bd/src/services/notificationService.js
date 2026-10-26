@@ -58,8 +58,10 @@ class NotificationService {
         ? NOTIFICATION_TYPES.ORDER_CONFIRMED
         : NOTIFICATION_TYPES.ORDER_PLACED,
       category: NOTIFICATION_CATEGORY.ORDER,
-      title: confirmed ? `New paid order at ${shopName}` : `New order at ${shopName}`,
-      message: `${customerName} ordered ${itemLabel}${amountLabel}. Order ${order.orderNumber}.`,
+      title: `New ${confirmed ? 'paid ' : ''}${order.placedWhileShopClosed ? 'pre-order' : 'order'} at ${shopName}`,
+      message: `${customerName} ordered ${itemLabel}${amountLabel}. Order ${order.orderNumber}.${
+        order.placedWhileShopClosed ? ' Placed while the shop was closed.' : ''
+      }`,
       link: `/dashboard/shop/${shopId}/orders/${order._id}`,
       data: {
         orderId: order._id,

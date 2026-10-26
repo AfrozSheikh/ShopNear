@@ -158,7 +158,9 @@ const totalsBlock = (order) => {
   const lines = [
     ['Subtotal', money(order.subtotal)],
     Number(order.taxTotal || 0) > 0 ? ['Tax', money(order.taxTotal)] : null,
-    Number(order.deliveryCharge || 0) > 0 ? ['Delivery', money(order.deliveryCharge)] : null,
+    Number(order.deliveryCharge || 0) > 0
+      ? [order.deliveryDistanceKm ? `Delivery (${order.deliveryDistanceKm} km)` : 'Delivery', money(order.deliveryCharge)]
+      : null,
     Number(order.discountAmount || 0) > 0 ? ['Discount', `- ${money(order.discountAmount)}`] : null,
   ].filter(Boolean);
 
@@ -508,7 +510,9 @@ class EmailService {
 
     const intro = isOnlinePending
       ? `Your order with <strong>${esc(shopName)}</strong> has been created, but it is not confirmed yet. We will confirm it as soon as your payment is verified.`
-      : `Thanks for your order. <strong>${esc(shopName)}</strong> has been notified and will confirm it shortly.`;
+      : order.placedWhileShopClosed
+        ? `Thanks for your order. <strong>${esc(shopName)}</strong> is closed right now, so this is a pre-order: the shop will confirm it when it opens.`
+        : `Thanks for your order. <strong>${esc(shopName)}</strong> has been notified and will confirm it shortly.`;
 
     const deliveryAddress = formatAddress(order.deliveryDetails?.address);
 
@@ -551,7 +555,9 @@ class EmailService {
       accent: ACCENT.green,
       heading: 'Order confirmed',
       body: `
-        ${paragraph(`Your payment has been verified and <strong>${esc(shopName)}</strong> is preparing your order.`)}
+        ${paragraph(order.placedWhileShopClosed
+          ? `Your payment has been verified. <strong>${esc(shopName)}</strong> is closed right now and will take up your pre-order when it opens.`
+          : `Your payment has been verified and <strong>${esc(shopName)}</strong> is preparing your order.`)}
         ${detailRows([
           ['Order number', esc(order.orderNumber)],
           ['Shop', esc(shopName)],
@@ -576,13 +582,15 @@ class EmailService {
     const customerName = order.customer?.fullName || 'A customer';
     const shopId = order.shop?._id || order.shop;
 
+    const preOrder = Boolean(order.placedWhileShopClosed);
     const subject = confirmed
-      ? `Paid order ready to process — ${order.orderNumber}`
-      : `New order from ${customerName} — ${order.orderNumber}`;
+      ? `Paid ${preOrder ? 'pre-order' : 'order'} ready to process — ${order.orderNumber}`
+      : `New ${preOrder ? 'pre-order' : 'order'} from ${customerName} — ${order.orderNumber}`;
 
-    const intro = confirmed
+    const intro = (confirmed
       ? 'The customer&rsquo;s payment has been verified. You can safely start processing this order.'
-      : 'A new order has come in. Review it and accept or reject it from your dashboard.';
+      : 'A new order has come in. Review it and accept or reject it from your dashboard.')
+      + (preOrder ? ' It was placed while your shop was closed, so the customer expects it to be handled when you open.' : '');
 
     const deliveryAddress = formatAddress(order.deliveryDetails?.address);
     const contactNumber = order.deliveryDetails?.contactNumber || order.customer?.phone;

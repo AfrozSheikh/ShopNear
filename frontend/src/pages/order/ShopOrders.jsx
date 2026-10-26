@@ -19,7 +19,7 @@ import { paymentsApi } from '../../api/payments';
 import { shopsApi } from '../../api/shops';
 import { downloadBlob, formatCurrency, formatDate, formatRelativeTime, getFilenameFromDisposition, parseError } from '../../utils/helpers';
 import { FULFILLMENT_TYPE, ORDER_STATUS, ORDER_STATUS_COLORS, PAYMENT_METHODS, PAYMENT_STATUS_COLORS } from '../../utils/constants';
-import { getOrderStatusLabel, getPaymentMethodLabel, getPaymentStatusLabel } from '../../utils/orderLedger';
+import { getOrderClosureReason, getOrderStatusLabel, getPaymentMethodLabel, getPaymentStatusLabel } from '../../utils/orderLedger';
 import { useLiveOrderEvents } from '../../hooks/useLiveOrderEvents';
 import DeliveryDestination from '../../components/order/DeliveryDestination';
 import DeliveryEstimateEditor from '../../components/order/DeliveryEstimateEditor';
@@ -417,8 +417,18 @@ const ShopOrders = () => {
                           {getPaymentStatusLabel(order.paymentStatus)}
                         </span>
                         <span className="rounded-full bg-secondary-100 px-3 py-1 text-xs font-semibold text-secondary-700">
-                          {order.fulfillmentType === FULFILLMENT_TYPE.PICKUP ? 'Pickup' : 'Delivery'}
+                          {order.fulfillmentType === FULFILLMENT_TYPE.PICKUP
+                            ? 'Pickup'
+                            : `Delivery${order.deliveryDistanceKm != null ? ` · ${order.deliveryDistanceKm} km` : ''}`}
                         </span>
+                        {order.placedWhileShopClosed && (
+                          <span
+                            className="rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold text-indigo-800"
+                            title="Placed while your shop was closed"
+                          >
+                            Pre-order
+                          </span>
+                        )}
                         {ESTIMATE_STATUSES.includes(order.status) && !order.deliveryDetails?.estimatedTime && (
                           <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">
                             {order.fulfillmentType === FULFILLMENT_TYPE.PICKUP ? 'Pickup time not set' : 'Delivery time not set'}
@@ -434,6 +444,11 @@ const ShopOrders = () => {
                         <p className="mt-1 text-sm text-secondary-500">
                           Placed {formatRelativeTime(order.createdAt)} · {formatDate(order.createdAt, 'dd MMM yyyy, hh:mm a')}
                         </p>
+                        {getOrderClosureReason(order) && (
+                          <p className="mt-2 rounded-lg bg-red-50 px-3 py-1.5 text-sm font-medium text-red-700">
+                            {getOrderClosureReason(order)}
+                          </p>
+                        )}
                       </div>
                     </div>
 

@@ -384,4 +384,64 @@ describeIfDb('order flow with product specialities', () => {
     const { orders } = await OrderService.getShopOrders(shop._id.toString(), { limit: 50 });
     expect(orders.some((entry) => entry.orderNumber === 'ORD-LEGACYTEST1')).toBe(true);
   });
+
+  describe('closed shops and per-km delivery', () => {
+    const ALL_CLOSED = Object.fromEntries(
+      ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].map((day) => [day, { closed: true }])
+    );
+    // About 3 km north of the shop.
+    const farther = { ...deliveryDetails, address: { ...deliveryDetails.address, location: { lat: 19.9032, lng: 75.3433 } } };
+
+    afterEach(async () => {
+      await Shop.updateOne(
+        { _id: shop._id },
+        {
+          $set: { businessCategory: 'fashion', deliveryCharge: 20, deliveryChargePerKm: 0, deliveryBaseDistance: 2, freeDeliveryAbove: 0 },
+          $unset: { businessHours: 1 },
+        }
+      );
+    });
+
+    it('refuses an order from a closed restaurant', async () => {
+      await Shop.updateOne({ _id: shop._id }, { $set: { businessCategory: 'restaurant', businessHours: ALL_CLOSED } });
+      await expect(placeOrder([{ productId: rice._id.toString(), quantity: 1 }]))
+        .rejects.toMatchObject({ statusCode: 409 });
+    });
+
+    it("takes a closed shop's order as a pre-order", async () => {
+      await Shop.updateOne({ _id: shop._id }, { $set: { businessHours: ALL_CLOSED } });
+      const { order } = await placeOrder([{ productId: rice._id.toString(), quantity: 1 }]);
+      expect(order.placedWhileShopClosed).toBe(true);
+      expect(order.status).toBe('requested');
+    });
+
+    it('quotes the same delivery charge and total the order is placed at', async () => {
+      const { calculateDistance } = await import('../utils/geocoding.js');
+      const { roundDistanceKm } = await import('../utils/deliveryCharge.js');
+      const km = roundDistanceKm(calculateDistance(19.9032, 75.3433, 19.8762, 75.3433));
+
+      // ₹5 covers the first 2 km, then ₹10 for every started km beyond.
+      await Shop.updateOne(
+        { _id: shop._id },
+        { $set: { deliveryCharge: 5, deliveryBaseDistance: 2, deliveryChargePerKm: 10, freeDeliveryAbove: 1000 } }
+      );
+      const expectedCharge = 5 + 10 * Math.ceil(km - 2);
+      const { order } = await placeOrder([{ productId: rice._id.toString(), quantity: 1 }], { deliveryDetails: farther });
+      expect(order.deliveryDistanceKm).toBe(km);
+      expect(order.deliveryCharge).toBe(expectedCharge);
+      expect(order.totalAmount).toBe(120 + expectedCharge);
+
+      const { order: big } = await placeOrder([{ productId: rice._id.toString(), quantity: 9 }], { deliveryDetails: farther });
+      expect(big.deliveryCharge).toBe(0);
+
+      // Quote and order agree.
+      const quote = await OrderService.quoteOrder(customer._id.toString(), {
+        shopId: shop._id.toString(),
+        items: [{ productId: rice._id.toString(), quantity: 1 }],
+        fulfillmentType: 'delivery',
+        deliveryDetails: farther,
+      });
+      expect(quote).toMatchObject({ deliveryCharge: order.deliveryCharge, total: order.totalAmount, distanceKm: km });
+    });
+  });
 });

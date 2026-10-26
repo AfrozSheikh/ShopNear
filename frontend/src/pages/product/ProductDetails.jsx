@@ -45,6 +45,7 @@ import {
   missingOptionLabels,
 } from '../../utils/productOptions';
 import VariantSelector from '../../components/product/VariantSelector';
+import ShopOrderingBanner from '../../components/shop/ShopOrderingBanner';
 import SmartImage from '../../components/ui/SmartImage';
 import { Skeleton, SkeletonScreen, SkeletonText } from '../../components/ui/Skeleton';
 import toast from 'react-hot-toast';
@@ -139,6 +140,10 @@ const ProductDetails = () => {
   // Shared checks for Add to Cart / Buy Now. Returns true once the line is in the cart.
   const addSelectionToCart = (loginMessage) => {
     if (isDemoItem(product)) { showDemoNotice(); return false; }
+    if (shop?.orderingStatus && !shop.orderingStatus.acceptingOrders) {
+      toast.error(shop.orderingStatus.message || 'This shop is not taking orders right now');
+      return false;
+    }
     if (!requireCustomer(loginMessage)) return false;
     if (!product.isInStock) {
       toast.error('Product is out of stock');
@@ -224,6 +229,9 @@ const ProductDetails = () => {
   const combinationSoldOut = Boolean(combination)
     && (combination.isActive === false || (combination.availableQuantity || 0) <= 0);
   const canBuy = product.isInStock && !combinationSoldOut;
+  // A closed food or service shop isn't taking orders (the server refuses them too).
+  const ordersBlocked = Boolean(shop?.orderingStatus && !shop.orderingStatus.acceptingOrders);
+  const canOrder = canBuy && !ordersBlocked;
   const discountPct = unitMrp > unitPrice
     ? Math.round(((unitMrp - unitPrice) / unitMrp) * 100)
     : 0;
@@ -351,6 +359,8 @@ const ProductDetails = () => {
           )}
         </div>
       </div>
+
+      <ShopOrderingBanner orderingStatus={shop?.orderingStatus} className="mx-4 mt-4" />
 
       {/* Specialities + quantity */}
       {product.isInStock && (
@@ -528,17 +538,17 @@ const ProductDetails = () => {
       <div className="fixed bottom-0 inset-x-0 z-40 md:hidden bg-white/95 backdrop-blur-md border-t border-secondary-200 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center gap-2 shadow-[0_-4px_25px_-4px_rgba(0,0,0,0.12)]">
         <button
           onClick={handleAddToCart}
-          disabled={!canBuy}
+          disabled={!canOrder}
           className="flex-1 py-3 rounded-xl border-2 border-primary-600 text-primary-600 font-bold text-xs sm:text-sm text-center disabled:opacity-50 disabled:border-secondary-300 disabled:text-secondary-400 active:scale-95 transition-all"
         >
           Add to Cart
         </button>
         <button
           onClick={handleBuyNow}
-          disabled={!canBuy}
+          disabled={!canOrder}
           className="flex-1 py-3 rounded-xl bg-primary-600 text-white font-bold text-xs sm:text-sm shadow-lg shadow-primary-600/30 disabled:opacity-60 disabled:bg-secondary-400 active:scale-95 transition-all"
         >
-          {canBuy ? 'Buy Now' : 'Unavailable'}
+          {canOrder ? 'Buy Now' : ordersBlocked && canBuy ? 'Shop closed' : 'Unavailable'}
         </button>
       </div>
     </div>
@@ -808,17 +818,21 @@ const ProductDetails = () => {
               </div>
             )}
 
+            <ShopOrderingBanner orderingStatus={shop?.orderingStatus} className="mb-4" />
+
             {/* Add to cart */}
             <motion.button
               onClick={handleAddToCart}
-              disabled={!canBuy}
-              whileHover={canBuy ? { scale: 1.02 } : {}}
-              whileTap={canBuy ? { scale: 0.98 } : {}}
+              disabled={!canOrder}
+              whileHover={canOrder ? { scale: 1.02 } : {}}
+              whileTap={canOrder ? { scale: 0.98 } : {}}
               className="w-full py-4 rounded-2xl font-bold text-lg flex items-center justify-center gap-3 transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-60
                 bg-gradient-to-r from-primary-600 to-primary-600 text-white shadow-lg shadow-primary-500/30 hover:shadow-xl hover:shadow-primary-500/40"
             >
               <ShoppingCartIcon className="h-6 w-6" />
-              {canBuy ? `Add ${quantity > 1 ? `${quantity} Items` : 'to Cart'}` : 'Out of Stock'}
+              {canOrder
+                ? `Add ${quantity > 1 ? `${quantity} Items` : 'to Cart'}`
+                : ordersBlocked && canBuy ? 'Shop closed right now' : 'Out of Stock'}
             </motion.button>
 
             <CompareButton type="products" item={compareItem} />

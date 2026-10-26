@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -26,9 +26,10 @@ import LocationPickerModal from '../../components/location/LocationPickerModal';
 import { authApi } from '../../api/auth';
 import { paymentsApi } from '../../api/payments';
 import { creditAccountsApi } from '../../api/creditAccounts';
-import { formatCurrency, calculateDistance, parseError } from '../../utils/helpers';
+import { formatCurrency, parseError } from '../../utils/helpers';
 import { isPreciseLocation } from '../../utils/geo';
-import { computeDeliveryCharge, describeDeliveryPricing, isDistanceBased } from '../../utils/deliveryCharge';
+import { describeDeliveryPricing } from '../../utils/deliveryCharge';
+import ShopOrderingBanner from '../../components/shop/ShopOrderingBanner';
 import {
   CREDIT_ACCOUNT_STATUS,
   FULFILLMENT_TYPE,
@@ -49,6 +50,22 @@ import { trackConversion } from '../../utils/referral';
 // Keep only the address parts the map lookup actually found.
 const stripEmpty = (parts) =>
   Object.fromEntries(Object.entries(parts).filter(([, value]) => Boolean(value)));
+
+// Why the order can't be placed yet (or that it will be a pre-order).
+const CheckoutNotices = ({ orderingStatus, minOrderShortfall, minOrderAmount, quoteError }) => (
+  <>
+    <ShopOrderingBanner orderingStatus={orderingStatus} />
+    {minOrderShortfall > 0 && (
+      <p className="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-900">
+        Add {formatCurrency(minOrderShortfall)} more to order for delivery (minimum order {formatCurrency(minOrderAmount)}),
+        or choose store pickup.
+      </p>
+    )}
+    {quoteError && (
+      <p className="rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs text-red-700">{quoteError}</p>
+    )}
+  </>
+);
 
 const Checkout = () => {
   const navigate = useNavigate();
@@ -79,30 +96,39 @@ const Checkout = () => {
   const [contactNumber, setContactNumber] = useState(user?.phone || '');
   const [paymentMethod, setPaymentMethod] = useState(PAYMENT_METHODS.RAZORPAY);
   const [fulfillmentType, setFulfillmentType] = useState(FULFILLMENT_TYPE.DELIVERY);
-  const [deliveryAvailable, setDeliveryAvailable] = useState(true);
-  const [deliveryDistance, setDeliveryDistance] = useState(null);
   // A pin the customer placed for this address; cleared when the address changes.
   const [pickedPin, setPickedPin] = useState(null);
   const [pinPickerOpen, setPinPickerOpen] = useState(false);
-  // Preview of the distance-based delivery charge; the server prices it again
-  // from the same settings when the order is placed.
-  const deliveryQuote = useMemo(
-    () => (shop?.isDeliveryAvailable ? computeDeliveryCharge(shop, { distanceKm: deliveryDistance, subtotal: cart.total }) : null),
-    [shop, deliveryDistance, cart.total]
-  );
-  const quotedDeliveryCharge = deliveryQuote?.charge || 0;
-  const deliveryCharge = fulfillmentType === FULFILLMENT_TYPE.DELIVERY && deliveryAvailable ? quotedDeliveryCharge : 0;
-  // Per-km pricing with no pin yet: the server locates the address, so the
-  // final charge may be above the base shown here. A shop without a map
-  // location is always charged its base, so that is exact.
-  const shopHasLocation = Boolean(shop?.location?.coordinates?.[0] && shop?.location?.coordinates?.[1]);
-  const deliveryChargeIsEstimate = deliveryDistance == null && shopHasLocation && isDistanceBased(shop) && !deliveryQuote?.freeDelivery;
-  const payableTotal = cart.total + deliveryCharge;
-  const deliveryChargeLabel = quotedDeliveryCharge > 0
-    ? `${deliveryChargeIsEstimate ? 'from ' : ''}${formatCurrency(quotedDeliveryCharge)}`
-    : 'Free';
-  const freeDeliveryGap = deliveryQuote && deliveryQuote.freeAbove > 0 && !deliveryQuote.freeDelivery && deliveryQuote.chargeBeforeWaiver > 0
-    ? deliveryQuote.freeAbove - cart.total
+
+  // The server prices the checkout (items, tax, delivery for the distance) and
+  // says whether the shop is taking orders, so what is shown here is what the
+  // order will charge.
+  const [quote, setQuote] = useState(null);
+  const [quoteLoading, setQuoteLoading] = useState(false);
+  const [quoteError, setQuoteError] = useState(null);
+  const quoteRequest = useRef(0);
+
+  const isPickup = fulfillmentType === FULFILLMENT_TYPE.PICKUP;
+  const deliveryAvailable = isPickup || (quote ? quote.deliveryAvailable : true);
+  const deliveryCharge = isPickup ? 0 : quote?.deliveryCharge ?? 0;
+  const deliveryDistance = isPickup ? null : quote?.distanceKm ?? null;
+  const subtotal = quote?.subtotal ?? cart.total;
+  const taxTotal = quote?.taxTotal ?? 0;
+  const payableTotal = quote ? quote.total : cart.total;
+  const minOrderShortfall = isPickup ? 0 : quote?.minOrderShortfall || 0;
+  const orderingStatus = quote?.orderingStatus || shop?.orderingStatus || null;
+  const ordersBlocked = Boolean(orderingStatus && !orderingStatus.acceptingOrders);
+  const canPlaceOrder = !loading && deliveryAvailable && !ordersBlocked && minOrderShortfall === 0 && !quoteError;
+  // Until the address can be located only the base charge is known; per-km
+  // pricing may add to it.
+  const deliveryChargeIsEstimate = !isPickup && Boolean(quote?.deliveryPending) && (quote?.deliveryRates?.chargePerKm || 0) > 0;
+  const deliveryChargeLabel = isPickup
+    ? 'Pickup (Free)'
+    : deliveryCharge > 0
+      ? `${deliveryChargeIsEstimate ? 'from ' : ''}${formatCurrency(deliveryCharge)}`
+      : 'Free';
+  const freeDeliveryGap = !isPickup && quote && quote.deliveryRates?.freeAbove > 0 && !quote.freeDeliveryApplied && deliveryCharge > 0
+    ? quote.deliveryRates.freeAbove - subtotal
     : 0;
   const canUsePayLater =
     creditAccount?.status === CREDIT_ACCOUNT_STATUS.APPROVED &&
@@ -151,14 +177,57 @@ const Checkout = () => {
     return null;
   }, [pickedPin, selectedSavedAddress, useNewAddress, userLocation]);
 
+  // Only ids, quantities and the chosen options are sent; the server prices
+  // every line itself from the product.
+  const orderItems = useMemo(() => cart.items.map((item) => ({
+    productId: item.productId,
+    quantity: item.quantity,
+    ...(item.variants?.length ? { variants: variantsToSelection(item.variants) } : {}),
+  })), [cart.items]);
+
+  const addressComplete = Boolean(deliveryAddress.street && deliveryAddress.city && deliveryAddress.pincode);
+
+  // Re-price whenever the cart, the address, the pin or the fulfilment changes.
+  // Debounced so typing an address doesn't send a request per keystroke.
   useEffect(() => {
-    if (shop && fulfillmentType === FULFILLMENT_TYPE.DELIVERY) {
-      checkDeliveryAvailability();
-    }
-    if (fulfillmentType === FULFILLMENT_TYPE.PICKUP) {
-      setDeliveryAvailable(true);
-    }
-  }, [shop, deliveryPin?.lat, deliveryPin?.lng, fulfillmentType]);
+    if (!shop || orderItems.length === 0) return undefined;
+    const requestId = ++quoteRequest.current;
+    const timer = setTimeout(async () => {
+      setQuoteLoading(true);
+      try {
+        const response = await ordersApi.quoteOrder({
+          shopId: cart.shopId,
+          items: orderItems,
+          fulfillmentType,
+          ...(fulfillmentType === FULFILLMENT_TYPE.DELIVERY && addressComplete ? {
+            deliveryDetails: {
+              address: {
+                ...deliveryAddress,
+                ...(deliveryPin ? { location: { lat: deliveryPin.lat, lng: deliveryPin.lng } } : {}),
+              },
+            },
+          } : {}),
+        });
+        if (requestId !== quoteRequest.current) return;
+        setQuote(response.data.quote);
+        setQuoteError(null);
+      } catch (error) {
+        if (requestId !== quoteRequest.current) return;
+        // A refusal about the cart itself (sold out, item removed) blocks the
+        // order. A network or rate-limit hiccup doesn't: the server prices and
+        // checks everything again when the order is placed.
+        const status = error.response?.status;
+        setQuoteError(status && status >= 400 && status < 500 && status !== 429 ? parseError(error) : null);
+      } finally {
+        if (requestId === quoteRequest.current) setQuoteLoading(false);
+      }
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [
+    shop, cart.shopId, orderItems, fulfillmentType, addressComplete,
+    deliveryAddress.street, deliveryAddress.area, deliveryAddress.city, deliveryAddress.state, deliveryAddress.pincode,
+    deliveryPin?.lat, deliveryPin?.lng,
+  ]);
 
   useEffect(() => {
     if (paymentMethod === PAYMENT_METHODS.PAY_LATER && !canUsePayLater) {
@@ -258,30 +327,6 @@ const Checkout = () => {
     setSelectedAddressId(null);
     setUseNewAddress(true);
     setDeliveryAddress({ street: '', area: '', city: '', state: '', pincode: '' });
-  };
-
-  const checkDeliveryAvailability = () => {
-    if (!shop.isDeliveryAvailable) {
-      setDeliveryAvailable(false);
-      setDeliveryDistance(null);
-      return;
-    }
-
-    // Distance from the delivery pin to the shop. The server repeats this check
-    // (geocoding the address when there is no pin), so this is only a preview.
-    const shopLat = shop.location?.coordinates?.[1];
-    const shopLng = shop.location?.coordinates?.[0];
-
-    if (deliveryPin && shopLat && shopLng) {
-      const distance = calculateDistance(deliveryPin.lat, deliveryPin.lng, shopLat, shopLng);
-      const withinRadius = distance <= shop.deliveryRadius;
-      setDeliveryDistance(distance);
-      setDeliveryAvailable(withinRadius);
-    } else {
-      // No pin yet — the server locates the address when the order is placed.
-      setDeliveryDistance(null);
-      setDeliveryAvailable(true);
-    }
   };
 
   const loadRazorpayScript = () => {
@@ -451,23 +496,17 @@ const Checkout = () => {
         }
       }
 
-      // Only ids, quantities and the chosen options are sent — the server prices
-      // every line itself from the product.
       const orderData = {
         shopId: cart.shopId,
-        items: cart.items.map(item => ({
-          productId: item.productId,
-          quantity: item.quantity,
-          ...(item.variants?.length ? { variants: variantsToSelection(item.variants) } : {}),
-        })),
+        items: orderItems,
         paymentMethod,
         fulfillmentType,
         orderType: cart.orderType || ORDER_TYPE.SINGLE,
         deliveryDetails: fulfillmentType === FULFILLMENT_TYPE.DELIVERY ? {
           address: {
             ...deliveryAddress,
-            // The delivery pin: checked against the shop's delivery radius, and
-            // lets the shop navigate to the customer.
+            // The delivery pin: prices the delivery, is checked against the
+            // shop's delivery radius, and lets the shop navigate to the customer.
             ...(deliveryPin ? { location: { lat: deliveryPin.lat, lng: deliveryPin.lng } } : {}),
           },
           contactNumber,
@@ -611,11 +650,8 @@ const Checkout = () => {
                       {!shop.isDeliveryAvailable && (
                         <span className="text-[11px] text-secondary-400 mt-0.5">Not available</span>
                       )}
-                      {shop.isDeliveryAvailable && quotedDeliveryCharge > 0 && (
-                        <span className="text-[11px] text-secondary-500 mt-0.5">+{deliveryChargeLabel}</span>
-                      )}
-                      {shop.isDeliveryAvailable && quotedDeliveryCharge === 0 && (
-                        <span className="text-[11px] text-emerald-600 font-medium mt-0.5">Free delivery</span>
+                      {shop.isDeliveryAvailable && (
+                        <span className="text-[11px] text-secondary-500 mt-0.5">{describeDeliveryPricing(shop)}</span>
                       )}
                     </label>
 
@@ -839,26 +875,19 @@ const Checkout = () => {
                   <MapPinIcon className={`mt-0.5 h-5 w-5 shrink-0 ${deliveryAvailable ? 'text-primary-600' : 'text-red-600'}`} />
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold text-secondary-800">Delivery pin</p>
-                    {deliveryPin ? (
-                      <>
-                        <p className="text-sm text-secondary-600 line-clamp-2">
-                          {deliveryPin.source === 'current' ? 'Your current location' : deliveryPin.address || 'Pinned location'}
-                          {deliveryDistance != null && ` · ${deliveryDistance.toFixed(1)} km from ${shop?.name || 'the shop'}`}
-                        </p>
-                        {deliveryPin.source === 'current' && (
-                          <p className="mt-0.5 text-xs text-secondary-500">Delivering somewhere else? Set the pin at that address.</p>
-                        )}
-                      </>
-                    ) : (
-                      <p className="text-sm text-secondary-600">
-                        No pin set. We&apos;ll locate the address above when you place the order.
-                      </p>
-                    )}
+                    <p className="text-sm text-secondary-600 line-clamp-2">
+                      {deliveryPin
+                        ? deliveryPin.address || 'Pinned location'
+                        : 'No pin set. We locate the address above to work out the distance.'}
+                      {deliveryDistance != null && ` · ${deliveryDistance.toFixed(1)} km from ${shop?.name || 'the shop'}`}
+                    </p>
                     {shop?.isDeliveryAvailable && (
                       <p className={`mt-1 text-xs font-medium ${deliveryAvailable ? 'text-secondary-500' : 'text-red-600'}`}>
                         {deliveryAvailable
-                          ? `${shop.name} delivers within ${shop.deliveryRadius} km · Delivery: ${describeDeliveryPricing(shop)}`
-                          : `Delivery Not Available for Your Location. ${shop.name} delivers within ${shop.deliveryRadius} km. Choose pickup or a different address.`}
+                          ? quote?.deliveryPending && addressComplete
+                            ? quote.deliveryMessage
+                            : `${shop.name} delivers within ${shop.deliveryRadius} km · Delivery: ${describeDeliveryPricing(shop)}`
+                          : quote?.deliveryMessage || `Delivery Not Available for Your Location. ${shop.name} delivers within ${shop.deliveryRadius} km. Choose pickup or a different address.`}
                       </p>
                     )}
                   </div>
@@ -1106,6 +1135,7 @@ const Checkout = () => {
                       deliveryAvailable ? (
                         <span className="text-green-600">
                           Delivery available{deliveryDistance != null ? ` (${deliveryDistance.toFixed(1)} km away)` : ''}
+                          <span className="block text-xs text-secondary-500">{describeDeliveryPricing(shop)}</span>
                         </span>
                       ) : (
                         <span className="text-red-600 font-semibold">
@@ -1129,35 +1159,52 @@ const Checkout = () => {
               <div className="pt-4 border-t space-y-2">
                 <div className="flex justify-between">
                   <span className="text-secondary-600">Subtotal</span>
-                  <span>{formatCurrency(cart.total)}</span>
+                  <span>{formatCurrency(subtotal)}</span>
                 </div>
+                {taxTotal > 0 && (
+                  <div className="flex justify-between">
+                    <span className="text-secondary-600">Tax (GST)</span>
+                    <span>{formatCurrency(taxTotal)}</span>
+                  </div>
+                )}
                 <div className="flex justify-between">
                   <span className="text-secondary-600">
-                    Delivery Charge
-                    {fulfillmentType === FULFILLMENT_TYPE.DELIVERY && deliveryDistance != null && (
-                      <span className="text-xs text-secondary-400"> ({deliveryDistance.toFixed(1)} km)</span>
-                    )}
+                    Delivery Charge{deliveryDistance != null ? ` (${deliveryDistance.toFixed(1)} km)` : ''}
                   </span>
-                  <span>{fulfillmentType === FULFILLMENT_TYPE.PICKUP ? <span className="text-emerald-600 font-medium">Pickup (Free)</span> : deliveryChargeLabel}</span>
+                  <span className={isPickup || (!quote?.deliveryPending && deliveryCharge === 0) ? 'text-emerald-600 font-medium' : ''}>
+                    {deliveryChargeLabel}
+                  </span>
                 </div>
-                {fulfillmentType === FULFILLMENT_TYPE.DELIVERY && freeDeliveryGap > 0 && (
+                {!isPickup && quote?.freeDeliveryApplied && (
+                  <p className="text-xs text-emerald-600">
+                    Free delivery on orders above {formatCurrency(quote.deliveryRates.freeAbove)}
+                  </p>
+                )}
+                {freeDeliveryGap > 0 && (
                   <p className="text-xs text-emerald-700">Add {formatCurrency(freeDeliveryGap)} more for free delivery</p>
                 )}
-                {fulfillmentType === FULFILLMENT_TYPE.DELIVERY && deliveryChargeIsEstimate && (
+                {deliveryChargeIsEstimate && (
                   <p className="text-xs text-secondary-500">Set a delivery pin to see the exact charge. It depends on distance.</p>
                 )}
                 <div className="flex justify-between font-bold text-lg pt-2">
                   <span>Total</span>
                   <span className="text-primary-600">
-                    {formatCurrency(payableTotal)}
+                    {quoteLoading ? <Spinner size="sm" /> : formatCurrency(payableTotal)}
                   </span>
                 </div>
               </div>
 
+              <CheckoutNotices
+                orderingStatus={orderingStatus}
+                minOrderShortfall={minOrderShortfall}
+                minOrderAmount={quote?.minOrderAmount}
+                quoteError={quoteError}
+              />
+
               {/* Place Order Button — desktop only */}
               <button
                 onClick={handleSubmit(onSubmit)}
-                disabled={loading || (fulfillmentType === FULFILLMENT_TYPE.DELIVERY && !deliveryAvailable)}
+                disabled={!canPlaceOrder}
                 className="hidden md:block w-full btn-primary py-3"
               >
                 {loading ? (
@@ -1195,9 +1242,16 @@ const Checkout = () => {
             {showMobileSummary ? 'Hide Details ▲' : 'View Details ▼'}
           </button>
         </div>
+        {(ordersBlocked || minOrderShortfall > 0 || quoteError) && (
+          <p className="mb-2 text-xs font-semibold text-red-600 text-center">
+            {ordersBlocked
+              ? 'This shop is closed and not taking orders right now'
+              : quoteError || `Add ${formatCurrency(minOrderShortfall)} more for delivery`}
+          </p>
+        )}
         <button
           onClick={handleSubmit(onSubmit)}
-          disabled={loading || (fulfillmentType === FULFILLMENT_TYPE.DELIVERY && !deliveryAvailable)}
+          disabled={!canPlaceOrder}
           className="w-full py-3.5 rounded-xl bg-primary-600 hover:bg-primary-700 active:scale-[0.98] text-white font-extrabold text-base shadow-lg shadow-primary-600/30 disabled:opacity-60 transition-all flex items-center justify-center gap-2"
         >
           {loading ? <><Spinner size="sm" /> Processing…</> : `Place Order • ${formatCurrency(payableTotal)}`}
@@ -1254,11 +1308,17 @@ const Checkout = () => {
               <div className="border-t border-secondary-100 pt-3 space-y-2 text-xs sm:text-sm">
                 <div className="flex justify-between text-secondary-600">
                   <span>Subtotal</span>
-                  <span>{formatCurrency(cart.total)}</span>
+                  <span>{formatCurrency(subtotal)}</span>
                 </div>
+                {taxTotal > 0 && (
+                  <div className="flex justify-between text-secondary-600">
+                    <span>Tax (GST)</span>
+                    <span>{formatCurrency(taxTotal)}</span>
+                  </div>
+                )}
                 <div className="flex justify-between text-secondary-600">
-                  <span>Fulfillment</span>
-                  <span>{fulfillmentType === FULFILLMENT_TYPE.PICKUP ? 'Store Pickup (Free)' : deliveryChargeLabel}</span>
+                  <span>{isPickup ? 'Fulfillment' : `Delivery${deliveryDistance != null ? ` (${deliveryDistance.toFixed(1)} km)` : ''}`}</span>
+                  <span>{isPickup ? 'Store Pickup (Free)' : deliveryChargeLabel}</span>
                 </div>
                 <div className="flex justify-between font-extrabold text-sm sm:text-base pt-2 border-t text-secondary-900">
                   <span>Total Payable</span>

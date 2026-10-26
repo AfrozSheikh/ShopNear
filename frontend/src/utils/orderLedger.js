@@ -15,6 +15,25 @@ export const getOrderStatusLabel = (status) => {
   return labels[status] || status;
 };
 
+// Why an order was closed, in words. Rejected is always the shop (or an admin)
+// clicking Reject; a cancelled order may be the customer's own cancellation or
+// an online payment that never completed, which otherwise look alike.
+const idOf = (ref) => (ref && typeof ref === 'object' ? ref._id : ref);
+export const getOrderClosureReason = (order) => {
+  if (!order) return null;
+  const withReason = (text, reason) => (reason ? `${text}: ${reason}` : text);
+
+  if (order.status === ORDER_STATUS.REJECTED) {
+    return withReason('Rejected by the shop', order.rejectionReason);
+  }
+  if (order.status !== ORDER_STATUS.CANCELLED) return null;
+  if (order.checkoutStage === 'payment_failed') {
+    return withReason('Payment not completed by the customer', order.paymentFailureReason || order.cancellationReason);
+  }
+  const byCustomer = order.cancelledBy && String(idOf(order.cancelledBy)) === String(idOf(order.customer));
+  return withReason(byCustomer ? 'Cancelled by the customer' : 'Cancelled', order.cancellationReason);
+};
+
 export const getPaymentStatusLabel = (status) => {
   const labels = {
     [PAYMENT_STATUS.PENDING]: 'Pending',

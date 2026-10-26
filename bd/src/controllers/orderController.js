@@ -15,6 +15,16 @@ export const createOrder = catchAsync(async (req, res, next) => {
   });
 });
 
+// Checkout preview: what the order would cost and whether the shop takes it now.
+export const quoteOrder = catchAsync(async (req, res, next) => {
+  const quote = await OrderService.quoteOrder(req.user.id, sanitizeObject(req.body));
+
+  res.status(200).json({
+    status: 'success',
+    data: { quote },
+  });
+});
+
 export const getMyOrders = catchAsync(async (req, res, next) => {
   const result = await OrderService.getCustomerOrders(req.user.id, req.query);
 

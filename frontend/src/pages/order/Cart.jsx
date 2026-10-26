@@ -387,11 +387,11 @@ const Cart = () => {
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-secondary-500">Taxes</span>
-                  <span className="text-emerald-600 text-xs font-medium">Included</span>
+                  <span className="text-secondary-400 text-xs">Calculated at checkout</span>
                 </div>
                 <div className="border-t border-secondary-100 pt-4 mt-2">
                   <div className="flex justify-between">
-                    <span className="font-bold text-secondary-900">Total</span>
+                    <span className="font-bold text-secondary-900">Items total</span>
                     <span className="text-2xl font-extrabold text-primary-600">{formatCurrency(cart.total)}</span>
                   </div>
                 </div>

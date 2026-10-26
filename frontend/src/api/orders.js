@@ -7,6 +7,13 @@ export const ordersApi = {
     return response.data;
   },
 
+  // Checkout preview: items, tax, delivery charge for the distance and whether
+  // the shop is taking orders right now. Places nothing.
+  quoteOrder: async (quoteData) => {
+    const response = await axios.post('/orders/quote', quoteData);
+    return response.data;
+  },
+
   // Get my orders
   getMyOrders: async (params = {}) => {
     const response = await axios.get('/orders/my-orders', { params });

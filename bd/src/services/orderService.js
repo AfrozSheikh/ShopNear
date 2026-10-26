@@ -16,6 +16,7 @@ import AppError from '../utils/AppError.js';
 import AuditLog from '../models/AuditLog.js';
 import logger from '../utils/logger.js';
 import { calculateDistance, getCoordinatesFromAddress, parseLatLng } from '../utils/geocoding.js';
+import { getOrderingStatus } from './orderingStatusService.js';
 import {
   computeDeliveryEstimate,
   findCombination,
@@ -33,21 +34,42 @@ import {
   DELIVERY_OTP_STATUSES,
 } from '../config/constants.js';
 import { requiresDeliveryOtp } from '../utils/deliveryOtp.js';
-import { computeDeliveryCharge, roundDistanceKm } from '../utils/deliveryCharge.js';
+import { computeDeliveryCharge, deliveryPricingOf, roundDistanceKm } from '../utils/deliveryCharge.js';
 
 const MAX_ORDER_LINES = 50;
 const ORDER_ITEM_DESCRIPTION_LENGTH = 300;
 const MAX_LINE_QUANTITY = 999;
 
-// Delivery orders must land inside the shop's delivery radius. The point is the
-// customer's pin when they sent one, otherwise the address is geocoded. Returns
-// the point that was checked, so the order records where it is going, and its
-// distance from the shop, which the delivery charge is priced on.
-const assertWithinDeliveryArea = async (shop, address, pin) => {
+// Geocoding goes to Nominatim, which allows about one request a second. The
+// checkout quote and the order itself look up the same address, so remember
+// recent answers for a while.
+const GEOCODE_CACHE_TTL_MS = 60 * 60 * 1000;
+const GEOCODE_CACHE_MAX = 500;
+const geocodeCache = new Map();
+
+const geocodeCached = async (query) => {
+  const key = query.toLowerCase();
+  const hit = geocodeCache.get(key);
+  if (hit && hit.expiresAt > Date.now()) return hit.point;
+  const geo = await getCoordinatesFromAddress(query);
+  const point = { lat: geo.coordinates[1], lng: geo.coordinates[0] };
+  if (geocodeCache.size >= GEOCODE_CACHE_MAX) geocodeCache.delete(geocodeCache.keys().next().value);
+  geocodeCache.set(key, { point, expiresAt: Date.now() + GEOCODE_CACHE_TTL_MS });
+  return point;
+};
+
+const outOfRadiusMessage = (radiusKm, distanceKm) =>
+  `Delivery not available for your location. The shop delivers within ${radiusKm} km and your address is ${distanceKm.toFixed(1)} km away. Choose store pickup or a different address.`;
+
+// Where a delivery is going and how far it is from the shop. The point is the
+// customer's pin when they sent one, otherwise the address is geocoded.
+// `distanceKm` is null when the shop has no coordinates to measure from.
+const measureDelivery = async (shop, address, pin) => {
+  const radiusKm = Number(shop.deliveryRadius) || 0;
   const [shopLng, shopLat] = shop.location?.coordinates || [];
   if (!Number.isFinite(shopLat) || !Number.isFinite(shopLng) || (shopLat === 0 && shopLng === 0)) {
     logger.warn(`[OrderService] Shop ${shop._id} has no coordinates; skipping delivery radius check`);
-    return { point: pin, distanceKm: null };
+    return { point: pin, distanceKm: null, radiusKm, withinRadius: true };
   }
 
   let point = pin;
@@ -56,30 +78,62 @@ const assertWithinDeliveryArea = async (shop, address, pin) => {
       .filter(Boolean)
       .join(', ');
     try {
-      const geo = await getCoordinatesFromAddress(query);
-      point = { lat: geo.coordinates[1], lng: geo.coordinates[0] };
+      point = await geocodeCached(query);
     } catch {
       // Fall back to the pincode alone, which Nominatim resolves far more often.
       try {
-        const geo = await getCoordinatesFromAddress(`${address.pincode}, India`);
-        point = { lat: geo.coordinates[1], lng: geo.coordinates[0] };
+        point = await geocodeCached(`${address.pincode}, India`);
       } catch {
         throw new AppError("We couldn't locate your delivery address. Please set a delivery pin on the map.", 400);
       }
     }
   }
 
-  const radiusKm = Number(shop.deliveryRadius) || 0;
-  // Rounded to 0.1 km like the checkout preview, so a pin the checkout shows as
-  // inside the radius is not refused here by a few metres.
   const distanceKm = roundDistanceKm(calculateDistance(point.lat, point.lng, shopLat, shopLng));
-  if (distanceKm > radiusKm) {
-    throw new AppError(
-      `Delivery not available for your location. The shop delivers within ${radiusKm} km and your address is ${distanceKm.toFixed(1)} km away. Choose store pickup or a different address.`,
-      400
-    );
+  return { point, distanceKm, radiusKm, withinRadius: distanceKm <= radiusKm };
+};
+
+const trimAddressField = (value) => (typeof value === 'string' ? value.trim().slice(0, 300) : '');
+
+// The address a delivery order goes to. The shop needs a complete address, so
+// when none was sent fall back to the customer's saved default address (unless
+// `useSavedFallback` is off) and refuse when neither is complete.
+const resolveDeliveryAddress = async (userId, deliveryDetails, { useSavedFallback = true } = {}) => {
+  let contactNumber = deliveryDetails?.contactNumber;
+  let address = {
+    street: trimAddressField(deliveryDetails?.address?.street),
+    area: trimAddressField(deliveryDetails?.address?.area),
+    city: trimAddressField(deliveryDetails?.address?.city),
+    state: trimAddressField(deliveryDetails?.address?.state),
+    pincode: trimAddressField(deliveryDetails?.address?.pincode),
+  };
+
+  // A map pin is optional; keep it only when it is a real coordinate pair.
+  let location = parseLatLng(deliveryDetails?.address?.location);
+
+  if (!address.street && useSavedFallback) {
+    const customer = await User.findById(userId).select('addresses phone');
+    const defaultAddr = customer?.addresses?.find((saved) => saved.isDefault) || customer?.addresses?.[0];
+    if (defaultAddr) {
+      location = parseLatLng(defaultAddr.location);
+      address = {
+        street: trimAddressField(defaultAddr.street),
+        area: trimAddressField(defaultAddr.area),
+        city: trimAddressField(defaultAddr.city),
+        state: trimAddressField(defaultAddr.state),
+        pincode: trimAddressField(defaultAddr.pincode),
+      };
+    }
+    if (!contactNumber && customer?.phone) {
+      contactNumber = customer.phone;
+    }
   }
-  return { point, distanceKm };
+
+  if (!address.street || !address.city || !address.pincode) {
+    throw new AppError('Please provide a complete delivery address (street, city and pincode)', 400);
+  }
+
+  return { address, location, contactNumber };
 };
 
 // Statuses in which the shop can still quote or revise when the order arrives.
@@ -94,6 +148,145 @@ const DELIVERY_ESTIMATE_STATUSES = [
 // behind (199 * 0.05 is not exactly 9.95), and Razorpay rejects a non-integer paise
 // amount outright — so every rupee figure that feeds a total gets rounded here first.
 const toMoney = (value) => Math.round((Number(value) || 0) * 100) / 100;
+
+// Resolve every line against the database: the product must belong to this
+// shop and be live, and the chosen options must be ones it offers. Price,
+// name and image come from the product, never from the request. The same
+// product with the same options is merged into one line; different options
+// stay separate lines. Shared by the checkout quote and order creation.
+const priceOrderLines = async (shopId, items, session = null) => {
+  if (!Array.isArray(items) || items.length === 0) {
+    throw new AppError('Your order has no items', 400);
+  }
+  if (items.length > MAX_ORDER_LINES) {
+    throw new AppError(`An order can contain at most ${MAX_ORDER_LINES} items`, 400);
+  }
+
+  const productsById = new Map();
+  const lines = new Map();
+
+  for (const item of items) {
+    const productId = String(item?.productId || '');
+    let product = productsById.get(productId);
+
+    if (!product) {
+      product = mongoose.isValidObjectId(productId)
+        ? await Product.findOne({ _id: productId, shop: shopId, isActive: true }).session(session)
+        : null;
+
+      if (!product) {
+        throw new AppError(
+          'Some items in your cart are no longer available from this shop. Please remove them and try again.',
+          404
+        );
+      }
+      productsById.set(productId, product);
+    }
+
+    const quantity = Number(item.quantity);
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_LINE_QUANTITY) {
+      throw new AppError(`Please choose a quantity between 1 and ${MAX_LINE_QUANTITY} for ${product.name}`, 400);
+    }
+
+    const variants = resolveSelectedVariants(product.options, item.variants, product.name);
+    const lineKey = `${productId}#${variantSignature(variants)}`;
+    const existingLine = lines.get(lineKey);
+
+    if (existingLine) {
+      existingLine.quantity += quantity;
+    } else {
+      // Listings tracked per combination sell a specific combination: it
+      // must exist and be switched on, and it may carry its own price.
+      let combination = null;
+      if (product.variantCombinations?.length) {
+        combination = findCombination(product.variantCombinations, variants);
+        if (!combination || combination.isActive === false) {
+          const picked = variants.map((variant) => variant.value).join(' / ');
+          throw new AppError(`${product.name} is not available in ${picked || 'that combination'}`, 400);
+        }
+      }
+      lines.set(lineKey, { product, variants, quantity, combination });
+    }
+  }
+
+  const orderLines = [...lines.values()];
+
+  // Per-combination stock is checked against the combination itself.
+  for (const { product, variants, quantity, combination } of orderLines) {
+    if (!combination) continue;
+    const available = combination.availableQuantity || 0;
+    if (quantity > available) {
+      const picked = variants.map((variant) => variant.value).join(' / ');
+      throw new AppError(
+        available > 0
+          ? `Only ${available} of ${product.name} (${picked}) left in stock`
+          : `${product.name} (${picked}) is out of stock`,
+        400
+      );
+    }
+  }
+
+  // Tell the customer which product is short, by name. The reservation below
+  // is still what actually guarantees the stock.
+  const requestedByProduct = new Map();
+  orderLines.forEach(({ product, quantity, combination }) => {
+    if (combination) return;
+    const id = String(product._id);
+    requestedByProduct.set(id, (requestedByProduct.get(id) || 0) + quantity);
+  });
+  const stockRows = await Inventory.find({ shop: shopId, product: { $in: [...requestedByProduct.keys()] } })
+    .select('product availableQuantity')
+    .session(session)
+    .lean();
+  for (const row of stockRows) {
+    const requested = requestedByProduct.get(String(row.product)) || 0;
+    const available = row.availableQuantity || 0;
+    if (requested > available) {
+      const productName = productsById.get(String(row.product))?.name || 'An item';
+      throw new AppError(
+        available > 0
+          ? `Only ${available} of ${productName} left in stock`
+          : `${productName} is out of stock`,
+        400
+      );
+    }
+  }
+
+  const orderItems = [];
+  let subtotal = 0;
+
+  for (const { product, variants, quantity, combination } of orderLines) {
+    const unitPrice = combination?.price ?? product.price;
+    const totalPrice = toMoney(unitPrice * quantity);
+    const taxAmount = toMoney(totalPrice * (product.taxRate / 100));
+    const primaryImage = product.images?.find((image) => image.isPrimary) || product.images?.[0];
+
+    orderItems.push({
+      product: product._id,
+      name: product.name,
+      // Inline base64 images would bloat every order; only URLs are copied.
+      image: primaryImage?.url && !primaryImage.url.startsWith('data:') ? primaryImage.url : undefined,
+      brand: product.brand || undefined,
+      description: product.description ? product.description.slice(0, ORDER_ITEM_DESCRIPTION_LENGTH) : undefined,
+      variants,
+      variantKey: combination ? combination.signature : undefined,
+      quantity,
+      price: unitPrice,
+      mrp: Math.max(product.mrp || 0, unitPrice),
+      unit: product.unit,
+      totalPrice,
+      taxRate: product.taxRate,
+      taxAmount,
+    });
+
+    subtotal += totalPrice;
+  }
+
+  subtotal = toMoney(subtotal);
+  const taxTotal = toMoney(orderItems.reduce((sum, item) => sum + item.taxAmount, 0));
+
+  return { orderLines, orderItems, subtotal, taxTotal };
+};
 
 // What the customer is told when the shop moves their order along. The polled
 // notification feed is how an open order page learns it should refresh.
@@ -257,10 +450,16 @@ class OrderService {
         throw new AppError('Shop not found or inactive', 404);
       }
 
-      // Where a delivery order goes. The shop needs a complete address to deliver
-      // to, so fall back to the customer's saved default address and refuse the
-      // order when neither is complete. fulfillmentType defaults to delivery, so
-      // this must not depend on the client sending it.
+      // Food and service shops can't take orders while closed; any other shop
+      // takes the order as a pre-order, handled when it opens.
+      const orderingStatus = await getOrderingStatus(shop);
+      if (!orderingStatus.acceptingOrders) {
+        throw new AppError(orderingStatus.message, 409);
+      }
+      const placedWhileShopClosed = !orderingStatus.isOpen && orderingStatus.hoursSet;
+
+      // fulfillmentType defaults to delivery, so this must not depend on the
+      // client sending it.
       const isPickupOrder = fulfillmentType === FULFILLMENT_TYPE.PICKUP;
       let resolvedDeliveryDetails = { contactNumber: deliveryDetails?.contactNumber };
       let deliveryDistanceKm = null;
@@ -270,48 +469,19 @@ class OrderService {
           throw new AppError("This shop doesn't deliver. Please choose store pickup instead.", 400);
         }
 
-        const trimAddressField = (value) => (typeof value === 'string' ? value.trim().slice(0, 300) : '');
-        let address = {
-          street: trimAddressField(deliveryDetails?.address?.street),
-          area: trimAddressField(deliveryDetails?.address?.area),
-          city: trimAddressField(deliveryDetails?.address?.city),
-          state: trimAddressField(deliveryDetails?.address?.state),
-          pincode: trimAddressField(deliveryDetails?.address?.pincode),
-        };
-
-        // A map pin is optional; keep it only when it is a real coordinate pair.
-        let location = parseLatLng(deliveryDetails?.address?.location);
-
-        if (!address.street) {
-          const customer = await User.findById(userId).select('addresses phone');
-          const defaultAddr = customer?.addresses?.find((saved) => saved.isDefault) || customer?.addresses?.[0];
-          if (defaultAddr) {
-            location = parseLatLng(defaultAddr.location);
-            address = {
-              street: trimAddressField(defaultAddr.street),
-              area: trimAddressField(defaultAddr.area),
-              city: trimAddressField(defaultAddr.city),
-              state: trimAddressField(defaultAddr.state),
-              pincode: trimAddressField(defaultAddr.pincode),
-            };
-          }
-          if (!resolvedDeliveryDetails.contactNumber && customer?.phone) {
-            resolvedDeliveryDetails.contactNumber = customer.phone;
-          }
+        const { address, location, contactNumber } = await resolveDeliveryAddress(userId, deliveryDetails);
+        const delivery = await measureDelivery(shop, address, location);
+        if (!delivery.withinRadius) {
+          throw new AppError(outOfRadiusMessage(delivery.radiusKm, delivery.distanceKm), 400);
         }
-
-        if (!address.street || !address.city || !address.pincode) {
-          throw new AppError('Please provide a complete delivery address (street, city and pincode)', 400);
-        }
-
-        ({ point: location, distanceKm: deliveryDistanceKm } = await assertWithinDeliveryArea(shop, address, location));
+        deliveryDistanceKm = delivery.distanceKm;
 
         resolvedDeliveryDetails = {
-          ...resolvedDeliveryDetails,
+          contactNumber,
           address: {
             ...address,
             area: address.area || undefined,
-            location,
+            location: delivery.point,
             fullAddress: [address.street, address.area, address.city, address.state].filter(Boolean).join(', ') + ` - ${address.pincode}`,
           },
           instructions: typeof deliveryDetails?.instructions === 'string' ? deliveryDetails.instructions.trim() : undefined,
@@ -319,137 +489,7 @@ class OrderService {
         };
       }
 
-      if (!Array.isArray(items) || items.length === 0) {
-        throw new AppError('Your order has no items', 400);
-      }
-      if (items.length > MAX_ORDER_LINES) {
-        throw new AppError(`An order can contain at most ${MAX_ORDER_LINES} items`, 400);
-      }
-
-      // Resolve every line against the database: the product must belong to this
-      // shop and be live, and the chosen options must be ones it offers. Price,
-      // name and image come from the product, never from the request. The same
-      // product with the same options is merged into one line; different options
-      // stay separate lines.
-      const productsById = new Map();
-      const lines = new Map();
-
-      for (const item of items) {
-        const productId = String(item?.productId || '');
-        let product = productsById.get(productId);
-
-        if (!product) {
-          product = mongoose.isValidObjectId(productId)
-            ? await Product.findOne({ _id: productId, shop: shopId, isActive: true }).session(session)
-            : null;
-
-          if (!product) {
-            throw new AppError(
-              'Some items in your cart are no longer available from this shop. Please remove them and try again.',
-              404
-            );
-          }
-          productsById.set(productId, product);
-        }
-
-        const quantity = Number(item.quantity);
-        if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_LINE_QUANTITY) {
-          throw new AppError(`Please choose a quantity between 1 and ${MAX_LINE_QUANTITY} for ${product.name}`, 400);
-        }
-
-        const variants = resolveSelectedVariants(product.options, item.variants, product.name);
-        const lineKey = `${productId}#${variantSignature(variants)}`;
-        const existingLine = lines.get(lineKey);
-
-        if (existingLine) {
-          existingLine.quantity += quantity;
-        } else {
-          // Listings tracked per combination sell a specific combination: it
-          // must exist and be switched on, and it may carry its own price.
-          let combination = null;
-          if (product.variantCombinations?.length) {
-            combination = findCombination(product.variantCombinations, variants);
-            if (!combination || combination.isActive === false) {
-              const picked = variants.map((variant) => variant.value).join(' / ');
-              throw new AppError(`${product.name} is not available in ${picked || 'that combination'}`, 400);
-            }
-          }
-          lines.set(lineKey, { product, variants, quantity, combination });
-        }
-      }
-
-      const orderLines = [...lines.values()];
-
-      // Per-combination stock is checked against the combination itself.
-      for (const { product, variants, quantity, combination } of orderLines) {
-        if (!combination) continue;
-        const available = combination.availableQuantity || 0;
-        if (quantity > available) {
-          const picked = variants.map((variant) => variant.value).join(' / ');
-          throw new AppError(
-            available > 0
-              ? `Only ${available} of ${product.name} (${picked}) left in stock`
-              : `${product.name} (${picked}) is out of stock`,
-            400
-          );
-        }
-      }
-
-      // Tell the customer which product is short, by name. The reservation below
-      // is still what actually guarantees the stock.
-      const requestedByProduct = new Map();
-      orderLines.forEach(({ product, quantity, combination }) => {
-        if (combination) return;
-        const id = String(product._id);
-        requestedByProduct.set(id, (requestedByProduct.get(id) || 0) + quantity);
-      });
-      const stockRows = await Inventory.find({ shop: shopId, product: { $in: [...requestedByProduct.keys()] } })
-        .select('product availableQuantity')
-        .session(session)
-        .lean();
-      for (const row of stockRows) {
-        const requested = requestedByProduct.get(String(row.product)) || 0;
-        const available = row.availableQuantity || 0;
-        if (requested > available) {
-          const productName = productsById.get(String(row.product))?.name || 'An item';
-          throw new AppError(
-            available > 0
-              ? `Only ${available} of ${productName} left in stock`
-              : `${productName} is out of stock`,
-            400
-          );
-        }
-      }
-
-      const orderItems = [];
-      let subtotal = 0;
-
-      for (const { product, variants, quantity, combination } of orderLines) {
-        const unitPrice = combination?.price ?? product.price;
-        const totalPrice = toMoney(unitPrice * quantity);
-        const taxAmount = toMoney(totalPrice * (product.taxRate / 100));
-        const primaryImage = product.images?.find((image) => image.isPrimary) || product.images?.[0];
-
-        orderItems.push({
-          product: product._id,
-          name: product.name,
-          // Inline base64 images would bloat every order; only URLs are copied.
-          image: primaryImage?.url && !primaryImage.url.startsWith('data:') ? primaryImage.url : undefined,
-          brand: product.brand || undefined,
-          description: product.description ? product.description.slice(0, ORDER_ITEM_DESCRIPTION_LENGTH) : undefined,
-          variants,
-          variantKey: combination ? combination.signature : undefined,
-          quantity,
-          price: unitPrice,
-          mrp: Math.max(product.mrp || 0, unitPrice),
-          unit: product.unit,
-          totalPrice,
-          taxRate: product.taxRate,
-          taxAmount,
-        });
-
-        subtotal += totalPrice;
-      }
+      const { orderLines, orderItems, subtotal, taxTotal } = await priceOrderLines(shopId, items, session);
 
       const reservationLines = orderLines.map(({ product, quantity, combination }) => ({
         productId: product._id,
@@ -457,15 +497,11 @@ class OrderService {
         variantKey: combination ? combination.signature : undefined,
       }));
 
-      subtotal = toMoney(subtotal);
-      const taxTotal = toMoney(orderItems.reduce((sum, item) => sum + item.taxAmount, 0));
-
       // Enforce the shop's minimum order value on delivery orders. Pickups are
       // exempt because there is no delivery leg.
-      const isPickup = fulfillmentType === FULFILLMENT_TYPE.PICKUP;
-      if (!isPickup && shop.minOrderAmount > 0 && subtotal < shop.minOrderAmount) {
+      if (!isPickupOrder && shop.minOrderAmount > 0 && subtotal < shop.minOrderAmount) {
         throw new AppError(
-          `Minimum order amount for this shop is ${shop.minOrderAmount}`,
+          `Minimum order amount for this shop is ₹${shop.minOrderAmount}`,
           400
         );
       }
@@ -473,7 +509,7 @@ class OrderService {
       // Delivery charge is priced from the shop's settings and the distance
       // measured above, never trusted from the client, so a caller cannot
       // tamper with the amount they owe.
-      const deliveryQuote = isPickup ? null : computeDeliveryCharge(shop, { distanceKm: deliveryDistanceKm, subtotal });
+      const deliveryQuote = isPickupOrder ? null : computeDeliveryCharge(shop, { distanceKm: deliveryDistanceKm, subtotal });
       const effectiveDeliveryCharge = deliveryQuote ? deliveryQuote.charge : 0;
       const totalAmount = toMoney(subtotal + taxTotal + effectiveDeliveryCharge);
       let creditAccount = null;
@@ -503,7 +539,8 @@ class OrderService {
           subtotal,
           taxTotal,
           deliveryCharge: effectiveDeliveryCharge,
-          deliveryDistanceKm: deliveryQuote?.distanceKm ?? undefined,
+          deliveryDistanceKm: deliveryDistanceKm ?? undefined,
+          placedWhileShopClosed,
           totalAmount,
           paymentMethod,
           paymentStatus: PAYMENT_STATUS.PENDING,
@@ -583,6 +620,74 @@ class OrderService {
     } finally {
       if (session) session.endSession();
     }
+  }
+
+  // Price a checkout without placing it: items, tax, delivery charge for the
+  // distance, minimum-order shortfall and whether the shop is taking orders.
+  // The same helpers as createOrder, so the total the customer sees is the
+  // total they are charged. Reserves nothing and writes nothing.
+  async quoteOrder(userId, { shopId, items, fulfillmentType, deliveryDetails } = {}) {
+    const shop = await Shop.findOne({ _id: shopId, status: 'approved', isActive: true });
+    if (!shop) {
+      throw new AppError('Shop not found or inactive', 404);
+    }
+
+    const orderingStatus = await getOrderingStatus(shop);
+    const { subtotal, taxTotal } = await priceOrderLines(shopId, items);
+    const isPickup = fulfillmentType === FULFILLMENT_TYPE.PICKUP;
+
+    const quote = {
+      subtotal,
+      taxTotal,
+      deliveryCharge: 0,
+      distanceKm: null,
+      deliveryAvailable: true,
+      // Set when the address isn't complete or can't be located yet; the charge
+      // shown is then only the shop's base charge.
+      deliveryPending: false,
+      deliveryMessage: null,
+      freeDeliveryApplied: false,
+      // baseCharge, baseDistanceKm, chargePerKm, maxCharge, freeAbove.
+      deliveryRates: { ...deliveryPricingOf(shop), radiusKm: shop.deliveryRadius || 0 },
+      minOrderAmount: shop.minOrderAmount || 0,
+      minOrderShortfall: 0,
+      orderingStatus,
+    };
+
+    if (!isPickup) {
+      if (!shop.isDeliveryAvailable) {
+        quote.deliveryAvailable = false;
+        quote.deliveryMessage = "This shop doesn't deliver. Please choose store pickup instead.";
+      } else {
+        let delivery = null;
+        try {
+          const { address, location } = await resolveDeliveryAddress(userId, deliveryDetails, { useSavedFallback: false });
+          delivery = await measureDelivery(shop, address, location);
+        } catch (error) {
+          if (!(error instanceof AppError)) throw error;
+          quote.deliveryPending = true;
+          quote.deliveryMessage = error.message;
+        }
+
+        if (delivery && !delivery.withinRadius) {
+          quote.distanceKm = delivery.distanceKm;
+          quote.deliveryAvailable = false;
+          quote.deliveryMessage = outOfRadiusMessage(delivery.radiusKm, delivery.distanceKm);
+        } else {
+          quote.distanceKm = delivery?.distanceKm ?? null;
+          const priced = computeDeliveryCharge(shop, { distanceKm: quote.distanceKm, subtotal });
+          quote.deliveryCharge = priced.charge;
+          quote.freeDeliveryApplied = priced.freeDelivery;
+        }
+      }
+
+      if (quote.minOrderAmount > 0 && subtotal < quote.minOrderAmount) {
+        quote.minOrderShortfall = toMoney(quote.minOrderAmount - subtotal);
+      }
+    }
+
+    quote.total = toMoney(subtotal + taxTotal + quote.deliveryCharge);
+    return quote;
   }
 
   // Get orders for customer

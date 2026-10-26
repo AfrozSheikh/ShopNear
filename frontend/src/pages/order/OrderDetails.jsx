@@ -17,7 +17,7 @@ import { paymentsApi } from '../../api/payments';
 import { useAuth } from '../../context/AuthContext';
 import { downloadBlob, formatCurrency, formatDate, getFilenameFromDisposition, parseError } from '../../utils/helpers';
 import { FULFILLMENT_TYPE, ORDER_STATUS, ORDER_STATUS_COLORS, PAYMENT_STATUS_COLORS } from '../../utils/constants';
-import { getOrderStatusLabel, getPaymentMethodLabel, getPaymentStatusLabel } from '../../utils/orderLedger';
+import { getOrderClosureReason, getOrderStatusLabel, getPaymentMethodLabel, getPaymentStatusLabel } from '../../utils/orderLedger';
 import DeliveryDestination from '../../components/order/DeliveryDestination';
 import DeliveryEstimate from '../../components/order/DeliveryEstimate';
 import DeliveryEstimateEditor from '../../components/order/DeliveryEstimateEditor';
@@ -432,8 +432,18 @@ const OrderDetails = () => {
                 <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white">
                   {isPickup ? 'Store Pickup' : 'Delivery'}
                 </span>
+                {order.placedWhileShopClosed && (
+                  <span className="rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold text-indigo-800">
+                    Pre-order · placed while the shop was closed
+                  </span>
+                )}
               </div>
             </div>
+            {!isCustomer && getOrderClosureReason(order) && (
+              <p className="mt-4 rounded-xl bg-white/95 px-3 py-2 text-sm font-medium text-red-700">
+                {getOrderClosureReason(order)}
+              </p>
+            )}
           </div>
 
           <div className="grid gap-4 border-b border-secondary-100 px-6 py-5 md:grid-cols-4">
@@ -792,7 +802,17 @@ const MobileOrderTracking = ({
           <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${PAYMENT_STATUS_COLORS[order.paymentStatus] || 'bg-secondary-100 text-secondary-700'}`}>
             Payment: {getPaymentStatusLabel(order.paymentStatus)}
           </span>
+          {order.placedWhileShopClosed && (
+            <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-800">
+              Pre-order
+            </span>
+          )}
         </div>
+        {!isCustomer && getOrderClosureReason(order) && (
+          <p className="mt-2 rounded-lg bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700">
+            {getOrderClosureReason(order)}
+          </p>
+        )}
       </div>
 
       {/* Items with their chosen specialities */}
@@ -873,7 +893,7 @@ const MobileOrderTracking = ({
         </div>
         {order.deliveryCharge > 0 && (
           <div className="flex justify-between text-xs text-secondary-600 mt-2">
-            <span>Delivery</span>
+            <span>Delivery{order.deliveryDistanceKm != null ? ` (${order.deliveryDistanceKm} km)` : ''}</span>
             <span className="text-secondary-900 font-semibold">{formatCurrency(order.deliveryCharge)}</span>
           </div>
         )}

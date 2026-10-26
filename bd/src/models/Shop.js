@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { SHOP_STATUS, BUSINESS_TYPE, ROUTE_ACTIVATION_STATUS } from '../config/constants.js';
+import { getShopOpenState } from '../utils/shopHours.js';
 
 const shopSchema = new mongoose.Schema(
   {
@@ -376,18 +377,9 @@ shopSchema.pre('save', function (next) {
   next();
 });
 
-// Method to check if shop is open
+// Whether the shop is open right now, in the app timezone.
 shopSchema.methods.isOpen = function () {
-  const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
-  const today = days[new Date().getDay()];
-  const hours = this.businessHours[today];
-  
-  if (!hours || hours.closed) return false;
-  
-  const now = new Date();
-  const currentTime = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
-  
-  return currentTime >= hours.open && currentTime <= hours.close;
+  return getShopOpenState(this.businessHours).isOpen;
 };
 
 // Whether a customer payment can be split directly to this shop's bank account.

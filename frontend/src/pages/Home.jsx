@@ -35,6 +35,7 @@ import { imageSrcSet, sizedImageUrl } from '../utils/imageUrl';
 import SmartImage from '../components/ui/SmartImage';
 import { takeEarlyHomeShops } from '../utils/earlyData';
 import LocationPickerModal from '../components/location/LocationPickerModal';
+import { getOpenStatus } from '../utils/shopHours';
 
 // A real <a href> so crawlers can follow cards to shop pages.
 const MotionLink = motion.create(Link);
@@ -48,18 +49,6 @@ const getImgUrl = (url) => {
   if (!url) return PLACEHOLDER;
   if (url.startsWith('data:') || url.startsWith('http')) return url;
   return `${API_BASE}${url.startsWith('/') ? '' : '/'}${url}`;
-};
-// Open/closed from the shop's real business hours; null when hours are unknown.
-const DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
-const getOpenStatus = (businessHours) => {
-  const now = new Date();
-  const today = businessHours?.[DAYS[now.getDay()]];
-  if (!today) return null;
-  if (today.closed) return false;
-  if (!today.open || !today.close) return null;
-  const minutes = now.getHours() * 60 + now.getMinutes();
-  const toMinutes = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + (m || 0); };
-  return minutes >= toMinutes(today.open) && minutes < toMinutes(today.close);
 };
 const getCategoryLabel = (cat) =>
   BUSINESS_CATEGORIES.find((c) => c.value === cat)?.label || cat || '';

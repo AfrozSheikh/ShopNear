@@ -15,6 +15,7 @@ import { escapeRegex } from '../utils/catalog.js';
 import AuditLog from '../models/AuditLog.js';
 import mongoose from 'mongoose';
 import productProjectionService from './projections/productProjectionService.js';
+import { getOrderingStatus } from './orderingStatusService.js';
 
 const normalizeGstNumber = (value) => {
   if (value === null || value === undefined) return undefined;
@@ -55,9 +56,22 @@ const OWNER_EDITABLE_SHOP_FIELDS = [
 ];
 
 // A cleared "base covers first (km)" input means 0 km, not "use the default":
-// store 0 so a stored null is never read as the 2 km default.
+// store 0 so a stored null is never read as the 2 km default. A cleared cap or
+// free-delivery amount means "no limit", also 0. Any other cleared delivery
+// number arrives as "" and Mongoose would save it as null, which the order flow
+// reads as 0 (a 0 km radius refuses every delivery), so it is left out and the
+// stored value, or the schema default on create, stays.
+const BLANK_MEANS_ZERO = ['deliveryBaseDistance', 'maxDeliveryCharge', 'freeDeliveryAbove'];
+const BLANK_MEANS_UNCHANGED = ['deliveryRadius', 'deliveryCharge', 'deliveryChargePerKm', 'minOrderAmount'];
+const isBlank = (value) =>
+  value === null || value === undefined || (typeof value === 'string' && ['', 'null', 'undefined'].includes(value.trim()));
 const normalizeDeliveryPricing = (data) => {
-  if (data.deliveryBaseDistance === '' || data.deliveryBaseDistance === null) data.deliveryBaseDistance = 0;
+  for (const key of BLANK_MEANS_ZERO) {
+    if (key in data && isBlank(data[key])) data[key] = 0;
+  }
+  for (const key of BLANK_MEANS_UNCHANGED) {
+    if (key in data && isBlank(data[key])) delete data[key];
+  }
   return data;
 };
 
@@ -181,6 +195,9 @@ class ShopService {
       throw new AppError('Shop not found', 404);
     }
 
+    // Whether customers can order right now (or only pre-order), so every page
+    // shows the same rule the order flow enforces.
+    shop.orderingStatus = await getOrderingStatus(shop);
     return shop;
   }
 
@@ -205,7 +222,7 @@ class ShopService {
       // verification status. This blocks a shop owner from self-approving,
       // reassigning ownership, or forging ratings via the request body.
       const updateData = normalizeDeliveryPricing(isAdmin
-        ? rawUpdateData
+        ? { ...rawUpdateData }
         : pickFields(rawUpdateData, OWNER_EDITABLE_SHOP_FIELDS));
 
       const before = shop.toObject();

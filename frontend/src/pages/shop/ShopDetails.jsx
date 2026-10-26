@@ -50,6 +50,8 @@ import { formatCurrency, calculateDistance } from '../../utils/helpers';
 import { customerDeliveryLabel } from '../../utils/deliveryCharge';
 import { BUSINESS_CATEGORIES } from '../../utils/constants';
 import ListOrderModal from '../../components/shop/ListOrderModal';
+import ShopOrderingBanner from '../../components/shop/ShopOrderingBanner';
+import { formatShopTime } from '../../utils/shopHours';
 import SmartImage from '../../components/ui/SmartImage';
 import { Skeleton, SkeletonScreen } from '../../components/ui/Skeleton';
 import { Spinner } from '../../components/ui/Loader';
@@ -190,8 +192,19 @@ const ShopDetails = () => {
     window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank', 'noopener,noreferrer');
   };
 
+  // Food and service shops stop taking orders while closed; the server refuses
+  // them too, this just says so before the customer fills a cart.
+  const orderingStatus = shop?.orderingStatus;
+  const ordersBlocked = Boolean(orderingStatus && !orderingStatus.acceptingOrders);
+  const refuseIfClosed = () => {
+    if (!ordersBlocked) return false;
+    toast.error(orderingStatus.message || 'This shop is not taking orders right now');
+    return true;
+  };
+
   const handleAddToCart = (product) => {
     if (isDemoItem(id)) { showDemoNotice(); return; }
+    if (refuseIfClosed()) return;
     if (!requireCustomer('Please login to add items to cart')) return;
     // Size, colour etc. are chosen on the product page.
     if (hasProductOptions(product)) { navigate(`/products/${product._id}`); return; }
@@ -200,6 +213,7 @@ const ShopDetails = () => {
 
   const handleBuyNow = (product) => {
     if (isDemoItem(id)) { showDemoNotice(); return; }
+    if (refuseIfClosed()) return;
     if (!requireCustomer('Please login to buy')) return;
     if (hasProductOptions(product)) { navigate(`/products/${product._id}`); return; }
     if (addToCart(product, id, shop?.name) === false) return;
@@ -208,6 +222,7 @@ const ShopDetails = () => {
 
   const handleOpenListModal = () => {
     if (isDemoItem(id)) { showDemoNotice(); return; }
+    if (refuseIfClosed()) return;
     if (!requireCustomer('Please login to create a list order')) return;
     if (products.filter(p => p.isInStock !== false).length === 0) {
       toast.error('No products available in this shop');
@@ -417,9 +432,20 @@ const ShopDetails = () => {
                     <MapPinIcon className="h-3.5 w-3.5" /> {distance} km away
                   </span>
                 )}
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-secondary-100 text-secondary-700 rounded-full text-sm">
-                  <ClockIcon className="h-3.5 w-3.5" /> {getDayStatus(today) || 'Hours not set'}
-                </span>
+                {orderingStatus?.hoursSet ? (
+                  <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium ${
+                    orderingStatus.isOpen ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
+                  }`}>
+                    <ClockIcon className="h-3.5 w-3.5" />
+                    {orderingStatus.isOpen
+                      ? `Open now${orderingStatus.closesAt ? ` · closes ${formatShopTime(orderingStatus.closesAt)}` : ''}`
+                      : `Closed${orderingStatus.nextOpenLabel ? ` · opens ${orderingStatus.nextOpenLabel}` : ''}`}
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-secondary-100 text-secondary-700 rounded-full text-sm">
+                    <ClockIcon className="h-3.5 w-3.5" /> {getDayStatus(today) || 'Hours not set'}
+                  </span>
+                )}
                 {distance != null && (Number(distance) > Number(shop.deliveryRadius || 25) || Number(distance) > 25) ? (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-full text-sm font-semibold">
                     <TruckIcon className="h-3.5 w-3.5 text-rose-500" /> Delivery Not Available for Your Location
@@ -448,6 +474,8 @@ const ShopDetails = () => {
                   </span>
                 </p>
               )}
+
+              <ShopOrderingBanner orderingStatus={orderingStatus} className="mb-4" />
 
               {/* Stats row */}
               {(shop.businessType !== 'service_center' || services.length > 0) && (
@@ -525,7 +553,8 @@ const ShopDetails = () => {
                 {shop.businessType !== 'service_center' && products.length > 0 && (
                   <button
                     onClick={handleOpenListModal}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-primary-600 to-primary-600 text-white rounded-xl font-bold text-sm hover:opacity-90 transition-all shadow-md shadow-primary-500/20"
+                    disabled={ordersBlocked}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-primary-600 to-primary-600 text-white rounded-xl font-bold text-sm hover:opacity-90 transition-all shadow-md shadow-primary-500/20 disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     <FaClipboardList size={13} /> List Order
                   </button>
@@ -653,14 +682,14 @@ const ShopDetails = () => {
                             <div className="flex flex-col sm:flex-row gap-1.5">
                               <button
                                 onClick={() => handleAddToCart(product)}
-                                disabled={!product.isInStock}
+                                disabled={!product.isInStock || ordersBlocked}
                                 className="flex-1 py-1.5 border border-primary-200 text-primary-600 text-xs rounded-lg hover:bg-primary-50 font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                               >
                                 Add to Cart
                               </button>
                               <button
                                 onClick={() => handleBuyNow(product)}
-                                disabled={!product.isInStock}
+                                disabled={!product.isInStock || ordersBlocked}
                                 className="flex-1 py-1.5 bg-primary-600 text-white text-xs rounded-lg hover:bg-primary-700 font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                               >
                                 Buy Now

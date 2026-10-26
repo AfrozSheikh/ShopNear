@@ -408,6 +408,35 @@ export const createOrderValidation = [
     .withMessage('Please provide a valid contact number'),
 ];
 
+// Checkout preview: the cart and where it is going. Options and the address
+// itself are checked by OrderService, the same as for a real order.
+export const quoteOrderValidation = [
+  body('shopId')
+    .isMongoId()
+    .withMessage('Invalid shop ID'),
+  body('items')
+    .isArray({ min: 1, max: 50 })
+    .withMessage('An order needs between 1 and 50 items'),
+  body('items.*.productId')
+    .isMongoId()
+    .withMessage('Invalid product ID'),
+  body('items.*.quantity')
+    .isInt({ min: 1, max: 999 })
+    .withMessage('Quantity must be between 1 and 999'),
+  body('fulfillmentType')
+    .optional({ nullable: true })
+    .isIn(['delivery', 'pickup'])
+    .withMessage('Invalid fulfilment type'),
+  body('deliveryDetails.address.location.lat')
+    .optional({ nullable: true })
+    .isFloat({ min: -90, max: 90 })
+    .withMessage('Invalid delivery location'),
+  body('deliveryDetails.address.location.lng')
+    .optional({ nullable: true })
+    .isFloat({ min: -180, max: 180 })
+    .withMessage('Invalid delivery location'),
+];
+
 export const deliveryEstimateValidation = [
   body('estimatedMinutes')
     .optional({ nullable: true, checkFalsy: true })

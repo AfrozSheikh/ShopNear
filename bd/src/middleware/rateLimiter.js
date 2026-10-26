@@ -61,11 +61,20 @@ const rateLimiters = {
     'Too many requests, please try again later'
   ),
 
-  // Order creation - moderate limits
+  // Order creation - moderate limits. The checkout quote re-prices as the
+  // customer edits their address, so it has its own budget below and must not
+  // use up the one for placing the order.
   order: createRateLimiter(
     60 * 1000, // 1 minute
     10,
-    'Too many order attempts, please slow down'
+    'Too many order attempts, please slow down',
+    { skip: (req) => req.path === '/quote' }
+  ),
+
+  orderQuote: createRateLimiter(
+    60 * 1000, // 1 minute
+    60,
+    'Too many checkout updates, please slow down'
   ),
 
   // Search endpoints - higher limits
