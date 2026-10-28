@@ -4,6 +4,9 @@
 //
 //   charge = base + perKm × ceil(distance − baseDistance)   (capped, never below base)
 //
+// Shops set up from the current form use base = 0 and baseDistance = 0, so the
+// charge is simply perKm × ceil(distance), at least 1 km, capped.
+//
 // A shop that only sets the base charge (perKm = 0) keeps the old flat fee.
 // frontend/src/utils/deliveryCharge.js mirrors this file so checkout can show
 // the same number; the server's figure is the one that is charged.
@@ -34,7 +37,10 @@ export const computeDeliveryCharge = (shop, { distanceKm, subtotal = 0 } = {}) =
   const distance = distanceKnown ? roundDistanceKm(distanceKm) : null;
 
   const beyondBase = distanceKnown ? Math.round((distance - pricing.baseDistanceKm) * 10) / 10 : 0;
-  const extraKm = pricing.chargePerKm > 0 ? Math.max(0, Math.ceil(beyondBase)) : 0;
+  // With no free base distance every delivery pays for at least its first km,
+  // including when the distance is unknown or rounds to 0.
+  const minKm = pricing.baseDistanceKm > 0 ? 0 : 1;
+  const extraKm = pricing.chargePerKm > 0 ? Math.max(minKm, Math.ceil(beyondBase)) : 0;
 
   let charge = pricing.baseCharge + extraKm * pricing.chargePerKm;
   if (pricing.maxCharge > 0) charge = Math.min(charge, Math.max(pricing.maxCharge, pricing.baseCharge));
@@ -56,12 +62,14 @@ export const isDistanceBased = (shop) => deliveryPricingOf(shop).chargePerKm > 0
 
 const inr = (n) => `₹${Number(n).toLocaleString('en-IN')}`;
 
-// "₹20 for the first 2 km, then ₹8/km (max ₹60); free above ₹499"
+// "₹20 for the first 2 km, then ₹8/km (max ₹60); free above ₹499", or "₹10/km (max ₹60)"
 export const describeDeliveryPricing = (shop) => {
   const p = deliveryPricingOf(shop);
   let text;
   if (p.chargePerKm > 0) {
-    const base = p.baseDistanceKm > 0 ? `${inr(p.baseCharge)} for the first ${p.baseDistanceKm} km, then ` : `${inr(p.baseCharge)} + `;
+    let base = '';
+    if (p.baseDistanceKm > 0) base = `${inr(p.baseCharge)} for the first ${p.baseDistanceKm} km, then `;
+    else if (p.baseCharge > 0) base = `${inr(p.baseCharge)} + `;
     text = `${base}${inr(p.chargePerKm)}/km${p.maxCharge > 0 ? ` (max ${inr(Math.max(p.maxCharge, p.baseCharge))})` : ''}`;
   } else {
     text = p.baseCharge > 0 ? inr(p.baseCharge) : 'Free';

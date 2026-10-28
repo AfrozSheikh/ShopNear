@@ -643,7 +643,7 @@ class OrderService {
       distanceKm: null,
       deliveryAvailable: true,
       // Set when the address isn't complete or can't be located yet; the charge
-      // shown is then only the shop's base charge.
+      // shown is then only the shop's minimum charge (base, or the first km).
       deliveryPending: false,
       deliveryMessage: null,
       freeDeliveryApplied: false,

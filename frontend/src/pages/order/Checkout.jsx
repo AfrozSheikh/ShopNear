@@ -119,8 +119,8 @@ const Checkout = () => {
   const orderingStatus = quote?.orderingStatus || shop?.orderingStatus || null;
   const ordersBlocked = Boolean(orderingStatus && !orderingStatus.acceptingOrders);
   const canPlaceOrder = !loading && deliveryAvailable && !ordersBlocked && minOrderShortfall === 0 && !quoteError;
-  // Until the address can be located only the base charge is known; per-km
-  // pricing may add to it.
+  // Until the address can be located only the minimum charge (the base, or the
+  // first km) is known; per-km pricing may add to it.
   const deliveryChargeIsEstimate = !isPickup && Boolean(quote?.deliveryPending) && (quote?.deliveryRates?.chargePerKm || 0) > 0;
   const deliveryChargeLabel = isPickup
     ? 'Pickup (Free)'

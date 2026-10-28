@@ -29,7 +29,7 @@ import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import toast from 'react-hot-toast';
 import { Spinner } from '../../components/ui/Loader';
-import DeliveryPricingFields from '../../components/shop/DeliveryPricingFields';
+import DeliveryPricingFields, { SIMPLE_DELIVERY_PRICING } from '../../components/shop/DeliveryPricingFields';
 import { trackConversion } from '../../utils/referral';
 
 const CreateShop = () => {
@@ -67,7 +67,7 @@ const CreateShop = () => {
     setValue,
     watch,
     formState: { errors },
-  } = useForm({ defaultValues: { businessType: 'retail_store', deliveryRadius: 5, deliveryCharge: 0, deliveryBaseDistance: 2, deliveryChargePerKm: 0 } });
+  } = useForm({ defaultValues: { businessType: 'retail_store', deliveryRadius: 5, ...SIMPLE_DELIVERY_PRICING } });
 
   // The shop's own pin; detecting or pinning it fills the address fields below.
   // Not pre-filled from the browsing location (often just a searched area or
@@ -175,6 +175,9 @@ const CreateShop = () => {
       }
 
       const formData = new FormData();
+
+      // The form only asks for a per-km rate; base charge and base distance are fixed.
+      if (data.isDeliveryAvailable) data = { ...data, ...SIMPLE_DELIVERY_PRICING };
 
       // Append form fields
       Object.keys(data).forEach(key => {
@@ -614,6 +617,7 @@ const CreateShop = () => {
                              type="number"
                              step="0.5"
                              {...register('deliveryRadius', {
+                               required: 'Delivery radius is required',
                                min: { value: 1, message: 'Radius must be at least 1 km' },
                                max: { value: 25, message: 'Radius cannot exceed 25 km' },
                              })}
@@ -626,11 +630,12 @@ const CreateShop = () => {
                          </div>
                          <div>
                            <label className="block text-xs font-extrabold text-secondary-500 uppercase tracking-widest mb-2">
-                             Minimum Order Amount (₹)
+                             Minimum Order Amount (₹) <span className="text-red-500">*</span>
                            </label>
                            <input
                              type="number"
                              {...register('minOrderAmount', {
+                               required: 'Minimum order amount is required',
                                min: { value: 0, message: 'Amount cannot be negative' },
                              })}
                              defaultValue={0}

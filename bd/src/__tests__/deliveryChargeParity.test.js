@@ -88,4 +88,18 @@ describe('shop delivery validation', () => {
   ])('rejects %s = %p', async (field, value) => {
     expect(await run({ [field]: value })).not.toBeNull();
   });
+
+  const delivering = { isDeliveryAvailable: 'true', deliveryRadius: '5', minOrderAmount: '0', deliveryChargePerKm: '10', maxDeliveryCharge: '60', freeDeliveryAbove: '499' };
+
+  it('accepts a delivering shop with all delivery settings', async () => {
+    expect(await run(delivering)).toBeNull();
+    expect(await run({ isDeliveryAvailable: 'false' })).toBeNull();
+  });
+
+  it.each(['deliveryRadius', 'minOrderAmount', 'deliveryChargePerKm', 'maxDeliveryCharge', 'freeDeliveryAbove'])(
+    'requires %s when the shop delivers',
+    async (field) => {
+      expect(await run({ ...delivering, [field]: '' })).not.toBeNull();
+    },
+  );
 });

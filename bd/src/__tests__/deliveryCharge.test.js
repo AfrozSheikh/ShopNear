@@ -62,7 +62,9 @@ describe('base distance', () => {
   });
   it('honours an explicit 0 km: every km is charged', () => {
     expect(computeDeliveryCharge({ ...perKm, deliveryBaseDistance: 0 }, { distanceKm: 0.3 }).charge).toBe(30);
-    expect(computeDeliveryCharge({ ...perKm, deliveryBaseDistance: 0 }, { distanceKm: 0 }).charge).toBe(20);
+    // The first km is always charged, even at 0 km or an unknown distance.
+    expect(computeDeliveryCharge({ ...perKm, deliveryBaseDistance: 0 }, { distanceKm: 0 }).charge).toBe(30);
+    expect(computeDeliveryCharge({ ...perKm, deliveryBaseDistance: 0 }, { distanceKm: null }).charge).toBe(30);
   });
 });
 
@@ -72,5 +74,15 @@ describe('describeDeliveryPricing', () => {
     expect(describeDeliveryPricing({ deliveryCharge: 30 })).toBe('₹30');
     expect(describeDeliveryPricing({ ...shop, maxDeliveryCharge: 60, freeDeliveryAbove: 499 }))
       .toBe('₹20 for the first 2 km, then ₹8/km (max ₹60); free above ₹499');
+  });
+
+  it('describes the per-km-only pricing the shop form sets up', () => {
+    const perKmOnly = { deliveryCharge: 0, deliveryBaseDistance: 0, deliveryChargePerKm: 10, maxDeliveryCharge: 60, freeDeliveryAbove: 499 };
+    expect(describeDeliveryPricing(perKmOnly)).toBe('₹10/km (max ₹60); free above ₹499');
+    expect(computeDeliveryCharge(perKmOnly, { distanceKm: 3 }).charge).toBe(30);
+    expect(computeDeliveryCharge(perKmOnly, { distanceKm: 0.4 }).charge).toBe(10);
+    expect(computeDeliveryCharge(perKmOnly, { distanceKm: 9 }).charge).toBe(60);
+    expect(computeDeliveryCharge(perKmOnly, { distanceKm: null }).charge).toBe(10);
+    expect(computeDeliveryCharge(perKmOnly, { distanceKm: 3, subtotal: 499 }).charge).toBe(0);
   });
 });

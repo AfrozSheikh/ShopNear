@@ -185,6 +185,18 @@ export const shopDeliveryValidation = [
     .optional({ checkFalsy: true })
     .isFloat({ min: 0 })
     .withMessage('Minimum order amount cannot be negative'),
+  // A shop that delivers must set its radius, minimum order and per-km pricing.
+  body('isDeliveryAvailable').custom((value, { req }) => {
+    if (String(value) !== 'true') return true;
+    const has = (key) => !['', 'null', 'undefined'].includes(String(req.body[key] ?? '').trim());
+    const atLeastOne = (key) => has(key) && Number(req.body[key]) >= 1;
+    if (!has('deliveryRadius') || Number(req.body.deliveryRadius) < 1) throw new Error('Delivery radius must be at least 1 km');
+    if (!has('minOrderAmount')) throw new Error('Minimum order amount is required');
+    if (!atLeastOne('deliveryChargePerKm')) throw new Error('Charge per km must be at least ₹1');
+    if (!atLeastOne('maxDeliveryCharge')) throw new Error('Maximum delivery charge must be at least ₹1');
+    if (!atLeastOne('freeDeliveryAbove')) throw new Error('Free delivery amount must be at least ₹1');
+    return true;
+  }),
 ];
 
 // Service validations

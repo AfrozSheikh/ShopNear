@@ -29,8 +29,7 @@ import 'react-phone-input-2/lib/style.css';
 import toast from 'react-hot-toast';
 import { Skeleton, SkeletonScreen, FormSkeleton } from '../../components/ui/Skeleton';
 import { Spinner } from '../../components/ui/Loader';
-import DeliveryPricingFields from '../../components/shop/DeliveryPricingFields';
-import { DEFAULT_BASE_DISTANCE_KM } from '../../utils/deliveryCharge';
+import DeliveryPricingFields, { SIMPLE_DELIVERY_PRICING } from '../../components/shop/DeliveryPricingFields';
 
 const EditShopSkeleton = () => (
   <SkeletonScreen label="Loading shop">
@@ -145,12 +144,11 @@ const EditShop = () => {
         gstNumber: shopData.gstNumber,
         isDeliveryAvailable: shopData.isDeliveryAvailable || false,
         deliveryRadius: shopData.deliveryRadius || 5,
-        deliveryCharge: shopData.deliveryCharge || 0,
-        deliveryBaseDistance: shopData.deliveryBaseDistance ?? DEFAULT_BASE_DISTANCE_KM,
-        deliveryChargePerKm: shopData.deliveryChargePerKm || 0,
+        ...SIMPLE_DELIVERY_PRICING,
+        deliveryChargePerKm: shopData.deliveryChargePerKm || '',
         maxDeliveryCharge: shopData.maxDeliveryCharge || '',
         freeDeliveryAbove: shopData.freeDeliveryAbove || '',
-        minOrderAmount: shopData.minOrderAmount || 0,
+        minOrderAmount: shopData.minOrderAmount ?? 0,
       });
 
       // Set phone numbers
@@ -242,6 +240,9 @@ const EditShop = () => {
 
       const formData = new FormData();
       
+      // The form only asks for a per-km rate; base charge and base distance are fixed.
+      if (data.isDeliveryAvailable) data = { ...data, ...SIMPLE_DELIVERY_PRICING };
+
       // Append form fields
       Object.keys(data).forEach(key => {
         if (key === 'address') {
@@ -682,6 +683,7 @@ const EditShop = () => {
                           type="number"
                           step="0.5"
                           {...register('deliveryRadius', {
+                            required: 'Delivery radius is required',
                             min: { value: 1, message: 'Radius must be at least 1 km' },
                             max: { value: 25, message: 'Radius cannot exceed 25 km' },
                           })}
@@ -693,11 +695,12 @@ const EditShop = () => {
                       </div>
                       <div>
                         <label className="block text-xs font-extrabold text-secondary-500 uppercase tracking-widest mb-2">
-                          Minimum Order Amount (₹)
+                          Minimum Order Amount (₹) <span className="text-red-500">*</span>
                         </label>
                         <input
                           type="number"
                           {...register('minOrderAmount', {
+                            required: 'Minimum order amount is required',
                             min: { value: 0, message: 'Amount cannot be negative' },
                           })}
                           className={`input-field bg-white font-bold ${errors.minOrderAmount ? 'border-red-500 ring-1 ring-red-500' : ''}`}
