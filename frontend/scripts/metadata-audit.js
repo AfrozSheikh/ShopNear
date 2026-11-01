@@ -2,8 +2,8 @@
  * npm run audit:metadata
  *
  * Builds the head metadata of every URL in the live sitemap with the same
- * builders the pages and link previews use (src/seo/metadata.js via
- * api/link-preview.js), then checks it. Read-only.
+ * builders the pages and the server-rendered HTML use (src/seo/metadata.js via
+ * src/seo/prerender.js, as api/page.js serves it), then checks it. Read-only.
  *
  *   SCHEMA_API_URL=https://api.example/api/v1 npm run audit:metadata
  *   npm run audit:metadata -- --verbose      list every issue per URL
@@ -18,7 +18,7 @@ process.env.PREVIEW_API_URL = API;
 
 const { SITE_URL, DEFAULT_DESCRIPTION, DEFAULT_IMAGE, STATIC_PAGES, formatTitle, canonicalUrl, robotsFor, isIndexablePath } = await import('../src/seo/config.js');
 const { staticMeta, locationsIndexMeta, researchIndexMeta, TITLE_MAX, DESCRIPTION_MAX } = await import('../src/seo/metadata.js');
-const { buildPreview } = await import('../api/link-preview.js');
+const { buildPage } = await import('../src/seo/prerender.js');
 
 const VERBOSE = process.argv.includes('--verbose');
 // Uploaded images are served by the API host; against a local http API they
@@ -27,6 +27,15 @@ const LOCAL_API = /^http:\/\/(localhost|127\.)/.test(API);
 const getJson = async (path) => {
   const res = await fetch(`${API}${path}`, { headers: { Accept: 'application/json' } });
   return res.ok ? (await res.json()).data : null;
+};
+// buildPage's fetcher: { status, data }, status 0 when the API is unreachable.
+const getPage = async (path) => {
+  try {
+    const res = await fetch(`${API}${path}`, { headers: { Accept: 'application/json' } });
+    return { status: res.status, data: res.ok ? (await res.json()).data : null };
+  } catch {
+    return { status: 0, data: null };
+  }
 };
 const getText = async (path) => (await fetch(`${API}${path}`)).text();
 const locs = (xml) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
@@ -54,8 +63,8 @@ const metadataFor = async (path) => {
   else if (path === '/locations') { const data = await getJson('/locations'); m = data && locationsIndexMeta({ data }); }
   else if (path === '/research') { const data = await getJson('/research'); m = data && researchIndexMeta({ count: data.reports.length }); }
   else {
-    const p = await buildPreview(path, getJson);
-    m = p && { title: p.title, description: p.description, noindex: !p.indexable, image: p.image ? { url: p.image } : null };
+    const page = await buildPage(path, getPage, { apiUrl: API });
+    m = page?.meta && { ...page.meta, noindex: page.status !== 200 || page.meta.noindex };
   }
   if (!m) return null;
   const robots = robotsFor(path, '', m.noindex);

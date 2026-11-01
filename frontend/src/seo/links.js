@@ -6,7 +6,7 @@
  * canonical drops the query, so these links never create duplicate indexable
  * URLs — they only help visitors and crawlers reach the filtered view.
  */
-import { HOMEPAGE_CATEGORY_GROUPS } from '../utils/constants';
+import { HOMEPAGE_CATEGORY_GROUPS } from '../utils/constants.js';
 
 // Service categories AllServices can filter to (its CAT_PILLS). A category
 // outside this list falls into "Other Services" there, so linking to it by

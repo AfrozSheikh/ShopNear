@@ -8,6 +8,7 @@ import {
   DEFAULT_DESCRIPTION,
   DEFAULT_IMAGE,
   STATIC_PAGES,
+  STATIC_PAGE_TYPES,
   formatTitle,
   canonicalUrl,
   robotsFor,
@@ -126,16 +127,6 @@ const Seo = ({ title, description, path, image, type = 'website', noindex, jsonL
 };
 
 /** Tags for a page listed in STATIC_PAGES (the same text the build prerenders). */
-// WebPage subtype per static page (anything else is a plain WebPage).
-const STATIC_PAGE_TYPES = {
-  '/about': 'AboutPage',
-  '/contact': 'ContactPage',
-  '/faq': 'FAQPage',
-  '/shops': 'CollectionPage',
-  '/products': 'CollectionPage',
-  '/services': 'CollectionPage',
-};
-
 export const StaticPageSeo = ({ path, ...rest }) => (
   <Seo path={path} pageType={STATIC_PAGE_TYPES[path]} {...STATIC_PAGES[path]} {...rest} />
 );

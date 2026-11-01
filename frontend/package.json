@@ -12,7 +12,8 @@
     "schema:audit": "node scripts/schema-audit.js",
     "test:schema": "node --test scripts/schema.test.js",
     "audit:metadata": "node scripts/metadata-audit.js",
-    "test:metadata": "node --test scripts/metadata.test.js"
+    "test:metadata": "node --test scripts/metadata.test.js",
+    "test:prerender": "node --test scripts/prerender.test.js"
   },
   "dependencies": {
     "@headlessui/react": "^2.1.0",

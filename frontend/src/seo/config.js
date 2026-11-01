@@ -74,6 +74,17 @@ export const STATIC_PAGES = {
   },
 };
 
+// WebPage subtype per static page (anything else is a plain WebPage). Used by
+// <StaticPageSeo> and the build-time prerender.
+export const STATIC_PAGE_TYPES = {
+  '/about': 'AboutPage',
+  '/contact': 'ContactPage',
+  '/faq': 'FAQPage',
+  '/shops': 'CollectionPage',
+  '/products': 'CollectionPage',
+  '/services': 'CollectionPage',
+};
+
 /**
  * Routes that may be indexed. Anything else (accounts, carts, dashboards,
  * auth screens, search results) gets `noindex` by default, so a new private

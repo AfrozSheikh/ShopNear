@@ -10,91 +10,35 @@
     },
     {
       "source": "/shops/:id",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*(redditbot|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|WhatsApp|Slackbot|TelegramBot|Discordbot|SkypeUriPreview|Embedly).*"
-        }
-      ],
-      "destination": "/api/link-preview?path=/shops/:id"
+      "destination": "/api/page?path=/shops/:id"
     },
     {
-      "source": "/products/c/:path*",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*(redditbot|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|WhatsApp|Slackbot|TelegramBot|Discordbot|SkypeUriPreview|Embedly).*"
-        }
-      ],
-      "destination": "/api/link-preview?path=/products/c/:path*"
-    },
-    {
-      "source": "/brands/:brand",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*(redditbot|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|WhatsApp|Slackbot|TelegramBot|Discordbot|SkypeUriPreview|Embedly).*"
-        }
-      ],
-      "destination": "/api/link-preview?path=/brands/:brand"
+      "source": "/products/c/:path+",
+      "destination": "/api/page?path=/products/c/:path+"
     },
     {
       "source": "/products/:id",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*(redditbot|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|WhatsApp|Slackbot|TelegramBot|Discordbot|SkypeUriPreview|Embedly).*"
-        }
-      ],
-      "destination": "/api/link-preview?path=/products/:id"
+      "destination": "/api/page?path=/products/:id"
     },
     {
       "source": "/services/:id",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*(redditbot|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|WhatsApp|Slackbot|TelegramBot|Discordbot|SkypeUriPreview|Embedly).*"
-        }
-      ],
-      "destination": "/api/link-preview?path=/services/:id"
+      "destination": "/api/page?path=/services/:id"
     },
     {
-      "source": "/locations/:path*",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*(redditbot|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|WhatsApp|Slackbot|TelegramBot|Discordbot|SkypeUriPreview|Embedly).*"
-        }
-      ],
-      "destination": "/api/link-preview?path=/locations/:path*"
+      "source": "/brands/:brand",
+      "destination": "/api/page?path=/brands/:brand"
+    },
+    {
+      "source": "/locations/:path+",
+      "destination": "/api/page?path=/locations/:path+"
     },
     {
       "source": "/research/:slug",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*(redditbot|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|WhatsApp|Slackbot|TelegramBot|Discordbot|SkypeUriPreview|Embedly).*"
-        }
-      ],
-      "destination": "/api/link-preview?path=/research/:slug"
+      "destination": "/api/page?path=/research/:slug"
     },
     {
-      "source": "/compare/:path*",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*(redditbot|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|WhatsApp|Slackbot|TelegramBot|Discordbot|SkypeUriPreview|Embedly).*"
-        }
-      ],
-      "destination": "/api/link-preview?path=/compare/:path*"
+      "source": "/compare/:path+",
+      "destination": "/api/page?path=/compare/:path+"
     },
     {
       "source": "/(.*)",

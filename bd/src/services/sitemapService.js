@@ -9,6 +9,10 @@
  *
  * Only pages a visitor can actually open are listed: approved, active shops;
  * their publicly visible products; approved, active services.
+ *
+ * Shop, product and service entries carry their main photo as an
+ * <image:image>, so Google Images can find listing photos (they are loaded by
+ * JavaScript, which image crawling often misses).
  */
 import Shop from '../models/Shop.js';
 import Product from '../models/Product.js';
@@ -22,6 +26,43 @@ import { SHOP_STATUS, SERVICE_STATUS } from '../config/constants.js';
 // Read on use, not at import: app.js loads .env only after its imports run.
 const siteUrl = () =>
   (process.env.SEO_SITE_URL || 'https://www.buyntra.in').trim().replace(/\/+$/, '');
+
+// Uploaded photos are served by this API under /media; their URLs in the
+// sitemap must be absolute and public.
+const mediaOrigin = () =>
+  (process.env.SEO_MEDIA_URL || 'https://shopnear-bd.kodeneurons.in').trim().replace(/\/+$/, '');
+
+/** Absolute URL for a stored image path, or null (base64 data URIs cannot be listed). */
+const imageUrl = (raw) => {
+  if (typeof raw !== 'string' || !raw) return null;
+  if (/^https:\/\//.test(raw)) return raw;
+  if (raw.startsWith('/')) return `${mediaOrigin()}${raw}`;
+  return null;
+};
+
+// The first photo's URL, worked out in the database: legacy uploads stored as
+// base64 data URIs can be megabytes each and are never sent here.
+const FIRST_IMAGE = {
+  $let: {
+    vars: { u: { $arrayElemAt: ['$images.url', 0] } },
+    in: {
+      $cond: [
+        { $eq: [{ $type: '$$u' }, 'string'] },
+        { $cond: [{ $eq: [{ $substrCP: ['$$u', 0, 5] }, 'data:'] }, null, '$$u'] },
+        null,
+      ],
+    },
+  },
+};
+
+/** _id, updatedAt and first image of every document matching `filter`, by _id. */
+const listWithImage = (Model, filter) =>
+  Model.aggregate([
+    // Cast as find() would (ids, enums), since aggregate() does not.
+    { $match: Model.find(filter).cast() },
+    { $sort: { _id: 1 } },
+    { $project: { updatedAt: 1, image: FIRST_IMAGE } },
+  ]);
 
 // The protocol caps a file at 50,000 URLs; smaller files stay quick to build
 // and fetch.
@@ -57,9 +98,10 @@ const escapeXml = (value) =>
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&apos;');
 
-const toEntry = (path, updatedAt) => ({
+const toEntry = (path, updatedAt, image = null) => ({
   loc: `${siteUrl()}${path}`,
   lastmod: updatedAt ? new Date(updatedAt).toISOString() : null,
+  image: imageUrl(image),
 });
 
 const newest = (entries) =>
@@ -72,10 +114,7 @@ class SitemapService {
   }
 
   async collect() {
-    const shops = await Shop.find({ status: SHOP_STATUS.APPROVED, isActive: true })
-      .select('_id updatedAt')
-      .sort({ _id: 1 })
-      .lean();
+    const shops = await listWithImage(Shop, { status: SHOP_STATUS.APPROVED, isActive: true });
     const shopIds = shops.map((s) => s._id);
 
     // Same visibility rules as the public product listing and /stats.
@@ -83,19 +122,13 @@ class SitemapService {
     const visibilityMatch = await productProjectionService.getPublicProductVisibilityMatch();
 
     const [products, services] = await Promise.all([
-      Product.find({ isActive: true, shop: { $in: shopIds }, ...visibilityMatch })
-        .select('_id updatedAt')
-        .sort({ _id: 1 })
-        .lean(),
+      listWithImage(Product, { isActive: true, shop: { $in: shopIds }, ...visibilityMatch }),
       // Standalone services have no shop; shop-linked ones need an approved shop.
-      Service.find({
+      listWithImage(Service, {
         isActive: true,
         status: SERVICE_STATUS.APPROVED,
         $or: [{ shop: null }, { shop: { $in: shopIds } }],
-      })
-        .select('_id updatedAt')
-        .sort({ _id: 1 })
-        .lean(),
+      }),
     ]);
 
     const locationEntries = await locationService.getSitemapEntries();
@@ -108,9 +141,9 @@ class SitemapService {
       locations: locationEntries.map((e) => toEntry(e.path, e.lastmod)),
       catalog: catalogEntries.map((e) => toEntry(e.path, e.lastmod)),
       research: researchEntries.map((e) => toEntry(e.path, e.lastmod)),
-      shops: shops.map((s) => toEntry(`/shops/${s._id}`, s.updatedAt)),
-      products: products.map((p) => toEntry(`/products/${p._id}`, p.updatedAt)),
-      services: services.map((s) => toEntry(`/services/${s._id}`, s.updatedAt)),
+      shops: shops.map((s) => toEntry(`/shops/${s._id}`, s.updatedAt, s.image)),
+      products: products.map((p) => toEntry(`/products/${p._id}`, p.updatedAt, p.image)),
+      services: services.map((s) => toEntry(`/services/${s._id}`, s.updatedAt, s.image)),
     };
   }
 
@@ -184,13 +217,14 @@ class SitemapService {
         (e) =>
           `  <url>\n    <loc>${escapeXml(e.loc)}</loc>` +
           (e.lastmod ? `\n    <lastmod>${e.lastmod}</lastmod>` : '') +
+          (e.image ? `\n    <image:image><image:loc>${escapeXml(e.image)}</image:loc></image:image>` : '') +
           '\n  </url>'
       )
       .join('\n');
 
     return (
       '<?xml version="1.0" encoding="UTF-8"?>\n' +
-      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' +
       `${body}\n</urlset>\n`
     );
   }

@@ -14,60 +14,19 @@
  *     canonical. Vercel serves these files before its SPA rewrite applies. The
  *     app boots from them exactly as it does from index.html.
  *
- * Tags are marked data-rh="true" so react-helmet-async adopts and replaces them
- * rather than leaving duplicates beside its own.
+ *  3. Dynamic pages (shops, products, services, locations, catalogue, research)
+ *     are served by api/page.js, which fills the same marked head block of
+ *     this shell per request (see src/seo/prerender.js).
+ *
+ * The tags come from src/seo/head.js, shared with api/page.js.
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import {
-  SITE_NAME,
-  DEFAULT_TITLE,
-  DEFAULT_DESCRIPTION,
-  DEFAULT_IMAGE,
-  STATIC_PAGES,
-  formatTitle,
-  canonicalUrl,
-} from '../src/seo/config.js';
+import { DEFAULT_TITLE, DEFAULT_DESCRIPTION, STATIC_PAGES, STATIC_PAGE_TYPES, formatTitle } from '../src/seo/config.js';
+import { buildPageGraph } from '../src/seo/schema.js';
+import { renderHeadTags, replaceHead } from '../src/seo/head.js';
 
 const PLACEHOLDER = '<!--seo-head-->';
-
-const escapeHtml = (value) =>
-  String(value)
-    .replace(/&/g, '&amp;')
-    .replace(/"/g, '&quot;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-
-const renderHead = ({ title, description, pathname }) => {
-  const fullTitle = escapeHtml(title === DEFAULT_TITLE ? title : formatTitle(title));
-  const desc = escapeHtml(description);
-  const url = pathname ? escapeHtml(canonicalUrl(pathname)) : null;
-  const rh = 'data-rh="true"';
-
-  return [
-    `<title>${fullTitle}</title>`,
-    `<meta ${rh} name="description" content="${desc}" />`,
-    `<meta ${rh} name="robots" content="index, follow, max-image-preview:large" />`,
-    url && `<link ${rh} rel="canonical" href="${url}" />`,
-    `<meta ${rh} property="og:site_name" content="${SITE_NAME}" />`,
-    `<meta ${rh} property="og:type" content="website" />`,
-    `<meta ${rh} property="og:title" content="${fullTitle}" />`,
-    `<meta ${rh} property="og:description" content="${desc}" />`,
-    url && `<meta ${rh} property="og:url" content="${url}" />`,
-    `<meta ${rh} property="og:image" content="${DEFAULT_IMAGE.url}" />`,
-    `<meta ${rh} property="og:image:width" content="${DEFAULT_IMAGE.width}" />`,
-    `<meta ${rh} property="og:image:height" content="${DEFAULT_IMAGE.height}" />`,
-    `<meta ${rh} property="og:image:alt" content="${escapeHtml(DEFAULT_IMAGE.alt)}" />`,
-    `<meta ${rh} property="og:locale" content="en_IN" />`,
-    `<meta ${rh} name="twitter:card" content="summary" />`,
-    `<meta ${rh} name="twitter:title" content="${fullTitle}" />`,
-    `<meta ${rh} name="twitter:description" content="${desc}" />`,
-    `<meta ${rh} name="twitter:image" content="${DEFAULT_IMAGE.url}" />`,
-    `<meta ${rh} name="twitter:image:alt" content="${escapeHtml(DEFAULT_IMAGE.alt)}" />`,
-  ]
-    .filter(Boolean)
-    .join('\n    ');
-};
 
 const apiPreconnect = (apiUrl) => {
   try {
@@ -95,7 +54,7 @@ export default function seoPlugin({ apiUrl } = {}) {
       return html.replace(
         PLACEHOLDER,
         apiPreconnect(apiUrl) +
-          renderHead({ title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION, pathname: null })
+          renderHeadTags({ title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION })
       );
     },
 
@@ -103,19 +62,19 @@ export default function seoPlugin({ apiUrl } = {}) {
       const shellPath = path.join(outDir, 'index.html');
       if (!fs.existsSync(shellPath)) return; // dev server or failed build
       const shell = fs.readFileSync(shellPath, 'utf8');
-      const headStart = shell.indexOf('<title>');
-      const headEnd = shell.lastIndexOf('<meta data-rh="true" name="twitter:image:alt"');
-      if (headStart === -1 || headEnd === -1) {
-        throw new Error('[buyntra-seo] could not find the generated head block in dist/index.html');
-      }
-      const tagEnd = shell.indexOf('/>', headEnd) + 2;
 
       for (const [pathname, meta] of Object.entries(STATIC_PAGES)) {
         if (pathname === '/') continue; // served by the shell itself
-        const html =
-          shell.slice(0, headStart) +
-          renderHead({ ...meta, pathname }) +
-          shell.slice(tagEnd);
+        // The same @graph <StaticPageSeo> emits. The FAQ page's questions are
+        // added by the page itself, so before JavaScript it is a plain WebPage
+        // (an FAQPage with no questions is invalid).
+        const jsonLd = buildPageGraph({
+          path: pathname,
+          pageType: pathname === '/faq' ? undefined : STATIC_PAGE_TYPES[pathname],
+          title: formatTitle(meta.title),
+          description: meta.description,
+        });
+        const html = replaceHead(shell, renderHeadTags({ ...meta, path: pathname, jsonLd }));
         const target = path.join(outDir, pathname.replace(/^\//, ''), 'index.html');
         fs.mkdirSync(path.dirname(target), { recursive: true });
         fs.writeFileSync(target, html);

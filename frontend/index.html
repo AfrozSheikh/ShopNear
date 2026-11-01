@@ -78,6 +78,9 @@
          build time from src/seo/config.js (see scripts/vite-plugin-seo.js), then
          kept up to date per route by the <Seo> component. -->
     <!--seo-head-->
+    <!-- Without JavaScript the app never loads: drop the splash so the
+         server-rendered content under it can be read. -->
+    <noscript><style>#app-splash{display:none}</style></noscript>
   </head>
   <body>
     <!-- First-paint loader: React replaces everything inside #root on its
@@ -95,7 +98,11 @@
         <img src="/buyntra-logo-96.webp" alt="" width="40" height="40"
           style="position:absolute;top:12px;left:12px;border-radius:50%;object-fit:contain" />
       </div>
-    </div></div>
+    </div>
+    <!-- Dynamic pages (shops, products, ...) get their main content here as
+         plain HTML from api/page.js, for crawlers that do not run JavaScript.
+         The splash covers it; React replaces both on its first render. -->
+    <!--ssr-content--></div>
     <noscript>
       <h1>Buyntra — local shops, products and services near you</h1>
       <p>Buyntra needs JavaScript to show shops near you. You can still browse:
