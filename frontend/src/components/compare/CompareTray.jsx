@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { XMarkIcon, ScaleIcon } from '@heroicons/react/24/outline';
 import { useCompare } from '../../context/CompareContext';
+import { useCart } from '../../context/CartContext';
 import { COMPARISON_LIMIT, COMPARISON_MIN_ITEMS, COMPARISON_TYPES, comparisonPath } from '../../config/comparison';
 import { PLACEHOLDERS } from '../../utils/imageUrl';
 
@@ -11,17 +12,19 @@ import { PLACEHOLDERS } from '../../utils/imageUrl';
  */
 const CompareTray = () => {
   const { selected, activeType, remove, clear } = useCompare();
+  const { getCartCount } = useCart();
   const { pathname } = useLocation();
   const items = selected[activeType] || [];
   if (!items.length || pathname.startsWith('/compare')) return null;
 
   const { label, singular } = COMPARISON_TYPES[activeType];
   const ready = items.length >= COMPARISON_MIN_ITEMS;
+  const mobileBottom = getCartCount() > 0 && !pathname.startsWith('/products/') ? 'bottom-36' : 'bottom-20';
 
   return (
     <aside
       aria-label={`${label} selected for comparison`}
-      className="fixed z-40 inset-x-3 bottom-36 md:bottom-4 md:left-1/2 md:right-auto md:-translate-x-1/2 md:w-[min(46rem,calc(100vw-2rem))] bg-white border border-secondary-200 rounded-2xl shadow-2xl shadow-black/10 p-3"
+      className={`fixed z-40 inset-x-3 ${mobileBottom} md:bottom-4 md:left-1/2 md:right-auto md:-translate-x-1/2 md:w-[min(46rem,calc(100vw-2rem))] bg-white border border-secondary-200 rounded-2xl shadow-2xl shadow-black/10 p-3`}
     >
       <div className="flex flex-wrap items-center gap-3">
         <p className="text-sm font-semibold text-secondary-900 flex items-center gap-1.5">

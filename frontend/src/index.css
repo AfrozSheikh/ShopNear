@@ -35,6 +35,12 @@
   --color-secondary-800: #1e293b;
   --color-secondary-900: #0f172a;
 
+  /* Semantic commerce tokens */
+  --color-canvas: #f4f6f8;
+  --color-deal: #dc2626;
+  --color-savings: #059669;
+  --color-rating: #d97706;
+
   --font-sans: "Inter", system-ui, sans-serif;
 
   --animate-fade-in: fadeIn 0.5s ease-in-out;
@@ -66,6 +72,12 @@
 
 
 
+:root {
+  --header-desktop-h: 116px; /* 72px primary bar + 44px category rail */
+  --header-desktop-compact-h: 72px; /* checkout / minimal mode */
+  --header-mobile-h: 108px;
+}
+
 @layer base {
   * {
     @apply border-secondary-200;
@@ -74,14 +86,11 @@
   /*
    * Phone-first type scale.
    *
-   * Almost every Tailwind size is in rem, so stepping the root down on small
-   * screens shrinks text, padding and gaps together and the app reads at
-   * native-app density instead of like a desktop page squeezed to fit.
-   * Breakpoint rems resolve against the browser default, not this value, so
-   * sm/md/lg still land where they always did.
+   * Raised from 13px to 14px so micro-labels and metadata stay comfortably
+   * legible on 360px screens while preserving native-app density.
    */
   html {
-    font-size: 13px;
+    font-size: 14px;
   }
 
   @media (min-width: 640px) {
@@ -91,7 +100,8 @@
   }
 
   body {
-    @apply bg-white text-secondary-900 antialiased;
+    background-color: var(--color-canvas);
+    @apply text-secondary-900 antialiased;
     font-family: 'Inter', system-ui, sans-serif;
   }
 
@@ -198,6 +208,18 @@
   }
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
+  }
+
+  .sticky-below-header {
+    top: var(--header-desktop-h);
+  }
+
+  .sticky-below-header-gap {
+    top: calc(var(--header-desktop-h) + 1rem);
+  }
+
+  .price-tabular {
+    font-variant-numeric: tabular-nums;
   }
 }
 

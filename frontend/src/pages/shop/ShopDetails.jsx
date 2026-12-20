@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { DemoNoticeBanner } from '../../components/demo/DemoBadge';
 import DemoBadge from '../../components/demo/DemoBadge';
@@ -31,7 +31,11 @@ import {
   ArrowUpOnSquareIcon,
   QrCodeIcon,
   SparklesIcon,
+  MagnifyingGlassIcon,
+  XMarkIcon,
 } from '@heroicons/react/24/outline';
+import { recordRecentlyViewedShop } from '../../hooks/useRecentlyViewed';
+import Rating from '../../components/ui/Rating';
 import { HeartIcon as HeartSolid, StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
 import { FaHouse, FaScissors, FaWrench, FaSocks, FaBolt, FaDroplet, FaBroom, FaBook, FaHeartPulse, FaCamera, FaScrewdriverWrench, FaComments, FaClipboardList } from 'react-icons/fa6';
 import { Swiper, SwiperSlide } from 'swiper/react';
@@ -114,6 +118,39 @@ const ShopDetails = () => {
   const [distance, setDistance] = useState(null);
   const [showListModal, setShowListModal] = useState(false);
   const [isCardModalOpen, setIsCardModalOpen] = useState(false);
+  const [shopQuery, setShopQuery] = useState('');
+  const [shopCategoryFilter, setShopCategoryFilter] = useState('');
+  const [inStockOnly, setInStockOnly] = useState(false);
+  const [productSort, setProductSort] = useState('default');
+
+  const shopProductCategories = useMemo(() => {
+    const names = new Set();
+    products.forEach((p) => {
+      const cat = p.meta?.catalogCategoryName || p.category;
+      if (cat) names.add(cat);
+    });
+    return Array.from(names).slice(0, 12);
+  }, [products]);
+
+  const filteredShopProducts = useMemo(() => {
+    const q = shopQuery.trim().toLowerCase();
+    let list = products.filter((p) => {
+      if (inStockOnly && p.isInStock === false) return false;
+      if (shopCategoryFilter) {
+        const cat = p.meta?.catalogCategoryName || p.category || '';
+        if (cat !== shopCategoryFilter) return false;
+      }
+      if (q && !p.name?.toLowerCase().includes(q) && !p.description?.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    if (productSort === 'price_asc') list = [...list].sort((a, b) => (a.price || 0) - (b.price || 0));
+    else if (productSort === 'price_desc') list = [...list].sort((a, b) => (b.price || 0) - (a.price || 0));
+    else if (productSort === 'discount') {
+      const disc = (x) => (x.mrp > x.price ? (x.mrp - x.price) / x.mrp : 0);
+      list = [...list].sort((a, b) => disc(b) - disc(a));
+    }
+    return list;
+  }, [products, shopQuery, shopCategoryFilter, inStockOnly, productSort]);
 
   useEffect(() => { fetchShopDetails(); }, [id]);
 
@@ -137,6 +174,7 @@ const ShopDetails = () => {
       ]);
       const shopData = shopRes.data.shop;
       setShop(shopData);
+      recordRecentlyViewedShop(shopData);
       setProducts(productsRes.data.products);
       setProductTotal(productsRes.data.pagination?.total ?? productsRes.data.products.length);
       setProductPage(1);
@@ -316,7 +354,7 @@ const ShopDetails = () => {
       <DemoNoticeBanner item={shop} />
 
       {/* ── Sticky Back Bar ── */}
-      <div className="bg-white/95 backdrop-blur-md border-b sticky top-16 z-30 shadow-sm w-full">
+      <div className="bg-white/95 backdrop-blur-md border-b sticky top-0 md:sticky-below-header z-30 shadow-xs w-full">
         <div className="container-custom py-3 flex items-center justify-between">
           <button
             onClick={() => navigate(-1)}
@@ -632,15 +670,106 @@ const ShopDetails = () => {
 
               {/* Products */}
               {activeTab === 'products' && (
-                <motion.div key="products" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                  {products.length === 0 ? (
+                <motion.div key="products" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-4">
+                  {products.length > 0 && (
+                    <div className="space-y-3 pb-3 border-b border-secondary-100">
+                      <div className="flex flex-col sm:flex-row gap-2.5">
+                        <div className="relative flex-1">
+                          <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-secondary-400" />
+                          <input
+                            type="text"
+                            value={shopQuery}
+                            onChange={(e) => setShopQuery(e.target.value)}
+                            placeholder={`Search inside ${shop.name}...`}
+                            className="w-full pl-9 pr-8 py-2 rounded-xl border border-secondary-200 bg-secondary-50 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-400"
+                          />
+                          {shopQuery && (
+                            <button
+                              type="button"
+                              onClick={() => setShopQuery('')}
+                              aria-label="Clear shop search"
+                              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-secondary-400 hover:text-secondary-700"
+                            >
+                              <XMarkIcon className="h-4 w-4" />
+                            </button>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setInStockOnly((v) => !v)}
+                            className={`px-3 py-2 rounded-xl border text-xs font-bold whitespace-nowrap transition-colors ${
+                              inStockOnly
+                                ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+                                : 'bg-white border-secondary-200 text-secondary-700 hover:bg-secondary-50'
+                            }`}
+                          >
+                            In Stock Only
+                          </button>
+                          <select
+                            value={productSort}
+                            onChange={(e) => setProductSort(e.target.value)}
+                            aria-label="Sort shop products"
+                            className="px-3 py-2 rounded-xl border border-secondary-200 bg-white text-xs font-bold text-secondary-700 focus:outline-none focus:ring-2 focus:ring-primary-500/30"
+                          >
+                            <option value="default">Sort: Featured</option>
+                            <option value="price_asc">Price: Low to High</option>
+                            <option value="price_desc">Price: High to Low</option>
+                            <option value="discount">Biggest Discount</option>
+                          </select>
+                        </div>
+                      </div>
+                      {shopProductCategories.length > 1 && (
+                        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide">
+                          <button
+                            type="button"
+                            onClick={() => setShopCategoryFilter('')}
+                            className={`px-3 py-1 rounded-full text-xs font-bold border shrink-0 transition-colors ${
+                              !shopCategoryFilter
+                                ? 'bg-secondary-900 text-white border-secondary-900'
+                                : 'bg-white text-secondary-700 border-secondary-200 hover:border-secondary-300'
+                            }`}
+                          >
+                            All ({products.length})
+                          </button>
+                          {shopProductCategories.map((cat) => (
+                            <button
+                              key={cat}
+                              type="button"
+                              onClick={() => setShopCategoryFilter(shopCategoryFilter === cat ? '' : cat)}
+                              className={`px-3 py-1 rounded-full text-xs font-bold border shrink-0 capitalize transition-colors ${
+                                shopCategoryFilter === cat
+                                  ? 'bg-primary-600 text-white border-primary-600'
+                                  : 'bg-white text-secondary-700 border-secondary-200 hover:border-primary-300'
+                              }`}
+                            >
+                              {cat}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {filteredShopProducts.length === 0 ? (
                     <div className="text-center py-10 sm:py-16 text-secondary-400">
                       <ShoppingBagIcon className="h-12 w-12 mx-auto mb-3 opacity-50" />
-                      <p className="font-medium">No products available yet</p>
+                      <p className="font-medium text-secondary-700">
+                        {products.length === 0 ? 'No products available yet' : 'No products match your filter'}
+                      </p>
+                      {products.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => { setShopQuery(''); setShopCategoryFilter(''); setInStockOnly(false); }}
+                          className="mt-3 px-4 py-1.5 rounded-xl bg-primary-50 text-primary-700 text-xs font-bold hover:bg-primary-100"
+                        >
+                          Clear Filters
+                        </button>
+                      )}
                     </div>
                   ) : (
                     <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-                      {products.map((product) => (
+                      {filteredShopProducts.map((product) => (
                         <motion.div
                           key={product._id}
                           whileHover={{ y: -2 }}
@@ -858,11 +987,29 @@ const ShopDetails = () => {
               {/* Reviews */}
               {activeTab === 'reviews' && (
                 <motion.div key="reviews" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                  <div className="text-center py-10 sm:py-16 text-secondary-400">
-                    <StarIcon className="h-12 w-12 mx-auto mb-3 opacity-50" />
-                    <p className="font-medium">Reviews coming soon</p>
-                    <p className="text-sm mt-1">Be the first to rate this shop!</p>
-                  </div>
+                  {shop.rating > 0 ? (
+                    <div className="flex flex-col sm:flex-row items-center gap-6 p-6 rounded-2xl bg-slate-50 border border-secondary-200">
+                      <div className="text-center sm:pr-6 sm:border-r border-secondary-200 shrink-0">
+                        <p className="text-4xl font-black text-secondary-900 price-tabular">{shop.rating.toFixed(1)}</p>
+                        <Rating value={shop.rating} size="md" className="justify-center mt-1" />
+                        <p className="text-xs text-secondary-500 mt-1 price-tabular">
+                          {shop.totalRatings || 0} rating{shop.totalRatings === 1 ? '' : 's'}
+                        </p>
+                      </div>
+                      <div className="text-center sm:text-left">
+                        <h3 className="text-sm font-extrabold text-secondary-900">Aggregate Store Rating</h3>
+                        <p className="text-xs text-secondary-600 mt-1 leading-relaxed max-w-md">
+                          This rating reflects overall customer feedback collected for {shop.name}. Detailed written reviews and photo uploads will appear here in a future update.
+                        </p>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="text-center py-10 sm:py-16 text-secondary-500">
+                      <StarIcon className="h-12 w-12 mx-auto mb-3 opacity-40" />
+                      <p className="font-bold text-secondary-800">No written reviews yet</p>
+                      <p className="text-xs mt-1">Customer reviews and rating breakdowns are planned in an upcoming update.</p>
+                    </div>
+                  )}
                 </motion.div>
               )}
             </AnimatePresence>

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Dialog, DialogPanel, DialogTitle } from '@headlessui/react';
 import {
   MapPinIcon,
   PhoneIcon,
@@ -78,6 +79,8 @@ const Checkout = () => {
   const [creditAccount, setCreditAccount] = useState(null);
   const [creditLoading, setCreditLoading] = useState(false);
   const [requestingCredit, setRequestingCredit] = useState(false);
+  const [creditModalOpen, setCreditModalOpen] = useState(false);
+  const [creditLimitInput, setCreditLimitInput] = useState('');
   const [showMobileSummary, setShowMobileSummary] = useState(false);
 
   // Address state
@@ -352,12 +355,18 @@ const Checkout = () => {
     });
   };
 
-  const handleRequestCredit = async () => {
-    const requestedLimitInput = window.prompt('Optional: enter the credit limit you want to request in INR');
-    const requestedLimit = requestedLimitInput ? Number(requestedLimitInput) : undefined;
+  const handleRequestCredit = () => {
+    setCreditLimitInput('');
+    setCreditModalOpen(true);
+  };
 
-    if (requestedLimitInput && Number.isNaN(requestedLimit)) {
-      toast.error('Requested limit must be a valid number');
+  const submitCreditRequest = async (e) => {
+    e.preventDefault();
+    const trimmed = creditLimitInput.trim();
+    const requestedLimit = trimmed ? Number(trimmed) : undefined;
+
+    if (trimmed && (Number.isNaN(requestedLimit) || requestedLimit <= 0)) {
+      toast.error('Requested limit must be a valid positive number');
       return;
     }
 
@@ -368,6 +377,7 @@ const Checkout = () => {
         requestedLimit,
       });
       toast.success('Pay later request sent to the shop owner');
+      setCreditModalOpen(false);
       fetchCreditAccount();
     } catch (error) {
       toast.error(error.response?.data?.message || 'Failed to request pay later access');
@@ -547,20 +557,42 @@ const Checkout = () => {
   }
 
   return (
-    <div className="min-h-screen bg-secondary-50 pt-0 pb-12 md:py-12">
-      {/* Mobile header */}
-      <div className="md:hidden sticky top-0 z-30 bg-white border-b border-secondary-100">
-        <div className="flex items-center px-3 py-3">
-          <button onClick={() => navigate(-1)} className="p-1.5 rounded-full hover:bg-secondary-100">
-            <svg className="h-6 w-6 text-secondary-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7"/></svg>
-          </button>
-          <h1 className="flex-1 text-center text-base font-bold text-secondary-900">Checkout</h1>
-          <div className="w-9" />
+    <div className="min-h-screen bg-[var(--color-canvas)] pt-4 pb-28 md:py-8">
+      <div className="container-custom">
+        {/* Flipkart-style 3-step checkout progress indicator */}
+        <div className="mb-5 sm:mb-6 bg-white rounded-2xl border border-secondary-200/80 shadow-xs px-4 py-3.5">
+          <div className="flex items-center justify-between max-w-2xl mx-auto">
+            {[
+              { n: '1', label: 'Review Items', done: true },
+              { n: '2', label: isPickup ? 'Store Pickup' : 'Address', done: isPickup || addressComplete },
+              { n: '3', label: 'Payment', done: false, active: isPickup || addressComplete },
+            ].map((step, idx, arr) => (
+              <React.Fragment key={step.n}>
+                <div className="flex items-center gap-2 shrink-0">
+                  <span
+                    className={`w-7 h-7 rounded-full text-xs font-extrabold flex items-center justify-center transition-colors ${
+                      step.done
+                        ? 'bg-emerald-600 text-white'
+                        : step.active
+                          ? 'bg-primary-600 text-white ring-4 ring-primary-100'
+                          : 'bg-secondary-200 text-secondary-600'
+                    }`}
+                  >
+                    {step.done ? '✓' : step.n}
+                  </span>
+                  <span className={`text-xs sm:text-sm font-bold ${step.done || step.active ? 'text-secondary-900' : 'text-secondary-500'}`}>
+                    {step.label}
+                  </span>
+                </div>
+                {idx < arr.length - 1 && (
+                  <div className={`flex-1 h-0.5 mx-2 sm:mx-4 rounded-full ${step.done ? 'bg-emerald-500' : 'bg-secondary-200'}`} />
+                )}
+              </React.Fragment>
+            ))}
+          </div>
         </div>
-      </div>
 
-      <div className="container-custom md:pt-0 pt-4 pb-28 md:pb-0">
-        <h1 className="hidden md:block text-3xl font-bold mb-5 sm:mb-8">Checkout</h1>
+        <h1 className="hidden md:block text-2xl font-extrabold text-secondary-900 mb-5">Checkout</h1>
 
         <div className="grid lg:grid-cols-3 gap-4 sm:gap-8">
           {/* Checkout Form */}
@@ -1329,6 +1361,53 @@ const Checkout = () => {
           </div>
         )}
       </AnimatePresence>
+
+      {/* Accessible modal replacing window.prompt for Pay-Later credit request */}
+      <Dialog open={creditModalOpen} onClose={() => setCreditModalOpen(false)} className="relative z-[80]">
+        <div className="fixed inset-0 bg-secondary-900/50 backdrop-blur-xs" aria-hidden="true" />
+        <div className="fixed inset-0 flex items-center justify-center p-4">
+          <DialogPanel className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl border border-secondary-100">
+            <DialogTitle className="text-base font-extrabold text-secondary-900">
+              Request Pay Later (Khata)
+            </DialogTitle>
+            <p className="text-xs text-secondary-600 mt-1.5 leading-relaxed">
+              Ask <strong>{shop?.name || 'this shop'}</strong> for credit access so you can order now and settle later.
+            </p>
+            <form onSubmit={submitCreditRequest} className="mt-4 space-y-4">
+              <div>
+                <label htmlFor="credit-limit-input" className="block text-xs font-bold text-secondary-700 mb-1.5">
+                  Requested Credit Limit (₹, optional)
+                </label>
+                <input
+                  id="credit-limit-input"
+                  type="number"
+                  min="1"
+                  value={creditLimitInput}
+                  onChange={(e) => setCreditLimitInput(e.target.value)}
+                  placeholder="e.g. 2000"
+                  className="w-full rounded-xl border border-secondary-300 px-3.5 py-2.5 text-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20"
+                />
+              </div>
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setCreditModalOpen(false)}
+                  className="flex-1 rounded-xl border border-secondary-200 px-4 py-2.5 text-sm font-bold text-secondary-700 hover:bg-secondary-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={requestingCredit}
+                  className="flex-1 rounded-xl bg-primary-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-primary-700 disabled:opacity-50"
+                >
+                  {requestingCredit ? 'Sending…' : 'Send Request'}
+                </button>
+              </div>
+            </form>
+          </DialogPanel>
+        </div>
+      </Dialog>
     </div>
   );
 };

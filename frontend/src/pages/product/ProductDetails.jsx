@@ -1,8 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { DemoNoticeBanner } from '../../components/demo/DemoBadge';
 import { isDemoItem, showDemoNotice } from '../../demo/demoNotice';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
   ChevronLeftIcon,
   ShoppingCartIcon,
@@ -10,16 +9,16 @@ import {
   ShareIcon,
   MapPinIcon,
   TruckIcon,
-  ClockIcon,
   MinusIcon,
   PlusIcon,
   CheckBadgeIcon,
   BuildingStorefrontIcon,
-  TagIcon,
   ArrowRightIcon,
+  BoltIcon,
 } from '@heroicons/react/24/outline';
-import { StarIcon as StarSolid } from '@heroicons/react/24/solid';
+import { HeartIcon as HeartSolid, StarIcon as StarSolid } from '@heroicons/react/24/solid';
 import { productsApi } from '../../api/products';
+import { shopsApi } from '../../api/shops';
 import Seo from '../../components/seo/Seo';
 import { breadcrumbSchema, productSchema } from '../../seo/schema';
 import { productMeta } from '../../seo/metadata';
@@ -31,11 +30,12 @@ import CompareButton from '../../components/compare/CompareButton';
 import AiContentSection, { useAiContent } from '../../components/ai/AiContentSection';
 import { comparisonPath } from '../../config/comparison';
 import { customerDeliveryLabel } from '../../utils/deliveryCharge';
-import { getProductImage } from '../../utils/imageUrl';
-import { shopsApi } from '../../api/shops';
+import { getProductImage, PLACEHOLDERS, resolveImageUrl } from '../../utils/imageUrl';
 import { useCustomerAction } from '../../hooks/useCustomerAction';
 import { useCart } from '../../context/CartContext';
 import { useLocation } from '../../context/LocationContext';
+import { useWishlist } from '../../hooks/useWishlist';
+import { recordRecentlyViewedProduct } from '../../hooks/useRecentlyViewed';
 import { formatCurrency, calculateDistance } from '../../utils/helpers';
 import { getProductSpecifications } from '../../utils/catalogInventory';
 import {
@@ -45,46 +45,40 @@ import {
   missingOptionLabels,
 } from '../../utils/productOptions';
 import VariantSelector from '../../components/product/VariantSelector';
+import ProductGallery from '../../components/product/ProductGallery';
+import StickyBuyBox from '../../components/product/StickyBuyBox';
+import ProductCard from '../../components/product/ProductCard';
+import PriceDisplay from '../../components/ui/PriceDisplay';
+import Rating from '../../components/ui/Rating';
+import TrustBadges from '../../components/ui/TrustBadges';
 import ShopOrderingBanner from '../../components/shop/ShopOrderingBanner';
+import LocationPickerModal from '../../components/location/LocationPickerModal';
 import SmartImage from '../../components/ui/SmartImage';
 import { Skeleton, SkeletonScreen, SkeletonText } from '../../components/ui/Skeleton';
-import toast from 'react-hot-toast';
 import ItemUnavailable from '../../components/seo/ItemUnavailable';
-
-const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
-
-const PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" fill="#f1f5f9"><rect width="600" height="600"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="24" fill="#94a3b8">No Image</text></svg>'
-);
-
-const getImgUrl = (url) => {
-  if (!url) return PLACEHOLDER;
-  if (url.startsWith('data:') || url.startsWith('http')) return url;
-  return `${API_BASE}${url.startsWith('/') ? '' : '/'}${url}`;
-};
-
-const MotionLink = motion.create(Link);
+import toast from 'react-hot-toast';
 
 const ProductDetails = () => {
   const { id } = useParams();
-  // Reviewed, published AI-assisted content (stored; never generated on view).
   const ai = useAiContent('product', id);
   const navigate = useNavigate();
   const { requireCustomer } = useCustomerAction();
   const { addToCart } = useCart();
   const { location: userLocation } = useLocation();
+  const { isWishlisted, toggleWishlist } = useWishlist();
 
   const [product, setProduct] = useState(null);
   const [shop, setShop] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
   const [quantity, setQuantity] = useState(1);
-  // Customer's picks for this product's options, e.g. { size: 'XL', color: 'White' }.
   const [selection, setSelection] = useState({});
   const [showOptionErrors, setShowOptionErrors] = useState(false);
-  const [selectedImage, setSelectedImage] = useState(0);
   const [distance, setDistance] = useState(null);
   const [relatedProducts, setRelatedProducts] = useState([]);
+  const [locationPickerOpen, setLocationPickerOpen] = useState(false);
+  const [showMiniBar, setShowMiniBar] = useState(false);
+  const buyBoxRef = useRef(null);
 
   useEffect(() => {
     setSelection({});
@@ -93,7 +87,18 @@ const ProductDetails = () => {
     fetchProductDetails();
   }, [id]);
 
-  // A new pick can have less stock than the quantity chosen for the last one.
+  // Show compact desktop sticky bar once main Buy Box leaves viewport
+  useEffect(() => {
+    const el = buyBoxRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => setShowMiniBar(!entry.isIntersecting && window.scrollY > 360),
+      { threshold: 0.1 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [product, shop]);
+
   useEffect(() => {
     const combination = product ? findSelectedCombination(product, selection) : null;
     if (combination?.availableQuantity > 0) {
@@ -102,7 +107,7 @@ const ProductDetails = () => {
   }, [product, selection]);
 
   useEffect(() => {
-    if (shop && userLocation) {
+    if (shop && userLocation && shop.location?.coordinates?.length === 2) {
       const dist = calculateDistance(
         userLocation.lat, userLocation.lng,
         shop.location.coordinates[1], shop.location.coordinates[0]
@@ -124,20 +129,20 @@ const ProductDetails = () => {
         productsApi.getShopProducts(productData.shop, {
           categoryId: productData.meta?.catalogCategoryId,
           subcategoryId: productData.meta?.catalogSubcategoryId,
-          limit: 5,
+          limit: 6,
         }),
       ]);
-      setShop(shopRes.data.shop);
-      setRelatedProducts(relatedRes.data.products.filter(p => p._id !== id).slice(0, 4));
+      const shopData = shopRes.data.shop;
+      setShop(shopData);
+      setRelatedProducts((relatedRes.data.products || []).filter((p) => p._id !== id).slice(0, 4));
+      recordRecentlyViewedProduct({ ...productData, shop: shopData });
     } catch (error) {
-      // Shown as "no longer available" (noindex) instead of redirecting.
       setLoadError(error);
     } finally {
       setLoading(false);
     }
   };
 
-  // Shared checks for Add to Cart / Buy Now. Returns true once the line is in the cart.
   const addSelectionToCart = (loginMessage) => {
     if (isDemoItem(product)) { showDemoNotice(); return false; }
     if (shop?.orderingStatus && !shop.orderingStatus.acceptingOrders) {
@@ -150,10 +155,8 @@ const ProductDetails = () => {
       return false;
     }
     if (missingOptionLabels(product, selection).length) {
-      // The selector highlights what is missing; addToCart names it in a toast.
       setShowOptionErrors(true);
     }
-    // Listings stocked per combination sell only combinations that are in stock.
     const combination = findSelectedCombination(product, selection);
     if (combination && (combination.isActive === false || (combination.availableQuantity || 0) <= 0)) {
       toast.error('This combination is out of stock. Please choose another.');
@@ -166,12 +169,20 @@ const ProductDetails = () => {
     return addToCart(product, product.shop, shop?.name, quantity, selection) !== false;
   };
 
-  const handleAddToCart = () => {
-    addSelectionToCart('Please login to add items to cart');
-  };
-
+  const handleAddToCart = () => addSelectionToCart('Please login to add items to cart');
   const handleBuyNow = () => {
     if (addSelectionToCart('Please login to buy')) navigate('/cart');
+  };
+
+  const handleQuickAddRelated = (rel) => {
+    if (isDemoItem(rel)) { showDemoNotice(); return; }
+    if (!requireCustomer('Please login to add items to cart')) return;
+    addToCart(rel, rel.shop?._id || rel.shop || shop?._id, shop?.name);
+  };
+
+  const handleWishlist = () => {
+    if (!product) return;
+    toggleWishlist({ ...product, id: product._id, shop, image: getProductImage(product) });
   };
 
   const handleShare = async () => {
@@ -183,16 +194,10 @@ const ProductDetails = () => {
     }
   };
 
-  // ── Loading ───────────────────────────────────────────────────
-  // The seller's city page, only when that page exists.
   const cityPage = useCityPage(shop?.address);
-  // Clean catalog URLs (/products/c/…, /brands/…) for pages that exist.
   const catalogPath = useCatalogPages();
 
-  if (loading) {
-    return <ProductDetailsSkeleton onBack={() => navigate(-1)} />;
-  }
-
+  if (loading) return <ProductDetailsSkeleton onBack={() => navigate(-1)} />;
   if (loadError) return <ItemUnavailable kind="product" error={loadError} onRetry={fetchProductDetails} />;
   if (!product || !shop) return null;
 
@@ -201,7 +206,6 @@ const ProductDetails = () => {
     product.meta?.catalogCategoryName,
     product.meta?.catalogSubcategoryName,
   ].filter(Boolean);
-  // Links back up the catalog: the product's category, then its subcategory.
   const categoryLink = productCategoryLink(product, { pathFor: catalogPath });
   const subcategoryLink = productCategoryLink(product, { withSubcategory: true, pathFor: catalogPath });
   const brandLink = productBrandLink(product, { pathFor: catalogPath });
@@ -214,10 +218,7 @@ const ProductDetails = () => {
   ].filter(Boolean);
   const compareItem = { id: product._id, name: product.name, image: getProductImage(product) };
   const specificationName = product.meta?.productVariantName;
-  // Catalog attributes with the shop's own overrides already merged in by the
-  // product projection.
   const specifications = getProductSpecifications(product);
-  // Per-combination listings: price and stock follow the customer's pick.
   const combinationTracked = getVariantCombinations(product).length > 0;
   const combination = findSelectedCombination(product, selection);
   const fromPrice = combinationTracked && !combination ? lowestCombinationPrice(product) : null;
@@ -225,891 +226,473 @@ const ProductDetails = () => {
   const unitMrp = Math.max(product.mrp || 0, unitPrice);
   const showFrom = fromPrice !== null
     && getVariantCombinations(product).some((row) => row.isActive !== false && Number(row.price) !== fromPrice);
-  const maxQuantity = (combination ? combination.availableQuantity : product.availableQuantity) || 99;
+  const stockQty = combination ? combination.availableQuantity : product.availableQuantity;
+  const maxQuantity = stockQty || 99;
   const combinationSoldOut = Boolean(combination)
     && (combination.isActive === false || (combination.availableQuantity || 0) <= 0);
   const canBuy = product.isInStock && !combinationSoldOut;
-  // A closed food or service shop isn't taking orders (the server refuses them too).
   const ordersBlocked = Boolean(shop?.orderingStatus && !shop.orderingStatus.acceptingOrders);
   const canOrder = canBuy && !ordersBlocked;
-  const discountPct = unitMrp > unitPrice
-    ? Math.round(((unitMrp - unitPrice) / unitMrp) * 100)
-    : 0;
-  const isLowStock = product.isInStock && product.availableQuantity <= (product.lowStockThreshold || 5);
-  const isPublicProduct = product.isActive !== false && shop.status === 'approved' && shop.isActive !== false
-    && !isDemoItem(product);
+  const discountPct = unitMrp > unitPrice ? Math.round(((unitMrp - unitPrice) / unitMrp) * 100) : 0;
+  const isLowStock = canBuy && stockQty > 0 && stockQty <= (product.lowStockThreshold || 5);
+  const saved = isWishlisted(product._id);
+  const isPublicProduct = product.isActive !== false && shop.status === 'approved' && shop.isActive !== false && !isDemoItem(product);
+
+  const specRows = [
+    specificationName ? { key: '_variant', label: 'Variant', value: specificationName } : null,
+    product.quantity ? { key: '_unit', label: 'Unit Size', value: `${product.quantity} ${product.unit || ''}`.trim() } : null,
+    product.sku ? { key: '_sku', label: 'SKU', value: product.sku } : null,
+    product.hsnCode ? { key: '_hsn', label: 'HSN Code', value: product.hsnCode } : null,
+    ...specifications,
+  ].filter(Boolean);
 
   return (
     <>
-    <Seo
-      {...productMeta({ product, shop, indexable: isPublicProduct, ai: ai.data })}
-      jsonLd={isPublicProduct ? [
-        productSchema(product, shop),
-        // Same steps as the visible breadcrumb trail.
-        breadcrumbSchema(breadcrumbs, `/products/${product._id}`),
-      ] : undefined}
-    />
-    <DemoNoticeBanner item={product} />
-    {/* ═══════════════════════════════════════════════════════════
-        MOBILE PRODUCT DETAILS — clean layout
-        ═══════════════════════════════════════════════════════════ */}
-    <div className="md:hidden bg-white min-h-screen pb-24">
-      {/* Top bar */}
-      <div className="sticky top-0 z-30 bg-white border-b border-secondary-100">
-        <div className="flex items-center justify-between px-3 py-3">
-          <button onClick={() => navigate(-1)} className="p-1.5 rounded-full hover:bg-secondary-100">
-            <ChevronLeftIcon className="h-6 w-6 text-secondary-800" />
-          </button>
-          <div className="flex items-center gap-2">
-            <button onClick={handleShare} className="p-2 rounded-full hover:bg-secondary-100">
-              <ShareIcon className="h-5 w-5 text-secondary-700" />
-            </button>
-            <button className="p-2 rounded-full hover:bg-rose-50 group">
-              <HeartIcon className="h-5 w-5 text-secondary-700 group-hover:text-rose-500" />
-            </button>
-          </div>
-        </div>
-      </div>
-      <Breadcrumbs items={breadcrumbs} className="px-4 pt-3" />
+      <Seo
+        {...productMeta({ product, shop, indexable: isPublicProduct, ai: ai.data })}
+        jsonLd={isPublicProduct ? [
+          productSchema(product, shop),
+          breadcrumbSchema(breadcrumbs, `/products/${product._id}`),
+        ] : undefined}
+      />
+      <DemoNoticeBanner item={product} />
 
-      {/* Image carousel */}
-      <div className="relative bg-secondary-50">
-        <div className="relative overflow-hidden">
-          <div
-            className="flex transition-transform duration-300"
-            style={{ transform: `translateX(-${selectedImage * 100}%)` }}
-          >
-            {images.map((image, idx) => (
-              <SmartImage
-                key={idx}
-                src={getImgUrl(image.url)}
-                alt={`${product.name} ${idx + 1}`}
-                fallback={PLACEHOLDER}
-                coverTolerance={1.5}
-                enlarge
-                background="bg-white"
-                className="w-full flex-shrink-0 h-80"
-              />
-            ))}
-          </div>
-          {discountPct > 0 && (
-            <div className="absolute top-4 left-4 bg-red-500 text-white text-xs font-bold px-2.5 py-1 rounded-full">
-              {discountPct}% OFF
-            </div>
-          )}
-          {!product.isInStock && (
-            <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-              <span className="bg-white text-red-600 font-bold px-4 py-2 rounded-xl">Out of Stock</span>
-            </div>
-          )}
-        </div>
-        {images.length > 1 && (
-          <div className="flex items-center justify-center gap-1.5 py-3">
-            {images.map((_, idx) => (
-              <button
-                key={idx}
-                onClick={() => setSelectedImage(idx)}
-                className={`h-1.5 rounded-full transition-all ${
-                  selectedImage === idx ? 'bg-primary-500 w-5' : 'bg-secondary-300 w-1.5'
-                }`}
-              />
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Info block */}
-      <div className="px-4 pt-3">
-        <h1 className="text-lg font-extrabold text-secondary-900 leading-snug">{product.name}</h1>
-        {specificationName && (
-          <p className="text-sm text-secondary-500 mt-0.5">{specificationName}</p>
-        )}
-        <div className="flex items-center gap-2 mt-2">
-          {product.rating > 0 && (
-            <>
-              <span className="flex items-center gap-1 text-xs font-bold text-amber-600">
-                <StarSolid className="h-3.5 w-3.5" />
-                {product.rating.toFixed(1)}
-              </span>
-              <span className="text-xs text-secondary-400">({product.totalRatings || 0} Reviews)</span>
-            </>
-          )}
-          <span className={`ml-auto text-xs font-bold ${canBuy ? 'text-emerald-600' : 'text-red-500'}`}>
-            {combinationSoldOut ? 'Selection out of stock' : product.isInStock ? 'In Stock' : 'Out of Stock'}
-          </span>
-        </div>
-      </div>
-
-      {/* Available at nearby */}
-      <div className="px-4 pt-4">
-        <p className="text-xs text-secondary-500">Available nearby</p>
-        <div className="flex items-baseline gap-2 mt-1.5">
-          <p className="text-[11px] text-secondary-500">Lowest Price</p>
-          <div className="ml-auto inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-full">
-            Best Price
-          </div>
-        </div>
-        <div className="flex items-baseline gap-2">
-          <span className="text-2xl font-extrabold text-primary-600">
-            {showFrom && <span className="mr-1 text-sm font-semibold text-secondary-500">From</span>}
-            {formatCurrency(unitPrice)}
-          </span>
-          {unitMrp > unitPrice && (
-            <span className="text-sm text-secondary-400 line-through">{formatCurrency(unitMrp)}</span>
-          )}
-        </div>
-      </div>
-
-      <ShopOrderingBanner orderingStatus={shop?.orderingStatus} className="mx-4 mt-4" />
-
-      {/* Specialities + quantity */}
-      {product.isInStock && (
-        <div className="mx-4 mt-4 space-y-4 rounded-2xl border border-secondary-100 bg-white p-3">
-          <VariantSelector
-            product={product}
-            selection={selection}
-            onChange={(next) => { setSelection(next); setShowOptionErrors(false); }}
-            showErrors={showOptionErrors}
-            compact
-          />
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-secondary-700">Quantity</span>
-            <div className="flex items-center rounded-full bg-secondary-100">
-              <button
-                type="button"
-                onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                disabled={quantity <= 1}
-                aria-label="Decrease quantity"
-                className="flex h-8 w-8 items-center justify-center rounded-full text-secondary-700 disabled:opacity-40"
-              >
-                <MinusIcon className="h-4 w-4" />
-              </button>
-              <span className="min-w-8 text-center text-sm font-bold text-secondary-900">{quantity}</span>
-              <button
-                type="button"
-                onClick={() => setQuantity(Math.min(maxQuantity, quantity + 1))}
-                disabled={quantity >= maxQuantity}
-                aria-label="Increase quantity"
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-500 text-white disabled:opacity-40"
-              >
-                <PlusIcon className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Sold by */}
-      <Link to={`/shops/${shop._id}`} className="mx-4 mt-4 block bg-white border border-secondary-100 rounded-2xl p-3">
-        <div className="flex items-center gap-3">
-          <SmartImage
-            src={getImgUrl(shop.images?.[0]?.url)}
-            alt={shop.name}
-            fallback={PLACEHOLDER}
-            backdrop={false}
-            className="w-12 h-12 rounded-xl"
-          />
-          <div className="flex-1 min-w-0">
-            <p className="text-[10px] uppercase tracking-wider text-secondary-400 font-bold">Sold by</p>
-            <p className="font-extrabold text-secondary-900 truncate">{shop.name}</p>
-          </div>
-          {shop.rating > 0 && (
-            <span className="flex items-center gap-1 text-xs font-bold text-amber-600">
-              {shop.rating.toFixed(1)}
-              <StarSolid className="h-3.5 w-3.5" />
-            </span>
-          )}
-        </div>
-      </Link>
-
-      {/* Feature pills — derived from the shop's real settings */}
-      <div className="px-4 mt-4 grid grid-cols-3 gap-2">
-        <div className="bg-white border border-secondary-100 rounded-2xl p-3 text-center">
-          <BuildingStorefrontIcon className="h-5 w-5 text-primary-500 mx-auto" />
-          <p className="text-[11px] font-bold text-secondary-900 mt-1.5">Store Pickup</p>
-          <p className="text-[10px] text-secondary-500">Available</p>
-        </div>
-        {distance != null && (Number(distance) > Number(shop.deliveryRadius || 25) || Number(distance) > 25) ? (
-          <div className="bg-rose-50 border border-rose-200 rounded-2xl p-3 text-center">
-            <TruckIcon className="h-5 w-5 text-rose-500 mx-auto" />
-            <p className="text-[11px] font-bold text-rose-900 mt-1.5 leading-tight">No Delivery</p>
-            <p className="text-[10px] text-rose-600">To your location</p>
-          </div>
-        ) : shop.isDeliveryAvailable ? (
-          <div className="bg-white border border-secondary-100 rounded-2xl p-3 text-center">
-            <TruckIcon className="h-5 w-5 text-primary-500 mx-auto" />
-            <p className="text-[11px] font-bold text-secondary-900 mt-1.5">Delivery</p>
-            <p className="text-[10px] text-secondary-500">{shop.deliveryRadius ? `Within ${shop.deliveryRadius} km` : 'Available'}</p>
-          </div>
-        ) : null}
-        {shop.status === 'approved' && (
-          <div className="bg-white border border-secondary-100 rounded-2xl p-3 text-center">
-            <CheckBadgeIcon className="h-5 w-5 text-primary-500 mx-auto" />
-            <p className="text-[11px] font-bold text-secondary-900 mt-1.5">Verified</p>
-            <p className="text-[10px] text-secondary-500">Shop</p>
-          </div>
-        )}
-      </div>
-      <div className="mx-4 mt-2 flex flex-wrap gap-x-4 gap-y-1">
-        <Link to="/shipping-returns" className="text-xs font-semibold text-primary-600">
-          How delivery, pickup and returns work →
-        </Link>
-        {cityPage && (
-          <Link to={cityPage.path} className="text-xs font-semibold text-primary-600">
-            More shops in {cityPage.name} →
-          </Link>
-        )}
-      </div>
-      <div className="mx-4 mt-3">
-        <CompareButton type="products" item={compareItem} className="w-full justify-center" />
-      </div>
-
-      {/* Description */}
-      {product.description && (
-        <div className="px-4 mt-5">
-          <h3 className="text-sm font-extrabold text-secondary-900 mb-1.5">About this product</h3>
-          <p className="text-xs text-secondary-600 leading-relaxed">{product.description}</p>
-        </div>
-      )}
-
-      {/* Specifications */}
-      {(specifications.length > 0 || specificationName) && (
-        <div className="px-4 mt-5">
-          <h3 className="text-sm font-extrabold text-secondary-900 mb-2">Specifications</h3>
-          <dl className="overflow-hidden rounded-2xl border border-secondary-100">
-            {specificationName && (
-              <div className="flex items-start gap-3 bg-secondary-50 px-3 py-2.5">
-                <dt className="w-2/5 shrink-0 break-words text-[11px] font-bold uppercase tracking-wide text-secondary-500">
-                  Variant
-                </dt>
-                <dd className="min-w-0 flex-1 break-words text-xs font-semibold text-secondary-900">
-                  {specificationName}
-                </dd>
-              </div>
-            )}
-            {specifications.map((spec, idx) => (
-              <div
-                key={spec.key}
-                className={`flex items-start gap-3 px-3 py-2.5 ${
-                  (idx + (specificationName ? 1 : 0)) % 2 === 0 ? 'bg-secondary-50' : 'bg-white'
-                }`}
-              >
-                <dt className="w-2/5 shrink-0 break-words text-[11px] font-bold uppercase tracking-wide text-secondary-500">
-                  {spec.label}
-                </dt>
-                <dd className="min-w-0 flex-1 break-words text-xs font-semibold text-secondary-900">
-                  {spec.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      )}
-
-      <AiContentSection data={ai.data} title="Product overview" className="mt-6 px-4" />
-
-      {/* Related */}
-      {relatedProducts.length > 0 && (
-        <div className="mt-6">
-          <div className="flex items-center justify-between px-4 mb-2">
-            <h3 className="text-sm font-extrabold text-secondary-900">You might also like</h3>
-            <Link to={categoryLink?.to || '/products'} className="text-xs font-bold text-primary-500">
-              {categoryLink ? `More ${categoryLink.name}` : 'All products'}
-            </Link>
-          </div>
-          <div className="flex gap-3 overflow-x-auto px-4 pb-2 scrollbar-hide">
-            {relatedProducts.map((r) => (
-              <Link key={r._id} to={`/products/${r._id}`} className="w-32 flex-shrink-0">
-                <SmartImage
-                  src={getImgUrl(r.images?.[0]?.url)}
-                  alt={r.name}
-                  fallback={PLACEHOLDER}
-                  className="h-32 w-32 rounded-2xl border border-secondary-100"
-                />
-                <p className="text-xs font-bold text-secondary-900 mt-2 truncate">{r.name}</p>
-                <p className="text-[11px] font-bold text-primary-600">{formatCurrency(r.price)}</p>
-              </Link>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Sticky action bar */}
-      <div className="fixed bottom-0 inset-x-0 z-40 md:hidden bg-white/95 backdrop-blur-md border-t border-secondary-200 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center gap-2 shadow-[0_-4px_25px_-4px_rgba(0,0,0,0.12)]">
-        <button
-          onClick={handleAddToCart}
-          disabled={!canOrder}
-          className="flex-1 py-3 rounded-xl border-2 border-primary-600 text-primary-600 font-bold text-xs sm:text-sm text-center disabled:opacity-50 disabled:border-secondary-300 disabled:text-secondary-400 active:scale-95 transition-all"
-        >
-          Add to Cart
-        </button>
-        <button
-          onClick={handleBuyNow}
-          disabled={!canOrder}
-          className="flex-1 py-3 rounded-xl bg-primary-600 text-white font-bold text-xs sm:text-sm shadow-lg shadow-primary-600/30 disabled:opacity-60 disabled:bg-secondary-400 active:scale-95 transition-all"
-        >
-          {canOrder ? 'Buy Now' : ordersBlocked && canBuy ? 'Shop closed' : 'Unavailable'}
-        </button>
-      </div>
-    </div>
-
-    <div className="hidden md:block min-h-screen bg-secondary-50">
-      {/* Sticky back bar */}
-      <div className="bg-white/95 backdrop-blur-md border-b sticky top-16 z-30 shadow-sm w-full">
-        <div className="container-custom py-3 flex items-center justify-between">
-          <button
-            onClick={() => navigate(-1)}
-            className="inline-flex items-center gap-1.5 text-secondary-600 hover:text-primary-600 font-medium text-sm transition-colors"
-          >
-            <ChevronLeftIcon className="h-4 w-4" /> Back
-          </button>
-          <Breadcrumbs items={breadcrumbs} className="hidden lg:block flex-1 mx-6" />
-          <div className="flex items-center gap-2">
-            <button onClick={handleShare} className="p-2 rounded-xl bg-secondary-100 hover:bg-secondary-200 transition-colors">
-              <ShareIcon className="h-4 w-4 text-secondary-600" />
-            </button>
-            <button className="p-2 rounded-xl bg-secondary-100 hover:bg-red-50 transition-colors group">
-              <HeartIcon className="h-4 w-4 text-secondary-600 group-hover:text-red-500" />
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div className="container-custom py-8">
-        <div className="grid lg:grid-cols-2 gap-4 sm:gap-8 items-start">
-          {/* Image gallery */}
-          <div className="lg:sticky lg:top-28 space-y-3">
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              className="relative bg-white rounded-2xl overflow-hidden shadow-sm border border-secondary-100 group"
+      <div className="min-h-screen pb-24 md:pb-14">
+        {/* Sticky Sub-header Bar (offset below Navbar on desktop!) */}
+        <div className="sticky top-0 md:sticky-below-header z-30 bg-white border-b border-secondary-200/80 shadow-xs">
+          <div className="container-custom h-12 flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              className="inline-flex items-center gap-1 text-sm font-semibold text-secondary-700 hover:text-primary-700 shrink-0"
             >
-              <SmartImage
-                key={selectedImage}
-                src={getImgUrl(images[selectedImage]?.url)}
-                alt={product.name}
-                fallback={PLACEHOLDER}
-                coverTolerance={1.5}
-                enlarge
-                background="bg-white"
-                className="w-full h-80 md:h-96"
-              />
-              {discountPct > 0 && (
-                <div className="absolute top-4 left-4 bg-red-500 text-white text-sm font-bold px-3 py-1 rounded-full shadow-lg">
-                  {discountPct}% OFF
-                </div>
-              )}
-              {!product.isInStock && (
-                <div className="absolute inset-0 bg-black/50 flex items-center justify-center rounded-2xl">
-                  <span className="bg-white text-red-600 font-bold text-lg px-6 py-3 rounded-xl shadow-xl">
-                    Out of Stock
-                  </span>
-                </div>
-              )}
-            </motion.div>
+              <ChevronLeftIcon className="h-5 w-5" />
+              <span className="hidden sm:inline">Back</span>
+            </button>
 
-            {/* Thumbnails */}
-            {images.length > 1 && (
-              <div className="grid grid-cols-4 gap-3">
-                {images.map((image, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => setSelectedImage(idx)}
-                    className={`relative rounded-xl overflow-hidden border-2 transition-all duration-200 ${
-                      selectedImage === idx
-                        ? 'border-primary-500 shadow-md shadow-primary-500/20'
-                        : 'border-secondary-100 hover:border-secondary-300'
-                    }`}
-                  >
-                    <SmartImage
-                      src={getImgUrl(image.url)}
-                      alt={`${product.name} ${idx + 1}`}
-                      fallback={PLACEHOLDER}
-                      backdrop={false}
-                      className="w-full h-20"
-                    />
-                  </button>
-                ))}
+            <Breadcrumbs items={breadcrumbs} className="hidden md:block flex-1 min-w-0" />
+
+            {/* Desktop scroll-activated compact Buy Bar */}
+            {showMiniBar && (
+              <div className="hidden lg:flex items-center gap-3 ml-auto mr-3 pl-4 border-l border-secondary-200">
+                <span className="text-sm font-extrabold text-secondary-900 price-tabular">
+                  {formatCurrency(unitPrice)}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleAddToCart}
+                  disabled={!canOrder}
+                  className="px-3.5 py-1.5 rounded-lg bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold disabled:opacity-50"
+                >
+                  Add to Cart
+                </button>
+                <button
+                  type="button"
+                  onClick={handleBuyNow}
+                  disabled={!canOrder}
+                  className="px-3.5 py-1.5 rounded-lg bg-secondary-900 hover:bg-secondary-800 text-white text-xs font-bold disabled:opacity-50"
+                >
+                  Buy Now
+                </button>
               </div>
             )}
-          </div>
 
-          {/* Product info */}
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="space-y-5"
-          >
-            {/* Title */}
-            <div>
-              <div className="flex flex-wrap gap-2 mb-2">
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={handleShare}
+                aria-label="Share product"
+                className="p-2 rounded-xl hover:bg-secondary-100 text-secondary-600 transition-colors"
+              >
+                <ShareIcon className="h-5 w-5" />
+              </button>
+              <button
+                type="button"
+                onClick={handleWishlist}
+                aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'}
+                className={`p-2 rounded-xl transition-colors ${
+                  saved ? 'bg-rose-50 text-rose-600' : 'hover:bg-rose-50 text-secondary-600 hover:text-rose-500'
+                }`}
+              >
+                {saved ? <HeartSolid className="h-5 w-5" /> : <HeartIcon className="h-5 w-5" />}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Mobile Breadcrumbs */}
+        <Breadcrumbs items={breadcrumbs} className="md:hidden px-4 pt-3 bg-white" />
+
+        {/* ── Main Responsive PDP Grid (3 columns on desktop!) ── */}
+        <div className="md:container-custom md:pt-6">
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(360px,42%)_1fr_320px] gap-0 md:gap-6 items-start">
+            {/* Column 1: Gallery (Sticky on desktop) */}
+            <div className="lg:sticky lg:top-[calc(var(--header-desktop-h)+4rem)]">
+              <ProductGallery
+                images={images}
+                productName={product.name}
+                discountPct={discountPct}
+                isInStock={product.isInStock}
+              />
+            </div>
+
+            {/* Column 2: Product Identity, Price (mobile), Variants, Seller, Specs */}
+            <div className="bg-white md:rounded-2xl md:border md:border-secondary-200/80 md:shadow-xs p-4 sm:p-6 space-y-5">
+              {/* Tags */}
+              <div className="flex flex-wrap items-center gap-1.5">
                 {categoryLink ? (
                   <Link
                     to={categoryLink.to}
-                    className="px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-semibold capitalize hover:bg-primary-100 transition-colors"
+                    className="px-2.5 py-0.5 rounded-full bg-primary-50 text-primary-700 text-xs font-semibold hover:bg-primary-100"
                   >
                     {categoryLink.name}
                   </Link>
-                ) : (
-                  <span className="px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-semibold capitalize">
+                ) : (catalogLabels[0] || product.category) && (
+                  <span className="px-2.5 py-0.5 rounded-full bg-primary-50 text-primary-700 text-xs font-semibold capitalize">
                     {catalogLabels[0] || product.category}
                   </span>
                 )}
                 {brandLink && (
                   <Link
                     to={brandLink.to}
-                    className="px-3 py-1 rounded-full bg-secondary-100 text-secondary-700 text-xs font-semibold hover:bg-secondary-200 transition-colors"
+                    className="px-2.5 py-0.5 rounded-full bg-secondary-100 text-secondary-700 text-xs font-semibold hover:bg-secondary-200"
                   >
-                    More from {brandLink.name}
+                    Brand: {brandLink.name}
                   </Link>
                 )}
                 {specificationName && (
-                  <span className="px-3 py-1 rounded-full bg-secondary-100 text-secondary-700 text-xs font-semibold">
+                  <span className="px-2.5 py-0.5 rounded-full bg-secondary-100 text-secondary-700 text-xs font-semibold">
                     {specificationName}
                   </span>
                 )}
-                {product.tags?.slice(0, 2).map(tag => (
-                  <span key={tag} className="px-3 py-1 rounded-full bg-secondary-100 text-secondary-600 text-xs font-medium">
-                    {tag}
-                  </span>
-                ))}
               </div>
-              <h1 className="text-2xl md:text-2xl sm:text-3xl font-extrabold text-secondary-900 leading-tight">{product.name}</h1>
-              {catalogLabels.length > 1 && (
-                <p className="text-sm text-secondary-500 mt-1">
-                  {catalogLabels.slice(1).join(' / ')}
-                </p>
-              )}
-            </div>
 
-            {/* Rating */}
-            {product.rating > 0 && (
-              <div className="flex items-center gap-2">
-                <div className="flex">
-                  {[1,2,3,4,5].map(s => (
-                    <StarSolid key={s} className={`h-4 w-4 ${s <= Math.round(product.rating) ? 'text-amber-400' : 'text-secondary-200'}`} />
-                  ))}
-                </div>
-                <span className="font-semibold text-secondary-800 text-sm">{product.rating.toFixed(1)}</span>
-                <span className="text-secondary-400 text-sm">({product.totalRatings || 0} reviews)</span>
-              </div>
-            )}
-
-            {/* Price card */}
-            <div className="bg-gradient-to-br from-primary-50 to-primary-50 rounded-2xl p-3.5 sm:p-5 border border-primary-100">
-              <div className="flex items-baseline gap-3 mb-1">
-                <span className="text-2xl sm:text-3xl font-extrabold text-primary-600">
-                  {showFrom && <span className="mr-1 text-base font-semibold text-secondary-500">From</span>}
-                  {formatCurrency(unitPrice)}
-                </span>
-                {unitMrp > unitPrice && (
-                  <>
-                    <span className="text-lg text-secondary-400 line-through">{formatCurrency(unitMrp)}</span>
-                    <span className="px-2 py-0.5 bg-red-100 text-red-600 text-sm font-bold rounded-lg">
-                      {discountPct}% OFF
-                    </span>
-                  </>
-                )}
-              </div>
-              <p className="text-xs text-secondary-500">Inclusive of all taxes</p>
-
-              {/* Stock status */}
-              <div className={`mt-3 flex items-center gap-2 text-sm font-semibold ${canBuy ? 'text-emerald-700' : 'text-red-600'}`}>
-                <span className={`w-2 h-2 rounded-full ${canBuy ? 'bg-emerald-500' : 'bg-red-500'}`} />
-                {combinationSoldOut
-                  ? 'This combination is out of stock'
-                  : product.isInStock
-                    ? `In Stock${(combination?.availableQuantity ?? product.availableQuantity) ? ` (${combination?.availableQuantity ?? product.availableQuantity} units${combination ? ' in this combination' : ''})` : ''}`
-                    : 'Out of Stock'}
-                {isLowStock && (
-                  <span className="px-2 py-0.5 bg-amber-100 text-amber-700 text-xs rounded-full font-semibold ml-1">
-                    Low Stock
-                  </span>
-                )}
-              </div>
-            </div>
-
-            {/* Description */}
-            {product.description && (
+              {/* Title + Ratings Summary */}
               <div>
-                <h3 className="font-bold text-secondary-900 mb-2">Description</h3>
-                <p className="text-secondary-600 text-sm leading-relaxed">{product.description}</p>
-              </div>
-            )}
-
-            {/* Product details grid */}
-            {(product.quantity || product.sku || product.hsnCode || specifications.length > 0) && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {product.quantity && (
-                  <div className="bg-secondary-50 rounded-xl p-3">
-                    <p className="text-xs text-secondary-400 font-medium">Unit Size</p>
-                    <p className="text-sm font-semibold text-secondary-900 mt-0.5">{product.quantity} {product.unit}</p>
-                  </div>
+                <h1 className="text-xl sm:text-2xl font-extrabold text-secondary-900 leading-snug">
+                  {product.name}
+                </h1>
+                {catalogLabels.length > 1 && (
+                  <p className="text-xs text-secondary-500 mt-1">{catalogLabels.slice(1).join(' / ')}</p>
                 )}
-                {product.sku && (
-                  <div className="bg-secondary-50 rounded-xl p-3">
-                    <p className="text-xs text-secondary-400 font-medium">SKU</p>
-                    <p className="text-sm font-semibold text-secondary-900 mt-0.5">{product.sku}</p>
-                  </div>
-                )}
-                {product.hsnCode && (
-                  <div className="bg-secondary-50 rounded-xl p-3">
-                    <p className="text-xs text-secondary-400 font-medium">HSN Code</p>
-                    <p className="text-sm font-semibold text-secondary-900 mt-0.5">{product.hsnCode}</p>
-                  </div>
-                )}
-                {specificationName && (
-                  <div className="bg-secondary-50 rounded-xl p-3">
-                    <p className="text-xs text-secondary-400 font-medium">Specification</p>
-                    <p className="text-sm font-semibold text-secondary-900 mt-0.5">
-                      {specificationName}
-                    </p>
-                  </div>
-                )}
-                {specifications.map((spec) => (
-                  <div key={spec.key} className="min-w-0 bg-secondary-50 rounded-xl p-3">
-                    <p className="text-xs text-secondary-400 font-medium">
-                      {spec.label}
-                    </p>
-                    <p className="text-sm font-semibold text-secondary-900 mt-0.5 break-words">
-                      {spec.value}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {/* Specialities */}
-            {product.isInStock && (
-              <VariantSelector
-                product={product}
-                selection={selection}
-                onChange={(next) => { setSelection(next); setShowOptionErrors(false); }}
-                showErrors={showOptionErrors}
-              />
-            )}
-
-            {/* Quantity selector */}
-            {product.isInStock && (
-              <div className="flex items-center gap-4">
-                <span className="text-sm font-semibold text-secondary-700">Quantity</span>
-                <div className="flex items-center bg-white border-2 border-secondary-200 rounded-xl overflow-hidden hover:border-primary-300 transition-colors">
-                  <button
-                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                    disabled={quantity <= 1}
-                    className="p-2.5 hover:bg-secondary-50 disabled:opacity-40 transition-colors"
-                  >
-                    <MinusIcon className="h-4 w-4 text-secondary-700" />
-                  </button>
-                  <span className="px-5 py-2 font-bold text-secondary-900 text-lg border-x border-secondary-200 min-w-[60px] text-center">
-                    {quantity}
-                  </span>
-                  <button
-                    onClick={() => setQuantity(Math.min(maxQuantity, quantity + 1))}
-                    disabled={quantity >= maxQuantity}
-                    className="p-2.5 hover:bg-secondary-50 disabled:opacity-40 transition-colors"
-                  >
-                    <PlusIcon className="h-4 w-4 text-secondary-700" />
-                  </button>
-                </div>
-                {(combination?.availableQuantity ?? product.availableQuantity) > 0 && (
-                  <span className="text-xs text-secondary-400">Max {combination?.availableQuantity ?? product.availableQuantity}</span>
-                )}
-              </div>
-            )}
-
-            <ShopOrderingBanner orderingStatus={shop?.orderingStatus} className="mb-4" />
-
-            {/* Add to cart */}
-            <motion.button
-              onClick={handleAddToCart}
-              disabled={!canOrder}
-              whileHover={canOrder ? { scale: 1.02 } : {}}
-              whileTap={canOrder ? { scale: 0.98 } : {}}
-              className="w-full py-4 rounded-2xl font-bold text-lg flex items-center justify-center gap-3 transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-60
-                bg-gradient-to-r from-primary-600 to-primary-600 text-white shadow-lg shadow-primary-500/30 hover:shadow-xl hover:shadow-primary-500/40"
-            >
-              <ShoppingCartIcon className="h-6 w-6" />
-              {canOrder
-                ? `Add ${quantity > 1 ? `${quantity} Items` : 'to Cart'}`
-                : ordersBlocked && canBuy ? 'Shop closed right now' : 'Out of Stock'}
-            </motion.button>
-
-            <CompareButton type="products" item={compareItem} />
-
-            {/* Shop info card */}
-            <Link
-              to={`/shops/${shop._id}`}
-              className="block bg-white rounded-2xl p-4 border border-secondary-100 shadow-sm hover:shadow-md hover:border-primary-200 transition-all duration-300 group"
-            >
-              <div className="flex items-center gap-4">
-                <div className="relative flex-shrink-0">
-                  <SmartImage
-                    src={getImgUrl(shop.images?.[0]?.url)}
-                    alt={shop.name}
-                    fallback={PLACEHOLDER}
-                    backdrop={false}
-                    className="w-16 h-16 rounded-xl"
-                  />
-                  {shop.status === 'approved' && (
-                    <CheckBadgeIcon className="absolute -bottom-1 -right-1 h-5 w-5 text-emerald-500 bg-white rounded-full" />
-                  )}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs text-secondary-400 font-medium uppercase tracking-wider mb-0.5">Sold by</p>
-                  <h3 className="font-bold text-secondary-900 group-hover:text-primary-600 transition-colors truncate">
-                    {shop.name}
-                  </h3>
-                  {shop.address && (
-                    <p className="text-xs text-secondary-500 flex items-center gap-1 mt-0.5 truncate">
-                      <MapPinIcon className="h-3 w-3 flex-shrink-0" />
-                      {shop.address.city}, {shop.address.state}
-                    </p>
-                  )}
-                  <div className="flex items-center gap-3 mt-1">
-                    {shop.rating > 0 && (
-                      <span className="text-xs text-amber-600 font-semibold flex items-center gap-0.5">
-                        {shop.rating.toFixed(1)}
+                <div className="flex flex-wrap items-center gap-3 mt-2.5">
+                  {product.rating > 0 && (
+                    <a href="#reviews" className="inline-flex items-center gap-2 hover:opacity-85">
+                      <Rating value={product.rating} reviewCount={product.totalRatings} variant="pill" />
+                      <span className="text-xs font-semibold text-primary-700 hover:underline">
+                        Ratings summary
                       </span>
-                    )}
-                    {distance && (
-                      <span className="text-xs text-primary-600 font-semibold">{distance} km away</span>
-                    )}
-                  </div>
+                    </a>
+                  )}
+                  <span className={`text-xs font-bold ${canBuy ? 'text-emerald-700' : 'text-red-600'}`}>
+                    {combinationSoldOut ? 'Selection out of stock' : product.isInStock ? 'In Stock' : 'Out of Stock'}
+                  </span>
                 </div>
-                <ArrowRightIcon className="h-5 w-5 text-secondary-300 group-hover:text-primary-500 group-hover:translate-x-1 transition-all flex-shrink-0" />
               </div>
 
-              {/* Delivery info */}
-              {distance != null && (Number(distance) > Number(shop.deliveryRadius || 25) || Number(distance) > 25) ? (
-                <div className="mt-3 pt-3 border-t border-secondary-100 flex items-center gap-2 text-xs text-rose-600 font-semibold">
-                  <TruckIcon className="h-3.5 w-3.5 text-rose-500 shrink-0" />
-                  <span>Delivery Not Available for Your Location ({distance} km away • delivers within {shop.deliveryRadius || 25} km)</span>
-                </div>
-              ) : shop.isDeliveryAvailable ? (
-                <div className="mt-3 pt-3 border-t border-secondary-100 flex items-center gap-4 text-xs text-secondary-500">
-                  <span className="flex items-center gap-1 text-emerald-600 font-medium">
-                    <TruckIcon className="h-3.5 w-3.5" /> Delivery within {shop.deliveryRadius} km
-                  </span>
-                  <span>{customerDeliveryLabel(shop, distance)}</span>
-                  {shop.minOrderAmount > 0 && (
-                    <span>Min. {formatCurrency(shop.minOrderAmount)}</span>
-                  )}
-                </div>
-              ) : null}
-            </Link>
-            <Link to="/shipping-returns" className="inline-flex items-center gap-1.5 text-sm text-secondary-500 hover:text-primary-600 transition-colors">
-              <TruckIcon className="h-4 w-4" /> How delivery, pickup and returns work
-            </Link>
-            {cityPage && (
-              <Link to={cityPage.path} className="ml-5 inline-flex items-center gap-1.5 text-sm text-secondary-500 hover:text-primary-600 transition-colors">
-                <MapPinIcon className="h-4 w-4" /> More shops in {cityPage.name}
-              </Link>
-            )}
-          </motion.div>
-        </div>
+              {/* Mobile / Tablet Price Block (desktop shows it inside right Buy Box too) */}
+              <div className="lg:hidden rounded-2xl bg-slate-50 border border-secondary-200 p-3.5 space-y-2">
+                <PriceDisplay price={unitPrice} mrp={unitMrp} showFrom={showFrom} showSavings size="lg" />
+                <p className="text-[11px] text-secondary-500">Inclusive of all taxes</p>
+                <ShopOrderingBanner orderingStatus={shop?.orderingStatus} />
+              </div>
 
-        <AiContentSection data={ai.data} title="Product overview" className="mt-16 max-w-3xl" />
+              {/* Variants */}
+              {product.isInStock && (
+                <div className="pt-2 border-t border-secondary-100">
+                  <VariantSelector
+                    product={product}
+                    selection={selection}
+                    onChange={(next) => { setSelection(next); setShowOptionErrors(false); }}
+                    showErrors={showOptionErrors}
+                  />
+                </div>
+              )}
 
-        {/* Related products */}
-        {relatedProducts.length > 0 && (
-          <div className="mt-16">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-2xl font-extrabold text-secondary-900">You might also like</h2>
-              <div className="flex flex-wrap items-center justify-end gap-x-5 gap-y-1">
-              {/* Same shop, same catalog category: a like-for-like comparison. */}
+              {/* Mobile quantity picker */}
+              {product.isInStock && (
+                <div className="lg:hidden flex items-center justify-between rounded-xl border border-secondary-200 bg-secondary-50 px-3.5 py-2.5">
+                  <span className="text-xs font-bold uppercase tracking-wider text-secondary-600">Quantity</span>
+                  <div className="flex items-center rounded-lg bg-white border border-secondary-200 overflow-hidden">
+                    <button
+                      type="button"
+                      onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                      disabled={quantity <= 1}
+                      aria-label="Decrease quantity"
+                      className="w-8 h-8 flex items-center justify-center text-secondary-700 disabled:opacity-40"
+                    >
+                      <MinusIcon className="h-4 w-4" />
+                    </button>
+                    <span className="min-w-8 text-center text-sm font-extrabold text-secondary-900 price-tabular">{quantity}</span>
+                    <button
+                      type="button"
+                      onClick={() => setQuantity(Math.min(maxQuantity, quantity + 1))}
+                      disabled={quantity >= maxQuantity}
+                      aria-label="Increase quantity"
+                      className="w-8 h-8 flex items-center justify-center bg-primary-600 text-white disabled:opacity-40"
+                    >
+                      <PlusIcon className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Mobile Feature Cards */}
+              <div className="lg:hidden grid grid-cols-3 gap-2">
+                <div className="rounded-xl border border-secondary-200 bg-white p-2.5 text-center">
+                  <BuildingStorefrontIcon className="h-5 w-5 text-primary-600 mx-auto" />
+                  <p className="text-[11px] font-bold text-secondary-900 mt-1">Store Pickup</p>
+                  <p className="text-[10px] text-secondary-500">Free</p>
+                </div>
+                {shop.isDeliveryAvailable && (
+                  distance != null && (Number(distance) > Number(shop.deliveryRadius || 25) || Number(distance) > 25) ? (
+                    <div className="rounded-xl border border-rose-200 bg-rose-50 p-2.5 text-center">
+                      <TruckIcon className="h-5 w-5 text-rose-600 mx-auto" />
+                      <p className="text-[11px] font-bold text-rose-900 mt-1">No Delivery</p>
+                      <p className="text-[10px] text-rose-700">Out of range</p>
+                    </div>
+                  ) : (
+                    <div className="rounded-xl border border-secondary-200 bg-white p-2.5 text-center">
+                      <TruckIcon className="h-5 w-5 text-emerald-600 mx-auto" />
+                      <p className="text-[11px] font-bold text-secondary-900 mt-1">Delivery</p>
+                      <p className="text-[10px] text-secondary-500 truncate">{customerDeliveryLabel(shop, distance)}</p>
+                    </div>
+                  )
+                )}
+                {shop.status === 'approved' && (
+                  <div className="rounded-xl border border-secondary-200 bg-white p-2.5 text-center">
+                    <CheckBadgeIcon className="h-5 w-5 text-emerald-600 mx-auto" />
+                    <p className="text-[11px] font-bold text-secondary-900 mt-1">Verified</p>
+                    <p className="text-[10px] text-secondary-500">Local shop</p>
+                  </div>
+                )}
+              </div>
+
+              {/* Description / About */}
+              {product.description && (
+                <div className="pt-4 border-t border-secondary-100">
+                  <h2 className="text-sm font-extrabold text-secondary-900 mb-2">About this item</h2>
+                  <p className="text-sm text-secondary-700 leading-relaxed whitespace-pre-line">{product.description}</p>
+                </div>
+              )}
+
+              {/* Flipkart-style Alternating Specifications Table */}
+              {specRows.length > 0 && (
+                <div className="pt-4 border-t border-secondary-100">
+                  <h2 className="text-sm font-extrabold text-secondary-900 mb-3">Specifications</h2>
+                  <dl className="rounded-xl overflow-hidden border border-secondary-200 divide-y divide-secondary-100">
+                    {specRows.map((spec, idx) => (
+                      <div
+                        key={spec.key}
+                        className={`grid grid-cols-5 gap-3 px-4 py-2.5 text-xs sm:text-sm ${
+                          idx % 2 === 0 ? 'bg-slate-50' : 'bg-white'
+                        }`}
+                      >
+                        <dt className="col-span-2 font-semibold text-secondary-500 break-words">{spec.label}</dt>
+                        <dd className="col-span-3 font-medium text-secondary-900 break-words">{spec.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              )}
+
+              {/* Seller Summary Card */}
               <Link
-                to={comparisonPath('products', [product._id, relatedProducts[0]._id])}
-                className="text-sm text-primary-600 hover:text-primary-700 font-semibold"
+                to={`/shops/${shop._id}`}
+                className="block rounded-2xl border border-secondary-200 bg-slate-50/70 hover:bg-white hover:border-primary-200 p-4 transition-all group"
               >
-                Compare with {relatedProducts[0].name}
+                <div className="flex items-center gap-3.5">
+                  <SmartImage
+                    src={resolveImageUrl(shop.images?.[0]?.url, PLACEHOLDERS.shop)}
+                    alt={shop.name}
+                    fallback={PLACEHOLDERS.shop}
+                    backdrop={false}
+                    className="w-14 h-14 rounded-xl border border-secondary-200 shrink-0"
+                  />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-secondary-500">Sold by</p>
+                    <p className="text-sm font-extrabold text-secondary-900 group-hover:text-primary-700 truncate flex items-center gap-1">
+                      <span className="truncate">{shop.name}</span>
+                      {shop.status === 'approved' && <CheckBadgeIcon className="h-4 w-4 text-emerald-600 shrink-0" />}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2 mt-0.5 text-xs text-secondary-500">
+                      {shop.address?.city && (
+                        <span className="inline-flex items-center gap-0.5">
+                          <MapPinIcon className="h-3.5 w-3.5" /> {shop.address.city}
+                        </span>
+                      )}
+                      {distance != null && <span className="font-semibold text-primary-700">{distance} km away</span>}
+                      {shop.rating > 0 && (
+                        <span className="inline-flex items-center gap-0.5 font-bold text-amber-600">
+                          {shop.rating.toFixed(1)} <StarSolid className="h-3 w-3" />
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <ArrowRightIcon className="h-5 w-5 text-secondary-400 group-hover:text-primary-600 group-hover:translate-x-0.5 transition-all shrink-0" />
+                </div>
               </Link>
-              <Link
-                to={categoryLink?.to || '/products'}
-                className="text-sm text-primary-600 hover:text-primary-700 font-semibold flex items-center gap-1 group"
-              >
-                {categoryLink ? `View all ${categoryLink.name}` : 'View all products'}
-                <ArrowRightIcon className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
-              </Link>
+
+              {/* Helpful Links */}
+              <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-primary-700 pt-1">
+                <Link to="/shipping-returns" className="hover:underline inline-flex items-center gap-1">
+                  <TruckIcon className="h-4 w-4" /> Delivery, pickup & returns
+                </Link>
+                {cityPage && (
+                  <Link to={cityPage.path} className="hover:underline inline-flex items-center gap-1">
+                    <MapPinIcon className="h-4 w-4" /> More shops in {cityPage.name}
+                  </Link>
+                )}
+              </div>
+
+              <div className="lg:hidden">
+                <CompareButton type="products" item={compareItem} className="w-full justify-center" />
+                <TrustBadges compact className="mt-3" />
+              </div>
+
+              {/* Ratings Summary anchor */}
+              <div id="reviews" className="pt-4 border-t border-secondary-100">
+                <h2 className="text-sm font-extrabold text-secondary-900 mb-2">Customer Ratings</h2>
+                {product.rating > 0 ? (
+                  <div className="flex items-center gap-4 p-4 rounded-xl bg-slate-50 border border-secondary-100">
+                    <div className="text-center pr-4 border-r border-secondary-200">
+                      <p className="text-3xl font-black text-secondary-900 price-tabular">{product.rating.toFixed(1)}</p>
+                      <Rating value={product.rating} size="sm" className="justify-center mt-1" />
+                      <p className="text-[11px] text-secondary-500 mt-1 price-tabular">
+                        {product.totalRatings || 0} rating{product.totalRatings === 1 ? '' : 's'}
+                      </p>
+                    </div>
+                    <p className="text-xs text-secondary-600 leading-relaxed">
+                      Aggregate rating from verified Buyntra activity. Written customer reviews and photos are planned in a future update.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="p-4 rounded-xl bg-slate-50 border border-secondary-100 text-xs text-secondary-500">
+                    No ratings yet for this listing.
+                  </div>
+                )}
               </div>
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {relatedProducts.map((related, i) => (
-                // A real link (not an onClick) so crawlers can follow it too.
-                <MotionLink
-                  key={related._id}
-                  to={`/products/${related._id}`}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.08 }}
-                  whileHover={{ y: -5 }}
-                  className="block bg-white rounded-2xl overflow-hidden shadow-sm border border-secondary-100 hover:shadow-xl transition-all duration-300 group"
-                >
-                  <div className="relative h-40 overflow-hidden">
-                    <SmartImage
-                      src={getImgUrl(related.images?.[0]?.url)}
-                      alt={related.name}
-                      fallback={PLACEHOLDER}
-                      className="absolute inset-0"
-                      imgClassName="group-hover:scale-110"
-                    />
-                    {!related.isInStock && (
-                      <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                        <span className="text-white text-xs font-bold bg-black/60 px-2 py-1 rounded-lg">Out of Stock</span>
-                      </div>
-                    )}
-                  </div>
-                  <div className="p-3">
-                    <h3 className="font-semibold text-secondary-900 truncate text-sm group-hover:text-primary-600 transition-colors">
-                      {related.name}
-                    </h3>
-                    <p className="text-primary-600 font-bold mt-1 text-sm">{formatCurrency(related.price)}</p>
-                    {related.mrp > related.price && (
-                      <p className="text-xs text-secondary-400 line-through">{formatCurrency(related.mrp)}</p>
-                    )}
-                  </div>
-                </MotionLink>
-              ))}
+
+            {/* Column 3: Sticky Buy Box (Desktop only) */}
+            <div ref={buyBoxRef} className="hidden lg:block lg:sticky lg:top-[calc(var(--header-desktop-h)+4rem)]">
+              <StickyBuyBox
+                product={product}
+                shop={shop}
+                unitPrice={unitPrice}
+                unitMrp={unitMrp}
+                showFrom={showFrom}
+                quantity={quantity}
+                setQuantity={setQuantity}
+                maxQuantity={maxQuantity}
+                canBuy={canBuy}
+                canOrder={canOrder}
+                ordersBlocked={ordersBlocked}
+                combinationSoldOut={combinationSoldOut}
+                isLowStock={isLowStock}
+                stockQty={stockQty}
+                distance={distance}
+                userLocation={userLocation}
+                onOpenLocation={() => setLocationPickerOpen(true)}
+                onAddToCart={handleAddToCart}
+                onBuyNow={handleBuyNow}
+                compareItem={compareItem}
+              />
             </div>
           </div>
-        )}
+
+          <AiContentSection data={ai.data} title="Product overview" className="mt-8 px-4 md:px-0 max-w-4xl" />
+
+          {/* Related Products using upgraded ProductCard */}
+          {relatedProducts.length > 0 && (
+            <section className="mt-8 px-4 md:px-0">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <h2 className="text-lg sm:text-xl font-extrabold text-secondary-900">You might also like</h2>
+                <div className="flex flex-wrap items-center gap-4 text-xs font-bold">
+                  <Link
+                    to={comparisonPath('products', [product._id, relatedProducts[0]._id])}
+                    className="text-secondary-700 hover:text-primary-700 hover:underline"
+                  >
+                    Compare with {relatedProducts[0].name}
+                  </Link>
+                  <Link
+                    to={categoryLink?.to || '/products'}
+                    className="text-primary-700 hover:underline inline-flex items-center gap-1"
+                  >
+                    {categoryLink ? `View all ${categoryLink.name}` : 'All products'}
+                    <ArrowRightIcon className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+                {relatedProducts.map((rel) => (
+                  <ProductCard
+                    key={rel._id}
+                    product={{ ...rel, shop: rel.shop || shop }}
+                    onAddToCart={handleQuickAddRelated}
+                  />
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+
+        {/* Mobile Sticky Dual CTA Bar */}
+        <div className="fixed bottom-0 inset-x-0 z-40 lg:hidden bg-white border-t border-secondary-200 px-3 pt-2.5 pb-[max(0.65rem,env(safe-area-inset-bottom))] flex items-center gap-2.5 shadow-[0_-4px_20px_-6px_rgba(15,23,42,0.12)]">
+          <button
+            type="button"
+            onClick={handleAddToCart}
+            disabled={!canOrder}
+            className="flex-1 h-11 rounded-xl border-2 border-primary-600 text-primary-700 font-extrabold text-sm inline-flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:border-secondary-300 disabled:text-secondary-400 active:scale-[0.98] transition-all"
+          >
+            <ShoppingCartIcon className="h-4.5 w-4.5" />
+            Add to Cart
+          </button>
+          <button
+            type="button"
+            onClick={handleBuyNow}
+            disabled={!canOrder}
+            className="flex-1 h-11 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-extrabold text-sm inline-flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-50 disabled:bg-secondary-400 active:scale-[0.98] transition-all"
+          >
+            <BoltIcon className="h-4.5 w-4.5" />
+            {canOrder ? 'Buy Now' : ordersBlocked && canBuy ? 'Shop Closed' : 'Unavailable'}
+          </button>
+        </div>
       </div>
-    </div>
+
+      <LocationPickerModal open={locationPickerOpen} onClose={() => setLocationPickerOpen(false)} />
     </>
   );
 };
 
 export default ProductDetails;
 
-/* ─── Loading skeleton ─────────────────────────────────────────
-   Mirrors both loaded layouts: the mobile view (top bar, full-width image,
-   info, "sold by" card, feature pills, sticky action bar) and the desktop view
-   (sticky back bar, gallery + thumbnails, title / price card / details / CTA /
-   shop card). The Back buttons stay usable while loading. */
 const ProductDetailsSkeleton = ({ onBack }) => (
-  <SkeletonScreen label="Loading product">
-    {/* Mobile */}
-    <div className="md:hidden bg-white min-h-screen pb-24">
-      <div className="sticky top-0 z-30 bg-white border-b border-secondary-100">
-        <div className="flex items-center justify-between px-3 py-3">
-          <button onClick={onBack} className="p-1.5 rounded-full hover:bg-secondary-100" aria-label="Back">
-            <ChevronLeftIcon className="h-6 w-6 text-secondary-800" />
-          </button>
-          <div className="flex items-center gap-2">
-            <Skeleton rounded="rounded-full" className="h-9 w-9" />
-            <Skeleton rounded="rounded-full" className="h-9 w-9" />
-          </div>
-        </div>
-      </div>
-      <div aria-hidden="true">
-        <Skeleton rounded="rounded-none" className="w-full h-80" />
-        <div className="px-4 pt-3 space-y-2">
-          <Skeleton className="h-5 w-4/5" />
-          <Skeleton className="h-3.5 w-1/3" />
-          <div className="flex items-center gap-2 pt-1">
-            <Skeleton className="h-3 w-24" />
-            <Skeleton className="ml-auto h-3 w-14" />
-          </div>
-        </div>
-        <div className="px-4 pt-4 space-y-2">
-          <Skeleton className="h-3 w-24" />
-          <Skeleton className="h-7 w-32" />
-        </div>
-        <div className="mx-4 mt-4 flex items-center gap-3 rounded-2xl border border-secondary-100 p-3">
-          <Skeleton rounded="rounded-xl" className="w-12 h-12 shrink-0" />
-          <div className="flex-1 space-y-1.5">
-            <Skeleton className="h-2.5 w-12" />
-            <Skeleton className="h-4 w-1/2" />
-          </div>
-        </div>
-        <div className="px-4 mt-4 grid grid-cols-3 gap-2">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="rounded-2xl border border-secondary-100 p-3 flex flex-col items-center gap-1.5">
-              <Skeleton className="h-5 w-5" />
-              <Skeleton className="h-3 w-14" />
-              <Skeleton className="h-2.5 w-10" />
-            </div>
-          ))}
-        </div>
-        <div className="px-4 mt-5 space-y-2">
-          <Skeleton className="h-4 w-36" />
-          <SkeletonText lines={3} />
-        </div>
-        <div className="fixed bottom-0 inset-x-0 z-40 bg-white/95 border-t border-secondary-200 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center gap-2">
-          <Skeleton rounded="rounded-xl" className="h-11 flex-1" />
-          <Skeleton rounded="rounded-xl" className="h-11 flex-1" />
+  <SkeletonScreen label="Loading product" className="min-h-screen pb-24">
+    <div className="sticky top-0 md:sticky-below-header z-30 bg-white border-b border-secondary-200">
+      <div className="container-custom h-12 flex items-center justify-between">
+        <button type="button" onClick={onBack} className="inline-flex items-center gap-1 text-sm font-semibold text-secondary-700">
+          <ChevronLeftIcon className="h-5 w-5" /> Back
+        </button>
+        <div className="flex gap-2">
+          <Skeleton rounded="rounded-xl" className="h-8 w-8" />
+          <Skeleton rounded="rounded-xl" className="h-8 w-8" />
         </div>
       </div>
     </div>
-
-    {/* Desktop */}
-    <div className="hidden md:block min-h-screen bg-secondary-50">
-      <div className="bg-white/95 backdrop-blur-md border-b sticky top-16 z-30 shadow-sm w-full">
-        <div className="container-custom py-3 flex items-center justify-between">
-          <button
-            onClick={onBack}
-            className="inline-flex items-center gap-1.5 text-secondary-600 hover:text-primary-600 font-medium text-sm transition-colors"
-          >
-            <ChevronLeftIcon className="h-4 w-4" /> Back
-          </button>
-          <div className="flex items-center gap-2">
-            <Skeleton rounded="rounded-xl" className="h-8 w-8" />
-            <Skeleton rounded="rounded-xl" className="h-8 w-8" />
-          </div>
-        </div>
+    <div className="container-custom pt-6 grid grid-cols-1 lg:grid-cols-[minmax(360px,42%)_1fr_320px] gap-6">
+      <Skeleton rounded="rounded-2xl" className="h-80 lg:h-[440px] w-full" />
+      <div className="bg-white rounded-2xl border border-secondary-200 p-6 space-y-4">
+        <Skeleton className="h-5 w-32" />
+        <Skeleton className="h-8 w-4/5" />
+        <Skeleton className="h-4 w-40" />
+        <SkeletonText lines={4} />
       </div>
-      <div className="container-custom py-8">
-        <div aria-hidden="true" className="grid lg:grid-cols-2 gap-4 sm:gap-8 items-start">
-          <div className="space-y-3">
-            <div className="bg-white rounded-2xl overflow-hidden shadow-sm border border-secondary-100 p-4">
-              <Skeleton rounded="rounded-xl" className="w-full h-72 md:h-[22rem]" />
-            </div>
-            <div className="grid grid-cols-4 gap-3">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <Skeleton key={i} rounded="rounded-xl" className="h-20 w-full" />
-              ))}
-            </div>
-          </div>
-          <div className="space-y-5">
-            <div>
-              <div className="flex flex-wrap gap-2 mb-2">
-                <Skeleton rounded="rounded-full" className="h-6 w-24" />
-                <Skeleton rounded="rounded-full" className="h-6 w-16" />
-              </div>
-              <Skeleton className="h-8 w-4/5" />
-              <Skeleton className="h-4 w-1/3 mt-2" />
-            </div>
-            <Skeleton className="h-4 w-44" />
-            <div className="rounded-2xl p-3.5 sm:p-5 border border-primary-100 bg-primary-50/50 space-y-2">
-              <div className="flex items-baseline gap-3">
-                <Skeleton className="h-8 w-28" />
-                <Skeleton className="h-5 w-16" />
-              </div>
-              <Skeleton className="h-3 w-28" />
-              <Skeleton className="h-4 w-40 mt-1" />
-            </div>
-            <div className="space-y-2">
-              <Skeleton className="h-4 w-28" />
-              <SkeletonText lines={3} />
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {Array.from({ length: 2 }).map((_, i) => (
-                <div key={i} className="bg-white rounded-xl p-3 space-y-1.5">
-                  <Skeleton className="h-3 w-16" />
-                  <Skeleton className="h-4 w-24" />
-                </div>
-              ))}
-            </div>
-            <Skeleton rounded="rounded-2xl" className="h-14 w-full" />
-            <div className="bg-white rounded-2xl p-4 border border-secondary-100 shadow-sm flex items-center gap-3">
-              <Skeleton rounded="rounded-xl" className="w-12 h-12 shrink-0" />
-              <div className="flex-1 space-y-1.5">
-                <Skeleton className="h-4 w-1/2" />
-                <Skeleton className="h-3 w-1/3" />
-              </div>
-            </div>
-          </div>
-        </div>
+      <div className="hidden lg:block bg-white rounded-2xl border border-secondary-200 p-5 space-y-4">
+        <Skeleton className="h-9 w-36" />
+        <Skeleton className="h-4 w-28" />
+        <Skeleton rounded="rounded-xl" className="h-11 w-full" />
+        <Skeleton rounded="rounded-xl" className="h-11 w-full" />
       </div>
     </div>
   </SkeletonScreen>

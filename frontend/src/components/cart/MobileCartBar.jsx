@@ -32,7 +32,7 @@ const MobileCartBar = () => {
   const shopName = cart?.shopName;
 
   return (
-    <div className="md:hidden fixed bottom-16 inset-x-3 z-40 transition-all duration-300 animate-in slide-in-from-bottom-5">
+    <div className="md:hidden fixed bottom-[calc(4rem+env(safe-area-inset-bottom))] inset-x-3 z-40 transition-all duration-300">
       <div className="bg-secondary-900 text-white rounded-2xl p-3.5 shadow-2xl shadow-black/30 border border-secondary-800 flex items-center justify-between gap-3 backdrop-blur-md bg-opacity-95">
         <div className="flex items-center gap-3 min-w-0 flex-1">
           <div className="relative shrink-0 p-2.5 bg-primary-500 rounded-xl text-white shadow-md shadow-primary-500/40">
