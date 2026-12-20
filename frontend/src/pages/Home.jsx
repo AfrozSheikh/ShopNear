@@ -23,11 +23,9 @@ import { productsApi } from '../api/products';
 import { useCart } from '../context/CartContext';
 import { hasProductOptions } from '../utils/productOptions';
 import { calculateDistance } from '../utils/helpers';
-import { HOMEPAGE_CATEGORY_GROUPS } from '../utils/constants';
 import { getCategoryLabel, getServiceMeta } from '../utils/catalogMeta';
 import ProductCard from '../components/product/ProductCard';
 import ServiceCard from '../components/product/ServiceCard';
-import CategoryStrip from '../components/home/CategoryStrip';
 import BentoQuadGrid from '../components/home/BentoQuadGrid';
 import RecentlyViewedRow from '../components/home/RecentlyViewedRow';
 import TrustBadges from '../components/ui/TrustBadges';
@@ -386,14 +384,6 @@ export default function Home() {
     return slides;
   }, [allShops, services]);
 
-  const shopCounts = useMemo(() => {
-    const counts = {};
-    HOMEPAGE_CATEGORY_GROUPS.forEach((group) => {
-      counts[group.value] = allShops.filter((s) => group.categories.includes(s.businessCategory)).length;
-    });
-    return counts;
-  }, [allShops]);
-
   const openShops = useMemo(
     () => allShops.filter((s) => getOpenStatus(s.businessHours) === true),
     [allShops]
@@ -545,10 +535,7 @@ export default function Home() {
         )}
         <LocationPickerModal open={locationPickerOpen} onClose={closeLocationPicker} />
 
-        {/* 1. Flipkart-style Department Category Strip */}
-        <CategoryStrip shopCounts={shopCounts} />
-
-        {/* 2. Compact Hero Carousel + Right-side Hyperlocal Snapshot Panel */}
+        {/* 1. Compact Hero Carousel + Right-side Hyperlocal Snapshot Panel */}
         <section className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-4 items-stretch">
           <PosterSlider slides={sliderSlides} navigate={navigate} />
 
