@@ -1,0 +1,5038 @@
+{
+  "source": "Buyntra_Daily_Use_and_Popular_Products_Catalogue.pdf",
+  "code": "DAILY-USE",
+  "products": [
+    {
+      "sourceId": "DU-001",
+      "productName": "Rice",
+      "category": "Grocery & Kitchen Essentials",
+      "subcategory": "Staples",
+      "productType": "Rice",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-RICE",
+      "unit": {
+        "type": "kg",
+        "value": 1
+      },
+      "price": 50,
+      "mrp": null,
+      "description": "Rice for everyday cooking.",
+      "image": "images/rice.jpg"
+    },
+    {
+      "sourceId": "DU-002",
+      "productName": "Wheat Flour (Atta)",
+      "category": "Grocery & Kitchen Essentials",
+      "subcategory": "Staples",
+      "productType": "Flour",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-WHEAT-FLOUR-ATTA",
+      "unit": {
+        "type": "kg",
+        "value": 1
+      },
+      "price": 45,
+      "mrp": null,
+      "description": "Wheat flour for rotis, chapatis and parathas.",
+      "image": "images/wheat-flour-atta.jpg"
+    },
+    {
+      "sourceId": "DU-003",
+      "productName": "Dal",
+      "category": "Grocery & Kitchen Essentials",
+      "subcategory": "Staples",
+      "productType": "Pulses",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-DAL",
+      "unit": {
+        "type": "kg",
+        "value": 1
+      },
+      "price": 125,
+      "mrp": null,
+      "description": "Dal for everyday Indian meals.",
+      "image": "images/dal.jpg"
+    },
+    {
+      "sourceId": "DU-004",
+      "productName": "Cooking Oil",
+      "category": "Grocery & Kitchen Essentials",
+      "subcategory": "Oils",
+      "productType": "Cooking Oil",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-COOKING-OIL",
+      "unit": {
+        "type": "liter",
+        "value": 1
+      },
+      "price": 173,
+      "mrp": null,
+      "description": "Cooking oil for frying, sauteing and daily cooking.",
+      "image": "images/cooking-oil.jpg"
+    },
+    {
+      "sourceId": "DU-005",
+      "productName": "Sugar",
+      "category": "Grocery & Kitchen Essentials",
+      "subcategory": "Staples",
+      "productType": "Sugar",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-SUGAR",
+      "unit": {
+        "type": "kg",
+        "value": 1
+      },
+      "price": 55,
+      "mrp": null,
+      "description": "Sugar for tea, sweets and baking.",
+      "image": "images/sugar.jpg"
+    },
+    {
+      "sourceId": "DU-006",
+      "productName": "Salt",
+      "category": "Grocery & Kitchen Essentials",
+      "subcategory": "Staples",
+      "productType": "Salt",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-SALT",
+      "unit": {
+        "type": "kg",
+        "value": 1
+      },
+      "price": 28,
+      "mrp": null,
+      "description": "Salt for everyday cooking.",
+      "image": "images/salt.jpg"
+    },
+    {
+      "sourceId": "DU-007",
+      "productName": "Tea",
+      "category": "Grocery & Kitchen Essentials",
+      "subcategory": "Beverages",
+      "productType": "Tea",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-TEA",
+      "unit": {
+        "type": "g",
+        "value": 250
+      },
+      "price": 135,
+      "mrp": null,
+      "description": "Tea for your daily cup of chai.",
+      "image": "images/tea.jpg"
+    },
+    {
+      "sourceId": "DU-008",
+      "productName": "Coffee",
+      "category": "Grocery & Kitchen Essentials",
+      "subcategory": "Beverages",
+      "productType": "Coffee",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-COFFEE",
+      "unit": {
+        "type": "g",
+        "value": 50
+      },
+      "price": 264,
+      "mrp": null,
+      "description": "Coffee for a fresh cup at home or work.",
+      "image": "images/coffee.jpg"
+    },
+    {
+      "sourceId": "DU-009",
+      "productName": "Spices & Masala",
+      "category": "Grocery & Kitchen Essentials",
+      "subcategory": "Spices & Masala",
+      "productType": "Spices",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-SPICES-AND-MASALA",
+      "unit": {
+        "type": "g",
+        "value": 100
+      },
+      "price": 76,
+      "mrp": null,
+      "description": "Spices and masala for Indian cooking.",
+      "image": "images/spices-and-masala.jpg"
+    },
+    {
+      "sourceId": "DU-010",
+      "productName": "Biscuits & Cookies",
+      "category": "Grocery & Kitchen Essentials",
+      "subcategory": "Snacks",
+      "productType": "Biscuits & Cookies",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-BISCUITS-AND-COOKIES",
+      "unit": {
+        "type": "g",
+        "value": 200
+      },
+      "price": 60,
+      "mrp": null,
+      "description": "Biscuits and cookies for tea time and snacking.",
+      "image": "images/biscuits-and-cookies.jpg"
+    },
+    {
+      "sourceId": "DU-011",
+      "productName": "Namkeen",
+      "category": "Grocery & Kitchen Essentials",
+      "subcategory": "Snacks",
+      "productType": "Namkeen",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-NAMKEEN",
+      "unit": {
+        "type": "g",
+        "value": 200
+      },
+      "price": 57,
+      "mrp": null,
+      "description": "Savoury namkeen for snacking and serving guests.",
+      "image": "images/namkeen.jpg"
+    },
+    {
+      "sourceId": "DU-012",
+      "productName": "Chips",
+      "category": "Grocery & Kitchen Essentials",
+      "subcategory": "Snacks",
+      "productType": "Chips",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-CHIPS",
+      "unit": {
+        "type": "g",
+        "value": 80
+      },
+      "price": 38,
+      "mrp": null,
+      "description": "Crisp chips for snacking.",
+      "image": "images/chips.jpg"
+    },
+    {
+      "sourceId": "DU-013",
+      "productName": "Instant Noodles",
+      "category": "Grocery & Kitchen Essentials",
+      "subcategory": "Packaged Food",
+      "productType": "Noodles",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-INSTANT-NOODLES",
+      "unit": {
+        "type": "g",
+        "value": 280
+      },
+      "price": 60,
+      "mrp": null,
+      "description": "Instant noodles for a quick meal.",
+      "image": "images/instant-noodles.jpg"
+    },
+    {
+      "sourceId": "DU-014",
+      "productName": "Breakfast Cereals",
+      "category": "Grocery & Kitchen Essentials",
+      "subcategory": "Packaged Food",
+      "productType": "Breakfast Cereal",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-BREAKFAST-CEREALS",
+      "unit": {
+        "type": "g",
+        "value": 500
+      },
+      "price": 125,
+      "mrp": null,
+      "description": "Breakfast cereal to serve with milk.",
+      "image": "images/breakfast-cereals.jpg"
+    },
+    {
+      "sourceId": "DU-015",
+      "productName": "Dry Fruits",
+      "category": "Grocery & Kitchen Essentials",
+      "subcategory": "Dry Fruits",
+      "productType": "Dry Fruits",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-DRY-FRUITS",
+      "unit": {
+        "type": "g",
+        "value": 200
+      },
+      "price": 249,
+      "mrp": null,
+      "description": "Dry fruits for snacking, sweets and gifting.",
+      "image": "images/dry-fruits.jpg"
+    },
+    {
+      "sourceId": "DU-016",
+      "productName": "Pickles",
+      "category": "Grocery & Kitchen Essentials",
+      "subcategory": "Pickles & Sauces",
+      "productType": "Pickle",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-PICKLES",
+      "unit": {
+        "type": "g",
+        "value": 200
+      },
+      "price": 75,
+      "mrp": null,
+      "description": "Pickle to serve alongside meals.",
+      "image": "images/pickles.jpg"
+    },
+    {
+      "sourceId": "DU-017",
+      "productName": "Sauces",
+      "category": "Grocery & Kitchen Essentials",
+      "subcategory": "Pickles & Sauces",
+      "productType": "Sauce",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-SAUCES",
+      "unit": {
+        "type": "g",
+        "value": 500
+      },
+      "price": 110,
+      "mrp": null,
+      "description": "Sauce for snacks and cooking.",
+      "image": "images/sauces.jpg"
+    },
+    {
+      "sourceId": "DU-018",
+      "productName": "Packaged Drinking Water",
+      "category": "Grocery & Kitchen Essentials",
+      "subcategory": "Beverages",
+      "productType": "Drinking Water",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-PACKAGED-DRINKING-WATER",
+      "unit": {
+        "type": "liter",
+        "value": 1
+      },
+      "price": 20,
+      "mrp": null,
+      "description": "Packaged drinking water for home, office and travel.",
+      "image": "images/packaged-drinking-water.jpg"
+    },
+    {
+      "sourceId": "DU-019",
+      "productName": "Bathing Soap",
+      "category": "Personal Care & Grooming",
+      "subcategory": "Bath & Body",
+      "productType": "Soap",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-BATHING-SOAP",
+      "unit": {
+        "type": "g",
+        "value": 100
+      },
+      "price": 40,
+      "mrp": null,
+      "description": "Bathing soap for daily use.",
+      "image": "images/bathing-soap.jpg"
+    },
+    {
+      "sourceId": "DU-020",
+      "productName": "Face Wash",
+      "category": "Personal Care & Grooming",
+      "subcategory": "Skin Care",
+      "productType": "Face Wash",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-FACE-WASH",
+      "unit": {
+        "type": "ml",
+        "value": 100
+      },
+      "price": 119,
+      "mrp": null,
+      "description": "Face wash for daily cleansing.",
+      "image": "images/face-wash.jpg"
+    },
+    {
+      "sourceId": "DU-021",
+      "productName": "Shampoo",
+      "category": "Personal Care & Grooming",
+      "subcategory": "Hair Care",
+      "productType": "Shampoo",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-SHAMPOO",
+      "unit": {
+        "type": "ml",
+        "value": 180
+      },
+      "price": 154,
+      "mrp": null,
+      "description": "Shampoo for regular hair washing.",
+      "image": "images/shampoo.jpg"
+    },
+    {
+      "sourceId": "DU-022",
+      "productName": "Conditioner",
+      "category": "Personal Care & Grooming",
+      "subcategory": "Hair Care",
+      "productType": "Conditioner",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-CONDITIONER",
+      "unit": {
+        "type": "ml",
+        "value": 180
+      },
+      "price": 158,
+      "mrp": null,
+      "description": "Hair conditioner to use after shampoo.",
+      "image": "images/conditioner.jpg"
+    },
+    {
+      "sourceId": "DU-023",
+      "productName": "Hair Oil",
+      "category": "Personal Care & Grooming",
+      "subcategory": "Hair Care",
+      "productType": "Hair Oil",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-HAIR-OIL",
+      "unit": {
+        "type": "ml",
+        "value": 200
+      },
+      "price": 120,
+      "mrp": null,
+      "description": "Hair oil for regular hair care.",
+      "image": "images/hair-oil.jpg"
+    },
+    {
+      "sourceId": "DU-024",
+      "productName": "Body Lotion",
+      "category": "Personal Care & Grooming",
+      "subcategory": "Bath & Body",
+      "productType": "Body Lotion",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-BODY-LOTION",
+      "unit": {
+        "type": "ml",
+        "value": 200
+      },
+      "price": 187,
+      "mrp": null,
+      "description": "Body lotion for daily use on skin.",
+      "image": "images/body-lotion.jpg"
+    },
+    {
+      "sourceId": "DU-025",
+      "productName": "Sunscreen",
+      "category": "Personal Care & Grooming",
+      "subcategory": "Skin Care",
+      "productType": "Sunscreen",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-SUNSCREEN",
+      "unit": {
+        "type": "g",
+        "value": 50
+      },
+      "price": 239,
+      "mrp": null,
+      "description": "Sunscreen for outdoor use.",
+      "image": "images/sunscreen.jpg"
+    },
+    {
+      "sourceId": "DU-026",
+      "productName": "Toothpaste",
+      "category": "Personal Care & Grooming",
+      "subcategory": "Oral Care",
+      "productType": "Toothpaste",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-TOOTHPASTE",
+      "unit": {
+        "type": "g",
+        "value": 100
+      },
+      "price": 68,
+      "mrp": null,
+      "description": "Toothpaste for daily brushing.",
+      "image": "images/toothpaste.jpg"
+    },
+    {
+      "sourceId": "DU-027",
+      "productName": "Toothbrush",
+      "category": "Personal Care & Grooming",
+      "subcategory": "Oral Care",
+      "productType": "Toothbrush",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-TOOTHBRUSH",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 45,
+      "mrp": null,
+      "description": "Toothbrush for daily brushing.",
+      "image": "images/toothbrush.jpg"
+    },
+    {
+      "sourceId": "DU-028",
+      "productName": "Deodorant",
+      "category": "Personal Care & Grooming",
+      "subcategory": "Fragrance",
+      "productType": "Deodorant",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-DEODORANT",
+      "unit": {
+        "type": "ml",
+        "value": 150
+      },
+      "price": 109,
+      "mrp": null,
+      "description": "Deodorant for everyday freshness.",
+      "image": "images/deodorant.jpg"
+    },
+    {
+      "sourceId": "DU-029",
+      "productName": "Perfume",
+      "category": "Personal Care & Grooming",
+      "subcategory": "Fragrance",
+      "productType": "Perfume",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-PERFUME",
+      "unit": {
+        "type": "ml",
+        "value": 50
+      },
+      "price": 299,
+      "mrp": null,
+      "description": "Perfume for daily wear and special occasions.",
+      "image": "images/perfume.jpg"
+    },
+    {
+      "sourceId": "DU-030",
+      "productName": "Shaving Cream",
+      "category": "Personal Care & Grooming",
+      "subcategory": "Men's Grooming",
+      "productType": "Shaving Cream",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-SHAVING-CREAM",
+      "unit": {
+        "type": "g",
+        "value": 70
+      },
+      "price": 71,
+      "mrp": null,
+      "description": "Shaving cream for regular shaving.",
+      "image": "images/shaving-cream.jpg"
+    },
+    {
+      "sourceId": "DU-031",
+      "productName": "Beard Oil",
+      "category": "Personal Care & Grooming",
+      "subcategory": "Men's Grooming",
+      "productType": "Beard Oil",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-BEARD-OIL",
+      "unit": {
+        "type": "ml",
+        "value": 30
+      },
+      "price": 295,
+      "mrp": null,
+      "description": "Beard oil for regular beard care.",
+      "image": "images/beard-oil.jpg"
+    },
+    {
+      "sourceId": "DU-032",
+      "productName": "Face Moisturizer",
+      "category": "Personal Care & Grooming",
+      "subcategory": "Skin Care",
+      "productType": "Moisturizer",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-FACE-MOISTURIZER",
+      "unit": {
+        "type": "ml",
+        "value": 50
+      },
+      "price": 185,
+      "mrp": null,
+      "description": "Face moisturizer for daily use.",
+      "image": "images/face-moisturizer.jpg"
+    },
+    {
+      "sourceId": "DU-033",
+      "productName": "Hand Wash",
+      "category": "Personal Care & Grooming",
+      "subcategory": "Bath & Body",
+      "productType": "Hand Wash",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-HAND-WASH",
+      "unit": {
+        "type": "ml",
+        "value": 200
+      },
+      "price": 75,
+      "mrp": null,
+      "description": "Liquid hand wash for kitchen and bathroom.",
+      "image": "images/hand-wash.jpg"
+    },
+    {
+      "sourceId": "DU-034",
+      "productName": "Detergent Powder",
+      "category": "Home Cleaning Products",
+      "subcategory": "Laundry",
+      "productType": "Detergent Powder",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-DETERGENT-POWDER",
+      "unit": {
+        "type": "kg",
+        "value": 1
+      },
+      "price": 93,
+      "mrp": null,
+      "description": "Detergent powder for washing clothes.",
+      "image": "images/detergent-powder.jpg"
+    },
+    {
+      "sourceId": "DU-035",
+      "productName": "Liquid Detergent",
+      "category": "Home Cleaning Products",
+      "subcategory": "Laundry",
+      "productType": "Liquid Detergent",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-LIQUID-DETERGENT",
+      "unit": {
+        "type": "kg",
+        "value": 1
+      },
+      "price": 212,
+      "mrp": null,
+      "description": "Liquid detergent for washing clothes.",
+      "image": "images/liquid-detergent.jpg"
+    },
+    {
+      "sourceId": "DU-036",
+      "productName": "Dishwashing Liquid",
+      "category": "Home Cleaning Products",
+      "subcategory": "Dishwashing",
+      "productType": "Dishwashing Liquid",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-DISHWASHING-LIQUID",
+      "unit": {
+        "type": "ml",
+        "value": 500
+      },
+      "price": 119,
+      "mrp": null,
+      "description": "Dishwashing liquid for cleaning utensils.",
+      "image": "images/dishwashing-liquid.jpg"
+    },
+    {
+      "sourceId": "DU-037",
+      "productName": "Dishwashing Bar",
+      "category": "Home Cleaning Products",
+      "subcategory": "Dishwashing",
+      "productType": "Dishwashing Bar",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-DISHWASHING-BAR",
+      "unit": {
+        "type": "g",
+        "value": 200
+      },
+      "price": 19,
+      "mrp": null,
+      "description": "Dishwashing bar for cleaning utensils.",
+      "image": "images/dishwashing-bar.jpg"
+    },
+    {
+      "sourceId": "DU-038",
+      "productName": "Floor Cleaner",
+      "category": "Home Cleaning Products",
+      "subcategory": "Surface Cleaners",
+      "productType": "Floor Cleaner",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-FLOOR-CLEANER",
+      "unit": {
+        "type": "liter",
+        "value": 1
+      },
+      "price": 195,
+      "mrp": null,
+      "description": "Floor cleaner for routine mopping.",
+      "image": "images/floor-cleaner.jpg"
+    },
+    {
+      "sourceId": "DU-039",
+      "productName": "Toilet Cleaner",
+      "category": "Home Cleaning Products",
+      "subcategory": "Surface Cleaners",
+      "productType": "Toilet Cleaner",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-TOILET-CLEANER",
+      "unit": {
+        "type": "ml",
+        "value": 500
+      },
+      "price": 110,
+      "mrp": null,
+      "description": "Toilet cleaner for regular bathroom cleaning.",
+      "image": "images/toilet-cleaner.jpg"
+    },
+    {
+      "sourceId": "DU-040",
+      "productName": "Bathroom Cleaner",
+      "category": "Home Cleaning Products",
+      "subcategory": "Surface Cleaners",
+      "productType": "Bathroom Cleaner",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-BATHROOM-CLEANER",
+      "unit": {
+        "type": "ml",
+        "value": 500
+      },
+      "price": 110,
+      "mrp": null,
+      "description": "Bathroom cleaner for tiles, taps and fittings.",
+      "image": "images/bathroom-cleaner.jpg"
+    },
+    {
+      "sourceId": "DU-041",
+      "productName": "Glass Cleaner",
+      "category": "Home Cleaning Products",
+      "subcategory": "Surface Cleaners",
+      "productType": "Glass Cleaner",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-GLASS-CLEANER",
+      "unit": {
+        "type": "ml",
+        "value": 500
+      },
+      "price": 99,
+      "mrp": null,
+      "description": "Glass cleaner for windows and mirrors.",
+      "image": "images/glass-cleaner.jpg"
+    },
+    {
+      "sourceId": "DU-042",
+      "productName": "Garbage Bags",
+      "category": "Home Cleaning Products",
+      "subcategory": "Cleaning Supplies",
+      "productType": "Garbage Bags",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-GARBAGE-BAGS",
+      "unit": {
+        "type": "pack",
+        "value": 30
+      },
+      "price": 59,
+      "mrp": null,
+      "description": "Garbage bags for kitchen and household waste.",
+      "image": "images/garbage-bags.jpg"
+    },
+    {
+      "sourceId": "DU-043",
+      "productName": "Cleaning Cloth",
+      "category": "Home Cleaning Products",
+      "subcategory": "Cleaning Supplies",
+      "productType": "Cleaning Cloth",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-CLEANING-CLOTH",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 70,
+      "mrp": null,
+      "description": "Cleaning cloth for wiping and dusting.",
+      "image": "images/cleaning-cloth.jpg"
+    },
+    {
+      "sourceId": "DU-044",
+      "productName": "Scrub Pads",
+      "category": "Home Cleaning Products",
+      "subcategory": "Cleaning Supplies",
+      "productType": "Scrub Pads",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-SCRUB-PADS",
+      "unit": {
+        "type": "pack",
+        "value": 3
+      },
+      "price": 40,
+      "mrp": null,
+      "description": "Scrub pads for utensils and kitchen surfaces.",
+      "image": "images/scrub-pads.jpg"
+    },
+    {
+      "sourceId": "DU-045",
+      "productName": "Tissue Paper",
+      "category": "Home Cleaning Products",
+      "subcategory": "Paper Products",
+      "productType": "Tissue Paper",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-TISSUE-PAPER",
+      "unit": {
+        "type": "roll",
+        "value": 1
+      },
+      "price": 56,
+      "mrp": null,
+      "description": "Tissue paper for home, office and travel.",
+      "image": "images/tissue-paper.jpg"
+    },
+    {
+      "sourceId": "DU-046",
+      "productName": "Paper Towels",
+      "category": "Home Cleaning Products",
+      "subcategory": "Paper Products",
+      "productType": "Paper Towels",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-PAPER-TOWELS",
+      "unit": {
+        "type": "roll",
+        "value": 2
+      },
+      "price": 139,
+      "mrp": null,
+      "description": "Paper towels for kitchen spills and wiping.",
+      "image": "images/paper-towels.jpg"
+    },
+    {
+      "sourceId": "DU-047",
+      "productName": "Room Freshener",
+      "category": "Home Cleaning Products",
+      "subcategory": "Air Care",
+      "productType": "Room Freshener",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-ROOM-FRESHENER",
+      "unit": {
+        "type": "ml",
+        "value": 220
+      },
+      "price": 99,
+      "mrp": null,
+      "description": "Room freshener for home and office.",
+      "image": "images/room-freshener.jpg"
+    },
+    {
+      "sourceId": "DU-048",
+      "productName": "Men's T-Shirt",
+      "category": "Fashion – Men",
+      "subcategory": "T-shirts",
+      "productType": "T-Shirt",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-MENS-T-SHIRT",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 299,
+      "mrp": null,
+      "description": "Men's t-shirt for everyday casual wear.",
+      "image": "images/mens-t-shirt.jpg"
+    },
+    {
+      "sourceId": "DU-049",
+      "productName": "Men's Shirt",
+      "category": "Fashion – Men",
+      "subcategory": "Casual shirts",
+      "productType": "Shirt",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-MENS-SHIRT",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 349,
+      "mrp": null,
+      "description": "Men's shirt for casual and office wear.",
+      "image": "images/mens-shirt.jpg"
+    },
+    {
+      "sourceId": "DU-050",
+      "productName": "Men's Jeans",
+      "category": "Fashion – Men",
+      "subcategory": "Jeans & trousers",
+      "productType": "Jeans",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-MENS-JEANS",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 599,
+      "mrp": null,
+      "description": "Men's jeans for everyday wear.",
+      "image": "images/mens-jeans.jpg"
+    },
+    {
+      "sourceId": "DU-051",
+      "productName": "Men's Trousers",
+      "category": "Fashion – Men",
+      "subcategory": "Jeans & trousers",
+      "productType": "Trousers",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-MENS-TROUSERS",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 499,
+      "mrp": null,
+      "description": "Men's trousers for casual and office wear.",
+      "image": "images/mens-trousers.jpg"
+    },
+    {
+      "sourceId": "DU-052",
+      "productName": "Women's Kurti",
+      "category": "Fashion & Clothing",
+      "subcategory": "Women's Clothing",
+      "productType": "Kurti",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-WOMENS-KURTI",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 349,
+      "mrp": null,
+      "description": "Women's kurti for daily and festive wear.",
+      "image": "images/womens-kurti.jpg"
+    },
+    {
+      "sourceId": "DU-053",
+      "productName": "Saree",
+      "category": "Fashion & Clothing",
+      "subcategory": "Women's Clothing",
+      "productType": "Saree",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-SAREE",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 499,
+      "mrp": null,
+      "description": "Saree for daily, festive and occasion wear.",
+      "image": "images/saree.jpg"
+    },
+    {
+      "sourceId": "DU-054",
+      "productName": "Leggings",
+      "category": "Fashion & Clothing",
+      "subcategory": "Women's Clothing",
+      "productType": "Leggings",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-LEGGINGS",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 276,
+      "mrp": null,
+      "description": "Leggings to pair with kurtis and tops.",
+      "image": "images/leggings.jpg"
+    },
+    {
+      "sourceId": "DU-055",
+      "productName": "Women's Top",
+      "category": "Fashion & Clothing",
+      "subcategory": "Women's Clothing",
+      "productType": "Top",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-WOMENS-TOP",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 279,
+      "mrp": null,
+      "description": "Women's top for everyday casual wear.",
+      "image": "images/womens-top.jpg"
+    },
+    {
+      "sourceId": "DU-056",
+      "productName": "Innerwear",
+      "category": "Fashion & Clothing",
+      "subcategory": "Innerwear & Socks",
+      "productType": "Innerwear",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-INNERWEAR",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 75,
+      "mrp": null,
+      "description": "Innerwear for daily use.",
+      "image": "images/innerwear.jpg"
+    },
+    {
+      "sourceId": "DU-057",
+      "productName": "Socks",
+      "category": "Fashion & Clothing",
+      "subcategory": "Innerwear & Socks",
+      "productType": "Socks",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-SOCKS",
+      "unit": {
+        "type": "pair",
+        "value": 1
+      },
+      "price": 58,
+      "mrp": null,
+      "description": "Socks for daily wear.",
+      "image": "images/socks.jpg"
+    },
+    {
+      "sourceId": "DU-058",
+      "productName": "Kids' Clothing",
+      "category": "Fashion & Clothing",
+      "subcategory": "Kids' Clothing",
+      "productType": "Kids' Wear",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-KIDS-CLOTHING",
+      "unit": {
+        "type": "set",
+        "value": 1
+      },
+      "price": 349,
+      "mrp": null,
+      "description": "Everyday clothing for kids.",
+      "image": "images/kids-clothing.jpg"
+    },
+    {
+      "sourceId": "DU-059",
+      "productName": "Nightwear",
+      "category": "Fashion & Clothing",
+      "subcategory": "Nightwear",
+      "productType": "Nightwear",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-NIGHTWEAR",
+      "unit": {
+        "type": "set",
+        "value": 1
+      },
+      "price": 399,
+      "mrp": null,
+      "description": "Nightwear for home and sleep.",
+      "image": "images/nightwear.jpg"
+    },
+    {
+      "sourceId": "DU-060",
+      "productName": "Mobile Cover",
+      "category": "Electronics",
+      "subcategory": "Mobile Accessories",
+      "productType": "Mobile Cover",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-MOBILE-COVER",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 169,
+      "mrp": null,
+      "description": "Protective cover for mobile phones. Check your phone model before ordering.",
+      "image": "images/mobile-cover.jpg"
+    },
+    {
+      "sourceId": "DU-061",
+      "productName": "Tempered Glass",
+      "category": "Electronics",
+      "subcategory": "Mobile Accessories",
+      "productType": "Screen Protector",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-TEMPERED-GLASS",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 172,
+      "mrp": null,
+      "description": "Tempered glass screen protector. Check your phone model before ordering.",
+      "image": "images/tempered-glass.jpg"
+    },
+    {
+      "sourceId": "DU-062",
+      "productName": "Charging Cable",
+      "category": "Electronics",
+      "subcategory": "Mobile Accessories",
+      "productType": "Charging Cable",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-CHARGING-CABLE",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 128,
+      "mrp": null,
+      "description": "Charging cable for mobile phones and devices. Size: 1 m USB-C cable.",
+      "image": "images/charging-cable.jpg"
+    },
+    {
+      "sourceId": "DU-063",
+      "productName": "Fast Charger",
+      "category": "Electronics",
+      "subcategory": "Mobile Accessories",
+      "productType": "Charger",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-FAST-CHARGER",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 329,
+      "mrp": null,
+      "description": "Charger for mobile phones and devices. Size: 20 W.",
+      "image": "images/fast-charger.jpg"
+    },
+    {
+      "sourceId": "DU-064",
+      "productName": "Earphones",
+      "category": "Electronics",
+      "subcategory": "Mobile Accessories",
+      "productType": "Earphones",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-EARPHONES",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 295,
+      "mrp": null,
+      "description": "Earphones for music and calls.",
+      "image": "images/earphones.jpg"
+    },
+    {
+      "sourceId": "DU-065",
+      "productName": "Bluetooth Earbuds",
+      "category": "Electronics",
+      "subcategory": "True Wireless Earbuds",
+      "productType": "Earbuds",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-BLUETOOTH-EARBUDS",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 999,
+      "mrp": null,
+      "description": "Bluetooth earbuds for music and calls.",
+      "image": "images/bluetooth-earbuds.jpg"
+    },
+    {
+      "sourceId": "DU-066",
+      "productName": "Power Bank",
+      "category": "Electronics",
+      "subcategory": "Mobile Accessories",
+      "productType": "Power Bank",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-POWER-BANK",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 1399,
+      "mrp": null,
+      "description": "Power bank for charging devices on the go. Size: 10,000 mAh.",
+      "image": "images/power-bank.jpg"
+    },
+    {
+      "sourceId": "DU-067",
+      "productName": "Bluetooth Speaker",
+      "category": "Electronics",
+      "subcategory": "Bluetooth Speakers",
+      "productType": "Speaker",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-BLUETOOTH-SPEAKER",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 749,
+      "mrp": null,
+      "description": "Bluetooth speaker for music at home or outdoors. Size: 5 W.",
+      "image": "images/bluetooth-speaker.jpg"
+    },
+    {
+      "sourceId": "DU-068",
+      "productName": "Smartwatch",
+      "category": "Electronics",
+      "subcategory": "Smart Watches",
+      "productType": "Smartwatch",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-SMARTWATCH",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 1299,
+      "mrp": null,
+      "description": "Smartwatch for everyday use.",
+      "image": "images/smartwatch.jpg"
+    },
+    {
+      "sourceId": "DU-069",
+      "productName": "USB Drive",
+      "category": "Electronics",
+      "subcategory": "Computer Accessories",
+      "productType": "USB Drive",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-USB-DRIVE",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 300,
+      "mrp": null,
+      "description": "USB drive for storing and moving files. Size: 32 GB.",
+      "image": "images/usb-drive.jpg"
+    },
+    {
+      "sourceId": "DU-070",
+      "productName": "Laptop Accessories",
+      "category": "Electronics",
+      "subcategory": "Computer Accessories",
+      "productType": "Laptop Accessories",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-LAPTOP-ACCESSORIES",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 199,
+      "mrp": null,
+      "description": "Accessories for laptops and home-office setups.",
+      "image": "images/laptop-accessories.jpg"
+    },
+    {
+      "sourceId": "DU-071",
+      "productName": "Mobile Stand",
+      "category": "Electronics",
+      "subcategory": "Mobile Accessories",
+      "productType": "Mobile Stand",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-MOBILE-STAND",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 180,
+      "mrp": null,
+      "description": "Stand for keeping a mobile phone upright on a desk.",
+      "image": "images/mobile-stand.jpg"
+    },
+    {
+      "sourceId": "DU-072",
+      "productName": "Water Bottle",
+      "category": "Home & Kitchen",
+      "subcategory": "Bottles & Lunch Boxes",
+      "productType": "Water Bottle",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-WATER-BOTTLE",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 249,
+      "mrp": null,
+      "description": "Reusable water bottle for home, office and travel. Size: 750 ml.",
+      "image": "images/water-bottle.jpg"
+    },
+    {
+      "sourceId": "DU-073",
+      "productName": "Lunch Box",
+      "category": "Home & Kitchen",
+      "subcategory": "Bottles & Lunch Boxes",
+      "productType": "Lunch Box",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-LUNCH-BOX",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 349,
+      "mrp": null,
+      "description": "Lunch box for office and travel. Size: 3 containers.",
+      "image": "images/lunch-box.jpg"
+    },
+    {
+      "sourceId": "DU-074",
+      "productName": "Storage Container",
+      "category": "Home & Kitchen",
+      "subcategory": "Kitchen Storage",
+      "productType": "Storage Container",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-STORAGE-CONTAINER",
+      "unit": {
+        "type": "set",
+        "value": 1
+      },
+      "price": 199,
+      "mrp": null,
+      "description": "Storage container for kitchen ingredients and leftovers. Size: 4 pieces.",
+      "image": "images/storage-container.jpg"
+    },
+    {
+      "sourceId": "DU-075",
+      "productName": "Kitchen Organizer",
+      "category": "Home & Kitchen",
+      "subcategory": "Kitchen Storage",
+      "productType": "Kitchen Organizer",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-KITCHEN-ORGANIZER",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 585,
+      "mrp": null,
+      "description": "Organizer for keeping kitchen items tidy. Size: 3 tier.",
+      "image": "images/kitchen-organizer.jpg"
+    },
+    {
+      "sourceId": "DU-076",
+      "productName": "Pressure Cooker",
+      "category": "Home & Kitchen",
+      "subcategory": "Cookware",
+      "productType": "Pressure Cooker",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-PRESSURE-COOKER",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 989,
+      "mrp": null,
+      "description": "Pressure cooker for everyday cooking. Size: 3 L.",
+      "image": "images/pressure-cooker.jpg"
+    },
+    {
+      "sourceId": "DU-077",
+      "productName": "Non-Stick Pan",
+      "category": "Home & Kitchen",
+      "subcategory": "Cookware",
+      "productType": "Non-Stick Pan",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-NON-STICK-PAN",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 1290,
+      "mrp": null,
+      "description": "Non-stick pan for everyday cooking. Size: 24 cm.",
+      "image": "images/non-stick-pan.jpg"
+    },
+    {
+      "sourceId": "DU-078",
+      "productName": "Frying Pan",
+      "category": "Home & Kitchen",
+      "subcategory": "Cookware",
+      "productType": "Frying Pan",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-FRYING-PAN",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 1093,
+      "mrp": null,
+      "description": "Frying pan for shallow frying and sauteing. Size: 24 cm.",
+      "image": "images/frying-pan.jpg"
+    },
+    {
+      "sourceId": "DU-079",
+      "productName": "Knife Set",
+      "category": "Home & Kitchen",
+      "subcategory": "Kitchen Tools",
+      "productType": "Knife Set",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-KNIFE-SET",
+      "unit": {
+        "type": "set",
+        "value": 1
+      },
+      "price": 479,
+      "mrp": null,
+      "description": "Knife set for kitchen use. Size: 5 pieces.",
+      "image": "images/knife-set.jpg"
+    },
+    {
+      "sourceId": "DU-080",
+      "productName": "Chopping Board",
+      "category": "Home & Kitchen",
+      "subcategory": "Kitchen Tools",
+      "productType": "Chopping Board",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-CHOPPING-BOARD",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 249,
+      "mrp": null,
+      "description": "Chopping board for vegetables and fruit.",
+      "image": "images/chopping-board.jpg"
+    },
+    {
+      "sourceId": "DU-081",
+      "productName": "Vegetable Peeler",
+      "category": "Home & Kitchen",
+      "subcategory": "Kitchen Tools",
+      "productType": "Peeler",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-VEGETABLE-PEELER",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 45,
+      "mrp": null,
+      "description": "Peeler for vegetables and fruit.",
+      "image": "images/vegetable-peeler.jpg"
+    },
+    {
+      "sourceId": "DU-082",
+      "productName": "Dinner Set",
+      "category": "Home & Kitchen",
+      "subcategory": "Dining",
+      "productType": "Dinner Set",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-DINNER-SET",
+      "unit": {
+        "type": "set",
+        "value": 1
+      },
+      "price": 1273,
+      "mrp": null,
+      "description": "Dinner set for family meals and guests. Size: 18 pieces.",
+      "image": "images/dinner-set.jpg"
+    },
+    {
+      "sourceId": "DU-083",
+      "productName": "Bedsheet",
+      "category": "Home & Kitchen",
+      "subcategory": "Furnishing",
+      "productType": "Bedsheet",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-BEDSHEET",
+      "unit": {
+        "type": "set",
+        "value": 1
+      },
+      "price": 491,
+      "mrp": null,
+      "description": "Bedsheet for everyday use. Size: Double bed, with pillow covers.",
+      "image": "images/bedsheet.jpg"
+    },
+    {
+      "sourceId": "DU-084",
+      "productName": "Pillow",
+      "category": "Home & Kitchen",
+      "subcategory": "Furnishing",
+      "productType": "Pillow",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-PILLOW",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 178,
+      "mrp": null,
+      "description": "Pillow for bed and sofa.",
+      "image": "images/pillow.jpg"
+    },
+    {
+      "sourceId": "DU-085",
+      "productName": "Door Mat",
+      "category": "Home & Kitchen",
+      "subcategory": "Furnishing",
+      "productType": "Door Mat",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-DOOR-MAT",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 259,
+      "mrp": null,
+      "description": "Door mat for entrances and bathrooms. Size: 60 x 40 cm.",
+      "image": "images/door-mat.jpg"
+    },
+    {
+      "sourceId": "DU-086",
+      "productName": "Storage Basket",
+      "category": "Home & Kitchen",
+      "subcategory": "Home Storage",
+      "productType": "Storage Basket",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-STORAGE-BASKET",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 219,
+      "mrp": null,
+      "description": "Storage basket for household items.",
+      "image": "images/storage-basket.jpg"
+    },
+    {
+      "sourceId": "DU-087",
+      "productName": "Yoga Mat",
+      "category": "Health, Wellness & Fitness",
+      "subcategory": "Yoga & Exercise",
+      "productType": "Yoga Mat",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-YOGA-MAT",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 529,
+      "mrp": null,
+      "description": "Yoga mat for yoga and floor exercise. Size: 6 mm.",
+      "image": "images/yoga-mat.jpg"
+    },
+    {
+      "sourceId": "DU-088",
+      "productName": "Resistance Bands",
+      "category": "Health, Wellness & Fitness",
+      "subcategory": "Yoga & Exercise",
+      "productType": "Resistance Bands",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-RESISTANCE-BANDS",
+      "unit": {
+        "type": "set",
+        "value": 1
+      },
+      "price": 344,
+      "mrp": null,
+      "description": "Resistance bands for home workouts. Size: 11 pieces.",
+      "image": "images/resistance-bands.jpg"
+    },
+    {
+      "sourceId": "DU-089",
+      "productName": "Dumbbells",
+      "category": "Health, Wellness & Fitness",
+      "subcategory": "Gym Equipment",
+      "productType": "Dumbbells",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-DUMBBELLS",
+      "unit": {
+        "type": "pair",
+        "value": 1
+      },
+      "price": 499,
+      "mrp": null,
+      "description": "Dumbbells for strength training. Size: 5 kg PVC set.",
+      "image": "images/dumbbells.jpg"
+    },
+    {
+      "sourceId": "DU-090",
+      "productName": "Skipping Rope",
+      "category": "Health, Wellness & Fitness",
+      "subcategory": "Yoga & Exercise",
+      "productType": "Skipping Rope",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-SKIPPING-ROPE",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 120,
+      "mrp": null,
+      "description": "Skipping rope for cardio workouts.",
+      "image": "images/skipping-rope.jpg"
+    },
+    {
+      "sourceId": "DU-091",
+      "productName": "Gym Gloves",
+      "category": "Health, Wellness & Fitness",
+      "subcategory": "Gym Equipment",
+      "productType": "Gym Gloves",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-GYM-GLOVES",
+      "unit": {
+        "type": "pair",
+        "value": 1
+      },
+      "price": 199,
+      "mrp": null,
+      "description": "Gym gloves for weight training.",
+      "image": "images/gym-gloves.jpg"
+    },
+    {
+      "sourceId": "DU-092",
+      "productName": "Shaker Bottle",
+      "category": "Health, Wellness & Fitness",
+      "subcategory": "Gym Equipment",
+      "productType": "Shaker Bottle",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-SHAKER-BOTTLE",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 149,
+      "mrp": null,
+      "description": "Shaker bottle for mixing drinks. Size: 700 ml.",
+      "image": "images/shaker-bottle.jpg"
+    },
+    {
+      "sourceId": "DU-093",
+      "productName": "Hot Water Bag",
+      "category": "Health, Wellness & Fitness",
+      "subcategory": "Home Health",
+      "productType": "Hot Water Bag",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-HOT-WATER-BAG",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 200,
+      "mrp": null,
+      "description": "Hot water bag for home use. Size: 2 L.",
+      "image": "images/hot-water-bag.jpg"
+    },
+    {
+      "sourceId": "DU-094",
+      "productName": "Digital Thermometer",
+      "category": "Health, Wellness & Fitness",
+      "subcategory": "Home Health",
+      "productType": "Thermometer",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-DIGITAL-THERMOMETER",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 202,
+      "mrp": null,
+      "description": "Digital thermometer for home use.",
+      "image": "images/digital-thermometer.jpg"
+    },
+    {
+      "sourceId": "DU-095",
+      "productName": "First-Aid Kit",
+      "category": "Health, Wellness & Fitness",
+      "subcategory": "Home Health",
+      "productType": "First-Aid Kit",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-FIRST-AID-KIT",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 916,
+      "mrp": null,
+      "description": "First-aid kit for home, office and travel. Size: 19 items.",
+      "image": "images/first-aid-kit.jpg"
+    },
+    {
+      "sourceId": "DU-096",
+      "productName": "Fitness Accessories",
+      "category": "Health, Wellness & Fitness",
+      "subcategory": "Gym Equipment",
+      "productType": "Fitness Accessories",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-FITNESS-ACCESSORIES",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 782,
+      "mrp": null,
+      "description": "Accessories for home and gym workouts. Size: 4 kg kettlebell.",
+      "image": "images/fitness-accessories.jpg"
+    },
+    {
+      "sourceId": "DU-097",
+      "productName": "Baby Diapers",
+      "category": "Baby & Kids Products",
+      "subcategory": "Baby Care",
+      "productType": "Diapers",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-BABY-DIAPERS",
+      "unit": {
+        "type": "pack",
+        "value": 12
+      },
+      "price": 199,
+      "mrp": null,
+      "description": "Diapers for babies. Check the size before ordering. Size: Medium.",
+      "image": "images/baby-diapers.jpg"
+    },
+    {
+      "sourceId": "DU-098",
+      "productName": "Baby Wipes",
+      "category": "Baby & Kids Products",
+      "subcategory": "Baby Care",
+      "productType": "Baby Wipes",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-BABY-WIPES",
+      "unit": {
+        "type": "pack",
+        "value": 72
+      },
+      "price": 148,
+      "mrp": null,
+      "description": "Baby wipes for quick clean-ups.",
+      "image": "images/baby-wipes.jpg"
+    },
+    {
+      "sourceId": "DU-099",
+      "productName": "Baby Lotion",
+      "category": "Baby & Kids Products",
+      "subcategory": "Baby Care",
+      "productType": "Baby Lotion",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-BABY-LOTION",
+      "unit": {
+        "type": "ml",
+        "value": 200
+      },
+      "price": 140,
+      "mrp": null,
+      "description": "Baby lotion for daily use.",
+      "image": "images/baby-lotion.jpg"
+    },
+    {
+      "sourceId": "DU-100",
+      "productName": "Baby Shampoo",
+      "category": "Baby & Kids Products",
+      "subcategory": "Baby Care",
+      "productType": "Baby Shampoo",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-BABY-SHAMPOO",
+      "unit": {
+        "type": "ml",
+        "value": 200
+      },
+      "price": 165,
+      "mrp": null,
+      "description": "Baby shampoo for bath time.",
+      "image": "images/baby-shampoo.jpg"
+    },
+    {
+      "sourceId": "DU-101",
+      "productName": "Feeding Bottle",
+      "category": "Baby & Kids Products",
+      "subcategory": "Baby Care",
+      "productType": "Feeding Bottle",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-FEEDING-BOTTLE",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 173,
+      "mrp": null,
+      "description": "Feeding bottle for babies. Size: 250 ml.",
+      "image": "images/feeding-bottle.jpg"
+    },
+    {
+      "sourceId": "DU-102",
+      "productName": "Baby Clothes",
+      "category": "Baby & Kids Products",
+      "subcategory": "Baby Clothing",
+      "productType": "Baby Clothes",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-BABY-CLOTHES",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 299,
+      "mrp": null,
+      "description": "Clothing for babies. Check the size before ordering.",
+      "image": "images/baby-clothes.jpg"
+    },
+    {
+      "sourceId": "DU-103",
+      "productName": "School Bag",
+      "category": "Baby & Kids Products",
+      "subcategory": "School Essentials",
+      "productType": "School Bag",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-SCHOOL-BAG",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 531,
+      "mrp": null,
+      "description": "School bag for books and stationery. Size: 30 L.",
+      "image": "images/school-bag.jpg"
+    },
+    {
+      "sourceId": "DU-104",
+      "productName": "Kids' Water Bottle",
+      "category": "Baby & Kids Products",
+      "subcategory": "School Essentials",
+      "productType": "Kids' Water Bottle",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-KIDS-WATER-BOTTLE",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 374,
+      "mrp": null,
+      "description": "Water bottle for school and outings. Size: 600 ml.",
+      "image": "images/kids-water-bottle.jpg"
+    },
+    {
+      "sourceId": "DU-105",
+      "productName": "Kids' Lunch Box",
+      "category": "Baby & Kids Products",
+      "subcategory": "School Essentials",
+      "productType": "Kids' Lunch Box",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-KIDS-LUNCH-BOX",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 141,
+      "mrp": null,
+      "description": "Lunch box for school and outings.",
+      "image": "images/kids-lunch-box.jpg"
+    },
+    {
+      "sourceId": "DU-106",
+      "productName": "Educational Toys",
+      "category": "Baby & Kids Products",
+      "subcategory": "Toys",
+      "productType": "Educational Toy",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-EDUCATIONAL-TOYS",
+      "unit": {
+        "type": "set",
+        "value": 1
+      },
+      "price": 268,
+      "mrp": null,
+      "description": "Educational toys for learning through play. Size: 51 wooden blocks.",
+      "image": "images/educational-toys.jpg"
+    },
+    {
+      "sourceId": "DU-107",
+      "productName": "Men's Sandals",
+      "category": "Footwear & Accessories",
+      "subcategory": "Men's Footwear",
+      "productType": "Sandals",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-MENS-SANDALS",
+      "unit": {
+        "type": "pair",
+        "value": 1
+      },
+      "price": 499,
+      "mrp": null,
+      "description": "Men's sandals for daily wear.",
+      "image": "images/mens-sandals.jpg"
+    },
+    {
+      "sourceId": "DU-108",
+      "productName": "Men's Casual Shoes",
+      "category": "Footwear & Accessories",
+      "subcategory": "Men's Footwear",
+      "productType": "Casual Shoes",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-MENS-CASUAL-SHOES",
+      "unit": {
+        "type": "pair",
+        "value": 1
+      },
+      "price": 499,
+      "mrp": null,
+      "description": "Men's casual shoes for everyday wear.",
+      "image": "images/mens-casual-shoes.jpg"
+    },
+    {
+      "sourceId": "DU-109",
+      "productName": "Women's Sandals",
+      "category": "Footwear & Accessories",
+      "subcategory": "Women's Footwear",
+      "productType": "Sandals",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-WOMENS-SANDALS",
+      "unit": {
+        "type": "pair",
+        "value": 1
+      },
+      "price": 349,
+      "mrp": null,
+      "description": "Women's sandals for daily wear.",
+      "image": "images/womens-sandals.jpg"
+    },
+    {
+      "sourceId": "DU-110",
+      "productName": "Women's Slippers",
+      "category": "Footwear & Accessories",
+      "subcategory": "Women's Footwear",
+      "productType": "Slippers",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-WOMENS-SLIPPERS",
+      "unit": {
+        "type": "pair",
+        "value": 1
+      },
+      "price": 255,
+      "mrp": null,
+      "description": "Women's slippers for home and daily use.",
+      "image": "images/womens-slippers.jpg"
+    },
+    {
+      "sourceId": "DU-111",
+      "productName": "Sports Shoes",
+      "category": "Footwear & Accessories",
+      "subcategory": "Sports Footwear",
+      "productType": "Sports Shoes",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-SPORTS-SHOES",
+      "unit": {
+        "type": "pair",
+        "value": 1
+      },
+      "price": 599,
+      "mrp": null,
+      "description": "Sports shoes for running and training.",
+      "image": "images/sports-shoes.jpg"
+    },
+    {
+      "sourceId": "DU-112",
+      "productName": "Belt",
+      "category": "Footwear & Accessories",
+      "subcategory": "Accessories",
+      "productType": "Belt",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-BELT",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 292,
+      "mrp": null,
+      "description": "Belt for casual and formal wear.",
+      "image": "images/belt.jpg"
+    },
+    {
+      "sourceId": "DU-113",
+      "productName": "Wallet",
+      "category": "Footwear & Accessories",
+      "subcategory": "Accessories",
+      "productType": "Wallet",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-WALLET",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 299,
+      "mrp": null,
+      "description": "Wallet for cash and cards.",
+      "image": "images/wallet.jpg"
+    },
+    {
+      "sourceId": "DU-114",
+      "productName": "Handbag",
+      "category": "Footwear & Accessories",
+      "subcategory": "Accessories",
+      "productType": "Handbag",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-HANDBAG",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 476,
+      "mrp": null,
+      "description": "Handbag for daily use and outings.",
+      "image": "images/handbag.jpg"
+    },
+    {
+      "sourceId": "DU-115",
+      "productName": "Sunglasses",
+      "category": "Footwear & Accessories",
+      "subcategory": "Accessories",
+      "productType": "Sunglasses",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-SUNGLASSES",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 228,
+      "mrp": null,
+      "description": "Sunglasses for outdoor use.",
+      "image": "images/sunglasses.jpg"
+    },
+    {
+      "sourceId": "DU-116",
+      "productName": "Watch",
+      "category": "Footwear & Accessories",
+      "subcategory": "Accessories",
+      "productType": "Watch",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-WATCH",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 430,
+      "mrp": null,
+      "description": "Wrist watch for daily wear.",
+      "image": "images/watch.jpg"
+    },
+    {
+      "sourceId": "DU-117",
+      "productName": "Ghee",
+      "category": "Grocery & Kitchen Essentials",
+      "subcategory": "Oils",
+      "productType": "Ghee",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-GHEE",
+      "unit": {
+        "type": "ml",
+        "value": 500
+      },
+      "price": 325,
+      "mrp": null,
+      "description": "Ghee for cooking, rotis and sweets.",
+      "image": "images/ghee.jpg"
+    },
+    {
+      "sourceId": "DU-118",
+      "productName": "Besan (Gram Flour)",
+      "category": "Grocery & Kitchen Essentials",
+      "subcategory": "Staples",
+      "productType": "Flour",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-BESAN-GRAM-FLOUR",
+      "unit": {
+        "type": "g",
+        "value": 500
+      },
+      "price": 65,
+      "mrp": null,
+      "description": "Gram flour for pakoras, kadhi and sweets.",
+      "image": "images/besan-gram-flour.jpg"
+    },
+    {
+      "sourceId": "DU-119",
+      "productName": "Poha",
+      "category": "Grocery & Kitchen Essentials",
+      "subcategory": "Staples",
+      "productType": "Poha",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-POHA",
+      "unit": {
+        "type": "g",
+        "value": 500
+      },
+      "price": 44,
+      "mrp": null,
+      "description": "Flattened rice for a quick breakfast.",
+      "image": "images/poha.jpg"
+    },
+    {
+      "sourceId": "DU-120",
+      "productName": "Sooji (Rava)",
+      "category": "Grocery & Kitchen Essentials",
+      "subcategory": "Staples",
+      "productType": "Flour",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-SOOJI-RAVA",
+      "unit": {
+        "type": "g",
+        "value": 500
+      },
+      "price": 35,
+      "mrp": null,
+      "description": "Semolina for upma, halwa and idli.",
+      "image": "images/sooji-rava.jpg"
+    },
+    {
+      "sourceId": "DU-121",
+      "productName": "Maida",
+      "category": "Grocery & Kitchen Essentials",
+      "subcategory": "Staples",
+      "productType": "Flour",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-MAIDA",
+      "unit": {
+        "type": "g",
+        "value": 500
+      },
+      "price": 39,
+      "mrp": null,
+      "description": "Refined wheat flour for baking and snacks.",
+      "image": "images/maida.jpg"
+    },
+    {
+      "sourceId": "DU-122",
+      "productName": "Jaggery",
+      "category": "Grocery & Kitchen Essentials",
+      "subcategory": "Staples",
+      "productType": "Jaggery",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-JAGGERY",
+      "unit": {
+        "type": "g",
+        "value": 500
+      },
+      "price": 50,
+      "mrp": null,
+      "description": "Jaggery for sweets, tea and cooking.",
+      "image": "images/jaggery.jpg"
+    },
+    {
+      "sourceId": "DU-123",
+      "productName": "Honey",
+      "category": "Grocery & Kitchen Essentials",
+      "subcategory": "Breakfast & Spreads",
+      "productType": "Honey",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-HONEY",
+      "unit": {
+        "type": "g",
+        "value": 250
+      },
+      "price": 97,
+      "mrp": null,
+      "description": "Honey for breakfast, drinks and desserts.",
+      "image": "images/honey.jpg"
+    },
+    {
+      "sourceId": "DU-124",
+      "productName": "Peanut Butter",
+      "category": "Grocery & Kitchen Essentials",
+      "subcategory": "Breakfast & Spreads",
+      "productType": "Peanut Butter",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-PEANUT-BUTTER",
+      "unit": {
+        "type": "g",
+        "value": 350
+      },
+      "price": 138,
+      "mrp": null,
+      "description": "Peanut butter to spread on bread and rotis.",
+      "image": "images/peanut-butter.jpg"
+    },
+    {
+      "sourceId": "DU-125",
+      "productName": "Fruit Jam",
+      "category": "Grocery & Kitchen Essentials",
+      "subcategory": "Breakfast & Spreads",
+      "productType": "Jam",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-FRUIT-JAM",
+      "unit": {
+        "type": "g",
+        "value": 500
+      },
+      "price": 116,
+      "mrp": null,
+      "description": "Fruit jam to spread on bread and toast.",
+      "image": "images/fruit-jam.jpg"
+    },
+    {
+      "sourceId": "DU-126",
+      "productName": "Papad",
+      "category": "Grocery & Kitchen Essentials",
+      "subcategory": "Snacks",
+      "productType": "Papad",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-PAPAD",
+      "unit": {
+        "type": "g",
+        "value": 200
+      },
+      "price": 75,
+      "mrp": null,
+      "description": "Papad to roast or fry and serve with meals.",
+      "image": "images/papad.jpg"
+    },
+    {
+      "sourceId": "DU-127",
+      "productName": "Turmeric Powder",
+      "category": "Grocery & Kitchen Essentials",
+      "subcategory": "Spices & Masala",
+      "productType": "Spices",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-TURMERIC-POWDER",
+      "unit": {
+        "type": "g",
+        "value": 200
+      },
+      "price": 86,
+      "mrp": null,
+      "description": "Turmeric powder for everyday Indian cooking.",
+      "image": "images/turmeric-powder.jpg"
+    },
+    {
+      "sourceId": "DU-128",
+      "productName": "Red Chilli Powder",
+      "category": "Grocery & Kitchen Essentials",
+      "subcategory": "Spices & Masala",
+      "productType": "Spices",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-RED-CHILLI-POWDER",
+      "unit": {
+        "type": "g",
+        "value": 200
+      },
+      "price": 75,
+      "mrp": null,
+      "description": "Red chilli powder for heat and colour.",
+      "image": "images/red-chilli-powder.jpg"
+    },
+    {
+      "sourceId": "DU-129",
+      "productName": "Cumin Seeds",
+      "category": "Grocery & Kitchen Essentials",
+      "subcategory": "Spices & Masala",
+      "productType": "Spices",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-CUMIN-SEEDS",
+      "unit": {
+        "type": "g",
+        "value": 100
+      },
+      "price": 36,
+      "mrp": null,
+      "description": "Whole cumin seeds for tempering and masalas.",
+      "image": "images/cumin-seeds.jpg"
+    },
+    {
+      "sourceId": "DU-130",
+      "productName": "Mustard Oil",
+      "category": "Grocery & Kitchen Essentials",
+      "subcategory": "Oils",
+      "productType": "Cooking Oil",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-MUSTARD-OIL",
+      "unit": {
+        "type": "liter",
+        "value": 1
+      },
+      "price": 157,
+      "mrp": null,
+      "description": "Mustard oil for cooking and pickles.",
+      "image": "images/mustard-oil.jpg"
+    },
+    {
+      "sourceId": "DU-131",
+      "productName": "Rajma",
+      "category": "Grocery & Kitchen Essentials",
+      "subcategory": "Staples",
+      "productType": "Pulses",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-RAJMA",
+      "unit": {
+        "type": "g",
+        "value": 500
+      },
+      "price": 110,
+      "mrp": null,
+      "description": "Red kidney beans for rajma and salads.",
+      "image": "images/rajma.jpg"
+    },
+    {
+      "sourceId": "DU-132",
+      "productName": "Kabuli Chana",
+      "category": "Grocery & Kitchen Essentials",
+      "subcategory": "Staples",
+      "productType": "Pulses",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-KABULI-CHANA",
+      "unit": {
+        "type": "g",
+        "value": 500
+      },
+      "price": 78,
+      "mrp": null,
+      "description": "White chickpeas for chole and salads.",
+      "image": "images/kabuli-chana.jpg"
+    },
+    {
+      "sourceId": "DU-133",
+      "productName": "Peanuts",
+      "category": "Grocery & Kitchen Essentials",
+      "subcategory": "Staples",
+      "productType": "Peanuts",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-PEANUTS",
+      "unit": {
+        "type": "g",
+        "value": 500
+      },
+      "price": 119,
+      "mrp": null,
+      "description": "Raw peanuts for snacks, chutney and cooking.",
+      "image": "images/peanuts.jpg"
+    },
+    {
+      "sourceId": "DU-134",
+      "productName": "Oats",
+      "category": "Grocery & Kitchen Essentials",
+      "subcategory": "Packaged Food",
+      "productType": "Oats",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-OATS",
+      "unit": {
+        "type": "g",
+        "value": 400
+      },
+      "price": 81,
+      "mrp": null,
+      "description": "Rolled oats for a quick breakfast.",
+      "image": "images/oats.jpg"
+    },
+    {
+      "sourceId": "DU-135",
+      "productName": "Pasta",
+      "category": "Grocery & Kitchen Essentials",
+      "subcategory": "Packaged Food",
+      "productType": "Pasta",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-PASTA",
+      "unit": {
+        "type": "g",
+        "value": 400
+      },
+      "price": 59,
+      "mrp": null,
+      "description": "Dry pasta for quick meals.",
+      "image": "images/pasta.jpg"
+    },
+    {
+      "sourceId": "DU-136",
+      "productName": "Soya Chunks",
+      "category": "Grocery & Kitchen Essentials",
+      "subcategory": "Packaged Food",
+      "productType": "Soya Chunks",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-SOYA-CHUNKS",
+      "unit": {
+        "type": "g",
+        "value": 200
+      },
+      "price": 42,
+      "mrp": null,
+      "description": "Soya chunks for curries and pulao.",
+      "image": "images/soya-chunks.jpg"
+    },
+    {
+      "sourceId": "DU-137",
+      "productName": "Lip Balm",
+      "category": "Personal Care & Grooming",
+      "subcategory": "Skin Care",
+      "productType": "Lip Balm",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-LIP-BALM",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 70,
+      "mrp": null,
+      "description": "Lip balm for dry lips.",
+      "image": "images/lip-balm.jpg"
+    },
+    {
+      "sourceId": "DU-138",
+      "productName": "Talcum Powder",
+      "category": "Personal Care & Grooming",
+      "subcategory": "Bath & Body",
+      "productType": "Talcum Powder",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-TALCUM-POWDER",
+      "unit": {
+        "type": "g",
+        "value": 100
+      },
+      "price": 60,
+      "mrp": null,
+      "description": "Talcum powder for daily freshness.",
+      "image": "images/talcum-powder.jpg"
+    },
+    {
+      "sourceId": "DU-139",
+      "productName": "Hair Comb",
+      "category": "Personal Care & Grooming",
+      "subcategory": "Hair Care",
+      "productType": "Comb",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-HAIR-COMB",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 35,
+      "mrp": null,
+      "description": "Comb for everyday hair styling.",
+      "image": "images/hair-comb.jpg"
+    },
+    {
+      "sourceId": "DU-140",
+      "productName": "Mouthwash",
+      "category": "Personal Care & Grooming",
+      "subcategory": "Oral Care",
+      "productType": "Mouthwash",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-MOUTHWASH",
+      "unit": {
+        "type": "ml",
+        "value": 250
+      },
+      "price": 125,
+      "mrp": null,
+      "description": "Mouthwash for daily oral care.",
+      "image": "images/mouthwash.jpg"
+    },
+    {
+      "sourceId": "DU-141",
+      "productName": "Dental Floss",
+      "category": "Personal Care & Grooming",
+      "subcategory": "Oral Care",
+      "productType": "Dental Floss",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-DENTAL-FLOSS",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 131,
+      "mrp": null,
+      "description": "Dental floss for cleaning between teeth. Size: 50 m.",
+      "image": "images/dental-floss.jpg"
+    },
+    {
+      "sourceId": "DU-142",
+      "productName": "Tongue Cleaner",
+      "category": "Personal Care & Grooming",
+      "subcategory": "Oral Care",
+      "productType": "Tongue Cleaner",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-TONGUE-CLEANER",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 74,
+      "mrp": null,
+      "description": "Tongue cleaner for daily oral care.",
+      "image": "images/tongue-cleaner.jpg"
+    },
+    {
+      "sourceId": "DU-143",
+      "productName": "Sanitary Pads",
+      "category": "Personal Care & Grooming",
+      "subcategory": "Feminine Hygiene",
+      "productType": "Sanitary Pads",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-SANITARY-PADS",
+      "unit": {
+        "type": "pack",
+        "value": 7
+      },
+      "price": 65,
+      "mrp": null,
+      "description": "Sanitary pads for everyday protection.",
+      "image": "images/sanitary-pads.jpg"
+    },
+    {
+      "sourceId": "DU-144",
+      "productName": "Hair Colour",
+      "category": "Personal Care & Grooming",
+      "subcategory": "Hair Care",
+      "productType": "Hair Colour",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-HAIR-COLOUR",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 42,
+      "mrp": null,
+      "description": "Hair colour for use at home. Do a patch test before use.",
+      "image": "images/hair-colour.jpg"
+    },
+    {
+      "sourceId": "DU-145",
+      "productName": "Hair Gel",
+      "category": "Personal Care & Grooming",
+      "subcategory": "Hair Care",
+      "productType": "Hair Gel",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-HAIR-GEL",
+      "unit": {
+        "type": "g",
+        "value": 100
+      },
+      "price": 73,
+      "mrp": null,
+      "description": "Hair gel for everyday styling.",
+      "image": "images/hair-gel.jpg"
+    },
+    {
+      "sourceId": "DU-146",
+      "productName": "Face Scrub",
+      "category": "Personal Care & Grooming",
+      "subcategory": "Skin Care",
+      "productType": "Face Scrub",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-FACE-SCRUB",
+      "unit": {
+        "type": "g",
+        "value": 100
+      },
+      "price": 130,
+      "mrp": null,
+      "description": "Face scrub for occasional exfoliation.",
+      "image": "images/face-scrub.jpg"
+    },
+    {
+      "sourceId": "DU-147",
+      "productName": "Sheet Mask",
+      "category": "Personal Care & Grooming",
+      "subcategory": "Skin Care",
+      "productType": "Face Mask",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-SHEET-MASK",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 75,
+      "mrp": null,
+      "description": "Single-use sheet mask for the face.",
+      "image": "images/sheet-mask.jpg"
+    },
+    {
+      "sourceId": "DU-148",
+      "productName": "Aloe Vera Gel",
+      "category": "Personal Care & Grooming",
+      "subcategory": "Skin Care",
+      "productType": "Aloe Vera Gel",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-ALOE-VERA-GEL",
+      "unit": {
+        "type": "g",
+        "value": 100
+      },
+      "price": 100,
+      "mrp": null,
+      "description": "Aloe vera gel for skin and hair.",
+      "image": "images/aloe-vera-gel.jpg"
+    },
+    {
+      "sourceId": "DU-149",
+      "productName": "Rose Water",
+      "category": "Personal Care & Grooming",
+      "subcategory": "Skin Care",
+      "productType": "Rose Water",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-ROSE-WATER",
+      "unit": {
+        "type": "ml",
+        "value": 120
+      },
+      "price": 49,
+      "mrp": null,
+      "description": "Rose water for face and skin.",
+      "image": "images/rose-water.jpg"
+    },
+    {
+      "sourceId": "DU-150",
+      "productName": "Razor",
+      "category": "Personal Care & Grooming",
+      "subcategory": "Men's Grooming",
+      "productType": "Razor",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-RAZOR",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 160,
+      "mrp": null,
+      "description": "Razor for regular shaving.",
+      "image": "images/razor.jpg"
+    },
+    {
+      "sourceId": "DU-151",
+      "productName": "After Shave Lotion",
+      "category": "Personal Care & Grooming",
+      "subcategory": "Men's Grooming",
+      "productType": "After Shave",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-AFTER-SHAVE-LOTION",
+      "unit": {
+        "type": "ml",
+        "value": 50
+      },
+      "price": 120,
+      "mrp": null,
+      "description": "After shave lotion for use after shaving.",
+      "image": "images/after-shave-lotion.jpg"
+    },
+    {
+      "sourceId": "DU-152",
+      "productName": "Hand Sanitizer",
+      "category": "Personal Care & Grooming",
+      "subcategory": "Bath & Body",
+      "productType": "Hand Sanitizer",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-HAND-SANITIZER",
+      "unit": {
+        "type": "ml",
+        "value": 50
+      },
+      "price": 25,
+      "mrp": null,
+      "description": "Hand sanitizer for home and travel.",
+      "image": "images/hand-sanitizer.jpg"
+    },
+    {
+      "sourceId": "DU-153",
+      "productName": "Nail Cutter",
+      "category": "Personal Care & Grooming",
+      "subcategory": "Grooming Tools",
+      "productType": "Nail Cutter",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-NAIL-CUTTER",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 99,
+      "mrp": null,
+      "description": "Nail cutter for fingernails and toenails.",
+      "image": "images/nail-cutter.jpg"
+    },
+    {
+      "sourceId": "DU-154",
+      "productName": "Loofah",
+      "category": "Personal Care & Grooming",
+      "subcategory": "Bath & Body",
+      "productType": "Loofah",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-LOOFAH",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 70,
+      "mrp": null,
+      "description": "Bath loofah for daily bathing.",
+      "image": "images/loofah.jpg"
+    },
+    {
+      "sourceId": "DU-155",
+      "productName": "Cotton Buds",
+      "category": "Personal Care & Grooming",
+      "subcategory": "Personal Hygiene",
+      "productType": "Cotton Buds",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-COTTON-BUDS",
+      "unit": {
+        "type": "pack",
+        "value": 100
+      },
+      "price": 39,
+      "mrp": null,
+      "description": "Cotton buds for grooming and cleaning.",
+      "image": "images/cotton-buds.jpg"
+    },
+    {
+      "sourceId": "DU-156",
+      "productName": "Kajal",
+      "category": "Personal Care & Grooming",
+      "subcategory": "Makeup",
+      "productType": "Kajal",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-KAJAL",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 94,
+      "mrp": null,
+      "description": "Kajal for everyday eye makeup.",
+      "image": "images/kajal.jpg"
+    },
+    {
+      "sourceId": "DU-157",
+      "productName": "Broom",
+      "category": "Home Cleaning Products",
+      "subcategory": "Cleaning Tools",
+      "productType": "Broom",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-BROOM",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 89,
+      "mrp": null,
+      "description": "Broom for daily sweeping.",
+      "image": "images/broom.jpg"
+    },
+    {
+      "sourceId": "DU-158",
+      "productName": "Mop",
+      "category": "Home Cleaning Products",
+      "subcategory": "Cleaning Tools",
+      "productType": "Mop",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-MOP",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 239,
+      "mrp": null,
+      "description": "Mop for cleaning floors.",
+      "image": "images/mop.jpg"
+    },
+    {
+      "sourceId": "DU-159",
+      "productName": "Bucket",
+      "category": "Home Cleaning Products",
+      "subcategory": "Bathroom Accessories",
+      "productType": "Bucket",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-BUCKET",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 120,
+      "mrp": null,
+      "description": "Bucket for bathing, washing and mopping. Size: 5 L.",
+      "image": "images/bucket.jpg"
+    },
+    {
+      "sourceId": "DU-160",
+      "productName": "Dustpan",
+      "category": "Home Cleaning Products",
+      "subcategory": "Cleaning Tools",
+      "productType": "Dustpan",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-DUSTPAN",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 90,
+      "mrp": null,
+      "description": "Dustpan for collecting dust and litter.",
+      "image": "images/dustpan.jpg"
+    },
+    {
+      "sourceId": "DU-161",
+      "productName": "Toilet Brush",
+      "category": "Home Cleaning Products",
+      "subcategory": "Cleaning Tools",
+      "productType": "Toilet Brush",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-TOILET-BRUSH",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 229,
+      "mrp": null,
+      "description": "Toilet brush for bathroom cleaning.",
+      "image": "images/toilet-brush.jpg"
+    },
+    {
+      "sourceId": "DU-162",
+      "productName": "Dustbin",
+      "category": "Home Cleaning Products",
+      "subcategory": "Waste Bins",
+      "productType": "Dustbin",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-DUSTBIN",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 157,
+      "mrp": null,
+      "description": "Dustbin for home and office. Size: 7 L.",
+      "image": "images/dustbin.jpg"
+    },
+    {
+      "sourceId": "DU-163",
+      "productName": "Fabric Conditioner",
+      "category": "Home Cleaning Products",
+      "subcategory": "Laundry",
+      "productType": "Fabric Conditioner",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-FABRIC-CONDITIONER",
+      "unit": {
+        "type": "ml",
+        "value": 860
+      },
+      "price": 205,
+      "mrp": null,
+      "description": "Fabric conditioner to use after washing.",
+      "image": "images/fabric-conditioner.jpg"
+    },
+    {
+      "sourceId": "DU-164",
+      "productName": "Phenyl",
+      "category": "Home Cleaning Products",
+      "subcategory": "Surface Cleaners",
+      "productType": "Phenyl",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-PHENYL",
+      "unit": {
+        "type": "liter",
+        "value": 1
+      },
+      "price": 67,
+      "mrp": null,
+      "description": "Phenyl for mopping floors and bathrooms.",
+      "image": "images/phenyl.jpg"
+    },
+    {
+      "sourceId": "DU-165",
+      "productName": "Naphthalene Balls",
+      "category": "Home Cleaning Products",
+      "subcategory": "Air Care",
+      "productType": "Naphthalene Balls",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-NAPHTHALENE-BALLS",
+      "unit": {
+        "type": "g",
+        "value": 100
+      },
+      "price": 42,
+      "mrp": null,
+      "description": "Naphthalene balls for cupboards and storage. Keep away from children.",
+      "image": "images/naphthalene-balls.jpg"
+    },
+    {
+      "sourceId": "DU-166",
+      "productName": "Scrubbing Brush",
+      "category": "Home Cleaning Products",
+      "subcategory": "Cleaning Tools",
+      "productType": "Scrubbing Brush",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-SCRUBBING-BRUSH",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 99,
+      "mrp": null,
+      "description": "Scrubbing brush for floors, tiles and clothes.",
+      "image": "images/scrubbing-brush.jpg"
+    },
+    {
+      "sourceId": "DU-167",
+      "productName": "Rubber Gloves",
+      "category": "Home Cleaning Products",
+      "subcategory": "Cleaning Supplies",
+      "productType": "Rubber Gloves",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-RUBBER-GLOVES",
+      "unit": {
+        "type": "pair",
+        "value": 1
+      },
+      "price": 129,
+      "mrp": null,
+      "description": "Reusable gloves for washing and cleaning.",
+      "image": "images/rubber-gloves.jpg"
+    },
+    {
+      "sourceId": "DU-168",
+      "productName": "Steel Scrubber",
+      "category": "Home Cleaning Products",
+      "subcategory": "Cleaning Supplies",
+      "productType": "Steel Scrubber",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-STEEL-SCRUBBER",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 20,
+      "mrp": null,
+      "description": "Steel scrubber for tough stains on utensils.",
+      "image": "images/steel-scrubber.jpg"
+    },
+    {
+      "sourceId": "DU-169",
+      "productName": "Mosquito Repellent",
+      "category": "Home Cleaning Products",
+      "subcategory": "Pest Control",
+      "productType": "Mosquito Repellent",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-MOSQUITO-REPELLENT",
+      "unit": {
+        "type": "pack",
+        "value": 1
+      },
+      "price": 119,
+      "mrp": null,
+      "description": "Liquid mosquito repellent machine with refill.",
+      "image": "images/mosquito-repellent.jpg"
+    },
+    {
+      "sourceId": "DU-170",
+      "productName": "Drain Cleaner",
+      "category": "Home Cleaning Products",
+      "subcategory": "Surface Cleaners",
+      "productType": "Drain Cleaner",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-DRAIN-CLEANER",
+      "unit": {
+        "type": "g",
+        "value": 50
+      },
+      "price": 28,
+      "mrp": null,
+      "description": "Drain cleaner for blocked sinks and drains. Handle with care.",
+      "image": "images/drain-cleaner.jpg"
+    },
+    {
+      "sourceId": "DU-171",
+      "productName": "Laundry Basket",
+      "category": "Home Cleaning Products",
+      "subcategory": "Laundry",
+      "productType": "Laundry Basket",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-LAUNDRY-BASKET",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 455,
+      "mrp": null,
+      "description": "Laundry basket for clothes. Size: 32 L.",
+      "image": "images/laundry-basket.jpg"
+    },
+    {
+      "sourceId": "DU-172",
+      "productName": "Clothes Pegs",
+      "category": "Home Cleaning Products",
+      "subcategory": "Laundry",
+      "productType": "Clothes Pegs",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-CLOTHES-PEGS",
+      "unit": {
+        "type": "pack",
+        "value": 12
+      },
+      "price": 79,
+      "mrp": null,
+      "description": "Clothes pegs for drying laundry.",
+      "image": "images/clothes-pegs.jpg"
+    },
+    {
+      "sourceId": "DU-173",
+      "productName": "Bath Mug",
+      "category": "Home Cleaning Products",
+      "subcategory": "Bathroom Accessories",
+      "productType": "Bath Mug",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-BATH-MUG",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 35,
+      "mrp": null,
+      "description": "Plastic mug for bathing and washing. Size: 1 L.",
+      "image": "images/bath-mug.jpg"
+    },
+    {
+      "sourceId": "DU-174",
+      "productName": "Floor Wiper",
+      "category": "Home Cleaning Products",
+      "subcategory": "Cleaning Tools",
+      "productType": "Floor Wiper",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-FLOOR-WIPER",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 179,
+      "mrp": null,
+      "description": "Floor wiper for wet floors.",
+      "image": "images/floor-wiper.jpg"
+    },
+    {
+      "sourceId": "DU-175",
+      "productName": "Stain Remover",
+      "category": "Home Cleaning Products",
+      "subcategory": "Laundry",
+      "productType": "Stain Remover",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-STAIN-REMOVER",
+      "unit": {
+        "type": "g",
+        "value": 400
+      },
+      "price": 225,
+      "mrp": null,
+      "description": "Stain remover for laundry.",
+      "image": "images/stain-remover.jpg"
+    },
+    {
+      "sourceId": "DU-176",
+      "productName": "Feather Duster",
+      "category": "Home Cleaning Products",
+      "subcategory": "Cleaning Tools",
+      "productType": "Duster",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-FEATHER-DUSTER",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 99,
+      "mrp": null,
+      "description": "Duster for shelves, fans and furniture.",
+      "image": "images/feather-duster.jpg"
+    },
+    {
+      "sourceId": "DU-177",
+      "productName": "Men's Polo T-Shirt",
+      "category": "Fashion – Men",
+      "subcategory": "T-shirts",
+      "productType": "Polo T-Shirt",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-MENS-POLO-T-SHIRT",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 349,
+      "mrp": null,
+      "description": "Men's collared polo t-shirt for casual wear.",
+      "image": "images/mens-polo-t-shirt.jpg"
+    },
+    {
+      "sourceId": "DU-178",
+      "productName": "Men's Kurta",
+      "category": "Fashion – Men",
+      "subcategory": "Ethnic wear",
+      "productType": "Kurta",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-MENS-KURTA",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 399,
+      "mrp": null,
+      "description": "Men's kurta for daily and festive wear.",
+      "image": "images/mens-kurta.jpg"
+    },
+    {
+      "sourceId": "DU-179",
+      "productName": "Men's Shorts",
+      "category": "Fashion – Men",
+      "subcategory": "Shorts & track pants",
+      "productType": "Shorts",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-MENS-SHORTS",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 299,
+      "mrp": null,
+      "description": "Men's shorts for home and casual wear.",
+      "image": "images/mens-shorts.jpg"
+    },
+    {
+      "sourceId": "DU-180",
+      "productName": "Men's Track Pants",
+      "category": "Fashion – Men",
+      "subcategory": "Shorts & track pants",
+      "productType": "Track Pants",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-MENS-TRACK-PANTS",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 349,
+      "mrp": null,
+      "description": "Men's track pants for workouts and home.",
+      "image": "images/mens-track-pants.jpg"
+    },
+    {
+      "sourceId": "DU-181",
+      "productName": "Men's Hoodie",
+      "category": "Fashion – Men",
+      "subcategory": "Winter wear",
+      "productType": "Hoodie",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-MENS-HOODIE",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 498,
+      "mrp": null,
+      "description": "Men's hoodie for cooler days.",
+      "image": "images/mens-hoodie.jpg"
+    },
+    {
+      "sourceId": "DU-182",
+      "productName": "Men's Jacket",
+      "category": "Fashion – Men",
+      "subcategory": "Winter wear",
+      "productType": "Jacket",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-MENS-JACKET",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 549,
+      "mrp": null,
+      "description": "Men's jacket for cold weather.",
+      "image": "images/mens-jacket.jpg"
+    },
+    {
+      "sourceId": "DU-183",
+      "productName": "Men's Vest",
+      "category": "Fashion – Men",
+      "subcategory": "Innerwear",
+      "productType": "Vest",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-MENS-VEST",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 92,
+      "mrp": null,
+      "description": "Men's vest for daily wear.",
+      "image": "images/mens-vest.jpg"
+    },
+    {
+      "sourceId": "DU-184",
+      "productName": "Women's Palazzo",
+      "category": "Fashion & Clothing",
+      "subcategory": "Women's Clothing",
+      "productType": "Palazzo",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-WOMENS-PALAZZO",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 286,
+      "mrp": null,
+      "description": "Wide-leg palazzo to pair with kurtis and tops.",
+      "image": "images/womens-palazzo.jpg"
+    },
+    {
+      "sourceId": "DU-185",
+      "productName": "Dupatta",
+      "category": "Fashion & Clothing",
+      "subcategory": "Women's Clothing",
+      "productType": "Dupatta",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-DUPATTA",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 199,
+      "mrp": null,
+      "description": "Dupatta to pair with kurtis and suits.",
+      "image": "images/dupatta.jpg"
+    },
+    {
+      "sourceId": "DU-186",
+      "productName": "Salwar Suit Set",
+      "category": "Fashion & Clothing",
+      "subcategory": "Women's Clothing",
+      "productType": "Salwar Suit",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-SALWAR-SUIT-SET",
+      "unit": {
+        "type": "set",
+        "value": 1
+      },
+      "price": 692,
+      "mrp": null,
+      "description": "Kurta, bottom and dupatta set.",
+      "image": "images/salwar-suit-set.jpg"
+    },
+    {
+      "sourceId": "DU-187",
+      "productName": "Women's Jeans",
+      "category": "Fashion & Clothing",
+      "subcategory": "Women's Clothing",
+      "productType": "Jeans",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-WOMENS-JEANS",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 499,
+      "mrp": null,
+      "description": "Women's jeans for everyday wear.",
+      "image": "images/womens-jeans.jpg"
+    },
+    {
+      "sourceId": "DU-188",
+      "productName": "Women's Skirt",
+      "category": "Fashion & Clothing",
+      "subcategory": "Women's Clothing",
+      "productType": "Skirt",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-WOMENS-SKIRT",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 320,
+      "mrp": null,
+      "description": "Women's skirt for casual wear.",
+      "image": "images/womens-skirt.jpg"
+    },
+    {
+      "sourceId": "DU-189",
+      "productName": "Women's Dress",
+      "category": "Fashion & Clothing",
+      "subcategory": "Women's Clothing",
+      "productType": "Dress",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-WOMENS-DRESS",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 411,
+      "mrp": null,
+      "description": "Women's dress for casual outings.",
+      "image": "images/womens-dress.jpg"
+    },
+    {
+      "sourceId": "DU-190",
+      "productName": "Women's Cardigan",
+      "category": "Fashion & Clothing",
+      "subcategory": "Women's Clothing",
+      "productType": "Cardigan",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-WOMENS-CARDIGAN",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 349,
+      "mrp": null,
+      "description": "Women's cardigan for cooler days.",
+      "image": "images/womens-cardigan.jpg"
+    },
+    {
+      "sourceId": "DU-191",
+      "productName": "Sweater",
+      "category": "Fashion & Clothing",
+      "subcategory": "Winter Wear",
+      "productType": "Sweater",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-SWEATER",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 506,
+      "mrp": null,
+      "description": "Sweater for winter wear.",
+      "image": "images/sweater.jpg"
+    },
+    {
+      "sourceId": "DU-192",
+      "productName": "Cap",
+      "category": "Fashion & Clothing",
+      "subcategory": "Headwear & Scarves",
+      "productType": "Cap",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-CAP",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 239,
+      "mrp": null,
+      "description": "Cap for sun and casual wear.",
+      "image": "images/cap.jpg"
+    },
+    {
+      "sourceId": "DU-193",
+      "productName": "Scarf",
+      "category": "Fashion & Clothing",
+      "subcategory": "Headwear & Scarves",
+      "productType": "Scarf",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-SCARF",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 199,
+      "mrp": null,
+      "description": "Scarf for everyday and winter wear.",
+      "image": "images/scarf.jpg"
+    },
+    {
+      "sourceId": "DU-194",
+      "productName": "Handkerchief",
+      "category": "Fashion & Clothing",
+      "subcategory": "Headwear & Scarves",
+      "productType": "Handkerchief",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-HANDKERCHIEF",
+      "unit": {
+        "type": "pack",
+        "value": 6
+      },
+      "price": 199,
+      "mrp": null,
+      "description": "Cotton handkerchiefs for daily use.",
+      "image": "images/handkerchief.jpg"
+    },
+    {
+      "sourceId": "DU-195",
+      "productName": "Raincoat",
+      "category": "Fashion & Clothing",
+      "subcategory": "Rainwear",
+      "productType": "Raincoat",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-RAINCOAT",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 351,
+      "mrp": null,
+      "description": "Raincoat for the monsoon.",
+      "image": "images/raincoat.jpg"
+    },
+    {
+      "sourceId": "DU-196",
+      "productName": "Girls' Frock",
+      "category": "Fashion & Clothing",
+      "subcategory": "Kids' Clothing",
+      "productType": "Frock",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-GIRLS-FROCK",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 349,
+      "mrp": null,
+      "description": "Frock for girls for daily and party wear.",
+      "image": "images/girls-frock.jpg"
+    },
+    {
+      "sourceId": "DU-197",
+      "productName": "OTG Adapter",
+      "category": "Electronics",
+      "subcategory": "Mobile Accessories",
+      "productType": "OTG Adapter",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-OTG-ADAPTER",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 150,
+      "mrp": null,
+      "description": "Connects USB devices to a compatible phone. Size: USB-C.",
+      "image": "images/otg-adapter.jpg"
+    },
+    {
+      "sourceId": "DU-198",
+      "productName": "Memory Card",
+      "category": "Electronics",
+      "subcategory": "Mobile Accessories",
+      "productType": "Memory Card",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-MEMORY-CARD",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 600,
+      "mrp": null,
+      "description": "Memory card for phones and cameras. Check device compatibility. Size: 64 GB.",
+      "image": "images/memory-card.jpg"
+    },
+    {
+      "sourceId": "DU-199",
+      "productName": "Car Charger",
+      "category": "Electronics",
+      "subcategory": "Mobile Accessories",
+      "productType": "Car Charger",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-CAR-CHARGER",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 315,
+      "mrp": null,
+      "description": "Car charger for mobile phones.",
+      "image": "images/car-charger.jpg"
+    },
+    {
+      "sourceId": "DU-200",
+      "productName": "Wireless Charger",
+      "category": "Electronics",
+      "subcategory": "Mobile Accessories",
+      "productType": "Wireless Charger",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-WIRELESS-CHARGER",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 544,
+      "mrp": null,
+      "description": "Wireless charging pad for compatible phones. Size: 15 W.",
+      "image": "images/wireless-charger.jpg"
+    },
+    {
+      "sourceId": "DU-201",
+      "productName": "Selfie Stick",
+      "category": "Electronics",
+      "subcategory": "Mobile Accessories",
+      "productType": "Selfie Stick",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-SELFIE-STICK",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 220,
+      "mrp": null,
+      "description": "Selfie stick for photos and videos.",
+      "image": "images/selfie-stick.jpg"
+    },
+    {
+      "sourceId": "DU-202",
+      "productName": "Card Reader",
+      "category": "Electronics",
+      "subcategory": "Computer Accessories",
+      "productType": "Card Reader",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-CARD-READER",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 285,
+      "mrp": null,
+      "description": "Memory card reader for computers.",
+      "image": "images/card-reader.jpg"
+    },
+    {
+      "sourceId": "DU-203",
+      "productName": "Laptop Bag",
+      "category": "Electronics",
+      "subcategory": "Computer Accessories",
+      "productType": "Laptop Bag",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-LAPTOP-BAG",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 351,
+      "mrp": null,
+      "description": "Laptop bag for work and college. Size: 15.6 inch.",
+      "image": "images/laptop-bag.jpg"
+    },
+    {
+      "sourceId": "DU-204",
+      "productName": "Laptop Stand",
+      "category": "Electronics",
+      "subcategory": "Computer Accessories",
+      "productType": "Laptop Stand",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-LAPTOP-STAND",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 299,
+      "mrp": null,
+      "description": "Adjustable stand for laptops.",
+      "image": "images/laptop-stand.jpg"
+    },
+    {
+      "sourceId": "DU-205",
+      "productName": "Keyboard",
+      "category": "Electronics",
+      "subcategory": "Computer Accessories",
+      "productType": "Keyboard",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-KEYBOARD",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 399,
+      "mrp": null,
+      "description": "Wired keyboard for computers. Size: USB wired.",
+      "image": "images/keyboard.jpg"
+    },
+    {
+      "sourceId": "DU-206",
+      "productName": "Webcam",
+      "category": "Electronics",
+      "subcategory": "Computer Accessories",
+      "productType": "Webcam",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-WEBCAM",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 890,
+      "mrp": null,
+      "description": "Webcam for video calls and online classes.",
+      "image": "images/webcam.jpg"
+    },
+    {
+      "sourceId": "DU-207",
+      "productName": "HDMI Cable",
+      "category": "Electronics",
+      "subcategory": "Computer Accessories",
+      "productType": "HDMI Cable",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-HDMI-CABLE",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 186,
+      "mrp": null,
+      "description": "HDMI cable for TVs, monitors and laptops. Size: 1.5 m.",
+      "image": "images/hdmi-cable.jpg"
+    },
+    {
+      "sourceId": "DU-208",
+      "productName": "USB Hub",
+      "category": "Electronics",
+      "subcategory": "Computer Accessories",
+      "productType": "USB Hub",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-USB-HUB",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 253,
+      "mrp": null,
+      "description": "USB hub to connect more devices. Size: 4 ports.",
+      "image": "images/usb-hub.jpg"
+    },
+    {
+      "sourceId": "DU-209",
+      "productName": "Wi-Fi Router",
+      "category": "Electronics",
+      "subcategory": "Networking",
+      "productType": "Router",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-WI-FI-ROUTER",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 1149,
+      "mrp": null,
+      "description": "Wi-Fi router for home internet. Size: 300 Mbps.",
+      "image": "images/wi-fi-router.jpg"
+    },
+    {
+      "sourceId": "DU-210",
+      "productName": "Rechargeable Torch",
+      "category": "Electronics",
+      "subcategory": "Lighting",
+      "productType": "Torch",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-RECHARGEABLE-TORCH",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 239,
+      "mrp": null,
+      "description": "Rechargeable LED torch for home and travel.",
+      "image": "images/rechargeable-torch.jpg"
+    },
+    {
+      "sourceId": "DU-211",
+      "productName": "Headphones",
+      "category": "Electronics",
+      "subcategory": "Audio",
+      "productType": "Headphones",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-HEADPHONES",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 599,
+      "mrp": null,
+      "description": "Over-ear wired headphones for music and calls. Size: Wired.",
+      "image": "images/headphones.jpg"
+    },
+    {
+      "sourceId": "DU-212",
+      "productName": "Neckband Earphones",
+      "category": "Electronics",
+      "subcategory": "Audio",
+      "productType": "Neckband",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-NECKBAND-EARPHONES",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 899,
+      "mrp": null,
+      "description": "Bluetooth neckband for music and calls.",
+      "image": "images/neckband-earphones.jpg"
+    },
+    {
+      "sourceId": "DU-213",
+      "productName": "Mouse Pad",
+      "category": "Electronics",
+      "subcategory": "Computer Accessories",
+      "productType": "Mouse Pad",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-MOUSE-PAD",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 129,
+      "mrp": null,
+      "description": "Mouse pad for home and office.",
+      "image": "images/mouse-pad.jpg"
+    },
+    {
+      "sourceId": "DU-214",
+      "productName": "Ring Light",
+      "category": "Electronics",
+      "subcategory": "Mobile Accessories",
+      "productType": "Ring Light",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-RING-LIGHT",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 585,
+      "mrp": null,
+      "description": "Ring light for videos and online meetings. Size: 10 inch, with stand.",
+      "image": "images/ring-light.jpg"
+    },
+    {
+      "sourceId": "DU-215",
+      "productName": "External Hard Drive",
+      "category": "Electronics",
+      "subcategory": "Computer Accessories",
+      "productType": "External Hard Drive",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-EXTERNAL-HARD-DRIVE",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 4579,
+      "mrp": null,
+      "description": "Portable hard drive for backup and storage. Size: 1 TB.",
+      "image": "images/external-hard-drive.jpg"
+    },
+    {
+      "sourceId": "DU-216",
+      "productName": "Rechargeable Batteries",
+      "category": "Electronics",
+      "subcategory": "Batteries",
+      "productType": "Rechargeable Battery",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-RECHARGEABLE-BATTERIES",
+      "unit": {
+        "type": "pack",
+        "value": 4
+      },
+      "price": 348,
+      "mrp": null,
+      "description": "Rechargeable AA batteries. Charger not included. Size: AA.",
+      "image": "images/rechargeable-batteries.jpg"
+    },
+    {
+      "sourceId": "DU-217",
+      "productName": "Kadhai",
+      "category": "Home & Kitchen",
+      "subcategory": "Cookware",
+      "productType": "Kadhai",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-KADHAI",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 899,
+      "mrp": null,
+      "description": "Kadhai for frying and curries. Size: 24 cm.",
+      "image": "images/kadhai.jpg"
+    },
+    {
+      "sourceId": "DU-218",
+      "productName": "Tawa",
+      "category": "Home & Kitchen",
+      "subcategory": "Cookware",
+      "productType": "Tawa",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-TAWA",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 319,
+      "mrp": null,
+      "description": "Tawa for rotis, parathas and dosas. Size: 28 cm.",
+      "image": "images/tawa.jpg"
+    },
+    {
+      "sourceId": "DU-219",
+      "productName": "Saucepan",
+      "category": "Home & Kitchen",
+      "subcategory": "Cookware",
+      "productType": "Saucepan",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-SAUCEPAN",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 375,
+      "mrp": null,
+      "description": "Saucepan for tea, milk and sauces. Size: 1.5 L.",
+      "image": "images/saucepan.jpg"
+    },
+    {
+      "sourceId": "DU-220",
+      "productName": "Idli Maker",
+      "category": "Home & Kitchen",
+      "subcategory": "Cookware",
+      "productType": "Idli Maker",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-IDLI-MAKER",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 529,
+      "mrp": null,
+      "description": "Idli maker for steaming idlis at home.",
+      "image": "images/idli-maker.jpg"
+    },
+    {
+      "sourceId": "DU-221",
+      "productName": "Casserole",
+      "category": "Home & Kitchen",
+      "subcategory": "Kitchen Storage",
+      "productType": "Casserole",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-CASSEROLE",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 515,
+      "mrp": null,
+      "description": "Insulated casserole to keep rotis and food warm. Size: 1.5 L.",
+      "image": "images/casserole.jpg"
+    },
+    {
+      "sourceId": "DU-222",
+      "productName": "Thermos Flask",
+      "category": "Home & Kitchen",
+      "subcategory": "Bottles & Lunch Boxes",
+      "productType": "Flask",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-THERMOS-FLASK",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 999,
+      "mrp": null,
+      "description": "Insulated flask for hot and cold drinks. Size: 1 L.",
+      "image": "images/thermos-flask.jpg"
+    },
+    {
+      "sourceId": "DU-223",
+      "productName": "Water Jug",
+      "category": "Home & Kitchen",
+      "subcategory": "Dining",
+      "productType": "Water Jug",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-WATER-JUG",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 269,
+      "mrp": null,
+      "description": "Jug for serving water and drinks. Size: 2 L.",
+      "image": "images/water-jug.jpg"
+    },
+    {
+      "sourceId": "DU-224",
+      "productName": "Drinking Glasses",
+      "category": "Home & Kitchen",
+      "subcategory": "Dining",
+      "productType": "Drinking Glasses",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-DRINKING-GLASSES",
+      "unit": {
+        "type": "set",
+        "value": 6
+      },
+      "price": 330,
+      "mrp": null,
+      "description": "Set of glasses for water and juice.",
+      "image": "images/drinking-glasses.jpg"
+    },
+    {
+      "sourceId": "DU-225",
+      "productName": "Coffee Mug",
+      "category": "Home & Kitchen",
+      "subcategory": "Dining",
+      "productType": "Mug",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-COFFEE-MUG",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 209,
+      "mrp": null,
+      "description": "Mug for tea and coffee.",
+      "image": "images/coffee-mug.jpg"
+    },
+    {
+      "sourceId": "DU-226",
+      "productName": "Spoon Set",
+      "category": "Home & Kitchen",
+      "subcategory": "Dining",
+      "productType": "Cutlery",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-SPOON-SET",
+      "unit": {
+        "type": "set",
+        "value": 6
+      },
+      "price": 205,
+      "mrp": null,
+      "description": "Stainless steel spoons for daily dining.",
+      "image": "images/spoon-set.jpg"
+    },
+    {
+      "sourceId": "DU-227",
+      "productName": "Rolling Pin",
+      "category": "Home & Kitchen",
+      "subcategory": "Kitchen Tools",
+      "productType": "Rolling Pin",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-ROLLING-PIN",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 139,
+      "mrp": null,
+      "description": "Rolling pin for rotis and pastry.",
+      "image": "images/rolling-pin.jpg"
+    },
+    {
+      "sourceId": "DU-228",
+      "productName": "Grater",
+      "category": "Home & Kitchen",
+      "subcategory": "Kitchen Tools",
+      "productType": "Grater",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-GRATER",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 115,
+      "mrp": null,
+      "description": "Grater for vegetables and cheese.",
+      "image": "images/grater.jpg"
+    },
+    {
+      "sourceId": "DU-229",
+      "productName": "Kitchen Scissors",
+      "category": "Home & Kitchen",
+      "subcategory": "Kitchen Tools",
+      "productType": "Kitchen Scissors",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-KITCHEN-SCISSORS",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 199,
+      "mrp": null,
+      "description": "Scissors for kitchen use.",
+      "image": "images/kitchen-scissors.jpg"
+    },
+    {
+      "sourceId": "DU-230",
+      "productName": "Gas Lighter",
+      "category": "Home & Kitchen",
+      "subcategory": "Kitchen Tools",
+      "productType": "Gas Lighter",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-GAS-LIGHTER",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 129,
+      "mrp": null,
+      "description": "Lighter for gas stoves.",
+      "image": "images/gas-lighter.jpg"
+    },
+    {
+      "sourceId": "DU-231",
+      "productName": "Tea Strainer",
+      "category": "Home & Kitchen",
+      "subcategory": "Kitchen Tools",
+      "productType": "Strainer",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-TEA-STRAINER",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 60,
+      "mrp": null,
+      "description": "Strainer for tea and coffee.",
+      "image": "images/tea-strainer.jpg"
+    },
+    {
+      "sourceId": "DU-232",
+      "productName": "Curtains",
+      "category": "Home & Kitchen",
+      "subcategory": "Furnishing",
+      "productType": "Curtains",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-CURTAINS",
+      "unit": {
+        "type": "pack",
+        "value": 2
+      },
+      "price": 361,
+      "mrp": null,
+      "description": "Door curtains for bedroom and living room. Size: 7 ft door curtains.",
+      "image": "images/curtains.jpg"
+    },
+    {
+      "sourceId": "DU-233",
+      "productName": "Bath Towel",
+      "category": "Home & Kitchen",
+      "subcategory": "Furnishing",
+      "productType": "Bath Towel",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-BATH-TOWEL",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 293,
+      "mrp": null,
+      "description": "Bath towel for daily use.",
+      "image": "images/bath-towel.jpg"
+    },
+    {
+      "sourceId": "DU-234",
+      "productName": "Blanket",
+      "category": "Home & Kitchen",
+      "subcategory": "Furnishing",
+      "productType": "Blanket",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-BLANKET",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 749,
+      "mrp": null,
+      "description": "Blanket for winter nights. Size: Single bed.",
+      "image": "images/blanket.jpg"
+    },
+    {
+      "sourceId": "DU-235",
+      "productName": "Wall Clock",
+      "category": "Home & Kitchen",
+      "subcategory": "Home Decor",
+      "productType": "Wall Clock",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-WALL-CLOCK",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 218,
+      "mrp": null,
+      "description": "Wall clock for home and office.",
+      "image": "images/wall-clock.jpg"
+    },
+    {
+      "sourceId": "DU-236",
+      "productName": "Clothes Hangers",
+      "category": "Home & Kitchen",
+      "subcategory": "Home Storage",
+      "productType": "Hangers",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-CLOTHES-HANGERS",
+      "unit": {
+        "type": "pack",
+        "value": 12
+      },
+      "price": 186,
+      "mrp": null,
+      "description": "Hangers for shirts, tops and trousers.",
+      "image": "images/clothes-hangers.jpg"
+    },
+    {
+      "sourceId": "DU-237",
+      "productName": "Digital Weighing Scale",
+      "category": "Health, Wellness & Fitness",
+      "subcategory": "Home Health",
+      "productType": "Weighing Scale",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-DIGITAL-WEIGHING-SCALE",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 499,
+      "mrp": null,
+      "description": "Digital scale for body weight.",
+      "image": "images/digital-weighing-scale.jpg"
+    },
+    {
+      "sourceId": "DU-238",
+      "productName": "Blood Pressure Monitor",
+      "category": "Health, Wellness & Fitness",
+      "subcategory": "Home Health",
+      "productType": "BP Monitor",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-BLOOD-PRESSURE-MONITOR",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 1265,
+      "mrp": null,
+      "description": "Digital blood pressure monitor for home use.",
+      "image": "images/blood-pressure-monitor.jpg"
+    },
+    {
+      "sourceId": "DU-239",
+      "productName": "Glucometer",
+      "category": "Health, Wellness & Fitness",
+      "subcategory": "Home Health",
+      "productType": "Glucometer",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-GLUCOMETER",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 687,
+      "mrp": null,
+      "description": "Glucometer for checking blood glucose at home.",
+      "image": "images/glucometer.jpg"
+    },
+    {
+      "sourceId": "DU-240",
+      "productName": "Pulse Oximeter",
+      "category": "Health, Wellness & Fitness",
+      "subcategory": "Home Health",
+      "productType": "Pulse Oximeter",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-PULSE-OXIMETER",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 730,
+      "mrp": null,
+      "description": "Fingertip pulse oximeter for home use.",
+      "image": "images/pulse-oximeter.jpg"
+    },
+    {
+      "sourceId": "DU-241",
+      "productName": "Steam Vaporizer",
+      "category": "Health, Wellness & Fitness",
+      "subcategory": "Home Health",
+      "productType": "Steam Vaporizer",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-STEAM-VAPORIZER",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 299,
+      "mrp": null,
+      "description": "Steam vaporizer for steam inhalation.",
+      "image": "images/steam-vaporizer.jpg"
+    },
+    {
+      "sourceId": "DU-242",
+      "productName": "Adhesive Bandages",
+      "category": "Health, Wellness & Fitness",
+      "subcategory": "First Aid",
+      "productType": "Bandage",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-ADHESIVE-BANDAGES",
+      "unit": {
+        "type": "pack",
+        "value": 20
+      },
+      "price": 56,
+      "mrp": null,
+      "description": "Adhesive bandages for minor cuts.",
+      "image": "images/adhesive-bandages.jpg"
+    },
+    {
+      "sourceId": "DU-243",
+      "productName": "Crepe Bandage",
+      "category": "Health, Wellness & Fitness",
+      "subcategory": "First Aid",
+      "productType": "Bandage",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-CREPE-BANDAGE",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 278,
+      "mrp": null,
+      "description": "Elastic crepe bandage for support. Size: 8 cm x 4 m.",
+      "image": "images/crepe-bandage.jpg"
+    },
+    {
+      "sourceId": "DU-244",
+      "productName": "Cotton Roll",
+      "category": "Health, Wellness & Fitness",
+      "subcategory": "First Aid",
+      "productType": "Cotton",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-COTTON-ROLL",
+      "unit": {
+        "type": "g",
+        "value": 100
+      },
+      "price": 103,
+      "mrp": null,
+      "description": "Absorbent cotton roll for home and first aid.",
+      "image": "images/cotton-roll.jpg"
+    },
+    {
+      "sourceId": "DU-245",
+      "productName": "Face Masks",
+      "category": "Health, Wellness & Fitness",
+      "subcategory": "Personal Protection",
+      "productType": "Face Mask",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-FACE-MASKS",
+      "unit": {
+        "type": "pack",
+        "value": 50
+      },
+      "price": 309,
+      "mrp": null,
+      "description": "Disposable 3-ply face masks.",
+      "image": "images/face-masks.jpg"
+    },
+    {
+      "sourceId": "DU-246",
+      "productName": "Ab Roller",
+      "category": "Health, Wellness & Fitness",
+      "subcategory": "Gym Equipment",
+      "productType": "Ab Roller",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-AB-ROLLER",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 181,
+      "mrp": null,
+      "description": "Ab roller for core workouts.",
+      "image": "images/ab-roller.jpg"
+    },
+    {
+      "sourceId": "DU-247",
+      "productName": "Push-Up Bars",
+      "category": "Health, Wellness & Fitness",
+      "subcategory": "Gym Equipment",
+      "productType": "Push-Up Bars",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-PUSH-UP-BARS",
+      "unit": {
+        "type": "pair",
+        "value": 1
+      },
+      "price": 348,
+      "mrp": null,
+      "description": "Push-up bars for home workouts.",
+      "image": "images/push-up-bars.jpg"
+    },
+    {
+      "sourceId": "DU-248",
+      "productName": "Pull-Up Bar",
+      "category": "Health, Wellness & Fitness",
+      "subcategory": "Gym Equipment",
+      "productType": "Pull-Up Bar",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-PULL-UP-BAR",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 754,
+      "mrp": null,
+      "description": "Pull-up bar for doorway workouts.",
+      "image": "images/pull-up-bar.jpg"
+    },
+    {
+      "sourceId": "DU-249",
+      "productName": "Hand Grip",
+      "category": "Health, Wellness & Fitness",
+      "subcategory": "Gym Equipment",
+      "productType": "Hand Grip",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-HAND-GRIP",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 181,
+      "mrp": null,
+      "description": "Hand grip for forearm strength.",
+      "image": "images/hand-grip.jpg"
+    },
+    {
+      "sourceId": "DU-250",
+      "productName": "Gym Bag",
+      "category": "Health, Wellness & Fitness",
+      "subcategory": "Gym Equipment",
+      "productType": "Gym Bag",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-GYM-BAG",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 319,
+      "mrp": null,
+      "description": "Gym bag for clothes and shoes.",
+      "image": "images/gym-bag.jpg"
+    },
+    {
+      "sourceId": "DU-251",
+      "productName": "Exercise Ball",
+      "category": "Health, Wellness & Fitness",
+      "subcategory": "Yoga & Exercise",
+      "productType": "Exercise Ball",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-EXERCISE-BALL",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 461,
+      "mrp": null,
+      "description": "Exercise ball for stretching and core workouts. Size: 65 cm.",
+      "image": "images/exercise-ball.jpg"
+    },
+    {
+      "sourceId": "DU-252",
+      "productName": "Foam Roller",
+      "category": "Health, Wellness & Fitness",
+      "subcategory": "Yoga & Exercise",
+      "productType": "Foam Roller",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-FOAM-ROLLER",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 599,
+      "mrp": null,
+      "description": "Foam roller for stretching and recovery.",
+      "image": "images/foam-roller.jpg"
+    },
+    {
+      "sourceId": "DU-253",
+      "productName": "Yoga Block",
+      "category": "Health, Wellness & Fitness",
+      "subcategory": "Yoga & Exercise",
+      "productType": "Yoga Block",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-YOGA-BLOCK",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 351,
+      "mrp": null,
+      "description": "Yoga block for support during poses.",
+      "image": "images/yoga-block.jpg"
+    },
+    {
+      "sourceId": "DU-254",
+      "productName": "Knee Support",
+      "category": "Health, Wellness & Fitness",
+      "subcategory": "Supports & Braces",
+      "productType": "Knee Support",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-KNEE-SUPPORT",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 180,
+      "mrp": null,
+      "description": "Elastic knee support for daily use and sports.",
+      "image": "images/knee-support.jpg"
+    },
+    {
+      "sourceId": "DU-255",
+      "productName": "Badminton Racket",
+      "category": "Health, Wellness & Fitness",
+      "subcategory": "Sports",
+      "productType": "Badminton Racket",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-BADMINTON-RACKET",
+      "unit": {
+        "type": "set",
+        "value": 1
+      },
+      "price": 449,
+      "mrp": null,
+      "description": "Badminton rackets for casual play. Size: 2 rackets.",
+      "image": "images/badminton-racket.jpg"
+    },
+    {
+      "sourceId": "DU-256",
+      "productName": "Football",
+      "category": "Health, Wellness & Fitness",
+      "subcategory": "Sports",
+      "productType": "Football",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-FOOTBALL",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 331,
+      "mrp": null,
+      "description": "Football for practice and play. Size: Size 5.",
+      "image": "images/football.jpg"
+    },
+    {
+      "sourceId": "DU-257",
+      "productName": "Baby Soap",
+      "category": "Baby & Kids Products",
+      "subcategory": "Baby Care",
+      "productType": "Baby Soap",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-BABY-SOAP",
+      "unit": {
+        "type": "g",
+        "value": 75
+      },
+      "price": 56,
+      "mrp": null,
+      "description": "Soap for bathing babies.",
+      "image": "images/baby-soap.jpg"
+    },
+    {
+      "sourceId": "DU-258",
+      "productName": "Baby Powder",
+      "category": "Baby & Kids Products",
+      "subcategory": "Baby Care",
+      "productType": "Baby Powder",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-BABY-POWDER",
+      "unit": {
+        "type": "g",
+        "value": 200
+      },
+      "price": 167,
+      "mrp": null,
+      "description": "Baby powder for after bath.",
+      "image": "images/baby-powder.jpg"
+    },
+    {
+      "sourceId": "DU-259",
+      "productName": "Baby Oil",
+      "category": "Baby & Kids Products",
+      "subcategory": "Baby Care",
+      "productType": "Baby Oil",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-BABY-OIL",
+      "unit": {
+        "type": "ml",
+        "value": 200
+      },
+      "price": 193,
+      "mrp": null,
+      "description": "Baby oil for massage.",
+      "image": "images/baby-oil.jpg"
+    },
+    {
+      "sourceId": "DU-260",
+      "productName": "Baby Blanket",
+      "category": "Baby & Kids Products",
+      "subcategory": "Baby Bedding",
+      "productType": "Baby Blanket",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-BABY-BLANKET",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 287,
+      "mrp": null,
+      "description": "Soft blanket for babies.",
+      "image": "images/baby-blanket.jpg"
+    },
+    {
+      "sourceId": "DU-261",
+      "productName": "Baby Bib",
+      "category": "Baby & Kids Products",
+      "subcategory": "Baby Care",
+      "productType": "Baby Bib",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-BABY-BIB",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 197,
+      "mrp": null,
+      "description": "Bib for feeding time.",
+      "image": "images/baby-bib.jpg"
+    },
+    {
+      "sourceId": "DU-262",
+      "productName": "Baby Pacifier",
+      "category": "Baby & Kids Products",
+      "subcategory": "Baby Care",
+      "productType": "Pacifier",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-BABY-PACIFIER",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 139,
+      "mrp": null,
+      "description": "Soother for babies.",
+      "image": "images/baby-pacifier.jpg"
+    },
+    {
+      "sourceId": "DU-263",
+      "productName": "Baby Teether",
+      "category": "Baby & Kids Products",
+      "subcategory": "Baby Care",
+      "productType": "Teether",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-BABY-TEETHER",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 149,
+      "mrp": null,
+      "description": "Teether for babies.",
+      "image": "images/baby-teether.jpg"
+    },
+    {
+      "sourceId": "DU-264",
+      "productName": "Baby Rattle",
+      "category": "Baby & Kids Products",
+      "subcategory": "Toys",
+      "productType": "Rattle",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-BABY-RATTLE",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 149,
+      "mrp": null,
+      "description": "Rattle toy for babies.",
+      "image": "images/baby-rattle.jpg"
+    },
+    {
+      "sourceId": "DU-265",
+      "productName": "Baby Socks",
+      "category": "Baby & Kids Products",
+      "subcategory": "Baby Clothing",
+      "productType": "Baby Socks",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-BABY-SOCKS",
+      "unit": {
+        "type": "pair",
+        "value": 1
+      },
+      "price": 56,
+      "mrp": null,
+      "description": "Socks for babies.",
+      "image": "images/baby-socks.jpg"
+    },
+    {
+      "sourceId": "DU-266",
+      "productName": "Baby Towel",
+      "category": "Baby & Kids Products",
+      "subcategory": "Baby Care",
+      "productType": "Baby Towel",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-BABY-TOWEL",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 303,
+      "mrp": null,
+      "description": "Hooded towel for babies.",
+      "image": "images/baby-towel.jpg"
+    },
+    {
+      "sourceId": "DU-267",
+      "productName": "Baby Stroller",
+      "category": "Baby & Kids Products",
+      "subcategory": "Baby Gear",
+      "productType": "Stroller",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-BABY-STROLLER",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 2534,
+      "mrp": null,
+      "description": "Foldable stroller for babies.",
+      "image": "images/baby-stroller.jpg"
+    },
+    {
+      "sourceId": "DU-268",
+      "productName": "Sipper Cup",
+      "category": "Baby & Kids Products",
+      "subcategory": "Baby Care",
+      "productType": "Sipper Cup",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-SIPPER-CUP",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 172,
+      "mrp": null,
+      "description": "Sipper cup for toddlers.",
+      "image": "images/sipper-cup.jpg"
+    },
+    {
+      "sourceId": "DU-269",
+      "productName": "Soft Toy",
+      "category": "Baby & Kids Products",
+      "subcategory": "Toys",
+      "productType": "Soft Toy",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-SOFT-TOY",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 178,
+      "mrp": null,
+      "description": "Soft toy for kids. Size: 1 ft.",
+      "image": "images/soft-toy.jpg"
+    },
+    {
+      "sourceId": "DU-270",
+      "productName": "Toy Car",
+      "category": "Baby & Kids Products",
+      "subcategory": "Toys",
+      "productType": "Toy Car",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-TOY-CAR",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 249,
+      "mrp": null,
+      "description": "Toy car for kids.",
+      "image": "images/toy-car.jpg"
+    },
+    {
+      "sourceId": "DU-271",
+      "productName": "Jigsaw Puzzle",
+      "category": "Baby & Kids Products",
+      "subcategory": "Toys",
+      "productType": "Puzzle",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-JIGSAW-PUZZLE",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 185,
+      "mrp": null,
+      "description": "Jigsaw puzzle for kids.",
+      "image": "images/jigsaw-puzzle.jpg"
+    },
+    {
+      "sourceId": "DU-272",
+      "productName": "Modelling Clay",
+      "category": "Baby & Kids Products",
+      "subcategory": "Art & Craft",
+      "productType": "Clay",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-MODELLING-CLAY",
+      "unit": {
+        "type": "pack",
+        "value": 12
+      },
+      "price": 180,
+      "mrp": null,
+      "description": "Colourful modelling clay for kids' craft. Size: 12 colours.",
+      "image": "images/modelling-clay.jpg"
+    },
+    {
+      "sourceId": "DU-273",
+      "productName": "Crayons",
+      "category": "Baby & Kids Products",
+      "subcategory": "Art & Craft",
+      "productType": "Crayons",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-CRAYONS",
+      "unit": {
+        "type": "pack",
+        "value": 12
+      },
+      "price": 60,
+      "mrp": null,
+      "description": "Crayons for drawing and colouring.",
+      "image": "images/crayons.jpg"
+    },
+    {
+      "sourceId": "DU-274",
+      "productName": "Colour Pencils",
+      "category": "Baby & Kids Products",
+      "subcategory": "Art & Craft",
+      "productType": "Colour Pencils",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-COLOUR-PENCILS",
+      "unit": {
+        "type": "pack",
+        "value": 12
+      },
+      "price": 59,
+      "mrp": null,
+      "description": "Colour pencils for school and drawing.",
+      "image": "images/colour-pencils.jpg"
+    },
+    {
+      "sourceId": "DU-275",
+      "productName": "Drawing Book",
+      "category": "Baby & Kids Products",
+      "subcategory": "School Essentials",
+      "productType": "Drawing Book",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-DRAWING-BOOK",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 45,
+      "mrp": null,
+      "description": "Drawing book for school and craft. Size: A4, 34 pages.",
+      "image": "images/drawing-book.jpg"
+    },
+    {
+      "sourceId": "DU-276",
+      "productName": "Pencil Box",
+      "category": "Baby & Kids Products",
+      "subcategory": "School Essentials",
+      "productType": "Pencil Box",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-PENCIL-BOX",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 148,
+      "mrp": null,
+      "description": "Pencil box for school.",
+      "image": "images/pencil-box.jpg"
+    },
+    {
+      "sourceId": "DU-277",
+      "productName": "Men's Formal Shoes",
+      "category": "Footwear & Accessories",
+      "subcategory": "Men's Footwear",
+      "productType": "Formal Shoes",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-MENS-FORMAL-SHOES",
+      "unit": {
+        "type": "pair",
+        "value": 1
+      },
+      "price": 809,
+      "mrp": null,
+      "description": "Men's formal shoes for office and occasions.",
+      "image": "images/mens-formal-shoes.jpg"
+    },
+    {
+      "sourceId": "DU-278",
+      "productName": "Men's Loafers",
+      "category": "Footwear & Accessories",
+      "subcategory": "Men's Footwear",
+      "productType": "Loafers",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-MENS-LOAFERS",
+      "unit": {
+        "type": "pair",
+        "value": 1
+      },
+      "price": 634,
+      "mrp": null,
+      "description": "Men's loafers for casual and office wear.",
+      "image": "images/mens-loafers.jpg"
+    },
+    {
+      "sourceId": "DU-279",
+      "productName": "Men's Slippers",
+      "category": "Footwear & Accessories",
+      "subcategory": "Men's Footwear",
+      "productType": "Slippers",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-MENS-SLIPPERS",
+      "unit": {
+        "type": "pair",
+        "value": 1
+      },
+      "price": 265,
+      "mrp": null,
+      "description": "Men's slippers for home and outdoors.",
+      "image": "images/mens-slippers.jpg"
+    },
+    {
+      "sourceId": "DU-280",
+      "productName": "Men's Boots",
+      "category": "Footwear & Accessories",
+      "subcategory": "Men's Footwear",
+      "productType": "Boots",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-MENS-BOOTS",
+      "unit": {
+        "type": "pair",
+        "value": 1
+      },
+      "price": 998,
+      "mrp": null,
+      "description": "Men's boots for casual and winter wear.",
+      "image": "images/mens-boots.jpg"
+    },
+    {
+      "sourceId": "DU-281",
+      "productName": "Women's Heels",
+      "category": "Footwear & Accessories",
+      "subcategory": "Women's Footwear",
+      "productType": "Heels",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-WOMENS-HEELS",
+      "unit": {
+        "type": "pair",
+        "value": 1
+      },
+      "price": 399,
+      "mrp": null,
+      "description": "Women's heels for parties and occasions.",
+      "image": "images/womens-heels.jpg"
+    },
+    {
+      "sourceId": "DU-282",
+      "productName": "Women's Bellies",
+      "category": "Footwear & Accessories",
+      "subcategory": "Women's Footwear",
+      "productType": "Bellies",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-WOMENS-BELLIES",
+      "unit": {
+        "type": "pair",
+        "value": 1
+      },
+      "price": 344,
+      "mrp": null,
+      "description": "Women's bellies for daily and office wear.",
+      "image": "images/womens-bellies.jpg"
+    },
+    {
+      "sourceId": "DU-283",
+      "productName": "Women's Sneakers",
+      "category": "Footwear & Accessories",
+      "subcategory": "Women's Footwear",
+      "productType": "Sneakers",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-WOMENS-SNEAKERS",
+      "unit": {
+        "type": "pair",
+        "value": 1
+      },
+      "price": 349,
+      "mrp": null,
+      "description": "Women's sneakers for everyday wear.",
+      "image": "images/womens-sneakers.jpg"
+    },
+    {
+      "sourceId": "DU-284",
+      "productName": "Kolhapuri Chappals",
+      "category": "Footwear & Accessories",
+      "subcategory": "Ethnic Footwear",
+      "productType": "Kolhapuri",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-KOLHAPURI-CHAPPALS",
+      "unit": {
+        "type": "pair",
+        "value": 1
+      },
+      "price": 672,
+      "mrp": null,
+      "description": "Kolhapuri chappals for ethnic wear.",
+      "image": "images/kolhapuri-chappals.jpg"
+    },
+    {
+      "sourceId": "DU-285",
+      "productName": "Clogs",
+      "category": "Footwear & Accessories",
+      "subcategory": "Casual Footwear",
+      "productType": "Clogs",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-CLOGS",
+      "unit": {
+        "type": "pair",
+        "value": 1
+      },
+      "price": 323,
+      "mrp": null,
+      "description": "Lightweight clogs for daily wear.",
+      "image": "images/clogs.jpg"
+    },
+    {
+      "sourceId": "DU-286",
+      "productName": "Kids' Shoes",
+      "category": "Footwear & Accessories",
+      "subcategory": "Kids' Footwear",
+      "productType": "Kids' Shoes",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-KIDS-SHOES",
+      "unit": {
+        "type": "pair",
+        "value": 1
+      },
+      "price": 499,
+      "mrp": null,
+      "description": "Shoes for kids for school and play.",
+      "image": "images/kids-shoes.jpg"
+    },
+    {
+      "sourceId": "DU-287",
+      "productName": "Kids' Sandals",
+      "category": "Footwear & Accessories",
+      "subcategory": "Kids' Footwear",
+      "productType": "Kids' Sandals",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-KIDS-SANDALS",
+      "unit": {
+        "type": "pair",
+        "value": 1
+      },
+      "price": 336,
+      "mrp": null,
+      "description": "Sandals for kids for daily wear.",
+      "image": "images/kids-sandals.jpg"
+    },
+    {
+      "sourceId": "DU-288",
+      "productName": "Backpack",
+      "category": "Footwear & Accessories",
+      "subcategory": "Accessories",
+      "productType": "Backpack",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-BACKPACK",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 595,
+      "mrp": null,
+      "description": "Backpack for travel, college and office.",
+      "image": "images/backpack.jpg"
+    },
+    {
+      "sourceId": "DU-289",
+      "productName": "Sling Bag",
+      "category": "Footwear & Accessories",
+      "subcategory": "Accessories",
+      "productType": "Sling Bag",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-SLING-BAG",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 343,
+      "mrp": null,
+      "description": "Sling bag for daily essentials.",
+      "image": "images/sling-bag.jpg"
+    },
+    {
+      "sourceId": "DU-290",
+      "productName": "Clutch Purse",
+      "category": "Footwear & Accessories",
+      "subcategory": "Accessories",
+      "productType": "Clutch",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-CLUTCH-PURSE",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 419,
+      "mrp": null,
+      "description": "Clutch purse for parties and occasions.",
+      "image": "images/clutch-purse.jpg"
+    },
+    {
+      "sourceId": "DU-291",
+      "productName": "Umbrella",
+      "category": "Footwear & Accessories",
+      "subcategory": "Accessories",
+      "productType": "Umbrella",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-UMBRELLA",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 244,
+      "mrp": null,
+      "description": "Umbrella for rain and sun.",
+      "image": "images/umbrella.jpg"
+    },
+    {
+      "sourceId": "DU-292",
+      "productName": "Necktie",
+      "category": "Footwear & Accessories",
+      "subcategory": "Accessories",
+      "productType": "Necktie",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-NECKTIE",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 123,
+      "mrp": null,
+      "description": "Necktie for formal wear.",
+      "image": "images/necktie.jpg"
+    },
+    {
+      "sourceId": "DU-293",
+      "productName": "Hair Clips",
+      "category": "Footwear & Accessories",
+      "subcategory": "Accessories",
+      "productType": "Hair Clips",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-HAIR-CLIPS",
+      "unit": {
+        "type": "pack",
+        "value": 6
+      },
+      "price": 149,
+      "mrp": null,
+      "description": "Hair clips for everyday styling.",
+      "image": "images/hair-clips.jpg"
+    },
+    {
+      "sourceId": "DU-294",
+      "productName": "Bangles",
+      "category": "Footwear & Accessories",
+      "subcategory": "Jewellery",
+      "productType": "Bangles",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-BANGLES",
+      "unit": {
+        "type": "set",
+        "value": 20
+      },
+      "price": 183,
+      "mrp": null,
+      "description": "Bangles for daily and festive wear.",
+      "image": "images/bangles.jpg"
+    },
+    {
+      "sourceId": "DU-295",
+      "productName": "Earrings",
+      "category": "Footwear & Accessories",
+      "subcategory": "Jewellery",
+      "productType": "Earrings",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-EARRINGS",
+      "unit": {
+        "type": "pair",
+        "value": 1
+      },
+      "price": 199,
+      "mrp": null,
+      "description": "Earrings for daily and festive wear.",
+      "image": "images/earrings.jpg"
+    },
+    {
+      "sourceId": "DU-296",
+      "productName": "Necklace",
+      "category": "Footwear & Accessories",
+      "subcategory": "Jewellery",
+      "productType": "Necklace",
+      "brand": "Unbranded",
+      "sku": "BYN-DU-NECKLACE",
+      "unit": {
+        "type": "piece",
+        "value": 1
+      },
+      "price": 249,
+      "mrp": null,
+      "description": "Necklace for festive and party wear.",
+      "image": "images/necklace.jpg"
+    }
+  ]
+}

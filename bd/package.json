@@ -25,6 +25,7 @@
     "seed-catalogue-products": "node scripts/seedCatalogueProducts.js",
     "seed-clothing-catalog": "node scripts/seedClothingCatalog.js",
     "seed-food-catalog": "node scripts/seedFoodCatalog.js",
+    "seed-daily-use-catalog": "node scripts/seedDailyUseCatalog.js",
     "audit-catalogue-images": "node scripts/auditCatalogueImages.js",
     "reconcile-razorpay": "node scripts/reconcile-razorpay-orders.js",
     "set-delivery-per-km": "node scripts/set-delivery-per-km.js",
