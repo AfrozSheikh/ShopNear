@@ -1,0 +1,2375 @@
+{
+  "checkedOn": "2026-12-27",
+  "currency": "INR",
+  "note": "Indicative online prices for comparable products, read from search results. Review before selling.",
+  "prices": [
+    {
+      "sourceId": "DU-001",
+      "productName": "Rice",
+      "pack": "1 kg",
+      "price": 50,
+      "basis": "All-India average retail ₹48.4/kg on 21 Dec 2026",
+      "source": "https://www.businesstoday.in/latest/economy/story/bt-big-story-are-your-grocery-bills-climbing-it-could-get-worse-575391-2026-12-24"
+    },
+    {
+      "sourceId": "DU-002",
+      "productName": "Wheat Flour (Atta)",
+      "pack": "1 kg",
+      "price": 45,
+      "basis": "Loose ₹35, Annapurna ₹45, Aashirvaad ₹63",
+      "source": "https://www.bigbasket.com/pc/foodgrains-oil-masala/atta-flours-sooji/atta-whole-wheat/"
+    },
+    {
+      "sourceId": "DU-003",
+      "productName": "Dal",
+      "pack": "1 kg",
+      "price": 125,
+      "basis": "Tur dal average ₹123.65/kg in four southern states",
+      "source": "https://thewire.in/agriculture/rice-milk-sugar-coriander-sunflower-oil-all-these-prices-hit-new-highs-in-four-southern-states"
+    },
+    {
+      "sourceId": "DU-004",
+      "productName": "Cooking Oil",
+      "pack": "1 liter",
+      "price": 173,
+      "basis": "Freedom sunflower oil 1 L pouch ₹173",
+      "source": "https://www.bigbasket.com/ss/oil/"
+    },
+    {
+      "sourceId": "DU-005",
+      "productName": "Sugar",
+      "pack": "1 kg",
+      "price": 55,
+      "basis": "Karnataka average ₹53.34/kg, Aug 2026",
+      "source": "https://thewire.in/agriculture/rice-milk-sugar-coriander-sunflower-oil-all-these-prices-hit-new-highs-in-four-southern-states"
+    },
+    {
+      "sourceId": "DU-006",
+      "productName": "Salt",
+      "pack": "1 kg",
+      "price": 28,
+      "basis": "Tata Salt 1 kg ₹28",
+      "source": "https://www.bigbasket.com/cl/foodgrains-oil-masala/"
+    },
+    {
+      "sourceId": "DU-007",
+      "productName": "Tea",
+      "pack": "250 g",
+      "price": 135,
+      "basis": "250 g packs ₹100-249; Tata Tea Gemini ₹135",
+      "source": "https://www.bigbasket.com/pd/20004598/tata-tea-gemini-tea-250-g/"
+    },
+    {
+      "sourceId": "DU-008",
+      "productName": "Coffee",
+      "pack": "50 g",
+      "price": 264,
+      "basis": "Tata Coffee Gold 50 g ₹264",
+      "source": "https://www.bigbasket.com/pc/beverages/coffee/instant-coffee/"
+    },
+    {
+      "sourceId": "DU-009",
+      "productName": "Spices & Masala",
+      "pack": "100 g",
+      "price": 76,
+      "basis": "Garam masala 100 g, Tata Sampann ₹75.60",
+      "source": "https://www.bigbasket.com/ss/garam-masala/"
+    },
+    {
+      "sourceId": "DU-010",
+      "productName": "Biscuits & Cookies",
+      "pack": "200 g",
+      "price": 60,
+      "basis": "Butter cookies 200 g ₹30-140; Everyday ₹60",
+      "source": "https://www.bigbasket.com/pd/40306814/everyday-butter-cookies-200-g/"
+    },
+    {
+      "sourceId": "DU-011",
+      "productName": "Namkeen",
+      "pack": "200 g",
+      "price": 57,
+      "basis": "Bhujia 200 g, Bikano ₹57",
+      "source": "https://www.bigbasket.com/pd/70000453/bikano-namkeen-bikaneri-bhujia-200-g-pouch/"
+    },
+    {
+      "sourceId": "DU-012",
+      "productName": "Chips",
+      "pack": "80 g",
+      "price": 38,
+      "basis": "Uncle Chipps 80 g ₹38.40",
+      "source": "https://www.bigbasket.com/pd/40320924/uncle-chips-plain-salted-potato-chips-crispy-chips-snacks-80-g/"
+    },
+    {
+      "sourceId": "DU-013",
+      "productName": "Instant Noodles",
+      "pack": "280 g",
+      "price": 60,
+      "basis": "Maggi 280 g ₹52-60",
+      "source": "https://www.bigbasket.com/pd/266162/maggi-2-minute-instant-noodles-masala-280-g-pouch/"
+    },
+    {
+      "sourceId": "DU-014",
+      "productName": "Breakfast Cereals",
+      "pack": "500 g",
+      "price": 125,
+      "basis": "Corn flakes 500 g ₹125-139",
+      "source": "https://www.bigbasket.com/pd/70000221/tops-corn-flakes-500-g-pouch/"
+    },
+    {
+      "sourceId": "DU-015",
+      "productName": "Dry Fruits",
+      "pack": "200 g",
+      "price": 249,
+      "basis": "Almonds 200 g ₹185-303; Khari Foods ₹249.10",
+      "source": "https://bbnow.bigbasket.com/pd/40372164/khari-foods-everyday-almonds-200-g/"
+    },
+    {
+      "sourceId": "DU-016",
+      "productName": "Pickles",
+      "pack": "200 g",
+      "price": 75,
+      "basis": "Mango pickle 200 g, Tops Gold ₹75",
+      "source": "https://www.bigbasket.com/pb/tops/"
+    },
+    {
+      "sourceId": "DU-017",
+      "productName": "Sauces",
+      "pack": "500 g",
+      "price": 110,
+      "basis": "Tomato ketchup 500 g, Kissan ₹110",
+      "source": "https://www.bigbasket.com/pd/266541/kissan-fresh-tomato-ketchup-500-g-bottle/"
+    },
+    {
+      "sourceId": "DU-018",
+      "productName": "Packaged Drinking Water",
+      "pack": "1 liter",
+      "price": 20,
+      "basis": "1 L bottle ₹18-25; Aquafina ₹20",
+      "source": "https://www.bigbasket.com/pd/265894/aquafina-packaged-drinking-water-1-l-bottle/"
+    },
+    {
+      "sourceId": "DU-019",
+      "productName": "Bathing Soap",
+      "pack": "100 g",
+      "price": 40,
+      "basis": "100 g bar ₹26-42.50; Dettol ₹40",
+      "source": "https://www.bigbasket.com/pc/beauty-hygiene/bath-hand-wash/bathing-bars-soaps/"
+    },
+    {
+      "sourceId": "DU-020",
+      "productName": "Face Wash",
+      "pack": "100 ml",
+      "price": 119,
+      "basis": "100 ml ₹119-273; Tree Secrets ₹119",
+      "source": "https://www.bigbasket.com/ss/face-wash/"
+    },
+    {
+      "sourceId": "DU-021",
+      "productName": "Shampoo",
+      "pack": "180 ml",
+      "price": 154,
+      "basis": "Sunsilk 180 ml ₹154",
+      "source": "https://www.bigbasket.com/pd/266917/sunsilk-lusciously-thick-long-shampoo-with-keratin-yoghurt-protein-macadamia-oil-for-2x-thicker-fuller-hair-180-ml/"
+    },
+    {
+      "sourceId": "DU-022",
+      "productName": "Conditioner",
+      "pack": "180 ml",
+      "price": 158,
+      "basis": "Sunsilk 180 ml ₹158",
+      "source": "https://www.bigbasket.com/pd/40170890/sunsilk-coconut-aloe-vera-volume-hair-conditioner-180-ml/"
+    },
+    {
+      "sourceId": "DU-023",
+      "productName": "Hair Oil",
+      "pack": "200 ml",
+      "price": 120,
+      "basis": "Emami 7 Oils 200 ml ₹120",
+      "source": "https://www.bigbasket.com/pd/40074062/emami-7-oils-hair-oil-light-non-sticky-for-stronger-hair-200-ml/"
+    },
+    {
+      "sourceId": "DU-024",
+      "productName": "Body Lotion",
+      "pack": "200 ml",
+      "price": 187,
+      "basis": "Nivea 200 ml ₹186.75",
+      "source": "https://www.bigbasket.com/pd/263113/nivea-body-lotion-for-very-dry-skin-nourishing-body-milk-with-2x-almond-oil-for-men-women-200-ml/"
+    },
+    {
+      "sourceId": "DU-025",
+      "productName": "Sunscreen",
+      "pack": "50 g",
+      "price": 239,
+      "basis": "SPF 50, 50 g ₹239-400; Lacto Calamine ₹239",
+      "source": "https://www.bigbasket.com/ss/sunscreen/"
+    },
+    {
+      "sourceId": "DU-026",
+      "productName": "Toothpaste",
+      "pack": "100 g",
+      "price": 68,
+      "basis": "100 g, Dabur Red ₹68.40",
+      "source": "https://www.bigbasket.com/pc/beauty-hygiene/oral-care/toothpaste/"
+    },
+    {
+      "sourceId": "DU-027",
+      "productName": "Toothbrush",
+      "pack": "1 piece",
+      "price": 45,
+      "basis": "Colgate ₹45",
+      "source": "https://www.bigbasket.com/pd/100006237/colgate-toothbrush-sensitive-toothbrush-ultra-soft-1-pc/"
+    },
+    {
+      "sourceId": "DU-028",
+      "productName": "Deodorant",
+      "pack": "150 ml",
+      "price": 109,
+      "basis": "150 ml, Bombay Shaving Company ₹99-109",
+      "source": "https://www.bigbasket.com/pb/bombay-shaving-company/"
+    },
+    {
+      "sourceId": "DU-029",
+      "productName": "Perfume",
+      "pack": "50 ml",
+      "price": 299,
+      "basis": "50 ml EDP ₹225-380; Bellavita ₹299",
+      "source": "https://www.flipkart.com/q/perfumes-under-500"
+    },
+    {
+      "sourceId": "DU-030",
+      "productName": "Shaving Cream",
+      "pack": "70 g",
+      "price": 71,
+      "basis": "70 g, Old Spice / Gillette ₹71",
+      "source": "https://www.bigbasket.com/ss/shaving-cream/"
+    },
+    {
+      "sourceId": "DU-031",
+      "productName": "Beard Oil",
+      "pack": "30 ml",
+      "price": 295,
+      "basis": "30 ml, Bombay Shaving Company ₹295",
+      "source": "https://www.bigbasket.com/pb/bombay-shaving-company/"
+    },
+    {
+      "sourceId": "DU-032",
+      "productName": "Face Moisturizer",
+      "pack": "50 ml",
+      "price": 185,
+      "basis": "50 ml, Garnier ₹185",
+      "source": "https://www.bigbasket.com/pd/30003998/garnier-skin-naturals-sun-control-moisturiser-50-g/"
+    },
+    {
+      "sourceId": "DU-033",
+      "productName": "Hand Wash",
+      "pack": "200 ml",
+      "price": 75,
+      "basis": "Dettol 200 ml ₹75.05",
+      "source": "https://www.bigbasket.com/pc/hand-wash/"
+    },
+    {
+      "sourceId": "DU-034",
+      "productName": "Detergent Powder",
+      "pack": "1 kg",
+      "price": 93,
+      "basis": "1 kg ₹78-112; Wheel ₹93",
+      "source": "https://www.bigbasket.com/ss/washing-powder/"
+    },
+    {
+      "sourceId": "DU-035",
+      "productName": "Liquid Detergent",
+      "pack": "1 kg",
+      "price": 212,
+      "basis": "1 kg, Safewash ₹212.10",
+      "source": "https://bigbasket.com/pd/274068/safewash-liquid-detergent-1-kg"
+    },
+    {
+      "sourceId": "DU-036",
+      "productName": "Dishwashing Liquid",
+      "pack": "500 ml",
+      "price": 119,
+      "basis": "500 ml, Kleen ₹118.75",
+      "source": "https://www.bigbasket.com/pb/kleen/"
+    },
+    {
+      "sourceId": "DU-037",
+      "productName": "Dishwashing Bar",
+      "pack": "200 g",
+      "price": 19,
+      "basis": "200 g, bb home ₹18.50",
+      "source": "https://www.bigbasket.com/pd/40176361/bb-home-dishwash-bar-lemon-200-g-poly-pack/"
+    },
+    {
+      "sourceId": "DU-038",
+      "productName": "Floor Cleaner",
+      "pack": "1 liter",
+      "price": 195,
+      "basis": "1 L, Kleen ₹194.75",
+      "source": "https://www.bigbasket.com/pb/kleen/"
+    },
+    {
+      "sourceId": "DU-039",
+      "productName": "Toilet Cleaner",
+      "pack": "500 ml",
+      "price": 110,
+      "basis": "500 ml, Harpic ₹110",
+      "source": "https://www.bigbasket.com/pd/263754/harpic-power-plus-disinfectant-toilet-cleaner-liquid-original-500-ml/"
+    },
+    {
+      "sourceId": "DU-040",
+      "productName": "Bathroom Cleaner",
+      "pack": "500 ml",
+      "price": 110,
+      "basis": "500 ml ₹95-120; Harpic Floral ₹110",
+      "source": "https://www.bigbasket.com/pc/cleaning-household/all-purpose-cleaners/toilet-cleaners/"
+    },
+    {
+      "sourceId": "DU-041",
+      "productName": "Glass Cleaner",
+      "pack": "500 ml",
+      "price": 99,
+      "basis": "500 ml ₹59-120; Mr Muscle ₹99",
+      "source": "https://www.bigbasket.com/pd/100106766/mr-muscles-glass-household-cleaner-trigger-bottle-500-ml/"
+    },
+    {
+      "sourceId": "DU-042",
+      "productName": "Garbage Bags",
+      "pack": "30 pack",
+      "price": 59,
+      "basis": "30 medium bags, Beco ₹59",
+      "source": "https://www.bigbasket.com/pd/40356678/beco-biofriendly-garbage-bags-medium-30-pcs/"
+    },
+    {
+      "sourceId": "DU-043",
+      "productName": "Cleaning Cloth",
+      "pack": "1 piece",
+      "price": 70,
+      "basis": "₹60-70 per cloth in multipacks; Gala ₹69.75 each",
+      "source": "https://www.bigbasket.com/pd/40205150/gala-microfiber-cleaning-cloth-30-x-30-x-5-cm/"
+    },
+    {
+      "sourceId": "DU-044",
+      "productName": "Scrub Pads",
+      "pack": "3 pack",
+      "price": 40,
+      "basis": "3 pads, Scotch Brite ₹40",
+      "source": "https://www.bigbasket.com/pd/40008475/scotch-brite-scrub-pad-regular-super-saver-3-pcs/"
+    },
+    {
+      "sourceId": "DU-045",
+      "productName": "Tissue Paper",
+      "pack": "1 roll",
+      "price": 56,
+      "basis": "1 roll, Premier ₹56",
+      "source": "https://www.bigbasket.com/pd/40006964/premier-toilet-tissue-roll-330-pcs/"
+    },
+    {
+      "sourceId": "DU-046",
+      "productName": "Paper Towels",
+      "pack": "2 roll",
+      "price": 139,
+      "basis": "2 rolls, bb home ₹139",
+      "source": "https://www.bigbasket.com/pd/40201018/bb-home-kitchen-towel-2-ply-100-virgin-pulppaper-60-pulls-pouch/"
+    },
+    {
+      "sourceId": "DU-047",
+      "productName": "Room Freshener",
+      "pack": "220 ml",
+      "price": 99,
+      "basis": "220 ml, Odonil ₹98.99",
+      "source": "https://www.bigbasket.com/pd/40179418/odonil-room-air-freshener-spray-lavender-mist-240-ml/"
+    },
+    {
+      "sourceId": "DU-048",
+      "productName": "Men's T-Shirt",
+      "pack": "1 piece",
+      "price": 299,
+      "basis": "₹200-400; Roadster ₹300",
+      "source": "https://www.flipkart.com/mens-tshirts/pr?sid=clo%2Cash%2Cank%2Cedy"
+    },
+    {
+      "sourceId": "DU-049",
+      "productName": "Men's Shirt",
+      "pack": "1 piece",
+      "price": 349,
+      "basis": "Checked shirts ₹220-400",
+      "source": "https://www.flipkart.com/mens-shirts/checkered~pattern/pr?sid=clo%2Cash%2Caxc%2Cmmk"
+    },
+    {
+      "sourceId": "DU-050",
+      "productName": "Men's Jeans",
+      "pack": "1 piece",
+      "price": 599,
+      "basis": "₹457-779 for budget brands",
+      "source": "https://www.flipkart.com/mens-jeans/slim~fit/pr?sid=clo%2Cvua%2Ck58%2Ci51"
+    },
+    {
+      "sourceId": "DU-051",
+      "productName": "Men's Trousers",
+      "pack": "1 piece",
+      "price": 499,
+      "basis": "₹250-900; Pesado ₹510",
+      "source": "https://www.flipkart.com/mens-trousers/regular-fit~fit/pr?sid=clo%2Cvua%2Cmle%2Clhk"
+    },
+    {
+      "sourceId": "DU-052",
+      "productName": "Women's Kurti",
+      "pack": "1 piece",
+      "price": 349,
+      "basis": "Cotton kurtis ₹200-600",
+      "source": "https://www.flipkart.com/womens-kurtas-kurtis/pure-cotton~fabric/pr?sid=clo%2Ccfv%2Ccib%2Crkt"
+    },
+    {
+      "sourceId": "DU-053",
+      "productName": "Saree",
+      "pack": "1 piece",
+      "price": 499,
+      "basis": "Daily-wear sarees ₹250-700",
+      "source": "https://www.flipkart.com/sarees/daily-wear~type/pr?sid=2oq%2Cc1r%2C3pj%2C7od"
+    },
+    {
+      "sourceId": "DU-054",
+      "productName": "Leggings",
+      "pack": "1 piece",
+      "price": 276,
+      "basis": "₹200-400; LoveiT ₹276",
+      "source": "https://www.flipkart.com/womens-leggings-and-churidars/pr?sid=clo%2Ccfv%2Cht7%2Ccjo"
+    },
+    {
+      "sourceId": "DU-055",
+      "productName": "Women's Top",
+      "pack": "1 piece",
+      "price": 279,
+      "basis": "₹150-450; Mantrastor ₹278",
+      "source": "https://www.flipkart.com/womens-tops/pr?sid=clo%2Cash%2Cohw%2C36j"
+    },
+    {
+      "sourceId": "DU-056",
+      "productName": "Innerwear",
+      "pack": "1 piece",
+      "price": 75,
+      "basis": "Men's brief: 4-pack ₹294 (₹73.50 each)",
+      "source": "https://www.flipkart.com/mens-briefs-and-trunks/pr?sid=clo%2Cqfl%2Cszr%2C3xl"
+    },
+    {
+      "sourceId": "DU-057",
+      "productName": "Socks",
+      "pack": "1 pair",
+      "price": 58,
+      "basis": "3 pairs ₹174 (₹58 each)",
+      "source": "https://www.flipkart.com/toe-trends-casual-office-cotton-short-socks-men-solid-ankle-length/p/itmd092786897b69"
+    },
+    {
+      "sourceId": "DU-058",
+      "productName": "Kids' Clothing",
+      "pack": "1 set",
+      "price": 349,
+      "basis": "T-shirt and shorts set ₹195-534",
+      "source": "https://www.flipkart.com/clothing-and-accessories/kids-combos-and-costumes/kids-apparel-combos/pr?sid=clo%2Ceof%2C1bp"
+    },
+    {
+      "sourceId": "DU-059",
+      "productName": "Nightwear",
+      "pack": "1 set",
+      "price": 399,
+      "basis": "₹300-550; CABT ₹385",
+      "source": "https://www.flipkart.com/clothing-and-accessories/sleepwear/night-suits/pr?sid=clo%2C1hc%2C5d2&page=2"
+    },
+    {
+      "sourceId": "DU-060",
+      "productName": "Mobile Cover",
+      "pack": "1 piece",
+      "price": 169,
+      "basis": "Silicone covers ₹100-300; ₹165-169",
+      "source": "https://www.flipkart.com/mobile-accessories/cases-and-covers/back-cover~type/pr?sid=tyy%2C4mr%2Cq2u"
+    },
+    {
+      "sourceId": "DU-061",
+      "productName": "Tempered Glass",
+      "pack": "1 piece",
+      "price": 172,
+      "basis": "₹130-250; SmartBuy ₹172",
+      "source": "https://www.flipkart.com/flipkart-smartbuy-tempered-glass-guard-red-13c/p/itm56a78a8f5f653"
+    },
+    {
+      "sourceId": "DU-062",
+      "productName": "Charging Cable",
+      "pack": "1 piece (1 m USB-C cable)",
+      "price": 128,
+      "basis": "Portronics 1 m USB-C ₹128",
+      "source": "https://www.reliancedigital.in/collection/sfs-adapters-powerbanks-cables-251204"
+    },
+    {
+      "sourceId": "DU-063",
+      "productName": "Fast Charger",
+      "pack": "1 piece (20 W)",
+      "price": 329,
+      "basis": "Reconnect 20 W ₹329",
+      "source": "https://www.reliancedigital.in/collection/mobile-accessories-80-off"
+    },
+    {
+      "sourceId": "DU-064",
+      "productName": "Earphones",
+      "pack": "1 piece",
+      "price": 295,
+      "basis": "Wired earphones ₹285-295",
+      "source": "https://www.flipkart.com/audio-video/headset/earphones/wired-earphones/pr?sid=0pm%2Cfcn%2C821%2Cfof"
+    },
+    {
+      "sourceId": "DU-065",
+      "productName": "Bluetooth Earbuds",
+      "pack": "1 piece",
+      "price": 999,
+      "basis": "₹250-1,600; boAt Airdopes ₹999",
+      "source": "https://www.flipkart.com/q/true-wireless-earphones"
+    },
+    {
+      "sourceId": "DU-066",
+      "productName": "Power Bank",
+      "pack": "1 piece (10,000 mAh)",
+      "price": 1399,
+      "basis": "URBN 10,000 mAh ₹1,399",
+      "source": "https://www.flipkart.com/urbn-10000-mah-20-w-wired-wireless-magsafe-nano-pocket-size-power-bank/p/itm0e4906a71a3f5"
+    },
+    {
+      "sourceId": "DU-067",
+      "productName": "Bluetooth Speaker",
+      "pack": "1 piece (5 W)",
+      "price": 749,
+      "basis": "5 W speakers ₹299-1,699; SmartBuy ₹749",
+      "source": "https://www.flipkart.com/flipkart-smartbuy-ns-l68-5-w-portable-bluetooth-speaker/p/itmfdvafuvemrhtn"
+    },
+    {
+      "sourceId": "DU-068",
+      "productName": "Smartwatch",
+      "pack": "1 piece",
+      "price": 1299,
+      "basis": "₹1,299-1,499; boAt / Fastrack ₹1,299",
+      "source": "https://www.flipkart.com/wearable-smart-devices/smart-watches/pr?sid=ajy%2Cbuh"
+    },
+    {
+      "sourceId": "DU-069",
+      "productName": "USB Drive",
+      "pack": "1 piece (32 GB)",
+      "price": 300,
+      "basis": "32 GB, HP ₹300",
+      "source": "https://www.flipkart.com/pen-drives/32-gb~capacity/pr?sid=6bo"
+    },
+    {
+      "sourceId": "DU-070",
+      "productName": "Laptop Accessories",
+      "pack": "1 piece",
+      "price": 199,
+      "basis": "Mouse, Zebronics ₹199 (older listing)",
+      "source": "https://www.reliancedigital.in/collection/gifting-under-rs1000-pendrives-and-peripherals"
+    },
+    {
+      "sourceId": "DU-071",
+      "productName": "Mobile Stand",
+      "pack": "1 piece",
+      "price": 180,
+      "basis": "₹139-220; Frackson ₹180",
+      "source": "https://www.flipkart.com/frackson-phone-table-stand-adjustable-cell-holder-desk-compatible-oneplus-redmi-samsung-mi-oppo-vivo-iphone-12-mini-11-pro-xs-xr-x-8-7-plus-all-smartphones-multicolor-mobile/p/itmfe22ec7eff428"
+    },
+    {
+      "sourceId": "DU-072",
+      "productName": "Water Bottle",
+      "pack": "1 piece (750 ml)",
+      "price": 249,
+      "basis": "750 ml steel ₹99-359; Lifelong ₹249",
+      "source": "https://www.bigbasket.com/pd/40367842/lifelong-stainless-steel-water-bottle-750ml-durable-leak-proof-easy-grip-rust-free-easy-to-clean-odour-free-bottle-with-secure-cap-for-school-travel-gym-work-llbt02-silver-750-ml/"
+    },
+    {
+      "sourceId": "DU-073",
+      "productName": "Lunch Box",
+      "pack": "1 piece (3 containers)",
+      "price": 349,
+      "basis": "bb home, 3 containers ₹349",
+      "source": "https://www.bigbasket.com/pd/40183437/bb-home-steel-lunchtiffin-box-with-3-containers-7x3-1-pc/"
+    },
+    {
+      "sourceId": "DU-074",
+      "productName": "Storage Container",
+      "pack": "1 set (4 pieces)",
+      "price": 199,
+      "basis": "All Time, 4 pieces ₹199",
+      "source": "https://www.bigbasket.com/pd/40342389/all-time-plastic-bestow-storage-container-set-mint-colour-4-pcs/"
+    },
+    {
+      "sourceId": "DU-075",
+      "productName": "Kitchen Organizer",
+      "pack": "1 piece (3 tier)",
+      "price": 585,
+      "basis": "SmartBuy 3-step rack ₹585",
+      "source": "https://www.flipkart.com/flipkart-smartbuy-utensil-kitchen-rack-steel-3-step-countertop-spice-container-holder-organizer-black/p/itm94b0ea39e3f62"
+    },
+    {
+      "sourceId": "DU-076",
+      "productName": "Pressure Cooker",
+      "pack": "1 piece (3 L)",
+      "price": 989,
+      "basis": "3 L, Premier ₹989",
+      "source": "https://www.bigbasket.com/pd/40068344/premier-pressure-cooker-netraa-aluminium-3-l/"
+    },
+    {
+      "sourceId": "DU-077",
+      "productName": "Non-Stick Pan",
+      "pack": "1 piece (24 cm)",
+      "price": 1290,
+      "basis": "24 cm, Butterfly ₹1,290",
+      "source": "https://www.bigbasket.com/pb/butterfly/cookware-non-stick/"
+    },
+    {
+      "sourceId": "DU-078",
+      "productName": "Frying Pan",
+      "pack": "1 piece (24 cm)",
+      "price": 1093,
+      "basis": "Nirlon 24 + 22 cm pair ₹2,185 (about ₹1,093 each)",
+      "source": "https://www.bigbasket.com/pd/40244416/nirlon-non-stick-aluminium-cookware-set-fry-pan-kadhai-lightweight-red-24-22-cm-2-pcs/"
+    },
+    {
+      "sourceId": "DU-079",
+      "productName": "Knife Set",
+      "pack": "1 set (5 pieces)",
+      "price": 479,
+      "basis": "5 pieces, Godrej Cartini ₹479-505",
+      "source": "https://www.flipkart.com/godrej-cartini-set-5-kitchen-knives-paring-knife-vegetable-slicing-tomato-fine-dicing-knife-stainless-steel-knife/p/itmdd09838efa64e"
+    },
+    {
+      "sourceId": "DU-080",
+      "productName": "Chopping Board",
+      "pack": "1 piece",
+      "price": 249,
+      "basis": "₹119-379; Anjali ₹249",
+      "source": "https://www.bigbasket.com/pd/40192943/anjali-premium-choppingcutting-board-versa-green-9-x-13-inch-1-pc/"
+    },
+    {
+      "sourceId": "DU-081",
+      "productName": "Vegetable Peeler",
+      "pack": "1 piece",
+      "price": 45,
+      "basis": "₹38-168; Ritu ₹45",
+      "source": "https://www.bigbasket.com/pd/40196798/ritu-vegetable-fruit-peeler-assorted-colour-1-pc/"
+    },
+    {
+      "sourceId": "DU-082",
+      "productName": "Dinner Set",
+      "pack": "1 set (18 pieces)",
+      "price": 1273,
+      "basis": "18-piece melamine, Perfectdine ₹1,273",
+      "source": "https://www.flipkart.com/perfectdine-pack-18-melamin-dinner-set/p/itme7a4a83438ff5"
+    },
+    {
+      "sourceId": "DU-083",
+      "productName": "Bedsheet",
+      "pack": "1 set (Double bed, with pillow covers)",
+      "price": 491,
+      "basis": "Double bedding set, Kalradecor ₹491",
+      "source": "https://www.flipkart.com/home-furnishing/bed-linen-blankets/bedding-sets/pure-cotton~fabric/pr?sid=jra%2Cknw%2C13s&page=11"
+    },
+    {
+      "sourceId": "DU-084",
+      "productName": "Pillow",
+      "pack": "1 piece",
+      "price": 178,
+      "basis": "Single pillow, Wellgiver ₹178",
+      "source": "https://www.flipkart.com/home-furnishing/cushions-pillows/pillows/pr?sid=jra%2Ckzv%2C3bw"
+    },
+    {
+      "sourceId": "DU-085",
+      "productName": "Door Mat",
+      "pack": "1 piece (60 x 40 cm)",
+      "price": 259,
+      "basis": "60 x 40 cm, JBG ₹259",
+      "source": "https://www.bigbasket.com/pd/40237935/jbg-home-store-door-mat-red-abstract-for-home-entrance-kitchen-living-kids-room-24-x-16-inches-1-pc/"
+    },
+    {
+      "sourceId": "DU-086",
+      "productName": "Storage Basket",
+      "pack": "1 piece",
+      "price": 219,
+      "basis": "Plastic baskets ₹79-384; Polyset 13 L ₹219",
+      "source": "https://www.bigbasket.com/pd/40181823/polyset-marvel-50-multi-storage-plastic-basket-without-lid-matt-brown-13-l/"
+    },
+    {
+      "sourceId": "DU-087",
+      "productName": "Yoga Mat",
+      "pack": "1 piece (6 mm)",
+      "price": 529,
+      "basis": "6 mm ₹598-599; Boldfit ₹529",
+      "source": "https://www.bigbasket.com/pb/boldfit/exercise-fitness/"
+    },
+    {
+      "sourceId": "DU-088",
+      "productName": "Resistance Bands",
+      "pack": "1 set (11 pieces)",
+      "price": 344,
+      "basis": "11-in-1 set, alyv ₹344",
+      "source": "https://www.flipkart.com/exercise-fitness/fitness-accessories/pr?sid=qoc%2Cacb"
+    },
+    {
+      "sourceId": "DU-089",
+      "productName": "Dumbbells",
+      "pack": "1 pair (5 kg PVC set)",
+      "price": 499,
+      "basis": "Slovic PVC 5 kg pack of 2 ₹499",
+      "source": "https://www.flipkart.com/exercise-fitness/pr?sid=qoc&marketplace=FLIPKART&page=1"
+    },
+    {
+      "sourceId": "DU-090",
+      "productName": "Skipping Rope",
+      "pack": "1 piece",
+      "price": 120,
+      "basis": "₹89-248; Pascal ₹120",
+      "source": "https://www.flipkart.com/exercise-fitness/fitness-accessories/pr?sid=qoc%2Cacb"
+    },
+    {
+      "sourceId": "DU-091",
+      "productName": "Gym Gloves",
+      "pack": "1 pair",
+      "price": 199,
+      "basis": "Lifelong ₹199",
+      "source": "https://www.bigbasket.com/pc/cleaning-household/sports-fitness/exercise-fitness/"
+    },
+    {
+      "sourceId": "DU-092",
+      "productName": "Shaker Bottle",
+      "pack": "1 piece (700 ml)",
+      "price": 149,
+      "basis": "700 ml, Lifelong ₹149",
+      "source": "https://www.bigbasket.com/pc/cleaning-household/sports-fitness/exercise-fitness/"
+    },
+    {
+      "sourceId": "DU-093",
+      "productName": "Hot Water Bag",
+      "pack": "1 piece (2 L)",
+      "price": 200,
+      "basis": "2 L ₹128-336; WarmNest ₹200",
+      "source": "https://www.flipkart.com/warmnest-rubber-hot-water-bag-warm-bag-non-electric-heating-bg-non-electric-2-l/p/itme8c8c50891843"
+    },
+    {
+      "sourceId": "DU-094",
+      "productName": "Digital Thermometer",
+      "pack": "1 piece",
+      "price": 202,
+      "basis": "₹149-255; MCP ₹202",
+      "source": "https://www.1mg.com/otc/mcp-healthcare-digital-thermometer-otc537842"
+    },
+    {
+      "sourceId": "DU-095",
+      "productName": "First-Aid Kit",
+      "pack": "1 piece (19 items)",
+      "price": 916,
+      "basis": "19-item kit, Carent ₹916",
+      "source": "https://www.1mg.com/otc/carent-travel-use-first-aid-kit-otc893001"
+    },
+    {
+      "sourceId": "DU-096",
+      "productName": "Fitness Accessories",
+      "pack": "1 piece (4 kg kettlebell)",
+      "price": 782,
+      "basis": "4 kg kettlebell, Gym Kart ₹782",
+      "source": "https://www.flipkart.com/gym-kart-4kg-quality-kettle-bell-home-fitness-workout-black-kettlebell/p/itmc2e4724263867"
+    },
+    {
+      "sourceId": "DU-097",
+      "productName": "Baby Diapers",
+      "pack": "12 pack (Medium)",
+      "price": 199,
+      "basis": "12 medium pants, Pampers ₹199",
+      "source": "https://www.bigbasket.com/pb/pampers/diapers-wipes/"
+    },
+    {
+      "sourceId": "DU-098",
+      "productName": "Baby Wipes",
+      "pack": "72 pack",
+      "price": 148,
+      "basis": "72 wipes, Pampers ₹148",
+      "source": "https://www.bigbasket.com/pb/pampers/diapers-wipes/"
+    },
+    {
+      "sourceId": "DU-099",
+      "productName": "Baby Lotion",
+      "pack": "200 ml",
+      "price": 140,
+      "basis": "200 ml, Softsens ₹140",
+      "source": "https://www.1mg.com/categories/-24"
+    },
+    {
+      "sourceId": "DU-100",
+      "productName": "Baby Shampoo",
+      "pack": "200 ml",
+      "price": 165,
+      "basis": "200 ml, Johnson's ₹165.26",
+      "source": "https://www.bigbasket.com/pd/261017/johnsons-baby-no-more-tears-baby-shampoo-200-ml/"
+    },
+    {
+      "sourceId": "DU-101",
+      "productName": "Feeding Bottle",
+      "pack": "1 piece (250 ml)",
+      "price": 173,
+      "basis": "250 ml, Tender Flo ₹173.44",
+      "source": "https://www.1mg.com/categories/baby-care/nursing-feeding-177"
+    },
+    {
+      "sourceId": "DU-102",
+      "productName": "Baby Clothes",
+      "pack": "1 piece",
+      "price": 299,
+      "basis": "Babyhug onesie ₹299",
+      "source": "https://www.firstcry.com/onesies-and-rompers/rompers?cid=6&scid=164"
+    },
+    {
+      "sourceId": "DU-103",
+      "productName": "School Bag",
+      "pack": "1 piece (30 L)",
+      "price": 531,
+      "basis": "30 L, Flycraft ₹531",
+      "source": "https://www.flipkart.com/kids-accessories/school-supplies/pr?sid=d69%2Cthr&otracker=categorytree"
+    },
+    {
+      "sourceId": "DU-104",
+      "productName": "Kids' Water Bottle",
+      "pack": "1 piece (600 ml)",
+      "price": 374,
+      "basis": "600 ml, Cello ₹374",
+      "source": "https://www.flipkart.com/kids-accessories/school-supplies/pr?sid=d69%2Cthr&otracker=categorytree"
+    },
+    {
+      "sourceId": "DU-105",
+      "productName": "Kids' Lunch Box",
+      "pack": "1 piece",
+      "price": 141,
+      "basis": "Lunch box sets from ₹141",
+      "source": "https://www.firstcry.com/lunch-box/lunch-box-set?cid=10&scid=120&type=t1-351"
+    },
+    {
+      "sourceId": "DU-106",
+      "productName": "Educational Toys",
+      "pack": "1 set (51 wooden blocks)",
+      "price": 268,
+      "basis": "51 blocks, BabyBaba ₹268",
+      "source": "https://www.flipkart.com/babybaba-wooden-building-blocks-51-pcs/p/itm988e706f794c1"
+    },
+    {
+      "sourceId": "DU-107",
+      "productName": "Men's Sandals",
+      "pack": "1 pair",
+      "price": 499,
+      "basis": "Budget and mid-range ₹263-650",
+      "source": "https://www.flipkart.com/mens-footwear/sandals-floaters/pr?sid=osp%2Ccil%2Ce83&page=2"
+    },
+    {
+      "sourceId": "DU-108",
+      "productName": "Men's Casual Shoes",
+      "pack": "1 pair",
+      "price": 499,
+      "basis": "Unbranded ₹360-500; brands from ₹989",
+      "source": "https://www.flipkart.com/mens-footwear/casual-shoes/pr?sid=osp%2Ccil%2Ce1f"
+    },
+    {
+      "sourceId": "DU-109",
+      "productName": "Women's Sandals",
+      "pack": "1 pair",
+      "price": 349,
+      "basis": "Budget ₹200-500",
+      "source": "https://www.flipkart.com/womens-footwear/womens-flats/pr?sid=osp%2Ciko%2C9d5"
+    },
+    {
+      "sourceId": "DU-110",
+      "productName": "Women's Slippers",
+      "pack": "1 pair",
+      "price": 255,
+      "basis": "Flite ₹225-449",
+      "source": "https://www.flipkart.com/womens-footwear/womens-slippers-flip-flops/flite~brand/pr?sid=osp%2Ciko%2Ciz7"
+    },
+    {
+      "sourceId": "DU-111",
+      "productName": "Sports Shoes",
+      "pack": "1 pair",
+      "price": 599,
+      "basis": "Unbranded ₹178-303; brands from ₹1,999. Estimate between the two",
+      "source": "https://www.flipkart.com/mens-footwear/pr?sid=osp%2Ccil%2C1cu"
+    },
+    {
+      "sourceId": "DU-112",
+      "productName": "Belt",
+      "pack": "1 piece",
+      "price": 292,
+      "basis": "₹162-499; Killer ₹292",
+      "source": "https://www.flipkart.com/bags-wallets-belts/belts/men~ideal-for/pr?sid=reh%2Cro3"
+    },
+    {
+      "sourceId": "DU-113",
+      "productName": "Wallet",
+      "pack": "1 piece",
+      "price": 299,
+      "basis": "₹106-498",
+      "source": "https://www.flipkart.com/bags-wallets-belts/wallets-clutches/wallets/men~ideal-for/pr?sid=reh%2Ccca%2Ch76"
+    },
+    {
+      "sourceId": "DU-114",
+      "productName": "Handbag",
+      "pack": "1 piece",
+      "price": 476,
+      "basis": "₹154-819; tote ₹476",
+      "source": "https://www.flipkart.com/q/women-bags"
+    },
+    {
+      "sourceId": "DU-115",
+      "productName": "Sunglasses",
+      "pack": "1 piece",
+      "price": 228,
+      "basis": "Pocket folding ₹228",
+      "source": "https://www.flipkart.com/pocket-folding-wayfarer-sunglasses/p/itmf3ykdhgjq2nwe"
+    },
+    {
+      "sourceId": "DU-116",
+      "productName": "Watch",
+      "pack": "1 piece",
+      "price": 430,
+      "basis": "Budget ₹170-500; Wristy ₹430",
+      "source": "https://www.flipkart.com/watches/wrist-watches/men~ideal-for/pr?sid=r18%2Cf13"
+    },
+    {
+      "sourceId": "DU-117",
+      "productName": "Ghee",
+      "pack": "500 ml",
+      "price": 325,
+      "basis": "Amul 500 ml",
+      "source": "https://www.bigbasket.com/pd/40046231/amul-amul-ghee-500-ml-500-ml/"
+    },
+    {
+      "sourceId": "DU-118",
+      "productName": "Besan (Gram Flour)",
+      "pack": "500 g",
+      "price": 65,
+      "basis": "bb Popular 500 g",
+      "source": "https://www.bigbasket.com/pd/40069162/bb-popular-besan-flour-500-g-0/"
+    },
+    {
+      "sourceId": "DU-119",
+      "productName": "Poha",
+      "pack": "500 g",
+      "price": 44,
+      "basis": "bb Royal 500 g",
+      "source": "https://www.bigbasket.com/pd/40072521/bb-royal-organic-poha-medium-500-g/"
+    },
+    {
+      "sourceId": "DU-120",
+      "productName": "Sooji (Rava)",
+      "pack": "500 g",
+      "price": 35,
+      "basis": "bb Royal 500 g",
+      "source": "https://www.bigbasket.com/pd/40018193/bb-royal-roasted-soojirava-500-g-pouch/"
+    },
+    {
+      "sourceId": "DU-121",
+      "productName": "Maida",
+      "pack": "500 g",
+      "price": 39,
+      "basis": "Fortune 500 g, before discount (29 after)",
+      "source": "https://www.bigbasket.com/pc/foodgrains-oil-masala/atta-flours-sooji/sooji-maida-besan/"
+    },
+    {
+      "sourceId": "DU-122",
+      "productName": "Jaggery",
+      "pack": "500 g",
+      "price": 50,
+      "basis": "bb Royal 500 g",
+      "source": "https://www.bigbasket.com/pd/10000488/bb-royal-jaggery-round-500-g/"
+    },
+    {
+      "sourceId": "DU-123",
+      "productName": "Honey",
+      "pack": "250 g",
+      "price": 97,
+      "basis": "Patanjali 250 g",
+      "source": "https://www.bigbasket.com/pd/40009524/patanjali-honey-250-g-bottle/"
+    },
+    {
+      "sourceId": "DU-124",
+      "productName": "Peanut Butter",
+      "pack": "350 g",
+      "price": 138,
+      "basis": "Pintola 350 g",
+      "source": "https://www.bigbasket.com/pd/40066433/pintola-classic-peanut-butter-creamy-350-g/"
+    },
+    {
+      "sourceId": "DU-125",
+      "productName": "Fruit Jam",
+      "pack": "500 g",
+      "price": 116,
+      "basis": "Sera 500 g",
+      "source": "https://www.bigbasket.com/pd/40229240/sera-mixed-fruit-jam-500-g-glass-bottle/"
+    },
+    {
+      "sourceId": "DU-126",
+      "productName": "Papad",
+      "pack": "200 g",
+      "price": 75,
+      "basis": "Royal sabudana papad 200 g; the only 200 g listing found",
+      "source": "https://www.bigbasket.com/pd/40212738/royal-sabudana-papad-red-chilli-special-200-g-pouch/"
+    },
+    {
+      "sourceId": "DU-127",
+      "productName": "Turmeric Powder",
+      "pack": "200 g",
+      "price": 86,
+      "basis": "MDH 200 g",
+      "source": "https://www.bigbasket.com/pd/40117519/mdh-turmerichaldi-powder-200-g-pouch/"
+    },
+    {
+      "sourceId": "DU-128",
+      "productName": "Red Chilli Powder",
+      "pack": "200 g",
+      "price": 75,
+      "basis": "Nandi 200 g",
+      "source": "https://www.bigbasket.com/pd/40315854/nandi-red-chilli-powder-200-g/"
+    },
+    {
+      "sourceId": "DU-129",
+      "productName": "Cumin Seeds",
+      "pack": "100 g",
+      "price": 36,
+      "basis": "bb Royal 100 g",
+      "source": "https://www.bigbasket.com/pd/10000479/bb-royal-cuminjeera-whole-100-g-pouch/"
+    },
+    {
+      "sourceId": "DU-130",
+      "productName": "Mustard Oil",
+      "pack": "1 liter",
+      "price": 157,
+      "basis": "P Mark 1 L",
+      "source": "https://www.bigbasket.com/pd/40054350/p-mark-kacchi-ghani-mustard-oil-1-l/"
+    },
+    {
+      "sourceId": "DU-131",
+      "productName": "Rajma",
+      "pack": "500 g",
+      "price": 110,
+      "basis": "Estimate. Organic 500 g packs at 107-117",
+      "source": "https://www.bigbasket.com/pb/true-story/organic-dals-pulses/"
+    },
+    {
+      "sourceId": "DU-132",
+      "productName": "Kabuli Chana",
+      "pack": "500 g",
+      "price": 78,
+      "basis": "Rajdhani 500 g",
+      "source": "https://www.bigbasket.com/pd/70000277/rajdhani-chana-kabuli-500-g/"
+    },
+    {
+      "sourceId": "DU-133",
+      "productName": "Peanuts",
+      "pack": "500 g",
+      "price": 119,
+      "basis": "24 Mantra organic 500 g",
+      "source": "https://www.bigbasket.com/pd/279812/24-mantra-organic-raw-peanut-500-g-pouch/"
+    },
+    {
+      "sourceId": "DU-134",
+      "productName": "Oats",
+      "pack": "400 g",
+      "price": 81,
+      "basis": "Saffola 400 g",
+      "source": "https://www.bigbasket.com/pd/268690/saffola-rolled-oats-100-natural-500-g-pouch/"
+    },
+    {
+      "sourceId": "DU-135",
+      "productName": "Pasta",
+      "pack": "400 g",
+      "price": 59,
+      "basis": "Food Craft penne 400 g",
+      "source": "https://www.bigbasket.com/pd/40118005/food-craft-pasta-penne-500-g/"
+    },
+    {
+      "sourceId": "DU-136",
+      "productName": "Soya Chunks",
+      "pack": "200 g",
+      "price": 42,
+      "basis": "Elite 200 g",
+      "source": "https://www.bigbasket.com/ss/soya/"
+    },
+    {
+      "sourceId": "DU-137",
+      "productName": "Lip Balm",
+      "pack": "1 piece",
+      "price": 70,
+      "basis": "Vaseline 10 g",
+      "source": "https://www.bigbasket.com/ss/lip-balm/"
+    },
+    {
+      "sourceId": "DU-138",
+      "productName": "Talcum Powder",
+      "pack": "100 g",
+      "price": 60,
+      "basis": "Meghdoot 100 g",
+      "source": "https://www.bigbasket.com/pd/40209147/meghdoot-rose-sandal-talcum-powder-100-g/"
+    },
+    {
+      "sourceId": "DU-139",
+      "productName": "Hair Comb",
+      "pack": "1 piece",
+      "price": 35,
+      "basis": "CS comb",
+      "source": "https://www.bigbasket.com/pd/40249136/cs-assorted-hair-comb-round-handle-1-pc/"
+    },
+    {
+      "sourceId": "DU-140",
+      "productName": "Mouthwash",
+      "pack": "250 ml",
+      "price": 125,
+      "basis": "Closeup 250 ml",
+      "source": "https://www.bigbasket.com/pc/beauty-hygiene/oral-care/mouthwash/"
+    },
+    {
+      "sourceId": "DU-141",
+      "productName": "Dental Floss",
+      "pack": "50 m",
+      "price": 131,
+      "basis": "Gubb 50 m",
+      "source": "https://www.bigbasket.com/pd/40362540/gubb-mint-waxed-dental-floss-50-m-1-pc/"
+    },
+    {
+      "sourceId": "DU-142",
+      "productName": "Tongue Cleaner",
+      "pack": "1 piece",
+      "price": 74,
+      "basis": "Lotus",
+      "source": "https://www.bigbasket.com/pc/beauty-hygiene/oral-care/?page=4"
+    },
+    {
+      "sourceId": "DU-143",
+      "productName": "Sanitary Pads",
+      "pack": "7 pack",
+      "price": 65,
+      "basis": "Whisper 7 pads",
+      "source": "https://www.bigbasket.com/pd/40099610/whisper-ultra-soft-air-fresh-sanitary-pads-xl-7-pcs/"
+    },
+    {
+      "sourceId": "DU-144",
+      "productName": "Hair Colour",
+      "pack": "1 piece",
+      "price": 42,
+      "basis": "Garnier single-use pack",
+      "source": "https://www.bigbasket.com/pd/30003970/garnier-black-naturals-hair-colour-20-ml-20-g-1deep-black/"
+    },
+    {
+      "sourceId": "DU-145",
+      "productName": "Hair Gel",
+      "pack": "100 g",
+      "price": 73,
+      "basis": "Set Wet 100 ml",
+      "source": "https://www.bigbasket.com/pd/306241/set-wet-vertical-hold-styling-hair-gel-100-ml-tube/"
+    },
+    {
+      "sourceId": "DU-146",
+      "productName": "Face Scrub",
+      "pack": "100 g",
+      "price": 130,
+      "basis": "Patanjali 100 g",
+      "source": "https://www.bigbasket.com/pd/40344685/patanjali-saundarya-multani-mitti-face-scrub-100-g/"
+    },
+    {
+      "sourceId": "DU-147",
+      "productName": "Sheet Mask",
+      "pack": "1 piece",
+      "price": 75,
+      "basis": "Himalaya 1 mask",
+      "source": "https://www.bigbasket.com/pd/40313062/himalaya-pollution-detox-charcoal-face-sheet-mask-28-g/"
+    },
+    {
+      "sourceId": "DU-148",
+      "productName": "Aloe Vera Gel",
+      "pack": "100 g",
+      "price": 100,
+      "basis": "Banjara's 100 g",
+      "source": "https://www.bigbasket.com/pd/40002973/banjaras-aloevera-skin-moistrurizing-gel-100-g/"
+    },
+    {
+      "sourceId": "DU-149",
+      "productName": "Rose Water",
+      "pack": "120 ml",
+      "price": 49,
+      "basis": "Dabur Gulabari 120 ml",
+      "source": "https://www.bigbasket.com/pd/260654/dabur-gulabari-premium-rose-water-paraben-free-skin-toner-120-ml/"
+    },
+    {
+      "sourceId": "DU-150",
+      "productName": "Razor",
+      "pack": "1 piece",
+      "price": 160,
+      "basis": "Bombay Shaving Company",
+      "source": "https://www.bigbasket.com/pd/40321740/bombay-shaving-company-sensi-flo-6-razor-for-men-1-pc/"
+    },
+    {
+      "sourceId": "DU-151",
+      "productName": "After Shave Lotion",
+      "pack": "50 ml",
+      "price": 120,
+      "basis": "VI-JOHN 50 ml",
+      "source": "https://www.bigbasket.com/pd/40270305/vi-john-after-shave-lotion-cobra-50-ml/"
+    },
+    {
+      "sourceId": "DU-152",
+      "productName": "Hand Sanitizer",
+      "pack": "50 ml",
+      "price": 25,
+      "basis": "Dettol 50 ml",
+      "source": "https://www.bigbasket.com/pd/270177/dettol-sanitizer-original-germ-protection-50-ml/"
+    },
+    {
+      "sourceId": "DU-153",
+      "productName": "Nail Cutter",
+      "pack": "1 piece",
+      "price": 99,
+      "basis": "CS nail cutter",
+      "source": "https://www.bigbasket.com/pd/40249139/cs-nail-cutter-1-pc/"
+    },
+    {
+      "sourceId": "DU-154",
+      "productName": "Loofah",
+      "pack": "1 piece",
+      "price": 70,
+      "basis": "Big Blue",
+      "source": "https://www.bigbasket.com/pd/40060003/big-blue-loofah-deluxe-1-pc/"
+    },
+    {
+      "sourceId": "DU-155",
+      "productName": "Cotton Buds",
+      "pack": "100 pack",
+      "price": 39,
+      "basis": "bigbasket 100 pcs",
+      "source": "https://www.bigbasket.com/pd/40365457/bigbasket-pure-cotton-buds-with-paper-stick-100-pcs/"
+    },
+    {
+      "sourceId": "DU-156",
+      "productName": "Kajal",
+      "pack": "1 piece",
+      "price": 94,
+      "basis": "Elle 18",
+      "source": "https://www.bigbasket.com/pd/40143115/elle-18-eye-drama-kajal-super-black-035-g/"
+    },
+    {
+      "sourceId": "DU-157",
+      "productName": "Broom",
+      "pack": "1 piece",
+      "price": 89,
+      "basis": "Gebi broom",
+      "source": "https://www.bigbasket.com/pc/cleaning-household/mops-brushes-scrubs/"
+    },
+    {
+      "sourceId": "DU-158",
+      "productName": "Mop",
+      "pack": "1 piece",
+      "price": 239,
+      "basis": "Gala mop",
+      "source": "https://www.bigbasket.com/pc/cleaning-household/mops-brushes-scrubs/"
+    },
+    {
+      "sourceId": "DU-159",
+      "productName": "Bucket",
+      "pack": "5 L",
+      "price": 120,
+      "basis": "Princeware 5 L",
+      "source": "https://www.bigbasket.com/pd/40135050/princeware-plastic-bucket-for-bathingcleaning-with-handle-frosty-blue-5-l/"
+    },
+    {
+      "sourceId": "DU-160",
+      "productName": "Dustpan",
+      "pack": "1 piece",
+      "price": 90,
+      "basis": "Gala dustpan",
+      "source": "https://www.bigbasket.com/pc/cleaning-household/mops-brushes-scrubs/"
+    },
+    {
+      "sourceId": "DU-161",
+      "productName": "Toilet Brush",
+      "pack": "1 piece",
+      "price": 229,
+      "basis": "Liao",
+      "source": "https://www.bigbasket.com/pb/liao/mops-brushes-scrubs/"
+    },
+    {
+      "sourceId": "DU-162",
+      "productName": "Dustbin",
+      "pack": "7 L",
+      "price": 157,
+      "basis": "Princeware 7 L",
+      "source": "https://www.bigbasket.com/pd/40271696/princeware-wastedustbinbucket-deluxe-100-virgin-plastic-strong-durable-small-brown-7-l/"
+    },
+    {
+      "sourceId": "DU-163",
+      "productName": "Fabric Conditioner",
+      "pack": "860 ml",
+      "price": 205,
+      "basis": "Comfort 860 ml",
+      "source": "https://www.bigbasket.com/pd/269397/comfort-after-wash-lily-fresh-fabric-conditioner-860-ml/"
+    },
+    {
+      "sourceId": "DU-164",
+      "productName": "Phenyl",
+      "pack": "1 liter",
+      "price": 67,
+      "basis": "Gainda 1 L",
+      "source": "https://www.bigbasket.com/pd/40074798/gainda-floor-cleaner-white-disinfectant-1-l/"
+    },
+    {
+      "sourceId": "DU-165",
+      "productName": "Naphthalene Balls",
+      "pack": "100 g",
+      "price": 42,
+      "basis": "bb Home 100 g",
+      "source": "https://www.bigbasket.com/pd/40173106/bb-home-naphthalene-balls-100-g-pouch/"
+    },
+    {
+      "sourceId": "DU-166",
+      "productName": "Scrubbing Brush",
+      "pack": "1 piece",
+      "price": 99,
+      "basis": "Liao brush",
+      "source": "https://www.bigbasket.com/pb/liao/mops-brushes-scrubs/"
+    },
+    {
+      "sourceId": "DU-167",
+      "productName": "Rubber Gloves",
+      "pack": "1 pair",
+      "price": 129,
+      "basis": "Octus, one pair",
+      "source": "https://www.bigbasket.com/pd/40195385/octus-gloves-reusable-for-kitchen-cleaning-rubber-medium-yellow-11-x-6-x-2-cm/"
+    },
+    {
+      "sourceId": "DU-168",
+      "productName": "Steel Scrubber",
+      "pack": "1 piece",
+      "price": 20,
+      "basis": "Shinezap",
+      "source": "https://www.bigbasket.com/pd/40314741/shinezap-jumbo-stainless-steel-scrubber-1-pc/"
+    },
+    {
+      "sourceId": "DU-169",
+      "productName": "Mosquito Repellent",
+      "pack": "1 pack",
+      "price": 119,
+      "basis": "Tru Nature machine + refill",
+      "source": "https://www.bigbasket.com/pd/40313740/tru-nature-anti-mosquito-liquid-vaporiser-machine-refill-80-g/"
+    },
+    {
+      "sourceId": "DU-170",
+      "productName": "Drain Cleaner",
+      "pack": "50 g",
+      "price": 28,
+      "basis": "Kleenest 50 g",
+      "source": "https://www.bigbasket.com/pd/40367846/kleenest-klenzmo-drain-cleaner-powder-50-g/"
+    },
+    {
+      "sourceId": "DU-171",
+      "productName": "Laundry Basket",
+      "pack": "32 L",
+      "price": 455,
+      "basis": "Nakoda 32 L",
+      "source": "https://www.bigbasket.com/pd/40209512/nakoda-pebble-laundry-basket-assorted-colour-32-l/"
+    },
+    {
+      "sourceId": "DU-172",
+      "productName": "Clothes Pegs",
+      "pack": "12 pack",
+      "price": 79,
+      "basis": "Sidhi 12 pcs",
+      "source": "https://www.bigbasket.com/pd/40109729/sidhi-clothes-pegs-clip-12-pcs/"
+    },
+    {
+      "sourceId": "DU-173",
+      "productName": "Bath Mug",
+      "pack": "1 L",
+      "price": 35,
+      "basis": "bb Home 1 L, before discount (19 after)",
+      "source": "https://www.bigbasket.com/pd/40178472/bb-home-premium-plastic-bathing-mug-red-1-l/"
+    },
+    {
+      "sourceId": "DU-174",
+      "productName": "Floor Wiper",
+      "pack": "1 piece",
+      "price": 179,
+      "basis": "Gebi",
+      "source": "https://www.bigbasket.com/pd/40226223/gebi-wiper-with-handle-diana-1-pc/"
+    },
+    {
+      "sourceId": "DU-175",
+      "productName": "Stain Remover",
+      "pack": "400 g",
+      "price": 225,
+      "basis": "Vanish 400 g",
+      "source": "https://www.bigbasket.com/pd/40095684/vanish-all-in-one-colour-safe-detergent-booster-oxi-action-400-g/"
+    },
+    {
+      "sourceId": "DU-176",
+      "productName": "Feather Duster",
+      "pack": "1 piece",
+      "price": 99,
+      "basis": "Gebi",
+      "source": "https://www.bigbasket.com/pd/40355739/gebi-feather-duster-big-1-pc/"
+    },
+    {
+      "sourceId": "DU-177",
+      "productName": "Men's Polo T-Shirt",
+      "pack": "1 piece",
+      "price": 349,
+      "basis": "Estimate. Listings at 223-479",
+      "source": "https://www.flipkart.com/mens-tshirts/polo-neck~type/pr?sid=clo%2Cash%2Cank%2Cedy"
+    },
+    {
+      "sourceId": "DU-178",
+      "productName": "Men's Kurta",
+      "pack": "1 piece",
+      "price": 399,
+      "basis": "Estimate. Listings at 300-450",
+      "source": "https://www.flipkart.com/q/cotton-mens-kurta"
+    },
+    {
+      "sourceId": "DU-179",
+      "productName": "Men's Shorts",
+      "pack": "1 piece",
+      "price": 299,
+      "basis": "Estimate. Listings from 173, cargo styles 400-750",
+      "source": "https://www.flipkart.com/mens-clothing/cargos-shorts-34ths/shorts/pr?sid=2oq%2Cs9b%2Cvde%2C59q"
+    },
+    {
+      "sourceId": "DU-180",
+      "productName": "Men's Track Pants",
+      "pack": "1 piece",
+      "price": 349,
+      "basis": "Estimate. Listings at 150-500",
+      "source": "https://www.flipkart.com/mens-track-pants/pr?sid=clo%2Cvua%2Cjlk%2C6ql"
+    },
+    {
+      "sourceId": "DU-181",
+      "productName": "Men's Hoodie",
+      "pack": "1 piece",
+      "price": 498,
+      "basis": "HADAR",
+      "source": "https://www.flipkart.com/q/mens-hoodies"
+    },
+    {
+      "sourceId": "DU-182",
+      "productName": "Men's Jacket",
+      "pack": "1 piece",
+      "price": 549,
+      "basis": "Estimate. Listings at 498-598",
+      "source": "https://www.flipkart.com/q/hoodie-jacket"
+    },
+    {
+      "sourceId": "DU-183",
+      "productName": "Men's Vest",
+      "pack": "1 piece",
+      "price": 92,
+      "basis": "Estimate. Singles at 89-95",
+      "source": "https://www.flipkart.com/clothing-and-accessories/innerwear-and-swimwear/vests/mens-vests/pr?sid=clo%2Cqfl%2Cwp7%2Czpk"
+    },
+    {
+      "sourceId": "DU-184",
+      "productName": "Women's Palazzo",
+      "pack": "1 piece",
+      "price": 286,
+      "basis": "One listing; range 250-400",
+      "source": "https://www.flipkart.com/palazzos/pr?sid=clo%2Ccfv%2Cmn6"
+    },
+    {
+      "sourceId": "DU-185",
+      "productName": "Dupatta",
+      "pack": "1 piece",
+      "price": 199,
+      "basis": "Estimate. Listings at 130-300",
+      "source": "https://www.flipkart.com/clothing-and-accessories/clothing-accessories/dupattas/pr?sid=clo%2Cqd8%2Ct6b"
+    },
+    {
+      "sourceId": "DU-186",
+      "productName": "Salwar Suit Set",
+      "pack": "1 set",
+      "price": 692,
+      "basis": "One listing; range 400-1500",
+      "source": "https://www.flipkart.com/womens-ethnic-sets/libas~brand/pr?sid=clo%2Ccfv%2Citg%2Ctys"
+    },
+    {
+      "sourceId": "DU-187",
+      "productName": "Women's Jeans",
+      "pack": "1 piece",
+      "price": 499,
+      "basis": "Estimate. Listings at 480-570",
+      "source": "https://www.flipkart.com/womens-jeans/pr?sid=clo%2Cvua%2Ck58%2C4hp"
+    },
+    {
+      "sourceId": "DU-188",
+      "productName": "Women's Skirt",
+      "pack": "1 piece",
+      "price": 320,
+      "basis": "One listing; range 200-900",
+      "source": "https://www.flipkart.com/womens-skirts/mini-short~length/pr?sid=clo%2Cvua%2Ciku%2Cw5t"
+    },
+    {
+      "sourceId": "DU-189",
+      "productName": "Women's Dress",
+      "pack": "1 piece",
+      "price": 411,
+      "basis": "One listing; range 388-797",
+      "source": "https://www.flipkart.com/q/denim-dresses"
+    },
+    {
+      "sourceId": "DU-190",
+      "productName": "Women's Cardigan",
+      "pack": "1 piece",
+      "price": 349,
+      "basis": "Estimate. Listings at 344-362",
+      "source": "https://www.flipkart.com/q/cardigans-for-women"
+    },
+    {
+      "sourceId": "DU-191",
+      "productName": "Sweater",
+      "pack": "1 piece",
+      "price": 506,
+      "basis": "Roadster",
+      "source": "https://www.flipkart.com/clothing-and-accessories/winter-wear/pr?sid=clo%2Cqvw"
+    },
+    {
+      "sourceId": "DU-192",
+      "productName": "Cap",
+      "pack": "1 piece",
+      "price": 239,
+      "basis": "One listing; range 150-350",
+      "source": "https://www.flipkart.com/clothing-and-accessories/clothing-accessories/caps/mens-caps/pr?sid=clo%2Cqd8%2Cy9u%2Cgy0"
+    },
+    {
+      "sourceId": "DU-193",
+      "productName": "Scarf",
+      "pack": "1 piece",
+      "price": 199,
+      "basis": "Estimate. Listings at 130-400",
+      "source": "https://www.flipkart.com/clothing-and-accessories/clothing-accessories/stoles/womens-stoles/pr?sid=clo%2Cqd8%2C90q%2Cq07"
+    },
+    {
+      "sourceId": "DU-194",
+      "productName": "Handkerchief",
+      "pack": "6 pack",
+      "price": 199,
+      "basis": "JBG pack of 6",
+      "source": "https://www.flipkart.com/jbg-home-store-cotton-handkerchief-white-pack-6-white-handkerchief/p/itmffhrjrfkgyygw"
+    },
+    {
+      "sourceId": "DU-195",
+      "productName": "Raincoat",
+      "pack": "1 piece",
+      "price": 351,
+      "basis": "One listing",
+      "source": "https://www.flipkart.com/clothing-and-accessories/raincoats/pr?sid=clo%2Cmz5"
+    },
+    {
+      "sourceId": "DU-196",
+      "productName": "Girls' Frock",
+      "pack": "1 piece",
+      "price": 349,
+      "basis": "Estimate. Listings at 178-500",
+      "source": "https://www.flipkart.com/q/frocks"
+    },
+    {
+      "sourceId": "DU-197",
+      "productName": "OTG Adapter",
+      "pack": "USB-C",
+      "price": 150,
+      "basis": "Ultracone",
+      "source": "https://www.flipkart.com/ultracone-usb-type-c-otg-adapter/p/itm6f23b4bd7ddfb"
+    },
+    {
+      "sourceId": "DU-198",
+      "productName": "Memory Card",
+      "pack": "64 GB",
+      "price": 600,
+      "basis": "CP Plus 64 GB",
+      "source": "https://www.flipkart.com/cp-plus-micro-sdxc-card-64-gb-microsdxc-class-10-70-mb-s-memory/p/itmbcbb41b6b38c2"
+    },
+    {
+      "sourceId": "DU-199",
+      "productName": "Car Charger",
+      "pack": "1 piece",
+      "price": 315,
+      "basis": "Ridhi",
+      "source": "https://www.flipkart.com/ridhi-super-fast-mobile-charger-auto-rickshaw-car-truck-dc-12v-24v-3-4-bike/p/itm5f0a9dc037164"
+    },
+    {
+      "sourceId": "DU-200",
+      "productName": "Wireless Charger",
+      "pack": "15 W",
+      "price": 544,
+      "basis": "Webuy 15 W",
+      "source": "https://www.flipkart.com/webuy-magsafe-wireless-charger-15w-fast-charging-qi-magnetic-pad/p/itm80d10833d4e89"
+    },
+    {
+      "sourceId": "DU-201",
+      "productName": "Selfie Stick",
+      "pack": "1 piece",
+      "price": 220,
+      "basis": "Flipkart SmartBuy",
+      "source": "https://www.flipkart.com/flipkart-smartbuy-r1s-bluetooth-selfie-stick-remote-led-light-3-in-1-multifunctional-stick-tripod-monopod-stand-mobile-compatible-all-phones/p/itmabfb088ddd587"
+    },
+    {
+      "sourceId": "DU-202",
+      "productName": "Card Reader",
+      "pack": "1 piece",
+      "price": 285,
+      "basis": "Estimate. Listings at 178-320",
+      "source": "https://www.flipkart.com/laptop-accessories/memory-card-reader/usb~interface/pr?sid=6bo,ai3,ban"
+    },
+    {
+      "sourceId": "DU-203",
+      "productName": "Laptop Bag",
+      "pack": "15.6 inch",
+      "price": 351,
+      "basis": "Straplt",
+      "source": "https://www.flipkart.com/straplt-15-6-16-inch-laptop-shoulder-messenger-sling-office-bag-briefcase/p/itm48328e5b7d19a"
+    },
+    {
+      "sourceId": "DU-204",
+      "productName": "Laptop Stand",
+      "pack": "1 piece",
+      "price": 299,
+      "basis": "Flipkart SmartBuy",
+      "source": "https://www.flipkart.com/flipkart-smartbuy-7-angles-adjustable-foldable-compatible-all-other-notebook-silver-rotatable-laptop-stand-height-universal-laptops/p/itm5a6716849c781"
+    },
+    {
+      "sourceId": "DU-205",
+      "productName": "Keyboard",
+      "pack": "USB wired",
+      "price": 399,
+      "basis": "Flipkart SmartBuy",
+      "source": "https://www.flipkart.com/flipkart-smartbuy-k3136-wired-usb-desktop-keyboard/p/itm7f0f23ec645aa"
+    },
+    {
+      "sourceId": "DU-206",
+      "productName": "Webcam",
+      "pack": "1 piece",
+      "price": 890,
+      "basis": "Estimate. Listings at 849-998",
+      "source": "https://www.flipkart.com/laptop-accessories/webcams/pr?sid=6bo%2Cai3%2Cr3e"
+    },
+    {
+      "sourceId": "DU-207",
+      "productName": "HDMI Cable",
+      "pack": "1.5 m",
+      "price": 186,
+      "basis": "RNC 1.5 m",
+      "source": "https://www.flipkart.com/rnc-hdmi-1-5mt-1pc-1-5-m-hdmi-cable/p/itm23b185e660179"
+    },
+    {
+      "sourceId": "DU-208",
+      "productName": "USB Hub",
+      "pack": "4 ports",
+      "price": 253,
+      "basis": "Terabyte 4 port",
+      "source": "https://www.flipkart.com/terabyte-4-port-usb3-0-hub-3-0-usb-power-supply-super-speed-portable/p/itm49d3242becfd0"
+    },
+    {
+      "sourceId": "DU-209",
+      "productName": "Wi-Fi Router",
+      "pack": "300 Mbps",
+      "price": 1149,
+      "basis": "TP-Link WR840N",
+      "source": "https://www.flipkart.com/tp-link-tl-wr840n-wi-fi-wireless-router-2-4-ghz-300-mbps-wifi-speed-single-band-external-antenna-both-ethernet-adsl/p/itm3fc8c8aa6cb89"
+    },
+    {
+      "sourceId": "DU-210",
+      "productName": "Rechargeable Torch",
+      "pack": "1 piece",
+      "price": 239,
+      "basis": "Estimate. Listings at 169-239, up to 598",
+      "source": "https://www.flipkart.com/home-lighting/utility-lighting/torches/rechargeable~brand/pr?sid=jhg%2Cyqn%2Cdb9"
+    },
+    {
+      "sourceId": "DU-211",
+      "productName": "Headphones",
+      "pack": "Wired",
+      "price": 599,
+      "basis": "Logitech H111",
+      "source": "https://www.flipkart.com/audio-video/headset/headphones/wired-headphones/over-the-ear~headsettype/pr?sid=0pm,fcn,gc3,rph"
+    },
+    {
+      "sourceId": "DU-212",
+      "productName": "Neckband Earphones",
+      "pack": "1 piece",
+      "price": 899,
+      "basis": "boAt",
+      "source": "https://www.flipkart.com/audio-video/headset/earphones/wireless-earphones/neckband/boat~brand/pr?sid=0pm%2Cfcn%2C821%2Ca7x%2C2rv"
+    },
+    {
+      "sourceId": "DU-213",
+      "productName": "Mouse Pad",
+      "pack": "1 piece",
+      "price": 129,
+      "basis": "One listing; range 95-239",
+      "source": "https://www.flipkart.com/laptop-accessories/pr?sid=6bo%2Cai3%2Csiy"
+    },
+    {
+      "sourceId": "DU-214",
+      "productName": "Ring Light",
+      "pack": "10 inch, with stand",
+      "price": 585,
+      "basis": "Wrapo 10 inch",
+      "source": "https://www.flipkart.com/wrapo-10-inch-ring-light-tripod-stand-3-modes-adjustable-dimmable-smartphone-phone-holder-youtube-tik-tok-video-live-photo-studio-make-up-flash/p/itm581825d684122"
+    },
+    {
+      "sourceId": "DU-215",
+      "productName": "External Hard Drive",
+      "pack": "1 TB",
+      "price": 4579,
+      "basis": "WD Elements 1 TB",
+      "source": "https://www.flipkart.com/wd-elements-1-tb-wired-external-hard-disk-drive/p/itmf5ga7wtjddk25"
+    },
+    {
+      "sourceId": "DU-216",
+      "productName": "Rechargeable Batteries",
+      "pack": "AA",
+      "price": 348,
+      "basis": "Duracell 4 pcs",
+      "source": "https://www.flipkart.com/duracell-plus-4-pcs-1300-mah-battery/p/itmf5r8gy6wypzhq"
+    },
+    {
+      "sourceId": "DU-217",
+      "productName": "Kadhai",
+      "pack": "24 cm",
+      "price": 899,
+      "basis": "Wonderchef 24 cm",
+      "source": "https://www.bigbasket.com/pd/40326702/wonderchef-duralite-die-cast-kadhai-with-lid-24-cm-grey-24-l/"
+    },
+    {
+      "sourceId": "DU-218",
+      "productName": "Tawa",
+      "pack": "28 cm",
+      "price": 319,
+      "basis": "Nirlon 28 cm",
+      "source": "https://www.bigbasket.com/pd/40178169/nirlon-non-stick-heavy-gauge-dosaflat-tawa-with-wire-handle-red-1-pc/"
+    },
+    {
+      "sourceId": "DU-219",
+      "productName": "Saucepan",
+      "pack": "1.5 L",
+      "price": 375,
+      "basis": "bb Home 1.5 L, before discount (289 after)",
+      "source": "https://www.bigbasket.com/pd/40313954/bb-home-induction-bottom-stainless-steel-saucepan-size-11-15-l/"
+    },
+    {
+      "sourceId": "DU-220",
+      "productName": "Idli Maker",
+      "pack": "1 piece",
+      "price": 529,
+      "basis": "Klassi Kichen",
+      "source": "https://www.bigbasket.com/pd/40251994/klassi-kichen-stainless-steel-idly-cooker-with-6-plate-stand-bakelite-handle-1-pc/"
+    },
+    {
+      "sourceId": "DU-221",
+      "productName": "Casserole",
+      "pack": "1.5 L",
+      "price": 515,
+      "basis": "Milton 1.5 L, before discount (349 after)",
+      "source": "https://www.bigbasket.com/pd/40132783/milton-plastic-insulated-casserole-for-rotchapati-yellow-regalia-15-l/"
+    },
+    {
+      "sourceId": "DU-222",
+      "productName": "Thermos Flask",
+      "pack": "1 L",
+      "price": 999,
+      "basis": "Milton 1 L",
+      "source": "https://www.bigbasket.com/pd/40130308/milton-flask-hot-cold-thermosteel-flip-silver-1-l/"
+    },
+    {
+      "sourceId": "DU-223",
+      "productName": "Water Jug",
+      "pack": "2 L",
+      "price": 269,
+      "basis": "Gluman 2 L",
+      "source": "https://www.bigbasket.com/pd/40295283/gluman-fridge-jug-plastic-durable-sturdy-2-l/"
+    },
+    {
+      "sourceId": "DU-224",
+      "productName": "Drinking Glasses",
+      "pack": "6 set",
+      "price": 330,
+      "basis": "Yera 6 pcs, before discount (249 after)",
+      "source": "https://www.bigbasket.com/pd/40183568/yera-glass-for-waterjuice-250-ml-6-pcs/"
+    },
+    {
+      "sourceId": "DU-225",
+      "productName": "Coffee Mug",
+      "pack": "1 piece",
+      "price": 209,
+      "basis": "Claycraft, before discount (149 after)",
+      "source": "https://www.bigbasket.com/pd/40327895/claycraft-muddy-coffeemilk-mug-m301-270-ml/"
+    },
+    {
+      "sourceId": "DU-226",
+      "productName": "Spoon Set",
+      "pack": "6 set",
+      "price": 205,
+      "basis": "Kitchen Essentials 6 pcs",
+      "source": "https://www.bigbasket.com/pd/40317261/kitchen-essentials-stainless-steel-soup-spoon-set-6-pcs/"
+    },
+    {
+      "sourceId": "DU-227",
+      "productName": "Rolling Pin",
+      "pack": "1 piece",
+      "price": 139,
+      "basis": "Petals",
+      "source": "https://www.bigbasket.com/pd/40311736/petals-wooden-teak-rollerbelanrolling-pin-1-pc/"
+    },
+    {
+      "sourceId": "DU-228",
+      "productName": "Grater",
+      "pack": "1 piece",
+      "price": 115,
+      "basis": "Omega",
+      "source": "https://www.bigbasket.com/pd/40244850/omega-cheese-grater-heavy-wire-durable-high-quality-multipurpose-1-pc/"
+    },
+    {
+      "sourceId": "DU-229",
+      "productName": "Kitchen Scissors",
+      "pack": "1 piece",
+      "price": 199,
+      "basis": "Petals",
+      "source": "https://www.bigbasket.com/pd/40242312/petals-all-purpose-multifunctional-scissor-for-kitchenhouseholdgarden-8321-cm-1-pc/"
+    },
+    {
+      "sourceId": "DU-230",
+      "productName": "Gas Lighter",
+      "pack": "1 piece",
+      "price": 129,
+      "basis": "Ritu",
+      "source": "https://www.bigbasket.com/pd/40246019/ritu-gas-lighter-regular-assorted-colour-easy-to-use-1-pc/"
+    },
+    {
+      "sourceId": "DU-231",
+      "productName": "Tea Strainer",
+      "pack": "1 piece",
+      "price": 60,
+      "basis": "Elephant",
+      "source": "https://www.bigbasket.com/pd/40268328/elephant-sangita-tea-strainer-no2-100-food-grade-stainless-steel-anti-rust-1-pc/"
+    },
+    {
+      "sourceId": "DU-232",
+      "productName": "Curtains",
+      "pack": "7 ft door curtains",
+      "price": 361,
+      "basis": "Flipkart SmartBuy 7 ft, pack of 2",
+      "source": "https://www.flipkart.com/flipkart-smartbuy-214-cm-7-ft-polyester-door-curtain-pack-2/p/itmfgdc6hurrry8h"
+    },
+    {
+      "sourceId": "DU-233",
+      "productName": "Bath Towel",
+      "pack": "1 piece",
+      "price": 293,
+      "basis": "Flipkart SmartBuy",
+      "source": "https://www.flipkart.com/flipkart-smartbuy-380-gsm-cotton-bath-towel/p/itmc08d8eab1487f"
+    },
+    {
+      "sourceId": "DU-234",
+      "productName": "Blanket",
+      "pack": "Single bed",
+      "price": 749,
+      "basis": "Flipkart SmartBuy mink; thin fleece ones are 162-191",
+      "source": "https://www.flipkart.com/flipkart-smartbuy-solid-double-mink-blanket-heavy-winter/p/itmd766dab5a5a75"
+    },
+    {
+      "sourceId": "DU-235",
+      "productName": "Wall Clock",
+      "pack": "1 piece",
+      "price": 218,
+      "basis": "Ajanta",
+      "source": "https://www.flipkart.com/home-decor/clocks/wall-clocks/pr?sid=arb%2Ckjw%2Cbm1"
+    },
+    {
+      "sourceId": "DU-236",
+      "productName": "Clothes Hangers",
+      "pack": "12 pack",
+      "price": 186,
+      "basis": "Dew Mat 12 pcs",
+      "source": "https://www.flipkart.com/dew-mat-plastic-hangers-clothes-heavy-hanger-black-color-pack-12-coat-shirt/p/itm29d993c6246de"
+    },
+    {
+      "sourceId": "DU-237",
+      "productName": "Digital Weighing Scale",
+      "pack": "1 piece",
+      "price": 499,
+      "basis": "Cult",
+      "source": "https://www.flipkart.com/cult-fitkit-scale-digital-body-weight-machine-tempered-glass-lcd-180-kg-weighing/p/itm991451498f2af"
+    },
+    {
+      "sourceId": "DU-238",
+      "productName": "Blood Pressure Monitor",
+      "pack": "1 piece",
+      "price": 1265,
+      "basis": "Dr Morepen BP-09",
+      "source": "https://www.1mg.com/otc/dr-morepen-blood-pressure-monitor-bp-09-otc342712"
+    },
+    {
+      "sourceId": "DU-239",
+      "productName": "Glucometer",
+      "pack": "1 piece",
+      "price": 687,
+      "basis": "Tata 1mg",
+      "source": "https://www.1mg.com/otc/tata-1mg-t1mg-gl01-digital-glucometer-for-adults-black-otc1153192"
+    },
+    {
+      "sourceId": "DU-240",
+      "productName": "Pulse Oximeter",
+      "pack": "1 piece",
+      "price": 730,
+      "basis": "Agatsa",
+      "source": "https://www.1mg.com/otc/agatsa-fingertip-pulse-oximeter-otc945343"
+    },
+    {
+      "sourceId": "DU-241",
+      "productName": "Steam Vaporizer",
+      "pack": "1 piece",
+      "price": 299,
+      "basis": "MCP",
+      "source": "https://www.1mg.com/otc/mcp-3-in-1-steam-inhaler-vaporizer-white-otc537419"
+    },
+    {
+      "sourceId": "DU-242",
+      "productName": "Adhesive Bandages",
+      "pack": "20 pack",
+      "price": 56,
+      "basis": "Tata 1mg 20 pcs, before discount (38 after)",
+      "source": "https://1mg.com/otc/tata-1mg-medicated-first-aid-dressing-washproof-bandages-pack-of-20-otc777708"
+    },
+    {
+      "sourceId": "DU-243",
+      "productName": "Crepe Bandage",
+      "pack": "8 cm x 4 m",
+      "price": 278,
+      "basis": "Hansaplast 8 cm x 4 m, before discount (188 after)",
+      "source": "https://www.1mg.com/otc/hansaplast-cotton-crepe-bandage-b.p.-8cm-x-4m-otc597846"
+    },
+    {
+      "sourceId": "DU-244",
+      "productName": "Cotton Roll",
+      "pack": "100 g",
+      "price": 103,
+      "basis": "Tata 1mg 100 g, before discount (54 after)",
+      "source": "https://www.1mg.com/categories/medical-devices/cotton-roll-surgicals-1823"
+    },
+    {
+      "sourceId": "DU-245",
+      "productName": "Face Masks",
+      "pack": "50 pack",
+      "price": 309,
+      "basis": "Care View 50 pcs, before discount (211 after)",
+      "source": "https://www.1mg.com/otc/care-view-3-ply-disposable-protective-surgical-face-mask-green-otc695694"
+    },
+    {
+      "sourceId": "DU-246",
+      "productName": "Ab Roller",
+      "pack": "1 piece",
+      "price": 181,
+      "basis": "Bodyband",
+      "source": "https://www.flipkart.com/bodyband-ab-roller-wheel-workout-training-exerciser/p/itm54dffd7ff2ae0"
+    },
+    {
+      "sourceId": "DU-247",
+      "productName": "Push-Up Bars",
+      "pack": "1 pair",
+      "price": 348,
+      "basis": "Nirva",
+      "source": "https://www.flipkart.com/nirva-push-up-bars-removable-workout-pushup-stands-handles-set-comfort-grips-push-up-bar/p/itmf9hmnma8xbgdt"
+    },
+    {
+      "sourceId": "DU-248",
+      "productName": "Pull-Up Bar",
+      "pack": "1 piece",
+      "price": 754,
+      "basis": "Leader",
+      "source": "https://www.flipkart.com/leader-doorway-pull-up-bar-no-drill-exercise-rod-kids-adults-upto-100kg-capacity-pull-up-bar/p/itmbc7e3af9cb171"
+    },
+    {
+      "sourceId": "DU-249",
+      "productName": "Hand Grip",
+      "pack": "1 piece",
+      "price": 181,
+      "basis": "Strauss",
+      "source": "https://www.flipkart.com/strauss-adjustable-hand-grip-strengthener-hand-exerciser-forearm-exerciser-hand-gripper-grip-fitness/p/itm99dde9bfd041d"
+    },
+    {
+      "sourceId": "DU-250",
+      "productName": "Gym Bag",
+      "pack": "1 piece",
+      "price": 319,
+      "basis": "Boldfit",
+      "source": "https://www.flipkart.com/boldfit-gym-bag-sports-travel-women-men-duffle/p/itm52223d159504e"
+    },
+    {
+      "sourceId": "DU-251",
+      "productName": "Exercise Ball",
+      "pack": "65 cm",
+      "price": 461,
+      "basis": "Gocart 65 cm",
+      "source": "https://www.flipkart.com/gocart-high-quality-65-cm-gym-fitness-aerobics-yoga-swiss-slimming-ball/p/itm63532ffa62fa7"
+    },
+    {
+      "sourceId": "DU-252",
+      "productName": "Foam Roller",
+      "pack": "1 piece",
+      "price": 599,
+      "basis": "Klapp",
+      "source": "https://www.flipkart.com/klapp-standard-foam-roller/p/itmfe7fqwqahgdz2"
+    },
+    {
+      "sourceId": "DU-253",
+      "productName": "Yoga Block",
+      "pack": "1 piece",
+      "price": 351,
+      "basis": "Jubilant",
+      "source": "https://www.flipkart.com/jubilant-lifestyle-yoga-block-yoga-gym-exercise-fitness-balance-workout-blocks/p/itmf3zhsy5vrnqef"
+    },
+    {
+      "sourceId": "DU-254",
+      "productName": "Knee Support",
+      "pack": "1 piece",
+      "price": 180,
+      "basis": "Boldfit",
+      "source": "https://www.flipkart.com/boldfit-knee-cap-pain-women-men-support-gym-sports/p/itm5bb384bdb2631"
+    },
+    {
+      "sourceId": "DU-255",
+      "productName": "Badminton Racket",
+      "pack": "2 rackets",
+      "price": 449,
+      "basis": "Adrenex set of 2 with shuttle",
+      "source": "https://www.flipkart.com/adrenex-flipkart-r201-combo-2-racquet-shuttle-badminton-kit/p/itm0300e16abb878"
+    },
+    {
+      "sourceId": "DU-256",
+      "productName": "Football",
+      "pack": "Size 5",
+      "price": 331,
+      "basis": "Nivia Storm size 5",
+      "source": "https://www.flipkart.com/nivia-storm-football-size-5/p/itmf97qekruuxrxd"
+    },
+    {
+      "sourceId": "DU-257",
+      "productName": "Baby Soap",
+      "pack": "75 g",
+      "price": 56,
+      "basis": "Himalaya 75 g",
+      "source": "https://www.bigbasket.com/pd/40013516/himalaya-nourishing-baby-soap-75-g-carton/"
+    },
+    {
+      "sourceId": "DU-258",
+      "productName": "Baby Powder",
+      "pack": "200 g",
+      "price": 167,
+      "basis": "Himalaya 200 g",
+      "source": "https://www.bigbasket.com/pd/20002829/himalaya-baby-baby-powder-200-g/"
+    },
+    {
+      "sourceId": "DU-259",
+      "productName": "Baby Oil",
+      "pack": "200 ml",
+      "price": 193,
+      "basis": "Himalaya 200 ml",
+      "source": "https://www.bigbasket.com/pd/20002830/himalaya-baby-baby-massage-oil-200-ml/"
+    },
+    {
+      "sourceId": "DU-260",
+      "productName": "Baby Blanket",
+      "pack": "1 piece",
+      "price": 287,
+      "basis": "Babyhug single-ply mink",
+      "source": "https://www.firstcry.com/blankets,-wrappers-and-sleeping-bags/8/107"
+    },
+    {
+      "sourceId": "DU-261",
+      "productName": "Baby Bib",
+      "pack": "1 piece",
+      "price": 197,
+      "basis": "Silicone bib",
+      "source": "https://www.firstcry.com/bibs-and-hanky/bibs/silicon?cid=2&scid=38&type=t3-7401&fabric-material=t5-7408"
+    },
+    {
+      "sourceId": "DU-262",
+      "productName": "Baby Pacifier",
+      "pack": "1 piece",
+      "price": 139,
+      "basis": "Pigeon starting price",
+      "source": "https://www.firstcry.com/teethers-and-soothers/pacifiers/pigeon?cid=2&scid=98&type=t1-6887&brand=208"
+    },
+    {
+      "sourceId": "DU-263",
+      "productName": "Baby Teether",
+      "pack": "1 piece",
+      "price": 149,
+      "basis": "Babyhug silicone",
+      "source": "https://www.firstcry.com/teethers-and-soothers/2/98"
+    },
+    {
+      "sourceId": "DU-264",
+      "productName": "Baby Rattle",
+      "pack": "1 piece",
+      "price": 149,
+      "basis": "Intellibaby",
+      "source": "https://www.firstcry.com/baby-rattles/soft-toy-rattles?cid=5&scid=99&sub-type=t1-3263"
+    },
+    {
+      "sourceId": "DU-265",
+      "productName": "Baby Socks",
+      "pack": "1 pair",
+      "price": 56,
+      "basis": "Lowest price on the 0-3 months page",
+      "source": "https://www.firstcry.com/socks-and-tights/regular-socks/0-3-months?cid=6&scid=238&type=t1-1617&age=0"
+    },
+    {
+      "sourceId": "DU-266",
+      "productName": "Baby Towel",
+      "pack": "1 piece",
+      "price": 303,
+      "basis": "Simply Terry hooded",
+      "source": "https://www.firstcry.com/bath-time/6/169"
+    },
+    {
+      "sourceId": "DU-267",
+      "productName": "Baby Stroller",
+      "pack": "1 piece",
+      "price": 2534,
+      "basis": "Lightweight stroller, discounted from 3899",
+      "source": "https://www.firstcry.com/baby-strollers-and-prams/lightweight-stroller?cid=7&scid=44&type=t1-252"
+    },
+    {
+      "sourceId": "DU-268",
+      "productName": "Sipper Cup",
+      "pack": "1 piece",
+      "price": 172,
+      "basis": "450 ml sipper",
+      "source": "https://www.firstcry.com/sippers-and-cups/2/34"
+    },
+    {
+      "sourceId": "DU-269",
+      "productName": "Soft Toy",
+      "pack": "1 ft",
+      "price": 178,
+      "basis": "Goodhug 1 ft bear",
+      "source": "https://www.flipkart.com/toys/soft-toys/teddy-bears/pr?sid=tng%2Cclb%2Cxv3"
+    },
+    {
+      "sourceId": "DU-270",
+      "productName": "Toy Car",
+      "pack": "1 piece",
+      "price": 249,
+      "basis": "Estimate. Single die-cast cars at 250-400",
+      "source": "https://www.flipkart.com/toys/toy-vehicles/cars~type/pr?sid=tng%2C56a"
+    },
+    {
+      "sourceId": "DU-271",
+      "productName": "Jigsaw Puzzle",
+      "pack": "1 piece",
+      "price": 185,
+      "basis": "Yey animal puzzles",
+      "source": "https://www.flipkart.com/yey-6-1-animals-jigsaw-puzzles-kids-age-3-5-years-set/p/itm690f02f8f514a"
+    },
+    {
+      "sourceId": "DU-272",
+      "productName": "Modelling Clay",
+      "pack": "12 colours",
+      "price": 180,
+      "basis": "Sheny 12 colours",
+      "source": "https://www.flipkart.com/sheny-reusable-modeling-clay-set-12-vibrant-colors-pack-kids-all-art/p/itm87917774b0a98"
+    },
+    {
+      "sourceId": "DU-273",
+      "productName": "Crayons",
+      "pack": "12 pack",
+      "price": 60,
+      "basis": "Doms 12 pcs",
+      "source": "https://www.bigbasket.com/pd/40126558/doms-long-jumbo-wax-crayons-12-pcs/"
+    },
+    {
+      "sourceId": "DU-274",
+      "productName": "Colour Pencils",
+      "pack": "12 pack",
+      "price": 59,
+      "basis": "Camlin 12 full size",
+      "source": "https://www.bigbasket.com/pd/40072928/camlin-full-size-colour-pencil-12-shades-1-pc/"
+    },
+    {
+      "sourceId": "DU-275",
+      "productName": "Drawing Book",
+      "pack": "A4, 34 pages",
+      "price": 45,
+      "basis": "Target A4, 34 pages",
+      "source": "https://www.bigbasket.com/pd/40244885/target-publications-drawing-book-unruled-a4-size-perfect-for-scribbling-sketching-crayon-watercolour-painting-34-pages/"
+    },
+    {
+      "sourceId": "DU-276",
+      "productName": "Pencil Box",
+      "pack": "1 piece",
+      "price": 148,
+      "basis": "Dilzy",
+      "source": "https://www.flipkart.com/dilzy-kids-pencil-box-calculator-large-storage-geometry-school-boys-art-plastic/p/itm325ec5e1dcbdb"
+    },
+    {
+      "sourceId": "DU-277",
+      "productName": "Men's Formal Shoes",
+      "pack": "1 pair",
+      "price": 809,
+      "basis": "Fortune; range 250-1200",
+      "source": "https://www.flipkart.com/mens-footwear/mens-formal-shoes/pr?sid=osp%2Ccil%2Cssb"
+    },
+    {
+      "sourceId": "DU-278",
+      "productName": "Men's Loafers",
+      "pack": "1 pair",
+      "price": 634,
+      "basis": "BIG BOK; range 200-800",
+      "source": "https://www.flipkart.com/mens-footwear/loafers~type/pr?sid=osp%2Ccil"
+    },
+    {
+      "sourceId": "DU-279",
+      "productName": "Men's Slippers",
+      "pack": "1 pair",
+      "price": 265,
+      "basis": "Flite, lowest on brand page",
+      "source": "https://www.flipkart.com/mens-footwear/mens-slippers-flip-flops/flite~brand/pr?sid=osp%2Ccil%2Ce1r"
+    },
+    {
+      "sourceId": "DU-280",
+      "productName": "Men's Boots",
+      "pack": "1 pair",
+      "price": 998,
+      "basis": "Kraasa",
+      "source": "https://www.flipkart.com/mens-footwear/boots~type/pr?sid=osp%2Ccil%2Ce1f"
+    },
+    {
+      "sourceId": "DU-281",
+      "productName": "Women's Heels",
+      "pack": "1 pair",
+      "price": 399,
+      "basis": "Estimate. Listings mostly at 330-400",
+      "source": "https://www.flipkart.com/womens-footwear/womens-heels/pr?sid=osp%2Ciko%2C6q1"
+    },
+    {
+      "sourceId": "DU-282",
+      "productName": "Women's Bellies",
+      "pack": "1 pair",
+      "price": 344,
+      "basis": "Walkaroo",
+      "source": "https://www.flipkart.com/walkaroo-bellies-women/p/itmc7c354870e090"
+    },
+    {
+      "sourceId": "DU-283",
+      "productName": "Women's Sneakers",
+      "pack": "1 pair",
+      "price": 349,
+      "basis": "MAX; range 250-1500",
+      "source": "https://www.flipkart.com/womens-footwear/casual-shoes/sneakers/pr?sid=osp%2Ciko%2Csx7%2Co2k"
+    },
+    {
+      "sourceId": "DU-284",
+      "productName": "Kolhapuri Chappals",
+      "pack": "1 pair",
+      "price": 672,
+      "basis": "Stepsoft",
+      "source": "https://www.flipkart.com/stepsoft-handcrafted-leather-kolhapuri-chappal-men-traditional-ethnic-slippers-flats/p/itmee09dc55deda9"
+    },
+    {
+      "sourceId": "DU-285",
+      "productName": "Clogs",
+      "pack": "1 pair",
+      "price": 323,
+      "basis": "Walkaroo",
+      "source": "https://www.flipkart.com/walkaroo-men-clogs/p/itm9ca14e4a64c6e"
+    },
+    {
+      "sourceId": "DU-286",
+      "productName": "Kids' Shoes",
+      "pack": "1 pair",
+      "price": 499,
+      "basis": "Liberty",
+      "source": "https://www.flipkart.com/footwear/kids-footwear/pr?sid=osp%2Cmba"
+    },
+    {
+      "sourceId": "DU-287",
+      "productName": "Kids' Sandals",
+      "pack": "1 pair",
+      "price": 336,
+      "basis": "Tiny Tiger",
+      "source": "https://www.flipkart.com/footwear/kids-infant-footwear/girls-footwear/sandals/pr?sid=osp%2Cmba%2Cerx%2Ck2f"
+    },
+    {
+      "sourceId": "DU-288",
+      "productName": "Backpack",
+      "pack": "1 piece",
+      "price": 595,
+      "basis": "Gear",
+      "source": "https://www.flipkart.com/backpacks/pr?sid=reh%2C4d7%2Cak9"
+    },
+    {
+      "sourceId": "DU-289",
+      "productName": "Sling Bag",
+      "pack": "1 piece",
+      "price": 343,
+      "basis": "Tatuaa",
+      "source": "https://www.flipkart.com/bags-wallets-belts/sling-bags/pr?sid=reh,ihu,mf2"
+    },
+    {
+      "sourceId": "DU-290",
+      "productName": "Clutch Purse",
+      "pack": "1 piece",
+      "price": 419,
+      "basis": "osty",
+      "source": "https://www.flipkart.com/bags-wallets-belts/wallets-clutches/clutches/pr?sid=reh%2Ccca%2Cq6i"
+    },
+    {
+      "sourceId": "DU-291",
+      "productName": "Umbrella",
+      "pack": "1 piece",
+      "price": 244,
+      "basis": "Flipkart SmartBuy 2 fold",
+      "source": "https://www.flipkart.com/home-improvement-tools/home-utilities-and-organizers/umbrellas/pr?sid=h1m%2Ciee%2Ckjp"
+    },
+    {
+      "sourceId": "DU-292",
+      "productName": "Necktie",
+      "pack": "1 piece",
+      "price": 123,
+      "basis": "Wholesome Deal",
+      "source": "https://www.flipkart.com/clothing-and-accessories/clothing-accessories/ties-and-cufflinks/mens-neck-ties-and-cufflinks/pr?sid=clo%2Cqd8%2Clrt%2Cy02"
+    },
+    {
+      "sourceId": "DU-293",
+      "productName": "Hair Clips",
+      "pack": "6 pack",
+      "price": 149,
+      "basis": "Bhanbheru pack of 6",
+      "source": "https://www.flipkart.com/bhanbheru-6-pack-combo-clutchers-claw-clips-women-girls-hair/p/itm0f6a67265f10c"
+    },
+    {
+      "sourceId": "DU-294",
+      "productName": "Bangles",
+      "pack": "20 set",
+      "price": 183,
+      "basis": "Glass bangles, pack of 20",
+      "source": "https://www.flipkart.com/q/glass-bangles-set"
+    },
+    {
+      "sourceId": "DU-295",
+      "productName": "Earrings",
+      "pack": "1 pair",
+      "price": 199,
+      "basis": "Estimate. Gold-plated jhumkas and studs at 150-300",
+      "source": "https://www.flipkart.com/earrings/women~idealfor/pr?sid=mcr%2C96v%2Ck9d"
+    },
+    {
+      "sourceId": "DU-296",
+      "productName": "Necklace",
+      "pack": "1 piece",
+      "price": 249,
+      "basis": "Estimate. Necklace sets at 112-400",
+      "source": "https://www.flipkart.com/q/artificial-necklace"
+    }
+  ]
+}
